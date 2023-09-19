@@ -8,7 +8,7 @@ import legacy from '@vitejs/plugin-legacy'
 // Copied out from nuxt vite-builder source to correctly build output chunk/entry/asset/etc file names
 const buildOutputFileName = (chunkName: string) =>
   withoutLeadingSlash(
-    join('/_nuxt/', `${sanitizeFilePath(filename(chunkName))}.[hash].js`)
+    join('_nuxt/', `${sanitizeFilePath(filename(chunkName))}.[hash].js`)
   )
 
 const { SPECKLE_SERVER_VERSION } = process.env
@@ -22,6 +22,7 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/devtools',
     '@nuxtjs/tailwindcss',
+    '@element-plus/nuxt',
     [
       '~/lib/core/nuxt-modules/apollo/module.ts',
       {
@@ -32,6 +33,9 @@ export default defineNuxtConfig({
     ],
     '@speckle/ui-components-nuxt'
   ],
+  elementPlus: {
+    /** Options */
+  },
   runtimeConfig: {
     public: {
       apiOrigin: 'UNDEFINED',

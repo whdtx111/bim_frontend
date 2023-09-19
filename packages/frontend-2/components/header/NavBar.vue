@@ -5,8 +5,10 @@
     <div class="px-4">
       <div class="flex items-center h-14 transition-all justify-between">
         <div class="flex items-center">
-          <HeaderLogoBlock :active="false" class="mr-0" />
-          <div class="flex flex-shrink-0 items-center -ml-2 md:ml-0">
+          <HeaderLogoBlock :active="false" class="mr-20" />
+
+          <!-- 面包屑 -->
+          <!-- <div class="flex flex-shrink-0 items-center -ml-2 md:ml-0">
             <HeaderNavLink
               to="/"
               name="Dashboard"
@@ -14,7 +16,25 @@
               class="hidden md:inline-block"
             />
             <PortalTarget name="navigation"></PortalTarget>
-          </div>
+          </div> -->
+
+          <!-- 新增顶部导航模块 -->
+          <ElMenu
+            :default-active="1"
+            class="el-menu-demo"
+            mode="horizontal"
+            :ellipsis="false"
+            @select="handleSelect"
+          >
+            <ElMenuItem
+              v-for="(item, index) in topNavigation"
+              :key="index"
+              :index="item.index"
+            >
+              <!-- <span @click="toLink()">{{ item.title }}</span> -->
+              <RouterLink :to="item.to">{{ item.title }}</RouterLink>
+            </ElMenuItem>
+          </ElMenu>
         </div>
         <div>
           <div class="flex items-center">
@@ -35,5 +55,10 @@
 </template>
 <script setup lang="ts">
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
+import { topNavigation } from '~~/lib/common/helpers/menu'
 const { activeUser } = useActiveUser()
+
+const handleSelect = (key: string, keyPath: string[]) => {
+  console.log(key, keyPath)
+}
 </script>
