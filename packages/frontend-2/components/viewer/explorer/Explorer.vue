@@ -33,7 +33,7 @@
             :debug="false"
             :expand-level="expandLevel"
             :manual-expand-level="manualExpandLevel"
-            @expanded="(e) => (manualExpandLevel < e ? (manualExpandLevel = e) : '')"
+            @expanded="(e: number) => (manualExpandLevel < e ? (manualExpandLevel = e) : '')"
           />
         </div>
       </div>

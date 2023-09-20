@@ -1,27 +1,27 @@
 export const topNavigation = [
   {
     index: 1,
-    to: '/',
+    to: '/dacp',
     title: '项目管理'
   },
   {
     index: 2,
-    to: '/_tailwind/',
+    to: '/downloads',
     title: '数据交换'
   },
   {
     index: 3,
-    to: '/authn/register',
+    to: '/dacp/1804212612/models/32dda418dd',
     title: '数据资产'
   },
   {
     index: 4,
-    to: '/profile/',
+    to: '/test',
     title: '工程主数据'
   },
   {
     index: 5,
-    to: '/',
+    to: '/dacp/viewer',
     title: '合规检查'
   }
 ]

@@ -6,6 +6,51 @@
         : 'translate-x-[120%] opacity-0'
     }`"
   >
+    <ElTabs v-model="activeName" class="ml-2">
+      <ElTabPane label="模型" name="1">
+        <div
+          ref="scrollableControlsContainer"
+          :class="`simple-scrollbar z-10 mb-4 max-h-[calc(100vh-5.5rem)] overflow-y-auto px-[2px] py-[2px] transition ${
+            activeControl !== 'none'
+              ? 'translate-x-0 opacity-100'
+              : '-translate-x-[100%] opacity-0'
+          }`"
+        >
+          <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
+            <KeepAlive>
+              <ViewerExplorerNew
+                class="pointer-events-auto"
+                @close="activeControl = 'none'"
+              />
+            </KeepAlive>
+          </div>
+
+          <!-- Empty state -->
+          <div v-if="resourceItems.length === 0">
+            <div class="flex items-center py-3 px-2">
+              <div class="text-sm text-foreground-2">No models loaded.</div>
+              <div>
+                <FormButton
+                  size="xs"
+                  text
+                  :icon-left="PlusIcon"
+                  @click="openAddModel = true"
+                >
+                  Add
+                </FormButton>
+                <ViewerResourcesAddModelDialog v-model:open="openAddModel" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </ElTabPane>
+      <ElTabPane label="对象" name="2">
+        <ViewerExplorerFilters :filters="allFilters || []" />
+      </ElTabPane>
+      <ElTabPane label="分类" name="3">分类</ElTabPane>
+      <ElTabPane label="图层" name="4">图层</ElTabPane>
+    </ElTabs>
+
     <ViewerLayoutPanel @close="trackAndClearSelection()">
       <template #actions>
         <button
@@ -47,16 +92,30 @@
   </div>
 </template>
 <script setup lang="ts">
+import { ref } from 'vue'
 import { EyeIcon, EyeSlashIcon, FunnelIcon } from '@heroicons/vue/24/solid'
-import { FunnelIcon as FunnelIconOutline } from '@heroicons/vue/24/outline'
+import { FunnelIcon as FunnelIconOutline, PlusIcon } from '@heroicons/vue/24/outline'
 
 import { onKeyStroke } from '@vueuse/core'
-import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
+import {
+  useInjectedViewerState,
+  useInjectedViewerLoadedResources,
+  useInjectedViewer
+} from '~~/lib/viewer/composables/setup'
 import { getTargetObjectIds } from '~~/lib/object-sidebar/helpers'
 import { containsAll } from '~~/lib/common/helpers/utils'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import { uniqWith } from 'lodash-es'
 import { useMixpanel } from '~~/lib/core/composables/mp'
+
+type ActiveControl = 'none' | 'models' | 'explorer' | 'filters' | 'discussions'
+const activeName = ref('1')
+const openAddModel = ref(false)
+const activeControl = ref<ActiveControl>('explorer')
+const { resourceItems } = useInjectedViewerLoadedResources()
+const {
+  metadata: { availableFilters: allFilters }
+} = useInjectedViewer()
 
 const {
   viewer: {

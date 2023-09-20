@@ -31,8 +31,7 @@
               :key="index"
               :index="item.index"
             >
-              <!-- <span @click="toLink()">{{ item.title }}</span> -->
-              <RouterLink :to="item.to">{{ item.title }}</RouterLink>
+              <NuxtLink @click="toLink(item.to)">{{ item.title }}</NuxtLink>
             </ElMenuItem>
           </ElMenu>
         </div>
@@ -54,11 +53,14 @@
   </nav>
 </template>
 <script setup lang="ts">
+import { RouteLocationRaw } from 'vue-router'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { topNavigation } from '~~/lib/common/helpers/menu'
-const { activeUser } = useActiveUser()
 
-const handleSelect = (key: string, keyPath: string[]) => {
-  console.log(key, keyPath)
+const { activeUser } = useActiveUser()
+const router = useRouter()
+
+const toLink = (to: RouteLocationRaw) => {
+  router.push(to)
 }
 </script>

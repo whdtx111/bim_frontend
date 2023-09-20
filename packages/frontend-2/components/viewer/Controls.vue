@@ -37,7 +37,9 @@
 
       <!-- TODO: direct add comment -->
       <!-- <ViewerCommentsDirectAddComment v-show="activeControl === 'comments'" /> -->
-
+    </div>
+    <!-- 底部按钮组 -->
+    <div class="bottomButtonGroup">
       <!-- Standard viewer controls -->
       <ViewerControlsButtonGroup>
         <!-- Zoom extents -->
@@ -266,3 +268,13 @@ const scrollControlsToBottom = () => {
   //   scrollToBottom(scrollableControlsContainer.value)
 }
 </script>
+
+<style>
+.bottomButtonGroup {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translate(-50%, 0);
+  z-index: 20;
+}
+</style>
