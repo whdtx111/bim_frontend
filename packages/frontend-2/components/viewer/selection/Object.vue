@@ -6,13 +6,13 @@
         : ''
     }`"
   >
-    <div class="mb-1 flex items-center">
+    <div class="mb-1 flex items-center bg-slate-100 p-1">
       <button
         class="hover:bg-primary-muted hover:text-primary flex h-full min-w-0 items-center space-x-1 rounded"
         @click="unfold = !unfold"
       >
         <ChevronDownIcon
-          :class="`h-3 w-3 transition ${headerClasses} ${
+          :class="`h-3 w-3 transition cursor-pointer ${headerClasses} ${
             !unfold ? '-rotate-90' : 'rotate-0'
           }`"
         />
@@ -26,31 +26,32 @@
         </div>
       </button>
     </div>
-    <div v-if="unfold" class="ml-1 space-y-1">
-      <div
-        v-for="(kvp, index) in [
-          ...categorisedValuePairs.primitives,
-          ...categorisedValuePairs.nulls
-        ]"
-        :key="index"
-      >
-        <div
-          :class="`grid grid-cols-3 ${
-            kvp.value === null || kvp.value === undefined ? 'text-foreground-2' : ''
-          }`"
+
+    <div v-if="unfold" class="ml-1 space-y-1 divide-y divide-solid">
+      <table class="border-collapse border border-slate-400 w-full">
+        <tr
+          v-for="(kvp, index) in [
+            ...categorisedValuePairs.primitives,
+            ...categorisedValuePairs.nulls
+          ]"
+          :key="index"
+          class="grid grid-cols-3"
+          style="margin-top: 0; margin-bottom: 0"
         >
-          <div
-            class="col-span-1 truncate text-xs font-bold"
+          <td
+            class="col-span-1 truncate text-xs font-bold border border-slate-300 p-1"
             :title="(kvp.key as string)"
           >
             {{ kvp.key }}
-          </div>
-          <div class="col-span-2 truncate text-xs" :title="(kvp.value as string)">
-            <!-- NOTE: can't do kvp.value || 'null' because 0 || 'null' = 'null' -->
+          </td>
+          <td
+            class="col-span-2 truncate text-xs border border-slate-300 p-1"
+            :title="(kvp.value as string)"
+          >
             {{ kvp.value === null ? 'null' : kvp.value }}
-          </div>
-        </div>
-      </div>
+          </td>
+        </tr>
+      </table>
       <div v-for="(kvp, index) in categorisedValuePairs.objects" :key="index">
         <ViewerSelectionObject
           :object="(kvp.value as Record<string,unknown>) || {}"
@@ -204,6 +205,7 @@ const ignoredProps = [
 
 const keyValuePairs = computed(() => {
   const kvps = [] as Record<string, unknown>[]
+  console.log('============', props.object)
 
   // handle revit paramters
   if (props.title === 'parameters') {

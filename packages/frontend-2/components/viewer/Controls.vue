@@ -109,11 +109,11 @@
           </div>
         </KeepAlive>
       </div>
-      <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
+      <!-- <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
         <KeepAlive>
           <ViewerExplorer class="pointer-events-auto" @close="activeControl = 'none'" />
         </KeepAlive>
-      </div>
+      </div> -->
       <ViewerComments
         v-if="resourceItems.length !== 0 && activeControl === 'discussions'"
         class="pointer-events-auto"

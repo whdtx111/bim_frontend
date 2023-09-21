@@ -1,10 +1,6 @@
 <template>
   <div
-    :class="`bg-foundation simple-scrollbar fixed top-[4rem] right-4 mb-4 max-h-[calc(100vh-5.5rem)] w-64 overflow-y-auto rounded-md shadow transition ${
-      objects.length !== 0
-        ? 'translate-x-0 opacity-100'
-        : 'translate-x-[120%] opacity-0'
-    }`"
+    class="bg-foundation simple-scrollbar fixed top-[4rem] right-4 pb-2 max-h-[calc(100vh-5.5rem)] w-64 overflow-y-auto rounded-md shadow transition bg-slate-200 translate-x-0 opacity-100 flex justify-between flex-col h-screen"
   >
     <ElTabs v-model="activeName" class="ml-2">
       <ElTabPane label="模型" name="1">
@@ -51,50 +47,20 @@
       <ElTabPane label="图层" name="4">图层</ElTabPane>
     </ElTabs>
 
-    <ViewerLayoutPanel @close="trackAndClearSelection()">
-      <template #actions>
-        <button
-          class="hover:text-primary px-1 py-2 transition"
-          @click.stop="hideOrShowSelection"
-        >
-          <EyeIcon v-if="!isHidden" class="h-3 w-3" />
-          <EyeSlashIcon v-else class="h-3 w-3" />
-        </button>
-
-        <button
-          class="hover:text-primary px-1 py-2 transition"
-          @click.stop="isolateOrUnisolateSelection"
-        >
-          <FunnelIconOutline v-if="!isIsolated" class="h-3 w-3" />
-          <FunnelIcon v-else class="h-3 w-3" />
-        </button>
-      </template>
-      <div class="px-1 py-2">
-        <div class="space-y-2">
-          <ViewerSelectionObject
-            v-for="object in objectsLimited"
-            :key="(object.id as string)"
-            :object="object"
-            :unfold="false"
-            :root="true"
-          />
-        </div>
-        <div v-if="itemCount <= objects.length" class="mb-2">
-          <FormButton size="xs" text full-width @click="itemCount += 10">
-            View More ({{ objects.length - itemCount }})
-          </FormButton>
-        </div>
-        <div v-if="objects.length === 1" class="text-foreground-2 mt-2 px-2 text-xs">
-          Hold down "shift" to select multiple objects.
-        </div>
-      </div>
-    </ViewerLayoutPanel>
+    <div class="bg-white ms-2">
+      <ViewerSelectionObjectNew
+        v-for="object in objectsLimited"
+        :key="(object.id as string)"
+        :object="object"
+        :unfold="false"
+        :root="true"
+      />
+    </div>
   </div>
 </template>
 <script setup lang="ts">
 import { ref } from 'vue'
-import { EyeIcon, EyeSlashIcon, FunnelIcon } from '@heroicons/vue/24/solid'
-import { FunnelIcon as FunnelIconOutline, PlusIcon } from '@heroicons/vue/24/outline'
+import { PlusIcon } from '@heroicons/vue/24/outline'
 
 import { onKeyStroke } from '@vueuse/core'
 import {
@@ -103,7 +69,6 @@ import {
   useInjectedViewer
 } from '~~/lib/viewer/composables/setup'
 import { getTargetObjectIds } from '~~/lib/object-sidebar/helpers'
-import { containsAll } from '~~/lib/common/helpers/utils'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import { uniqWith } from 'lodash-es'
 import { useMixpanel } from '~~/lib/core/composables/mp'
@@ -118,14 +83,10 @@ const {
 } = useInjectedViewer()
 
 const {
-  viewer: {
-    metadata: { filteringState }
-  },
   ui: { diff }
 } = useInjectedViewerState()
 const { objects, clearSelection } = useSelectionUtilities()
-const { hideObjects, showObjects, isolateObjects, unIsolateObjects } =
-  useFilterUtilities()
+const { showObjects } = useFilterUtilities()
 
 const itemCount = ref(42)
 
@@ -140,9 +101,6 @@ const objectsLimited = computed(() => {
   return objectsUniqueByAppId.value.slice(0, itemCount.value)
 })
 
-const hiddenObjects = computed(() => filteringState.value?.hiddenObjects)
-const isolatedObjects = computed(() => filteringState.value?.isolatedObjects)
-
 const allTargetIds = computed(() => {
   const ids = []
   for (const obj of objects.value) {
@@ -152,65 +110,14 @@ const allTargetIds = computed(() => {
   return ids
 })
 
-const isHidden = computed(() => {
-  if (!hiddenObjects.value) return false
-  return containsAll(allTargetIds.value, hiddenObjects.value)
-})
-
-const isIsolated = computed(() => {
-  if (!isolatedObjects.value) return false
-  return containsAll(allTargetIds.value, isolatedObjects.value)
-})
-
 const mp = useMixpanel()
 
-const hideOrShowSelection = () => {
-  if (!isHidden.value) {
-    hideObjects(allTargetIds.value)
-    clearSelection() // when hiding, the objects disappear. they can't really stay "selected"
-    mp.track('Viewer Action', {
-      type: 'action',
-      name: 'selection',
-      action: 'hide'
-    })
-    return
-  }
-
-  showObjects(allTargetIds.value)
-  mp.track('Viewer Action', {
-    type: 'action',
-    name: 'selection',
-    action: 'show'
-  })
-}
-
-const isolateOrUnisolateSelection = () => {
-  if (isIsolated.value) {
-    unIsolateObjects(allTargetIds.value)
-    mp.track('Viewer Action', {
-      type: 'action',
-      name: 'selection',
-      action: 'unisolate'
-    })
-  } else {
-    isolateObjects(allTargetIds.value)
-    mp.track('Viewer Action', {
-      type: 'action',
-      name: 'selection',
-      action: 'isolate'
-    })
-  }
-}
-
-const trackAndClearSelection = () => {
-  clearSelection()
-  mp.track('Viewer Action', {
-    type: 'action',
-    name: 'selection',
-    action: 'clear',
-    source: 'sidebar-x-button'
-  })
-}
+showObjects(allTargetIds.value)
+mp.track('Viewer Action', {
+  type: 'action',
+  name: 'selection',
+  action: 'show'
+})
 
 onKeyStroke('Escape', () => {
   // Cleareance of any vis/iso state coming from here should happen in clearSelection()

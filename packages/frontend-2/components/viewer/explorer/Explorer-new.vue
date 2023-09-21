@@ -37,7 +37,7 @@
         </div>
       </div>
     </ViewerLayoutPnael> -->
-    <div class="flex justify-end">
+    <div class="flex justify-end mb-1">
       <img
         src="~~/assets/images/unfold.png"
         class="h-3 w-3 mr-2 cursor-pointer"
@@ -53,7 +53,7 @@
       />
     </div>
     <div>
-      <div v-if="rootNodes.length !== 0" class="relative flex flex-col space-y-2 py-2">
+      <div v-if="rootNodes.length !== 0" class="relative flex flex-col space-y-2">
         <div
           v-for="(rootNode, idx) in rootNodes"
           :key="idx"
