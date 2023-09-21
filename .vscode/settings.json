@@ -15,5 +15,13 @@
   "search.useParentIgnoreFiles": true,
   "cSpell.enableFiletypes": ["vue-html", "vue-postcss"],
   "cSpell.userWords": ["Matomo", "SUPPRESSMSGBOXES", "matomo"],
-  "cSpell.words": ["mixpanel"]
+  "cSpell.words": ["mixpanel"],
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/bower_components": true,
+    "**/*.code-search": true,
+    "**/dist": true,
+    "**/.nuxt": true,
+    "**/.output": true
+  }
 }
