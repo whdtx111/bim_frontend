@@ -1,12 +1,12 @@
 <template>
   <div
-    class="bg-foundation simple-scrollbar fixed top-[4rem] right-4 pb-2 max-h-[calc(100vh-5.5rem)] w-64 overflow-y-auto rounded-md shadow transition bg-slate-200 translate-x-0 opacity-100 flex justify-between flex-col h-screen"
+    class="bg-foundation simple-scrollbar fixed top-[4rem] right-4 pb-2 w-64 overflow-y-auto rounded-md shadow transition bg-slate-200 translate-x-0 opacity-100 flex justify-between flex-col h-[calc(100vh-21rem)]"
   >
     <ElTabs v-model="activeName" class="ml-2">
       <ElTabPane label="模型" name="1">
         <div
           ref="scrollableControlsContainer"
-          :class="`simple-scrollbar z-10 mb-4 max-h-[calc(100vh-5.5rem)] overflow-y-auto px-[2px] py-[2px] transition ${
+          :class="`simple-scrollbar z-10 mb-4 overflow-y-auto px-[2px] py-[2px] transition ${
             activeControl !== 'none'
               ? 'translate-x-0 opacity-100'
               : '-translate-x-[100%] opacity-0'
@@ -46,7 +46,7 @@
       <ElTabPane label="分类" name="3">分类</ElTabPane>
       <ElTabPane label="图层" name="4">图层</ElTabPane>
     </ElTabs>
-
+    <!-- 属性面板 -->
     <div class="bg-white ms-2">
       <ViewerSelectionObjectNew
         v-for="object in objectsLimited"

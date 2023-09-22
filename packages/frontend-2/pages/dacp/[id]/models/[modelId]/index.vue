@@ -49,6 +49,7 @@
           <ViewerControls v-show="tourState.showViewerControls" class="z-20" />
         </Transition>
         <!-- Viewer Object Selection Info Display -->
+        <!-- 右边弹窗 -->
         <Transition
           enter-from-class="opacity-0"
           enter-active-class="transition duration-1000"
@@ -57,6 +58,13 @@
         </Transition>
         <!-- Shows up when filters are applied for an easy return to normality -->
         <ViewerGlobalFilterReset class="z-20" />
+      </ClientOnly>
+
+      <!-- 底部表格 -->
+      <ClientOnly>
+        <div class="absolute bottom-0 left-0 right-0 z-20 h-56">
+          <DacpTable />
+        </div>
       </ClientOnly>
     </div>
   </ViewerPostSetupWrapper>

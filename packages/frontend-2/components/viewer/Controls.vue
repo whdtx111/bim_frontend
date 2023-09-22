@@ -1,8 +1,10 @@
 <template>
   <div>
+    <!-- 左侧按钮 -->
     <div
       class="absolute z-20 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[4.2rem]"
     >
+      <!-- 视图 -->
       <ViewerControlsButtonToggle
         v-tippy="modelsShortcut"
         :active="activeControl === 'models'"
@@ -10,13 +12,13 @@
       >
         <CubeIcon class="h-5 w-5" />
       </ViewerControlsButtonToggle>
-      <ViewerControlsButtonToggle
+      <!-- <ViewerControlsButtonToggle
         v-tippy="explorerShortcut"
         :active="activeControl === 'explorer'"
         @click="toggleActiveControl('explorer')"
       >
         <IconFileExplorer class="h-5 w-5" />
-      </ViewerControlsButtonToggle>
+      </ViewerControlsButtonToggle> -->
 
       <!-- TODO -->
       <!-- <ViewerControlsButtonToggle
@@ -34,12 +36,27 @@
       >
         <ChatBubbleLeftRightIcon class="h-5 w-5" />
       </ViewerControlsButtonToggle>
-
+      <!-- 点击右边树收缩 -->
+      <ViewerControlsButtonToggle
+        v-tippy="discussionsShortcut"
+        :active="activeControl === 'tree'"
+        @click="toggleActiveControl('tree')"
+      >
+        <ChatBubbleLeftRightIcon class="h-5 w-5" />
+      </ViewerControlsButtonToggle>
+      <!-- 点击下方表格收缩 -->
+      <ViewerControlsButtonToggle
+        v-tippy="discussionsShortcut"
+        :active="activeControl === 'tree'"
+        @click="toggleActiveControl('tree')"
+      >
+        <ChatBubbleLeftRightIcon class="h-5 w-5" />
+      </ViewerControlsButtonToggle>
       <!-- TODO: direct add comment -->
       <!-- <ViewerCommentsDirectAddComment v-show="activeControl === 'comments'" /> -->
     </div>
     <!-- 底部按钮组 -->
-    <div class="bottomButtonGroup">
+    <div class="absolute top-[calc(100vh-18rem)] left-1/2 -translate-x-1/2 z-20">
       <!-- Standard viewer controls -->
       <ViewerControlsButtonGroup>
         <!-- Zoom extents -->
@@ -178,7 +195,7 @@ const { resourceItems } = useInjectedViewerLoadedResources()
 
 const { toggleSectionBox, isSectionBoxEnabled } = useSectionBoxUtilities()
 
-type ActiveControl = 'none' | 'models' | 'explorer' | 'filters' | 'discussions'
+type ActiveControl = 'none' | 'models' | 'explorer' | 'filters' | 'discussions' | 'tree'
 const openAddModel = ref(false)
 
 const activeControl = ref<ActiveControl>('models')
@@ -190,9 +207,9 @@ const {
 const modelsShortcut = ref(
   `Models (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'm'])})`
 )
-const explorerShortcut = ref(
-  `Scene Explorer (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'e'])})`
-)
+// const explorerShortcut = ref(
+//   `Scene Explorer (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'e'])})`
+// )
 const discussionsShortcut = ref(
   `Discussions (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 't'])})`
 )
@@ -268,13 +285,3 @@ const scrollControlsToBottom = () => {
   //   scrollToBottom(scrollableControlsContainer.value)
 }
 </script>
-
-<style>
-.bottomButtonGroup {
-  position: absolute;
-  bottom: 30px;
-  left: 50%;
-  transform: translate(-50%, 0);
-  z-index: 20;
-}
-</style>
