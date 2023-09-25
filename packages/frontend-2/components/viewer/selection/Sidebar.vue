@@ -1,6 +1,8 @@
 <template>
   <div
-    class="bg-foundation simple-scrollbar fixed top-[4rem] right-4 pb-2 w-64 overflow-y-auto rounded-md shadow transition bg-slate-200 translate-x-0 opacity-100 flex justify-between flex-col h-[calc(100vh-21rem)]"
+    :class="`bg-foundation simple-scrollbar fixed top-[4rem] right-4 pb-2 w-64 overflow-y-auto rounded-md shadow transition bg-slate-200 translate-x-0 opacity-100 flex justify-between flex-col ${
+      tourStage.isShowTable ? 'h-[calc(100vh-21rem)]' : 'h-[calc(100vh-5rem)]'
+    }`"
   >
     <ElTabs v-model="activeName" class="ml-2">
       <ElTabPane label="模型" name="1">
@@ -73,6 +75,7 @@ import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composa
 import { uniqWith } from 'lodash-es'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 
+const tourStage = useTourStageState()
 type ActiveControl = 'none' | 'models' | 'explorer' | 'filters' | 'discussions'
 const activeName = ref('1')
 const openAddModel = ref(false)

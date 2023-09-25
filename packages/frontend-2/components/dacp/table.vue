@@ -1,32 +1,32 @@
 <template>
   <div class="h-full">
-    <div class="h-30 flex ml-4 p-2 bg-white">
+    <div class="h-6 flex p-2 bg-white">
       <div class="mr-10 flex items-center cursor-pointer">
-        <img src="~~/assets/images/unfold.png" class="h-3 w-3 mr-2" alt="unfold" />
+        <ElIcon><Tickets /></ElIcon>
         <span class="text-xs">数据视图</span>
       </div>
       <div class="mr-10 flex items-center cursor-pointer">
-        <img src="~~/assets/images/unfold.png" class="h-3 w-3 mr-2" alt="unfold" />
+        <ElIcon><Hide /></ElIcon>
         <span class="text-xs">显示/隐藏</span>
       </div>
       <div class="mr-10 flex items-center cursor-pointer">
-        <img src="~~/assets/images/unfold.png" class="h-3 w-3 mr-2" alt="unfold" />
+        <ElIcon><Filter /></ElIcon>
         <span class="text-xs">筛选</span>
       </div>
       <div class="mr-10 flex items-center cursor-pointer">
-        <img src="~~/assets/images/unfold.png" class="h-3 w-3 mr-2" alt="unfold" />
+        <ElIcon><Memo /></ElIcon>
         <span class="text-xs">分类成组</span>
       </div>
       <div class="mr-10 flex items-center cursor-pointer">
-        <img src="~~/assets/images/unfold.png" class="h-3 w-3 mr-2" alt="unfold" />
+        <ElIcon><BrushFilled /></ElIcon>
         <span class="text-xs">着色</span>
       </div>
       <div class="mr-10 flex items-center cursor-pointer">
-        <img src="~~/assets/images/unfold.png" class="h-3 w-3 mr-2" alt="unfold" />
+        <ElIcon><Download /></ElIcon>
         <span class="text-xs">导入模板</span>
       </div>
     </div>
-    <ElAutoResizer>
+    <ElAutoResizer style="height: 200px">
       <template #default="{ height, width }">
         <ElTableV2
           :columns="columns"
@@ -43,10 +43,10 @@
   </div>
 </template>
 <script setup lang="ts">
-const generateColumns = (length = 10, prefix = 'column-', props?: unknown) =>
+const generateColumns = (length = 10, prefix = 'column-') =>
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   Array.from({ length }).map((_, columnIndex) => ({
-    ...props,
+    // ...props,
     key: `${prefix}${columnIndex}`,
     dataKey: `${prefix}${columnIndex}`,
     title: `Column ${columnIndex}`,

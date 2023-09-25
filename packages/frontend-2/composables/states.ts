@@ -5,5 +5,7 @@ export const useTourStageState = () =>
   useState('global-ui-element-state', () => ({
     showNavbar: true,
     showViewerControls: true,
-    showTour: false
+    showTour: false,
+    isShowTable: true,
+    isStructure: true
   }))

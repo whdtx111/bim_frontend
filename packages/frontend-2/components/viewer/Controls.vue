@@ -39,24 +39,28 @@
       <!-- 点击右边树收缩 -->
       <ViewerControlsButtonToggle
         v-tippy="discussionsShortcut"
-        :active="activeControl === 'tree'"
-        @click="toggleActiveControl('tree')"
+        :active="activeControl === 'isStructure'"
+        @click="clickIsTable('isStructure')"
       >
-        <ChatBubbleLeftRightIcon class="h-5 w-5" />
+        <img src="~~/assets/images/model/structure.svg" class="h-6 w-6" alt="unfold" />
       </ViewerControlsButtonToggle>
       <!-- 点击下方表格收缩 -->
       <ViewerControlsButtonToggle
         v-tippy="discussionsShortcut"
-        :active="activeControl === 'tree'"
-        @click="toggleActiveControl('tree')"
+        :active="activeControl === 'showTable'"
+        @click="clickIsTable('showTable')"
       >
-        <ChatBubbleLeftRightIcon class="h-5 w-5" />
+        <ElIcon :size="20"><Tickets /></ElIcon>
       </ViewerControlsButtonToggle>
       <!-- TODO: direct add comment -->
       <!-- <ViewerCommentsDirectAddComment v-show="activeControl === 'comments'" /> -->
     </div>
     <!-- 底部按钮组 -->
-    <div class="absolute top-[calc(100vh-18rem)] left-1/2 -translate-x-1/2 z-20">
+    <div
+      :class="`absolute left-1/2 ${
+        tourStage.isShowTable ? 'top-[calc(100vh-18rem)]' : 'top-[calc(100vh-6rem)]'
+      } -translate-x-1/2 z-20`"
+    >
       <!-- Standard viewer controls -->
       <ViewerControlsButtonGroup>
         <!-- Zoom extents -->
@@ -186,6 +190,7 @@ import {
 } from '~~/lib/viewer/composables/setup'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 
+const tourStage = useTourStageState()
 const {
   zoomExtentsOrSelection,
   toggleProjection,
@@ -195,7 +200,15 @@ const { resourceItems } = useInjectedViewerLoadedResources()
 
 const { toggleSectionBox, isSectionBoxEnabled } = useSectionBoxUtilities()
 
-type ActiveControl = 'none' | 'models' | 'explorer' | 'filters' | 'discussions' | 'tree'
+type ActiveControl =
+  | 'none'
+  | 'models'
+  | 'explorer'
+  | 'filters'
+  | 'discussions'
+  | 'tree'
+  | 'isStructure'
+  | 'showTable'
 const openAddModel = ref(false)
 
 const activeControl = ref<ActiveControl>('models')
@@ -223,10 +236,16 @@ const sectionBoxShortcut = ref(
   `Section Box (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'b'])})`
 )
 
-const toggleActiveControl = (control: ActiveControl) =>
-  activeControl.value === control
-    ? (activeControl.value = 'none')
-    : (activeControl.value = control)
+const toggleActiveControl = (control: ActiveControl) => {
+  let type = 'none' as ActiveControl
+  if (activeControl.value === control) {
+    type = 'none'
+  } else {
+    type = control
+  }
+  activeControl.value = type
+  tourStage.value.isLeftType = type
+}
 
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'm', () => {
   toggleActiveControl('models')
@@ -283,5 +302,14 @@ const scrollControlsToBottom = () => {
   // TODO: Currently this will scroll to the very bottom, which doesn't make sense when there are multiple models loaded
   // if (scrollableControlsContainer.value)
   //   scrollToBottom(scrollableControlsContainer.value)
+}
+const clickIsTable = (key: ActiveControl) => {
+  if (key === 'showTable') {
+    tourStage.value.isShowTable = activeControl.value === key ? false : true
+  }
+  if (key === 'isStructure') {
+    tourStage.value.isStructure = activeControl.value === key ? false : true
+  }
+  toggleActiveControl(key)
 }
 </script>
