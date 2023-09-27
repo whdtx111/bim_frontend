@@ -2,12 +2,10 @@
   <form @submit="onSubmit">
     <div class="flex flex-col space-y-2">
       <FormTextInput
-        type="email"
         name="email"
         label="E-mail"
         placeholder="Enter your email"
         size="xl"
-        :rules="emailRules"
         show-label
         :disabled="loading"
         auto-focus
@@ -39,7 +37,7 @@
 </template>
 <script setup lang="ts">
 import { useForm } from 'vee-validate'
-import { isEmail, isRequired } from '~~/lib/common/helpers/validation'
+import { isRequired } from '~~/lib/common/helpers/validation'
 import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables/toast'
 import { ensureError } from '@speckle/shared'
 import { useAuthManager } from '~~/lib/auth/composables/auth'
@@ -55,10 +53,10 @@ const props = defineProps<{
 const { handleSubmit } = useForm<FormValues>()
 
 const loading = ref(false)
-const emailRules = [isEmail]
 const passwordRules = [isRequired]
 
-const { loginWithEmail, inviteToken } = useAuthManager()
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const { loginWithServer, loginWithEmail, inviteToken } = useAuthManager()
 const { triggerNotification } = useGlobalToast()
 const router = useRouter()
 

@@ -1,7 +1,8 @@
 import {
   getAccessCode,
   getTokenFromAccessCode,
-  registerAndGetAccessCode
+  registerAndGetAccessCode,
+  getTokenFromPhone
 } from '~~/lib/auth/services/auth'
 import { ensureError, Optional, SafeLocalStorage } from '@speckle/shared'
 import { CookieKeys, LocalStorageKeys } from '~~/lib/common/helpers/constants'
@@ -228,6 +229,30 @@ export const useAuthManager = () => {
   }
 
   /**
+   * 使用email后端登录, 跳过access_code阶段 直接拿到token
+   */
+  const loginWithServer = async (params: {
+    email: string
+    password: string
+    challenge: string
+  }) => {
+    const { email, password, challenge } = params
+
+    const { tokenString } = await getTokenFromPhone({
+      email,
+      password,
+      apiOrigin,
+      challenge
+    })
+
+    await saveNewToken(tokenString, { skipRedirect: false })
+
+    // goHome({})
+
+    mixpanel.track('Log In', { type: 'action' })
+  }
+
+  /**
    * Trigger registration procedure with email & password
    */
   const signUpWithEmail = async (params: {
@@ -285,6 +310,7 @@ export const useAuthManager = () => {
   return {
     authToken,
     loginWithEmail,
+    loginWithServer,
     signUpWithEmail,
     logout,
     watchAuthQueryString,

@@ -59,6 +59,47 @@ async function resolveAccessCode(res: Response): Promise<string> {
   return accessCode
 }
 
+export async function getTokenFromPhone(params: LoginParams) {
+  const { email, password, challenge } = params
+
+  if (!email || !password) {
+    throw new InvalidLoginParametersError(
+      "Can't log in without a valid email and password!"
+    )
+  }
+
+  const currentParams: Record<string, string> = {
+    account: email,
+    password,
+    challenge
+  }
+
+  // 将参数添加到 URL 查询字符串中
+  const queryString = Object.keys(currentParams)
+    .map(
+      (key) => `${encodeURIComponent(key)}=${encodeURIComponent(currentParams[key])}`
+    )
+    .join('&')
+
+  // 构建包含参数的完整 URL
+  const url = `http://10.5.58.132:30318/sp/user/login?${queryString}`
+
+  const res = await fetch(url)
+  const body = (await res.json()) as {
+    err?: boolean | string
+    message?: string
+    code?: number
+    success?: boolean
+    data?: string
+  }
+  if (body.data) {
+    const data = JSON.parse(body.data) as { token: string; refreshToken: string }
+    return { tokenString: data.token }
+  } else {
+    return { tokenString: '' }
+  }
+}
+
 export async function getAccessCode(params: LoginParams) {
   const { apiOrigin, email, password, challenge } = params
 
