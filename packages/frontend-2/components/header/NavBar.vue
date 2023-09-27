@@ -20,10 +20,10 @@
 
           <!-- 新增顶部导航模块 -->
           <ElMenu
-            :default-active="1"
             class="el-menu-demo"
             mode="horizontal"
             :ellipsis="false"
+            :default-active="2"
             @select="handleSelect"
           >
             <ElMenuItem
@@ -31,7 +31,7 @@
               :key="index"
               :index="item.index"
             >
-              <NuxtLink @click="toLink(item.to)">{{ item.title }}</NuxtLink>
+              <NuxtLink :to="item.to">{{ item.title }}</NuxtLink>
             </ElMenuItem>
           </ElMenu>
         </div>
@@ -53,14 +53,15 @@
   </nav>
 </template>
 <script setup lang="ts">
-import { RouteLocationRaw } from 'vue-router'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { topNavigation } from '~~/lib/common/helpers/menu'
 
 const { activeUser } = useActiveUser()
-const router = useRouter()
+console.log('--------------------------------')
 
-const toLink = (to: RouteLocationRaw) => {
-  router.push(to)
+// const activeIndex = ref('/downloads')
+const handleSelect = (key: string, keyPath: string[]) => {
+  console.log(key, keyPath)
+  // activeIndex.value = key
 }
 </script>

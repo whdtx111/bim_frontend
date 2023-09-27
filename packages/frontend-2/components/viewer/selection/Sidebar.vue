@@ -1,7 +1,7 @@
 <template>
   <div
-    :class="`bg-foundation simple-scrollbar fixed top-[4rem] right-4 pb-2 w-64 overflow-y-auto rounded-md shadow transition bg-slate-200 translate-x-0 opacity-100 flex justify-between flex-col ${
-      tourStage.isShowTable ? 'h-[calc(100vh-21rem)]' : 'h-[calc(100vh-5rem)]'
+    :class="`bg-foundation simple-scrollbar fixed top-[3.5rem] right-0 pb-2 w-64 overflow-y-auto rounded-md shadow transition bg-slate-200 translate-x-0 opacity-100 flex justify-between flex-col ${
+      tourStage.isShowTable ? 'h-[calc(100vh-19rem)]' : 'h-[calc(100vh-5rem)]'
     }`"
   >
     <ElTabs v-model="activeName" class="ml-2">

@@ -1,8 +1,71 @@
 <template>
   <div>
+    <!-- 面包屑导航条 -->
+    <div
+      :class="`absolute z-20 flex flex-row items-center bg-white px-2 top-16 h-10 rounded-md justify-between ${
+        tourStage.isStructure ? 'w-[calc(100vw-17rem)]' : 'w-screen'
+      }`"
+    >
+      <div class="flex flex-row items-center">
+        <NuxtLink
+          :to="'/'"
+          class="flex items-center text-sm ml-2.5"
+          active-class="text-primary font-bold"
+        >
+          <ElIcon class="mt-0.5"><Folder /></ElIcon>
+          <div
+            class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1 pr-5"
+          >
+            <div>项目库</div>
+          </div>
+          <ElIcon class="mt-0.5"><ArrowRight /></ElIcon>
+        </NuxtLink>
+        <NuxtLink
+          :to="'/dacp/1804212612'"
+          class="flex items-center text-sm ml-2.5"
+          active-class="text-primary font-bold"
+        >
+          <ElIcon class="mt-0.5"><Folder /></ElIcon>
+          <div
+            class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1 pr-5"
+          >
+            <div>子项目</div>
+          </div>
+          <ElIcon class="mt-0.5"><ArrowRight /></ElIcon>
+        </NuxtLink>
+        <NuxtLink
+          :to="'/dacp/1804212612/models/32dda418dd'"
+          class="flex items-center text-sm ml-2.5"
+          active-class="text-primary font-bold"
+        >
+          <ElIcon class="mt-0.5"><View /></ElIcon>
+          <div
+            class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1 pr-5"
+          >
+            <div>模型查看器</div>
+          </div>
+        </NuxtLink>
+      </div>
+      <div class="flex flex-row items-center">
+        <img src="~~/assets/images/model/temporaryIcon1.png" class="h-7" alt="unfold" />
+        <img
+          src="~~/assets/images/model/temporaryIcon2.png"
+          class="h-6 ml-2"
+          alt="unfold"
+        />
+        <img
+          src="~~/assets/images/model/temporaryIcon3.png"
+          class="h-6 ml-2"
+          alt="unfold"
+        />
+        <!-- <ElButton type="danger" :icon="User" />
+        <ElButton type="info" :icon="Star" />
+        <ElButton type="info" :icon="Share" /> -->
+      </div>
+    </div>
     <!-- 左侧按钮 -->
     <div
-      class="absolute z-20 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[4.2rem]"
+      class="absolute z-20 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[7.2rem]"
     >
       <!-- 视图 -->
       <ViewerControlsButtonToggle
@@ -38,17 +101,28 @@
       </ViewerControlsButtonToggle>
       <!-- 点击右边树收缩 -->
       <ViewerControlsButtonToggle
-        v-tippy="discussionsShortcut"
-        :active="activeControl === 'isStructure'"
-        @click="clickIsTable('isStructure')"
+        v-tippy="explorerShortcut"
+        :active="tourStage.isStructure"
+        @click="clickIsStructure()"
       >
-        <img src="~~/assets/images/model/structure.svg" class="h-6 w-6" alt="unfold" />
+        <img
+          v-if="tourStage.isStructure"
+          src="~~/assets/images/model/structure1.svg"
+          class="h-6 w-6"
+          alt="unfold"
+        />
+        <img
+          v-else
+          src="~~/assets/images/model/structure2.svg"
+          class="h-6 w-6"
+          alt="unfold"
+        />
       </ViewerControlsButtonToggle>
       <!-- 点击下方表格收缩 -->
       <ViewerControlsButtonToggle
-        v-tippy="discussionsShortcut"
-        :active="activeControl === 'showTable'"
-        @click="clickIsTable('showTable')"
+        v-tippy="tableShortcut"
+        :active="tourStage.isShowTable"
+        @click="clickIsTable()"
       >
         <ElIcon :size="20"><Tickets /></ElIcon>
       </ViewerControlsButtonToggle>
@@ -111,7 +185,7 @@
     </div>
     <div
       ref="scrollableControlsContainer"
-      :class="`simple-scrollbar absolute z-10 mx-14 mt-[4rem] mb-4 max-h-[calc(100vh-5.5rem)] w-72 overflow-y-auto px-[2px] py-[2px] transition ${
+      :class="`simple-scrollbar absolute z-10 mx-14 mt-[4rem] mb-4 max-h-[calc(100vh-5.5rem)] w-72 overflow-y-auto px-[2px] py-[2px] top-12 transition ${
         activeControl !== 'none'
           ? 'translate-x-0 opacity-100'
           : '-translate-x-[100%] opacity-0'
@@ -189,6 +263,7 @@ import {
   useInjectedViewerInterfaceState
 } from '~~/lib/viewer/composables/setup'
 import { useMixpanel } from '~~/lib/core/composables/mp'
+// import { Share, Star, User } from '@element-plus/icons-vue'
 
 const tourStage = useTourStageState()
 const {
@@ -220,9 +295,6 @@ const {
 const modelsShortcut = ref(
   `Models (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'm'])})`
 )
-// const explorerShortcut = ref(
-//   `Scene Explorer (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'e'])})`
-// )
 const discussionsShortcut = ref(
   `Discussions (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 't'])})`
 )
@@ -235,6 +307,9 @@ const projectionShortcut = ref(
 const sectionBoxShortcut = ref(
   `Section Box (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'b'])})`
 )
+const tableShortcut = ref(
+  `Scene Explorer (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'l'])})`
+)
 
 const toggleActiveControl = (control: ActiveControl) => {
   let type = 'none' as ActiveControl
@@ -244,14 +319,13 @@ const toggleActiveControl = (control: ActiveControl) => {
     type = control
   }
   activeControl.value = type
-  tourStage.value.isLeftType = type
 }
 
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'm', () => {
   toggleActiveControl('models')
 })
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'e', () => {
-  toggleActiveControl('explorer')
+  clickIsStructure()
 })
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'f', () => {
   toggleActiveControl('filters')
@@ -269,6 +343,9 @@ onKeyboardShortcut([ModifierKeys.AltOrOpt], 'p', () => {
 })
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'b', () => {
   toggleSectionBox()
+})
+onKeyboardShortcut([ModifierKeys.AltOrOpt], 'l', () => {
+  clickIsTable()
 })
 
 const mp = useMixpanel()
@@ -303,13 +380,10 @@ const scrollControlsToBottom = () => {
   // if (scrollableControlsContainer.value)
   //   scrollToBottom(scrollableControlsContainer.value)
 }
-const clickIsTable = (key: ActiveControl) => {
-  if (key === 'showTable') {
-    tourStage.value.isShowTable = activeControl.value === key ? false : true
-  }
-  if (key === 'isStructure') {
-    tourStage.value.isStructure = activeControl.value === key ? false : true
-  }
-  toggleActiveControl(key)
+const clickIsTable = () => {
+  tourStage.value.isShowTable = !tourStage.value.isShowTable
+}
+const clickIsStructure = () => {
+  tourStage.value.isStructure = !tourStage.value.isStructure
 }
 </script>

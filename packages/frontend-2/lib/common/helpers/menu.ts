@@ -6,7 +6,7 @@ export const topNavigation = [
   },
   {
     index: 2,
-    to: '/downloads',
+    to: '/dacp/1804212612/models/32dda418dd',
     title: '数据交换'
   },
   {

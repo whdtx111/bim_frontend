@@ -10,7 +10,7 @@
       v-if="!minimal"
       class="text-primary h6 mt-0 hidden font-bold leading-7 md:flex"
     >
-      Speckle
+      SMART LINK
     </div>
   </NuxtLink>
 </template>
