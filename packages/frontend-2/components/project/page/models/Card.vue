@@ -174,9 +174,9 @@ const nameParts = computed(() => {
   return [splitName.join('/') + '/', displayName]
 })
 
-const previewUrl = computed(() =>
+const previewUrl = computed(() => {
   isPendingModelFragment(props.model) ? null : props.model.previewUrl
-)
+})
 const defaultLinkDisabled = computed(
   () => props.disableDefaultLink || versionCount.value < 1
 )

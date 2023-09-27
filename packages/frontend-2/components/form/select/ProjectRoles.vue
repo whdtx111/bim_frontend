@@ -9,7 +9,7 @@
     class="min-w-[150px]"
   >
     <template #nothing-selected>
-      {{ multiple ? 'Select roles' : 'Select role' }}
+      {{ multiple ? '选择多个角色' : '选择角色' }}
     </template>
     <template #something-selected="{ value }">
       <template v-if="isMultiItemArrayValue(value)">
@@ -44,6 +44,7 @@
 import { StreamRoles, Roles, Nullable } from '@speckle/shared'
 import { capitalize } from 'lodash-es'
 import { useFormSelectChildInternals } from '~~/lib/form/composables/select'
+import { roleCNName } from '~~/lib/common/helpers/chinesization'
 
 type ValueType = StreamRoles | StreamRoles[] | undefined
 
@@ -66,6 +67,10 @@ const { selectedValue, isArrayValue, isMultiItemArrayValue, hiddenSelectedItemCo
     dynamicVisibility: { elementToWatchForChanges, itemContainer }
   })
 
-const roleDisplayName = (role: StreamRoles) =>
-  capitalize(Object.entries(Roles.Stream).find(([, val]) => val === role)?.[0] || role)
+const roleDisplayName = (role: StreamRoles) => {
+  const roleName = capitalize(
+    Object.entries(Roles.Stream).find(([, val]) => val === role)?.[0] || role
+  )
+  return roleCNName(roleName)
+}
 </script>

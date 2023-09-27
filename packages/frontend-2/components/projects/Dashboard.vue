@@ -18,7 +18,7 @@
       v-if="!showEmptyState"
       class="flex flex-col space-y-2 md:flex-row md:items-center mb-8 pt-4"
     >
-      <h1 class="h4 font-bold">Projects</h1>
+      <h1 class="h4 font-bold">项目列表</h1>
 
       <div
         class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:space-x-2 grow md:justify-end"
@@ -27,7 +27,7 @@
           v-model="search"
           name="modelsearch"
           :show-label="false"
-          placeholder="Search"
+          placeholder="搜索内容"
           color="foundation"
           wrapper-classes="grow md:grow-0 md:w-60"
           :show-clear="!!search"
@@ -89,7 +89,7 @@ import { projectRoute } from '~~/lib/common/helpers/route'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { InfiniteLoaderState } from '~~/lib/global/helpers/components'
 import { Nullable, Optional, StreamRoles } from '@speckle/shared'
-import { useSynchronizedCookie } from '~~/lib/common/composables/reactiveCookie'
+// import { useSynchronizedCookie } from '~~/lib/common/composables/reactiveCookie'
 
 const onUserProjectsUpdateSubscription = graphql(`
   subscription OnUserProjectsUpdate {
@@ -257,6 +257,7 @@ watch(search, (newVal) => {
 
 watch(areQueriesLoading, (newVal) => (showLoadingBar.value = newVal))
 
+/*
 const hasCompletedChecklistV1 = useSynchronizedCookie<boolean>(
   `hasCompletedChecklistV1`,
   { default: () => false }
@@ -278,8 +279,10 @@ const hasDismissedChecklistTimeAgo = computed(() => {
     new Date(hasDismissedChecklistTime.value || Date.now()).getTime()
   )
 })
+*/
 
 const showChecklist = computed(() => {
+  /*
   if (hasDismissedChecklistForever.value) return false
   if (hasCompletedChecklistV1.value) return false
   if (hasDismissedChecklistTime.value === undefined) return true
@@ -288,6 +291,8 @@ const showChecklist = computed(() => {
     hasDismissedChecklistTimeAgo.value > 86400000 // 10_0000 // 86400000
   )
     return true
+    */
+  //教程默认关掉
   return false
 })
 

@@ -71,7 +71,7 @@ const finalRegisterRoute = computed(() => {
 const onSubmit = handleSubmit(async ({ email, password }) => {
   try {
     loading.value = true
-    await loginWithEmail({ email, password, challenge: props.challenge })
+    await loginWithServer({ email, password, challenge: props.challenge })
   } catch (e) {
     triggerNotification({
       type: ToastNotificationType.Danger,
