@@ -63,9 +63,7 @@ export async function getTokenFromPhone(params: LoginParams) {
   const { email, password, challenge } = params
 
   if (!email || !password) {
-    throw new InvalidLoginParametersError(
-      "Can't log in without a valid email and password!"
-    )
+    throw new InvalidLoginParametersError('请输入合法的电话与密码!')
   }
 
   const currentParams: Record<string, string> = {
@@ -104,9 +102,7 @@ export async function getAccessCode(params: LoginParams) {
   const { apiOrigin, email, password, challenge } = params
 
   if (!email || !password) {
-    throw new InvalidLoginParametersError(
-      "Can't log in without a valid email and password!"
-    )
+    throw new InvalidLoginParametersError('请输入合法的电话与密码!')
   }
 
   const loginUrl = new URL(

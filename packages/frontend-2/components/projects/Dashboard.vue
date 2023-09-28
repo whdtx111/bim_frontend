@@ -42,7 +42,7 @@
             fixed-height
           />
           <FormButton :icon-left="PlusIcon" @click="openNewProject = true">
-            New
+            新增
           </FormButton>
         </div>
       </div>

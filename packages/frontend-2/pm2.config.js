@@ -3,7 +3,7 @@ module.exports = {
     {
       name: 'sp_front_2',
       script: 'yarn',
-      args: 'preview',
+      args: 'dev',
       watch: false,
       env: {
         NODE_ENV: 'development'

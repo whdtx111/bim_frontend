@@ -24,11 +24,7 @@
       />
       <div>
         <div class="text-center label text-foreground-2 mb-3 text-xs font-normal">
-          {{
-            hasThirdPartyStrategies
-              ? 'Or login with your email'
-              : 'Login with your email'
-          }}
+          通过电话号码登录
         </div>
         <AuthLoginWithEmailBlock v-if="hasLocalStrategy" :challenge="challenge" />
       </div>
@@ -50,8 +46,8 @@ const props = withDefaults(
   }>(),
   {
     dialogMode: false,
-    title: 'Speckle Login',
-    subtitle: 'Interoperability, Collaboration and Automation for 3D'
+    title: '请登陆',
+    subtitle: ''
   }
 )
 

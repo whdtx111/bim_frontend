@@ -15,7 +15,7 @@
         <div class="flex-grow"></div>
         <div class="text-xs text-foreground-2 flex items-center">
           <UserCircleIcon class="w-4 h-4 mr-1" />
-          {{ project.role?.split(':').reverse()[0] }}
+          {{ roleCNName(project.role?.split(':').reverse()[0]) }}
         </div>
         <!-- Note: commented out as we have the +x models indicator. Less clutter! -->
         <!-- <div class="text-xs text-foreground-2 flex items-center">
@@ -71,7 +71,7 @@ import { ProjectDashboardItemFragment } from '~~/lib/common/generated/gql/graphq
 import { UserCircleIcon, ClockIcon, CubeIcon } from '@heroicons/vue/24/outline'
 import { projectRoute } from '~~/lib/common/helpers/route'
 import { useGeneralProjectPageUpdateTracking } from '~~/lib/projects/composables/projectPages'
-
+import { roleCNName } from '~~/lib/common/helpers/chinesization'
 const props = defineProps<{
   project: ProjectDashboardItemFragment
 }>()

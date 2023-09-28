@@ -5,9 +5,11 @@
         <div class="flex items-center justify-between w-full">
           <div class="flex items-center flex-grow">
             <UsersIcon class="h-5 w-5" />
-            <span class="text-xs">Team</span>
+            <span class="text-xs">团队</span>
           </div>
-          <div class="text-xs">{{ project.role?.split(':').reverse()[0] }}</div>
+          <div class="text-xs">
+            {{ roleCNName(project.role?.split(':').reverse()[0]) }}
+          </div>
         </div>
       </div>
     </template>
@@ -16,7 +18,7 @@
         <UserAvatarGroup :users="teamUsers" class="max-w-[104px]" />
         <div>
           <FormButton class="ml-2" @click="dialogOpen = true">
-            {{ project.role === 'stream:owner' ? 'Manage' : 'View' }}
+            {{ project.role === 'stream:owner' ? '管理' : '查看' }}
           </FormButton>
         </div>
       </div>
@@ -30,6 +32,7 @@
 import { UsersIcon } from '@heroicons/vue/20/solid'
 import { graphql } from '~~/lib/common/generated/gql'
 import { ProjectPageStatsBlockTeamFragment } from '~~/lib/common/generated/gql/graphql'
+import { roleCNName } from '~~/lib/common/helpers/chinesization'
 
 graphql(`
   fragment ProjectPageStatsBlockTeam on Project {

@@ -1,5 +1,8 @@
 // 常用说法的汉化函数
-export function roleCNName(role: string) {
+export function roleCNName(role: string | undefined) {
+  if (role === undefined) {
+    return ''
+  }
   let CNName = ''
   switch (role.toLowerCase()) {
     case 'admin':

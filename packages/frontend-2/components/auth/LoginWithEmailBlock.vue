@@ -3,8 +3,8 @@
     <div class="flex flex-col space-y-2">
       <FormTextInput
         name="email"
-        label="E-mail"
-        placeholder="Enter your email"
+        label="电话号码"
+        placeholder="输入您的电话"
         size="xl"
         show-label
         :disabled="loading"
@@ -13,8 +13,8 @@
       <FormTextInput
         type="password"
         name="password"
-        label="Password"
-        placeholder="Enter your password"
+        label="密码"
+        placeholder="输入您的密码"
         size="xl"
         :rules="passwordRules"
         show-label
@@ -22,17 +22,17 @@
       />
     </div>
     <div class="mt-1">
-      <CommonTextLink :to="forgottenPasswordRoute" size="sm">
+      <!-- <CommonTextLink :to="forgottenPasswordRoute" size="sm">
         Forgot your password?
-      </CommonTextLink>
+      </CommonTextLink> -->
     </div>
     <FormButton submit full-width class="my-8" :disabled="loading">Log in</FormButton>
-    <div class="text-center">
+    <!-- <div class="text-center">
       <span class="mr-2">Don't have an account?</span>
       <CommonTextLink :to="finalRegisterRoute" :icon-right="ArrowRightIcon">
         Register
       </CommonTextLink>
-    </div>
+    </div> -->
   </form>
 </template>
 <script setup lang="ts">
@@ -41,8 +41,8 @@ import { isRequired } from '~~/lib/common/helpers/validation'
 import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables/toast'
 import { ensureError } from '@speckle/shared'
 import { useAuthManager } from '~~/lib/auth/composables/auth'
-import { forgottenPasswordRoute, registerRoute } from '~~/lib/common/helpers/route'
-import { ArrowRightIcon } from '@heroicons/vue/20/solid'
+// import { registerRoute } from '~~/lib/common/helpers/route'
+// import { ArrowRightIcon } from '@heroicons/vue/20/solid'
 
 type FormValues = { email: string; password: string }
 
@@ -58,15 +58,15 @@ const passwordRules = [isRequired]
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { loginWithServer, loginWithEmail, inviteToken } = useAuthManager()
 const { triggerNotification } = useGlobalToast()
-const router = useRouter()
+// const router = useRouter()
 
-const finalRegisterRoute = computed(() => {
-  const result = router.resolve({
-    path: registerRoute,
-    query: inviteToken.value ? { token: inviteToken.value } : {}
-  })
-  return result.fullPath
-})
+// const finalRegisterRoute = computed(() => {
+//   const result = router.resolve({
+//     path: registerRoute,
+//     query: inviteToken.value ? { token: inviteToken.value } : {}
+//   })
+//   return result.fullPath
+// })
 
 const onSubmit = handleSubmit(async ({ email, password }) => {
   try {

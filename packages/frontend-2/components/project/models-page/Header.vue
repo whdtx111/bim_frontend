@@ -7,7 +7,7 @@
       ></HeaderNavLink>
       <HeaderNavLink
         :to="allProjectModelsRoute(project.id)"
-        name="Models"
+        name="Models1"
       ></HeaderNavLink>
     </Portal>
     <div
