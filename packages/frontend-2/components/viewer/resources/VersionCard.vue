@@ -36,7 +36,7 @@
         v-tippy="`${createdAt}`"
         class="bg-foundation-focus inline-block rounded-full px-2 text-xs font-bold"
       >
-        <span>{{ isLatest ? 'Latest' : timeAgoCreatedAt }}</span>
+        <span>{{ isLatest ? '最新' : timeAgoCreatedAt }}</span>
       </div>
       <FormButton
         v-if="!isLoaded"
@@ -46,9 +46,9 @@
         class="opacity-0 group-hover:opacity-100 transition"
         @click.stop="handleViewChanges"
       >
-        View Changes
+        视图的变化
       </FormButton>
-      <FormButton v-else size="xs" text disabled>Currently Viewing</FormButton>
+      <FormButton v-else size="xs" text disabled>当前浏览</FormButton>
     </div>
     <!-- Main stuff -->
     <div class="flex items-center space-x-1 pl-5">

@@ -101,7 +101,7 @@
       </ViewerControlsButtonToggle>
       <!-- 点击右边树收缩 -->
       <ViewerControlsButtonToggle
-        v-tippy="explorerShortcut"
+        v-tippy="structureShortcut"
         :active="tourStage.isStructure"
         @click="clickIsStructure()"
       >
@@ -141,9 +141,10 @@
         <ViewerControlsButtonToggle
           v-tippy="zoomExtentsShortcut"
           flat
+          secondary
           @click="trackAndzoomExtentsOrSelection()"
         >
-          <ArrowsPointingOutIcon class="h-5 w-5" />
+          <ArrowsPointingOutIcon class="h-4 w-4 mt-2" />
         </ViewerControlsButtonToggle>
 
         <!-- Projection type -->
@@ -155,8 +156,20 @@
           :active="isOrthoProjection"
           @click="trackAndtoggleProjection()"
         >
-          <IconPerspective v-if="isOrthoProjection" class="h-4 w-4" />
-          <IconPerspectiveMore v-else class="h-4 w-4" />
+          <!-- <IconPerspective v-if="isOrthoProjection" class="h-4 w-4" /> -->
+          <!-- <IconPerspectiveMore class="h-4 w-4" /> -->
+          <img
+            v-if="isOrthoProjection"
+            src="~~/assets/images/model/Projection1.svg"
+            class="h-4"
+            alt="Projection"
+          />
+          <img
+            v-else
+            src="~~/assets/images/model/Projection2.svg"
+            class="h-4"
+            alt="Projection"
+          />
         </ViewerControlsButtonToggle>
 
         <!-- Section Box -->
@@ -171,16 +184,16 @@
         </ViewerControlsButtonToggle>
 
         <!-- Sun and lights -->
-        <ViewerSunMenu v-tippy="'Light Controls'" />
+        <ViewerSunMenu v-tippy="'光控制'" />
 
         <!-- Explosion -->
-        <ViewerExplodeMenu v-tippy="'Explode'" />
+        <ViewerExplodeMenu v-tippy="'爆炸'" />
 
         <!-- Views -->
-        <ViewerViewsMenu v-tippy="'Views'" />
+        <ViewerViewsMenu v-tippy="'查看'" />
 
         <!-- Settings -->
-        <ViewerSettingsMenu />
+        <ViewerSettingsMenu v-tippy="'设置'" />
       </ViewerControlsButtonGroup>
     </div>
     <div
@@ -293,22 +306,26 @@ const {
 } = useInjectedViewerInterfaceState()
 
 const modelsShortcut = ref(
-  `Models (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'm'])})`
+  `视图 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'm'])})`
 )
 const discussionsShortcut = ref(
-  `Discussions (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 't'])})`
+  `讨论 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 't'])})`
 )
 const zoomExtentsShortcut = ref(
-  `Zoom Extents (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'Space'])})`
+  `放大 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'Space'])})`
 )
 const projectionShortcut = ref(
-  `Projection (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'p'])})`
+  `投影 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'p'])})`
 )
 const sectionBoxShortcut = ref(
-  `Section Box (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'b'])})`
+  `分箱 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'b'])})`
 )
 const tableShortcut = ref(
-  `Scene Explorer (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'l'])})`
+  `显示/隐藏表格 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'l'])})`
+)
+
+const structureShortcut = ref(
+  `显示/隐藏结构树 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'k'])})`
 )
 
 const toggleActiveControl = (control: ActiveControl) => {
