@@ -7,7 +7,7 @@
         :icon-right="showVisibilityOptions ? ChevronUpIcon : ChevronDownIcon"
         @click="showVisibilityOptions = !showVisibilityOptions"
       >
-        Discussion Visibility Options
+        讨论可见性选项
       </FormButton>
     </template>
     <div class="flex flex-col px-1">
@@ -22,7 +22,7 @@
             text
             @click="hideBubbles = !hideBubbles"
           >
-            Show In 3D Model
+            在3D模型中显示
           </FormButton>
         </div>
         <div>
@@ -33,7 +33,7 @@
             :disabled="commentThreadsMetadata?.totalArchivedCount === 0"
             @click="includeArchived = includeArchived ? undefined : 'includeArchived'"
           >
-            {{ includeArchived ? 'Hide' : 'Show' }} Resolved ({{
+            {{ includeArchived ? '隐藏' : '显示' }} 决定 ({{
               commentThreadsMetadata?.totalArchivedCount
             }})
           </FormButton>
@@ -47,7 +47,7 @@
               loadedVersionsOnly = loadedVersionsOnly ? undefined : 'loadedVersionsOnly'
             "
           >
-            Exclude Other Versions
+            排除其他版本
           </FormButton>
         </div>
       </div>

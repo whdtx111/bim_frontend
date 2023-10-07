@@ -23,7 +23,7 @@
                 refreshColorsIfSetOrActiveFilterIsNumeric()
             "
           >
-            Reset
+            重置
           </FormButton>
         </div>
         <div>

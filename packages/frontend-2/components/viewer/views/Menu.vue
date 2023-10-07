@@ -86,10 +86,10 @@ const setView = (v: CanonicalView | SpeckleView) => {
 }
 
 const canonicalViews = [
-  { name: 'Top' },
-  { name: 'Front' },
-  { name: 'Left' },
-  { name: 'Back' },
-  { name: 'Right' }
+  { name: '上方' },
+  { name: '前方' },
+  { name: '左方' },
+  { name: '后方' },
+  { name: '右方' }
 ]
 </script>

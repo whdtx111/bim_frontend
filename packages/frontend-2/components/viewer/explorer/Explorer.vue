@@ -8,7 +8,7 @@
           :icon-left="BarsArrowDownIcon"
           @click="expandLevel++"
         >
-          Unfold
+          展开
         </FormButton>
         <FormButton
           size="xs"
@@ -17,7 +17,7 @@
           :disabled="expandLevel <= -1 && manualExpandLevel <= -1"
           @click="collapse()"
         >
-          Collapse
+          收缩
         </FormButton>
       </template>
       <div v-if="rootNodes.length !== 0" class="relative flex flex-col space-y-2 py-2">

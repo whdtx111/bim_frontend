@@ -22,12 +22,12 @@
             v-model="intensity"
             class="h-2 mr-2"
             type="range"
-            name="intensity"
+            name="强度"
             min="1"
             max="10"
             step="0.05"
           />
-          <label class="text-sm text-foreground-2" for="intensity">Intensity</label>
+          <label class="text-sm text-foreground-2 w-7" for="intensity">强度</label>
         </div>
         <div class="flex items-center space-x-1">
           <input
@@ -35,12 +35,12 @@
             v-model="elevation"
             class="h-2 mr-2"
             type="range"
-            name="elevation"
+            name="高度"
             min="0"
             :max="Math.PI"
             step="0.05"
           />
-          <label class="text-sm text-foreground-2" for="elevation">Elevation</label>
+          <label class="text-sm text-foreground-2" for="elevation">高度</label>
         </div>
         <div class="flex items-center space-x-1">
           <input
@@ -48,12 +48,12 @@
             v-model="azimuth"
             class="h-2 mr-2"
             type="range"
-            name="azimuth"
+            name="方位"
             :min="-Math.PI * 0.5"
             :max="Math.PI * 0.5"
             step="0.05"
           />
-          <label class="text-sm text-foreground-2" for="azimuth">Azimuth</label>
+          <label class="text-sm text-foreground-2" for="azimuth">方位</label>
         </div>
         <div class="flex items-center space-x-1">
           <input
@@ -61,12 +61,12 @@
             v-model="indirectLightIntensity"
             class="h-2 mr-2"
             type="range"
-            name="indirect"
+            name="环绕"
             min="0"
             max="5"
             step="0.05"
           />
-          <label class="text-sm text-foreground-2" for="indirect">Indirect</label>
+          <label class="text-sm text-foreground-2" for="indirect">环绕</label>
         </div>
       </PopoverPanel>
     </Transition>

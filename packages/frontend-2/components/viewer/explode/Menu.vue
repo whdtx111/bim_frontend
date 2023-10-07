@@ -23,12 +23,12 @@
             v-model="explodeFactor"
             class="h-2 mr-2"
             type="range"
-            name="intensity"
+            name="强度"
             min="0"
             max="1"
             step="0.01"
           />
-          <label class="text-sm text-foreground-2" for="intensity">Intensity</label>
+          <label class="text-sm text-foreground-2 w-7" for="intensity">强度</label>
         </div>
       </PopoverPanel>
     </Transition>

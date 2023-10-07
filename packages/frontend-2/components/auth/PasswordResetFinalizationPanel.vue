@@ -2,7 +2,7 @@
   <LayoutPanel form class="mx-auto max-w-screen-md" @submit="onSubmit">
     <template #header>
       <span class="h5 font-medium leading-7">
-        One step closer to resetting your password.
+        离重置密码又近了一步。
       </span>
     </template>
     <template #default>
@@ -26,7 +26,7 @@
       </div>
     </template>
     <template #footer>
-      <FormButton submit full-width :disabled="loading">Save new password</FormButton>
+      <FormButton submit full-width :disabled="loading">保存新密码</FormButton>
     </template>
   </LayoutPanel>
 </template>

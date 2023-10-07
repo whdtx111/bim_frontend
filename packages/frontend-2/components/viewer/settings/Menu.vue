@@ -16,10 +16,10 @@
       <PopoverPanel
         class="absolute translate-x-0 left-12 bottom-14 p-2 bg-foundation max-h-64 simple-scrollbar overflow-y-auto outline outline-2 outline-primary-muted rounded-lg shadow-lg overflow-hidden flex flex-col space-y-2"
       >
-        <div class="text-sm text-foreground-2 text-left">Local Settings</div>
+        <div class="text-sm text-foreground-2 text-left">本地设置</div>
         <div class="flex items-center space-x-2 w-44">
           <span class="text-xs text-left">
-            Prevent camera from going under the model
+            防止相机进入模型下方
           </span>
           <FormButton
             size="xs"

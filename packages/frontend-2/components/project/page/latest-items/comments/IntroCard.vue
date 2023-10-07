@@ -31,13 +31,13 @@
       </template>
     </div>
     <div class="text-foreground text-center">
-      <div>Speckle allows for real time discussions straight in your 3D model.</div>
+      <div>斑点允许实时讨论直接在您的3D模型。</div>
       <div v-if="!small" class="text-xs text-foreground-2">
-        Head over to a model and start coordinating right away!
+        前往模型并立即开始协调!
       </div>
       <div v-else class="mt-2">
         <FormButton :icon-left="PlusIcon" @click="() => $emit('new-discussion')">
-          New discussion
+          新的讨论
         </FormButton>
       </div>
     </div>
