@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col space-y-4">
     <div class="text-foreground normal">
-      Add objects from the current project by their IDs or an Object URL.
+      通过当前项目的id或对象URL添加对象。
     </div>
     <form
       class="flex flex-col space-y-4 sm:space-y-0 sm:flex-row sm:space-x-4 w-full"
@@ -14,10 +14,10 @@
         size="lg"
         :custom-icon="CubeIcon"
         :rules="[isRequired, isValidValue]"
-        placeholder="Comma-delimited object IDs or an URL to an object(-s)"
+        placeholder="以逗号分隔的对象id或对象的URL (-s)"
         auto-focus
       />
-      <FormButton :icon-left="PlusIcon" size="lg" submit>Add</FormButton>
+      <FormButton class="w-32" :icon-left="PlusIcon" size="lg" submit>新增</FormButton>
     </form>
   </div>
 </template>

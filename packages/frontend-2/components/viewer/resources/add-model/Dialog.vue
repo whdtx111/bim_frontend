@@ -1,7 +1,7 @@
 <template>
   <LayoutDialog v-model:open="open">
     <div class="flex flex-col space-y-4">
-      <div class="h4 text-foreground font-bold">Add model</div>
+      <div class="h4 text-foreground font-bold">添加模型</div>
       <LayoutTabs v-slot="{ activeItem }" :items="tabItems">
         <ViewerResourcesAddModelDialogModelTab
           v-if="activeItem.id === 'model'"
@@ -29,8 +29,8 @@ const props = defineProps<{
 }>()
 
 const tabItems = ref<LayoutTabItem[]>([
-  { title: 'By model', id: 'model' },
-  { title: 'By object URL', id: 'object' }
+  { title: '按模型', id: 'model' },
+  { title: '按对象URL', id: 'object' }
 ])
 
 const open = computed({
