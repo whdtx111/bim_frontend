@@ -7,7 +7,7 @@
         <h1 class="h1 font-bold">{{ error.statusCode || 500 }}</h1>
         <h2 class="h3 text-foreground-2">{{ capitalize(error.message || '') }}</h2>
         <div v-if="isDev && error.stack" class="max-w-xl" v-html="error.stack" />
-        <FormButton :to="homeRoute" size="xl">Go Home</FormButton>
+        <FormButton :to="homeRoute" size="xl">去首页</FormButton>
       </div>
     </NuxtLayout>
     <SingletonManagers />

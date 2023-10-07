@@ -49,7 +49,7 @@
           <div class="relative w-80 flex pt-3">
             <div class="flex-grow flex items-center">
               <FormButton
-                v-tippy="'Previous'"
+                v-tippy="'以前的'"
                 size="sm"
                 :icon-left="ChevronLeftIcon"
                 text
@@ -57,7 +57,7 @@
                 @click="emit('prev', props.modelValue)"
               ></FormButton>
               <FormButton
-                v-tippy="'Next'"
+                v-tippy="'下一个'"
                 size="sm"
                 :icon-left="ChevronRightIcon"
                 text
@@ -67,7 +67,7 @@
               <div class="flex-grow"></div>
               <FormButton
                 v-show="isDragged"
-                v-tippy="'Pop In'"
+                v-tippy="'前进'"
                 size="sm"
                 :icon-left="ArrowTopRightOnSquareIcon"
                 text
@@ -78,7 +78,7 @@
             </div>
             <div>
               <FormButton
-                v-tippy="modelValue.archived ? 'Unresolve' : 'Resolve'"
+                v-tippy="modelValue.archived ? '撤回' : '确定'"
                 size="sm"
                 :icon-left="
                   modelValue.archived ? CheckCircleIcon : CheckCircleIconOutlined
@@ -90,7 +90,7 @@
                 @click="toggleCommentResolvedStatus()"
               ></FormButton>
               <FormButton
-                v-tippy="'Copy link'"
+                v-tippy="'复制链接'"
                 size="sm"
                 :icon-left="LinkIcon"
                 text
@@ -117,7 +117,7 @@
               >
                 <span>Conversation started in a different version.</span>
                 <FormButton
-                  v-tippy="'Load thread context'"
+                  v-tippy="'加载线程上下文'"
                   size="xs"
                   text
                   @click="onLoadThreadContext"

@@ -38,9 +38,9 @@
           <div class="flex items-center space-x-2 grow">
             <FormTextInput
               v-model="search"
-              name="modelsearch"
+              name="模式搜索"
               :show-label="false"
-              placeholder="Search"
+              placeholder="搜索"
               color="foundation"
               wrapper-classes="grow lg:w-60"
               :show-clear="search !== ''"
@@ -49,7 +49,7 @@
             ></FormTextInput>
             <LayoutGridListToggle
               v-model="gridOrList"
-              v-tippy="'Swap Grid/Card View'"
+              v-tippy="'交换网格/卡片视图'"
             />
           </div>
           <div class="flex items-center space-x-2">
@@ -60,7 +60,7 @@
               class="grow"
               @click="trackFederateAll"
             >
-              View all in 3D
+              全部以3D方式查看
             </FormButton>
             <FormButton
               v-if="canContribute"
@@ -68,7 +68,7 @@
               :icon-left="PlusIcon"
               @click="showNewDialog = true"
             >
-              New
+              新增
             </FormButton>
           </div>
         </div>
@@ -117,7 +117,7 @@ const search = ref('')
 const debouncedSearch = ref('')
 const showNewDialog = ref(false)
 const showLoadingBar = ref(false)
-const title = ref('Models')
+const title = ref('模型')
 
 const gridOrList = useProjectPageItemViewType(title.value)
 

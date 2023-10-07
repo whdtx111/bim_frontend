@@ -46,8 +46,8 @@
                 v-tippy="
                   `${
                     user.sessionId === spotlightUserSessionId
-                      ? 'Stop Following'
-                      : 'Follow'
+                      ? '停止关注'
+                      : '跟随'
                   } ${user.user.name}`
                 "
                 :user="user.user"

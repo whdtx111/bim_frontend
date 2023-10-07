@@ -24,7 +24,7 @@
         </div> -->
         <div class="text-xs text-foreground-2 flex items-center">
           <ClockIcon class="w-4 h-4 mr-1" />
-          updated&nbsp;
+          更新&nbsp;
           <b>{{ updatedAt }}</b>
         </div>
       </div>

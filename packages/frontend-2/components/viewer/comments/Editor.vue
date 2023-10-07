@@ -17,7 +17,7 @@
           isDraggingFiles ? 'border-success' : 'border-transparent'
         ]"
         :autofocus="autofocus"
-        :placeholder="prompt || 'Press enter to send'"
+        :placeholder="prompt || '按enter键进行关闭'"
         :schema-options="{ multiLine: false }"
         :disabled="disabled"
         :project-id="projectId"

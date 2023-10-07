@@ -37,7 +37,7 @@ events.json
 *.cpuprofile
 
 # Optional eslint cache
-.eslintcache
+# .eslintcache
 
 .pnp.*
 .yarn/*

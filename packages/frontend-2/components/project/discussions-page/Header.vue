@@ -7,11 +7,11 @@
       ></HeaderNavLink>
       <HeaderNavLink
         :to="projectDiscussionsRoute(project.id)"
-        name="Discussions"
+        name="讨论"
       ></HeaderNavLink>
     </Portal>
     <div class="flex justify-between items-center mb-4">
-      <h1 class="block h4 font-bold">Discussions</h1>
+      <h1 class="block h4 font-bold">讨论</h1>
       <div class="space-x-2 flex items-center">
         <FormCheckbox
           v-model="finalIncludeArchived"
@@ -21,7 +21,7 @@
         />
         <LayoutGridListToggle
           v-model="finalGridOrList"
-          v-tippy="'Swap Grid/Card View'"
+          v-tippy="'交换网格/卡片视图'"
           class="shrink-0"
         />
       </div>

@@ -3,7 +3,7 @@
     <template #top>
       <div class="flex space-x-1.5 items-center">
         <CubeIcon class="h-5 w-5" />
-        <span class="text-sm">Models</span>
+        <span class="text-sm">视图</span>
       </div>
     </template>
     <template #bottom>

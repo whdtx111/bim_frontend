@@ -3,7 +3,7 @@
     <template #top>
       <div class="flex space-x-1.5 items-center">
         <ArrowPathRoundedSquareIcon class="h-5 w-5" />
-        <span class="text-xs">Versions</span>
+        <span class="text-xs">版本</span>
       </div>
     </template>
     <template #bottom>

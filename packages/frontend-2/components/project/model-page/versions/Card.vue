@@ -50,7 +50,7 @@
             v-model="checkboxModel"
             v-tippy="
               selectionDisabled
-                ? `To select this version you must be its or its project's owner`
+                ? `要选择此版本，您必须是其或其项目的所有者`
                 : undefined
             "
             name="selected"

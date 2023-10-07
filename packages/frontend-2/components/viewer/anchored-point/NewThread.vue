@@ -10,7 +10,7 @@
   >
     <div class="relative">
       <button
-        v-tippy="!modelValue.isExpanded ? 'New Comment' : 'Close'"
+        v-tippy="!modelValue.isExpanded ? '新增评论' : '关闭'"
         :class="`bg-foundation-2 ${
           modelValue.isExpanded ? 'outline outline-2 outline-primary' : ''
         } rounded-tr-full rounded-tl-full rounded-br-full w-8 h-8 -top-10 absolute flex justify-center items-center hover:shadow-md`"
@@ -31,7 +31,7 @@
           <ViewerCommentsEditor
             ref="editor"
             v-model="commentValue"
-            prompt="Press enter to comment"
+            prompt="按enter键进行注释"
             max-height="300px"
             autofocus
             :disabled="isPostingNewThread"
@@ -41,7 +41,7 @@
           <div class="w-full flex justify-end p-2 space-x-2">
             <div class="space-x-2">
               <FormButton
-                v-tippy="'Attach'"
+                v-tippy="'附加'"
                 :icon-left="PaperClipIcon"
                 hide-text
                 text

@@ -25,7 +25,7 @@
       >
         <FormTextInput
           v-model="search"
-          name="modelsearch"
+          name="模式搜索"
           :show-label="false"
           placeholder="搜索内容"
           color="foundation"

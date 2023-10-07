@@ -4,7 +4,7 @@
       <div class="flex justify-between items-center w-full">
         <div>
           <FormButton
-            v-tippy="'Change Filter'"
+            v-tippy="'更改文件'"
             text
             size="xs"
             :icon-right="showAllFilters ? ChevronUpIcon : ChevronDownIcon"
@@ -28,7 +28,7 @@
         </div>
         <div>
           <FormButton
-            v-tippy="'Toggle coloring'"
+            v-tippy="'切换着色'"
             size="xs"
             text
             @click="toggleColors()"

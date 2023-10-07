@@ -40,7 +40,7 @@
       </div>
       <FormButton
         v-if="!isLoaded"
-        v-tippy="'Shows a summary of added, deleted and changed elements.'"
+        v-tippy="'显示添加、删除和更改元素的摘要。'"
         size="xs"
         text
         class="opacity-0 group-hover:opacity-100 transition"

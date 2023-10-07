@@ -9,7 +9,7 @@
     <div class="flex justify-between items-center">
       <UserAvatarGroup :users="threadAuthors" />
       <FormButton
-        v-tippy="thread.archived ? 'Unresolve' : 'Resolve'"
+        v-tippy="thread.archived ? '撤回' : '确定'"
         size="sm"
         :icon-left="thread.archived ? CheckCircleIcon : CheckCircleIconOutlined"
         text
@@ -35,10 +35,7 @@
         thread.replies.totalCount > 0 ? 'text-primary' : 'text-foreground-2'
       } mb-1`"
     >
-      <span
-        v-if="!isThreadResourceLoaded"
-        v-tippy="'Conversation started in a different version.'"
-      >
+      <span v-if="!isThreadResourceLoaded" v-tippy="'谈话开始于一个不同的版本。'">
         <ExclamationCircleIcon class="w-4 h-4" />
       </span>
       <span>
