@@ -1,12 +1,12 @@
 <template>
   <LayoutDialog v-model:open="open" max-width="lg">
     <form class="flex flex-col text-foreground" @submit="onSubmit">
-      <div class="h4 font-bold mb-4">Create new project</div>
+      <div class="h4 font-bold mb-4">创建新项目</div>
       <div class="flex flex-col space-y-3 mb-6">
         <FormTextInput
           name="name"
-          label="Project name"
-          placeholder="Project name"
+          label="项目名称"
+          placeholder="项目名称"
           size="lg"
           :rules="[isRequired, isStringOfLength({ maxLength: 512 })]"
           show-required
@@ -14,8 +14,8 @@
         />
         <FormTextArea
           name="description"
-          label="Project description"
-          placeholder="Description (optional)"
+          label="项目描述"
+          placeholder="描述(可选)"
           size="lg"
           :rules="[isStringOfLength({ maxLength: 65536 })]"
         />
@@ -28,8 +28,8 @@
           class="sm:max-w-none w-full sm:w-80"
         />
         <div class="space-x-2">
-          <FormButton text color="secondary" @click="open = false">Cancel</FormButton>
-          <FormButton submit>Create project</FormButton>
+          <FormButton text color="secondary" @click="open = false">取消</FormButton>
+          <FormButton submit>创建项目</FormButton>
         </div>
       </div>
     </form>

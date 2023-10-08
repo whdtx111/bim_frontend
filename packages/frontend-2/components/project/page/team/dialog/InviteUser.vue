@@ -2,14 +2,14 @@
   <div class="flex flex-col space-y-4">
     <div class="h4 font-bold flex items-center space-x-2">
       <UserPlusIcon class="w-6 h-6" />
-      <span>Invite</span>
+      <span>邀请</span>
     </div>
     <div class="flex flex-col space-y-4">
       <FormTextInput
         v-model="search"
         name="search"
         size="xl"
-        placeholder="search by username or email"
+        placeholder="搜索用户名或电子邮件"
         input-classes="pr-[100px]"
       >
         <template #input-right>
@@ -25,7 +25,7 @@
               <UserAvatar :user="user" />
               <span class="grow truncate">{{ user.name }}</span>
               <FormButton :disabled="loading" @click="onInviteUser(user)">
-                Invite
+                邀请
               </FormButton>
             </div>
           </template>
@@ -38,7 +38,7 @@
               :disabled="loading"
               @click="() => onInviteUser(selectedEmails || [])"
             >
-              Invite
+              邀请
             </FormButton>
           </div>
         </template>

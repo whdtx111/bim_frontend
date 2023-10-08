@@ -47,18 +47,18 @@ const items = ref<
 >({
   [ProjectVisibility.Public]: {
     id: ProjectVisibility.Public,
-    description: 'Project will be visible to everyone',
-    title: 'Discoverable'
+    description: '项目将对所有人可见',
+    title: '可发现的'
   },
   [ProjectVisibility.Unlisted]: {
     id: ProjectVisibility.Unlisted,
-    description: 'Anyone with the link will be able to view',
-    title: 'Link Shareable'
+    description: '任何有链接的人都能看到',
+    title: '连接共享'
   },
   [ProjectVisibility.Private]: {
     id: ProjectVisibility.Private,
-    description: 'Only team members will have access',
-    title: 'Private'
+    description: '只有团队成员才能访问',
+    title: '私人的'
   }
 })
 

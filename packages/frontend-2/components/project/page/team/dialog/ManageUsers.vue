@@ -3,7 +3,7 @@
     <!-- <div class="h4 font-bold">{{ isOwner ? 'Manage Your Team' : 'Team' }}</div> -->
     <div class="h4 font-bold flex items-center space-x-2">
       <UsersIcon class="w-6 h-6" />
-      <span>Team</span>
+      <span>团队</span>
     </div>
     <div class="flex flex-col space-y-4">
       <div
