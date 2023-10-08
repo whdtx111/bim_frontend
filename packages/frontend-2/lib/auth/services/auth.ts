@@ -9,6 +9,7 @@ import { speckleWebAppId } from '~~/lib/auth/helpers/strategies'
 // TODO: Should these differ from the old frontend values?
 const appId = speckleWebAppId
 const appSecret = speckleWebAppId
+const NUXT_PUBLIC_API_USER_LOGIN = process.env.NUXT_PUBLIC_API_USER_LOGIN
 
 type LoginParams = {
   apiOrigin: string
@@ -80,7 +81,7 @@ export async function getTokenFromPhone(params: LoginParams) {
     .join('&')
 
   // 构建包含参数的完整 URL
-  const url = `http://10.5.58.132:30318/sp/user/login?${queryString}`
+  const url = `${NUXT_PUBLIC_API_USER_LOGIN}/sp/user/login?${queryString}`
 
   const res = await fetch(url)
   const body = (await res.json()) as {

@@ -48,7 +48,7 @@
         <FormTextInput
           v-model="searchString"
           name="filter search"
-          placeholder="Search for a property"
+          placeholder="搜索属性"
           size="sm"
           :show-clear="!!searchString"
         />
