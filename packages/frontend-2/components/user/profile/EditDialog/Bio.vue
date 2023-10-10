@@ -2,14 +2,14 @@
   <div class="flex flex-col space-y-4">
     <div class="h4 font-bold flex items-center space-x-2">
       <InformationCircleIcon class="w-6 h-6" />
-      <span>Bio</span>
+      <span>个人信息</span>
     </div>
     <div class="flex flex-col space-y-4">
       <!-- <LazyUserAvatarEditor class="w-6/12 self-center" /> -->
       <UserAvatarEditable class="w-6/12 self-center" :user="user" />
       <FormTextInput
         v-model="name"
-        label="Name"
+        label="名称"
         name="name"
         placeholder="John Doe"
         :custom-icon="UserIcon"
@@ -20,9 +20,9 @@
       />
       <FormTextInput
         v-model="company"
-        label="Company"
+        label="公司"
         name="company"
-        placeholder="Example Ltd."
+        placeholder="有限公司的例子。"
         :custom-icon="BriefcaseIcon"
         show-label
         :rules="[isStringOfLength({ maxLength: 512 })]"
@@ -31,9 +31,9 @@
       <FormTextArea
         v-model="bio"
         name="bio"
-        label="Bio"
+        label="个人信息"
         show-label
-        placeholder="Tell everyone a little bit about yourself!"
+        placeholder="告诉每个人一点关于你自己的事情!"
         :rules="[isStringOfLength({ maxLength: 2048 })]"
         @change="save"
       />

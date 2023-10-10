@@ -44,11 +44,11 @@ export const commentPermissionsSelectItems: Record<
 > = {
   [CommentPermissions.Anyone]: {
     id: CommentPermissions.Anyone,
-    title: 'Anyone can comment'
+    title: '任何人都可以评论'
   },
   [CommentPermissions.TeamMembersOnly]: {
     id: CommentPermissions.TeamMembersOnly,
-    title: 'Only team members can comment'
+    title: '只有团队成员可以评论'
   }
 }
 

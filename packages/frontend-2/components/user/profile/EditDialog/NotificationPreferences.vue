@@ -2,12 +2,12 @@
   <div class="flex flex-col space-y-4">
     <div class="h4 font-bold flex items-center space-x-2">
       <BellIcon class="w-6 h-6" />
-      <span>Notification preferences</span>
+      <span>通知偏好</span>
     </div>
     <table class="table-auto">
       <thead class="text-foreground-2 border-b">
         <tr>
-          <th>Notification type</th>
+          <th>通知类型</th>
           <th v-for="channel in notificationChannels" :key="channel">
             {{ capitalize(channel) }}
           </th>
@@ -56,10 +56,10 @@ const props = defineProps<{
 const { mutate, loading } = useUpdateNotificationPreferences()
 
 const notificationTypeMapping = ref({
-  activityDigest: 'Weekly activity digest',
-  mentionedInComment: 'Mentioned in comment',
-  newStreamAccessRequest: 'Stream access request',
-  streamAccessRequestApproved: 'Stream access request approved'
+  activityDigest: '每周活动摘要',
+  mentionedInComment: '评论中提到',
+  newStreamAccessRequest: '流访问请求',
+  streamAccessRequestApproved: '流访问请求已获批准'
 } as Record<string, string>)
 
 const localPreferences = ref({} as NotificationPreferences)

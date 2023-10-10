@@ -34,7 +34,6 @@
           <ElIcon class="mt-0.5"><ArrowRight /></ElIcon>
         </NuxtLink>
         <NuxtLink
-          :to="'/dacp/1804212612/models/32dda418dd'"
           class="flex items-center text-sm ml-2.5"
           active-class="text-primary font-bold"
         >

@@ -40,7 +40,7 @@
       </span>
       <span>
         {{ thread.replies.totalCount }}
-        {{ thread.replies.totalCount === 1 ? 'reply' : 'replies' }}
+        {{ thread.replies.totalCount === 1 ? '回复' : '回答' }}
       </span>
       <span class="text-foreground-2 text-xs">
         {{ formattedDate }}

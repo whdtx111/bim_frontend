@@ -24,7 +24,7 @@
           {{ updatedAt }}
           <span class="ml-4 text-xs font-bold text-primary">
             {{ thread.repliesCount.totalCount }}
-            {{ thread.repliesCount.totalCount === 1 ? 'reply' : 'replies' }}
+            {{ thread.repliesCount.totalCount === 1 ? '回复' : '回答' }}
           </span>
         </span>
       </div>

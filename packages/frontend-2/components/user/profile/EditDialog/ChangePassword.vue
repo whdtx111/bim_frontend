@@ -1,12 +1,12 @@
 <template>
-  <LayoutDisclosure title="Change password" :icon="LockClosedIcon">
+  <LayoutDisclosure title="更改密码" :icon="LockClosedIcon">
     <div class="flex flex-col space-y-4">
       <div>
-        Press the button below to start the password reset process. Once pressed, you
-        will receive an e-mail with further instructions.
+        按下面的按钮开始密码重置过程。一旦被逼问，
+        你将收到一封带有进一步指示的电子邮件
       </div>
       <div class="flex justify-end">
-        <FormButton size="sm" @click="onClick">Reset password</FormButton>
+        <FormButton size="sm" @click="onClick">重置密码</FormButton>
       </div>
     </div>
   </LayoutDisclosure>
