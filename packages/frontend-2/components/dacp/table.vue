@@ -37,123 +37,25 @@
           :header-height="28"
           :row-height="24"
           header-class="text-xs"
+          cache="10"
+          :border="true"
         />
       </template>
     </ElAutoResizer>
   </div>
 </template>
 <script setup lang="ts">
-const generateColumns = (length = 10, prefix = 'column-') =>
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  Array.from({ length }).map((_, columnIndex) => ({
-    // ...props,
-    key: `${prefix}${columnIndex}`,
-    dataKey: `${prefix}${columnIndex}`,
-    title: `Column ${columnIndex}`,
-    width: 150
-  }))
-
-const generateData = (
-  columns: ReturnType<typeof generateColumns>,
-  length = 200,
-  prefix = 'row-'
-) =>
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  Array.from({ length }).map((_, rowIndex) => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return columns.reduce(
-      (rowData, column, columnIndex) => {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        rowData[column.dataKey] = `Row ${rowIndex} - Col ${columnIndex}`
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-        return rowData
-      },
-      {
-        id: `${prefix}${rowIndex}`,
-        parentId: null
-      }
-    )
-  })
-
-const columns = [
-  {
-    key: 'aa',
-    dataKey: 'aa',
-    title: '对象标签',
-    width: 150
-  },
-  {
-    key: 'aa',
-    dataKey: 'aa',
-    title: '执行_单位',
-    width: 150
-  },
-  {
-    key: 'aa',
-    dataKey: 'aa',
-    title: '位置_代码',
-    width: 150
-  },
-  {
-    key: 'aa',
-    dataKey: 'aa',
-    title: 'Uniclass 1级',
-    width: 150
-  },
-  {
-    key: 'aa',
-    dataKey: 'aa',
-    title: 'Uniclass 2级',
-    width: 150
-  },
-  {
-    key: 'aa',
-    dataKey: 'aa',
-    title: '清单_代码',
-    width: 150
-  },
-  {
-    key: 'aa',
-    dataKey: 'aa',
-    title: '技术规范施工',
-    width: 150
-  },
-  {
-    key: 'aa',
-    dataKey: 'aa',
-    title: 'Uniclass 2级',
-    width: 150
-  },
-  {
-    key: 'aa',
-    dataKey: 'aa',
-    title: '族和类型',
-    width: 150
-  },
-  {
-    key: 'aa',
-    dataKey: 'aa',
-    title: '描述',
-    width: 150
-  },
-  {
-    key: 'aa',
-    dataKey: 'aa',
-    title: '区域（m2)',
-    width: 150
-  },
-  {
-    key: 'aa',
-    dataKey: 'aa',
-    title: '量化_单位',
-    width: 150
-  },
-  {
-    key: 'aa',
-    dataKey: 'aa',
-    title: '颜色',
-    width: 150
+import gpcData from './data.json'
+let columns = ref([]) as any
+// let data = ref([]) as any
+const { headerVOList, parameterData } = gpcData.data
+columns.value = headerVOList.map((item: any) => {
+  return {
+    title: item.name,
+    key: item.value,
+    dataKey: item.value,
+    width: item.name.length * 20
   }
-]
-const data = generateData(columns, 1000)
+})
+const data = parameterData
 </script>

@@ -26,7 +26,7 @@
           <!-- Empty state -->
           <div v-if="resourceItems.length === 0">
             <div class="flex items-center py-3 px-2">
-              <div class="text-sm text-foreground-2">No models loaded.</div>
+              <div class="text-sm text-foreground-2">没有加载模型。</div>
               <div>
                 <FormButton
                   size="xs"
@@ -34,7 +34,7 @@
                   :icon-left="PlusIcon"
                   @click="openAddModel = true"
                 >
-                  Add
+                  添加
                 </FormButton>
                 <ViewerResourcesAddModelDialog v-model:open="openAddModel" />
               </div>
