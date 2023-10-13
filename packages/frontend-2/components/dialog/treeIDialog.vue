@@ -5,13 +5,14 @@
     title="数据列表预筛选"
     width="850px"
     align-center
+    @close="closeDialog"
   >
     <div class="flex items-center justify-between mb-6">
       <div class="flex items-center">
         <div class="text-gray-800 font-bold text-lg">Enclosing Bubble</div>
         <div class="text-base ml-4">选择显示的元数据类型</div>
       </div>
-      <ElButton type="primary" round>应用到列表</ElButton>
+      <ElButton type="primary" round @click="confirm">应用到列表</ElButton>
     </div>
     <ElTransfer
       v-model="SelectValue"
@@ -45,47 +46,50 @@
 </template>
 <script setup lang="ts">
 import type { VNode, VNodeProps } from 'vue'
+import {
+  ExplorerNode,
+  SpeckleObject,
+  SpeckleReference
+} from '~~/lib/common/helpers/sceneExplorer'
+import { getObjParameterList } from '~~/lib/auth/services/model'
+import gpcData from '~/components/dacp/data.json'
+
+const emit = defineEmits<{
+  (e: 'update:visible', val: boolean): void
+}>()
 
 interface Option {
   key: number
   label: string
-  disabled: boolean
 }
 const generateData = (): Option[] => {
   const data: Option[] = []
   for (let i = 1; i <= 15; i++) {
     data.push({
       key: i,
-      label: `Option ${i}`,
-      disabled: false
+      label: `Option ${i}`
     })
   }
   return data
 }
 const data = ref(generateData())
-const rightValue = ref([1])
 const SelectValue = ref([1])
 const selectArr = ref([1])
-const centerDialogVisible = ref(false)
+const headerList = ref()
+const tableData = useModelTableData().value
 
 const props = withDefaults(
   defineProps<{
     visible: boolean
+    treeItem: ExplorerNode
   }>(),
-  { visible: false }
+  { visible: false, treeItem: undefined }
 )
 
-const getVisible = computed(() => {
-  return props.visible
+const getVisible = computed({
+  get: () => props.visible,
+  set: (newVal) => emit('update:visible', newVal)
 })
-watch(
-  () => props.visible,
-  (newVal) => {
-    console.log(newVal)
-
-    centerDialogVisible.value = newVal
-  }
-)
 
 const renderFunc = (
   h: (type: string, props: VNodeProps | null, children?: string) => VNode,
@@ -142,7 +146,6 @@ const downFuc = () => {
     }
   })
   if (selectIndex === selectValue.length - 1) {
-    // this.$message({ message: '没有下移空间！', type: 'error' })
     ElMessage({
       message: '没有下移空间！',
       type: 'warning'
@@ -157,11 +160,53 @@ const rightCheck = (selectList: any, changeArr: any) => {
   // selectList 当前被选中的元素的 key 数组、changeArr选中状态发生变化的元素的 key 数组
   selectArr.value = JSON.parse(JSON.stringify(selectList))
 }
+
+// 关闭回调
+const closeDialog = () => {
+  emit('update:visible', false)
+}
+// 点击启用
+const confirm = () => {
+  if (SelectValue.value.length === 0) {
+    ElMessage({
+      message: '请选择预选表头后提交!',
+      type: 'warning'
+    })
+  }
+  const { headerVOList } = gpcData.data
+  const selectValue = SelectValue.value
+  console.log(props.treeItem)
+  console.log(SelectValue)
+  // 过滤后的表头
+  const filterHeader = headerVOList.filter((item: any) =>
+    selectValue.includes(item.value)
+  )
+  tableData.filterHeader = filterHeader
+}
+
+const getList = async () => {
+  // const { headerVOList, parameterData } = await getObjParameterList({
+  //   resourceId: '13ced14157'
+  // })
+  const { headerVOList, parameterData } = gpcData.data
+  tableData.tableHadel = headerVOList
+  tableData.tableList = parameterData
+  data.value = headerVOList.map((item: any) => {
+    return {
+      key: item.value,
+      label: item.name
+    }
+  })
+  console.log(data)
+}
+onMounted(async () => {
+  getList()
+})
 </script>
 
 <style scoped>
-:deep() {
-  .treeDialog {
+.treeDialog {
+  :deep() {
     .el-transfer-panel {
       width: 300px;
     }

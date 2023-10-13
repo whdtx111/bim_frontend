@@ -62,7 +62,7 @@
           <ViewerExplorerTreeItem
             :item-id="(rootNode.data?.id as string)"
             :tree-item="markRaw(rootNode)"
-            :sub-header="'Model Version'"
+            :sub-header="'模型版本'"
             :debug="false"
             :expand-level="expandLevel"
             :manual-expand-level="manualExpandLevel"

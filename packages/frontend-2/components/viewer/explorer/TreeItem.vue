@@ -60,7 +60,7 @@
                 @click.stop="setTreeVisible"
                 v-if="
                   (isSingleCollection || isMultipleCollection) &&
-                  typeof childrenLength === 'number'
+                  typeof childrenLength === 'number' && !subHeader
                 "
               >
                 <ElIcon><Tickets /></ElIcon>
@@ -116,7 +116,7 @@
             :manual-expand-level="manualExpandLevel"
             :debug="debug"
             :parent="treeItem"
-            @expanded="(e) => $emit('expanded', e)"
+            @expanded="(e: any) => $emit('expanded', e)"
           />
         </div>
       </div>
@@ -132,7 +132,7 @@
             :manual-expand-level="manualExpandLevel"
             :debug="debug"
             :parent="treeItem"
-            @expanded="(e) => $emit('expanded', e)"
+            @expanded="(e: any) => $emit('expanded', e)"
           />
         </div>
         <div v-if="itemCount <= singleCollectionItems.length" class="mb-2">
@@ -142,7 +142,7 @@
         </div>
       </div>
     </div>
-    <DialogTreeIDialog :visible="centerDialogVisible" />
+    <DialogTreeIDialog  v-model:visible="centerDialogVisible" :treeItem="treeItem"/>
   </div>
 </template>
 <script setup lang="ts">
@@ -165,27 +165,6 @@ import {
 } from '~~/lib/object-sidebar/helpers'
 import { containsAll } from '~~/lib/common/helpers/utils'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
-
-interface Option {
-  key: number
-  label: string
-  disabled: boolean
-}
-const generateData = (): Option[] => {
-  const data: Option[] = []
-  for (let i = 1; i <= 15; i++) {
-    data.push({
-      key: i,
-      label: `Option ${i}`,
-      disabled: false
-    })
-  }
-  return data
-}
-const data = ref(generateData())
-const rightValue = ref([1])
-const SelectValue = ref([1])
-const selectArr = ref([1])
 
 const centerDialogVisible = ref(false)
 
@@ -400,6 +379,6 @@ const isolateOrUnisolateObject = () => {
 }
 
 const setTreeVisible = () => {
-  centerDialogVisible.value = !centerDialogVisible
+  centerDialogVisible.value = !centerDialogVisible.value
 }
 </script>

@@ -45,16 +45,41 @@
   </div>
 </template>
 <script setup lang="ts">
-import gpcData from './data.json'
+import gpcData from '~/components/dacp/data.json'
 let columns = ref([]) as any
 // let data = ref([]) as any
 const { headerVOList, parameterData } = gpcData.data
+// 计算宽度
+const calcWidth = (row: any) => {
+  let flexWidth = 0
+  for (const char of row.label) {
+    if ((char >= 'A' && char <= 'Z') || (char >= 'a' && char <= 'z')) {
+      // 如果是英文字符，为字符分配8个单位宽度
+      flexWidth += 8
+    } else if (char >= '\u4e00' && char <= '\u9fa5') {
+      // 如果是中文字符，为字符分配20个单位宽度
+      flexWidth += 20
+    } else {
+      // 其他种类字符，为字符分配5个单位宽度
+      flexWidth += 5
+    }
+  }
+  if (flexWidth < 50) {
+    // 设置最小宽度
+    flexWidth = 200
+  }
+  if (flexWidth > 550) {
+    // 设置最大宽度
+    flexWidth = 250
+  }
+  return flexWidth + 'px'
+}
 columns.value = headerVOList.map((item: any) => {
   return {
     title: item.name,
     key: item.value,
     dataKey: item.value,
-    width: item.name.length * 20
+    width: calcWidth(item.name)
   }
 })
 const data = parameterData
