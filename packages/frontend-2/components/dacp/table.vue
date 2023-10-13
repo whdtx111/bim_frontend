@@ -46,13 +46,15 @@
 </template>
 <script setup lang="ts">
 import gpcData from '~/components/dacp/data.json'
+
+const tableData = useModelTableData().value
 let columns = ref([]) as any
 // let data = ref([]) as any
 const { headerVOList, parameterData } = gpcData.data
 // 计算宽度
-const calcWidth = (row: any) => {
+const calcWidth = (str: any) => {
   let flexWidth = 0
-  for (const char of row.label) {
+  for (const char of str) {
     if ((char >= 'A' && char <= 'Z') || (char >= 'a' && char <= 'z')) {
       // 如果是英文字符，为字符分配8个单位宽度
       flexWidth += 8
@@ -66,13 +68,13 @@ const calcWidth = (row: any) => {
   }
   if (flexWidth < 50) {
     // 设置最小宽度
-    flexWidth = 200
+    flexWidth = 100
   }
   if (flexWidth > 550) {
     // 设置最大宽度
-    flexWidth = 250
+    flexWidth = 300
   }
-  return flexWidth + 'px'
+  return flexWidth
 }
 columns.value = headerVOList.map((item: any) => {
   return {
@@ -82,5 +84,18 @@ columns.value = headerVOList.map((item: any) => {
     width: calcWidth(item.name)
   }
 })
+watch(
+  () => tableData.filterHeader,
+  (newVal, oldVal) => {
+    columns.value = newVal.map((item: any) => {
+      return {
+        title: item.name,
+        key: item.value,
+        dataKey: item.value,
+        width: calcWidth(item.name)
+      }
+    })
+  }
+)
 const data = parameterData
 </script>

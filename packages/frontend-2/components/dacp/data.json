@@ -4,6 +4,406 @@
   "data": {
     "headerVOList": [
       {
+        "name": "方向",
+        "value": "STRUCTURAL_BEAM_ORIENTATION"
+      },
+      {
+        "name": "剖面名称关键字",
+        "value": "STRUCTURAL_SECTION_NAME_KEY"
+      },
+      {
+        "name": "默认高程",
+        "value": "FAMILY_FREEINST_DEFAULT_ELEVATION"
+      },
+      {
+        "name": "elementId",
+        "value": "elementId"
+      },
+      {
+        "name": "横截面旋转",
+        "value": "STRUCTURAL_BEND_DIR_ANGLE"
+      },
+      {
+        "name": "工作集",
+        "value": "ELEM_PARTITION_PARAM"
+      },
+      {
+        "name": "终点标高偏移",
+        "value": "STRUCTURAL_BEAM_END1_ELEVATION"
+      },
+      {
+        "name": "Uniclass_Level_1-Nivel_1_Uniclass",
+        "value": "2e246a60-8ee8-4634-a371-3113ddcb5014"
+      },
+      {
+        "name": "端点延伸",
+        "value": "END_EXTENSION"
+      },
+      {
+        "name": "起点标高偏移",
+        "value": "STRUCTURAL_BEAM_END0_ELEVATION"
+      },
+      {
+        "name": "腹杆厚度",
+        "value": "STRUCTURAL_SECTION_ISHAPE_WEBTHICKNESS"
+      },
+      {
+        "name": "IsExternal",
+        "value": "88e6f3d6-b599-463e-91c4-52ca09fe015b"
+      },
+      {
+        "name": "端点连接缩进",
+        "value": "END_JOIN_CUTBACK"
+      },
+      {
+        "name": "翘曲常数",
+        "value": "STRUCTURAL_SECTION_COMMON_WARPING_CONSTANT"
+      },
+      {
+        "name": "High",
+        "value": "High"
+      },
+      {
+        "name": "高度",
+        "value": "STRUCTURAL_SECTION_COMMON_HEIGHT"
+      },
+      {
+        "name": "部件说明",
+        "value": "UNIFORMAT_DESCRIPTION"
+      },
+      {
+        "name": "体积",
+        "value": "HOST_VOLUME_COMPUTED"
+      },
+      {
+        "name": "注释记号",
+        "value": "KEYNOTE_PARAM"
+      },
+      {
+        "name": "Neo_Ancho",
+        "value": "Neo_Ancho"
+      },
+      {
+        "name": "启用分析模型",
+        "value": "STRUCTURAL_ANALYTICAL_MODEL"
+      },
+      {
+        "name": "强轴惯性矩",
+        "value": "STRUCTURAL_SECTION_COMMON_MOMENT_OF_INERTIA_STRONG_AXIS"
+      },
+      {
+        "name": "BoQ_code-Codigo_BoQ",
+        "value": "c2e3b92d-989c-4eb5-806a-8fe97c8fd1d6"
+      },
+      {
+        "name": "腹杆圆角",
+        "value": "STRUCTURAL_SECTION_ISHAPE_WEBFILLET"
+      },
+      {
+        "name": "标记",
+        "value": "DOOR_NUMBER"
+      },
+      {
+        "name": "OmniClass 标题",
+        "value": "OMNICLASS_DESCRIPTION"
+      },
+      {
+        "name": "结构用途",
+        "value": "INSTANCE_STRUCT_USAGE_PARAM"
+      },
+      {
+        "name": "型号",
+        "value": "ALL_MODEL_MODEL"
+      },
+      {
+        "name": "Location_code-Codigo_de_localizacion",
+        "value": "f98844e8-5189-41ab-86f7-48ff2a4a969a"
+      },
+      {
+        "name": "顶部高程",
+        "value": "STRUCTURAL_ELEVATION_AT_TOP"
+      },
+      {
+        "name": "Neo_Alto",
+        "value": "Neo_Alto"
+      },
+      {
+        "name": "Quantification_units-Unidades_para_cuantificacion",
+        "value": "30661fdf-c3dc-46f2-81d9-59955389b6cc"
+      },
+      {
+        "name": "参照标高高程",
+        "value": "STRUCTURAL_REFERENCE_LEVEL_ELEVATION"
+      },
+      {
+        "name": "Execution_unit-Unidad_de_ejecucion",
+        "value": "9f74ed37-0c60-4b17-88d9-2c5583eef605"
+      },
+      {
+        "name": "截面面积",
+        "value": "STRUCTURAL_SECTION_AREA"
+      },
+      {
+        "name": "编辑者",
+        "value": "EDITED_BY"
+      },
+      {
+        "name": "tw",
+        "value": "tw"
+      },
+      {
+        "name": "Uniclass_Level_1_name-Nivel_1_Uniclass_nombre",
+        "value": "39dad7de-5116-40c9-bb34-41730ea4c38e"
+      },
+      {
+        "name": "tf",
+        "value": "tf"
+      },
+      {
+        "name": "Uniclass_Level_2-Nivel_2_Uniclass",
+        "value": "81ce8581-ef92-40c1-a1b5-85ec13e1d6f3"
+      },
+      {
+        "name": "横断面形状",
+        "value": "STRUCTURAL_SECTION_SHAPE"
+      },
+      {
+        "name": "r1",
+        "value": "r1"
+      },
+      {
+        "name": "Technical_specification_construction-Especificacion_tecnica_de_construccion",
+        "value": "5f42285f-809d-4f7a-a891-f4c437578849"
+      },
+      {
+        "name": "说明",
+        "value": "ALL_MODEL_DESCRIPTION"
+      },
+      {
+        "name": "底部高程",
+        "value": "STRUCTURAL_ELEVATION_AT_BOTTOM"
+      },
+      {
+        "name": "Width",
+        "value": "Width"
+      },
+      {
+        "name": "Element_code-Codigo_del_elemento",
+        "value": "475f050e-24be-440a-b77f-2f16baf3d982"
+      },
+      {
+        "name": "Technical_specification_design-Especificacion_tecnica_diseño",
+        "value": "f5b8a7db-73d9-4150-a661-d4559cbee8b1"
+      },
+      {
+        "name": "W",
+        "value": "0a80a6d4-9571-4df6-9677-03211e72047a"
+      },
+      {
+        "name": "弱轴弹性模量",
+        "value": "STRUCTURAL_SECTION_COMMON_ELASTIC_MODULUS_WEAK_AXIS"
+      },
+      {
+        "name": "起点附着类型",
+        "value": "STRUCTURAL_BEAM_START_ATTACHMENT_TYPE"
+      },
+      {
+        "name": "代码名称",
+        "value": "STRUCTURAL_FAMILY_CODE_NAME"
+      },
+      {
+        "name": "A",
+        "value": "74b1142d-1fae-4be5-b45f-43329c8998c4"
+      },
+      {
+        "name": "category",
+        "value": "category"
+      },
+      {
+        "name": "单线示意符号位置",
+        "value": "STRUCTURAL_STICK_SYMBOL_LOCATION"
+      },
+      {
+        "name": "Fire_resistance-Resistencia_al_fuego",
+        "value": "be6e587e-aa64-422c-bc2d-f00fab5b0ad0"
+      },
+      {
+        "name": "streamId",
+        "value": "streamId"
+      },
+      {
+        "name": "连接端切割距离",
+        "value": "STRUCTURAL_COPING_DISTANCE"
+      },
+      {
+        "name": "惯性扭矩",
+        "value": "STRUCTURAL_SECTION_COMMON_TORSIONAL_MOMENT_OF_INERTIA"
+      },
+      {
+        "name": "Uniclass_Level_2_name-Nivel_2_Uniclass_nombre",
+        "value": "35efef8f-85e2-4a4c-9d00-69ca2010e33a"
+      },
+      {
+        "name": "b",
+        "value": "b"
+      },
+      {
+        "name": "剪切长度",
+        "value": "STRUCTURAL_FRAME_CUT_LENGTH"
+      },
+      {
+        "name": "Y 轴对正",
+        "value": "Y_JUSTIFICATION"
+      },
+      {
+        "name": "弱轴塑性模量",
+        "value": "STRUCTURAL_SECTION_COMMON_PLASTIC_MODULUS_WEAK_AXIS"
+      },
+      {
+        "name": "工作平面",
+        "value": "SKETCH_PLANE_PARAM"
+      },
+      {
+        "name": "d1",
+        "value": "d1"
+      },
+      {
+        "name": "终点附着类型",
+        "value": "STRUCTURAL_BEAM_END_ATTACHMENT_TYPE"
+      },
+      {
+        "name": "起点连接缩进",
+        "value": "START_JOIN_CUTBACK"
+      },
+      {
+        "name": "公称重量",
+        "value": "STRUCTURAL_SECTION_COMMON_NOMINAL_WEIGHT"
+      },
+      {
+        "name": "类型标记",
+        "value": "WINDOW_TYPE_ID"
+      },
+      {
+        "name": "类型名称",
+        "value": "SYMBOL_NAME_PARAM"
+      },
+      {
+        "name": "Compression_structural-Resistencia_compresion ",
+        "value": "80c8353f-8ef4-44db-bdcb-0fc7350e20cc"
+      },
+      {
+        "name": "开始延伸",
+        "value": "START_EXTENSION"
+      },
+      {
+        "name": "Y 轴偏移值",
+        "value": "Y_OFFSET_VALUE"
+      },
+      {
+        "name": "弱轴惯性矩",
+        "value": "STRUCTURAL_SECTION_COMMON_MOMENT_OF_INERTIA_WEAK_AXIS"
+      },
+      {
+        "name": "连接状态",
+        "value": "STRUCT_FRAM_JOIN_STATUS"
+      },
+      {
+        "name": "family",
+        "value": "family"
+      },
+      {
+        "name": "长度",
+        "value": "INSTANCE_LENGTH_PARAM"
+      },
+      {
+        "name": "Neo_Largo",
+        "value": "Neo_Largo"
+      },
+      {
+        "name": "螺栓间距",
+        "value": "STRUCTURAL_SECTION_ISHAPE_BOLT_SPACING"
+      },
+      {
+        "name": "宽度",
+        "value": "STRUCTURAL_SECTION_COMMON_WIDTH"
+      },
+      {
+        "name": "注释",
+        "value": "ALL_MODEL_INSTANCE_COMMENTS"
+      },
+      {
+        "name": "Número de elemento",
+        "value": "22ec89c3-2bb4-4a5b-bf45-becab340eb65"
+      },
+      {
+        "name": "族名称",
+        "value": "SYMBOL_FAMILY_NAME_PARAM"
+      },
+      {
+        "name": "Statement",
+        "value": "45b26fad-8152-4552-ab4f-51d31b71f97e"
+      },
+      {
+        "name": "ANCHO_CUBIERTA",
+        "value": "ANCHO_CUBIERTA"
+      },
+      {
+        "name": "法兰厚度",
+        "value": "STRUCTURAL_SECTION_ISHAPE_FLANGETHICKNESS"
+      },
+      {
+        "name": "质心垂直",
+        "value": "STRUCTURAL_SECTION_COMMON_CENTROID_VERTICAL"
+      },
+      {
+        "name": "强轴塑性模量",
+        "value": "STRUCTURAL_SECTION_COMMON_PLASTIC_MODULUS_STRONG_AXIS"
+      },
+      {
+        "name": "Object_code-Codigo_objeto",
+        "value": "6821d894-15c3-4c70-8f5c-97ec1c8c6cb5"
+      },
+      {
+        "name": "周长",
+        "value": "STRUCTURAL_SECTION_COMMON_PERIMETER"
+      },
+      {
+        "name": "强轴弹性模量",
+        "value": "STRUCTURAL_SECTION_COMMON_ELASTIC_MODULUS_STRONG_AXIS"
+      },
+      {
+        "name": "Z 轴偏移值",
+        "value": "Z_OFFSET_VALUE"
+      },
+      {
+        "name": "类型注释",
+        "value": "ALL_MODEL_TYPE_COMMENTS"
+      },
+      {
+        "name": "YZ 轴对正",
+        "value": "YZ_JUSTIFICATION"
+      },
+      {
+        "name": "Z 轴对正",
+        "value": "Z_JUSTIFICATION"
+      },
+      {
+        "name": "id",
+        "value": "id"
+      },
+      {
+        "name": "质心水平",
+        "value": "STRUCTURAL_SECTION_COMMON_CENTROID_HORIZ"
+      },
+      {
+        "name": "部件代码",
+        "value": "UNIFORMAT_CODE"
+      },
+      {
+        "name": "OmniClass 编号",
+        "value": "OMNICLASS_CODE"
+      },
+      {
         "name": "type",
         "value": "type"
       },
@@ -77,6 +477,705 @@
         "WINDOW_TYPE_ID": "IPE-180",
         "category": "结构框架",
         "family": "STR_SFR_STEEL-BEAM-IPE",
+        "r1": "0.009000000000000001"
+      },
+      {
+        "f5b8a7db-73d9-4150-a661-d4559cbee8b1": "N/A",
+        "EDITED_BY": "",
+        "Z_OFFSET_VALUE": "0.0025",
+        "streamId": "a2d6161373",
+        "f98844e8-5189-41ab-86f7-48ff2a4a969a": "587",
+        "type": "STR_SFR_STEEL-ANGLE_L1x1/4\"-T1",
+        "Y_JUSTIFICATION": "2",
+        "START_EXTENSION": "-0.14000000000129018",
+        "80c8353f-8ef4-44db-bdcb-0fc7350e20cc": "N/A",
+        "6821d894-15c3-4c70-8f5c-97ec1c8c6cb5": "23_20_SFR",
+        "id": "50ea0da54040659a5383b65a26257210",
+        "UNIFORMAT_DESCRIPTION": "",
+        "END_EXTENSION": "0",
+        "ALL_MODEL_MODEL": "L1x1/4\"",
+        "elementId": "3844669",
+        "INSTANCE_STRUCT_USAGE_PARAM": "6",
+        "STRUCTURAL_REFERENCE_LEVEL_ELEVATION": "-2550",
+        "STRUCTURAL_BEAM_END0_ELEVATION": "2584.9608124804",
+        "STRUCTURAL_FAMILY_CODE_NAME": "",
+        "9f74ed37-0c60-4b17-88d9-2c5583eef605": "199",
+        "STRUCTURAL_BEND_DIR_ANGLE": "0",
+        "39dad7de-5116-40c9-bb34-41730ea4c38e": "Light steel beam systems",
+        "SKETCH_PLANE_PARAM": "<不关联>",
+        "5f42285f-809d-4f7a-a891-f4c437578849": "INV 630-13",
+        "YZ_JUSTIFICATION": "0",
+        "STRUCT_FRAM_JOIN_STATUS": "0",
+        "STRUCTURAL_FRAME_CUT_LENGTH": "1.1135977113265354",
+        "OMNICLASS_CODE": "23.25.30.11.14.14",
+        "Y_OFFSET_VALUE": "0",
+        "ALL_MODEL_DESCRIPTION": "ANGLE/ÁNGULO",
+        "STRUCTURAL_BEAM_END1_ELEVATION": "2585.057868916047",
+        "OMNICLASS_DESCRIPTION": "Beams",
+        "2e246a60-8ee8-4634-a371-3113ddcb5014": "Ss_20_20_75_45",
+        "INSTANCE_LENGTH_PARAM": "1.1135977113268527",
+        "ALL_MODEL_INSTANCE_COMMENTS": "",
+        "HOST_VOLUME_COMPUTED": "2.5780354952249324E-4",
+        "UNIFORMAT_CODE": "",
+        "STRUCTURAL_BEAM_ORIENTATION": "0",
+        "STRUCTURAL_ANALYTICAL_MODEL": "true",
+        "35efef8f-85e2-4a4c-9d00-69ca2010e33a": "Columns and column accessories",
+        "30661fdf-c3dc-46f2-81d9-59955389b6cc": "kg",
+        "STRUCTURAL_SECTION_SHAPE": "0",
+        "SYMBOL_NAME_PARAM": "STR_SFR_STEEL-ANGLE_L1x1/4\"-T1",
+        "SYMBOL_FAMILY_NAME_PARAM": "STR_SFR_STEEL-ANGLE-L1",
+        "475f050e-24be-440a-b77f-2f16baf3d982": "L1T1_587_23_20_SFR_0193",
+        "ELEM_PARTITION_PARAM": "0",
+        "Z_JUSTIFICATION": "0",
+        "81ce8581-ef92-40c1-a1b5-85ec13e1d6f3": "Pr_20_85_16",
+        "c2e3b92d-989c-4eb5-806a-8fe97c8fd1d6": "MB-1464",
+        "category": "结构框架",
+        "family": "STR_SFR_STEEL-ANGLE-L1",
+        "END_JOIN_CUTBACK": "0"
+      },
+      {
+        "STRUCTURAL_SECTION_COMMON_ELASTIC_MODULUS_STRONG_AXIS": "546.9999999999998",
+        "f5b8a7db-73d9-4150-a661-d4559cbee8b1": "N/A",
+        "EDITED_BY": "",
+        "Z_OFFSET_VALUE": "3.335",
+        "be6e587e-aa64-422c-bc2d-f00fab5b0ad0": "N/A",
+        "streamId": "a2d6161373",
+        "STRUCTURAL_SECTION_ISHAPE_FLANGETHICKNESS": "1.26",
+        "f98844e8-5189-41ab-86f7-48ff2a4a969a": "587",
+        "STRUCTURAL_SECTION_COMMON_CENTROID_HORIZ": "10.2",
+        "STRUCTURAL_SECTION_ISHAPE_BOLT_SPACING": "8.89",
+        "type": "STR_SFR_STEEL-BEAM-W_8x35",
+        "Y_JUSTIFICATION": "2",
+        "STRUCTURAL_SECTION_COMMON_WARPING_CONSTANT": "163000.00000000003",
+        "STRUCTURAL_SECTION_COMMON_PLASTIC_MODULUS_WEAK_AXIS": "133.99999999999994",
+        "START_EXTENSION": "-0.09840000002318365",
+        "6821d894-15c3-4c70-8f5c-97ec1c8c6cb5": "23_20_SFR",
+        "80c8353f-8ef4-44db-bdcb-0fc7350e20cc": "N/A",
+        "id": "aa5c7ee9ff4baf6f3f518686a451a02b",
+        "UNIFORMAT_DESCRIPTION": "",
+        "END_EXTENSION": "-0.003099999995227997",
+        "ALL_MODEL_MODEL": "W8x35",
+        "elementId": "3372970",
+        "STRUCTURAL_SECTION_COMMON_MOMENT_OF_INERTIA_WEAK_AXIS": "719.9999999999999",
+        "INSTANCE_STRUCT_USAGE_PARAM": "6",
+        "STRUCTURAL_REFERENCE_LEVEL_ELEVATION": "-2550",
+        "STRUCTURAL_BEAM_END0_ELEVATION": "2580.7990276898527",
+        "STRUCTURAL_FAMILY_CODE_NAME": "AISC 14.1",
+        "9f74ed37-0c60-4b17-88d9-2c5583eef605": "199",
+        "STRUCTURAL_SECTION_COMMON_CENTROID_VERTICAL": "10.3",
+        "39dad7de-5116-40c9-bb34-41730ea4c38e": "Light steel beam systems",
+        "STRUCTURAL_BEND_DIR_ANGLE": "0",
+        "STRUCTURAL_SECTION_COMMON_PERIMETER": "1.25",
+        "SKETCH_PLANE_PARAM": "参照平面 : BRt-1",
+        "STRUCTURAL_SECTION_COMMON_ELASTIC_MODULUS_WEAK_AXIS": "87.49999999999997",
+        "STRUCTURAL_SECTION_COMMON_MOMENT_OF_INERTIA_STRONG_AXIS": "8489.999999999998",
+        "5f42285f-809d-4f7a-a891-f4c437578849": "INV 650-13",
+        "STRUCTURAL_SECTION_ISHAPE_WEBFILLET": "0.765",
+        "YZ_JUSTIFICATION": "0",
+        "STRUCT_FRAM_JOIN_STATUS": "0",
+        "START_JOIN_CUTBACK": "-0.09953005888223003",
+        "STRUCTURAL_FRAME_CUT_LENGTH": "2.388451265955938",
+        "OMNICLASS_CODE": "23.25.30.11.14.14",
+        "Y_OFFSET_VALUE": "0",
+        "ALL_MODEL_DESCRIPTION": "BEAM/VIGA",
+        "STRUCTURAL_BEAM_END1_ELEVATION": "2580.7822296497925",
+        "OMNICLASS_DESCRIPTION": "Beams",
+        "2e246a60-8ee8-4634-a371-3113ddcb5014": "Ss_20_20_75_45",
+        "STRUCTURAL_SECTION_COMMON_TORSIONAL_MOMENT_OF_INERTIA": "12.499999999999998",
+        "INSTANCE_LENGTH_PARAM": "2.3997",
+        "HOST_VOLUME_COMPUTED": "0.015553330852666608",
+        "UNIFORMAT_CODE": "",
+        "STRUCTURAL_SECTION_ISHAPE_WEBTHICKNESS": "0.79",
+        "STRUCTURAL_BEAM_ORIENTATION": "0",
+        "STRUCTURAL_ANALYTICAL_MODEL": "true",
+        "STRUCTURAL_SECTION_COMMON_WIDTH": "20.4",
+        "35efef8f-85e2-4a4c-9d00-69ca2010e33a": "Metal sections",
+        "STRUCTURAL_SECTION_COMMON_HEIGHT": "20.6",
+        "30661fdf-c3dc-46f2-81d9-59955389b6cc": "kg",
+        "STRUCTURAL_STICK_SYMBOL_LOCATION": "0",
+        "STRUCTURAL_SECTION_COMMON_NOMINAL_WEIGHT": "38.69985635461652",
+        "STRUCTURAL_SECTION_SHAPE": "6",
+        "SYMBOL_NAME_PARAM": "STR_SFR_STEEL-BEAM-W_8x35",
+        "STRUCTURAL_SECTION_COMMON_PLASTIC_MODULUS_STRONG_AXIS": "609.9999999999999",
+        "SYMBOL_FAMILY_NAME_PARAM": "STR_SFR_STEEL-BEAM-W",
+        "STRUCTURAL_SECTION_NAME_KEY": "",
+        "475f050e-24be-440a-b77f-2f16baf3d982": "L1T1_587_23_20_SFR_0076",
+        "ELEM_PARTITION_PARAM": "0",
+        "Z_JUSTIFICATION": "0",
+        "STRUCTURAL_COPING_DISTANCE": "0.002",
+        "81ce8581-ef92-40c1-a1b5-85ec13e1d6f3": "Pr_20_76_51",
+        "c2e3b92d-989c-4eb5-806a-8fe97c8fd1d6": "MB-1464",
+        "WINDOW_TYPE_ID": "W8x35",
+        "STRUCTURAL_SECTION_AREA": "49.4",
+        "category": "结构框架",
+        "family": "STR_SFR_STEEL-BEAM-W",
+        "END_JOIN_CUTBACK": "-0.061374977548515945"
+      },
+      {
+        "f5b8a7db-73d9-4150-a661-d4559cbee8b1": "N/A",
+        "EDITED_BY": "",
+        "Z_OFFSET_VALUE": "0.0025",
+        "streamId": "a2d6161373",
+        "f98844e8-5189-41ab-86f7-48ff2a4a969a": "587",
+        "type": "STR_SFR_STEEL-ANGLE_L1x1/4\"-T1",
+        "Y_JUSTIFICATION": "2",
+        "START_EXTENSION": "-0.14000000000129018",
+        "80c8353f-8ef4-44db-bdcb-0fc7350e20cc": "N/A",
+        "6821d894-15c3-4c70-8f5c-97ec1c8c6cb5": "23_20_SFR",
+        "id": "d6a72246637c39146ff1be5d02f951d0",
+        "UNIFORMAT_DESCRIPTION": "",
+        "END_EXTENSION": "-5.0E-4",
+        "ALL_MODEL_MODEL": "L1x1/4\"",
+        "elementId": "3846344",
+        "INSTANCE_STRUCT_USAGE_PARAM": "6",
+        "STRUCTURAL_REFERENCE_LEVEL_ELEVATION": "-2550",
+        "STRUCTURAL_BEAM_END0_ELEVATION": "2585.0878117151738",
+        "STRUCTURAL_FAMILY_CODE_NAME": "",
+        "9f74ed37-0c60-4b17-88d9-2c5583eef605": "199",
+        "STRUCTURAL_BEND_DIR_ANGLE": "0",
+        "39dad7de-5116-40c9-bb34-41730ea4c38e": "Light steel beam systems",
+        "SKETCH_PLANE_PARAM": "<不关联>",
+        "5f42285f-809d-4f7a-a891-f4c437578849": "INV 630-13",
+        "YZ_JUSTIFICATION": "0",
+        "STRUCT_FRAM_JOIN_STATUS": "0",
+        "STRUCTURAL_FRAME_CUT_LENGTH": "1.2578532590424114",
+        "OMNICLASS_CODE": "23.25.30.11.14.14",
+        "Y_OFFSET_VALUE": "0",
+        "ALL_MODEL_DESCRIPTION": "ANGLE/ÁNGULO",
+        "STRUCTURAL_BEAM_END1_ELEVATION": "2585.1536610369812",
+        "OMNICLASS_DESCRIPTION": "Beams",
+        "2e246a60-8ee8-4634-a371-3113ddcb5014": "Ss_20_20_75_45",
+        "INSTANCE_LENGTH_PARAM": "1.257853259042182",
+        "HOST_VOLUME_COMPUTED": "2.9119944451986234E-4",
+        "UNIFORMAT_CODE": "",
+        "STRUCTURAL_BEAM_ORIENTATION": "0",
+        "STRUCTURAL_ANALYTICAL_MODEL": "true",
+        "35efef8f-85e2-4a4c-9d00-69ca2010e33a": "Columns and column accessories",
+        "30661fdf-c3dc-46f2-81d9-59955389b6cc": "kg",
+        "STRUCTURAL_SECTION_SHAPE": "0",
+        "SYMBOL_NAME_PARAM": "STR_SFR_STEEL-ANGLE_L1x1/4\"-T1",
+        "SYMBOL_FAMILY_NAME_PARAM": "STR_SFR_STEEL-ANGLE-L1",
+        "475f050e-24be-440a-b77f-2f16baf3d982": "L1T1_587_23_20_SFR_0193",
+        "ELEM_PARTITION_PARAM": "0",
+        "Z_JUSTIFICATION": "0",
+        "81ce8581-ef92-40c1-a1b5-85ec13e1d6f3": "Pr_20_85_16",
+        "c2e3b92d-989c-4eb5-806a-8fe97c8fd1d6": "MB-1464",
+        "category": "结构框架",
+        "family": "STR_SFR_STEEL-ANGLE-L1"
+      },
+      {
+        "STRUCTURAL_SECTION_COMMON_ELASTIC_MODULUS_STRONG_AXIS": "546.9999999999998",
+        "f5b8a7db-73d9-4150-a661-d4559cbee8b1": "N/A",
+        "EDITED_BY": "",
+        "Z_OFFSET_VALUE": "3.335",
+        "be6e587e-aa64-422c-bc2d-f00fab5b0ad0": "N/A",
+        "streamId": "a2d6161373",
+        "STRUCTURAL_SECTION_ISHAPE_FLANGETHICKNESS": "1.26",
+        "f98844e8-5189-41ab-86f7-48ff2a4a969a": "587",
+        "STRUCTURAL_SECTION_COMMON_CENTROID_HORIZ": "10.2",
+        "STRUCTURAL_SECTION_ISHAPE_BOLT_SPACING": "8.89",
+        "type": "STR_SFR_STEEL-BEAM-W_8x35",
+        "Y_JUSTIFICATION": "2",
+        "STRUCTURAL_SECTION_COMMON_WARPING_CONSTANT": "163000.00000000003",
+        "STRUCTURAL_SECTION_COMMON_PLASTIC_MODULUS_WEAK_AXIS": "133.99999999999994",
+        "START_EXTENSION": "0.0038532123217822224",
+        "6821d894-15c3-4c70-8f5c-97ec1c8c6cb5": "23_20_SFR",
+        "80c8353f-8ef4-44db-bdcb-0fc7350e20cc": "N/A",
+        "id": "9630be4530e37c845866f2ce13fff490",
+        "UNIFORMAT_DESCRIPTION": "",
+        "END_EXTENSION": "-2.438937393525187E-8",
+        "ALL_MODEL_MODEL": "W8x35",
+        "elementId": "3393118",
+        "STRUCTURAL_SECTION_COMMON_MOMENT_OF_INERTIA_WEAK_AXIS": "719.9999999999999",
+        "INSTANCE_STRUCT_USAGE_PARAM": "6",
+        "STRUCTURAL_REFERENCE_LEVEL_ELEVATION": "-2550",
+        "STRUCTURAL_BEAM_END0_ELEVATION": "2580.309712722078",
+        "STRUCTURAL_FAMILY_CODE_NAME": "AISC 14.1",
+        "9f74ed37-0c60-4b17-88d9-2c5583eef605": "199",
+        "STRUCTURAL_SECTION_COMMON_CENTROID_VERTICAL": "10.3",
+        "39dad7de-5116-40c9-bb34-41730ea4c38e": "Light steel beam systems",
+        "STRUCTURAL_BEND_DIR_ANGLE": "0",
+        "STRUCTURAL_SECTION_COMMON_PERIMETER": "1.25",
+        "SKETCH_PLANE_PARAM": "<不关联>",
+        "STRUCTURAL_SECTION_COMMON_ELASTIC_MODULUS_WEAK_AXIS": "87.49999999999997",
+        "STRUCTURAL_SECTION_COMMON_MOMENT_OF_INERTIA_STRONG_AXIS": "8489.999999999998",
+        "5f42285f-809d-4f7a-a891-f4c437578849": "INV 650-13",
+        "STRUCTURAL_SECTION_ISHAPE_WEBFILLET": "0.765",
+        "YZ_JUSTIFICATION": "0",
+        "STRUCT_FRAM_JOIN_STATUS": "0",
+        "STRUCTURAL_FRAME_CUT_LENGTH": "2.3882429812767803",
+        "OMNICLASS_CODE": "23.25.30.11.14.14",
+        "Y_OFFSET_VALUE": "0",
+        "ALL_MODEL_DESCRIPTION": "BEAM/VIGA",
+        "STRUCTURAL_BEAM_END1_ELEVATION": "2580.29291313338",
+        "OMNICLASS_DESCRIPTION": "Beams",
+        "2e246a60-8ee8-4634-a371-3113ddcb5014": "Ss_20_20_75_45",
+        "STRUCTURAL_SECTION_COMMON_TORSIONAL_MOMENT_OF_INERTIA": "12.499999999999998",
+        "INSTANCE_LENGTH_PARAM": "2.4000000000000004",
+        "HOST_VOLUME_COMPUTED": "0.01555231256134564",
+        "UNIFORMAT_CODE": "",
+        "STRUCTURAL_SECTION_ISHAPE_WEBTHICKNESS": "0.79",
+        "STRUCTURAL_BEAM_ORIENTATION": "0",
+        "STRUCTURAL_ANALYTICAL_MODEL": "true",
+        "STRUCTURAL_SECTION_COMMON_WIDTH": "20.4",
+        "35efef8f-85e2-4a4c-9d00-69ca2010e33a": "Metal sections",
+        "STRUCTURAL_SECTION_COMMON_HEIGHT": "20.6",
+        "30661fdf-c3dc-46f2-81d9-59955389b6cc": "kg",
+        "STRUCTURAL_STICK_SYMBOL_LOCATION": "0",
+        "STRUCTURAL_SECTION_COMMON_NOMINAL_WEIGHT": "38.69985635461652",
+        "STRUCTURAL_SECTION_SHAPE": "6",
+        "STRUCTURAL_BEAM_END_ATTACHMENT_TYPE": "4",
+        "SYMBOL_NAME_PARAM": "STR_SFR_STEEL-BEAM-W_8x35",
+        "STRUCTURAL_SECTION_COMMON_PLASTIC_MODULUS_STRONG_AXIS": "609.9999999999999",
+        "SYMBOL_FAMILY_NAME_PARAM": "STR_SFR_STEEL-BEAM-W",
+        "STRUCTURAL_SECTION_NAME_KEY": "",
+        "475f050e-24be-440a-b77f-2f16baf3d982": "L1T1_587_23_20_SFR_0076",
+        "ELEM_PARTITION_PARAM": "0",
+        "Z_JUSTIFICATION": "0",
+        "STRUCTURAL_COPING_DISTANCE": "0.002",
+        "81ce8581-ef92-40c1-a1b5-85ec13e1d6f3": "Pr_20_76_51",
+        "c2e3b92d-989c-4eb5-806a-8fe97c8fd1d6": "MB-1464",
+        "WINDOW_TYPE_ID": "W8x35",
+        "STRUCTURAL_SECTION_AREA": "49.4",
+        "category": "结构框架",
+        "family": "STR_SFR_STEEL-BEAM-W",
+        "END_JOIN_CUTBACK": "-0.0978031051391383"
+      },
+      {
+        "STRUCTURAL_SECTION_COMMON_ELASTIC_MODULUS_STRONG_AXIS": "546.9999999999998",
+        "f5b8a7db-73d9-4150-a661-d4559cbee8b1": "N/A",
+        "EDITED_BY": "",
+        "Z_OFFSET_VALUE": "0",
+        "streamId": "a2d6161373",
+        "STRUCTURAL_SECTION_ISHAPE_FLANGETHICKNESS": "1.02",
+        "f98844e8-5189-41ab-86f7-48ff2a4a969a": "587",
+        "STRUCTURAL_SECTION_COMMON_CENTROID_HORIZ": "8.25",
+        "STRUCTURAL_SECTION_ISHAPE_BOLT_SPACING": "8.89",
+        "type": "STR_SFR_STEEL-BEAM-W_8x24",
+        "Y_JUSTIFICATION": "2",
+        "STRUCTURAL_SECTION_COMMON_WARPING_CONSTANT": "163000.00000000003",
+        "STRUCTURAL_SECTION_COMMON_PLASTIC_MODULUS_WEAK_AXIS": "133.99999999999994",
+        "START_EXTENSION": "0",
+        "6821d894-15c3-4c70-8f5c-97ec1c8c6cb5": "23_20_SFR",
+        "80c8353f-8ef4-44db-bdcb-0fc7350e20cc": "N/A",
+        "id": "8669c396857414bbe67a8783363b8593",
+        "UNIFORMAT_DESCRIPTION": "",
+        "END_EXTENSION": "0",
+        "ALL_MODEL_MODEL": "W-8X24",
+        "elementId": "4059262",
+        "STRUCTURAL_SECTION_COMMON_MOMENT_OF_INERTIA_WEAK_AXIS": "719.9999999999999",
+        "INSTANCE_STRUCT_USAGE_PARAM": "6",
+        "STRUCTURAL_REFERENCE_LEVEL_ELEVATION": "30.949999999997484",
+        "STRUCTURAL_BEAM_END0_ELEVATION": "-1.0377920894231962",
+        "STRUCTURAL_FAMILY_CODE_NAME": "AISC 14.1",
+        "9f74ed37-0c60-4b17-88d9-2c5583eef605": "199",
+        "STRUCTURAL_SECTION_COMMON_CENTROID_VERTICAL": "10.05",
+        "39dad7de-5116-40c9-bb34-41730ea4c38e": "Light steel beam systems",
+        "STRUCTURAL_BEND_DIR_ANGLE": "0",
+        "STRUCTURAL_SECTION_COMMON_PERIMETER": "1.25",
+        "STRUCTURAL_SECTION_COMMON_ELASTIC_MODULUS_WEAK_AXIS": "87.49999999999997",
+        "STRUCTURAL_SECTION_COMMON_MOMENT_OF_INERTIA_STRONG_AXIS": "8489.999999999998",
+        "5f42285f-809d-4f7a-a891-f4c437578849": "INV 650-13",
+        "STRUCTURAL_SECTION_ISHAPE_WEBFILLET": "0.765",
+        "YZ_JUSTIFICATION": "0",
+        "STRUCT_FRAM_JOIN_STATUS": "0",
+        "START_JOIN_CUTBACK": "-0.102",
+        "STRUCTURAL_FRAME_CUT_LENGTH": "2.3880999999990378",
+        "OMNICLASS_CODE": "23.25.30.11.14.14",
+        "Y_OFFSET_VALUE": "0",
+        "ALL_MODEL_DESCRIPTION": "BEAM/VIGA",
+        "STRUCTURAL_BEAM_END1_ELEVATION": "-1.0545316822323263",
+        "OMNICLASS_DESCRIPTION": "Beams",
+        "2e246a60-8ee8-4634-a371-3113ddcb5014": "Ss_20_20_75_45",
+        "STRUCTURAL_SECTION_COMMON_TORSIONAL_MOMENT_OF_INERTIA": "12.499999999999998",
+        "INSTANCE_LENGTH_PARAM": "2.4000000000000004",
+        "HOST_VOLUME_COMPUTED": "0.010066339624041189",
+        "UNIFORMAT_CODE": "",
+        "STRUCTURAL_SECTION_ISHAPE_WEBTHICKNESS": "0.62",
+        "STRUCTURAL_ANALYTICAL_MODEL": "true",
+        "STRUCTURAL_SECTION_COMMON_WIDTH": "16.5",
+        "35efef8f-85e2-4a4c-9d00-69ca2010e33a": "Metal sections",
+        "STRUCTURAL_SECTION_COMMON_HEIGHT": "20.1",
+        "30661fdf-c3dc-46f2-81d9-59955389b6cc": "kg",
+        "STRUCTURAL_STICK_SYMBOL_LOCATION": "0",
+        "STRUCTURAL_SECTION_COMMON_NOMINAL_WEIGHT": "38.69985635461652",
+        "STRUCTURAL_SECTION_SHAPE": "6",
+        "SYMBOL_NAME_PARAM": "STR_SFR_STEEL-BEAM-W_8x24",
+        "STRUCTURAL_SECTION_COMMON_PLASTIC_MODULUS_STRONG_AXIS": "609.9999999999999",
+        "SYMBOL_FAMILY_NAME_PARAM": "STR_SFR_STEEL-BEAM-W",
+        "STRUCTURAL_SECTION_NAME_KEY": "",
+        "475f050e-24be-440a-b77f-2f16baf3d982": "L1T1_587_23_20_SFR_0075",
+        "ELEM_PARTITION_PARAM": "0",
+        "Z_JUSTIFICATION": "0",
+        "STRUCTURAL_COPING_DISTANCE": "0.002",
+        "81ce8581-ef92-40c1-a1b5-85ec13e1d6f3": "Pr_20_76_51",
+        "c2e3b92d-989c-4eb5-806a-8fe97c8fd1d6": "MB-1464",
+        "WINDOW_TYPE_ID": "W-8x24",
+        "STRUCTURAL_SECTION_AREA": "49.4",
+        "category": "结构框架",
+        "family": "STR_SFR_STEEL-BEAM-W",
+        "END_JOIN_CUTBACK": "-0.102"
+      },
+      {
+        "f5b8a7db-73d9-4150-a661-d4559cbee8b1": "N/A",
+        "EDITED_BY": "",
+        "Z_OFFSET_VALUE": "0",
+        "tw": "0.0053",
+        "streamId": "a2d6161373",
+        "f98844e8-5189-41ab-86f7-48ff2a4a969a": "587",
+        "type": "STR_SFR_STEEL-BEAM-IPE_180",
+        "Y_JUSTIFICATION": "2",
+        "START_EXTENSION": "0",
+        "6821d894-15c3-4c70-8f5c-97ec1c8c6cb5": "23_20_SFR",
+        "80c8353f-8ef4-44db-bdcb-0fc7350e20cc": "N/A",
+        "id": "ac925e88543750e18fc088fcea7a4df3",
+        "UNIFORMAT_DESCRIPTION": "",
+        "END_EXTENSION": "0",
+        "ALL_MODEL_MODEL": "IPE-180",
+        "elementId": "4046235",
+        "INSTANCE_STRUCT_USAGE_PARAM": "6",
+        "STRUCTURAL_REFERENCE_LEVEL_ELEVATION": "30.949999999997484",
+        "STRUCTURAL_BEAM_END0_ELEVATION": "-0.6068055711116688",
+        "STRUCTURAL_FAMILY_CODE_NAME": "",
+        "9f74ed37-0c60-4b17-88d9-2c5583eef605": "199",
+        "39dad7de-5116-40c9-bb34-41730ea4c38e": "Light steel beam systems",
+        "STRUCTURAL_BEND_DIR_ANGLE": "0",
+        "0a80a6d4-9571-4df6-9677-03211e72047a": "18.8",
+        "5f42285f-809d-4f7a-a891-f4c437578849": "INV 650-13",
+        "YZ_JUSTIFICATION": "0",
+        "STRUCT_FRAM_JOIN_STATUS": "0",
+        "START_JOIN_CUTBACK": "-0.102",
+        "STRUCTURAL_FRAME_CUT_LENGTH": "2.3880999999997843",
+        "OMNICLASS_CODE": "",
+        "Y_OFFSET_VALUE": "0",
+        "ALL_MODEL_DESCRIPTION": "BEAM/VIGA",
+        "STRUCTURAL_BEAM_END1_ELEVATION": "-0.6235451639207988",
+        "OMNICLASS_DESCRIPTION": "",
+        "2e246a60-8ee8-4634-a371-3113ddcb5014": "Ss_20_20_75_45",
+        "INSTANCE_LENGTH_PARAM": "2.4000000000000004",
+        "d1": "0.164",
+        "HOST_VOLUME_COMPUTED": "0.00540318974201243",
+        "UNIFORMAT_CODE": "",
+        "STRUCTURAL_ANALYTICAL_MODEL": "true",
+        "35efef8f-85e2-4a4c-9d00-69ca2010e33a": "Metal sections",
+        "30661fdf-c3dc-46f2-81d9-59955389b6cc": "kg",
+        "STRUCTURAL_STICK_SYMBOL_LOCATION": "0",
+        "STRUCTURAL_SECTION_SHAPE": "0",
+        "b": "0.09100000000000001",
+        "h": "0.18",
+        "74b1142d-1fae-4be5-b45f-43329c8998c4": "0.0023899999999999998",
+        "ALL_MODEL_TYPE_COMMENTS": "",
+        "SYMBOL_NAME_PARAM": "STR_SFR_STEEL-BEAM-IPE_180",
+        "SYMBOL_FAMILY_NAME_PARAM": "STR_SFR_STEEL-BEAM-IPE",
+        "tf": "0.008",
+        "475f050e-24be-440a-b77f-2f16baf3d982": "L1T1_587_23_20_SFR_0070",
+        "ELEM_PARTITION_PARAM": "0",
+        "Z_JUSTIFICATION": "0",
+        "STRUCTURAL_COPING_DISTANCE": "0.002",
+        "81ce8581-ef92-40c1-a1b5-85ec13e1d6f3": "Pr_20_76_51",
+        "c2e3b92d-989c-4eb5-806a-8fe97c8fd1d6": "MB-1464",
+        "WINDOW_TYPE_ID": "IPE-180",
+        "category": "结构框架",
+        "family": "STR_SFR_STEEL-BEAM-IPE",
+        "END_JOIN_CUTBACK": "-0.102",
+        "r1": "0.009000000000000001"
+      },
+      {
+        "f5b8a7db-73d9-4150-a661-d4559cbee8b1": "N/A",
+        "EDITED_BY": "",
+        "Z_OFFSET_VALUE": "3.367",
+        "be6e587e-aa64-422c-bc2d-f00fab5b0ad0": "N/A",
+        "tw": "0.006600000000000001",
+        "streamId": "a2d6161373",
+        "f98844e8-5189-41ab-86f7-48ff2a4a969a": "587",
+        "type": "STR_SFR_STEEL-BEAM-IPE_270",
+        "Y_JUSTIFICATION": "2",
+        "START_EXTENSION": "0.07950000002678517",
+        "6821d894-15c3-4c70-8f5c-97ec1c8c6cb5": "23_20_SFR",
+        "80c8353f-8ef4-44db-bdcb-0fc7350e20cc": "N/A",
+        "id": "b3c11d7a2733e094e00a4466708343d0",
+        "UNIFORMAT_DESCRIPTION": "",
+        "END_EXTENSION": "0",
+        "ALL_MODEL_MODEL": "IPE 270",
+        "elementId": "3396167",
+        "INSTANCE_STRUCT_USAGE_PARAM": "6",
+        "STRUCTURAL_REFERENCE_LEVEL_ELEVATION": "-2550",
+        "STRUCTURAL_BEAM_END0_ELEVATION": "2580.410576760992",
+        "STRUCTURAL_FAMILY_CODE_NAME": "",
+        "9f74ed37-0c60-4b17-88d9-2c5583eef605": "199",
+        "39dad7de-5116-40c9-bb34-41730ea4c38e": "Light steel beam systems",
+        "STRUCTURAL_BEND_DIR_ANGLE": "0",
+        "0a80a6d4-9571-4df6-9677-03211e72047a": "36.1",
+        "SKETCH_PLANE_PARAM": "参照平面 : Galeria 2",
+        "5f42285f-809d-4f7a-a891-f4c437578849": "INV 650-13",
+        "YZ_JUSTIFICATION": "0",
+        "STRUCT_FRAM_JOIN_STATUS": "0",
+        "STRUCTURAL_FRAME_CUT_LENGTH": "6.3700000000255645",
+        "OMNICLASS_CODE": "",
+        "Y_OFFSET_VALUE": "0",
+        "ALL_MODEL_DESCRIPTION": "BEAM/VIGA",
+        "STRUCTURAL_BEAM_END1_ELEVATION": "2580.410576760992",
+        "OMNICLASS_DESCRIPTION": "",
+        "2e246a60-8ee8-4634-a371-3113ddcb5014": "Ss_20_20_75_45",
+        "INSTANCE_LENGTH_PARAM": "6.580000000000001",
+        "d1": "0.24960000000000002",
+        "HOST_VOLUME_COMPUTED": "0.028036663199290032",
+        "UNIFORMAT_CODE": "",
+        "STRUCTURAL_BEAM_ORIENTATION": "0",
+        "STRUCTURAL_ANALYTICAL_MODEL": "true",
+        "35efef8f-85e2-4a4c-9d00-69ca2010e33a": "Metal sections",
+        "30661fdf-c3dc-46f2-81d9-59955389b6cc": "kg",
+        "STRUCTURAL_STICK_SYMBOL_LOCATION": "0",
+        "STRUCTURAL_SECTION_SHAPE": "0",
+        "b": "0.135",
+        "h": "0.27",
+        "74b1142d-1fae-4be5-b45f-43329c8998c4": "0.0045899999999999995",
+        "ALL_MODEL_TYPE_COMMENTS": "",
+        "SYMBOL_NAME_PARAM": "STR_SFR_STEEL-BEAM-IPE_270",
+        "SYMBOL_FAMILY_NAME_PARAM": "STR_SFR_STEEL-BEAM-IPE",
+        "tf": "0.0102",
+        "475f050e-24be-440a-b77f-2f16baf3d982": "L1T1_587_23_20_SFR_0071",
+        "ELEM_PARTITION_PARAM": "0",
+        "Z_JUSTIFICATION": "0",
+        "STRUCTURAL_COPING_DISTANCE": "0.002",
+        "81ce8581-ef92-40c1-a1b5-85ec13e1d6f3": "Pr_20_76_51",
+        "c2e3b92d-989c-4eb5-806a-8fe97c8fd1d6": "MB-1464",
+        "WINDOW_TYPE_ID": "IPE 270",
+        "category": "结构框架",
+        "family": "STR_SFR_STEEL-BEAM-IPE",
+        "r1": "0.015000000000000001"
+      },
+      {
+        "f5b8a7db-73d9-4150-a661-d4559cbee8b1": "N/A",
+        "EDITED_BY": "",
+        "45b26fad-8152-4552-ab4f-51d31b71f97e": "",
+        "Z_OFFSET_VALUE": "-1.3886",
+        "be6e587e-aa64-422c-bc2d-f00fab5b0ad0": "N/A",
+        "streamId": "a2d6161373",
+        "f98844e8-5189-41ab-86f7-48ff2a4a969a": "587",
+        "KEYNOTE_PARAM": "",
+        "type": "STR_SFR_RECT-BEAM_FB40x40-C28",
+        "Y_JUSTIFICATION": "2",
+        "6821d894-15c3-4c70-8f5c-97ec1c8c6cb5": "23_20_SFR",
+        "80c8353f-8ef4-44db-bdcb-0fc7350e20cc": "28 MPa",
+        "id": "a50b818ba24d63bdd5b9aac2bb60bb84",
+        "UNIFORMAT_DESCRIPTION": "",
+        "elementId": "3442412",
+        "INSTANCE_STRUCT_USAGE_PARAM": "6",
+        "STRUCTURAL_REFERENCE_LEVEL_ELEVATION": "-2550",
+        "STRUCTURAL_BEAM_END0_ELEVATION": "2580.124882237489",
+        "STRUCTURAL_FAMILY_CODE_NAME": "",
+        "9f74ed37-0c60-4b17-88d9-2c5583eef605": "199",
+        "39dad7de-5116-40c9-bb34-41730ea4c38e": "Reinforced concrete pilecap and ground beam foundation systems",
+        "STRUCTURAL_BEND_DIR_ANGLE": "0",
+        "SKETCH_PLANE_PARAM": "参照平面 : Galeria 2",
+        "5f42285f-809d-4f7a-a891-f4c437578849": "INV 630-13",
+        "YZ_JUSTIFICATION": "0",
+        "STRUCT_FRAM_JOIN_STATUS": "0",
+        "STRUCTURAL_FRAME_CUT_LENGTH": "3.5527889751353245",
+        "OMNICLASS_CODE": "",
+        "Y_OFFSET_VALUE": "0",
+        "ALL_MODEL_DESCRIPTION": "FOUNDATION BEAM/VIGA DE CIMENTACIÓN",
+        "STRUCTURAL_BEAM_END1_ELEVATION": "2580.0996849964463",
+        "OMNICLASS_DESCRIPTION": "",
+        "2e246a60-8ee8-4634-a371-3113ddcb5014": "Ss_20_05_15_71",
+        "88e6f3d6-b599-463e-91c4-52ca09fe015b": "false",
+        "INSTANCE_LENGTH_PARAM": "3.5996940525396774",
+        "HOST_VOLUME_COMPUTED": "0.566972191998551",
+        "UNIFORMAT_CODE": "",
+        "STRUCTURAL_BEAM_ORIENTATION": "0",
+        "STRUCTURAL_ANALYTICAL_MODEL": "true",
+        "35efef8f-85e2-4a4c-9d00-69ca2010e33a": "Concrete base and foundation products",
+        "30661fdf-c3dc-46f2-81d9-59955389b6cc": "m³",
+        "Width": "0.4000000000000001",
+        "High": "0.4000000000000001",
+        "STRUCTURAL_SECTION_SHAPE": "0",
+        "ALL_MODEL_TYPE_COMMENTS": "",
+        "SYMBOL_NAME_PARAM": "STR_SFR_RECT-BEAM_FB40x40-C28",
+        "SYMBOL_FAMILY_NAME_PARAM": "STR_SFR_RECT-BEAM",
+        "22ec89c3-2bb4-4a5b-bf45-becab340eb65": "005",
+        "475f050e-24be-440a-b77f-2f16baf3d982": "L1T1_587_23_20_SFR_0068",
+        "ELEM_PARTITION_PARAM": "0",
+        "Z_JUSTIFICATION": "0",
+        "81ce8581-ef92-40c1-a1b5-85ec13e1d6f3": "Pr_20_85_13",
+        "c2e3b92d-989c-4eb5-806a-8fe97c8fd1d6": "MB-1740",
+        "WINDOW_TYPE_ID": "40x40",
+        "category": "结构框架",
+        "family": "STR_SFR_RECT-BEAM"
+      },
+      {
+        "f5b8a7db-73d9-4150-a661-d4559cbee8b1": "N/A",
+        "EDITED_BY": "",
+        "Z_OFFSET_VALUE": "3.9203",
+        "be6e587e-aa64-422c-bc2d-f00fab5b0ad0": "N/A",
+        "streamId": "a2d6161373",
+        "f98844e8-5189-41ab-86f7-48ff2a4a969a": "587",
+        "type": "STR_SFR_PHR_C-160X60X2",
+        "Y_JUSTIFICATION": "2",
+        "START_EXTENSION": "0",
+        "80c8353f-8ef4-44db-bdcb-0fc7350e20cc": "N/A",
+        "6821d894-15c3-4c70-8f5c-97ec1c8c6cb5": "23_20_SFR",
+        "id": "4e7f9b000f2cece4bf9264a5459b7c20",
+        "UNIFORMAT_DESCRIPTION": "",
+        "END_EXTENSION": "0",
+        "ALL_MODEL_MODEL": "2 PHR-C-160x60x2",
+        "elementId": "3358915",
+        "INSTANCE_STRUCT_USAGE_PARAM": "6",
+        "STRUCTURAL_REFERENCE_LEVEL_ELEVATION": "-2550",
+        "STRUCTURAL_BEAM_END0_ELEVATION": "2580.9933561629255",
+        "STRUCTURAL_FAMILY_CODE_NAME": "",
+        "9f74ed37-0c60-4b17-88d9-2c5583eef605": "199",
+        "STRUCTURAL_BEND_DIR_ANGLE": "-5",
+        "39dad7de-5116-40c9-bb34-41730ea4c38e": "Light steel roof framing systems",
+        "SKETCH_PLANE_PARAM": "<不关联>",
+        "5f42285f-809d-4f7a-a891-f4c437578849": "INV 650-13",
+        "YZ_JUSTIFICATION": "0",
+        "STRUCT_FRAM_JOIN_STATUS": "0",
+        "START_JOIN_CUTBACK": "0.012700000000000001",
+        "STRUCTURAL_FRAME_CUT_LENGTH": "4.817574201383822",
+        "OMNICLASS_CODE": "23.25.30.11.14.14",
+        "Y_OFFSET_VALUE": "0",
+        "ALL_MODEL_DESCRIPTION": "JOISTS/VIGUETAS",
+        "STRUCTURAL_BEAM_END1_ELEVATION": "2581.0266544051874",
+        "OMNICLASS_DESCRIPTION": "Beams",
+        "2e246a60-8ee8-4634-a371-3113ddcb5014": "Ss_30_10_30_45",
+        "INSTANCE_LENGTH_PARAM": "4.830389191362858",
+        "ALL_MODEL_INSTANCE_COMMENTS": "",
+        "HOST_VOLUME_COMPUTED": "0.003102517785691329",
+        "UNIFORMAT_CODE": "",
+        "STRUCTURAL_BEAM_ORIENTATION": "0",
+        "STRUCTURAL_ANALYTICAL_MODEL": "true",
+        "35efef8f-85e2-4a4c-9d00-69ca2010e33a": "Metal sections",
+        "30661fdf-c3dc-46f2-81d9-59955389b6cc": "kg",
+        "STRUCTURAL_SECTION_SHAPE": "0",
+        "SYMBOL_NAME_PARAM": "STR_SFR_PHR_C-160X60X2",
+        "SYMBOL_FAMILY_NAME_PARAM": "STR_SFR_PHR",
+        "475f050e-24be-440a-b77f-2f16baf3d982": "L1T1_587_23_20_SFR_0067",
+        "ELEM_PARTITION_PARAM": "0",
+        "Z_JUSTIFICATION": "0",
+        "81ce8581-ef92-40c1-a1b5-85ec13e1d6f3": "Pr_20_76_51",
+        "c2e3b92d-989c-4eb5-806a-8fe97c8fd1d6": "MB-3016",
+        "WINDOW_TYPE_ID": "2 PHR-C-160x60x2",
+        "category": "结构框架",
+        "family": "STR_SFR_PHR"
+      },
+      {
+        "f5b8a7db-73d9-4150-a661-d4559cbee8b1": "N/A",
+        "EDITED_BY": "",
+        "Z_OFFSET_VALUE": "3.9315",
+        "be6e587e-aa64-422c-bc2d-f00fab5b0ad0": "N/A",
+        "streamId": "a2d6161373",
+        "f98844e8-5189-41ab-86f7-48ff2a4a969a": "587",
+        "type": "STR_SFR_PHR_C-160X60X2",
+        "Y_JUSTIFICATION": "2",
+        "START_EXTENSION": "0",
+        "80c8353f-8ef4-44db-bdcb-0fc7350e20cc": "N/A",
+        "6821d894-15c3-4c70-8f5c-97ec1c8c6cb5": "23_20_SFR",
+        "id": "9780899b6358d72a4eeed8c06413e4d7",
+        "UNIFORMAT_DESCRIPTION": "",
+        "END_EXTENSION": "4.013272586116761E-4",
+        "ALL_MODEL_MODEL": "2 PHR-C-160x60x2",
+        "elementId": "3392285",
+        "INSTANCE_STRUCT_USAGE_PARAM": "6",
+        "STRUCTURAL_REFERENCE_LEVEL_ELEVATION": "-2550",
+        "STRUCTURAL_BEAM_END0_ELEVATION": "2580.452410827524",
+        "STRUCTURAL_FAMILY_CODE_NAME": "",
+        "9f74ed37-0c60-4b17-88d9-2c5583eef605": "199",
+        "STRUCTURAL_BEND_DIR_ANGLE": "-5",
+        "39dad7de-5116-40c9-bb34-41730ea4c38e": "Light steel roof framing systems",
+        "SKETCH_PLANE_PARAM": "<不关联>",
+        "5f42285f-809d-4f7a-a891-f4c437578849": "INV 650-13",
+        "YZ_JUSTIFICATION": "0",
+        "STRUCT_FRAM_JOIN_STATUS": "0",
+        "STRUCTURAL_FRAME_CUT_LENGTH": "2.399999999999519",
+        "OMNICLASS_CODE": "23.25.30.11.14.14",
+        "Y_OFFSET_VALUE": "0",
+        "ALL_MODEL_DESCRIPTION": "JOISTS/VIGUETAS",
+        "STRUCTURAL_BEAM_END1_ELEVATION": "2580.4356712347144",
+        "OMNICLASS_DESCRIPTION": "Beams",
+        "2e246a60-8ee8-4634-a371-3113ddcb5014": "Ss_30_10_30_45",
+        "INSTANCE_LENGTH_PARAM": "2.400000000000251",
+        "ALL_MODEL_INSTANCE_COMMENTS": "",
+        "HOST_VOLUME_COMPUTED": "0.0015455999999484952",
+        "UNIFORMAT_CODE": "",
+        "STRUCTURAL_BEAM_ORIENTATION": "0",
+        "STRUCTURAL_ANALYTICAL_MODEL": "true",
+        "35efef8f-85e2-4a4c-9d00-69ca2010e33a": "Metal sections",
+        "30661fdf-c3dc-46f2-81d9-59955389b6cc": "kg",
+        "STRUCTURAL_SECTION_SHAPE": "0",
+        "SYMBOL_NAME_PARAM": "STR_SFR_PHR_C-160X60X2",
+        "SYMBOL_FAMILY_NAME_PARAM": "STR_SFR_PHR",
+        "475f050e-24be-440a-b77f-2f16baf3d982": "L1T1_587_23_20_SFR_0067",
+        "ELEM_PARTITION_PARAM": "0",
+        "Z_JUSTIFICATION": "0",
+        "81ce8581-ef92-40c1-a1b5-85ec13e1d6f3": "Pr_20_76_51",
+        "c2e3b92d-989c-4eb5-806a-8fe97c8fd1d6": "MB-3016",
+        "WINDOW_TYPE_ID": "2 PHR-C-160x60x2",
+        "category": "结构框架",
+        "family": "STR_SFR_PHR"
+      },
+      {
+        "f5b8a7db-73d9-4150-a661-d4559cbee8b1": "N/A",
+        "EDITED_BY": "",
+        "Z_OFFSET_VALUE": "0",
+        "tw": "0.0053",
+        "streamId": "a2d6161373",
+        "f98844e8-5189-41ab-86f7-48ff2a4a969a": "587",
+        "type": "STR_SFR_STEEL-BEAM-IPE_180",
+        "Y_JUSTIFICATION": "2",
+        "START_EXTENSION": "0",
+        "6821d894-15c3-4c70-8f5c-97ec1c8c6cb5": "23_20_SFR",
+        "80c8353f-8ef4-44db-bdcb-0fc7350e20cc": "N/A",
+        "id": "c7819e16b793d254aa7c2c6700976db0",
+        "UNIFORMAT_DESCRIPTION": "",
+        "END_EXTENSION": "0",
+        "ALL_MODEL_MODEL": "IPE-180",
+        "elementId": "4045107",
+        "INSTANCE_STRUCT_USAGE_PARAM": "6",
+        "STRUCTURAL_REFERENCE_LEVEL_ELEVATION": "30.949999999997484",
+        "STRUCTURAL_BEAM_END0_ELEVATION": "-0.4394179806151592",
+        "STRUCTURAL_FAMILY_CODE_NAME": "",
+        "9f74ed37-0c60-4b17-88d9-2c5583eef605": "199",
+        "39dad7de-5116-40c9-bb34-41730ea4c38e": "Light steel beam systems",
+        "STRUCTURAL_BEND_DIR_ANGLE": "0",
+        "0a80a6d4-9571-4df6-9677-03211e72047a": "18.8",
+        "5f42285f-809d-4f7a-a891-f4c437578849": "INV 650-13",
+        "YZ_JUSTIFICATION": "0",
+        "STRUCT_FRAM_JOIN_STATUS": "0",
+        "START_JOIN_CUTBACK": "-0.102",
+        "STRUCTURAL_FRAME_CUT_LENGTH": "2.3880999999997785",
+        "OMNICLASS_CODE": "",
+        "Y_OFFSET_VALUE": "0",
+        "ALL_MODEL_DESCRIPTION": "BEAM/VIGA",
+        "STRUCTURAL_BEAM_END1_ELEVATION": "-0.456149235829486",
+        "OMNICLASS_DESCRIPTION": "",
+        "2e246a60-8ee8-4634-a371-3113ddcb5014": "Ss_20_20_75_45",
+        "INSTANCE_LENGTH_PARAM": "2.398",
+        "d1": "0.164",
+        "HOST_VOLUME_COMPUTED": "0.005403189742036512",
+        "UNIFORMAT_CODE": "",
+        "STRUCTURAL_ANALYTICAL_MODEL": "true",
+        "35efef8f-85e2-4a4c-9d00-69ca2010e33a": "Metal sections",
+        "30661fdf-c3dc-46f2-81d9-59955389b6cc": "kg",
+        "STRUCTURAL_STICK_SYMBOL_LOCATION": "0",
+        "STRUCTURAL_SECTION_SHAPE": "0",
+        "b": "0.09100000000000001",
+        "h": "0.18",
+        "74b1142d-1fae-4be5-b45f-43329c8998c4": "0.0023899999999999998",
+        "ALL_MODEL_TYPE_COMMENTS": "",
+        "SYMBOL_NAME_PARAM": "STR_SFR_STEEL-BEAM-IPE_180",
+        "SYMBOL_FAMILY_NAME_PARAM": "STR_SFR_STEEL-BEAM-IPE",
+        "tf": "0.008",
+        "475f050e-24be-440a-b77f-2f16baf3d982": "L1T1_587_23_20_SFR_0070",
+        "ELEM_PARTITION_PARAM": "0",
+        "Z_JUSTIFICATION": "0",
+        "STRUCTURAL_COPING_DISTANCE": "0.002",
+        "81ce8581-ef92-40c1-a1b5-85ec13e1d6f3": "Pr_20_76_51",
+        "c2e3b92d-989c-4eb5-806a-8fe97c8fd1d6": "MB-1464",
+        "WINDOW_TYPE_ID": "IPE-180",
+        "category": "结构框架",
+        "family": "STR_SFR_STEEL-BEAM-IPE",
+        "END_JOIN_CUTBACK": "-0.102",
         "r1": "0.009000000000000001"
       }
     ]

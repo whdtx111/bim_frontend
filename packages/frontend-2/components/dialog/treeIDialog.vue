@@ -182,6 +182,7 @@ const confirm = () => {
     selectValue.includes(item.value)
   )
   tableData.filterHeader = filterHeader
+  closeDialog()
 }
 
 const getList = async () => {
