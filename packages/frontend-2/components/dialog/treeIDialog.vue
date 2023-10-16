@@ -69,8 +69,8 @@ interface Option {
   label: string
 }
 const data = ref([])
-const SelectValue = ref([1])
-const selectArr = ref([1])
+const SelectValue = ref([])
+const selectArr = ref([])
 const headerList = ref()
 const tableData = useModelTableData().value
 
@@ -168,6 +168,7 @@ const confirm = () => {
       message: '请选择预选表头后提交!',
       type: 'warning'
     })
+    return
   }
   const headerVOList = tableData.tableHadel
   const selectValue = SelectValue.value
@@ -185,7 +186,7 @@ const getList = async () => {
   
   // const versionId = modelsAndVersionIds.value[0].versionId
   // 临时使用
-  const versionId ='13ced14157'
+  const versionId ='9dfe38f5a5'
   const { headerVOList, parameterData } = await getObjParameterList({
     resourceId: versionId,
     category: '专用设备'
@@ -199,7 +200,6 @@ const getList = async () => {
       label: item.name
     }
   })
-  console.log(data)
 }
 
 onMounted(async () => {

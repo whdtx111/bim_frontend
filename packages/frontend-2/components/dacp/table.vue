@@ -53,8 +53,8 @@ interface columnsRow {
 }
 
 const tableData = useModelTableData().value as { filterHeader: any; tableList: any }
-const columns = ref([] as columnsRow[])
-const data = ref([] as any)
+// const columns = ref([] as columnsRow[])
+// const data = ref([] as any)
 // let data = ref([]) as any
 // 计算宽度
 const calcWidth = (str: any) => {
@@ -81,10 +81,9 @@ const calcWidth = (str: any) => {
   }
   return flexWidth
 }
-watch(
-  () => tableData,
-  (newVal, oldVal) => {
-    columns.value = newVal.filterHeader.map((item: any) => {
+
+const columns = computed(() => {
+  return tableData.filterHeader.map((item: any) => {
       return {
         title: item.name,
         key: item.value,
@@ -92,7 +91,29 @@ watch(
         width: calcWidth(item.name)
       }
     })
-    data.value = newVal.tableList
-  }
-)
+})
+const data = computed(() => {
+  return tableData.filterHeader.length > 0 ? tableData.tableList : []
+})
+// watch(
+//   () => tableData.filterHeader,
+//   (newVal, oldVal) => {
+//     console.log('newVal.filterHeader===========', newVal);
+//     columns.value = newVal.map((item: any) => {
+//       return {
+//         title: item.name,
+//         key: item.value,
+//         dataKey: item.value,
+//         width: calcWidth(item.name)
+//       }
+//     })
+//   }
+// )
+// watch(
+//   () => tableData.tableList,
+//   (newVal, oldVal) => {
+//     console.log('newVal.tableList===========', newVal);
+//     data.value = newVal
+//   }
+// )
 </script>
