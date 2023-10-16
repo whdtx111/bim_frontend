@@ -33,11 +33,11 @@ export function getApolloServerVersion() {
 }
 
 export function getFileSizeLimitMB() {
-  return getIntFromEnv('FILE_SIZE_LIMIT_MB', '100')
+  return getIntFromEnv('FILE_SIZE_LIMIT_MB', '1000')
 }
 
 export function getMaximumObjectSizeMB() {
-  return getIntFromEnv('MAX_OBJECT_SIZE_MB', '10')
+  return getIntFromEnv('MAX_OBJECT_SIZE_MB', '100')
 }
 
 export function getIntFromEnv(envVarKey: string, aDefault = '0'): number {
