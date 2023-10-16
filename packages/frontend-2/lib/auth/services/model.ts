@@ -7,7 +7,7 @@ type TParams = {
 
 export async function getObjParameterList(params: TParams) {
   const currentParams: Record<string, string> = {
-    resourceId: params.resourceId
+    ...params
   }
 
   // 将参数添加到 URL 查询字符串中
@@ -26,10 +26,10 @@ export async function getObjParameterList(params: TParams) {
     message?: string
     code?: number
     success?: boolean
-    data?: string
+    data?: { headerVOList: any; parameterData: any }
   }
   if (body.data) {
-    const data = JSON.parse(body.data) as { headerVOList: any; parameterData: any }
+    const data = body.data as { headerVOList: any; parameterData: any }
     return data
   } else {
     return { headerVOList: [], parameterData: [] }

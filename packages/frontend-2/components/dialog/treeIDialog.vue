@@ -52,8 +52,14 @@ import {
   SpeckleReference
 } from '~~/lib/common/helpers/sceneExplorer'
 import { getObjParameterList } from '~~/lib/auth/services/model'
-import gpcData from '~/components/dacp/data.json'
+import {
+  useInjectedViewerLoadedResources,
+} from '~~/lib/viewer/composables/setup'
 
+const { modelsAndVersionIds } = useInjectedViewerLoadedResources()
+const route = useRoute()
+const projectId = computed(() => route.params.id as string)
+const modelId = computed(() => route.params.modelId as string)
 const emit = defineEmits<{
   (e: 'update:visible', val: boolean): void
 }>()
@@ -62,17 +68,7 @@ interface Option {
   key: number
   label: string
 }
-const generateData = (): Option[] => {
-  const data: Option[] = []
-  for (let i = 1; i <= 15; i++) {
-    data.push({
-      key: i,
-      label: `Option ${i}`
-    })
-  }
-  return data
-}
-const data = ref(generateData())
+const data = ref([])
 const SelectValue = ref([1])
 const selectArr = ref([1])
 const headerList = ref()
@@ -173,10 +169,10 @@ const confirm = () => {
       type: 'warning'
     })
   }
-  const { headerVOList } = gpcData.data
+  const headerVOList = tableData.tableHadel
   const selectValue = SelectValue.value
-  console.log(props.treeItem)
-  console.log(SelectValue)
+  console.log(props)
+  console.log(SelectValue.value)
   // 过滤后的表头
   const filterHeader = headerVOList.filter((item: any) =>
     selectValue.includes(item.value)
@@ -186,10 +182,15 @@ const confirm = () => {
 }
 
 const getList = async () => {
-  // const { headerVOList, parameterData } = await getObjParameterList({
-  //   resourceId: '13ced14157'
-  // })
-  const { headerVOList, parameterData } = gpcData.data
+  
+  // const versionId = modelsAndVersionIds.value[0].versionId
+  // 临时使用
+  const versionId ='13ced14157'
+  const { headerVOList, parameterData } = await getObjParameterList({
+    resourceId: versionId,
+    category: '专用设备'
+  })
+  // const { headerVOList, parameterData } = gpcData.data
   tableData.tableHadel = headerVOList
   tableData.tableList = parameterData
   data.value = headerVOList.map((item: any) => {
@@ -200,6 +201,7 @@ const getList = async () => {
   })
   console.log(data)
 }
+
 onMounted(async () => {
   getList()
 })

@@ -45,19 +45,24 @@
   </div>
 </template>
 <script setup lang="ts">
-import gpcData from '~/components/dacp/data.json'
+interface columnsRow {
+  title: string
+  key: string
+  dataKey: string
+  width: number
+}
 
-const tableData = useModelTableData().value
-let columns = ref([]) as any
+const tableData = useModelTableData().value as { filterHeader: any; tableList: any }
+const columns = ref([] as columnsRow[])
+const data = ref([] as any)
 // let data = ref([]) as any
-const { headerVOList, parameterData } = gpcData.data
 // 计算宽度
 const calcWidth = (str: any) => {
   let flexWidth = 0
   for (const char of str) {
     if ((char >= 'A' && char <= 'Z') || (char >= 'a' && char <= 'z')) {
       // 如果是英文字符，为字符分配8个单位宽度
-      flexWidth += 8
+      flexWidth += 10
     } else if (char >= '\u4e00' && char <= '\u9fa5') {
       // 如果是中文字符，为字符分配20个单位宽度
       flexWidth += 20
@@ -76,18 +81,10 @@ const calcWidth = (str: any) => {
   }
   return flexWidth
 }
-columns.value = headerVOList.map((item: any) => {
-  return {
-    title: item.name,
-    key: item.value,
-    dataKey: item.value,
-    width: calcWidth(item.name)
-  }
-})
 watch(
-  () => tableData.filterHeader,
+  () => tableData,
   (newVal, oldVal) => {
-    columns.value = newVal.map((item: any) => {
+    columns.value = newVal.filterHeader.map((item: any) => {
       return {
         title: item.name,
         key: item.value,
@@ -95,7 +92,7 @@ watch(
         width: calcWidth(item.name)
       }
     })
+    data.value = newVal.tableList
   }
 )
-const data = parameterData
 </script>
