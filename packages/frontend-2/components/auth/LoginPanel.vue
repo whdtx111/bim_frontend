@@ -24,7 +24,7 @@
       />
       <div>
         <div class="text-center label text-foreground-2 mb-3 text-xs font-normal">
-          通过电话号码登录
+          通过电话号码或邮箱登录
         </div>
         <AuthLoginWithEmailBlock v-if="hasLocalStrategy" :challenge="challenge" />
       </div>

@@ -3,8 +3,8 @@
     <div class="flex flex-col space-y-2">
       <FormTextInput
         name="email"
-        label="电话号码"
-        placeholder="输入您的电话"
+        label="电话号码或邮箱"
+        placeholder="输入您的电话或邮箱"
         size="xl"
         show-label
         :disabled="loading"

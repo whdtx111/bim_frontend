@@ -180,15 +180,15 @@ export const useAuthManager = () => {
 
             triggerNotification({
               type: ToastNotificationType.Success,
-              title: 'Welcome!',
-              description: "You've been successfully authenticated"
+              title: '欢迎!',
+              description: '您已成功验证登入'
             })
 
             postAuthRedirect.popAndFollowRedirect()
           } catch (e) {
             triggerNotification({
               type: ToastNotificationType.Danger,
-              title: 'Authentication failed',
+              title: '验证失败',
               description: `${ensureError(e).message}`
             })
           }
@@ -333,8 +333,8 @@ export const useAuthManager = () => {
     if (!options?.skipToast) {
       triggerNotification({
         type: ToastNotificationType.Info,
-        title: 'Goodbye!',
-        description: "You've been logged out"
+        title: '再会!',
+        description: '您已成功登出'
       })
     }
     //TODO:这里插入登出逻辑请求自己接口
