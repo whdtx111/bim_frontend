@@ -2,7 +2,8 @@ import {
   getAccessCode,
   getTokenFromAccessCode,
   registerAndGetAccessCode,
-  getTokenFromPhone
+  getTokenFromPhone,
+  registerAndGetAccessCodeWithPhone
 } from '~~/lib/auth/services/auth'
 import { ensureError, Optional, SafeLocalStorage } from '@speckle/shared'
 import { CookieKeys, LocalStorageKeys } from '~~/lib/common/helpers/constants'
@@ -255,6 +256,39 @@ export const useAuthManager = () => {
   /**
    * Trigger registration procedure with email & password
    */
+  const signUpWithPhone = async (params: {
+    user: {
+      email: string
+      password: string
+      name: string
+      phone: string
+    }
+    challenge: string
+    inviteToken?: string
+    newsletter?: boolean
+  }) => {
+    const { user, challenge, inviteToken, newsletter } = params
+
+    const { accessCode } = await registerAndGetAccessCodeWithPhone({
+      apiOrigin,
+      challenge,
+      user,
+      inviteToken,
+      newsletter
+    })
+
+    // eslint-disable-next-line camelcase
+    goHome({ query: { access_code: accessCode } })
+
+    mixpanel.track('Sign Up', {
+      type: 'action',
+      isInvite: !!inviteToken
+    })
+  }
+
+  /**
+   * Trigger registration procedure with email & password
+   */
   const signUpWithEmail = async (params: {
     user: {
       email: string
@@ -293,6 +327,7 @@ export const useAuthManager = () => {
       skipToast: boolean
     }>
   ) => {
+    const token = authToken.value
     await saveNewToken(undefined, { skipRedirect: true })
 
     if (!options?.skipToast) {
@@ -302,6 +337,10 @@ export const useAuthManager = () => {
         description: "You've been logged out"
       })
     }
+    //TODO:这里插入登出逻辑请求自己接口
+    const logoutURL =
+      `http://10.5.58.132:30318/sp/user/logOut?token=` + (token ? token : '')
+    fetch(logoutURL).then().catch()
 
     postAuthRedirect.deleteState()
     goToLogin()
@@ -312,6 +351,7 @@ export const useAuthManager = () => {
     loginWithEmail,
     loginWithServer,
     signUpWithEmail,
+    signUpWithPhone,
     logout,
     watchAuthQueryString,
     inviteToken

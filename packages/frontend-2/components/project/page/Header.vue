@@ -63,9 +63,7 @@
               ...descriptionInputClasses,
               descriptionState ? 'focus:min-w-0' : 'min-w-[280px]'
             ]"
-            :placeholder="
-              descriptionState ? undefined : 'Click here to add a description.'
-            "
+            :placeholder="descriptionState ? undefined : '点击添加一段描述.'"
             :disabled="anyMutationsLoading || !canEdit"
             rows="1"
             spellcheck="false"

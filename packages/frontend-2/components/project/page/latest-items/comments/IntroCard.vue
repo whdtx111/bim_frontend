@@ -1,6 +1,6 @@
 <template>
   <div :class="['p-4', 'flex flex-col justify-center items-center space-y-8']">
-    <div
+    <!-- <div
       :class="`w-42 h-42 group transition-[margin-right] mr-0 hover:mr-12 ${
         small ? 'scale-75' : ''
       }`"
@@ -29,8 +29,8 @@
           alt="discussions image"
         />
       </template>
-    </div>
-    <div class="text-foreground text-center">
+    </div> -->
+    <!-- <div class="text-foreground text-center">
       <div>斑点允许实时讨论直接在您的3D模型。</div>
       <div v-if="!small" class="text-xs text-foreground-2">
         前往模型并立即开始协调!
@@ -40,12 +40,12 @@
           新的讨论
         </FormButton>
       </div>
-    </div>
+    </div> -->
   </div>
 </template>
 <script setup lang="ts">
-import { PlusIcon } from '@heroicons/vue/24/solid'
-import { useTheme } from '~~/lib/core/composables/theme'
+// import { PlusIcon } from '@heroicons/vue/24/solid'
+// import { useTheme } from '~~/lib/core/composables/theme'
 
 defineEmits<{
   (e: 'new-discussion'): void
@@ -60,5 +60,5 @@ withDefaults(
   }
 )
 
-const { isDarkTheme } = useTheme()
+// const { isDarkTheme } = useTheme()
 </script>

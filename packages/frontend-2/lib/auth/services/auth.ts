@@ -6,7 +6,6 @@ import {
 } from '~~/lib/auth/errors/errors'
 import { speckleWebAppId } from '~~/lib/auth/helpers/strategies'
 
-
 // TODO: Should these differ from the old frontend values?
 const appId = speckleWebAppId
 const appSecret = speckleWebAppId
@@ -33,6 +32,7 @@ type RegisterParams = {
     email: string
     password: string
     name: string
+    phone?: string
     company?: string
   }
 }
@@ -151,6 +151,62 @@ export async function registerAndGetAccessCode(params: RegisterParams) {
   })
 
   return { accessCode: await resolveAccessCode(res) }
+}
+
+export async function registerAndGetAccessCodeWithPhone(params: RegisterParams) {
+  const { challenge, user } = params
+  if (!user.email || !user.password || !user.name) {
+    throw new InvalidRegisterParametersError('注册需要邮箱,密码以及用户名!')
+  }
+  /*
+  const registerUrl = new URL(`/auth/local/register`, apiOrigin)
+  registerUrl.searchParams.append('challenge', challenge)
+  if (inviteToken) {
+    registerUrl.searchParams.append('token', inviteToken)
+  }
+
+  if (newsletter) {
+    registerUrl.searchParams.append('newsletter', 'true')
+  }
+
+  const res = await fetch(registerUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    redirect: 'follow',
+    body: JSON.stringify(user)
+  })
+  */
+  const currentParams: Record<string, string> = {
+    email: user.email,
+    name: user.name,
+    password: user.password,
+    challenge,
+    phone: user.phone ? user.phone : '',
+    company: user.company ? user.company : ''
+  }
+
+  // 将参数添加到 URL 查询字符串中
+  const queryString = Object.keys(currentParams)
+    .map(
+      (key) => `${encodeURIComponent(key)}=${encodeURIComponent(currentParams[key])}`
+    )
+    .join('&')
+
+  // 构建包含参数的完整 URL
+  const url = `http://10.5.58.132:30318/sp/user/register?${queryString}`
+  const res = await fetch(url)
+  const body = (await res.json()) as { data?: string }
+  const redirectUrl = body.data
+  if (!redirectUrl) {
+    throw new AuthFailedError('Unable to resolver access_code from auth response')
+  }
+  const accessCode = new URL(redirectUrl).searchParams.get('access_code')
+  if (!accessCode) {
+    throw new AuthFailedError('Unable to resolver access_code from auth response')
+  }
+  return { accessCode }
 }
 
 export async function getTokenFromAccessCode(params: TokenParams) {

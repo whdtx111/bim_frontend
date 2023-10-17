@@ -120,7 +120,7 @@ const rootNodes = computed(() => {
   expandLevel.value = -1
   const nodes = []
   const rootNodes = worldTree.value._root.children as ExplorerNode[]
-
+  // debugger
   for (const node of rootNodes) {
     const objectId = ((node.model as Record<string, unknown>).id as string)
       .split('/')

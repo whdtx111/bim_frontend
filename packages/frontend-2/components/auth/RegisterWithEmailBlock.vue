@@ -5,8 +5,8 @@
       <FormTextInput
         type="text"
         name="name"
-        label="Full Name"
-        placeholder="John Doe"
+        label="全名"
+        placeholder="张三"
         size="xl"
         :rules="nameRules"
         :custom-icon="UserIcon"
@@ -15,10 +15,20 @@
         auto-focus
       />
       <FormTextInput
+        type="phone"
+        name="phone"
+        label="电话"
+        :rules="nameRules"
+        placeholder="18888888888"
+        size="xl"
+        show-label
+        :disabled="loading"
+      />
+      <FormTextInput
         type="email"
         name="email"
-        label="Email"
-        placeholder="example@email.com"
+        label="邮箱"
+        placeholder="example@smartlinks.com"
         size="xl"
         :rules="emailRules"
         show-label
@@ -28,8 +38,8 @@
         v-model="password"
         type="password"
         name="password"
-        label="Password"
-        placeholder="Type a strong password"
+        label="密码"
+        placeholder="请输入一个复杂的密码"
         size="xl"
         :rules="passwordRules"
         show-label
@@ -50,21 +60,21 @@
         Note the newsletter consent box is here because i got very confused re layout of the panel
         and didn't figure out a better way to put it where i needed it to be
        -->
-      <FormCheckbox
+      <!-- <FormCheckbox
         v-model="newsletterConsent"
         name="test"
         label="I want to receive tips and tricks on how to use Speckle"
-      />
+      /> -->
     </div>
-    <div
+    <!-- <div
       v-if="serverInfo.termsOfService"
       class="mt-2 text-xs text-foreground-2 text-center linkify-tos"
       v-html="serverInfo.termsOfService"
-    ></div>
+    ></div> -->
     <div class="mt-8 text-center">
-      <span class="mr-2">Already have an account?</span>
+      <span class="mr-2">已经拥有账号?</span>
       <CommonTextLink :to="finalLoginRoute" :icon-right="ArrowRightIcon">
-        Log in
+        登入
       </CommonTextLink>
     </div>
   </form>
@@ -93,7 +103,13 @@ graphql(`
   }
 `)
 
-type FormValues = { email: string; password: string; name: string; company?: string }
+type FormValues = {
+  email: string
+  password: string
+  name: string
+  phone: string
+  company?: string
+}
 
 const props = defineProps<{
   challenge: string
@@ -109,7 +125,8 @@ const password = ref('')
 const emailRules = [isEmail]
 const nameRules = [isRequired]
 
-const { signUpWithEmail, inviteToken } = useAuthManager()
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const { signUpWithEmail, signUpWithPhone, inviteToken } = useAuthManager()
 const { triggerNotification } = useGlobalToast()
 
 const newsletterConsent = inject<Ref<boolean>>('newsletterconsent')
@@ -128,7 +145,7 @@ const onSubmit = handleSubmit(async (fullUser) => {
   try {
     loading.value = true
     const user = fullUser
-    await signUpWithEmail({
+    await signUpWithPhone({
       user,
       challenge: props.challenge,
       inviteToken: inviteToken.value,
