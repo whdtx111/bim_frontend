@@ -52,9 +52,7 @@ import {
   SpeckleReference
 } from '~~/lib/common/helpers/sceneExplorer'
 import { getObjParameterList } from '~~/lib/auth/services/model'
-import {
-  useInjectedViewerLoadedResources,
-} from '~~/lib/viewer/composables/setup'
+import { useInjectedViewerLoadedResources } from '~~/lib/viewer/composables/setup'
 
 const { modelsAndVersionIds } = useInjectedViewerLoadedResources()
 const route = useRoute()
@@ -97,9 +95,7 @@ const handleChange = (
   value: number | string,
   direction: 'left' | 'right',
   movedKeys: string[] | number[]
-) => {
-  console.log(value, direction, movedKeys)
-}
+) => {}
 const upFuc = () => {
   let selectIndex = 0
   const selectValue = SelectValue.value
@@ -172,21 +168,20 @@ const confirm = () => {
   }
   const headerVOList = tableData.tableHadel
   const selectValue = SelectValue.value
-  console.log(props)
-  console.log(SelectValue.value)
   // 过滤后的表头
-  const filterHeader = headerVOList.filter((item: any) =>
-    selectValue.includes(item.value)
+  const filterHeader = headerVOList.filter(
+    (item: { name: string; value: string }) => {
+      return selectValue.includes(item.value)
+    }
   )
   tableData.filterHeader = filterHeader
   closeDialog()
 }
 
 const getList = async () => {
-  
   // const versionId = modelsAndVersionIds.value[0].versionId
   // 临时使用
-  const versionId ='9dfe38f5a5'
+  const versionId = '9dfe38f5a5'
   const { headerVOList, parameterData } = await getObjParameterList({
     resourceId: versionId,
     category: '专用设备'

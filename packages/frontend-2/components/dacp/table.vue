@@ -39,23 +39,71 @@
           header-class="text-xs"
           cache="10"
           :border="true"
-        />
+        >
+          <template #header-cell="scope">
+            <div class="flex items-center">
+              <span class="mr-1">{{ scope.column.title }}</span>
+              <el-popover placement="top" :width="400" trigger="click">
+                <template #reference>
+                  <ElIcon class="cursor-pointer"><Filter /></ElIcon>
+                </template>
+                <el-form
+                  ref="formRef"
+                  :model="form[scope.column.dataKey]"
+                  label-width="120px"
+                >
+                  <el-form-item label="排序方式">
+                    <el-radio-group v-model="form[scope.column.dataKey].sortType">
+                      <el-radio label="1">升序</el-radio>
+                      <el-radio label="2">降序</el-radio>
+                    </el-radio-group>
+                  </el-form-item>
+                  <el-form-item label="过滤属性">
+                    <el-input v-model="form[scope.column.dataKey].desc" />
+                  </el-form-item>
+                  <el-form-item>
+                    <el-button
+                      type="primary"
+                      @click="onSubmit(formRef, scope.column.dataKey)"
+                    >
+                      确定
+                    </el-button>
+                    <el-button>取消</el-button>
+                  </el-form-item>
+                </el-form>
+              </el-popover>
+            </div>
+          </template>
+        </ElTableV2>
+        >
       </template>
     </ElAutoResizer>
   </div>
 </template>
 <script setup lang="ts">
+import type { FormInstance, FormRules } from 'element-plus'
+import type { SortBy } from 'element-plus'
+import { reactive } from 'vue'
+
+const formRef = ref<FormInstance>()
+let form = ref([]) as any
+let data = ref([]) as any
+// do not use same name with ref
+// const form = reactive({
+//   resource: '',
+//   desc: ''
+// })
+
 interface columnsRow {
   title: string
   key: string
   dataKey: string
   width: number
 }
-
-const tableData = useModelTableData().value as { filterHeader: any; tableList: any }
-// const columns = ref([] as columnsRow[])
-// const data = ref([] as any)
-// let data = ref([]) as any
+const tableData = useModelTableData().value as {
+  filterHeader: { name: string; value: string }[]
+  tableList: any
+}
 // 计算宽度
 const calcWidth = (str: any) => {
   let flexWidth = 0
@@ -71,49 +119,97 @@ const calcWidth = (str: any) => {
       flexWidth += 5
     }
   }
-  if (flexWidth < 50) {
+  if (flexWidth < 70) {
     // 设置最小宽度
-    flexWidth = 100
+    flexWidth = 70
   }
-  if (flexWidth > 550) {
+  if (flexWidth > 400) {
     // 设置最大宽度
-    flexWidth = 300
+    flexWidth = 400
   }
   return flexWidth
 }
 
 const columns = computed(() => {
   return tableData.filterHeader.map((item: any) => {
-      return {
-        title: item.name,
-        key: item.value,
-        dataKey: item.value,
-        width: calcWidth(item.name)
-      }
-    })
+    // 每次Header改变时都重新计算form
+    form.value[item.value] = {
+      sortType: '',
+      desc: ''
+    }
+    return {
+      title: item.name,
+      key: item.value,
+      dataKey: item.value,
+      width: calcWidth(item.name)
+    }
+  })
 })
-const data = computed(() => {
-  return tableData.filterHeader.length > 0 ? tableData.tableList : []
-})
-// watch(
-//   () => tableData.filterHeader,
-//   (newVal, oldVal) => {
-//     console.log('newVal.filterHeader===========', newVal);
-//     columns.value = newVal.map((item: any) => {
-//       return {
-//         title: item.name,
-//         key: item.value,
-//         dataKey: item.value,
-//         width: calcWidth(item.name)
-//       }
-//     })
-//   }
-// )
-// watch(
-//   () => tableData.tableList,
-//   (newVal, oldVal) => {
-//     console.log('newVal.tableList===========', newVal);
-//     data.value = newVal
-//   }
-// )
+// const data = computed(() => {
+//   return tableData.filterHeader.length > 0 ? tableData.tableList : []
+// })
+
+watch(
+  () => tableData.filterHeader,
+  (newVal) => {
+    data.value = newVal.length > 0 ? tableData.tableList : []
+    // if (newVal > oldVal) unfold.value = true
+    // else if (newVal <= props.depth) unfold.value = false
+  }
+)
+const isEmpty = (value: any) => {
+  return value === undefined && value === '' && value === null
+}
+const onSort = (dataKey: string) => {
+  const { sortType } = form.value[dataKey]
+  return tableData.tableList.slice().sort(function (a, b) {
+    console.log(a[dataKey], b[dataKey], sortType)
+    if (a[dataKey] < b[dataKey]) return sortType === '1' ? -1 : 1
+    if (a[dataKey] > b[dataKey]) return sortType === '1' ? 1 : -1
+    return 0
+    
+  //   const A = a[dataKey]
+  //   const B = b[dataKey]
+  //    // 如果a或b的name或age为空，放在最后
+  // if (A === "" || A === null || B === "" || B === null) {
+  //   return 1;
+  // }
+  //   // 如果a或b为空，放在最后
+  //   if (isEmpty(A) || isEmpty(B)) {
+  //     return isEmpty(A) && isEmpty(B) ? 0 : 1
+  //   }
+
+  //   // 按姓名排序
+  //   console.log(A,B);
+    
+  //   return A.localeCompare(B)
+    // return a[dataKey] - b[dataKey];
+  })
+}
+const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
+  if (!formEl) return
+  await formEl.validate((valid) => {
+    if (valid) {
+      console.log(form)
+      // 点击提交时 过滤
+      // tableData.tableList.value =
+      console.log(onSort(dataKey), dataKey)
+      data.value = onSort(dataKey)
+      // data.value = tableData.tableList.filter(() => {
+      //   return
+      // })
+    } else {
+      console.log('提交异常')
+      return false
+    }
+  })
+}
 </script>
+
+<style scoped>
+:deep() {
+  .el-input__inner {
+    box-shadow: none;
+  }
+}
+</style>
