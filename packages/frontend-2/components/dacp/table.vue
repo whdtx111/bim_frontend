@@ -75,7 +75,6 @@
             </div>
           </template>
         </ElTableV2>
-        >
       </template>
     </ElAutoResizer>
   </div>
