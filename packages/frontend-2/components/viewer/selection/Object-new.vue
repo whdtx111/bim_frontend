@@ -1,5 +1,5 @@
 <template>
-  <div class="py-1 px-1">
+  <div class="py-1 px-1 max-h-60 overflow-y-auto">
     <div class="mb-1 flex items-center justify-between bg-slate-100 p-1">
       <div class="truncate text-xs">属性</div>
       <ChevronDownIcon
@@ -140,7 +140,6 @@ const ignoredProps = [
 
 const keyValuePairs = computed(() => {
   const kvps = [] as Record<string, unknown>[]
-  console.log('============', props.object)
 
   // handle revit paramters
   if (props.title === 'parameters') {

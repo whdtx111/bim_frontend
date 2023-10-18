@@ -183,13 +183,13 @@
         </ViewerControlsButtonToggle>
 
         <!-- Sun and lights -->
-        <ViewerSunMenu v-tippy="'光控制'" />
+        <ViewerSunMenu v-tippy="'光照'" />
 
         <!-- Explosion -->
         <ViewerExplodeMenu v-tippy="'爆炸'" />
 
         <!-- Views -->
-        <ViewerViewsMenu v-tippy="'查看'" />
+        <ViewerViewsMenu v-tippy="'摄像机'" />
 
         <!-- Settings -->
         <ViewerSettingsMenu v-tippy="'设置'" />
@@ -311,13 +311,13 @@ const discussionsShortcut = ref(
   `讨论 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 't'])})`
 )
 const zoomExtentsShortcut = ref(
-  `放大 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'Space'])})`
+  `缩放 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'Space'])})`
 )
 const projectionShortcut = ref(
-  `投影 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'p'])})`
+  `正交视角 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'p'])})`
 )
 const sectionBoxShortcut = ref(
-  `分箱 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'b'])})`
+  `剖切 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'b'])})`
 )
 const tableShortcut = ref(
   `显示/隐藏表格 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'l'])})`

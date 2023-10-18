@@ -25,6 +25,7 @@
             :ellipsis="false"
             :default-active="2"
             @select="handleSelect"
+            style="background-color: transparent;"
           >
             <ElMenuItem
               v-for="(item, index) in topNavigation"
@@ -57,7 +58,6 @@ import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { topNavigation } from '~~/lib/common/helpers/menu'
 
 const { activeUser } = useActiveUser()
-console.log('--------------------------------')
 
 // const activeIndex = ref('/downloads')
 const handleSelect = (key: string, keyPath: string[]) => {
