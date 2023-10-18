@@ -43,23 +43,28 @@
           <template #header-cell="scope">
             <div class="flex items-center">
               <span class="mr-1">{{ scope.column.title }}</span>
-              <el-popover placement="top" :width="400" trigger="click">
+              <el-popover
+                placement="top"
+                :width="300"
+                trigger="click"
+                v-model:visible="visible[scope.column.dataKey]"
+              >
                 <template #reference>
                   <ElIcon class="cursor-pointer"><Filter /></ElIcon>
                 </template>
                 <el-form
                   ref="formRef"
                   :model="form[scope.column.dataKey]"
-                  label-width="120px"
+                  label-width="80px"
                 >
-                  <el-form-item label="排序方式">
+                  <el-form-item label="排序方式：">
                     <el-radio-group v-model="form[scope.column.dataKey].sortType">
                       <el-radio label="1">升序</el-radio>
                       <el-radio label="2">降序</el-radio>
                     </el-radio-group>
                   </el-form-item>
-                  <el-form-item label="过滤属性">
-                    <el-input v-model="form[scope.column.dataKey].desc" />
+                  <el-form-item label="过滤属性：">
+                    <el-input v-model="form[scope.column.dataKey].keyword" />
                   </el-form-item>
                   <el-form-item>
                     <el-button
@@ -68,7 +73,9 @@
                     >
                       确定
                     </el-button>
-                    <el-button>取消</el-button>
+                    <el-button @click="visible[scope.column.dataKey] = false">
+                      取消
+                    </el-button>
                   </el-form-item>
                 </el-form>
               </el-popover>
@@ -81,17 +88,11 @@
 </template>
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { SortBy } from 'element-plus'
-import { reactive } from 'vue'
 
 const formRef = ref<FormInstance>()
 let form = ref([]) as any
 let data = ref([]) as any
-// do not use same name with ref
-// const form = reactive({
-//   resource: '',
-//   desc: ''
-// })
+let visible = ref([]) as any
 
 interface columnsRow {
   title: string
@@ -134,7 +135,7 @@ const columns = computed(() => {
     // 每次Header改变时都重新计算form
     form.value[item.value] = {
       sortType: '',
-      desc: ''
+      keyword: ''
     }
     return {
       title: item.name,
@@ -156,49 +157,86 @@ watch(
     // else if (newVal <= props.depth) unfold.value = false
   }
 )
-const isEmpty = (value: any) => {
-  return value === undefined && value === '' && value === null
-}
-const onSort = (dataKey: string) => {
-  const { sortType } = form.value[dataKey]
-  return tableData.tableList.slice().sort(function (a, b) {
-    console.log(a[dataKey], b[dataKey], sortType)
-    if (a[dataKey] < b[dataKey]) return sortType === '1' ? -1 : 1
-    if (a[dataKey] > b[dataKey]) return sortType === '1' ? 1 : -1
-    return 0
-    
-  //   const A = a[dataKey]
-  //   const B = b[dataKey]
-  //    // 如果a或b的name或age为空，放在最后
-  // if (A === "" || A === null || B === "" || B === null) {
-  //   return 1;
-  // }
-  //   // 如果a或b为空，放在最后
-  //   if (isEmpty(A) || isEmpty(B)) {
-  //     return isEmpty(A) && isEmpty(B) ? 0 : 1
-  //   }
+const onSort = (dataKey: string, existsList: any) => {
+  return existsList.slice().sort(function (a, b) {
+    const A = a[dataKey]
+    const B = b[dataKey]
+    /// 检查是否为空值
+    if (A === '' || B === '') {
+      return A === '' ? 1 : -1
+    }
 
-  //   // 按姓名排序
-  //   console.log(A,B);
-    
-  //   return A.localeCompare(B)
-    // return a[dataKey] - b[dataKey];
+    // 检查是否为 undefined
+    if (A === undefined || B === undefined) {
+      return A === undefined ? 1 : -1
+    }
+
+    // 检查是否为 null
+    if (A === null || B === null) {
+      return AbortController === null ? 1 : -1
+    }
+
+    // 检查是否为数字
+    const aIsNumeric = !isNaN(parseFloat(A)) && isFinite(A)
+    const bIsNumeric = !isNaN(parseFloat(B)) && isFinite(B)
+    if (aIsNumeric && bIsNumeric) {
+      return parseFloat(B) - parseFloat(A)
+    }
+
+    // 默认情况下，按照字典顺序排序
+    return A.localeCompare(B)
   })
 }
+
+const isNonEmptyString = (str: string) => {
+  return str && str.trim().length > 0
+}
+
+// 过滤弹窗提交
 const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
   if (!formEl) return
   await formEl.validate((valid) => {
     if (valid) {
-      console.log(form)
       // 点击提交时 过滤
-      // tableData.tableList.value =
-      console.log(onSort(dataKey), dataKey)
-      data.value = onSort(dataKey)
-      // data.value = tableData.tableList.filter(() => {
-      //   return
-      // })
+      const { sortType, keyword } = form.value[dataKey]
+      if (!sortType && !isNonEmptyString(keyword)) {
+        ElMessage({
+          message: '请至少选择一种条件筛选',
+          type: 'warning'
+        })
+        return
+      }
+      let existsList = tableData.tableList
+      if (isNonEmptyString(keyword)) {
+        // 全局检索
+        // existsList = existsList.slice().filter((item: any) => {
+        //   const arrValues = Object.values(item)
+        //   console.log('arrValues', arrValues,  arrValues.includes(keyword))
+        //   return arrValues.includes(keyword)
+        // })
+        // 单个key检索
+        existsList = existsList.slice().filter((item: any) => {
+          const str = item[dataKey]
+          return str ? str.includes(keyword) : false
+        })
+      }
+      // 当没有选择排序方式时直接返回
+      if (!sortType) {
+        data.value = existsList
+        return
+      }
+      // 升序/降序
+      if (sortType === '1') {
+        data.value = onSort(dataKey, existsList)
+      } else {
+        data.value = onSort(dataKey, existsList).reverse()
+      }
+      visible.value[dataKey] = false
     } else {
-      console.log('提交异常')
+      ElMessage({
+        message: '提交异常',
+        type: 'warning'
+      })
       return false
     }
   })
