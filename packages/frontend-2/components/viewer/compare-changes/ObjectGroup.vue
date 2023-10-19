@@ -25,19 +25,19 @@ const {
 } = useSelectionUtilities()
 
 const props = defineProps<{
-  name: 'unchanged' | 'added' | 'removed' | 'modified'
+  name: '新增' | '删除' | '不变' | '修改'
   objectIds: string[]
 }>()
 
 const color = computed(() => {
   switch (props.name) {
-    case 'added':
+    case '新增':
       return 'text-green-500'
-    case 'removed':
+    case '删除':
       return 'text-rose-500'
-    case 'modified':
+    case '不变':
       return 'text-yellow-500'
-    case 'unchanged':
+    case '修改':
     default:
       return 'text-neutral-500'
   }

@@ -1,5 +1,5 @@
 <template>
-  <div class="h-full">
+  <div class="h-full px-2 bg-white">
     <div class="h-6 flex p-2 bg-white">
       <div class="mr-10 flex items-center cursor-pointer">
         <ElIcon><Tickets /></ElIcon>
