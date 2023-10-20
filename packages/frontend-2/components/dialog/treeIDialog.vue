@@ -6,6 +6,7 @@
     width="850px"
     align-center
     @close="closeDialog"
+    @open="getList"
   >
     <div class="flex items-center justify-between mb-6">
       <div class="flex items-center">
@@ -35,9 +36,11 @@
       <template #left-footer></template>
       <template #right-footer>
         <el-button class="transfer-footer" size="small" @click="upFuc">
+          <el-icon><Top /></el-icon>
           上移动
         </el-button>
         <el-button class="transfer-footer" size="small" @click="downFuc">
+          <el-icon><Bottom /></el-icon>
           下移动
         </el-button>
       </template>
@@ -53,6 +56,7 @@ import {
 } from '~~/lib/common/helpers/sceneExplorer'
 import { getObjParameterList } from '~~/lib/auth/services/model'
 import { useInjectedViewerLoadedResources } from '~~/lib/viewer/composables/setup'
+import type { CheckboxValueType, Column } from 'element-plus'
 
 const { modelsAndVersionIds } = useInjectedViewerLoadedResources()
 const route = useRoute()
@@ -169,11 +173,9 @@ const confirm = () => {
   const headerVOList = tableData.tableHadel
   const selectValue = SelectValue.value
   // 过滤后的表头
-  const filterHeader = headerVOList.filter(
-    (item: { name: string; value: string }) => {
-      return selectValue.includes(item.value)
-    }
-  )
+  const filterHeader = headerVOList.filter((item: { name: string; value: string }) => {
+    return selectValue.includes(item.value)
+  })
   tableData.filterHeader = filterHeader
   closeDialog()
 }
@@ -197,9 +199,9 @@ const getList = async () => {
   })
 }
 
-onMounted(async () => {
-  getList()
-})
+// onMounted(async () => {
+//   getList()
+// })
 </script>
 
 <style scoped>

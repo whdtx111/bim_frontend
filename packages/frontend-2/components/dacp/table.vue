@@ -28,19 +28,75 @@
     </div>
     <ElAutoResizer style="height: 200px">
       <template #default="{ height, width }">
-        <ElTableV2
-          :columns="columns"
+        <el-table
+          ref="multipleTable"
           :data="data"
-          :width="width"
+          style="width: 100%"
           :height="height"
           fixed
           :header-height="28"
-          :row-height="24"
-          header-class="text-xs"
           cache="10"
           :border="true"
+          size="small"
+          :show-overflow-tooltip="true"
+          :row-key="getRowKeys"
+          @selection-change="handleSelectionChange"
         >
-          <template #header-cell="scope">
+          <el-table-column
+            v-if="columns && columns.length > 0"
+            type="selection"
+            width="55"
+          />
+          <el-table-column
+            v-if="columns && columns.length > 0"
+            prop="id"
+            width="220"
+            label="ID"
+          />
+          <el-table-column
+            v-for="(item, index) in columns"
+            :prop="item.key"
+            :width="item.width"
+          >
+            <template #header>
+              <div class="flex items-center">
+                <span class="mr-1">{{ item.title }}</span>
+                <el-popover
+                  placement="top"
+                  :width="300"
+                  trigger="click"
+                  v-model:visible="visible[item.dataKey]"
+                >
+                  <template #reference>
+                    <ElIcon class="cursor-pointer hover:text-primary">
+                      <Filter />
+                    </ElIcon>
+                  </template>
+                  <el-form ref="formRef" :model="form[item.dataKey]" label-width="80px">
+                    <el-form-item label="排序方式：">
+                      <el-radio-group v-model="form[item.dataKey].sortType">
+                        <el-radio label="1">升序</el-radio>
+                        <el-radio label="2">降序</el-radio>
+                      </el-radio-group>
+                    </el-form-item>
+                    <el-form-item label="过滤属性：">
+                      <el-input v-model="form[item.dataKey].keyword" />
+                    </el-form-item>
+                    <el-form-item>
+                      <el-button
+                        type="primary"
+                        @click="onSubmit(formRef, item.dataKey)"
+                      >
+                        确定
+                      </el-button>
+                      <el-button @click="visible[item.dataKey] = false">取消</el-button>
+                    </el-form-item>
+                  </el-form>
+                </el-popover>
+              </div>
+            </template>
+          </el-table-column>
+          <!-- <template #header-cell="scope">
             <div class="flex items-center">
               <span class="mr-1">{{ scope.column.title }}</span>
               <el-popover
@@ -80,8 +136,8 @@
                 </el-form>
               </el-popover>
             </div>
-          </template>
-        </ElTableV2>
+          </template> -->
+        </el-table>
       </template>
     </ElAutoResizer>
   </div>
@@ -93,6 +149,10 @@ const formRef = ref<FormInstance>()
 let form = ref([]) as any
 let data = ref([]) as any
 let visible = ref([]) as any
+// 选中的数据
+let selectedData = ref([]) as any
+//用户数据反显(默认选中）
+const multipleTable = ref()
 
 interface columnsRow {
   title: string
@@ -100,6 +160,29 @@ interface columnsRow {
   dataKey: string
   width: number
 }
+
+watch(
+  () => data.value,
+  () => {
+    reserveSelection()
+  },
+  { deep: true }
+)
+// 设置选中状态
+const reserveSelection = () => {
+  if (data.value.length !== 0) {
+    data.value.forEach((item: any) => {
+      setTimeout(() => {
+        multipleTable.value.toggleRowSelection(item, true) //让页面显示选中的数据
+      }, 0)
+    })
+  }
+}
+
+const handleSelectionChange = (val: any) => {
+  console.log(val)
+}
+
 const tableData = useModelTableData().value as {
   filterHeader: { name: string; value: string }[]
   tableList: any
@@ -110,18 +193,18 @@ const calcWidth = (str: any) => {
   for (const char of str) {
     if ((char >= 'A' && char <= 'Z') || (char >= 'a' && char <= 'z')) {
       // 如果是英文字符，为字符分配8个单位宽度
-      flexWidth += 10
+      flexWidth += 12
     } else if (char >= '\u4e00' && char <= '\u9fa5') {
       // 如果是中文字符，为字符分配20个单位宽度
-      flexWidth += 20
+      flexWidth += 22
     } else {
       // 其他种类字符，为字符分配5个单位宽度
       flexWidth += 5
     }
   }
-  if (flexWidth < 70) {
+  if (flexWidth < 80) {
     // 设置最小宽度
-    flexWidth = 70
+    flexWidth = 80
   }
   if (flexWidth > 400) {
     // 设置最大宽度
@@ -157,6 +240,12 @@ watch(
     // else if (newVal <= props.depth) unfold.value = false
   }
 )
+
+//指定key值,数据更新之后保留之前选中的数据
+const getRowKeys = (row: any) => {
+  return row.id
+}
+
 const onSort = (dataKey: string, existsList: any) => {
   return existsList.slice().sort(function (a, b) {
     const A = a[dataKey]
@@ -194,52 +283,42 @@ const isNonEmptyString = (str: string) => {
 
 // 过滤弹窗提交
 const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
-  if (!formEl) return
-  await formEl.validate((valid) => {
-    if (valid) {
-      // 点击提交时 过滤
-      const { sortType, keyword } = form.value[dataKey]
-      if (!sortType && !isNonEmptyString(keyword)) {
-        ElMessage({
-          message: '请至少选择一种条件筛选',
-          type: 'warning'
-        })
-        return
-      }
-      let existsList = tableData.tableList
-      if (isNonEmptyString(keyword)) {
-        // 全局检索
-        // existsList = existsList.slice().filter((item: any) => {
-        //   const arrValues = Object.values(item)
-        //   console.log('arrValues', arrValues,  arrValues.includes(keyword))
-        //   return arrValues.includes(keyword)
-        // })
-        // 单个key检索
-        existsList = existsList.slice().filter((item: any) => {
-          const str = item[dataKey]
-          return str ? str.includes(keyword) : false
-        })
-      }
-      // 当没有选择排序方式时直接返回
-      if (!sortType) {
-        data.value = existsList
-        return
-      }
-      // 升序/降序
-      if (sortType === '1') {
-        data.value = onSort(dataKey, existsList)
-      } else {
-        data.value = onSort(dataKey, existsList).reverse()
-      }
-      visible.value[dataKey] = false
-    } else {
-      ElMessage({
-        message: '提交异常',
-        type: 'warning'
-      })
-      return false
-    }
-  })
+  // if (!formEl) return
+  // 点击提交时 过滤
+  const { sortType, keyword } = form.value[dataKey]
+  if (!sortType && !isNonEmptyString(keyword)) {
+    ElMessage({
+      message: '请至少选择一种条件筛选',
+      type: 'warning'
+    })
+    return
+  }
+  let existsList = tableData.tableList
+  if (isNonEmptyString(keyword)) {
+    // 全局检索
+    // existsList = existsList.slice().filter((item: any) => {
+    //   const arrValues = Object.values(item)
+    //   console.log('arrValues', arrValues,  arrValues.includes(keyword))
+    //   return arrValues.includes(keyword)
+    // })
+    // 单个key检索
+    existsList = existsList.slice().filter((item: any) => {
+      const str = item[dataKey]
+      return str ? str.includes(keyword) : false
+    })
+  }
+  // 当没有选择排序方式时直接返回
+  if (!sortType) {
+    data.value = existsList
+    return
+  }
+  // 升序/降序
+  if (sortType === '1') {
+    data.value = onSort(dataKey, existsList)
+  } else {
+    data.value = onSort(dataKey, existsList).reverse()
+  }
+  visible.value[dataKey] = false
 }
 </script>
 
