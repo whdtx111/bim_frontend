@@ -45,7 +45,13 @@
       <ElTabPane label="对象" name="2">
         <ViewerExplorerFilters :filters="allFilters || []" />
       </ElTabPane>
-      <ElTabPane label="分类" name="3">分类</ElTabPane>
+      <ElTabPane label="分类" name="3">
+        <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
+          <KeepAlive>
+            <ViewerExplorerCategoryTree />
+          </KeepAlive>
+        </div>
+      </ElTabPane>
       <ElTabPane label="图层" name="4">图层</ElTabPane>
     </ElTabs>
     <!-- 属性面板 -->
@@ -74,6 +80,7 @@ import { getTargetObjectIds } from '~~/lib/object-sidebar/helpers'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import { uniqWith } from 'lodash-es'
 import { useMixpanel } from '~~/lib/core/composables/mp'
+// import { ViewerExplorerCategoryTree } from '~~/.nuxt/components'
 
 const tourStage = useTourStageState()
 type ActiveControl = 'none' | 'models' | 'explorer' | 'filters' | 'discussions'
