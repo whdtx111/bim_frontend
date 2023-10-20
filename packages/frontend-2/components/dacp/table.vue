@@ -19,7 +19,7 @@
       </div>
       <div class="mr-10 flex items-center cursor-pointer">
         <ElIcon><BrushFilled /></ElIcon>
-        <span class="text-xs">着色</span>
+        <span class="text-xs" @click="setModelColoer">着色</span>
       </div>
       <div class="mr-10 flex items-center cursor-pointer">
         <ElIcon><Download /></ElIcon>
@@ -144,7 +144,14 @@
 </template>
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
+import {
+  useFilterUtilities,
+  usesetUserObjectColors
+} from '~~/lib/viewer/composables/ui'
+import { useInjectedViewer } from '~~/lib/viewer/composables/setup'
 
+const { instance } = useInjectedViewer()
+const { hideObjects, showObjects } = useFilterUtilities()
 const formRef = ref<FormInstance>()
 let form = ref([]) as any
 let data = ref([]) as any
@@ -160,6 +167,10 @@ interface columnsRow {
   dataKey: string
   width: number
 }
+const tableData = useModelTableData().value as {
+  filterHeader: { name: string; value: string }[]
+  tableList: any
+}
 
 watch(
   () => data.value,
@@ -168,6 +179,24 @@ watch(
   },
   { deep: true }
 )
+
+watch(
+  () => tableData.filterHeader,
+  (newVal) => {
+    data.value = newVal.length > 0 ? tableData.tableList : []
+    // if (newVal > oldVal) unfold.value = true
+    // else if (newVal <= props.depth) unfold.value = false
+  }
+)
+
+// 着色
+const setModelColoer = async () => {
+  // 实例所有节点
+  const objectIds = ['6be9c472ae2ae2d7be4385b2f17f7ddb']
+  const color = '#FF00FF'
+  instance.setUserObjectColors([{ objectIds, color }])
+}
+
 // 设置选中状态
 const reserveSelection = () => {
   if (data.value.length !== 0) {
@@ -183,10 +212,6 @@ const handleSelectionChange = (val: any) => {
   console.log(val)
 }
 
-const tableData = useModelTableData().value as {
-  filterHeader: { name: string; value: string }[]
-  tableList: any
-}
 // 计算宽度
 const calcWidth = (str: any) => {
   let flexWidth = 0
@@ -231,15 +256,6 @@ const columns = computed(() => {
 // const data = computed(() => {
 //   return tableData.filterHeader.length > 0 ? tableData.tableList : []
 // })
-
-watch(
-  () => tableData.filterHeader,
-  (newVal) => {
-    data.value = newVal.length > 0 ? tableData.tableList : []
-    // if (newVal > oldVal) unfold.value = true
-    // else if (newVal <= props.depth) unfold.value = false
-  }
-)
 
 //指定key值,数据更新之后保留之前选中的数据
 const getRowKeys = (row: any) => {
@@ -323,9 +339,5 @@ const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
 </script>
 
 <style scoped>
-:deep() {
-  .el-input__inner {
-    box-shadow: none;
-  }
-}
+@import '~~/assets/css/public.css';
 </style>

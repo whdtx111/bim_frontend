@@ -218,13 +218,11 @@ const getList = async () => {
 </script>
 
 <style scoped>
+@import '~~/assets/css/public.css';
 .treeDialog {
   :deep() {
     .el-transfer-panel {
       width: 300px;
-    }
-    .el-input__inner {
-      box-shadow: none;
     }
   }
 }

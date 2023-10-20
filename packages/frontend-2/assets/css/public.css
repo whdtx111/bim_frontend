@@ -1,0 +1,5 @@
+:deep() {
+  .el-input__inner {
+    box-shadow: none;
+  }
+}

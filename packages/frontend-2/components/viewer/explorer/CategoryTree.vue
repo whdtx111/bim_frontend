@@ -144,3 +144,7 @@ const setTreeVisible = (node: DataNode) => {
   centerDialogVisible.value = !centerDialogVisible.value
 }
 </script>
+
+<style scoped>
+@import '~~/assets/css/public.css';
+</style>
