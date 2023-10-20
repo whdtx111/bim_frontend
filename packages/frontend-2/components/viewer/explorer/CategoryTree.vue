@@ -36,11 +36,7 @@ import { ref, watch, onMounted } from 'vue'
 import { ElTree } from 'element-plus'
 import { DataNode } from '~~/lib/common/helpers/sceneExplorer'
 
-const {
-  resources: {
-    request: { resourceIdString }
-  }
-} = useInjectedViewerState()
+const { resources } = useInjectedViewerState()
 
 const filterText = ref('')
 const treeData = ref<DataNode[]>([])
@@ -64,7 +60,11 @@ const filterNode = (value: string, data: DataNode) => {
 }
 
 const resourceID = computed(() => {
-  return resourceIdString.value.substring(resourceIdString.value.indexOf('@') + 1)
+  if (resources.response.resourceItems.value) {
+    return resources.response.resourceItems.value[0].versionId as string
+  }
+  return ''
+  // return resourceIdString.value.substring(resourceIdString.value.indexOf('@') + 1)
 })
 
 async function getTreeList() {
