@@ -28,10 +28,10 @@
         hasChecked: '${checked}/${total}'
       }"
       :data="data"
-      @change="handleChange"
-      @right-check-change="rightCheck"
       width="800px"
       class="treeDialog"
+      @change="handleChange"
+      @right-check-change="rightCheck"
     >
       <template #left-footer></template>
       <template #right-footer>
@@ -50,6 +50,7 @@
 <script setup lang="ts">
 import type { VNode, VNodeProps } from 'vue'
 import {
+  DataNode,
   ExplorerNode,
   SpeckleObject,
   SpeckleReference
@@ -80,9 +81,13 @@ const props = withDefaults(
   defineProps<{
     visible: boolean
     treeItem: ExplorerNode
+    resourceID: string
+    category: string
   }>(),
   { visible: false, treeItem: undefined }
 )
+
+const { category } = toRefs(props)
 
 const getVisible = computed({
   get: () => props.visible,
@@ -121,7 +126,7 @@ const upFuc = () => {
       type: 'warning'
     })
   } else {
-    let changeItem = JSON.parse(JSON.stringify(selectValue[selectIndex - 1]))
+    const changeItem = JSON.parse(JSON.stringify(selectValue[selectIndex - 1]))
     selectValue.splice(selectIndex - 1, 1)
     selectValue.splice(selectIndex, 0, changeItem)
   }
@@ -147,7 +152,7 @@ const downFuc = () => {
       type: 'warning'
     })
   } else {
-    let changeItem = JSON.parse(JSON.stringify(selectValue[selectIndex + 1]))
+    const changeItem = JSON.parse(JSON.stringify(selectValue[selectIndex + 1]))
     selectValue.splice(selectIndex + 1, 1)
     selectValue.splice(selectIndex, 0, changeItem)
   }
@@ -180,23 +185,31 @@ const confirm = () => {
   closeDialog()
 }
 
+watch(category, (val) => {
+  if (val) {
+    getList()
+  }
+})
+
 const getList = async () => {
   // const versionId = modelsAndVersionIds.value[0].versionId
   // 临时使用
-  const versionId = '9dfe38f5a5'
-  const { headerVOList, parameterData } = await getObjParameterList({
-    resourceId: versionId,
-    category: '专用设备'
-  })
-  // const { headerVOList, parameterData } = gpcData.data
-  tableData.tableHadel = headerVOList
-  tableData.tableList = parameterData
-  data.value = headerVOList.map((item: any) => {
-    return {
-      key: item.value,
-      label: item.name
-    }
-  })
+  // const versionId = '9dfe38f5a5'
+  if (props.resourceID && props.category) {
+    const { headerVOList, parameterData } = await getObjParameterList({
+      resourceId: props.resourceID,
+      category: props.category
+    })
+    // const { headerVOList, parameterData } = gpcData.data
+    tableData.tableHadel = headerVOList
+    tableData.tableList = parameterData
+    data.value = headerVOList.map((item: any) => {
+      return {
+        key: item.value,
+        label: item.name
+      }
+    })
+  }
 }
 
 // onMounted(async () => {
