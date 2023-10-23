@@ -97,6 +97,14 @@
               </div>
             </template>
           </el-table-column>
+          <el-table-column width="100" label="着色" fixed="right">
+            <template #default="scope">
+              <el-color-picker
+                v-model="columnColor[scope.row.id]"
+                @change="(value:string, row:any)=>colorChange(value, scope)"
+              />
+            </template>
+          </el-table-column>
         </el-table>
       </template>
     </ElAutoResizer>
@@ -105,9 +113,17 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
 import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
-import { useInjectedViewer } from '~~/lib/viewer/composables/setup'
+import {
+  useInjectedViewer,
+  useInjectedViewerState
+} from '~~/lib/viewer/composables/setup'
 
 const { instance } = useInjectedViewer()
+const {
+  viewer: { instance: instanceState },
+  ui: { filters, highlightedObjectIds },
+  resources
+} = useInjectedViewerState()
 const { hideObjects, showObjects } = useFilterUtilities()
 const formRef = ref<FormInstance>()
 let form = ref([]) as any
@@ -117,6 +133,7 @@ let visible = ref([]) as any
 let selectedData = ref([]) as any
 //用户数据反显(默认选中）
 const multipleTable = ref()
+let columnColor = ref([]) as any
 
 interface columnsRow {
   title: string
@@ -141,9 +158,17 @@ watch(
   () => tableData.filterHeader,
   (newVal) => {
     data.value = newVal.length > 0 ? tableData.tableList : []
-
   }
 )
+
+const colorChange = (value: string, scope: any) => {
+  if (value) {
+    // 实例所有节点
+    const objectIds = [scope.row.id]
+    instance.setUserObjectColors([{ objectIds, color: value }])
+    instanceState.zoom(objectIds)
+  }
+}
 
 // 着色
 const setModelColoer = async () => {
