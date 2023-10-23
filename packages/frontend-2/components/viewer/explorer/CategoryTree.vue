@@ -1,22 +1,24 @@
-<!-- eslint-disable vuejs-accessibility/click-events-have-key-events -->
 <template>
-  <ElInput
-    v-model="filterText"
-    type="text"
-    placeholder="请输入搜索内容"
-    filter-node-method="this.filterNode"
-  />
+  <ElInput v-model="filterText" type="text" placeholder="请输入搜索内容" />
   <hr />
   <ElTree
     ref="treeRef"
     :data="treeData"
-    :filter-node-method="filterNode"
-    :node-key="id"
+    :props="defaultProps"
     :expand-on-click-node="false"
+    node-key="id"
+    :filter-node-method="filterNode"
+    @node-click="handleNodeClick"
   >
     <template #default="{ node }">
       <span class="custom-tree-node">
         <span style="margin-right: 6px">
+          <!-- <button
+            v-if="node.data.level == 'elementId'"
+            @click.stop="isolateObjects(node)"
+          >
+            <ElIcon><Tickets /></ElIcon>
+          </button> -->
           <button
             v-if="node.data.level == 'category'"
             @click.stop="setTreeVisible(node)"
@@ -28,6 +30,7 @@
       </span>
     </template>
   </ElTree>
+
   <DialogTreeIDialog
     v-model:visible="centerDialogVisible"
     :resource-i-d="resourceID"
@@ -35,13 +38,17 @@
   />
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
-import { ref, watch, onMounted } from 'vue'
+import { ref, watch } from 'vue'
 import { ElTree } from 'element-plus'
 import { DataNode } from '~~/lib/common/helpers/sceneExplorer'
 
-const { resources } = useInjectedViewerState()
+const {
+  viewer: { instance },
+  ui: { filters, highlightedObjectIds },
+  resources
+} = useInjectedViewerState()
 
 const filterText = ref('')
 const treeData = ref<DataNode[]>([])
@@ -51,26 +58,7 @@ const centerDialogVisible = ref(false)
 const selectIds: string[] = []
 const nodeList: { [key: string]: DataNode } = {}
 let category = ''
-
-watch(filterText, (val) => {
-  treeRef.value?.filter(val)
-})
-
-const getNodes = (id: string): void => {
-  const root = nodeList[id] as DataNode
-  if (root && root.children && root.children.length > 0) {
-    for (const child of root.children) {
-      getNodes(child.id)
-    }
-  } else if (root) {
-    selectIds.push(root.objId as string)
-  }
-}
-
-const filterNode = (value: string, data: DataNode) => {
-  if (!value) return true
-  return flagSet[data.id].includes(value)
-}
+const isolated = false
 
 const resourceID = computed(() => {
   if (
@@ -83,11 +71,24 @@ const resourceID = computed(() => {
   // return resourceIdString.value.substring(resourceIdString.value.indexOf('@') + 1)
 })
 
-//当resourceID 的computed值变化时, 重新获取treeData
-watch(resourceID, async () => {
-  treeData.value = await getTreeList()
-  flagSet = calculateFlagSet(treeData.value)
+watch(filterText, (val) => {
+  treeRef.value?.filter(val)
 })
+
+//当resourceID 的computed值变化时, 重新获取treeData
+watch(
+  resourceID,
+  async () => {
+    treeData.value = await getTreeList()
+    flagSet = calculateFlagSet(treeData.value)
+  },
+  { immediate: true }
+)
+
+const filterNode = (value: string, data: DataNode) => {
+  if (!value) return true
+  return flagSet[data.id].includes(value)
+}
 
 async function getTreeList() {
   //TODO: 这里可能有取出几个resourceID的情况, 之后考虑
@@ -166,12 +167,26 @@ const setTreeVisible = (node: DataNode) => {
   centerDialogVisible.value = !centerDialogVisible.value
 }
 
-const showElement = (node: DataNode) => {
-  category = node.label
-  centerDialogVisible.value = !centerDialogVisible.value
+//当tree的node被点击时触发
+const handleNodeClick = (node: DataNode) => {
+  if (node.objId) {
+    highlightedObjectIds.value = [node.objId]
+    instance.zoom([node.objId])
+
+    // filters.isolatedObjectIds.value = [node.objId]
+    // instance.isolateObjects([node.objId], 'default', true)
+    // debugger
+  }
+}
+
+const isolateObjects = (node: DataNode) => {
+  if (node.objId) {
+    instance.isolateObjects([node.objId], 'default', true)
+  }
+}
+
+const defaultProps = {
+  children: 'children',
+  label: 'label'
 }
 </script>
-
-<style scoped>
-@import '~~/assets/css/public.css';
-</style>
