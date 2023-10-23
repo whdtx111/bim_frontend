@@ -1,6 +1,5 @@
 <!-- eslint-disable vuejs-accessibility/click-events-have-key-events -->
 <template>
-  <div ref="cao"></div>
   <ElInput
     v-model="filterText"
     type="text"
@@ -8,7 +7,13 @@
     filter-node-method="this.filterNode"
   />
   <hr />
-  <ElTree ref="treeRef" :data="treeData" :filter-node-method="filterNode">
+  <ElTree
+    ref="treeRef"
+    :data="treeData"
+    :filter-node-method="filterNode"
+    :node-key="id"
+    :expand-on-click-node="false"
+  >
     <template #default="{ node }">
       <span class="custom-tree-node">
         <span style="margin-right: 6px">
@@ -43,16 +48,24 @@ const treeData = ref<DataNode[]>([])
 let flagSet: { [key: string]: string } = {}
 const treeRef = ref<InstanceType<typeof ElTree>>()
 const centerDialogVisible = ref(false)
+const selectIds: string[] = []
+const nodeList: { [key: string]: DataNode } = {}
 let category = ''
 
 watch(filterText, (val) => {
   treeRef.value?.filter(val)
 })
 
-onMounted(async () => {
-  treeData.value = await getTreeList()
-  flagSet = calculateFlagSet(treeData.value)
-})
+const getNodes = (id: string): void => {
+  const root = nodeList[id] as DataNode
+  if (root && root.children && root.children.length > 0) {
+    for (const child of root.children) {
+      getNodes(child.id)
+    }
+  } else if (root) {
+    selectIds.push(root.objId as string)
+  }
+}
 
 const filterNode = (value: string, data: DataNode) => {
   if (!value) return true
@@ -60,11 +73,20 @@ const filterNode = (value: string, data: DataNode) => {
 }
 
 const resourceID = computed(() => {
-  if (resources.response.resourceItems.value) {
+  if (
+    resources.response.resourceItems.value &&
+    resources.response.resourceItems.value.length > 0
+  ) {
     return resources.response.resourceItems.value[0].versionId as string
   }
   return ''
   // return resourceIdString.value.substring(resourceIdString.value.indexOf('@') + 1)
+})
+
+//当resourceID 的computed值变化时, 重新获取treeData
+watch(resourceID, async () => {
+  treeData.value = await getTreeList()
+  flagSet = calculateFlagSet(treeData.value)
 })
 
 async function getTreeList() {
@@ -140,6 +162,11 @@ function calculateFlagSetHelper(
 }
 
 const setTreeVisible = (node: DataNode) => {
+  category = node.label
+  centerDialogVisible.value = !centerDialogVisible.value
+}
+
+const showElement = (node: DataNode) => {
   category = node.label
   centerDialogVisible.value = !centerDialogVisible.value
 }
