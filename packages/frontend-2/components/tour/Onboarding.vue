@@ -12,9 +12,9 @@
       <div
         class="pointer-events-none fixed inset-0 bg-neutral-100/70 dark:bg-neutral-900/70 transition-opacity z-50"
       />
-      <div class="relative z-50">
+      <!-- <div class="relative z-50">
         <OnboardingChecklistV1 show-bottom-escape background @dismiss="step++" />
-      </div>
+      </div> -->
     </div>
   </div>
 </template>

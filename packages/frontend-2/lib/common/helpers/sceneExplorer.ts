@@ -27,5 +27,6 @@ export interface DataNode {
   parentId: string
   label: string
   name?: string
+  objId?: string
   children?: DataNode[]
 }
