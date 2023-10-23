@@ -1,5 +1,7 @@
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import ElementPlus from 'element-plus'
+// 增加的引入
+import 'element-plus/dist/index.css'
 
 export default defineNuxtPlugin((nuxtApp) => {
   // ElementPlus
