@@ -1,27 +1,27 @@
 <template>
   <div class="h-full px-2 bg-white">
     <div class="h-6 flex p-2 bg-white">
-      <div class="mr-10 flex items-center cursor-pointer">
+      <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
         <ElIcon><Tickets /></ElIcon>
         <span class="text-xs">数据视图</span>
       </div>
-      <div class="mr-10 flex items-center cursor-pointer">
+      <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
         <ElIcon><Hide /></ElIcon>
         <span class="text-xs">显示/隐藏</span>
       </div>
-      <div class="mr-10 flex items-center cursor-pointer">
+      <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
         <ElIcon><Filter /></ElIcon>
         <span class="text-xs">筛选</span>
       </div>
-      <div class="mr-10 flex items-center cursor-pointer">
+      <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
         <ElIcon><Memo /></ElIcon>
         <span class="text-xs">分类成组</span>
       </div>
-      <div class="mr-10 flex items-center cursor-pointer">
+      <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
         <ElIcon><BrushFilled /></ElIcon>
         <span class="text-xs" @click="setModelColoer">着色</span>
       </div>
-      <div class="mr-10 flex items-center cursor-pointer">
+      <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
         <ElIcon><Download /></ElIcon>
         <span class="text-xs">导入模板</span>
       </div>
@@ -141,8 +141,7 @@ watch(
   () => tableData.filterHeader,
   (newVal) => {
     data.value = newVal.length > 0 ? tableData.tableList : []
-    // if (newVal > oldVal) unfold.value = true
-    // else if (newVal <= props.depth) unfold.value = false
+
   }
 )
 
