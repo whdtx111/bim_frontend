@@ -40,7 +40,8 @@
           size="small"
           :show-overflow-tooltip="true"
           :row-key="getRowKeys"
-          @selection-change="handleSelectionChange"
+          @select="handleSelectionChange"
+          @select-all="handleAllSelectionChange"
         >
           <el-table-column
             v-if="columns && columns.length > 0"
@@ -96,47 +97,6 @@
               </div>
             </template>
           </el-table-column>
-          <!-- <template #header-cell="scope">
-            <div class="flex items-center">
-              <span class="mr-1">{{ scope.column.title }}</span>
-              <el-popover
-                placement="top"
-                :width="300"
-                trigger="click"
-                v-model:visible="visible[scope.column.dataKey]"
-              >
-                <template #reference>
-                  <ElIcon class="cursor-pointer"><Filter /></ElIcon>
-                </template>
-                <el-form
-                  ref="formRef"
-                  :model="form[scope.column.dataKey]"
-                  label-width="80px"
-                >
-                  <el-form-item label="排序方式：">
-                    <el-radio-group v-model="form[scope.column.dataKey].sortType">
-                      <el-radio label="1">升序</el-radio>
-                      <el-radio label="2">降序</el-radio>
-                    </el-radio-group>
-                  </el-form-item>
-                  <el-form-item label="过滤属性：">
-                    <el-input v-model="form[scope.column.dataKey].keyword" />
-                  </el-form-item>
-                  <el-form-item>
-                    <el-button
-                      type="primary"
-                      @click="onSubmit(formRef, scope.column.dataKey)"
-                    >
-                      确定
-                    </el-button>
-                    <el-button @click="visible[scope.column.dataKey] = false">
-                      取消
-                    </el-button>
-                  </el-form-item>
-                </el-form>
-              </el-popover>
-            </div>
-          </template> -->
         </el-table>
       </template>
     </ElAutoResizer>
@@ -144,10 +104,7 @@
 </template>
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import {
-  useFilterUtilities,
-  usesetUserObjectColors
-} from '~~/lib/viewer/composables/ui'
+import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
 import { useInjectedViewer } from '~~/lib/viewer/composables/setup'
 
 const { instance } = useInjectedViewer()
@@ -197,7 +154,7 @@ const setModelColoer = async () => {
   instance.setUserObjectColors([{ objectIds, color }])
 }
 
-// 设置选中状态
+// 手动单选 设置选中状态
 const reserveSelection = () => {
   if (data.value.length !== 0) {
     data.value.forEach((item: any) => {
@@ -207,9 +164,33 @@ const reserveSelection = () => {
     })
   }
 }
+// 手动全选
+const handleSelectionChange = (val: any, row: any) => {
+  // true 为选中  false 为取消选中
+  const isInObject = val.some((item: any) => {
+    return item.id === row.id
+  })
+  if (isInObject) {
+    showObjects([row.id])
+  } else {
+    hideObjects([row.id])
+  }
+}
 
-const handleSelectionChange = (val: any) => {
-  console.log(val)
+const handleAllSelectionChange = (val: any) => {
+  const arr = val.map((item: any) => {
+    return item.id
+  })
+  const dataList = data.value.map((item: any) => {
+    return item.id
+  })
+  // 全选
+  if (arr.length > 0) {
+    showObjects(dataList)
+  } else {
+    //全不选
+    hideObjects(dataList)
+  }
 }
 
 // 计算宽度
