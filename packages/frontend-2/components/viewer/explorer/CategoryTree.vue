@@ -49,9 +49,9 @@
 
 <script lang="ts" setup>
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
-import { ref, watch, toRaw } from 'vue'
+import { ref, watch } from 'vue'
 import { ElTree } from 'element-plus'
-import { DataNode } from '~~/lib/common/helpers/sceneExplorer'
+import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
 import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
 
 const {
@@ -64,14 +64,14 @@ const {
 } = useFilterUtilities()
 
 const filterText = ref('')
-const treeData = ref<DataNode[]>([])
+const treeData = ref<TreeNode[]>([])
 const treeRef = ref<InstanceType<typeof ElTree>>()
 const dialogTreeVisible = ref(false)
 const elementVisible = ref(false)
 const isIsolate = ref(false)
 
 let flagSet: { [key: string]: string } = {}
-let elemntList: { [key: string]: DataNode } = {}
+let elemntList: { [key: string]: TreeNode } = {}
 const elemntIdList: { [key: string]: string } = {}
 let category = ''
 
@@ -101,7 +101,8 @@ watch(
           }
         })
       } else {
-        alert('id为:  ' + id + '  的元素在结构树中不存在')
+        //TODO: 先保留这个debug
+        console.log('id为:  ' + id + '  的元素在结构树中不存在')
       }
     }
   },
@@ -123,7 +124,7 @@ watch(
   { immediate: true }
 )
 
-const filterNode = (value: string, data: DataNode) => {
+const filterNode = (value: string, data: TreeNode) => {
   if (!value) return true
   return flagSet[data.id].includes(value)
 }
@@ -149,13 +150,13 @@ async function getTreeList() {
     code: number
     msg?: string
     success?: boolean
-    data: DataNode[]
+    data: TreeNode[]
   }
 
-  const data: DataNode[] = body.data
+  const data: TreeNode[] = body.data
 
-  const items: DataNode[] = []
-  const nodeList: { [key: string]: DataNode } = {}
+  const items: TreeNode[] = []
+  const nodeList: { [key: string]: TreeNode } = {}
 
   for (const one of data) {
     nodeList[one.id] = one
@@ -181,7 +182,7 @@ async function getTreeList() {
   return items
 }
 
-function calculateFlagSet(data: DataNode[]): { [key: string]: string } {
+function calculateFlagSet(data: TreeNode[]): { [key: string]: string } {
   const nodeFlagSet: { [key: string]: string } = {}
   for (const node of data) {
     calculateFlagSetHelper(node, nodeFlagSet)
@@ -190,7 +191,7 @@ function calculateFlagSet(data: DataNode[]): { [key: string]: string } {
 }
 
 function calculateFlagSetHelper(
-  node: DataNode,
+  node: TreeNode,
   nodeFlagSet: { [key: string]: string }
 ) {
   let label = node.label
@@ -204,7 +205,7 @@ function calculateFlagSetHelper(
   nodeFlagSet[node.id] = label
 }
 
-const setTreeVisible = (node: DataNode) => {
+const setTreeVisible = (node: TreeNode) => {
   category = node.label
   dialogTreeVisible.value = !dialogTreeVisible.value
 }
@@ -232,13 +233,13 @@ const setIsolate = () => {
 }
 
 //当tree的node被点击时触发
-const handleNodeClick = (node: DataNode) => {
+const handleNodeClick = (node: TreeNode) => {
   highlightedObjectIds.value = getNodeAllObjId(node)
 }
 
 const zoomElement = (node: any) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-  const objId = (node.data as DataNode).objId
+  const objId = (node.data as TreeNode).objId
   if (objId) {
     highlightedObjectIds.value = [objId]
     instance.zoom([objId])
@@ -246,7 +247,7 @@ const zoomElement = (node: any) => {
 }
 
 //通过一个DataNode对象, 获取他的children以及他的children的children(如果有)的所有objId
-const getNodeAllObjId = (node: DataNode): string[] => {
+const getNodeAllObjId = (node: TreeNode): string[] => {
   const objIds: string[] = []
   if (node.objId) {
     objIds.push(node.objId)

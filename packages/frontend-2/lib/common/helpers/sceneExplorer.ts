@@ -22,11 +22,11 @@ export interface SpeckleObject {
   speckle_type?: string
   [key: string]: unknown
 }
-export interface DataNode {
+export interface TreeNode {
   id: string
   parentId: string
   label: string
   name?: string
   objId?: string
-  children?: DataNode[]
+  children?: TreeNode[]
 }

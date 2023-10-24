@@ -50,7 +50,7 @@
 <script setup lang="ts">
 import type { VNode, VNodeProps } from 'vue'
 import {
-  DataNode,
+  TreeNode,
   ExplorerNode,
   SpeckleObject,
   SpeckleReference
