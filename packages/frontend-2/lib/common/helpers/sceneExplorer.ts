@@ -24,9 +24,10 @@ export interface SpeckleObject {
 }
 export interface TreeNode {
   id: string
-  parentId: string
+  parentId?: string
+  level?: string
   label: string
-  name?: string
+  name: string
   objId?: string
   children?: TreeNode[]
 }

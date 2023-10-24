@@ -6,51 +6,15 @@
   >
     <ElTabs v-model="activeName" class="ml-2 overflow-y-auto flex-1 mb-3">
       <ElTabPane label="模型" name="1">
-        <div
-          ref="scrollableControlsContainer"
-          :class="`simple-scrollbar z-10 mb-4 overflow-y-auto px-[2px] py-[2px] transition ${
-            activeControl !== 'none'
-              ? 'translate-x-0 opacity-100'
-              : '-translate-x-[100%] opacity-0'
-          }`"
-        >
-          <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
-            <KeepAlive>
-              <ViewerExplorerNew
-                class="pointer-events-auto"
-                @close="activeControl = 'none'"
-              />
-            </KeepAlive>
-          </div>
-
-          <!-- Empty state -->
-          <div v-if="resourceItems.length === 0">
-            <div class="flex items-center py-3 px-2">
-              <div class="text-sm text-foreground-2">没有加载模型。</div>
-              <div>
-                <FormButton
-                  size="xs"
-                  text
-                  :icon-left="PlusIcon"
-                  @click="openAddModel = true"
-                >
-                  添加
-                </FormButton>
-                <ViewerResourcesAddModelDialog v-model:open="openAddModel" />
-              </div>
-            </div>
-          </div>
-        </div>
+        <KeepAlive>
+          <ViewerExplorerCategoryTree />
+        </KeepAlive>
       </ElTabPane>
       <ElTabPane label="对象" name="2">
         <ViewerExplorerFilters :filters="allFilters || []" />
       </ElTabPane>
       <ElTabPane label="分类" name="3">
-        <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
-          <KeepAlive>
-            <ViewerExplorerCategoryTree />
-          </KeepAlive>
-        </div>
+        <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'"></div>
       </ElTabPane>
       <ElTabPane label="图层" name="4">图层</ElTabPane>
     </ElTabs>

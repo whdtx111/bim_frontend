@@ -21,7 +21,7 @@
             <ElIcon><Tickets /></ElIcon>
           </button>
         </span>
-        <span style="margin-right: 6px">
+        <span v-if="node.data.level !== 'model'" style="margin-right: 6px">
           <button @click.stop="setElementVisible()">
             <ElIcon>
               <View v-if="!elementVisible" />
@@ -49,6 +49,8 @@
 </template>
 
 <script lang="ts" setup>
+import { isEqual } from 'lodash-es'
+
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { ref, watch } from 'vue'
 import { ElTree } from 'element-plus'
@@ -58,7 +60,9 @@ import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
 const {
   viewer: { instance },
   ui: { filters, highlightedObjectIds },
-  resources
+  resources: {
+    response: { resourceItems, project }
+  }
 } = useInjectedViewerState()
 const {
   filters: { isolatedObjectIds, hiddenObjectIds }
@@ -70,6 +74,7 @@ const treeRef = ref<InstanceType<typeof ElTree>>()
 const dialogTreeVisible = ref(false)
 const elementVisible = ref(false)
 const isIsolate = ref(false)
+let currentResourceIDs = <string[]>[]
 
 let flagSet: { [key: string]: string } = {}
 let elemntList: { [key: string]: TreeNode } = {}
@@ -78,14 +83,53 @@ let category = ''
 let treeItem = {}
 const isolated = false
 
-const resourceID = computed(() => {
-  if (
-    resources.response.resourceItems.value &&
-    resources.response.resourceItems.value.length > 0
-  ) {
-    return resources.response.resourceItems.value[0].versionId as string
+watch(resourceItems, async () => {
+  if (resourceItems.value && resourceItems.value.length > 0) {
+    const list = resourceItems.value.map((x) => x.versionId as string)
+    if (!isEqual(currentResourceIDs, list)) {
+      currentResourceIDs = [...list]
+      const trees = <TreeNode[]>[]
+      for (let index = 0; index < resourceItems.value.length; index++) {
+        const resouceID = resourceItems.value[index].versionId as string
+        const temp = await getTreeList(resouceID)
+        const modelId = resourceItems.value[index].modelId as string
+        let label = modelId
+        //如果modelNames数组中能取出resouceID对应的值,则 label为 modelNames[resouceID] 反之则为resouceID
+        if (modelNames.value && modelNames.value[modelId]) {
+          label = modelNames.value[modelId]
+        }
+        trees.push({
+          id: modelId,
+          label,
+          name: label,
+          level: 'model',
+          children: [...temp]
+        })
+      }
+      treeData.value = trees
+      flagSet = calculateFlagSet(treeData.value)
+    }
+    //TODO: 如果treeData.value list只有一个对象 则默认展开
   }
-  return ''
+})
+
+const modelNames = computed(() => {
+  if (project && project.value?.models && project.value?.models.items) {
+    const nameObj: { [key: string]: string } = {}
+    project.value?.models.items.map((item) => {
+      if (item.name === 'main') {
+        nameObj[item.id] = '主分支'
+      } else {
+        nameObj[item.id] = item.name
+      }
+    })
+    for (const one of treeData.value) {
+      if (nameObj[one.id]) {
+        nameObj.label = nameObj[one.id]
+      }
+    }
+    return nameObj
+  }
 })
 
 watch(
@@ -116,26 +160,15 @@ watch(filterText, (val) => {
   treeRef.value?.filter(val)
 })
 
-//当resourceID 的computed值变化时, 重新获取treeData
-watch(
-  resourceID,
-  async () => {
-    treeData.value = await getTreeList()
-
-    flagSet = calculateFlagSet(treeData.value)
-  },
-  { immediate: true }
-)
-
 const filterNode = (value: string, data: TreeNode) => {
   if (!value) return true
   return flagSet[data.id].includes(value)
 }
 
-async function getTreeList() {
+async function getTreeList(resourceId: string) {
   //TODO: 这里可能有取出几个resourceID的情况, 之后考虑
   const currentParams: Record<string, string> = {
-    resourceId: resourceID.value
+    resourceId
   }
   elemntList = {}
   // 将参数添加到 URL 查询字符串中
