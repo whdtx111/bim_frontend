@@ -5,21 +5,42 @@
         <ElIcon><Tickets /></ElIcon>
         <span class="text-xs">数据视图</span>
       </div>
-      <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
-        <ElIcon><Hide /></ElIcon>
+      <div
+        :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
+          showSelect ? 'text-primary' : ''
+        }`"
+        @click="clickSelect"
+      >
+        <el-icon v-if="showSelect"><View /></el-icon>
+        <el-icon v-else><Hide /></el-icon>
         <span class="text-xs">显示/隐藏</span>
       </div>
-      <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
+      <div
+        :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
+          showScreen ? 'text-primary' : ''
+        }`"
+        @click="clickScreen"
+      >
         <ElIcon><Filter /></ElIcon>
         <span class="text-xs">筛选</span>
       </div>
-      <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
+      <div
+        :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
+          showClass ? 'text-primary' : ''
+        }`"
+        @click="clickClass"
+      >
         <ElIcon><Memo /></ElIcon>
         <span class="text-xs">分类成组</span>
       </div>
-      <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
+      <div
+        :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
+          showTint ? 'text-primary' : ''
+        }`"
+        @click="setModelColoer"
+      >
         <ElIcon><BrushFilled /></ElIcon>
-        <span class="text-xs" @click="setModelColoer">着色</span>
+        <span class="text-xs">着色</span>
       </div>
       <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
         <ElIcon><Download /></ElIcon>
@@ -44,7 +65,7 @@
           @select-all="handleAllSelectionChange"
         >
           <el-table-column
-            v-if="columns && columns.length > 0"
+            v-if="showSelect && columns && columns.length > 0"
             type="selection"
             width="55"
           />
@@ -67,13 +88,20 @@
                   :width="300"
                   trigger="click"
                   v-model:visible="visible[item.dataKey]"
+                  v-show="showScreen"
                 >
                   <template #reference>
-                    <ElIcon class="cursor-pointer hover:text-primary">
+                    <ElIcon
+                      class="cursor-pointer hover:text-primary"
+                    >
                       <Filter />
                     </ElIcon>
                   </template>
-                  <el-form ref="formRef" :model="form[item.dataKey]" label-width="80px">
+                  <el-form
+                    ref="formRef"
+                    :model="form[item.dataKey]"
+                    label-width="80px"
+                  >
                     <el-form-item label="排序方式：">
                       <el-radio-group v-model="form[item.dataKey].sortType">
                         <el-radio label="1">升序</el-radio>
@@ -97,7 +125,12 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column width="100" label="着色" fixed="right">
+          <el-table-column
+            v-if="showTint && columns && columns.length > 0"
+            width="60"
+            label="着色"
+            fixed="right"
+          >
             <template #default="scope">
               <el-color-picker
                 v-model="columnColor[scope.row.id]"
@@ -108,6 +141,8 @@
         </el-table>
       </template>
     </ElAutoResizer>
+    <!-- 分类成组弹窗 -->
+    <DialogClassDialog  v-model:visible="showClass"/>
   </div>
 </template>
 <script setup lang="ts">
@@ -120,17 +155,18 @@ import {
 
 const { instance } = useInjectedViewer()
 const {
-  viewer: { instance: instanceState },
-  ui: { filters, highlightedObjectIds },
-  resources
+  viewer: { instance: instanceState }
 } = useInjectedViewerState()
 const { hideObjects, showObjects } = useFilterUtilities()
 const formRef = ref<FormInstance>()
 let form = ref([]) as any
 let data = ref([]) as any
 let visible = ref([]) as any
-// 选中的数据
-let selectedData = ref([]) as any
+let showSelect = ref(false)
+let showTint = ref(false)
+let showScreen = ref(false)
+let showClass= ref(false)
+
 //用户数据反显(默认选中）
 const multipleTable = ref()
 let columnColor = ref([]) as any
@@ -161,6 +197,24 @@ watch(
   }
 )
 
+// 筛选按钮
+const clickScreen = () => {
+  showScreen.value = !showScreen.value
+}
+// 分类成组
+const clickClass = () => {
+  showClass.value = !showClass.value
+  
+}
+
+// 显示隐藏
+const clickSelect = () => {
+  showSelect.value = !showSelect.value
+}
+// 着色
+const setModelColoer = async () => {
+  showTint.value = !showTint.value
+}
 const colorChange = (value: string, scope: any) => {
   if (value) {
     // 实例所有节点
@@ -168,14 +222,6 @@ const colorChange = (value: string, scope: any) => {
     instance.setUserObjectColors([{ objectIds, color: value }])
     instanceState.zoom(objectIds)
   }
-}
-
-// 着色
-const setModelColoer = async () => {
-  // 实例所有节点
-  const objectIds = ['6be9c472ae2ae2d7be4385b2f17f7ddb']
-  const color = '#FF00FF'
-  instance.setUserObjectColors([{ objectIds, color }])
 }
 
 // 手动单选 设置选中状态

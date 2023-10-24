@@ -10,7 +10,7 @@
   >
     <div class="flex items-center justify-between mb-6">
       <div class="flex items-center">
-        <div class="text-gray-800 font-bold text-lg">Enclosing Bubble</div>
+        <div class="text-gray-800 font-bold text-lg">{{ treeItem.data.name }}</div>
         <div class="text-base ml-4">选择显示的元数据类型</div>
       </div>
       <ElButton type="primary" round @click="confirm">应用到列表</ElButton>
@@ -49,12 +49,7 @@
 </template>
 <script setup lang="ts">
 import type { VNode, VNodeProps } from 'vue'
-import {
-  DataNode,
-  ExplorerNode,
-  SpeckleObject,
-  SpeckleReference
-} from '~~/lib/common/helpers/sceneExplorer'
+import { TtreeItem } from '~~/lib/common/helpers/sceneExplorer'
 import { getObjParameterList } from '~~/lib/auth/services/model'
 import { useInjectedViewerLoadedResources } from '~~/lib/viewer/composables/setup'
 import type { CheckboxValueType, Column } from 'element-plus'
@@ -80,14 +75,14 @@ const tableData = useModelTableData().value
 const props = withDefaults(
   defineProps<{
     visible: boolean
-    treeItem: ExplorerNode
+    treeItem: TtreeItem
     resourceID: string
     category: string
   }>(),
   { visible: false, treeItem: undefined }
 )
 
-const { category } = toRefs(props)
+const { category, treeItem } = toRefs(props)
 
 const getVisible = computed({
   get: () => props.visible,
@@ -192,9 +187,6 @@ watch(category, (val) => {
 })
 
 const getList = async () => {
-  // const versionId = modelsAndVersionIds.value[0].versionId
-  // 临时使用
-  // const versionId = '9dfe38f5a5'
   if (props.resourceID && props.category) {
     const { headerVOList, parameterData } = await getObjParameterList({
       resourceId: props.resourceID,

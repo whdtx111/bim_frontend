@@ -35,6 +35,7 @@
     v-model:visible="centerDialogVisible"
     :resource-i-d="resourceID"
     :category="category"
+    :treeItem= "treeItem"
   />
 </template>
 
@@ -58,6 +59,7 @@ const centerDialogVisible = ref(false)
 const selectIds: string[] = []
 const nodeList: { [key: string]: DataNode } = {}
 let category = ''
+let treeItem = {}
 const isolated = false
 
 const resourceID = computed(() => {
@@ -164,6 +166,7 @@ function calculateFlagSetHelper(
 
 const setTreeVisible = (node: DataNode) => {
   category = node.label
+  treeItem = node
   centerDialogVisible.value = !centerDialogVisible.value
 }
 

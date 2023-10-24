@@ -30,3 +30,18 @@ export interface DataNode {
   objId?: string
   children?: DataNode[]
 }
+export interface DataNode {
+  id: string
+  parentId: string
+  label: string
+  name?: string
+  objId?: string
+  children?: DataNode[]
+}
+
+export interface TtreeItem {
+  id: number
+  data: {
+    name: string
+  }
+}
