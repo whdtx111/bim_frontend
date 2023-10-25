@@ -44,7 +44,7 @@
     v-model:visible="dialogTreeVisible"
     :resource-i-d="resourceID"
     :category="category"
-    :treeItem= "treeItem"
+    :tree-item="treeItem"
   />
 </template>
 
@@ -52,6 +52,7 @@
 import { isEqual } from 'lodash-es'
 
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
+import type Node from 'element-plus/es/components/tree/src/model/node'
 import { ref, watch } from 'vue'
 import { ElTree } from 'element-plus'
 import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
@@ -74,12 +75,13 @@ const treeRef = ref<InstanceType<typeof ElTree>>()
 const dialogTreeVisible = ref(false)
 const elementVisible = ref(false)
 const isIsolate = ref(false)
+const resourceID = ref('')
+const category = ref('')
 let currentResourceIDs = <string[]>[]
 
 let flagSet: { [key: string]: string } = {}
 let elemntList: { [key: string]: TreeNode } = {}
 const elemntIdList: { [key: string]: string } = {}
-let category = ''
 let treeItem = {}
 const isolated = false
 
@@ -196,6 +198,7 @@ async function getTreeList(resourceId: string) {
 
   for (const one of data) {
     nodeList[one.id] = one
+    one.resourceId = resourceId
     const parent = data.find((x) => x.id === one.parentId)
     if (parent) {
       if (!parent.children) {
@@ -241,10 +244,11 @@ function calculateFlagSetHelper(
   nodeFlagSet[node.id] = label
 }
 
-const setTreeVisible = (node: TreeNode) => {
-  category = node.label
+const setTreeVisible = (node: Node) => {
+  category.value = node.label
+  resourceID.value = (node.data as TreeNode).resourceId as string
   treeItem = node
-  centerDialogVisible.value = !centerDialogVisible.value
+  dialogTreeVisible.value = !dialogTreeVisible.value
 }
 
 const setElementVisible = () => {

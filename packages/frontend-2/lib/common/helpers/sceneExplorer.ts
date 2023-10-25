@@ -29,6 +29,7 @@ export interface TreeNode {
   label: string
   name: string
   objId?: string
+  resourceId?: string
   children?: TreeNode[]
 }
 export interface DataNode {
