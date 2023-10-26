@@ -57,7 +57,7 @@ import type Node from 'element-plus/es/components/tree/src/model/node'
 import { ref, watch } from 'vue'
 import { ElTree } from 'element-plus'
 import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
-import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
+import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 
 const {
   viewer: { instance },
@@ -66,6 +66,8 @@ const {
     response: { resourceItems, project }
   }
 } = useInjectedViewerState()
+const { setSelectionFromObjectIds } = useSelectionUtilities()
+
 const {
   filters: { isolatedObjectIds, hiddenObjectIds }
 } = useFilterUtilities()
@@ -285,11 +287,12 @@ const handleNodeClick = (node: TreeNode) => {
   highlightedObjectIds.value = getNodeAllObjId(node)
 }
 
-const zoomElement = (node: any) => {
+const zoomElement = (node: Node) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
   const objId = (node.data as TreeNode).objId
   if (objId) {
-    highlightedObjectIds.value = [objId]
+    setSelectionFromObjectIds([objId])
+    // highlightedObjectIds.value = [objId]
     instance.zoom([objId])
   }
 }
