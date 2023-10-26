@@ -8,6 +8,7 @@
     :highlight-current="true"
     :expand-on-click-node="false"
     node-key="id"
+    :default-expanded-keys="defaultExpandedKeys"
     :filter-node-method="filterNode"
     @node-click="handleNodeClick"
   >
@@ -49,14 +50,14 @@
 </template>
 
 <script lang="ts" setup>
-import { isEqual } from 'lodash-es'
+import { isEqual, keys } from 'lodash-es'
 
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import type Node from 'element-plus/es/components/tree/src/model/node'
 import { ref, watch } from 'vue'
 import { ElTree } from 'element-plus'
 import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
-import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
+import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 
 const {
   viewer: { instance },
@@ -65,6 +66,8 @@ const {
     response: { resourceItems, project }
   }
 } = useInjectedViewerState()
+const { setSelectionFromObjectIds } = useSelectionUtilities()
+
 const {
   filters: { isolatedObjectIds, hiddenObjectIds }
 } = useFilterUtilities()
@@ -77,6 +80,7 @@ const elementVisible = ref(false)
 const isIsolate = ref(false)
 const resourceID = ref('')
 const category = ref('')
+const defaultExpandedKeys = ref<string[]>([])
 let currentResourceIDs = <string[]>[]
 
 let flagSet: { [key: string]: string } = {}
@@ -112,6 +116,11 @@ watch(resourceItems, async () => {
       flagSet = calculateFlagSet(treeData.value)
     }
     //TODO: 如果treeData.value list只有一个对象 则默认展开
+    if (treeData.value.length === 1) {
+      defaultExpandedKeys.value = [treeData.value[0].id]
+    } else {
+      defaultExpandedKeys.value = []
+    }
   }
 })
 
@@ -181,7 +190,7 @@ async function getTreeList(resourceId: string) {
     .join('&')
 
   // 构建包含参数的完整 URL
-  const url = `http://10.5.58.132:30318/sp/bim/bimCategoryTreeList?${queryString}`
+  const url = `http://10.5.58.132:30318/sp/bim/bimCategoryTreeList-new3?${queryString}`
 
   const res = await fetch(url)
   const body = (await res.json()) as {
@@ -278,11 +287,12 @@ const handleNodeClick = (node: TreeNode) => {
   highlightedObjectIds.value = getNodeAllObjId(node)
 }
 
-const zoomElement = (node: any) => {
+const zoomElement = (node: Node) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
   const objId = (node.data as TreeNode).objId
   if (objId) {
-    highlightedObjectIds.value = [objId]
+    setSelectionFromObjectIds([objId])
+    // highlightedObjectIds.value = [objId]
     instance.zoom([objId])
   }
 }
