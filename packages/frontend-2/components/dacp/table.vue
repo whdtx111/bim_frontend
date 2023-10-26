@@ -26,7 +26,7 @@
       </div>
       <div
         :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
-          showClass ? 'text-primary' : ''
+          buttonClass ? 'text-primary' : ''
         }`"
         @click="clickClass"
       >
@@ -50,6 +50,7 @@
     <ElAutoResizer style="height: 200px">
       <template #default="{ height, width }">
         <el-table
+          v-if="!buttonClass"
           ref="multipleTable"
           :data="data"
           style="width: 100%"
@@ -64,11 +65,13 @@
           @select="handleSelectionChange"
           @select-all="handleAllSelectionChange"
         >
+          <!-- 选择行 -->
           <el-table-column
             v-if="showSelect && columns && columns.length > 0"
             type="selection"
             width="55"
           />
+          <!-- 第一层表头 -->
           <el-table-column
             v-if="columns && columns.length > 0"
             prop="id"
@@ -91,17 +94,11 @@
                   v-show="showScreen"
                 >
                   <template #reference>
-                    <ElIcon
-                      class="cursor-pointer hover:text-primary"
-                    >
+                    <ElIcon class="cursor-pointer hover:text-primary">
                       <Filter />
                     </ElIcon>
                   </template>
-                  <el-form
-                    ref="formRef"
-                    :model="form[item.dataKey]"
-                    label-width="80px"
-                  >
+                  <el-form ref="formRef" :model="form[item.dataKey]" label-width="80px">
                     <el-form-item label="排序方式：">
                       <el-radio-group v-model="form[item.dataKey].sortType">
                         <el-radio label="1">升序</el-radio>
@@ -139,10 +136,116 @@
             </template>
           </el-table-column>
         </el-table>
+        <div v-else v-for="single in data" class="mb-1">
+          <div class="flex bg-zinc-200 py-0.5" @click="shrinkClick(single)">
+            <el-button link>
+              <el-icon v-if="shrinkList[single.id]"><ArrowDown /></el-icon>
+              <el-icon v-else><ArrowUp /></el-icon>
+            </el-button>
+            <div class="text-xs mx-10">名称: {{ single.family }}</div>
+            <div class="text-xs">
+              数量: {{ single.children ? single.children.length : 0 }}
+            </div>
+          </div>
+          <el-table
+            v-if="single.children && shrinkList[single.id]"
+            ref="multipleTable"
+            :data="single.children"
+            style="width: 100%"
+            fixed
+            :header-height="28"
+            cache="10"
+            :border="true"
+            size="small"
+            :show-overflow-tooltip="true"
+            :row-key="getRowKeys"
+            @select="handleSelectionChange"
+            @select-all="handleAllSelectionChange"
+            class="transition delay-150"
+          >
+            <!-- 选择行 -->
+            <!-- <el-table-column
+              v-if="columns && columns.length > 0"
+              type="selection"
+              width="55"
+            /> -->
+            <el-table-column
+              v-if="columns && columns.length > 0"
+              prop="id"
+              width="220"
+              label="ID"
+            />
+            <el-table-column
+              v-for="(item, index) in columns"
+              :prop="item.key"
+              :width="item.width"
+            >
+              <template #header>
+                <div class="flex items-center">
+                  <span class="mr-1">{{ item.title }}</span>
+                  <!-- <el-popover
+                    placement="top"
+                    :width="300"
+                    trigger="click"
+                    v-model:visible="visible[`${item.dataKey}-${index}`]"
+                    v-show="showScreen"
+                  >
+                    <template #reference>
+                      <ElIcon class="cursor-pointer hover:text-primary">
+                        <Filter />
+                      </ElIcon>
+                    </template>
+                    <el-form
+                      ref="formRef"
+                      :model="form[`${item.dataKey}-${index}`]"
+                      label-width="80px"
+                    >
+                      <el-form-item label="排序方式：">
+                        <el-radio-group
+                          v-model="form[`${item.dataKey}-${index}`].sortType"
+                        >
+                          <el-radio label="1">升序</el-radio>
+                          <el-radio label="2">降序</el-radio>
+                        </el-radio-group>
+                      </el-form-item>
+                      <el-form-item label="过滤属性：">
+                        <el-input v-model="form[`${item.dataKey}-${index}`].keyword" />
+                      </el-form-item>
+                      <el-form-item>
+                        <el-button
+                          type="primary"
+                          @click="onSubmit(formRef, `${item.dataKey}-${index}`)"
+                        >
+                          确定
+                        </el-button>
+                        <el-button @click="visible[`${item.dataKey}-${index}`] = false">
+                          取消
+                        </el-button>
+                      </el-form-item>
+                    </el-form>
+                  </el-popover> -->
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column
+              v-if="showTint && columns && columns.length > 0"
+              width="60"
+              label="着色"
+              fixed="right"
+            >
+              <template #default="scope">
+                <el-color-picker
+                  v-model="columnColor[scope.row.id]"
+                  @change="(value:string, row:any)=>colorChange(value, scope)"
+                />
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
       </template>
     </ElAutoResizer>
     <!-- 分类成组弹窗 -->
-    <DialogClassDialog  v-model:visible="showClass"/>
+    <DialogClassDialog v-model:visible="showClass" @classSubmit="classSubmit" />
   </div>
 </template>
 <script setup lang="ts">
@@ -152,6 +255,11 @@ import {
   useInjectedViewer,
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
+
+const tableData = useModelTableData().value as {
+  filterHeader: { name: string; value: string }[]
+  tableList: any
+}
 
 const { instance } = useInjectedViewer()
 const {
@@ -165,21 +273,19 @@ let visible = ref([]) as any
 let showSelect = ref(false)
 let showTint = ref(false)
 let showScreen = ref(false)
-let showClass= ref(false)
+let showClass = ref(false)
+let buttonClass = ref(false)
+let shrinkList = ref([]) as any
 
 //用户数据反显(默认选中）
 const multipleTable = ref()
-let columnColor = ref([]) as any
+let columnColor = ref([])
 
 interface columnsRow {
   title: string
   key: string
   dataKey: string
   width: number
-}
-const tableData = useModelTableData().value as {
-  filterHeader: { name: string; value: string }[]
-  tableList: any
 }
 
 watch(
@@ -193,9 +299,78 @@ watch(
 watch(
   () => tableData.filterHeader,
   (newVal) => {
+    // 当改变时关闭分组
+    showClass.value = false
+    buttonClass.value = false
     data.value = newVal.length > 0 ? tableData.tableList : []
   }
 )
+
+const shrinkClick = (item: any) => {
+  shrinkList.value[item.id] = !shrinkList.value[item.id]
+}
+
+// 分类成组确认
+const classSubmit = (val: any) => {
+  const { header, type, groupLength } = val
+  if (!header) {
+    ElMessage({
+      message: '请选择分组目标',
+      type: 'warning'
+    })
+    return
+  }
+  if (!type) {
+    ElMessage({
+      message: '请选择分组类型',
+      type: 'warning'
+    })
+    return
+  }
+  // 根据header key 重新整理数据结构
+  // type : 2- 按照相同值整理归纳
+  const list = tableData.tableList
+  if (header) {
+    if (type === '2') {
+      const alikeJson: any = {}
+
+      list.forEach((item: any) => {
+        if (alikeJson[item[header]]) {
+          alikeJson[item[header]].push(item)
+        } else {
+          alikeJson[item[header]] = [item]
+        }
+      })
+
+      const result = Object.values(alikeJson).reduce((acc: any, curr: any) => {
+        shrinkList.value[curr.id] = false
+        acc.push({ ...curr[0], children: curr })
+        return acc
+      }, [])
+      data.value = result
+      buttonClass.value = true
+    } else if (type === '1') {
+      const extent = Number(groupLength)
+      if (!extent) {
+        ElMessage({
+          message: '请输入正确的分组长度',
+          type: 'warning'
+        })
+      }
+      let segments = []
+      for (let i = 0; i < list.length; i += extent) {
+        segments.push(list.slice(i, i + extent))
+      }
+      const result = segments.reduce((acc: any, curr: any) => {
+        shrinkList.value[curr.id] = false
+        acc.push({ ...curr[0], children: curr })
+        return acc
+      }, [])
+      data.value = result
+      buttonClass.value = true
+    }
+  }
+}
 
 // 筛选按钮
 const clickScreen = () => {
@@ -203,8 +378,16 @@ const clickScreen = () => {
 }
 // 分类成组
 const clickClass = () => {
-  showClass.value = !showClass.value
-  
+  // 当取消选中, 还原数据
+  if (buttonClass.value) {
+    data.value = tableData.tableList
+    showClass.value = false
+    buttonClass.value = false
+    // 取消时重置选中
+    shrinkList.value = []
+  } else {
+    showClass.value = true
+  }
 }
 
 // 显示隐藏
@@ -229,7 +412,7 @@ const reserveSelection = () => {
   if (data.value.length !== 0) {
     data.value.forEach((item: any) => {
       setTimeout(() => {
-        multipleTable.value.toggleRowSelection(item, true) //让页面显示选中的数据
+        // multipleTable.value.toggleRowSelection(item, true) //让页面显示选中的数据
       }, 0)
     })
   }
@@ -290,9 +473,13 @@ const calcWidth = (str: any) => {
 }
 
 const columns = computed(() => {
-  return tableData.filterHeader.map((item: any) => {
+  return tableData.filterHeader.map((item: any, index: number) => {
     // 每次Header改变时都重新计算form
     form.value[item.value] = {
+      sortType: '',
+      keyword: ''
+    }
+    form.value[`${item.value}-${index}`] = {
       sortType: '',
       keyword: ''
     }
@@ -352,6 +539,8 @@ const isNonEmptyString = (str: string) => {
 const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
   // if (!formEl) return
   // 点击提交时 过滤
+  console.log(form.value, dataKey)
+
   const { sortType, keyword } = form.value[dataKey]
   if (!sortType && !isNonEmptyString(keyword)) {
     ElMessage({

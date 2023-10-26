@@ -16,6 +16,7 @@
       <ElButton type="primary" round @click="confirm">应用到列表</ElButton>
     </div>
     <ElTransfer
+      v-loading="loading"
       v-model="SelectValue"
       style="text-align: left; display: inline-block"
       filterable
@@ -54,10 +55,6 @@ import { getObjParameterList } from '~~/lib/auth/services/model'
 import { useInjectedViewerLoadedResources } from '~~/lib/viewer/composables/setup'
 import type { CheckboxValueType, Column } from 'element-plus'
 
-const { modelsAndVersionIds } = useInjectedViewerLoadedResources()
-const route = useRoute()
-const projectId = computed(() => route.params.id as string)
-const modelId = computed(() => route.params.modelId as string)
 const emit = defineEmits<{
   (e: 'update:visible', val: boolean): void
 }>()
@@ -71,6 +68,7 @@ const SelectValue = ref([])
 const selectArr = ref([])
 const headerList = ref()
 const tableData = useModelTableData().value
+let loading = ref(false)
 
 const props = withDefaults(
   defineProps<{
@@ -160,9 +158,11 @@ const rightCheck = (selectList: any, changeArr: any) => {
 // 关闭回调
 const closeDialog = () => {
   emit('update:visible', false)
+  loading.value = false
 }
 // 点击启用
 const confirm = () => {
+  loading.value = true
   if (SelectValue.value.length === 0) {
     ElMessage({
       message: '请选择预选表头后提交!',
@@ -187,6 +187,9 @@ watch(category, (val) => {
 })
 
 const getList = async () => {
+  loading.value = true
+  SelectValue.value = []
+  selectArr.value = []
   if (props.resourceID && props.category) {
     const { headerVOList, parameterData } = await getObjParameterList({
       resourceId: props.resourceID,
@@ -202,6 +205,7 @@ const getList = async () => {
       }
     })
   }
+  loading.value = false
 }
 
 // onMounted(async () => {

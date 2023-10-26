@@ -7,13 +7,23 @@
     align-center
     @close="closeDialog"
     @open="getList"
+    v-loading="loading"
   >
     <el-form ref="formRef" :model="formData" label-width="120px">
-      <el-form-item label="选择目标分组：">
+      <el-form-item
+        label="选择分组目标："
+        :rules="[
+          {
+            required: true,
+            message: '请选择分组目标',
+            trigger: 'blur'
+          }
+        ]"
+      >
         <el-select
-          v-model="value"
+          v-model="formData.header"
           filterable
-          placeholder="Select"
+          placeholder="请选择"
           no-match-text="暂无数据"
         >
           <el-option
@@ -26,23 +36,23 @@
       </el-form-item>
       <el-form-item label="分组类型">
         <el-select
-          v-model="value"
+          v-model="formData.type"
           filterable
-          placeholder="Select"
+          placeholder="请选择"
           no-match-text="暂无数据"
         >
           <el-option key="1" label="按长度分组" value="1" />
           <el-option key="2" label="按相同类型分组" value="2" />
         </el-select>
       </el-form-item>
-      <el-form-item label="分组长度">
-        <el-input-number v-model="formData.keyword" :min="1" :max="10" />
+      <el-form-item label="分组长度" v-if="formData.type === '1'">
+        <el-input-number v-model="formData.groupLength" :min="1" :max="1000" />
       </el-form-item>
     </el-form>
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="closeDialog">取消</el-button>
-        <el-button type="primary" @click="closeDialog">确定</el-button>
+        <el-button type="primary" @click="submitForm(formRef)">确定</el-button>
       </div>
     </template>
   </ElDialog>
@@ -50,49 +60,6 @@
 <script setup lang="ts">
 import type { VNode, VNodeProps } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
-
-const formRef = ref<FormInstance>()
-let formData = ref([]) as any
-
-const route = useRoute()
-const projectId = computed(() => route.params.id as string)
-const modelId = computed(() => route.params.modelId as string)
-const emit = defineEmits<{
-  (e: 'update:visible', val: boolean): void
-}>()
-
-interface Option {
-  key: number
-  label: string
-}
-import { ref } from 'vue'
-
-const value = ref('')
-const options = [
-  {
-    value: 'Option1',
-    label: 'Option1'
-  },
-  {
-    value: 'Option2',
-    label: 'Option2'
-  },
-  {
-    value: 'Option3',
-    label: 'Option3'
-  },
-  {
-    value: 'Option4',
-    label: 'Option4'
-  },
-  {
-    value: 'Option5',
-    label: 'Option5'
-  }
-]
-const SelectValue = ref([])
-const tableData = useModelTableData().value
-
 const props = withDefaults(
   defineProps<{
     visible: boolean
@@ -100,24 +67,51 @@ const props = withDefaults(
   { visible: false }
 )
 
+interface TFormData {
+  header: string
+  type: string
+  groupLength: number
+}
+const formRef = ref<FormInstance>()
+let formData = ref({}) as Ref<TFormData>
+let loading = ref(false)
+
+const route = useRoute()
+const emit = defineEmits<{
+  (e: 'update:visible', val: boolean): void
+  (e: 'classSubmit', val: any): void
+}>()
+import { ref } from 'vue'
+
+const SelectValue = ref([])
+const tableData = useModelTableData().value
+
 const filterHeader = computed(() => {
   return tableData.filterHeader || []
 })
 
-const getVisible = computed({
-  get: () => props.visible,
-  set: (newVal) => emit('update:visible', newVal)
-})
+const getVisible = computed(() => props.visible)
 
 // 关闭回调
 const closeDialog = () => {
   emit('update:visible', false)
-}
-// 点击启用
-const confirm = () => {
-  closeDialog()
+  loading.value = false
 }
 
+const submitForm = (formEl: FormInstance | undefined) => {
+  loading.value = true
+  if (!formEl) return
+  formEl.validate((valid) => {
+    if (valid) {
+      console.log('submit!', valid)
+      emit('classSubmit', formData.value)
+      closeDialog()
+    } else {
+      console.log('error submit!')
+      return false
+    }
+  })
+}
 const getList = async () => {}
 </script>
 
