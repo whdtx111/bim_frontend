@@ -1088,6 +1088,7 @@ export default class SpeckleRenderer {
     }
     if (box.getSize(new Vector3()).length() === 0) {
       console.error(`object selection resulted in empty box`)
+      return false
     }
     return box
   }
@@ -1097,8 +1098,14 @@ export default class SpeckleRenderer {
       this.pipeline.onStationaryEnd()
       return
     }
-    this.zoomToBox(this.boxFromObjects(objectIds), fit, transition)
-    this.pipeline.onStationaryEnd()
+    const zoomBox = this.boxFromObjects(objectIds)
+    if (zoomBox) {
+      this.zoomToBox(zoomBox, fit, transition)
+      this.pipeline.onStationaryEnd()
+      return true
+    } else {
+      return false
+    }
   }
 
   /** Taken from InteractionsHandler. Will revisit in the future */

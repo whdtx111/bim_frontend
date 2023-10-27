@@ -14,6 +14,8 @@
   >
     <template #default="{ node }">
       <span class="custom-tree-node">
+        <span @dblclick="zoomElement(node)">{{ node.label }}</span>
+
         <span style="margin-right: 6px">
           <button
             v-if="node.data.level == 'category'"
@@ -36,7 +38,6 @@
             </ElIcon>
           </button>
         </span>
-        <span @dblclick="zoomElement(node)">{{ node.label }}</span>
       </span>
     </template>
   </ElTree>
@@ -52,13 +53,19 @@
 <script lang="ts" setup>
 import { isEqual, keys } from 'lodash-es'
 
-import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
+import {
+  useInjectedViewerState,
+  useInjectedViewer
+} from '~~/lib/viewer/composables/setup'
 import type Node from 'element-plus/es/components/tree/src/model/node'
 import { ref, watch } from 'vue'
 import { ElTree } from 'element-plus'
 import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 
+const {
+  metadata: { worldTree }
+} = useInjectedViewer()
 const {
   viewer: { instance },
   ui: { filters, highlightedObjectIds },
@@ -87,7 +94,6 @@ let flagSet: { [key: string]: string } = {}
 let elemntList: { [key: string]: TreeNode } = {}
 const elemntIdList: { [key: string]: string } = {}
 let treeItem = {}
-const isolated = false
 
 watch(resourceItems, async () => {
   if (resourceItems.value && resourceItems.value.length > 0) {
@@ -115,7 +121,7 @@ watch(resourceItems, async () => {
       treeData.value = trees
       flagSet = calculateFlagSet(treeData.value)
     }
-    //TODO: 如果treeData.value list只有一个对象 则默认展开
+    //如果treeData.value list只有一个对象 则默认展开
     if (treeData.value.length === 1) {
       defaultExpandedKeys.value = [treeData.value[0].id]
     } else {
@@ -176,6 +182,20 @@ const filterNode = (value: string, data: TreeNode) => {
   return flagSet[data.id].includes(value)
 }
 
+const isObjectIdsexisted = (objectIds: string[]) => {
+  const res = worldTree.value
+    ? worldTree.value.findAll((node) => {
+        const t = node.model as Record<string, unknown>
+        const raw = t.raw as Record<string, unknown>
+        const id = raw.id as string
+        if (!raw || !id) return false
+        if (objectIds.includes(id)) return true
+        return false
+      })
+    : []
+  return res.length > 0
+}
+
 async function getTreeList(resourceId: string) {
   //TODO: 这里可能有取出几个resourceID的情况, 之后考虑
   const currentParams: Record<string, string> = {
@@ -191,6 +211,7 @@ async function getTreeList(resourceId: string) {
 
   // 构建包含参数的完整 URL
   const url = `http://10.5.58.132:30318/sp/bim/bimCategoryTreeList-new3?${queryString}`
+  // const url = `http://10.5.120.150/sp/bim/bimCategoryTreeList-new3?${queryString}`
 
   const res = await fetch(url)
   const body = (await res.json()) as {
@@ -288,12 +309,18 @@ const handleNodeClick = (node: TreeNode) => {
 }
 
 const zoomElement = (node: Node) => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
   const objId = (node.data as TreeNode).objId
   if (objId) {
-    setSelectionFromObjectIds([objId])
-    // highlightedObjectIds.value = [objId]
-    instance.zoom([objId])
+    if (isObjectIdsexisted([objId])) {
+      console.log(objId)
+      setSelectionFromObjectIds([objId])
+      instance.zoom([objId])
+    } else {
+      ElMessage({
+        message: '改元素三维模型中无对应=> objId: ' + objId,
+        type: 'warning'
+      })
+    }
   }
 }
 
@@ -316,3 +343,14 @@ const defaultProps = {
   label: 'label'
 }
 </script>
+<style scoped lang="css">
+.custom-tree-node {
+  display: block; /* 将span设置为块级元素 */
+  width: 100%; /* 使span的宽度与其父div相同 */
+}
+
+.custom-tree-node-button {
+  display: block; /* 将span设置为块级元素 */
+  margin-right: 10px; /* 使span的宽度与其父div相同 */
+}
+</style>
