@@ -154,7 +154,7 @@ const onSubmit = handleSubmit(async (fullUser) => {
   } catch (e) {
     triggerNotification({
       type: ToastNotificationType.Danger,
-      title: 'Registration failed',
+      title: '注册失败',
       description: `${ensureError(e).message}`
     })
   } finally {

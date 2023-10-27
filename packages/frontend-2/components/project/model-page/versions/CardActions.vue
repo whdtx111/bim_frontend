@@ -43,29 +43,29 @@ const showActionsMenu = computed({
 const actionsItems = computed<LayoutMenuItem<VersionActionTypes>[][]>(() => [
   [
     {
-      title: 'Delete',
+      title: '删除',
       id: VersionActionTypes.Delete,
       disabled: !!props.selectionDisabled
     },
     {
-      title: 'Move to',
+      title: '移动到',
       id: VersionActionTypes.MoveTo,
       disabled: !!props.selectionDisabled
     },
     {
-      title: 'Edit message',
+      title: '修改信息',
       id: VersionActionTypes.EditMessage,
       disabled: !!props.selectionDisabled
     }
   ],
   [
     {
-      title: 'Select',
+      title: '选择',
       id: VersionActionTypes.Select,
       disabled: !!props.selectionDisabled
     }
   ],
-  [{ title: 'Share', id: VersionActionTypes.Share }]
+  [{ title: '分享', id: VersionActionTypes.Share }]
 ])
 
 const onActionChosen = (params: { item: LayoutMenuItem<VersionActionTypes> }) => {

@@ -109,13 +109,13 @@ const inviteEmail = async (email: string, projectId: string) => {
   if (data?.projectMutations.invites.batchCreate.id) {
     triggerNotification({
       type: ToastNotificationType.Success,
-      title: 'Invite sent'
+      title: '邀请已发送'
     })
   } else {
     const errMsg = getFirstErrorMessage(errors)
     triggerNotification({
       type: ToastNotificationType.Danger,
-      title: 'Invitation failed',
+      title: '邀请发送失败',
       description: errMsg
     })
   }

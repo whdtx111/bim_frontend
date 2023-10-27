@@ -75,7 +75,7 @@ const onSubmit = handleSubmit(async ({ email, password }) => {
   } catch (e) {
     triggerNotification({
       type: ToastNotificationType.Danger,
-      title: 'Login failed',
+      title: '登录失败',
       description: `${ensureError(e).message}`
     })
   } finally {

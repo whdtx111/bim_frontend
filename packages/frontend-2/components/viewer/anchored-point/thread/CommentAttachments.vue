@@ -146,7 +146,7 @@ const onDownloadClick = async () => {
   } catch (e) {
     triggerNotification({
       type: ToastNotificationType.Danger,
-      title: 'Download failed',
+      title: '下载失败',
       description: ensureError(e).message
     })
   }

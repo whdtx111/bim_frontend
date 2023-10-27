@@ -109,13 +109,13 @@ export function useCreateProject() {
       const err = getFirstErrorMessage(res.errors)
       triggerNotification({
         type: ToastNotificationType.Danger,
-        title: 'Project creation failed',
+        title: '项目创建失败',
         description: err
       })
     } else {
       triggerNotification({
         type: ToastNotificationType.Success,
-        title: 'Project successfully created'
+        title: '项目创建生工'
       })
     }
 
@@ -143,13 +143,13 @@ export function useUpdateUserRole() {
       const err = getFirstErrorMessage(errors)
       triggerNotification({
         type: ToastNotificationType.Danger,
-        title: 'Permission update failed',
+        title: '权限更新失败',
         description: err
       })
     } else {
       triggerNotification({
         type: ToastNotificationType.Success,
-        title: 'Project permissions updated'
+        title: '项目权限更新成功'
       })
     }
 
@@ -180,13 +180,13 @@ export function useInviteUserToProject() {
       const err = getFirstErrorMessage(errors)
       triggerNotification({
         type: ToastNotificationType.Danger,
-        title: 'Invitation failed',
+        title: '邀请失败',
         description: err
       })
     } else {
       triggerNotification({
         type: ToastNotificationType.Success,
-        title: 'Invite successfully sent'
+        title: '邀请成功发送'
       })
     }
 
@@ -214,13 +214,13 @@ export function useCancelProjectInvite() {
       const err = getFirstErrorMessage(errors)
       triggerNotification({
         type: ToastNotificationType.Danger,
-        title: 'Invitation cancelation failed',
+        title: '取消邀请请求失败',
         description: err
       })
     } else {
       triggerNotification({
         type: ToastNotificationType.Info,
-        title: 'Invitation canceled'
+        title: '邀请请求成功取消'
       })
     }
 
@@ -252,13 +252,13 @@ export function useUpdateProject() {
     if (result?.data?.projectMutations.update?.id) {
       triggerNotification({
         type: ToastNotificationType.Success,
-        title: 'Project updated'
+        title: '项目信息更新完成'
       })
     } else {
       const errMsg = getFirstErrorMessage(result.errors)
       triggerNotification({
         type: ToastNotificationType.Danger,
-        title: 'Project update failed',
+        title: '项目信息更新失败',
         description: errMsg
       })
     }
@@ -289,7 +289,7 @@ export function useDeleteProject() {
     if (result?.data?.projectMutations.delete) {
       triggerNotification({
         type: ToastNotificationType.Info,
-        title: 'Project deleted'
+        title: '项目删除'
       })
 
       if (goHome) {
@@ -304,7 +304,7 @@ export function useDeleteProject() {
       const errMsg = getFirstErrorMessage(result.errors)
       triggerNotification({
         type: ToastNotificationType.Danger,
-        title: 'Project deletion failed',
+        title: '项目删除失败',
         description: errMsg
       })
     }
@@ -348,7 +348,7 @@ export function useProcessProjectInvite() {
       const errMsg = getFirstErrorMessage(errors)
       triggerNotification({
         type: ToastNotificationType.Danger,
-        title: "Couldn't process invite",
+        title: '无法发送邀请',
         description: errMsg
       })
     }
@@ -383,7 +383,7 @@ export function useLeaveProject() {
     if (data?.projectMutations.leave) {
       triggerNotification({
         type: ToastNotificationType.Info,
-        title: "You've left the project"
+        title: '您已经离开了项目'
       })
 
       if (options?.goHome) navigateHome()
@@ -391,7 +391,7 @@ export function useLeaveProject() {
       const errMsg = getFirstErrorMessage(errors)
       triggerNotification({
         type: ToastNotificationType.Danger,
-        title: "Couldn't leave project",
+        title: '无法离开项目',
         description: errMsg
       })
     }

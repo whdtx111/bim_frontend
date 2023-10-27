@@ -142,7 +142,7 @@ export const useAuthManager = () => {
         if (isNewStatus && newStatus === 'true') {
           triggerNotification({
             type: ToastNotificationType.Success,
-            title: 'Email successfully verified!'
+            title: '邮件验证成功!'
           })
 
           // wipe report
@@ -150,7 +150,7 @@ export const useAuthManager = () => {
         } else if (isNewError) {
           triggerNotification({
             type: ToastNotificationType.Danger,
-            title: 'Email verification failed',
+            title: '邮件验证失败',
             description: newError
           })
 
