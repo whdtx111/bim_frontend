@@ -31,6 +31,7 @@
               v-for="(item, index) in topNavigation"
               :key="index"
               :index="item.index"
+              :disabled="!item.disabled"
             >
               <NuxtLink :to="item.to">{{ item.title }}</NuxtLink>
             </ElMenuItem>

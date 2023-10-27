@@ -77,7 +77,7 @@
           </div>
         </div>
       </ElTabPane>
-      <ElTabPane label="图层" name="4">图层</ElTabPane>
+      <ElTabPane label="图层" name="4" disabled>图层</ElTabPane>
     </ElTabs>
     <!-- 属性面板 -->
     <div class="bg-white ms-2 space-y-2">

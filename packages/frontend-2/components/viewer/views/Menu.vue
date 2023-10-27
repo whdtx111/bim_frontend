@@ -34,11 +34,11 @@
             {{ view.name }}
           </button>
         </MenuItem>
-        <div v-if="views.length !== 0" class="w-full border-b"></div>
+        <!-- <div v-if="views.length !== 0" class="w-full border-b"></div> -->
         <!-- <div v-else class="text-tiny text-foreground-2 p-2">No other model views</div> -->
 
         <!-- Any model other views -->
-        <MenuItem
+        <!-- <MenuItem
           v-for="view in views"
           :key="view.name"
           v-slot="{ active }"
@@ -52,10 +52,9 @@
             }"
             @click="setView(view)"
           >
-            <!-- TODO: For some reason using the `truncate` class creates weird behaviour in the layout -->
             {{ view.name.length > 12 ? view.name.substring(0, 12) + '...' : view.name }}
           </button>
-        </MenuItem>
+        </MenuItem> -->
       </MenuItems>
     </Transition>
   </Menu>
