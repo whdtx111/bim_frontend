@@ -85,11 +85,12 @@ export async function getTokenFromPhone(params: LoginParams) {
 
   const res = await fetch(url)
   const body = (await res.json()) as {
-    err?: boolean | string
-    message?: string
+    msg?: string
     code?: number
-    success?: boolean
     data?: string
+  }
+  if (body.code !== 200) {
+    throw new Error(body.msg)
   }
   if (body.data) {
     const data = JSON.parse(body.data) as { token: string; refreshToken: string }
@@ -197,7 +198,10 @@ export async function registerAndGetAccessCodeWithPhone(params: RegisterParams) 
   // 构建包含参数的完整 URL
   const url = `http://10.5.58.132:30318/sp/user/register?${queryString}`
   const res = await fetch(url)
-  const body = (await res.json()) as { data?: string }
+  const body = (await res.json()) as { code: number; msg?: string; data?: string }
+  if (body.code !== 200) {
+    throw new Error(body.msg)
+  }
   const redirectUrl = body.data
   if (!redirectUrl) {
     throw new AuthFailedError('Unable to resolver access_code from auth response')
