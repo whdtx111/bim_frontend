@@ -412,7 +412,7 @@ const onCopyLink = async () => {
   } catch (e) {
     triggerNotification({
       type: ToastNotificationType.Danger,
-      title: 'Thread link copy failed',
+      title: '链接拷贝失败',
       description: ensureError(e).message
     })
     throw e
@@ -422,7 +422,7 @@ const onCopyLink = async () => {
 
   triggerNotification({
     type: ToastNotificationType.Info,
-    title: 'Thread link copied'
+    title: '链接拷贝成功'
   })
 }
 
