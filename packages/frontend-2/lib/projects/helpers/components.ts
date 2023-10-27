@@ -17,19 +17,19 @@ export const roleSelectItems: Record<
 > = {
   [Roles.Stream.Owner]: {
     id: Roles.Stream.Owner,
-    title: 'Owner'
+    title: '所有者'
   },
   [Roles.Stream.Contributor]: {
     id: Roles.Stream.Contributor,
-    title: 'Can edit'
+    title: '可编辑'
   },
   [Roles.Stream.Reviewer]: {
     id: Roles.Stream.Reviewer,
-    title: 'Can view'
+    title: '可查看'
   },
   ['delete']: {
     id: 'delete',
-    title: 'Remove'
+    title: '移除'
   }
 }
 
