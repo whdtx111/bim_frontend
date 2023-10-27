@@ -14,29 +14,53 @@
   >
     <template #default="{ node }">
       <span class="custom-tree-node">
-        <span @dblclick="zoomElement(node)">{{ node.label }}</span>
-
-        <span style="margin-right: 6px">
-          <button
-            v-if="node.data.level == 'category'"
-            @click.stop="setTreeVisible(node)"
-          >
-            <ElIcon><Tickets /></ElIcon>
-          </button>
+        <span class="label-container" style="width: 64px">
+          <span @dblclick="zoomElement(node)">{{ node.label }}</span>
         </span>
-        <span v-if="node.data.level !== 'model'" style="margin-right: 6px">
-          <button @click.stop="setElementVisible()">
-            <ElIcon>
-              <View v-if="!elementVisible" />
-              <Hide v-if="elementVisible" />
-            </ElIcon>
-          </button>
-          <button @click.stop="setIsolate()">
-            <ElIcon>
-              <Location v-if="!isIsolate" />
-              <LocationFilled v-if="isIsolate" />
-            </ElIcon>
-          </button>
+        <span class="button-container">
+          <span v-if="node.data.level == 'category'">
+            <button @click.stop="setTreeVisible(node)">
+              <img
+                src="~~/assets/images/filter.png"
+                class="h-3 w-3 mr-2 cursor-pointer"
+                alt="unfold"
+              />
+            </button>
+          </span>
+          <span v-if="node.data.level !== 'model'">
+            <button @click.stop="setElementVisible()">
+              <ElIcon>
+                <img
+                  v-if="!elementVisible"
+                  src="~~/assets/images/unhidden.png"
+                  class="h-3 w-3 mr-2 cursor-pointer"
+                  alt="unhidden"
+                />
+                <img
+                  v-if="elementVisible"
+                  src="~~/assets/images/hidden.png"
+                  class="h-3 w-3 mr-2 cursor-pointer"
+                  alt="hidden"
+                />
+              </ElIcon>
+            </button>
+            <button @click.stop="setIsolate()">
+              <ElIcon>
+                <img
+                  v-if="!isIsolate"
+                  src="~~/assets/images/unisolated.png"
+                  class="h-3 w-3 mr-2 cursor-pointer"
+                  alt="unisolated"
+                />
+                <img
+                  v-if="isIsolate"
+                  src="~~/assets/images/isolated.png"
+                  class="h-3 w-3 mr-2 cursor-pointer"
+                  alt="isolated"
+                />
+              </ElIcon>
+            </button>
+          </span>
         </span>
       </span>
     </template>
@@ -51,7 +75,7 @@
 </template>
 
 <script lang="ts" setup>
-import { isEqual, keys } from 'lodash-es'
+import { isEqual } from 'lodash-es'
 
 import {
   useInjectedViewerState,
@@ -343,14 +367,29 @@ const defaultProps = {
   label: 'label'
 }
 </script>
-<style scoped lang="css">
+<style scoped lang="scss">
 .custom-tree-node {
-  display: block; /* 将span设置为块级元素 */
-  width: 100%; /* 使span的宽度与其父div相同 */
+  width: 100%;
+  display: flex;
+  align-items: center;
+  position: relative; /* 添加相对定位 */
 }
 
-.custom-tree-node-button {
-  display: block; /* 将span设置为块级元素 */
-  margin-right: 10px; /* 使span的宽度与其父div相同 */
+.label-container {
+  flex: 1;
+  overflow: hidden; /* 超出部分隐藏 */
+  white-space: nowrap; /* 防止文字换行 */
+  text-overflow: ellipsis; /* 超出显示省略号 */
+  position: relative; /* 添加相对定位 */
+  z-index: 1; /* 提高层级，确保文字在上方 */
+  padding-right: 4px;
+  width: 100px;
+}
+
+.button-container {
+  margin-top: 4px;
+  margin-left: auto; /* 靠右对齐 */
+  position: relative; /* 添加相对定位 */
+  z-index: 2; /* 提高层级，确保按钮在上方 */
 }
 </style>
