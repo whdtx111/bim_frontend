@@ -11,7 +11,7 @@
     <div class="flex items-center justify-between mb-6">
       <div class="flex items-center">
         <div class="text-gray-800 font-bold text-lg">{{ treeItem.data.name }}</div>
-        <div class="text-base ml-4">选择显示的元数据类型</div>
+        <div class="text-base ml-4">选择要加载的属性</div>
       </div>
       <ElButton type="primary" round @click="confirm">应用到列表</ElButton>
     </div>
@@ -162,7 +162,6 @@ const closeDialog = () => {
 }
 // 点击启用
 const confirm = () => {
-  loading.value = true
   if (SelectValue.value.length === 0) {
     ElMessage({
       message: '请选择预选表头后提交!',
@@ -170,6 +169,7 @@ const confirm = () => {
     })
     return
   }
+  loading.value = true
   const headerVOList = tableData.tableHadel
   const selectValue = SelectValue.value
   // 过滤后的表头

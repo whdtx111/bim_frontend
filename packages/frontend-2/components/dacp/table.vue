@@ -64,13 +64,14 @@
           :row-key="getRowKeys"
           @select="handleSelectionChange"
           @select-all="handleAllSelectionChange"
-          empty-text="没有数据可显示"
+          empty-text="暂无数据"
         >
           <!-- 选择行 -->
           <el-table-column
             v-if="showSelect && columns && columns.length > 0"
             type="selection"
             width="55"
+            fixed="left"
           />
           <el-table-column type="empty" width="55" />
 
@@ -80,6 +81,7 @@
             prop="id"
             width="220"
             label="ID"
+            fixed="left"
           />
           <el-table-column
             v-for="(item, index) in columns"
@@ -94,7 +96,7 @@
                   :width="300"
                   trigger="click"
                   v-model:visible="visible[item.dataKey]"
-                  v-show="showScreen"
+                  v-if="showScreen"
                 >
                   <template #reference>
                     <ElIcon class="cursor-pointer hover:text-primary">
@@ -165,7 +167,7 @@
             @select="handleSelectionChange"
             @select-all="handleAllSelectionChange"
             class="transition delay-150"
-            empty-text="没有数据可显示"
+            empty-text="暂无数据"
           >
             <!-- 选择行 -->
             <!-- <el-table-column
@@ -178,6 +180,7 @@
               prop="id"
               width="220"
               label="ID"
+              fixed="left"
             />
             <el-table-column
               v-for="(item, index) in columns"
@@ -240,6 +243,7 @@
               <template #default="scope">
                 <el-color-picker
                   v-model="columnColor[scope.row.id]"
+                  :predefine="getRandomColor()"
                   @change="(value:string, row:any)=>colorChange(value, scope)"
                 />
               </template>
@@ -259,6 +263,7 @@ import {
   useInjectedViewer,
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
+import { getRandomColor } from '~~/lib/viewer/helpers/comments'
 
 const tableData = useModelTableData().value as {
   filterHeader: { name: string; value: string }[]
@@ -416,7 +421,7 @@ const reserveSelection = () => {
   if (data.value.length !== 0) {
     data.value.forEach((item: any) => {
       setTimeout(() => {
-        // multipleTable.value.toggleRowSelection(item, true) //让页面显示选中的数据
+        multipleTable.value.toggleRowSelection(item, true) //让页面显示选中的数据
       }, 0)
     })
   }

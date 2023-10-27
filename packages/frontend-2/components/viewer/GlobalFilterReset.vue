@@ -12,7 +12,7 @@
       leave-to-class="opacity-0"
     >
       <FormButton size="sm" class="pointer-events-auto" @click="trackAndResetFilters">
-        回位/ 重置
+        重置
       </FormButton>
     </Transition>
   </div>
