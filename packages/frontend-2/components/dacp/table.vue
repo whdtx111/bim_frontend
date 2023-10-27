@@ -64,6 +64,7 @@
           :row-key="getRowKeys"
           @select="handleSelectionChange"
           @select-all="handleAllSelectionChange"
+          empty-text="没有数据可显示"
         >
           <!-- 选择行 -->
           <el-table-column
@@ -71,6 +72,8 @@
             type="selection"
             width="55"
           />
+          <el-table-column type="empty" width="55" />
+
           <!-- 第一层表头 -->
           <el-table-column
             v-if="columns && columns.length > 0"
@@ -162,6 +165,7 @@
             @select="handleSelectionChange"
             @select-all="handleAllSelectionChange"
             class="transition delay-150"
+            empty-text="没有数据可显示"
           >
             <!-- 选择行 -->
             <!-- <el-table-column

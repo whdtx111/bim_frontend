@@ -30,7 +30,7 @@
         class="fixed bottom-0 left-0 w-full h-28 flex align-center p-10 items-center justify-center space-x-2 pointer-events-auto"
       >
         <FormButton size="xs" color="invert" rounded @click="finishSlideshow()">
-          Skip
+          跳过
         </FormButton>
         <FormButton
           size="xl"
@@ -39,7 +39,7 @@
           class="shadow-md"
           @click="resumeSlideshow()"
         >
-          Resume Tour
+          重新进入
         </FormButton>
       </div>
     </Transition>

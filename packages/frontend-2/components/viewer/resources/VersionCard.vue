@@ -46,7 +46,7 @@
         class="opacity-0 group-hover:opacity-100 transition"
         @click.stop="handleViewChanges"
       >
-        视图的变化
+        版本对比
       </FormButton>
       <FormButton v-else size="xs" text disabled>当前浏览</FormButton>
     </div>
@@ -55,12 +55,13 @@
       <div class="bg-foundation h-16 w-16 flex-shrink-0 rounded-md shadow">
         <PreviewImage :preview-url="version.previewUrl" />
       </div>
+      <!-- 文案没办法 编译成中文, 先隐藏 -->
       <div class="flex flex-col space-y-1 overflow-hidden">
-        <div class="flex min-w-0 items-center space-x-1">
+        <!-- <div class="flex min-w-0 items-center space-x-1">
           <div class="truncate text-xs">
             {{ version.message || 'no message' }}
           </div>
-        </div>
+        </div> -->
         <div class="text-primary inline-block rounded-full pl-1 text-xs font-bold">
           {{ version.sourceApplication }}
         </div>

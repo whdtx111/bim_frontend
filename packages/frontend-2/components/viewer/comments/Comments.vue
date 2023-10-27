@@ -22,7 +22,7 @@
             text
             @click="hideBubbles = !hideBubbles"
           >
-            在3D模型中显示
+            在3D模型中显示评论
           </FormButton>
         </div>
         <div>
@@ -33,7 +33,7 @@
             :disabled="commentThreadsMetadata?.totalArchivedCount === 0"
             @click="includeArchived = includeArchived ? undefined : 'includeArchived'"
           >
-            {{ includeArchived ? '隐藏' : '显示' }} 决定 ({{
+            {{ includeArchived ? '隐藏' : '显示' }} 已处理的评论问题 ({{
               commentThreadsMetadata?.totalArchivedCount
             }})
           </FormButton>
@@ -47,7 +47,7 @@
               loadedVersionsOnly = loadedVersionsOnly ? undefined : 'loadedVersionsOnly'
             "
           >
-            排除其他版本
+            在其他版本中不显示
           </FormButton>
         </div>
       </div>

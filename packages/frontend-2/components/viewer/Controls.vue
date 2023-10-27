@@ -205,7 +205,7 @@
     >
       <div v-show="resourceItems.length !== 0 && activeControl === 'models'">
         <KeepAlive>
-          <div>
+          <div :class="`ax-h-80 ${tourStage.isShowTable ? 'max-h-[calc(100vh-22rem)]' : 'max-h-[calc(100vh-5rem)]'}`"> 
             <ViewerResourcesList
               v-if="!enabled"
               class="pointer-events-auto"
@@ -234,7 +234,7 @@
       <!-- Empty state -->
       <div v-if="resourceItems.length === 0">
         <div class="flex items-center py-3 px-2">
-          <div class="text-sm text-foreground-2">No models loaded.</div>
+          <div class="text-sm text-foreground-2">没有加载的模型</div>
           <div>
             <FormButton
               size="xs"
@@ -242,7 +242,7 @@
               :icon-left="PlusIcon"
               @click="openAddModel = true"
             >
-              Add
+              添加
             </FormButton>
             <ViewerResourcesAddModelDialog v-model:open="openAddModel" />
           </div>

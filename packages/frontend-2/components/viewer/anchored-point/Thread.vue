@@ -78,7 +78,7 @@
             </div>
             <div>
               <FormButton
-                v-tippy="modelValue.archived ? '撤回' : '确定'"
+                v-tippy="modelValue.archived ? '撤回' : '已处理'"
                 size="sm"
                 :icon-left="
                   modelValue.archived ? CheckCircleIcon : CheckCircleIconOutlined
@@ -117,7 +117,7 @@
               >
                 <span>Conversation started in a different version.</span>
                 <FormButton
-                  v-tippy="'加载线程上下文'"
+                  v-tippy="'加载评论上下文'"
                   size="xs"
                   text
                   @click="onLoadThreadContext"
@@ -412,7 +412,7 @@ const onCopyLink = async () => {
   } catch (e) {
     triggerNotification({
       type: ToastNotificationType.Danger,
-      title: 'Thread link copy failed',
+      title: '评论链接复制失败',
       description: ensureError(e).message
     })
     throw e
@@ -422,7 +422,7 @@ const onCopyLink = async () => {
 
   triggerNotification({
     type: ToastNotificationType.Info,
-    title: 'Thread link copied'
+    title: '评论链接已复制'
   })
 }
 

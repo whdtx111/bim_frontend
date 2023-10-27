@@ -58,8 +58,8 @@ const { mutate, loading } = useUpdateNotificationPreferences()
 const notificationTypeMapping = ref({
   activityDigest: '每周活动摘要',
   mentionedInComment: '评论中提到',
-  newStreamAccessRequest: '流访问请求',
-  streamAccessRequestApproved: '流访问请求已获批准'
+  newStreamAccessRequest: '项目访问请求',
+  streamAccessRequestApproved: '项目访问请求已获批准'
 } as Record<string, string>)
 
 const localPreferences = ref({} as NotificationPreferences)

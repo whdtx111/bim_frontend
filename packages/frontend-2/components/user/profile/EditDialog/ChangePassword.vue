@@ -2,8 +2,8 @@
   <LayoutDisclosure title="更改密码" :icon="LockClosedIcon">
     <div class="flex flex-col space-y-4">
       <div>
-        按下面的按钮开始密码重置过程。一旦被逼问，
-        你将收到一封带有进一步指示的电子邮件
+        按下面的按钮开始密码重置过程。您将收到一封电子邮件，
+        它将包括关于如何重置您的密码的进一步说明
       </div>
       <div class="flex justify-end">
         <FormButton size="sm" @click="onClick">重置密码</FormButton>

@@ -9,7 +9,7 @@
     <div class="flex justify-between items-center">
       <UserAvatarGroup :users="threadAuthors" />
       <FormButton
-        v-tippy="thread.archived ? '撤回' : '确定'"
+        v-tippy="thread.archived ? '撤回' : '已处理'"
         size="sm"
         :icon-left="thread.archived ? CheckCircleIcon : CheckCircleIconOutlined"
         text

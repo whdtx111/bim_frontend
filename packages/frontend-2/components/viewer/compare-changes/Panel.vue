@@ -2,7 +2,7 @@
   <ViewerLayoutPanel @close="$emit('close')">
     <template #actions>
       <FormButton size="xs" text :icon-left="ChevronLeftIcon" @click="clearDiff">
-        背面
+        返回
       </FormButton>
     </template>
     <div class="flex flex-col space-y-2 text-sm p-2">

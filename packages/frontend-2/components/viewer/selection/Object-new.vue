@@ -1,5 +1,5 @@
 <template>
-  <div class="py-1 px-1 max-h-60 overflow-y-auto">
+  <div class="py-1 px-1 max-h-60 overflow-y-auto mb-2">
     <div class="mb-1 flex items-center justify-between bg-slate-100 p-1">
       <div class="truncate text-xs">属性</div>
       <ChevronDownIcon

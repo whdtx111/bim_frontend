@@ -11,7 +11,7 @@
       <div
         class="opacity-0 transition-all absolute group-hover:opacity-100 inset-0 flex items-end justify-center bottom-4"
       >
-        <FormButton color="secondary" @click="editMode = true">Change</FormButton>
+        <FormButton color="secondary" @click="editMode = true">更改</FormButton>
       </div>
     </div>
   </div>

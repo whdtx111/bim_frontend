@@ -31,7 +31,7 @@
             }"
             @click="setView(view.name.toLowerCase() as CanonicalView)"
           >
-            {{ view.name }}
+            ====={{ view.name }}
           </button>
         </MenuItem>
         <div v-if="views.length !== 0" class="w-full border-b"></div>

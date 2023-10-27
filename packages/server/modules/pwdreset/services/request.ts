@@ -20,7 +20,7 @@ const EMAIL_SUBJECT = 'Speckle Account Password Reset'
  * Initialize and validate password reset request
  */
 async function initializeNewToken(email: string) {
-  if (!email) throw new InvalidPasswordRecoveryRequestError('E-mail address is empty')
+  if (!email) throw new InvalidPasswordRecoveryRequestError('电子邮件地址为空')
 
   const [user, tokenAlreadyExists] = await Promise.all([
     getUserByEmail(email),
@@ -28,14 +28,12 @@ async function initializeNewToken(email: string) {
   ])
 
   if (!user) {
-    throw new InvalidPasswordRecoveryRequestError(
-      'No user with that e-mail address found'
-    )
+    throw new InvalidPasswordRecoveryRequestError('没有找到具有该电子邮件地址的用户')
   }
 
   if (tokenAlreadyExists) {
     throw new InvalidPasswordRecoveryRequestError(
-      'Password reset already requested. Please try again in 1h, or check your email for the instructions we have sent.'
+      '已发送密码重置请求，请在一个小时内再次尝试或者查看我们发送的说明邮件。'
     )
   }
 
@@ -57,9 +55,9 @@ function buildResetLink(token: PasswordResetTokenRecord) {
 }
 
 function buildMjmlBody() {
-  const bodyStart = `<mj-text>Hello,<br/><br/>You have just requested a password reset a few moments ago for your Speckle account. Please click on the button below to complete the process:</mj-text>`
+  const bodyStart = `<mj-text>您刚刚要求重置您的帐号的密码。请按以下按钮以完成此程序：</mj-text>`
 
-  const bodyEnd = `<mj-text>The link above is valid for <strong>1 hour</strong>. If you didn't request a password reset, feel free to ignore this email - nothing will happen, and your account is secure.</mj-text>`
+  const bodyEnd = `<mj-text>以上链接有效期为 <strong>1 小时</strong>， 如果您没有要求重置密码，请随意忽略这封邮件。</mj-text>`
 
   return {
     bodyStart,
@@ -68,8 +66,8 @@ function buildMjmlBody() {
 }
 
 function buildTextBody() {
-  const bodyStart = `Hello,\n\nYou have just requested a password reset a few moments ago for your Speckle account. Please use the link below to complete the process:`
-  const bodyEnd = `The link above is valid for 1 hour. If you didn't request a password reset, feel free to ignore this email - nothing will happen, and your account is secure.`
+  const bodyStart = `您好,\n\n您刚刚要求重置您的帐户的密码。请使用下面的链接来完成这个过程:`
+  const bodyEnd = `以上链接有效期为 小时， 如果您没有要求重置密码，请随意忽略这封邮件。`
 
   return {
     bodyStart,
@@ -86,7 +84,7 @@ function buildEmailTemplateParams(
     mjml: buildMjmlBody(),
     text: buildTextBody(),
     cta: {
-      title: 'Reset Your Password',
+      title: '重置密码',
       url: buildResetLink(newToken)
     }
   }

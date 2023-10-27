@@ -88,7 +88,7 @@
       <FormButton color="secondary" size="sm" @click="$emit('cancel')">
         取消
       </FormButton>
-      <FormButton size="sm" :disabled="loading" @click="onSave">Save</FormButton>
+      <FormButton size="sm" :disabled="loading" @click="onSave">保存</FormButton>
     </div>
   </div>
 </template>
