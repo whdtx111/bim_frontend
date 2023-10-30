@@ -80,7 +80,7 @@
       <ElTabPane label="图层" name="4" disabled>图层</ElTabPane>
     </ElTabs>
     <!-- 属性面板 -->
-    <div class="bg-white ms-2 space-y-2">
+    <div class="bg-white ms-2 space-y-2 max-h-60 overflow-y-auto">
       <ViewerSelectionObjectNew
         v-for="object in objectsLimited"
         :key="(object.id as string)"

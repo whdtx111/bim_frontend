@@ -1,12 +1,30 @@
 <template>
-  <div class="py-1 px-1 max-h-60 overflow-y-auto mb-2">
-    <div class="mb-1 flex items-center justify-between bg-slate-100 p-1">
-      <div class="truncate text-xs">属性</div>
+  <div class="py-1 px-1 mb-2">
+    <div
+      class="mb-1 flex items-center justify-between bg-slate-100 p-1 cursor-pointer hover:bg-primary-muted"
+      @click="unfold = !unfold"
+    >
+      <div class="truncate text-xs flex items-center">
+        <div class="font-bold">属性</div>
+        <div class="ml-2 text-slate-400 truncate">
+          <div
+            v-if="getObj.family"
+            :title="(getObj.family as string)"
+            class="truncate w-100px"
+          >
+            名称：{{ getObj.family }}
+          </div>
+          <div
+            v-if="getObj.type"
+            :title="(getObj.type as string)"
+            class="truncate w-100px"
+          >
+            类型：{{ getObj.type }}
+          </div>
+        </div>
+      </div>
       <ChevronDownIcon
-        :class="`h-3 w-3 transition cursor-pointer ${
-          !unfold ? '-rotate-90' : 'rotate-0'
-        }`"
-        @click="unfold = !unfold"
+        :class="`h-3 w-3 transition ${!unfold ? '-rotate-90' : 'rotate-0'}`"
       />
     </div>
     <div v-if="unfold" class="ml-1 space-y-1">
@@ -125,6 +143,14 @@ const isModifiedQuery = computed(() => {
     modified: true,
     pair,
     isNew: pairedItems[0].id !== obj.id
+  }
+})
+
+const getObj = computed(() => {
+  const { family, type } = props.object
+  return {
+    family,
+    type
   }
 })
 
