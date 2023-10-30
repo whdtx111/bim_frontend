@@ -81,7 +81,6 @@
             prop="id"
             width="220"
             label="ID"
-            fixed="left"
           />
           <el-table-column
             v-for="(item, index) in columns"
@@ -180,7 +179,6 @@
               prop="id"
               width="220"
               label="ID"
-              fixed="left"
             />
             <el-table-column
               v-for="(item, index) in columns"
