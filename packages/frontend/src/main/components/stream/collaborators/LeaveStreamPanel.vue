@@ -21,7 +21,7 @@
       <v-card>
         <v-toolbar color="primary" dark flat class="mb-4">
           <v-app-bar-nav-icon style="pointer-events: none">
-            <v-icon>退出运行</v-icon>
+            <v-icon>mdi-exit-run</v-icon>
           </v-app-bar-nav-icon>
           <v-toolbar-title>是否确定退出</v-toolbar-title>
           <v-spacer></v-spacer>
@@ -74,12 +74,12 @@ export default Vue.extend({
 
       if (data?.streamLeave) {
         this.$triggerNotification({
-          text: "You've removed yourself from the stream's collaborators"
+          text: "你已经将自己从团队的合作者中删除"
         })
         this.dialogOpen = false
-        this.$emit('removed')
+        this.$emit('删除')
       } else {
-        const errMsg = errors?.[0]?.message || 'An unexpected issue occurred'
+        const errMsg = errors?.[0]?.message || '请求异常'
         this.$triggerNotification({
           text: errMsg,
           type: 'error'
