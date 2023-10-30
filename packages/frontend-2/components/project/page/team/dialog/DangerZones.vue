@@ -8,22 +8,20 @@
         <DisclosureButton class="pr-3 text-danger h-10 w-full flex items-center">
           <div class="inline-flex items-center space-x-4">
             <ArrowRightOnRectangleIcon class="h-4 w-4" />
-            <span>Leave Project</span>
+            <span>退出项目</span>
           </div>
         </DisclosureButton>
         <DisclosurePanel class="flex flex-col space-y-4 pb-2">
           <div class="flex flex-col space-y-2">
             <div class="label label--light">
-              As long as you're not the only owner you can remove yourself from this
-              project's list of collaborators.
+              只要你不是唯一的主人你就可以退出项目的合作者列表。
               <b>
-                Removing yourself from the collaborators list is an irreversible action
+                把你从合作者名单上除名是不可逆的
               </b>
-              and the only way you can get back on the list is if a project owner
-              invites you back.
+              唯一能让你回到名单上的方法就是项目负责人邀请你回来。
             </div>
             <FormButton color="danger" size="sm" class="self-start" @click="onLeave">
-              Leave
+              退出
             </FormButton>
           </div>
         </DisclosurePanel>
