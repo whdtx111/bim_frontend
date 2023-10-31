@@ -65,6 +65,7 @@
           @select="handleSelectionChange"
           @select-all="handleAllSelectionChange"
           empty-text="暂无数据"
+          @row-dblclick="dblclick"
         >
           <!-- 选择行 -->
           <el-table-column
@@ -73,8 +74,6 @@
             width="55"
             fixed="left"
           />
-          <el-table-column type="empty" width="55" />
-
           <!-- 第一层表头 -->
           <el-table-column
             v-if="columns && columns.length > 0"
@@ -140,55 +139,65 @@
             </template>
           </el-table-column>
         </el-table>
-        <div v-else v-for="single in data" class="mb-1">
-          <div class="flex bg-zinc-200 py-0.5" @click="shrinkClick(single)">
-            <el-button link>
-              <el-icon v-if="shrinkList[single.id]"><ArrowDown /></el-icon>
-              <el-icon v-else><ArrowUp /></el-icon>
-            </el-button>
-            <div class="text-xs mx-10">名称: {{ single.family }}</div>
-            <div class="text-xs">
-              数量: {{ single.children ? single.children.length : 0 }}
-            </div>
+        <div v-else>
+          <div class="m-1">
+            <el-text size="large" tag="b" v-if="data[0] && data[0].category">
+              {{ data[0].category }}
+            </el-text>
           </div>
-          <el-table
-            v-if="single.children && shrinkList[single.id]"
-            ref="multipleTable"
-            :data="single.children"
-            style="width: 100%"
-            fixed
-            :header-height="28"
-            cache="10"
-            :border="true"
-            size="small"
-            :show-overflow-tooltip="true"
-            :row-key="getRowKeys"
-            @select="handleSelectionChange"
-            @select-all="handleAllSelectionChange"
-            class="transition delay-150"
-            empty-text="暂无数据"
-          >
-            <!-- 选择行 -->
-            <!-- <el-table-column
+          <div v-for="single in data" class="mb-1">
+            <div
+              class="flex bg-zinc-200 py-0.5 cursor-pointer hover:bg-primary-muted"
+              @click="shrinkClick(single)"
+            >
+              <el-button link>
+                <el-icon v-if="shrinkList[single.id]"><ArrowDown /></el-icon>
+                <el-icon v-else><ArrowUp /></el-icon>
+              </el-button>
+              <div class="text-xs mx-10">名称: {{ single.family }}</div>
+              <div class="text-xs">
+                数量: {{ single.children ? single.children.length : 0 }}
+              </div>
+            </div>
+            <el-table
+              v-if="single.children && shrinkList[single.id]"
+              ref="multipleTable"
+              :data="single.children"
+              style="width: 100%"
+              fixed
+              :header-height="28"
+              cache="10"
+              :border="true"
+              size="small"
+              :show-overflow-tooltip="true"
+              :row-key="getRowKeys"
+              @select="handleSelectionChange"
+              @select-all="handleAllSelectionChange"
+              class="transition delay-150"
+              empty-text="暂无数据"
+              @row-dblclick="dblclick"
+            >
+              <!-- 选择行 -->
+              <!-- <el-table-column
               v-if="columns && columns.length > 0"
               type="selection"
               width="55"
             /> -->
-            <el-table-column
-              v-if="columns && columns.length > 0"
-              prop="id"
-              width="220"
-              label="ID"
-            />
-            <el-table-column
-              v-for="(item, index) in columns"
-              :prop="item.key"
-              :width="item.width"
-            >
-              <template #header>
-                <div class="flex items-center">
-                  <span class="mr-1">{{ item.title }}</span>
-                  <!-- <el-popover
+              <el-table-column
+                v-if="columns && columns.length > 0"
+                prop="id"
+                width="220"
+                label="ID"
+              />
+              <el-table-column
+                v-for="(item, index) in columns"
+                :prop="item.key"
+                :width="item.width"
+              >
+                <template #header>
+                  <div class="flex items-center">
+                    <span class="mr-1">{{ item.title }}</span>
+                    <!-- <el-popover
                     placement="top"
                     :width="300"
                     trigger="click"
@@ -229,24 +238,25 @@
                       </el-form-item>
                     </el-form>
                   </el-popover> -->
-                </div>
-              </template>
-            </el-table-column>
-            <el-table-column
-              v-if="showTint && columns && columns.length > 0"
-              width="60"
-              label="着色"
-              fixed="right"
-            >
-              <template #default="scope">
-                <el-color-picker
-                  v-model="columnColor[scope.row.id]"
-                  :predefine="getRandomColor()"
-                  @change="(value:string, row:any)=>colorChange(value, scope)"
-                />
-              </template>
-            </el-table-column>
-          </el-table>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column
+                v-if="showTint && columns && columns.length > 0"
+                width="60"
+                label="着色"
+                fixed="right"
+              >
+                <template #default="scope">
+                  <el-color-picker
+                    v-model="columnColor[scope.row.id]"
+                    :predefine="getRandomColor()"
+                    @change="(value:string, row:any)=>colorChange(value, scope)"
+                  />
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
         </div>
       </template>
     </ElAutoResizer>
@@ -256,7 +266,7 @@
 </template>
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
+import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import {
   useInjectedViewer,
   useInjectedViewerState
@@ -273,6 +283,7 @@ const {
   viewer: { instance: instanceState }
 } = useInjectedViewerState()
 const { hideObjects, showObjects } = useFilterUtilities()
+const { setSelectionFromObjectIds } = useSelectionUtilities()
 const formRef = ref<FormInstance>()
 let form = ref([]) as any
 let data = ref([]) as any
@@ -287,13 +298,6 @@ let shrinkList = ref([]) as any
 //用户数据反显(默认选中）
 const multipleTable = ref()
 let columnColor = ref([])
-
-interface columnsRow {
-  title: string
-  key: string
-  dataKey: string
-  width: number
-}
 
 watch(
   () => data.value,
@@ -312,6 +316,14 @@ watch(
     data.value = newVal.length > 0 ? tableData.tableList : []
   }
 )
+
+// 每一行 双击事件
+const dblclick = (rew: any, column: any) => {
+  const { id } = rew
+  if (!id) return
+  instanceState.zoom([id])
+  setSelectionFromObjectIds([id])
+}
 
 const shrinkClick = (item: any) => {
   shrinkList.value[item.id] = !shrinkList.value[item.id]

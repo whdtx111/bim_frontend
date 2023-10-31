@@ -11,7 +11,7 @@
             v-if="getObj.family"
             :title="(getObj.family as string)"
             class="truncate w-100px"
-          >
+                      >
             名称：{{ getObj.family }}
           </div>
           <div

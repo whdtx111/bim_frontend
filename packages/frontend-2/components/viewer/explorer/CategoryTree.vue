@@ -10,7 +10,9 @@
     node-key="id"
     :default-expanded-keys="defaultExpandedKeys"
     :filter-node-method="filterNode"
+    :show-checkbox="true"
     @node-click="handleNodeClick"
+    @check="getCheckedKeys"
   >
     <template #default="{ node }">
       <span class="custom-tree-node">
@@ -306,8 +308,18 @@ const setTreeVisible = (node: Node) => {
   dialogTreeVisible.value = !dialogTreeVisible.value
 }
 
+const getCheckedKeys = (
+  checkedNodes: any,
+  checkedKeys: any,
+  halfCheckedNodes: any,
+  halfCheckedKeys: any
+) => {
+  // console.log(treeRef.value!.getCheckedKeys(true))
+  // console.log(checkedNodes, checkedKeys, halfCheckedNodes, halfCheckedKeys)
+}
+
 const setElementVisible = () => {
-  if (highlightedObjectIds.value.length > 0) {
+    if (highlightedObjectIds.value.length > 0) {
     if (elementVisible.value) {
       hiddenObjectIds.value = []
     } else {
