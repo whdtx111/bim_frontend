@@ -20,6 +20,7 @@ export interface SpeckleObject {
   children?: SpeckleObject[] | SpeckleReference[]
   name?: string
   speckle_type?: string
+  definition?: any
   [key: string]: unknown
 }
 export interface TreeNode {

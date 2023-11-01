@@ -7,10 +7,11 @@
     :props="defaultProps"
     :highlight-current="true"
     :expand-on-click-node="false"
+    :show-checkbox="true"
+    :default-checked-keys="setDefaultCheckedKeys"
     node-key="id"
     :default-expanded-keys="defaultExpandedKeys"
     :filter-node-method="filterNode"
-    :show-checkbox="true"
     @node-click="handleNodeClick"
     @check="getCheckedKeys"
   >
@@ -88,6 +89,7 @@ import type Node from 'element-plus/es/components/tree/src/model/node'
 import { ref, watch } from 'vue'
 import { ElTree } from 'element-plus'
 import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
+import { getAllIds } from '~~/lib/viewer/helpers/comments'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 
 const {
@@ -115,6 +117,8 @@ const isIsolate = ref(false)
 const resourceID = ref('')
 const category = ref('')
 const defaultExpandedKeys = ref<string[]>([])
+let setDefaultCheckedKeys = ref<string[]>([])
+const setAllobjId = ref<string[]>([])
 let currentResourceIDs = <string[]>[]
 
 let flagSet: { [key: string]: string } = {}
@@ -145,6 +149,11 @@ watch(resourceItems, async () => {
           children: [...temp]
         })
       }
+
+      // 设置全选
+      setDefaultCheckedKeys.value =  getAllIds(trees, 'id') || []
+      
+      setAllobjId.value = getAllIds(trees, 'objId')
       treeData.value = trees
       flagSet = calculateFlagSet(treeData.value)
     }
@@ -308,18 +317,25 @@ const setTreeVisible = (node: Node) => {
   dialogTreeVisible.value = !dialogTreeVisible.value
 }
 
-const getCheckedKeys = (
-  checkedNodes: any,
-  checkedKeys: any,
-  halfCheckedNodes: any,
-  halfCheckedKeys: any
-) => {
-  // console.log(treeRef.value!.getCheckedKeys(true))
-  // console.log(checkedNodes, checkedKeys, halfCheckedNodes, halfCheckedKeys)
+const getBothArrays = (array1: any, array2: any) => {
+  const uniqueToBothArrays1 = array1.filter((x: any) => {
+    return !array2.includes(x)
+  })
+  const uniqueToBothArrays12 = uniqueToBothArrays1.concat(
+    array2.filter((x: any) => !array1.includes(x))
+  )
+  return uniqueToBothArrays12
+}
+
+const getCheckedKeys = (checkedNodes: any, checkedKeys: any) => {
+  hiddenObjectIds.value = getBothArrays(
+    setAllobjId.value,
+    getAllIds(checkedKeys.checkedNodes, 'objId')
+  )
 }
 
 const setElementVisible = () => {
-    if (highlightedObjectIds.value.length > 0) {
+  if (highlightedObjectIds.value.length > 0) {
     if (elementVisible.value) {
       hiddenObjectIds.value = []
     } else {
