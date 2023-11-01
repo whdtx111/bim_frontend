@@ -147,10 +147,10 @@ const isModifiedQuery = computed(() => {
 })
 
 const getObj = computed(() => {
-  const { family, type } = props.object
+  const { family, type, definition } = props.object
   return {
-    family,
-    type
+    family: definition? definition.family|| family : family,
+    type: definition? definition.type|| type : type,
   }
 })
 
