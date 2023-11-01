@@ -152,13 +152,13 @@
           v-tippy="projectionShortcut"
           flat
           secondary
-          :active="isOrthoProjection"
+          :active="!isOrthoProjection"
           @click="trackAndtoggleProjection()"
         >
           <!-- <IconPerspective v-if="isOrthoProjection" class="h-4 w-4" /> -->
           <!-- <IconPerspectiveMore class="h-4 w-4" /> -->
           <img
-            v-if="isOrthoProjection"
+            v-if="!isOrthoProjection"
             src="~~/assets/images/model/Projection1.svg"
             class="h-4"
             alt="Projection"

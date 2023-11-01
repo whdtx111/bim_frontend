@@ -3,14 +3,14 @@
     <Menu as="div" class="flex items-center">
       <MenuButton v-slot="{ open: menuOpen }" as="div">
         <div class="cursor-pointer">
-          <span class="sr-only">Open notifications menu</span>
+          <span class="sr-only">打开通知菜单</span>
           <div class="relative">
-            <div v-if="hasNotifications && !menuOpen">
+            <!-- <div v-if="hasNotifications && !menuOpen">
               <div
                 class="absolute top-1 right-1 w-3 h-3 rounded-full bg-primary animate-ping"
               ></div>
               <div class="absolute top-1 right-1 w-3 h-3 rounded-full bg-primary"></div>
-            </div>
+            </div> -->
 
             <UserAvatar v-if="!menuOpen" no-bg size="lg" hover-effect>
               <BellIcon class="text-foreground w-5 h-5" />
@@ -52,4 +52,5 @@ const { activeUser } = useActiveUser()
 const hasNotifications = computed(() => {
   if (!activeUser.value?.verified) return true
 })
+
 </script>
