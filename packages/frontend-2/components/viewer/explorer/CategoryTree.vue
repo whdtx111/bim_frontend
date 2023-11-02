@@ -125,6 +125,7 @@ let flagSet: { [key: string]: string } = {}
 let elemntList: { [key: string]: TreeNode } = {}
 const elemntIdList: { [key: string]: string } = {}
 let treeItem = {}
+let setSaveCheck: TreeNode | {} = {}
 
 watch(resourceItems, async () => {
   if (resourceItems.value && resourceItems.value.length > 0) {
@@ -151,8 +152,8 @@ watch(resourceItems, async () => {
       }
 
       // 设置全选
-      setDefaultCheckedKeys.value =  getAllIds(trees, 'id') || []
-      
+      setDefaultCheckedKeys.value = getAllIds(trees, 'id') || []
+
       setAllobjId.value = getAllIds(trees, 'objId')
       treeData.value = trees
       flagSet = calculateFlagSet(treeData.value)
@@ -327,7 +328,7 @@ const getBothArrays = (array1: any, array2: any) => {
   return uniqueToBothArrays12
 }
 
-const getCheckedKeys = (checkedNodes: any, checkedKeys: any) => {
+const getCheckedKeys = (_checkedNodes: any, checkedKeys: any) => {
   hiddenObjectIds.value = getBothArrays(
     setAllobjId.value,
     getAllIds(checkedKeys.checkedNodes, 'objId')
@@ -357,7 +358,15 @@ const setIsolate = () => {
 }
 
 //当tree的node被点击时触发
-const handleNodeClick = (node: TreeNode) => {
+const handleNodeClick = (node: TreeNode, _TreeNode: any, _a: any, _b: any) => {
+  console.log(node, _TreeNode, _a, _b)
+  //判断当前状态是选中还是取消选中
+  if (setSaveCheck === node) {
+    highlightedObjectIds.value = []
+    setSaveCheck = {}
+    return
+  }
+  setSaveCheck = node
   highlightedObjectIds.value = getNodeAllObjId(node)
 }
 
