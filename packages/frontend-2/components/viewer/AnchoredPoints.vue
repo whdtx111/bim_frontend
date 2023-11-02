@@ -101,14 +101,14 @@
             class="truncate"
             @click="() => (spotlightUserSessionId = null)"
           >
-            <span>Stop Following {{ spotlightUser?.userName.split(' ')[0] }}</span>
+            <span>停止后 {{ spotlightUser?.userName.split(' ')[0] }}</span>
           </FormButton>
           <div
             v-else
             v-tippy="followers.map((u) => u.name).join(', ')"
             class="text-xs p-2 font-bold text-primary"
           >
-            Followed by {{ followers[0].name.split(' ')[0] }}
+            接着是 {{ followers[0].name.split(' ')[0] }}
             <span v-if="followers.length > 1">
               & {{ followers.length - 1 }}
               {{ followers.length - 1 === 1 ? 'other' : 'others' }}
