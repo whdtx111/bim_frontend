@@ -359,7 +359,6 @@ const setIsolate = () => {
 
 //当tree的node被点击时触发
 const handleNodeClick = (node: TreeNode, _TreeNode: any, _a: any, _b: any) => {
-  console.log(node, _TreeNode, _a, _b)
   //判断当前状态是选中还是取消选中
   if (setSaveCheck === node) {
     highlightedObjectIds.value = []
