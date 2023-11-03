@@ -1,10 +1,11 @@
 <template>
   <div class="h-full px-2 bg-white">
     <div class="h-6 flex p-2 bg-white">
-      <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
+      <div class="pr-5 flex items-center">
         <ElIcon><Tickets /></ElIcon>
         <span class="text-xs">数据视图</span>
       </div>
+      <div class="solidX"></div>
       <div
         :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
           showSelect ? 'text-primary' : ''
@@ -75,12 +76,12 @@
             fixed="left"
           />
           <!-- 第一层表头 -->
-          <el-table-column
+          <!-- <el-table-column
             v-if="columns && columns.length > 0"
             prop="id"
             width="220"
             label="ID"
-          />
+          /> -->
           <el-table-column
             v-for="(item, index) in columns"
             :prop="item.key"
@@ -110,6 +111,10 @@
                     </el-form-item>
                     <el-form-item label="过滤属性：">
                       <el-input v-model="form[item.dataKey].keyword" />
+                    </el-form-item>
+                    <!-- 解决回车刷新问题 -->
+                    <el-form-item style="margin-bottom: 0; display: none">
+                      <el-input></el-input>
                     </el-form-item>
                     <el-form-item>
                       <el-button
@@ -160,7 +165,7 @@
               </div>
             </div>
             <el-table
-              v-if="single.children && shrinkList[single.id]"
+              v-show="single.children && shrinkList[single.id]"
               ref="multipleTable"
               :data="single.children"
               style="width: 100%"
@@ -183,12 +188,12 @@
               type="selection"
               width="55"
             /> -->
-              <el-table-column
+              <!-- <el-table-column
                 v-if="columns && columns.length > 0"
                 prop="id"
                 width="220"
                 label="ID"
-              />
+              /> -->
               <el-table-column
                 v-for="(item, index) in columns"
                 :prop="item.key"
@@ -542,7 +547,7 @@ const onSort = (dataKey: string, existsList: any) => {
     const aIsNumeric = !isNaN(parseFloat(A)) && isFinite(A)
     const bIsNumeric = !isNaN(parseFloat(B)) && isFinite(B)
     if (aIsNumeric && bIsNumeric) {
-      return parseFloat(B) - parseFloat(A)
+      return parseFloat(A) - parseFloat(B)
     }
 
     // 默认情况下，按照字典顺序排序
@@ -599,4 +604,8 @@ const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
 
 <style scoped>
 @import '~~/assets/css/public.css';
+.solidX{
+  border-right: 1px solid #999;
+  margin-right: 20px;
+}
 </style>

@@ -24,6 +24,7 @@
       :render-content="renderFunc"
       :titles="['所有属性：', '预选属性：']"
       :button-texts="['删除', '添加']"
+      :right-default-checked="getRghtDefault"
       :format="{
         noChecked: '${total}',
         hasChecked: '${checked}/${total}'
@@ -69,6 +70,7 @@ const selectArr = ref([])
 const headerList = ref()
 const tableData = useModelTableData().value
 let loading = ref(false)
+const getRghtDefault = ref([]) as Ref<any[]>
 
 const props = withDefaults(
   defineProps<{
@@ -176,7 +178,12 @@ const confirm = () => {
   const filterHeader = headerVOList.filter((item: { name: string; value: string }) => {
     return selectValue.includes(item.value)
   })
-  tableData.filterHeader = filterHeader
+
+  tableData.filterHeader = [
+    { name: '名称', value: 'family' },
+    { name: '类型', value: 'type' },
+    ...filterHeader
+  ]
   closeDialog()
 }
 
@@ -198,6 +205,8 @@ const getList = async () => {
     // const { headerVOList, parameterData } = gpcData.data
     tableData.tableHadel = headerVOList
     tableData.tableList = parameterData
+    console.log('data', data)
+
     data.value = headerVOList.map((item: any) => {
       return {
         key: item.value,
@@ -205,6 +214,7 @@ const getList = async () => {
       }
     })
   }
+
   loading.value = false
 }
 

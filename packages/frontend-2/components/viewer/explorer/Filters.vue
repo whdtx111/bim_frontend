@@ -27,12 +27,7 @@
           </FormButton>
         </div>
         <div>
-          <FormButton
-            v-tippy="'切换着色'"
-            size="xs"
-            text
-            @click="toggleColors()"
-          >
+          <FormButton v-tippy="'切换着色'" size="xs" text @click="toggleColors()">
             <SparklesIconOutline v-if="!colors" class="w-3 h-3 text-primary" />
             <SparklesIcon v-else class="w-3 h-3 text-primary" />
           </FormButton>
@@ -207,6 +202,8 @@ const title = computed(() => {
 const colors = computed(() => !!propertyFilter.isApplied.value)
 
 const toggleColors = () => {
+  console.log(colors.value)
+
   if (!colors.value) applyPropertyFilter()
   else unApplyPropertyFilter()
   mp.track('Viewer Action', {

@@ -371,7 +371,7 @@ const toggleCommentResolvedStatus = async () => {
     status: props.modelValue.archived
   })
   triggerNotification({
-    description: `Thread ${props.modelValue.archived ? 'reopened.' : 'resolved.'}`,
+    description: `评论问题${props.modelValue.archived ? '已撤回' : '已处理'}`,
     type: ToastNotificationType.Info
   })
 }

@@ -409,6 +409,7 @@ const defaultProps = {
 }
 </script>
 <style scoped lang="scss">
+@import '~~/assets/css/public.css';
 .custom-tree-node {
   width: 100%;
   display: flex;

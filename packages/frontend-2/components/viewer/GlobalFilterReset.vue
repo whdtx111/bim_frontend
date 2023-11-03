@@ -1,7 +1,9 @@
 <template>
   <div
     v-show="hasAnyFiltersApplied"
-    class="absolute bottom-4 left-0 w-screen p-2 bg-pink-300/0 flex justify-center pointer-events-none"
+    :class="`absolute left-0 w-screen p-2 bg-pink-300/0 flex justify-center pointer-events-none ${
+      tourStage.isShowTable ? 'top-[calc(100vh-20rem)]' : 'top-[calc(100vh-8rem)]'
+    }`"
   >
     <Transition
       enter-active-class="transform ease-out duration-300 transition"
@@ -24,6 +26,7 @@ const {
   resetFilters,
   filters: { hasAnyFiltersApplied }
 } = useFilterUtilities()
+const tourStage = useTourStageState()
 
 const mp = useMixpanel()
 const trackAndResetFilters = () => {

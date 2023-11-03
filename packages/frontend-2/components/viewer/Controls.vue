@@ -197,15 +197,17 @@
     </div>
     <div
       ref="scrollableControlsContainer"
-      :class="`simple-scrollbar absolute z-10 mx-14 mt-[4rem] mb-4 max-h-[calc(100vh-5.5rem)] w-72 overflow-y-auto px-[2px] py-[2px] top-12 transition ${
+      :class="`simple-scrollbar absolute z-10 mx-14 mt-[4rem] mb-4 w-72 overflow-y-auto px-[2px] py-[2px] top-12 transition ${
         activeControl !== 'none'
           ? 'translate-x-0 opacity-100'
           : '-translate-x-[100%] opacity-0'
+      } ${
+        tourStage.isShowTable ? 'max-h-[calc(100vh-22rem)]' : 'max-h-[calc(100vh-8rem)]'
       }`"
     >
       <div v-show="resourceItems.length !== 0 && activeControl === 'models'">
         <KeepAlive>
-          <div :class="`ax-h-80 ${tourStage.isShowTable ? 'max-h-[calc(100vh-22rem)]' : 'max-h-[calc(100vh-5rem)]'}`"> 
+          <div :class="`ax-h-80 `">
             <ViewerResourcesList
               v-if="!enabled"
               class="pointer-events-auto"
