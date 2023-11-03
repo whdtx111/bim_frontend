@@ -604,7 +604,7 @@ const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
 
 <style scoped>
 @import '~~/assets/css/public.css';
-.solidX{
+.solidX {
   border-right: 1px solid #999;
   margin-right: 20px;
 }

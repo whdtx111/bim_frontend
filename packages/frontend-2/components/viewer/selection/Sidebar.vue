@@ -1,14 +1,14 @@
 <template>
   <div
-    :class="`bg-foundation simple-scrollbar absolute top-[3.5rem] right-0 pb-2 w-64 overflow-y-auto rounded-md shadow transition bg-slate-200 translate-x-0 opacity-100 flex flex-col ${
+    :class="` bg-foundation simple-scrollbar absolute top-[3.5rem] right-0 pb-2 w-64 overflow-y-auto rounded-md shadow transition bg-slate-200 translate-x-0 opacity-100 flex flex-col ${
       tourStage.isShowTable ? 'h-[calc(100vh-19rem)]' : 'h-[calc(100vh-5rem)]'
     }`"
   >
-    <ElTabs v-model="activeName" class="ml-2 overflow-y-auto flex-1 mb-3">
+    <ElTabs v-model="activeName" class="ml-2 overflow-y-auto flex-1 mb-3 simple-scrollbar">
       <ElTabPane label="模型" name="1">
         <div
           ref="scrollableControlsContainer"
-          :class="`simple-scrollbar z-10 mb-4 overflow-y-auto px-[2px] py-[2px] transition ${
+          :class="`simple-scrollbar z-10 mb-4 simple-scrollbar overflow-y-auto px-[2px] py-[2px] transition ${
             activeControl !== 'none'
               ? 'translate-x-0 opacity-100'
               : '-translate-x-[100%] opacity-0'
@@ -43,7 +43,7 @@
       <ElTabPane label="分类" name="3">
         <div
           ref="scrollableControlsContainer"
-          :class="`simple-scrollbar z-10 mb-4 overflow-y-auto px-[2px] py-[2px] transition ${
+          :class="`simple-scrollbar z-10 mb-4 simple-scrollbar overflow-y-auto px-[2px] py-[2px] transition ${
             activeControl !== 'none'
               ? 'translate-x-0 opacity-100'
               : '-translate-x-[100%] opacity-0'
@@ -80,7 +80,7 @@
       <ElTabPane label="图层" name="4" disabled>图层</ElTabPane>
     </ElTabs>
     <!-- 属性面板 -->
-    <div class="bg-white ms-2 space-y-2 max-h-60 overflow-y-auto">
+    <div class="bg-white ms-2 space-y-2 max-h-60 overflow-y-auto simple-scrollbar">
       <ViewerSelectionObjectNew
         v-for="object in objectsLimited"
         :key="(object.id as string)"

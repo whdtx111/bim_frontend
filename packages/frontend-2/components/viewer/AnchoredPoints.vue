@@ -69,7 +69,7 @@
                   :span="24"
                   v-for="item in usersWithAvatars"
                   :key="item.id"
-                  class="truncate cursor-pointer hover:bg-primary-muted"
+                  class="truncate cursor-pointer hover:bg-primary-muted p-2"
                   v-tippy="
                     `${
                       item.sessionId === spotlightUserSessionId ? '停止关注' : '跟随'

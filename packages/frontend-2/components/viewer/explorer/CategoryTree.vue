@@ -32,7 +32,7 @@
             </button>
           </span>
           <span v-if="node.data.level !== 'model'">
-            <button @click.stop="setElementVisible()">
+            <!-- <button @click.stop="setElementVisible()">
               <ElIcon>
                 <img
                   v-if="!elementVisible"
@@ -47,7 +47,7 @@
                   alt="hidden"
                 />
               </ElIcon>
-            </button>
+            </button> -->
             <button @click.stop="setIsolate()">
               <ElIcon>
                 <img
