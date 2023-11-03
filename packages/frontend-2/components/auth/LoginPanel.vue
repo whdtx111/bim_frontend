@@ -1,5 +1,5 @@
 <template>
-  <Component :is="concreteComponent" fancy-glow no-shadow class="max-w-lg mx-auto w-[480px]">
+  <Component :is="concreteComponent" fancy-glow no-shadow class="max-w-lg mx-auto w-[500px]">
     <div class="space-y-4">
       <div class="flex flex-col items-center space-y-2">
         <h1
@@ -41,7 +41,7 @@ const props = withDefaults(
   }>(),
   {
     dialogMode: false,
-    title: '请登陆',
+    title: 'SMARTLINK 登录',
     subtitle: ''
   }
 )
