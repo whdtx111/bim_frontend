@@ -6,7 +6,7 @@
     :data="treeData"
     :props="defaultProps"
     :highlight-current="true"
-    :expand-on-click-node="false"
+    :expand-on-click-node="true"
     :show-checkbox="true"
     :default-checked-keys="setDefaultCheckedKeys"
     node-key="id"
@@ -370,6 +370,10 @@ const handleNodeClick = (node: TreeNode, _TreeNode: any, _a: any, _b: any) => {
 }
 
 const zoomElement = (node: Node) => {
+  // 
+  if (node.childNodes && node.childNodes.length > 0) {
+    return
+  }
   const objId = (node.data as TreeNode).objId
   if (objId) {
     if (isObjectIdsexisted([objId])) {
