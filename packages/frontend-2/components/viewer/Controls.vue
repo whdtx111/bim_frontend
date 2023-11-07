@@ -46,17 +46,15 @@
         </NuxtLink>
       </div>
       <div class="flex flex-row items-center">
-        <img src="~~/assets/images/model/temporaryIcon1.png" class="h-7" alt="unfold" />
-        <img
-          src="~~/assets/images/model/temporaryIcon2.png"
-          class="h-6 ml-2"
-          alt="unfold"
-        />
-        <img
-          src="~~/assets/images/model/temporaryIcon3.png"
-          class="h-6 ml-2"
-          alt="unfold"
-        />
+        <div v-tippy="'分享'">
+          <el-icon
+            class="h-6 mx-2 cursor-pointer hover:text-primary"
+            size="24"
+            @click="copyUrl"
+          >
+            <Share />
+          </el-icon>
+        </div>
         <!-- <ElButton type="danger" :icon="User" />
         <ElButton type="info" :icon="Star" />
         <ElButton type="info" :icon="Share" /> -->
@@ -276,7 +274,9 @@ import {
   useInjectedViewerLoadedResources,
   useInjectedViewerInterfaceState
 } from '~~/lib/viewer/composables/setup'
+import { useClipboard } from '@vueuse/core'
 import { useMixpanel } from '~~/lib/core/composables/mp'
+
 // import { Share, Star, User } from '@element-plus/icons-vue'
 
 const tourStage = useTourStageState()
@@ -339,6 +339,15 @@ const toggleActiveControl = (control: ActiveControl) => {
   activeControl.value = type
 }
 
+const copyUrl = () => {
+  const { copy } = useClipboard()
+  const url = new URL(window.location.href).toString()
+  copy(url)
+  ElMessage({
+    message: '分享链接已复制，即可一键粘贴分享',
+    type: 'success'
+  })
+}
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'm', () => {
   toggleActiveControl('models')
 })
