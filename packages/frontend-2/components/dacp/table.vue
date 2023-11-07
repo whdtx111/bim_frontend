@@ -12,8 +12,8 @@
         }`"
         @click="clickSelect"
       >
-        <el-icon v-if="showSelect"><View /></el-icon>
-        <el-icon v-else><Hide /></el-icon>
+        <ElIcon v-if="showSelect"><View /></ElIcon>
+        <ElIcon v-else><Hide /></ElIcon>
         <span class="text-xs">显示/隐藏</span>
       </div>
       <div
@@ -45,12 +45,12 @@
       </div>
       <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
         <ElIcon><Download /></ElIcon>
-        <span class="text-xs">导入模板</span>
+        <span class="text-xs" @click="outputExcel">导入模板</span>
       </div>
     </div>
     <ElAutoResizer style="height: 200px">
       <template #default="{ height, width }">
-        <el-table
+        <ElTable
           v-if="!buttonClass"
           ref="multipleTable"
           :data="data"
@@ -63,13 +63,13 @@
           size="small"
           :show-overflow-tooltip="true"
           :row-key="getRowKeys"
+          empty-text="暂无数据"
           @select="handleSelectionChange"
           @select-all="handleAllSelectionChange"
-          empty-text="暂无数据"
           @row-dblclick="dblclick"
         >
           <!-- 选择行 -->
-          <el-table-column
+          <ElTableColumn
             v-if="showSelect && columns && columns.length > 0"
             type="selection"
             width="55"
@@ -82,7 +82,7 @@
             width="220"
             label="ID"
           /> -->
-          <el-table-column
+          <ElTableColumn
             v-for="(item, index) in columns"
             :prop="item.key"
             :width="item.width"
@@ -90,81 +90,78 @@
             <template #header>
               <div class="flex items-center">
                 <span class="mr-1">{{ item.title }}</span>
-                <el-popover
+                <ElPopover
+                  v-if="showScreen"
+                  v-model:visible="visible[item.dataKey]"
                   placement="top"
                   :width="300"
                   trigger="click"
-                  v-model:visible="visible[item.dataKey]"
-                  v-if="showScreen"
                 >
                   <template #reference>
                     <ElIcon class="cursor-pointer hover:text-primary">
                       <Filter />
                     </ElIcon>
                   </template>
-                  <el-form ref="formRef" :model="form[item.dataKey]" label-width="80px">
-                    <el-form-item label="排序方式：">
-                      <el-radio-group v-model="form[item.dataKey].sortType">
-                        <el-radio label="1">升序</el-radio>
-                        <el-radio label="2">降序</el-radio>
-                      </el-radio-group>
-                    </el-form-item>
-                    <el-form-item label="过滤属性：">
-                      <el-input v-model="form[item.dataKey].keyword" />
-                    </el-form-item>
+                  <ElForm ref="formRef" :model="form[item.dataKey]" label-width="80px">
+                    <ElFormItem label="排序方式：">
+                      <ElRadioGroup v-model="form[item.dataKey].sortType">
+                        <ElRadio label="1">升序</ElRadio>
+                        <ElRadio label="2">降序</ElRadio>
+                      </ElRadioGroup>
+                    </ElFormItem>
+                    <ElFormItem label="过滤属性：">
+                      <ElInput v-model="form[item.dataKey].keyword" />
+                    </ElFormItem>
                     <!-- 解决回车刷新问题 -->
-                    <el-form-item style="margin-bottom: 0; display: none">
-                      <el-input></el-input>
-                    </el-form-item>
-                    <el-form-item>
-                      <el-button
-                        type="primary"
-                        @click="onSubmit(formRef, item.dataKey)"
-                      >
+                    <ElFormItem style="margin-bottom: 0; display: none">
+                      <ElInput></ElInput>
+                    </ElFormItem>
+                    <ElFormItem>
+                      <ElButton type="primary" @click="onSubmit(formRef, item.dataKey)">
                         确定
-                      </el-button>
-                      <el-button @click="visible[item.dataKey] = false">取消</el-button>
-                    </el-form-item>
-                  </el-form>
-                </el-popover>
+                      </ElButton>
+                      <ElButton @click="visible[item.dataKey] = false">取消</ElButton>
+                    </ElFormItem>
+                  </ElForm>
+                </ElPopover>
               </div>
             </template>
-          </el-table-column>
-          <el-table-column
+          </ElTableColumn>
+          <ElTableColumn
             v-if="showTint && columns && columns.length > 0"
             width="60"
             label="着色"
             fixed="right"
           >
             <template #default="scope">
-              <el-color-picker
+              <ElColorPicker
                 v-model="columnColor[scope.row.id]"
                 @change="(value:string, row:any)=>colorChange(value, scope)"
               />
             </template>
-          </el-table-column>
-        </el-table>
+          </ElTableColumn>
+        </ElTable>
         <div v-else>
           <div class="m-1">
-            <el-text size="large" tag="b" v-if="data[0] && data[0].category">
+            <ElText v-if="data[0] && data[0].category" size="large" tag="b">
               {{ data[0].category }}
-            </el-text>
+            </ElText>
           </div>
           <div v-for="single in data" class="mb-1">
             <div
               class="flex bg-zinc-200 py-0.5 cursor-pointer hover:bg-primary-muted"
               @click="shrinkClick(single)"
             >
-              <el-button link>
-                <el-icon v-if="shrinkList[single.id]"><ArrowDown /></el-icon>
-                <el-icon v-else><ArrowUp /></el-icon>
-              </el-button>
+              <ElButton link>
+                <ElIcon v-if="shrinkList[single.id]"><ArrowDown /></ElIcon>
+                <ElIcon v-else><ArrowUp /></ElIcon>
+              </ElButton>
               <div class="text-xs mx-10">名称: {{ single.family }}</div>
               <div class="text-xs">
                 数量: {{ single.children ? single.children.length : 0 }}
               </div>
             </div>
-            <el-table
+            <ElTable
               v-show="single.children && shrinkList[single.id]"
               ref="multipleTable"
               :data="single.children"
@@ -176,10 +173,10 @@
               size="small"
               :show-overflow-tooltip="true"
               :row-key="getRowKeys"
-              @select="handleSelectionChange"
-              @select-all="handleAllSelectionChange"
               class="transition delay-150"
               empty-text="暂无数据"
+              @select="handleSelectionChange"
+              @select-all="handleAllSelectionChange"
               @row-dblclick="dblclick"
             >
               <!-- 选择行 -->
@@ -194,7 +191,7 @@
                 width="220"
                 label="ID"
               /> -->
-              <el-table-column
+              <ElTableColumn
                 v-for="(item, index) in columns"
                 :prop="item.key"
                 :width="item.width"
@@ -245,22 +242,22 @@
                   </el-popover> -->
                   </div>
                 </template>
-              </el-table-column>
-              <el-table-column
+              </ElTableColumn>
+              <ElTableColumn
                 v-if="showTint && columns && columns.length > 0"
                 width="60"
                 label="着色"
                 fixed="right"
               >
                 <template #default="scope">
-                  <el-color-picker
+                  <ElColorPicker
                     v-model="columnColor[scope.row.id]"
                     :predefine="getRandomColor()"
                     @change="(value:string, row:any)=>colorChange(value, scope)"
                   />
                 </template>
-              </el-table-column>
-            </el-table>
+              </ElTableColumn>
+            </ElTable>
           </div>
         </div>
       </template>
@@ -277,6 +274,8 @@ import {
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
 import { getRandomColor } from '~~/lib/viewer/helpers/comments'
+import { saveAs } from 'file-saver'
+import * as XLSX from 'xlsx'
 
 const tableData = useModelTableData().value as {
   filterHeader: { name: string; value: string }[]
@@ -290,19 +289,19 @@ const {
 const { hideObjects, showObjects } = useFilterUtilities()
 const { setSelectionFromObjectIds } = useSelectionUtilities()
 const formRef = ref<FormInstance>()
-let form = ref([]) as any
-let data = ref([]) as any
-let visible = ref([]) as any
-let showSelect = ref(false)
-let showTint = ref(false)
-let showScreen = ref(false)
-let showClass = ref(false)
-let buttonClass = ref(false)
-let shrinkList = ref([]) as any
+const form = ref([]) as any
+const data = ref([]) as any
+const visible = ref([]) as any
+const showSelect = ref(false)
+const showTint = ref(false)
+const showScreen = ref(false)
+const showClass = ref(false)
+const buttonClass = ref(false)
+const shrinkList = ref([]) as any
 
 //用户数据反显(默认选中）
 const multipleTable = ref()
-let columnColor = ref([])
+const columnColor = ref([])
 
 watch(
   () => data.value,
@@ -381,7 +380,7 @@ const classSubmit = (val: any) => {
           type: 'warning'
         })
       }
-      let segments = []
+      const segments = []
       for (let i = 0; i < list.length; i += extent) {
         segments.push(list.slice(i, i + extent))
       }
@@ -413,7 +412,30 @@ const clickClass = () => {
     showClass.value = true
   }
 }
-
+// 导出excel
+const outputExcel = () => {
+  const list = data.value
+  const headers = tableData.filterHeader.map((item: any) => item.value)
+  const transformedData = [tableData.filterHeader.map((item: any) => item.name)]
+  transformedData.push(
+    ...list.map((obj) =>
+      headers.map((header) => {
+        if (obj[header]) {
+          return obj[header]
+        } else {
+          return ''
+        }
+      })
+    )
+  )
+  console.log(list)
+  console.log(transformedData)
+  const ws = XLSX.utils.aoa_to_sheet(transformedData)
+  const wb = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1')
+  const wbout = XLSX.write(wb, { bookType: 'xlsx', bookSST: true, type: 'array' })
+  saveAs(new Blob([wbout], { type: 'application/octet-stream' }), 'test.xlsx')
+}
 // 显示隐藏
 const clickSelect = () => {
   showSelect.value = !showSelect.value
