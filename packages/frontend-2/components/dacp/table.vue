@@ -282,6 +282,11 @@ const tableData = useModelTableData().value as {
   tableList: any
 }
 
+interface menuStatus {
+  type: string | null | undefined
+  header: string | null | undefined
+}
+
 const { instance } = useInjectedViewer()
 const {
   viewer: { instance: instanceState }
@@ -298,6 +303,10 @@ const showScreen = ref(false)
 const showClass = ref(false)
 const buttonClass = ref(false)
 const shrinkList = ref([]) as any
+const classifyStatus = ref(<menuStatus>{
+  type: null,
+  header: null
+})
 
 //用户数据反显(默认选中）
 const multipleTable = ref()
@@ -336,6 +345,8 @@ const shrinkClick = (item: any) => {
 // 分类成组确认
 const classSubmit = (val: any) => {
   const { header, type, groupLength } = val
+  classifyStatus.value.type = type ? (type as number) : null
+  classifyStatus.value.header = header ? (header as string) : null
   if (!header) {
     ElMessage({
       message: '请选择分组目标',
@@ -414,23 +425,94 @@ const clickClass = () => {
 }
 // 导出excel
 const outputExcel = () => {
+  //目前展示的数组
   const list = data.value
+  //表头,value
   const headers = tableData.filterHeader.map((item: any) => item.value)
+  //展示用表头
   const transformedData = [tableData.filterHeader.map((item: any) => item.name)]
-  transformedData.push(
-    ...list.map((obj) =>
-      headers.map((header) => {
-        if (obj[header]) {
-          return obj[header]
-        } else {
-          return ''
-        }
-      })
+  //如果是分类成组状态,
+  if (
+    classifyStatus.value.type &&
+    classifyStatus.value.type === '2' &&
+    classifyStatus.value.header
+  ) {
+    for (const oneGroup of list) {
+      //第一行 第一个,第二个单元格显示 分组的表头属性和数量(children.length)
+      const titleRow = []
+      titleRow.push(
+        classifyStatus.value.header + ': ' + oneGroup[classifyStatus.value.header]
+      )
+      titleRow.push('数量:' + String(oneGroup.children.length))
+      for (let index = 0; index < headers.length - 2; index++) {
+        titleRow.push('')
+      }
+      transformedData.push(titleRow)
+      //后面直接展示chiled中内容
+      transformedData.push(
+        ...oneGroup.children.map((obj) =>
+          headers.map((header) => {
+            if (obj[header]) {
+              return obj[header]
+            } else {
+              return ''
+            }
+          })
+        )
+      )
+    }
+  } else if (
+    classifyStatus.value.type &&
+    classifyStatus.value.type === '1' &&
+    classifyStatus.value.header
+  ) {
+    for (const oneGroup of list) {
+      //第一行 显示数量(children.length)
+      const titleRow = []
+      titleRow.push('数量:' + String(oneGroup.children.length))
+      for (let index = 0; index < headers.length - 1; index++) {
+        titleRow.push('')
+      }
+      transformedData.push(titleRow)
+      //后面直接展示chiled中内容
+      transformedData.push(
+        ...oneGroup.children.map((obj) =>
+          headers.map((header) => {
+            if (obj[header]) {
+              return obj[header]
+            } else {
+              return ''
+            }
+          })
+        )
+      )
+    }
+  } else {
+    transformedData.push(
+      ...list.map((obj) =>
+        headers.map((header) => {
+          if (obj[header]) {
+            return obj[header]
+          } else {
+            return ''
+          }
+        })
+      )
     )
-  )
+  }
   console.log(list)
   console.log(transformedData)
-  const ws = XLSX.utils.aoa_to_sheet(transformedData)
+  const ws = XLSX.utils.aoa_to_sheet(transformedData, { cellStyles: true })
+
+  // 计算每列的最大长度
+  const colWidth = transformedData.map((row) => row.map((val) => val.toString().length))
+  const maxColWidth = colWidth[0].map((_, i) =>
+    Math.max(...colWidth.map((row) => row[i]))
+  )
+
+  // 设置列宽
+  ws['!cols'] = maxColWidth.map((w) => ({ wch: w }))
+
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, 'Sheet1')
   const wbout = XLSX.write(wb, { bookType: 'xlsx', bookSST: true, type: 'array' })
