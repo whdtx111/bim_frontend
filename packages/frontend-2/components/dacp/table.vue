@@ -44,8 +44,12 @@
         <span class="text-xs">着色</span>
       </div>
       <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
-        <ElIcon><Download /></ElIcon>
-        <span class="text-xs" @click="outputExcel">导入模板</span>
+        <el-icon><Download /></el-icon>
+        <span class="text-xs">导入模板</span>
+      </div>
+      <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
+        <el-icon><Upload /></el-icon>
+        <span class="text-xs" @click="outputExcel">导出Excel</span>
       </div>
     </div>
     <ElAutoResizer style="height: 200px">
@@ -735,5 +739,9 @@ const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
 .solidX {
   border-right: 1px solid #999;
   margin-right: 20px;
+}
+img {
+  mix-blend-mode: screen;
+  background-color: #ff00ff;
 }
 </style>
