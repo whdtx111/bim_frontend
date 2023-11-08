@@ -13,7 +13,10 @@ export function useFileImport(params: {
 }) {
   const { projectId, modelName } = params
 
-  const { maxSizeInBytes } = useServerFileUploadLimit()
+  // const { maxSizeInBytes } = useServerFileUploadLimit()
+  const { maxSizeInBytes } = {
+    maxSizeInBytes: 1024 * 1024 * 1000
+  }
   const authToken = useAuthCookie()
   const {
     public: { apiOrigin }
