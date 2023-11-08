@@ -44,12 +44,12 @@
         <span class="text-xs">着色</span>
       </div>
       <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
-        <el-icon><Download /></el-icon>
+        <ElIcon><Download /></ElIcon>
         <span class="text-xs">导入模板</span>
       </div>
       <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
-        <el-icon><Upload /></el-icon>
-        <span class="text-xs" @click="outputExcel">导出Excel</span>
+        <ElIcon><Upload /></ElIcon>
+        <span class="text-xs" @click="dialogVisible = true">导出Excel</span>
       </div>
     </div>
     <ElAutoResizer style="height: 200px">
@@ -272,6 +272,22 @@
       v-model:visible="showClass"
       @classSubmit="classSubmit"
     />
+
+    <ElDialog
+      v-model="dialogVisible"
+      title="导出Excel"
+      width="40%"
+      :style="{ top: '40%' }"
+    >
+      <span>请输入excel名称</span>
+      <ElInput v-model="filename" placeholder="请输入文件名"></ElInput>
+      <template #footer>
+        <span class="dialog-footer">
+          <ElButton @click="dialogVisible = false">取消</ElButton>
+          <ElButton type="primary" @click="exportExcel">确定</ElButton>
+        </span>
+      </template>
+    </ElDialog>
   </div>
 </template>
 <script setup lang="ts">
@@ -283,7 +299,7 @@ import {
 } from '~~/lib/viewer/composables/setup'
 import { getRandomColor } from '~~/lib/viewer/helpers/comments'
 import { saveAs } from 'file-saver'
-import * as XLSX from 'xlsx'
+import ExcelJS from 'exceljs'
 
 const tableData = useModelTableData().value as {
   filterHeader: { name: string; value: string }[]
@@ -316,6 +332,8 @@ const classifyStatus = ref(<menuStatus>{
   header: null
 })
 const dialogClass = ref()
+const dialogVisible = ref(false)
+const filename = ref('默认名')
 
 //用户数据反显(默认选中）
 const multipleTable = ref()
@@ -410,9 +428,9 @@ const classSubmit = (val: any) => {
     } else if (type === '3') {
       const alikeJson: any = {}
       console.log(passMin, passMax)
-      let minList: any[] = []
-      let amongList: any[] = []
-      let maxList: any[] = []
+      const minList: any[] = []
+      const amongList: any[] = []
+      const maxList: any[] = []
       list.forEach((item: any, curr: any) => {
         if (item[header] < passMin) {
           minList.push(item)
@@ -450,13 +468,21 @@ const clickClass = () => {
   }
 }
 // 导出excel
-const outputExcel = () => {
+const exportExcel = async () => {
   //目前展示的数组
   const list = data.value
+  if (!list || list.length === 0) {
+    ElMessage({
+      message: '暂无数据',
+      type: 'error'
+    })
+    return
+  }
   //表头,value
   const headers = tableData.filterHeader.map((item: any) => item.value)
   //展示用表头
   const transformedData = [tableData.filterHeader.map((item: any) => item.name)]
+  const colorRowNumber = []
   //如果是分类成组状态,
   if (
     classifyStatus.value.type &&
@@ -466,14 +492,17 @@ const outputExcel = () => {
     for (const oneGroup of list) {
       //第一行 第一个,第二个单元格显示 分组的表头属性和数量(children.length)
       const titleRow = []
-      titleRow.push(
-        classifyStatus.value.header + ': ' + oneGroup[classifyStatus.value.header]
-      )
+      const headerName = tableData.filterHeader.find(
+        (x) => x.value === classifyStatus.value.header
+      ).name
+      titleRow.push(headerName + ': ' + oneGroup[classifyStatus.value.header])
       titleRow.push('数量:' + String(oneGroup.children.length))
       for (let index = 0; index < headers.length - 2; index++) {
         titleRow.push('')
       }
       transformedData.push(titleRow)
+      colorRowNumber.push(transformedData.length - 1)
+
       //后面直接展示chiled中内容
       transformedData.push(
         ...oneGroup.children.map((obj) =>
@@ -493,13 +522,16 @@ const outputExcel = () => {
     classifyStatus.value.header
   ) {
     for (const oneGroup of list) {
-      //第一行 显示数量(children.length)
+      //第一行 显示名称 显示数量(children.length)
+      titleRow.push('名称: ' + oneGroup.family)
       const titleRow = []
       titleRow.push('数量:' + String(oneGroup.children.length))
-      for (let index = 0; index < headers.length - 1; index++) {
+      for (let index = 0; index < headers.length - 2; index++) {
         titleRow.push('')
       }
       transformedData.push(titleRow)
+      colorRowNumber.push(transformedData.length - 1)
+
       //后面直接展示chiled中内容
       transformedData.push(
         ...oneGroup.children.map((obj) =>
@@ -528,21 +560,39 @@ const outputExcel = () => {
   }
   console.log(list)
   console.log(transformedData)
-  const ws = XLSX.utils.aoa_to_sheet(transformedData, { cellStyles: true })
+  const workbook = new ExcelJS.Workbook()
+  const worksheet = workbook.addWorksheet('Sheet1')
+
+  // 添加数据
+  transformedData.forEach((row, i) => {
+    worksheet.addRow(row)
+    if (colorRowNumber.includes(i)) {
+      row.forEach((value, j) => {
+        worksheet.getRow(i + 1).getCell(j + 1).fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'FFC0C0C0' } // 浅灰色
+        }
+      })
+    }
+  })
 
   // 计算每列的最大长度
-  const colWidth = transformedData.map((row) => row.map((val) => val.toString().length))
-  const maxColWidth = colWidth[0].map((_, i) =>
-    Math.max(...colWidth.map((row) => row[i]))
+  const colWidth = transformedData[0].map((_, i) =>
+    Math.max(...transformedData.map((row) => row[i].toString().length))
   )
 
   // 设置列宽
-  ws['!cols'] = maxColWidth.map((w) => ({ wch: w }))
+  colWidth.forEach((width, i) => {
+    worksheet.getColumn(i + 1).width = Math.max(10, width * 1.2) // 假设每个字符的宽度为1.2个单位
+  })
 
-  const wb = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1')
-  const wbout = XLSX.write(wb, { bookType: 'xlsx', bookSST: true, type: 'array' })
-  saveAs(new Blob([wbout], { type: 'application/octet-stream' }), 'test.xlsx')
+  // 保存为Excel文件
+  const buffer = await workbook.xlsx.writeBuffer()
+  saveAs(
+    new Blob([buffer], { type: 'application/octet-stream' }),
+    filename.value + '.xlsx'
+  )
 }
 // 显示隐藏
 const clickSelect = () => {
@@ -736,12 +786,18 @@ const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
 
 <style scoped>
 @import '~~/assets/css/public.css';
+
 .solidX {
   border-right: 1px solid #999;
   margin-right: 20px;
 }
+
 img {
   mix-blend-mode: screen;
   background-color: #ff00ff;
+}
+
+.dialog-footer button:first-child {
+  margin-right: 10px;
 }
 </style>

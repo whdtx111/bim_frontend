@@ -117,7 +117,7 @@ const isIsolate = ref(false)
 const resourceID = ref('')
 const category = ref('')
 const defaultExpandedKeys = ref<string[]>([])
-let setDefaultCheckedKeys = ref<string[]>([])
+const setDefaultCheckedKeys = ref<string[]>([])
 const setAllobjId = ref<string[]>([])
 let currentResourceIDs = <string[]>[]
 
