@@ -276,8 +276,8 @@
     <ElDialog
       v-model="dialogVisible"
       title="导出Excel"
-      width="40%"
-      :style="{ top: '40%' }"
+      width="20%"
+      :style="{ top: '35%' }"
     >
       <span>请输入excel名称</span>
       <ElInput v-model="filename" placeholder="请输入文件名"></ElInput>
@@ -478,6 +478,7 @@ const exportExcel = async () => {
     })
     return
   }
+  dialogVisible.value = false
   //表头,value
   const headers = tableData.filterHeader.map((item: any) => item.value)
   //展示用表头
