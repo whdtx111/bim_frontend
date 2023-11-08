@@ -148,8 +148,8 @@ export type ApiTokenCreateInput = {
 export type AppAuthor = {
   __typename?: 'AppAuthor';
   avatar?: Maybe<Scalars['String']>;
-  id: Scalars['String'];
-  name: Scalars['String'];
+  id?: Maybe<Scalars['String']>;
+  name?: Maybe<Scalars['String']>;
 };
 
 export type AppCreateInput = {
@@ -202,14 +202,7 @@ export type AutomationFunctionRun = {
    * Current schema: {
    *   version: "1.0.0",
    *   values: {
-   *     objectResults: Record<str, {
-   *       category: string
-   *       level: ObjectResultLevel
-   *       objectIds: string[]
-   *       message: str | null
-   *       metadata: Records<str, unknown> | null
-   *       visualoverrides: Records<str, unknown> | null
-   *     }[]>
+   *     speckleObjects: Record<ObjectId, {level: string; statusMessage: string}[]>
    *     blobIds?: string[]
    *   }
    * }
@@ -1414,7 +1407,7 @@ export type Project = {
   /** Return metadata about resources being requested in the viewer */
   viewerResources: Array<ViewerResourceGroup>;
   visibility: ProjectVisibility;
-  webhooks: WebhookCollection;
+  webhooks?: Maybe<WebhookCollection>;
 };
 
 
@@ -2168,7 +2161,7 @@ export type Stream = {
   role?: Maybe<Scalars['String']>;
   size?: Maybe<Scalars['String']>;
   updatedAt: Scalars['DateTime'];
-  webhooks: WebhookCollection;
+  webhooks?: Maybe<WebhookCollection>;
 };
 
 
@@ -2787,12 +2780,10 @@ export type Webhook = {
   __typename?: 'Webhook';
   description?: Maybe<Scalars['String']>;
   enabled?: Maybe<Scalars['Boolean']>;
-  hasSecret: Scalars['Boolean'];
   history?: Maybe<WebhookEventCollection>;
   id: Scalars['String'];
-  projectId: Scalars['String'];
   streamId: Scalars['String'];
-  triggers: Array<Scalars['String']>;
+  triggers: Array<Maybe<Scalars['String']>>;
   url: Scalars['String'];
 };
 
@@ -2803,8 +2794,8 @@ export type WebhookHistoryArgs = {
 
 export type WebhookCollection = {
   __typename?: 'WebhookCollection';
-  items: Array<Webhook>;
-  totalCount: Scalars['Int'];
+  items?: Maybe<Array<Maybe<Webhook>>>;
+  totalCount?: Maybe<Scalars['Int']>;
 };
 
 export type WebhookCreateInput = {
@@ -2933,7 +2924,7 @@ export type ProjectsInviteBannerFragment = { __typename?: 'PendingStreamCollabor
 
 export type ProjectsInviteBannersFragment = { __typename?: 'User', projectInvites: Array<{ __typename?: 'PendingStreamCollaborator', id: string, projectId: string, projectName: string, token?: string | null, invitedBy: { __typename?: 'LimitedUser', id: string, name: string, avatar?: string | null } }> };
 
-export type AppAuthorAvatarFragment = { __typename?: 'AppAuthor', id: string, name: string, avatar?: string | null };
+export type AppAuthorAvatarFragment = { __typename?: 'AppAuthor', id?: string | null, name?: string | null, avatar?: string | null };
 
 export type LimitedUserAvatarFragment = { __typename?: 'LimitedUser', id: string, name: string, avatar?: string | null };
 
@@ -2980,7 +2971,7 @@ export type AuthorizableAppMetadataQueryVariables = Exact<{
 }>;
 
 
-export type AuthorizableAppMetadataQuery = { __typename?: 'Query', app?: { __typename?: 'ServerApp', id: string, name: string, description?: string | null, trustByDefault?: boolean | null, redirectUrl: string, scopes: Array<{ __typename?: 'Scope', name: string, description: string }>, author?: { __typename?: 'AppAuthor', name: string, id: string, avatar?: string | null } | null } | null };
+export type AuthorizableAppMetadataQuery = { __typename?: 'Query', app?: { __typename?: 'ServerApp', id: string, name: string, description?: string | null, trustByDefault?: boolean | null, redirectUrl: string, scopes: Array<{ __typename?: 'Scope', name: string, description: string }>, author?: { __typename?: 'AppAuthor', name?: string | null, id?: string | null, avatar?: string | null } | null } | null };
 
 export type MentionsUserSearchQueryVariables = Exact<{
   query: Scalars['String'];

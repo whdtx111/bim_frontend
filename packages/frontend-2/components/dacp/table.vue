@@ -266,7 +266,11 @@
       </template>
     </ElAutoResizer>
     <!-- 分类成组弹窗 -->
-    <DialogClassDialog v-model:visible="showClass" @classSubmit="classSubmit" />
+    <DialogClassDialog
+      ref="dialogClass"
+      v-model:visible="showClass"
+      @classSubmit="classSubmit"
+    />
   </div>
 </template>
 <script setup lang="ts">
@@ -299,6 +303,7 @@ let showScreen = ref(false)
 let showClass = ref(false)
 let buttonClass = ref(false)
 let shrinkList = ref([]) as any
+const dialogClass = ref()
 
 //用户数据反显(默认选中）
 const multipleTable = ref()
@@ -336,7 +341,8 @@ const shrinkClick = (item: any) => {
 
 // 分类成组确认
 const classSubmit = (val: any) => {
-  const { header, type, groupLength } = val
+  const { header, type, groupLength, passMin, passMax } = val
+  let result: any = []
   if (!header) {
     ElMessage({
       message: '请选择分组目标',
@@ -355,9 +361,26 @@ const classSubmit = (val: any) => {
   // type : 2- 按照相同值整理归纳
   const list = tableData.tableList
   if (header) {
-    if (type === '2') {
+    if (type === '1') {
+      const extent = Number(groupLength)
+      if (!extent) {
+        ElMessage({
+          message: '请输入正确的分组长度',
+          type: 'warning'
+        })
+        return
+      }
+      let segments = []
+      for (let i = 0; i < list.length; i += extent) {
+        segments.push(list.slice(i, i + extent))
+      }
+      result = segments.reduce((acc: any, curr: any) => {
+        shrinkList.value[curr.id] = false
+        acc.push({ ...curr[0], children: curr })
+        return acc
+      }, [])
+    } else if (type === '2') {
       const alikeJson: any = {}
-
       list.forEach((item: any) => {
         if (alikeJson[item[header]]) {
           alikeJson[item[header]].push(item)
@@ -365,35 +388,34 @@ const classSubmit = (val: any) => {
           alikeJson[item[header]] = [item]
         }
       })
-
-      const result = Object.values(alikeJson).reduce((acc: any, curr: any) => {
+      result = Object.values(alikeJson).reduce((acc: any, curr: any) => {
         shrinkList.value[curr.id] = false
         acc.push({ ...curr[0], children: curr })
         return acc
       }, [])
-      data.value = result
-      buttonClass.value = true
-    } else if (type === '1') {
-      const extent = Number(groupLength)
-      if (!extent) {
-        ElMessage({
-          message: '请输入正确的分组长度',
-          type: 'warning'
-        })
-      }
-      let segments = []
-      for (let i = 0; i < list.length; i += extent) {
-        segments.push(list.slice(i, i + extent))
-      }
-      const result = segments.reduce((acc: any, curr: any) => {
-        shrinkList.value[curr.id] = false
-        acc.push({ ...curr[0], children: curr })
-        return acc
-      }, [])
-      data.value = result
-      buttonClass.value = true
+    } else if (type === '3') {
+      const alikeJson: any = {}
+      console.log(passMin, passMax)
+      let minList: any[] = []
+      let amongList: any[] = []
+      let maxList: any[] = []
+      list.forEach((item: any, curr: any) => {
+        if (item[header] < passMin) {
+          minList.push(item)
+        } else if (item[header] > passMax) {
+          amongList.push(item)
+        } else {
+          maxList.push(item)
+        }
+      })
+      minList.length > 0 && result.push({ ...minList[0], children: minList })
+      amongList.length > 0 && result.push({ ...amongList[0], children: amongList })
+      maxList.length > 0 && result.push({ ...maxList[0], children: maxList })
     }
   }
+  data.value = result
+  buttonClass.value = true
+  dialogClass.value && dialogClass.value.closeDialog()
 }
 
 // 筛选按钮
@@ -525,34 +547,36 @@ const getRowKeys = (row: any) => {
 }
 
 const onSort = (dataKey: string, existsList: any) => {
-  return existsList.slice().sort(function (a, b) {
-    const A = a[dataKey]
-    const B = b[dataKey]
-    /// 检查是否为空值
-    if (A === '' || B === '') {
-      return A === '' ? 1 : -1
-    }
+  return existsList
+    .slice()
+    .sort(function (a: { [x: string]: any }, b: { [x: string]: any }) {
+      const A = a[dataKey]
+      const B = b[dataKey]
+      /// 检查是否为空值
+      if (A === '' || B === '') {
+        return A === '' ? 1 : -1
+      }
 
-    // 检查是否为 undefined
-    if (A === undefined || B === undefined) {
-      return A === undefined ? 1 : -1
-    }
+      // 检查是否为 undefined
+      if (A === undefined || B === undefined) {
+        return A === undefined ? 1 : -1
+      }
 
-    // 检查是否为 null
-    if (A === null || B === null) {
-      return AbortController === null ? 1 : -1
-    }
+      // 检查是否为 null
+      if (A === null || B === null) {
+        return AbortController === null ? 1 : -1
+      }
 
-    // 检查是否为数字
-    const aIsNumeric = !isNaN(parseFloat(A)) && isFinite(A)
-    const bIsNumeric = !isNaN(parseFloat(B)) && isFinite(B)
-    if (aIsNumeric && bIsNumeric) {
-      return parseFloat(A) - parseFloat(B)
-    }
+      // 检查是否为数字
+      const aIsNumeric = !isNaN(parseFloat(A)) && isFinite(A)
+      const bIsNumeric = !isNaN(parseFloat(B)) && isFinite(B)
+      if (aIsNumeric && bIsNumeric) {
+        return parseFloat(A) - parseFloat(B)
+      }
 
-    // 默认情况下，按照字典顺序排序
-    return A.localeCompare(B)
-  })
+      // 默认情况下，按照字典顺序排序
+      return A.localeCompare(B)
+    })
 }
 
 const isNonEmptyString = (str: string) => {

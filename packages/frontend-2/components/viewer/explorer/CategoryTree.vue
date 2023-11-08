@@ -370,7 +370,7 @@ const handleNodeClick = (node: TreeNode, _TreeNode: any, _a: any, _b: any) => {
 }
 
 const zoomElement = (node: Node) => {
-  // 
+  //
   if (node.childNodes && node.childNodes.length > 0) {
     return
   }

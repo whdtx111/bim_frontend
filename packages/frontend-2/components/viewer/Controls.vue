@@ -340,7 +340,7 @@ const toggleActiveControl = (control: ActiveControl) => {
 }
 
 const copyUrl = () => {
-  const { copy } = useClipboard()
+  const { copy } = useClipboard({ legacy: true })
   const url = new URL(window.location.href).toString()
   copy(url)
   ElMessage({
