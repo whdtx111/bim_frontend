@@ -203,7 +203,7 @@ const props = defineProps<{
 }>()
 
 const threadId = computed(() => props.modelValue.id)
-const { copy } = useClipboard()
+const { copy } = useClipboard({ legacy: true })
 const { activeUser } = useActiveUser()
 const archiveComment = useArchiveComment()
 const { triggerNotification } = useGlobalToast()

@@ -65,7 +65,7 @@ const actionsItems = computed<LayoutMenuItem<VersionActionTypes>[][]>(() => [
       disabled: !!props.selectionDisabled
     }
   ],
-  [{ title: '分享', id: VersionActionTypes.Share }]
+  // [{ title: '分享', id: VersionActionTypes.Share }]
 ])
 
 const onActionChosen = (params: { item: LayoutMenuItem<VersionActionTypes> }) => {

@@ -76,14 +76,14 @@ const actionsItems = computed<LayoutMenuItem[][]>(() => [
       disabled: isMain.value || !props.canEdit
     }
   ],
-  [{ title: '分享', id: ActionTypes.Share }],
-  [
-    {
-      title: '上传新版本',
-      id: ActionTypes.UploadVersion,
-      disabled: !props.canEdit
-    }
-  ]
+  // [{ title: '分享', id: ActionTypes.Share }],
+  // [
+  //   {
+  //     title: '上传新版本',
+  //     id: ActionTypes.UploadVersion,
+  //     disabled: !props.canEdit
+  //   }
+  // ]
 ])
 
 const isRenameDialogOpen = computed({

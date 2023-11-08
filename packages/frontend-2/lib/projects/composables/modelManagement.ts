@@ -390,7 +390,7 @@ export function useProjectPendingModelUpdateTracking(
 }
 
 export function useCopyModelLink() {
-  const { copy } = useClipboard()
+  const { copy } = useClipboard({ legacy: true })
   const { triggerNotification } = useGlobalToast()
 
   return async (projectId: string, modelId: string, versionId?: string) => {
