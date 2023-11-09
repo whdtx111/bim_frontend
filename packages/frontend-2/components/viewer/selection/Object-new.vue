@@ -5,13 +5,13 @@
       @click="unfold = !unfold"
     >
       <div class="truncate text-xs flex items-center">
-        <div class="font-bold">属性</div>
-        <div class="ml-2 text-slate-400 truncate">
+        <img src="~/assets/images/statsImg.png" alt="属性" class="w-4 dark:invert ml-1 mr-4" />
+        <div class="text-slate-400 truncate">
           <div
             v-if="getObj.family"
             :title="(getObj.family as string)"
             class="truncate w-100px"
-                      >
+          >
             名称：{{ getObj.family }}
           </div>
           <div
@@ -149,8 +149,8 @@ const isModifiedQuery = computed(() => {
 const getObj = computed(() => {
   const { family, type, definition } = props.object
   return {
-    family: definition? definition.family|| family : family,
-    type: definition? definition.type|| type : type,
+    family: definition ? definition.family || family : family,
+    type: definition ? definition.type || type : type
   }
 })
 
