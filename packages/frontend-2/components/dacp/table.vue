@@ -49,7 +49,7 @@
       </div>
       <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
         <ElIcon><Upload /></ElIcon>
-        <span class="text-xs" @click="dialogVisible = true">导出Excel</span>
+        <span class="text-xs" @click="exportExcelButtonClick">导出Excel</span>
       </div>
     </div>
     <ElAutoResizer style="height: 200px">
@@ -467,17 +467,22 @@ const clickClass = () => {
     showClass.value = true
   }
 }
-// 导出excel
-const exportExcel = async () => {
-  //目前展示的数组
-  const list = data.value
-  if (!list || list.length === 0) {
+//导出Excel按钮
+const exportExcelButtonClick = () => {
+  if (!data.value || data.value.length === 0) {
     ElMessage({
       message: '暂无数据',
       type: 'error'
     })
     return
   }
+  dialogVisible.value = true
+}
+// 导出excel
+const exportExcel = async () => {
+  //目前展示的数组
+  const list = data.value
+
   dialogVisible.value = false
   //表头,value
   const headers = tableData.filterHeader.map((item: any) => item.value)
