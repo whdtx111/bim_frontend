@@ -39,7 +39,7 @@
       </ElCard>
     </div>
   </div>
-  <ElDialog v-model="dialogVisible" title="创建 API">
+  <ElDialog v-model="dialogVisible" title="创建 API" :style="{ top: '45%' }">
     <span style="margin-bottom: 10px">
       <ElInput v-model="apiName" placeholder="请输入 API 的名称"></ElInput>
     </span>
@@ -49,7 +49,12 @@
       <ElButton type="primary" @click="createApiToken">确定</ElButton>
     </span>
   </ElDialog>
-  <ElDialog v-model="resultDialogVisible" title="请记住您的token" width="480">
+  <ElDialog
+    v-model="resultDialogVisible"
+    title="请记住您的token"
+    width="480"
+    :style="{ top: '45%' }"
+  >
     <ElCard class="box-card">
       <ElText class="mx-1" size="large" type="danger">{{ currentApiToken }}</ElText>
     </ElCard>
@@ -64,7 +69,6 @@ import { InformationCircleIcon } from '@heroicons/vue/24/outline'
 import { useMutation, useQuery } from '@vue/apollo-composable'
 import { graphql } from '~~/lib/common/generated/gql'
 import { UserProfileEditDialogBio_UserFragment } from '~~/lib/common/generated/gql/graphql'
-
 
 const dialogVisible = ref(false)
 const resultDialogVisible = ref(false)
