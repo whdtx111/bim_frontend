@@ -298,7 +298,6 @@ import {
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
 import { getRandomColor } from '~~/lib/viewer/helpers/comments'
-import { saveAs } from 'file-saver-es'
 import ExcelJS from 'exceljs'
 
 const tableData = useModelTableData().value as {
@@ -595,10 +594,18 @@ const exportExcel = async () => {
 
   // 保存为Excel文件
   const buffer = await workbook.xlsx.writeBuffer()
-  saveAs(
-    new Blob([buffer], { type: 'application/octet-stream' }),
-    filename.value + '.xlsx'
-  )
+  // 创建一个 Blob 对象
+  const blob = new Blob([buffer], { type: 'application/octet-stream' })
+  // 创建一个 URL 对象
+  const url = URL.createObjectURL(blob)
+  // 创建一个 a 标签
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename.value + '.xlsx'
+  // 触发 a 标签的 click 事件来下载文件
+  a.click()
+  // 释放 URL 对象
+  URL.revokeObjectURL(url)
 }
 // 显示隐藏
 const clickSelect = () => {
