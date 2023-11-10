@@ -161,12 +161,12 @@ export class Viewer extends EventEmitter implements IViewer {
     this.speckleRenderer.updateSectionBoxCapper()
   }
 
-  public getSectionBoxFromObjects(objectIds: string[]) {
+  public getSectionBoxFromObjects(objectIds: any) {
     return this.speckleRenderer.boxFromObjects(objectIds)
   }
 
-  public setSectionBoxFromObjects(objectIds: string[], offset?: number) {
-    this.setSectionBox(this.getSectionBoxFromObjects(objectIds), offset)
+  public setSectionBoxFromObjects(objectIds: any, offset?: number) {
+    this.setSectionBox(this.getSectionBoxFromObjects(objectIds) as any, offset)
   }
 
   public getCurrentSectionBox() {

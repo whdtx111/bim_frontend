@@ -371,9 +371,9 @@ const shrinkClick = (item: any) => {
 
 // 分类成组确认
 const classSubmit = (val: any) => {
-  const { header, type, groupLength, passMin, passMax } = val
+  const { header, type, groupLength, startValue, endValue, groupNum } = val
   let result: any = []
-  classifyStatus.value.type = type ? (type as number) : null
+  classifyStatus.value.type = type ? (type as string) : null
   classifyStatus.value.header = header ? (header as string) : null
   if (!header) {
     ElMessage({
@@ -427,22 +427,37 @@ const classSubmit = (val: any) => {
       }, [])
     } else if (type === '3') {
       const alikeJson: any = {}
-      console.log(passMin, passMax)
-      const minList: any[] = []
-      const amongList: any[] = []
-      const maxList: any[] = []
-      list.forEach((item: any, curr: any) => {
-        if (item[header] < passMin) {
-          minList.push(item)
-        } else if (item[header] > passMax) {
-          amongList.push(item)
+      // groupNum 区间大小   endValue - startValue区间差值
+      const num = Number(groupNum)
+      if (endValue - startValue < num) {
+        ElMessage({
+          message: '分组长度不超过滑块长度，请重新输入',
+          type: 'warning'
+        })
+        return
+      }
+
+      list.sort((a: any, b: any) => a[header] - b[header]) // 对数组进行排序
+
+      let intervals = []
+      let currentInterval = [list[0]] // 当前区间，初始包含第一个元素
+
+      for (let i = 1; i < list.length; i++) {
+        if (list[i][header] - currentInterval[0][header] < num) {
+          // 如果当前元素与前一个元素的差值不超过2，则添加到当前区间
+          currentInterval.push(list[i])
         } else {
-          maxList.push(item)
+          // 否则，创建一个新的区间
+          intervals.push(currentInterval)
+          currentInterval = [list[i]]
         }
-      })
-      minList.length > 0 && result.push({ ...minList[0], children: minList })
-      amongList.length > 0 && result.push({ ...amongList[0], children: amongList })
-      maxList.length > 0 && result.push({ ...maxList[0], children: maxList })
+      }
+
+      intervals.push(currentInterval) // 将最后一个区间添加到结果中
+      result = Object.values(intervals).reduce((acc, curr) => {
+        acc.push({ ...curr[0], children: curr })
+        return acc
+      }, [])
     }
   }
   data.value = result
@@ -488,7 +503,7 @@ const exportExcel = async () => {
   const headers = tableData.filterHeader.map((item: any) => item.value)
   //展示用表头
   const transformedData = [tableData.filterHeader.map((item: any) => item.name)]
-  const colorRowNumber = []
+  const colorRowNumber: number[] = []
   //如果是分类成组状态,
   if (
     classifyStatus.value.type &&
@@ -511,7 +526,7 @@ const exportExcel = async () => {
 
       //后面直接展示chiled中内容
       transformedData.push(
-        ...oneGroup.children.map((obj) =>
+        ...oneGroup.children.map((obj: { [x: string]: any }) =>
           headers.map((header) => {
             if (obj[header]) {
               return obj[header]
@@ -540,7 +555,7 @@ const exportExcel = async () => {
 
       //后面直接展示chiled中内容
       transformedData.push(
-        ...oneGroup.children.map((obj) =>
+        ...oneGroup.children.map((obj: { [x: string]: any }) =>
           headers.map((header) => {
             if (obj[header]) {
               return obj[header]
@@ -553,7 +568,7 @@ const exportExcel = async () => {
     }
   } else {
     transformedData.push(
-      ...list.map((obj) =>
+      ...list.map((obj: { [x: string]: any }) =>
         headers.map((header) => {
           if (obj[header]) {
             return obj[header]

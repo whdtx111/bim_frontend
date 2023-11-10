@@ -3,13 +3,13 @@
     v-model="getVisible"
     append-to-body
     title="数据分类成组"
-    width="850px"
+    width="650px"
     align-center
     @close="closeDialog"
     @open="getList"
     v-loading="loading"
   >
-        <el-form ref="formRef" :model="formData" label-width="120px">
+    <el-form ref="formRef" :model="formData" label-width="120px">
       <el-form-item
         label="选择分组目标："
         :rules="[
@@ -43,19 +43,24 @@
         >
           <el-option key="1" label="按长度分组" value="1" />
           <el-option key="2" label="按相同类型分组" value="2" />
-          <!-- <el-option key="3" label="自定义分组" value="3" /> -->
+          <el-option key="3" label="自定义分组" value="3" />
         </el-select>
       </el-form-item>
       <el-form-item label="分组长度" v-if="formData.type === '1'">
         <el-input-number v-model="formData.groupLength" :min="1" :max="1000" />
       </el-form-item>
-      <!-- <el-form-item label="数据分布" v-if="formData.type === '3'">
-        <EchartGroup
-          v-model:propInfo="propInfo"
-          :header="formDataHeader"
-          ref="histogramSlider"
-        />
-      </el-form-item> -->
+      <el-form-item label="数据分布" v-if="formData.type === '3'">
+        <EchartGroup ref="echartGroup" :header="formDataHeader" />
+      </el-form-item>
+      <el-form-item label="区间段分组长度" v-if="formData.type === '3'">
+        <div class="flex ml-4">
+          <div>0</div>
+          <div class="mx-2">~</div>
+          <div>
+            <el-input v-model="formData.groupNum" />
+          </div>
+        </div>
+      </el-form-item>
     </el-form>
     <template #footer>
       <div class="dialog-footer">
@@ -79,16 +84,12 @@ interface TFormData {
   header: string
   type: string
   groupLength: number
-  propInfo: {
-    passMin: number
-    passMax: number
-  }
+  groupNum: number
 }
 const formRef = ref<FormInstance>()
 let formData = ref({}) as Ref<TFormData>
-const propInfo = ref()
 let loading = ref(false)
-const histogramSlider = ref()
+const echartGroup = ref()
 
 const route = useRoute()
 const emit = defineEmits<{
@@ -120,10 +121,10 @@ const submitForm = (formEl: FormInstance | undefined) => {
   if (!formEl) return
   formEl.validate((valid) => {
     if (valid) {
-      console.log('submit!', formData)
-      console.log(propInfo.value)
-
-      emit('classSubmit', { ...formData.value, ...propInfo.value })
+      const getSectionValue =
+        formData.value.type === '3' ? echartGroup.value.getSectionValue() : {}
+      const data = { ...formData.value, ...getSectionValue }
+      emit('classSubmit', data)
       // closeDialog()
     } else {
       console.log('error submit!')

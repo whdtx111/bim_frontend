@@ -12736,6 +12736,7 @@ __metadata:
     chromatic: ^6.11.4
     concurrently: ^7.5.0
     dayjs: ^1.11.7
+    echarts: ^5.4.3
     element-plus: ^2.3.14
     eslint: ^8.24.0
     eslint-config-prettier: ^8.5.0
@@ -17568,8 +17569,8 @@ __metadata:
 
 "@types/react@file:./packages/frontend-2/type-augmentations/stubs/types__react::locator=root%40workspace%3A.":
   version: 0.0.0
-  resolution: "@types/react@file:./packages/frontend-2/type-augmentations/stubs/types__react#./packages/frontend-2/type-augmentations/stubs/types__react::hash=2ea486&locator=root%40workspace%3A."
-  checksum: 500d185a1e5fc9e977520f4704194ad2e4391cfb8ef7747ca9f2a59bc7a52b555726e6d59e212f4a6b11ee08f06737615224031f80b7da3e216a8905642280fe
+  resolution: "@types/react@file:./packages/frontend-2/type-augmentations/stubs/types__react#./packages/frontend-2/type-augmentations/stubs/types__react::hash=3341b8&locator=root%40workspace%3A."
+  checksum: e8bc37abe6beea68fddb76a579cc3fac358b3603c587c1b740589544a2338a0acd98193b9b83c6cac90de61bb97435e673d4255e7698c33385d3f28dc6fc5aed
   languageName: node
   linkType: hard
 
@@ -46123,6 +46124,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"vue-drag-resize@npm:^1.5.0-rc3, vue-drag-resize@npm:^1.5.4":
+  version: 1.5.4
+  resolution: "vue-drag-resize@npm:1.5.4"
+  dependencies:
+    vue-drag-resize: ^1.5.0-rc3
+  checksum: 2b4517a614c12193beb62184b86cb74372d357e1f15a979f374f2ded2ae2e1525a9186c999db98d0f50c9ac4424360df7d015e0f5d236ae04e2c185cc505ee9a
+  languageName: node
+  linkType: hard
+
 "vue-eslint-parser@npm:^9.0.0, vue-eslint-parser@npm:^9.0.1":
   version: 9.0.3
   resolution: "vue-eslint-parser@npm:9.0.3"
@@ -47639,6 +47649,15 @@ __metadata:
   version: 1.0.5
   resolution: "zlib@npm:1.0.5"
   checksum: 5ef5693a1deb70f65845424f5ecce1ee956e50320aa438126759fd28ec8a25ae876acb3b179b4f5050427e7e0dfcd9e45bdae23f055b2d732bc2fe1dbe4da169
+  languageName: node
+  linkType: hard
+
+"zrender@npm:5.4.4":
+  version: 5.4.4
+  resolution: "zrender@npm:5.4.4"
+  dependencies:
+    tslib: 2.3.0
+  checksum: 4b317346af8eca38e62ba029239c3a13e97eac4fa15b3ddadbae23442d8b373f0e937c255dee8080d6bb2fc79c9da54f1106415586ed8942bd8bc684b3890ea9
   languageName: node
   linkType: hard
 
