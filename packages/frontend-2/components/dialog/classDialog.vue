@@ -43,19 +43,19 @@
         >
           <el-option key="1" label="按长度分组" value="1" />
           <el-option key="2" label="按相同类型分组" value="2" />
-          <el-option key="3" label="自定义分组" value="3" />
+          <!-- <el-option key="3" label="自定义分组" value="3" /> -->
         </el-select>
       </el-form-item>
       <el-form-item label="分组长度" v-if="formData.type === '1'">
         <el-input-number v-model="formData.groupLength" :min="1" :max="1000" />
       </el-form-item>
-      <el-form-item label="数据分布" v-if="formData.type === '3'">
+      <!-- <el-form-item label="数据分布" v-if="formData.type === '3'">
         <EchartGroup
           v-model:propInfo="propInfo"
           :header="formDataHeader"
           ref="histogramSlider"
         />
-      </el-form-item>
+      </el-form-item> -->
     </el-form>
     <template #footer>
       <div class="dialog-footer">
