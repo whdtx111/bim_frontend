@@ -811,7 +811,7 @@ function setupInterfaceState(
   const lightConfig = ref(DefaultLightConfiguration)
   const explodeFactor = ref(0)
   const selection = ref(null as Nullable<Vector3>)
-  const categoryTreeWidth = ref(260)
+  const categoryTreeWidth = ref(320)
   /**
    * THREADS
    */
