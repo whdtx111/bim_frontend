@@ -2,8 +2,9 @@
   <div>
     <!-- 面包屑导航条 -->
     <div
+      :style="`width: calc(100vw - ${categoryTreeWidth + 12}px);`"
       :class="`absolute z-20 flex flex-row items-center bg-white px-2 top-16 h-10 rounded-md justify-between ${
-        tourStage.isStructure ? 'w-[calc(100vw-17rem)]' : 'w-screen'
+        tourStage.isStructure ? '' : 'w-screen'
       }`"
     >
       <div class="flex flex-row items-center">
@@ -47,13 +48,13 @@
       </div>
       <div class="flex flex-row items-center">
         <div v-tippy="'分享'">
-          <el-icon
+          <ElIcon
             class="h-6 mx-2 cursor-pointer hover:text-primary"
             size="24"
             @click="copyUrl"
           >
             <Share />
-          </el-icon>
+          </ElIcon>
         </div>
         <!-- <ElButton type="danger" :icon="User" />
         <ElButton type="info" :icon="Star" />
@@ -276,6 +277,10 @@ import {
 } from '~~/lib/viewer/composables/setup'
 import { useClipboard } from '@vueuse/core'
 import { useMixpanel } from '~~/lib/core/composables/mp'
+import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
+const {
+  ui: { categoryTreeWidth }
+} = useInjectedViewerState()
 
 // import { Share, Star, User } from '@element-plus/icons-vue'
 
