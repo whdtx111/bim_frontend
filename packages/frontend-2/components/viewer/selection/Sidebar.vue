@@ -1,94 +1,101 @@
 <template>
-  <div
-    :class="` bg-foundation simple-scrollbar absolute top-[3.5rem] right-0 pb-2 w-64 overflow-y-auto rounded-md shadow transition bg-slate-200 translate-x-0 opacity-100 flex flex-col ${
-      tourStage.isShowTable ? 'h-[calc(100vh-19rem)]' : 'h-[calc(100vh-5rem)]'
-    }`"
-  >
-    <ElTabs v-model="activeName" class="ml-2 overflow-y-auto flex-1 mb-3 simple-scrollbar">
-      <ElTabPane label="模型" name="1">
-        <div
-          ref="scrollableControlsContainer"
-          :class="`simple-scrollbar z-10 mb-4 simple-scrollbar overflow-y-auto px-[2px] py-[2px] transition ${
-            activeControl !== 'none'
-              ? 'translate-x-0 opacity-100'
-              : '-translate-x-[100%] opacity-0'
-          }`"
-        >
-          <KeepAlive>
-            <ViewerExplorerCategoryTree />
-          </KeepAlive>
-
-          <!-- Empty state -->
-          <div v-if="resourceItems.length === 0">
-            <div class="flex items-center py-3 px-2">
-              <div class="text-sm text-foreground-2">没有加载模型。</div>
-              <div>
-                <FormButton
-                  size="xs"
-                  text
-                  :icon-left="PlusIcon"
-                  @click="openAddModel = true"
-                >
-                  添加
-                </FormButton>
-                <ViewerResourcesAddModelDialog v-model:open="openAddModel" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </ElTabPane>
-      <ElTabPane label="对象" name="2">
-        <ViewerExplorerFilters :filters="allFilters || []" />
-      </ElTabPane>
-      <ElTabPane label="分类" name="3">
-        <div
-          ref="scrollableControlsContainer"
-          :class="`simple-scrollbar z-10 mb-4 simple-scrollbar overflow-y-auto px-[2px] py-[2px] transition ${
-            activeControl !== 'none'
-              ? 'translate-x-0 opacity-100'
-              : '-translate-x-[100%] opacity-0'
-          }`"
-        >
-          <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
+  <div class="resizable" :style="{ width: width + 'px' }">
+    <div
+      style="width: 100%"
+      :class="` bg-foundation simple-scrollbar absolute top-[3.5rem] right-0 pb-2 overflow-y-auto rounded-md shadow transition bg-slate-200 translate-x-0 opacity-100 flex flex-col ${
+        tourStage.isShowTable ? 'h-[calc(100vh-19rem)]' : 'h-[calc(100vh-5rem)]'
+      }`"
+    >
+      <ElTabs
+        v-model="activeName"
+        class="ml-2 overflow-y-auto flex-1 mb-3 simple-scrollbar"
+      >
+        <ElTabPane label="模型" name="1">
+          <div
+            ref="scrollableControlsContainer"
+            :class="`simple-scrollbar z-10 mb-4 simple-scrollbar overflow-y-auto px-[2px] py-[2px] transition ${
+              activeControl !== 'none'
+                ? 'translate-x-0 opacity-100'
+                : '-translate-x-[100%] opacity-0'
+            }`"
+          >
             <KeepAlive>
-              <ViewerExplorerNew
-                class="pointer-events-auto"
-                @close="activeControl = 'none'"
-              />
+              <ViewerExplorerCategoryTree />
             </KeepAlive>
-          </div>
 
-          <!-- Empty state -->
-          <div v-if="resourceItems.length === 0">
-            <div class="flex items-center py-3 px-2">
-              <div class="text-sm text-foreground-2">没有加载模型。</div>
-              <div>
-                <FormButton
-                  size="xs"
-                  text
-                  :icon-left="PlusIcon"
-                  @click="openAddModel = true"
-                >
-                  添加
-                </FormButton>
-                <ViewerResourcesAddModelDialog v-model:open="openAddModel" />
+            <!-- Empty state -->
+            <div v-if="resourceItems.length === 0">
+              <div class="flex items-center py-3 px-2">
+                <div class="text-sm text-foreground-2">没有加载模型。</div>
+                <div>
+                  <FormButton
+                    size="xs"
+                    text
+                    :icon-left="PlusIcon"
+                    @click="openAddModel = true"
+                  >
+                    添加
+                  </FormButton>
+                  <ViewerResourcesAddModelDialog v-model:open="openAddModel" />
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </ElTabPane>
-      <ElTabPane label="图层" name="4" disabled>图层</ElTabPane>
-    </ElTabs>
-    <!-- 属性面板 -->
-    <div class="bg-white ms-2 space-y-2 max-h-60 overflow-y-auto simple-scrollbar">
-      <ViewerSelectionObjectNew
-        v-for="object in objectsLimited"
-        :key="(object.id as string)"
-        :object="object"
-        :unfold="false"
-        :root="true"
-      />
+        </ElTabPane>
+        <ElTabPane label="对象" name="2">
+          <ViewerExplorerFilters :filters="allFilters || []" />
+        </ElTabPane>
+        <ElTabPane label="分类" name="3">
+          <div
+            ref="scrollableControlsContainer"
+            :class="`simple-scrollbar z-10 mb-4 simple-scrollbar overflow-y-auto px-[2px] py-[2px] transition ${
+              activeControl !== 'none'
+                ? 'translate-x-0 opacity-100'
+                : '-translate-x-[100%] opacity-0'
+            }`"
+          >
+            <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
+              <KeepAlive>
+                <ViewerExplorerNew
+                  class="pointer-events-auto"
+                  @close="activeControl = 'none'"
+                />
+              </KeepAlive>
+            </div>
+
+            <!-- Empty state -->
+            <div v-if="resourceItems.length === 0">
+              <div class="flex items-center py-3 px-2">
+                <div class="text-sm text-foreground-2">没有加载模型。</div>
+                <div>
+                  <FormButton
+                    size="xs"
+                    text
+                    :icon-left="PlusIcon"
+                    @click="openAddModel = true"
+                  >
+                    添加
+                  </FormButton>
+                  <ViewerResourcesAddModelDialog v-model:open="openAddModel" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </ElTabPane>
+        <ElTabPane label="图层" name="4" disabled>图层</ElTabPane>
+      </ElTabs>
+      <!-- 属性面板 -->
+      <div class="bg-white ms-2 space-y-2 max-h-60 overflow-y-auto simple-scrollbar">
+        <ViewerSelectionObjectNew
+          v-for="object in objectsLimited"
+          :key="(object.id as string)"
+          :object="object"
+          :unfold="false"
+          :root="true"
+        />
+      </div>
     </div>
+    <div class="resizer" @mousedown="startResize"></div>
   </div>
 </template>
 <script setup lang="ts">
@@ -124,6 +131,26 @@ const { objects, clearSelection } = useSelectionUtilities()
 const { showObjects } = useFilterUtilities()
 
 const itemCount = ref(42)
+
+const startX = ref(0)
+const startWidth = ref(0)
+const width = ref(256) // 初始宽度
+
+const startResize = (event) => {
+  startX.value = event.pageX
+  startWidth.value = width.value
+  document.documentElement.addEventListener('mousemove', doResize)
+  document.documentElement.addEventListener('mouseup', stopResize)
+}
+
+const doResize = (event) => {
+  width.value = startWidth.value - event.pageX + startX.value
+}
+
+const stopResize = () => {
+  document.documentElement.removeEventListener('mousemove', doResize)
+  document.documentElement.removeEventListener('mouseup', stopResize)
+}
 
 const objectsUniqueByAppId = computed(() => {
   if (!diff.enabled.value) return objects.value
@@ -167,3 +194,23 @@ onKeyStroke('Escape', () => {
   })
 })
 </script>
+<style scoped>
+.resizable {
+  width: 300px; /* Initial width */
+  height: 100%;
+  position: fixed;
+  right: 0;
+  top: 0;
+  display: flex;
+}
+
+.resizer {
+  width: 4px; /* Width of the resizer */
+  height: 100%;
+
+  /* background-color: darkgray; */
+  cursor: col-resize; /* Cursor changes to indicate resizing */
+  order: 1; /* Place the resizer on the left side */
+  z-index: 999;
+}
+</style>
