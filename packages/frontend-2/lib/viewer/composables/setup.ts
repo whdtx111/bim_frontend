@@ -254,6 +254,7 @@ export type InjectableViewerState = Readonly<{
     explodeFactor: Ref<number>
     viewerBusy: WritableComputedRef<boolean>
     selection: Ref<Nullable<Vector3>>
+    categoryTreeWidth: Ref<number>
   }
   /**
    * State stored in the anchor string of the URL
@@ -810,7 +811,7 @@ function setupInterfaceState(
   const lightConfig = ref(DefaultLightConfiguration)
   const explodeFactor = ref(0)
   const selection = ref(null as Nullable<Vector3>)
-
+  const categoryTreeWidth = ref(260)
   /**
    * THREADS
    */
@@ -840,6 +841,7 @@ function setupInterfaceState(
       explodeFactor,
       spotlightUserSessionId,
       viewerBusy,
+      categoryTreeWidth,
       threads: {
         items: commentThreads,
         openThread: {

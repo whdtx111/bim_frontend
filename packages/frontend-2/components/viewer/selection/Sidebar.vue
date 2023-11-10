@@ -1,5 +1,5 @@
 <template>
-  <div class="resizable" :style="{ width: width + 'px' }">
+  <div class="resizable" :style="{ width: categoryTreeWidth + 'px' }">
     <div
       style="width: 100%"
       :class="` bg-foundation simple-scrollbar absolute top-[3.5rem] right-0 pb-2 overflow-y-auto rounded-md shadow transition bg-slate-200 translate-x-0 opacity-100 flex flex-col ${
@@ -9,6 +9,7 @@
       <ElTabs
         v-model="activeName"
         class="ml-2 overflow-y-auto flex-1 mb-3 simple-scrollbar"
+        stretch="true"
       >
         <ElTabPane label="模型" name="1">
           <div
@@ -125,7 +126,7 @@ const {
 } = useInjectedViewer()
 
 const {
-  ui: { diff }
+  ui: { diff, categoryTreeWidth }
 } = useInjectedViewerState()
 const { objects, clearSelection } = useSelectionUtilities()
 const { showObjects } = useFilterUtilities()
@@ -134,17 +135,17 @@ const itemCount = ref(42)
 
 const startX = ref(0)
 const startWidth = ref(0)
-const width = ref(256) // 初始宽度
+// const width = ref(262) // 初始宽度
 
-const startResize = (event) => {
+const startResize = (event: MouseEvent) => {
   startX.value = event.pageX
-  startWidth.value = width.value
+  startWidth.value = categoryTreeWidth.value
   document.documentElement.addEventListener('mousemove', doResize)
   document.documentElement.addEventListener('mouseup', stopResize)
 }
 
-const doResize = (event) => {
-  width.value = startWidth.value - event.pageX + startX.value
+const doResize = (event: MouseEvent) => {
+  categoryTreeWidth.value = startWidth.value - event.pageX + startX.value
 }
 
 const stopResize = () => {
@@ -196,7 +197,6 @@ onKeyStroke('Escape', () => {
 </script>
 <style scoped>
 .resizable {
-  width: 300px; /* Initial width */
   height: 100%;
   position: fixed;
   right: 0;
@@ -205,7 +205,7 @@ onKeyStroke('Escape', () => {
 }
 
 .resizer {
-  width: 4px; /* Width of the resizer */
+  width: 7px; /* Width of the resizer */
   height: 100%;
 
   /* background-color: darkgray; */
