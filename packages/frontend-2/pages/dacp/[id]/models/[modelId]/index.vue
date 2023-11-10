@@ -54,7 +54,10 @@
           enter-from-class="opacity-0"
           enter-active-class="transition duration-1000"
         >
-          <ViewerSelectionSidebar v-show="tourState.isStructure" class="z-20" />
+          <div class="resizable" :style="{ '--width': width + 'px' }">
+            <ViewerSelectionSidebar v-show="tourState.isStructure" class="z-20" />
+            <div class="resizer" @mousedown="startResize"></div>
+          </div>
         </Transition>
         <!-- Shows up when filters are applied for an easy return to normality -->
         <ViewerGlobalFilterReset class="z-20" />
@@ -77,6 +80,25 @@ import { graphql } from '~~/lib/common/generated/gql'
 import { useSetupViewer } from '~~/lib/viewer/composables/setup'
 
 const tourState = useTourStageState()
+const startX = ref(0)
+const startWidth = ref(0)
+const width = ref(256)
+
+const startResize = (event) => {
+  startX.value = event.pageX
+  startWidth.value = width.value
+  document.documentElement.addEventListener('mousemove', doResize)
+  document.documentElement.addEventListener('mouseup', stopResize)
+}
+
+const doResize = (event) => {
+  width.value = startWidth.value + event.pageX - startX.value
+}
+
+const stopResize = () => {
+  document.documentElement.removeEventListener('mousemove', doResize)
+  document.documentElement.removeEventListener('mouseup', stopResize)
+}
 
 definePageMeta({
   layout: 'viewer',
@@ -107,3 +129,21 @@ graphql(`
   }
 `)
 </script>
+
+<style scoped>
+.resizable {
+  margin-left: auto;
+
+  position: relative;
+  width: var(--width);
+}
+
+.resizer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 100%;
+  cursor: ew-resize;
+}
+</style>

@@ -298,7 +298,7 @@ import {
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
 import { getRandomColor } from '~~/lib/viewer/helpers/comments'
-import { saveAs } from 'file-saver'
+import { saveAs } from 'file-saver-es'
 import ExcelJS from 'exceljs'
 
 const tableData = useModelTableData().value as {
