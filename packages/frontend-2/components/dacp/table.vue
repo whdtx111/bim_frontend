@@ -1,7 +1,7 @@
 <template>
   <div
     v-show="tourState.isShowTable"
-    class="absolute bottom-0 left-0 right-0 z-20 px-2 bg-white"
+    class="absolute bottom-0 left-0 right-0 z-20 px-2 bg-white min-h-[10rem]"
     :style="{ height: tableHeight + 'px' }"
   >
     <div class="resizer" @mousedown="startResize"></div>
@@ -836,9 +836,10 @@ const startResize = (event: MouseEvent) => {
   document.documentElement.addEventListener('mouseup', stopResize)
 }
 const doResize = (event: MouseEvent) => {
-  window? window.getSelection()?.removeAllRanges():document.selection?.empty();
-  tableHeight.value = startHeight.value - event.pageY + startY.value
-  console.log(tableHeight)
+  window ? window.getSelection()?.removeAllRanges() : document.selection?.empty()
+  const heigh = startHeight.value - event.pageY + startY.value
+  const availHeight = document.body.offsetHeight - 110
+  tableHeight.value = heigh < 170 ? 170 : heigh > availHeight ? availHeight : heigh
 }
 const stopResize = () => {
   document.documentElement.removeEventListener('mousemove', doResize)
