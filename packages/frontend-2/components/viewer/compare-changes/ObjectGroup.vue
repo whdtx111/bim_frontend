@@ -49,20 +49,20 @@ const isSelected = computed(() => {
 })
 
 const objectCount = computed(() => {
-  if (props.name === 'modified') return props.objectIds.length / 2
+  if (props.name === '修改') return props.objectIds.length / 2
   return props.objectIds.length
 })
 
 const description = computed(() => {
   switch (props.name) {
-    case 'added':
-      return 'in new version'
-    case 'removed':
-      return 'from old version'
-    case 'modified':
-      return 'across both versions'
+    case '新增':
+      return '在新版本中'
+    case '删除':
+      return '源自旧版本'
+    case '修改':
+      return '跨越两个版本'
     default:
-      return 'across both versions'
+      return '跨越两个版本'
   }
 })
 const mp = useMixpanel()
