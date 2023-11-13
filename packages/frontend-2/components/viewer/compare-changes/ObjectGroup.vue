@@ -36,10 +36,10 @@ const color = computed(() => {
     case '删除':
       return 'text-rose-500'
     case '不变':
-      return 'text-yellow-500'
+      return 'text-neutral-500'
     case '修改':
     default:
-      return 'text-neutral-500'
+      return 'text-yellow-500'
   }
 })
 
