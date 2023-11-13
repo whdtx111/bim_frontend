@@ -836,6 +836,7 @@ const startResize = (event: MouseEvent) => {
   document.documentElement.addEventListener('mouseup', stopResize)
 }
 const doResize = (event: MouseEvent) => {
+  window? window.getSelection()?.removeAllRanges():document.selection?.empty();
   tableHeight.value = startHeight.value - event.pageY + startY.value
   console.log(tableHeight)
 }
@@ -866,7 +867,7 @@ img {
   height: 7px;
 
   /* background-color: darkgray; */
-  cursor: n-resize; /* Cursor changes to indicate resizing */
+  cursor: row-resize; /* Cursor changes to indicate resizing */
   order: 1; /* Place the resizer on the left side */
   z-index: 999;
   position: relative;

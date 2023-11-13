@@ -155,6 +155,7 @@ const startResize = (event: MouseEvent) => {
 }
 
 const doResize = (event: MouseEvent) => {
+  window? window.getSelection()?.removeAllRanges():document.selection?.empty();
   categoryTreeWidth.value = startWidth.value - event.pageX + startX.value
   // console.log(categoryTreeWidth)
 }
