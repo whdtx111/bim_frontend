@@ -62,12 +62,7 @@
 
       <!-- 底部表格 -->
       <ClientOnly>
-        <div
-          v-show="tourState.isShowTable"
-          class="absolute bottom-0 left-0 right-0 z-20 h-56"
-        >
-          <DacpTable />
-        </div>
+        <DacpTable />
       </ClientOnly>
     </div>
   </ViewerPostSetupWrapper>

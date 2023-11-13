@@ -1,5 +1,10 @@
 <template>
-  <div class="h-full px-2 bg-white">
+  <div
+    v-show="tourState.isShowTable"
+    class="absolute bottom-0 left-0 right-0 z-20 px-2 bg-white"
+    :style="{ height: tableHeight + 'px' }"
+  >
+    <div class="resizer" @mousedown="startResize"></div>
     <div class="h-6 flex p-2 bg-white">
       <div class="pr-5 flex items-center">
         <ElIcon><Tickets /></ElIcon>
@@ -54,7 +59,10 @@
         <span class="text-xs" @click="exportExcelButtonClick">导出Excel</span>
       </div>
     </div>
-    <ElAutoResizer style="height: 200px">
+    <ElAutoResizer
+      :style="{ height: tableHeight - 38 + 'px' }"
+      class="transition simple-scrollbar overflow-y-auto"
+    >
       <template #default="{ height, width }">
         <ElTable
           v-if="!buttonClass"
@@ -303,10 +311,15 @@ import {
 import { getRandomColor } from '~~/lib/viewer/helpers/comments'
 import ExcelJS from 'exceljs'
 
+const tourState = useTourStageState()
 const tableData = useModelTableData().value as {
   filterHeader: { name: string; value: string }[]
   tableList: any
 }
+
+const {
+  ui: { diff, tableHeight }
+} = useInjectedViewerState()
 
 interface menuStatus {
   type: string | null | undefined
@@ -336,6 +349,8 @@ const classifyStatus = ref(<menuStatus>{
 const dialogClass = ref()
 const dialogVisible = ref(false)
 const filename = ref('默认名')
+const startY = ref(0)
+const startHeight = ref(0)
 
 //用户数据反显(默认选中）
 const multipleTable = ref()
@@ -431,7 +446,7 @@ const classSubmit = (val: any) => {
       const alikeJson: any = {}
       // groupNum 区间大小   endValue - startValue区间差值
       const num = Number(groupNum)
-      if ( Math.abs(endValue - startValue) < num) {
+      if (Math.abs(endValue - startValue) < num) {
         ElMessage({
           message: '分组长度不超过滑块长度，请重新输入',
           type: 'warning'
@@ -813,15 +828,30 @@ const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
   }
   visible.value[dataKey] = false
 }
+
+const startResize = (event: MouseEvent) => {
+  startY.value = event.pageY
+  startHeight.value = tableHeight.value
+  document.documentElement.addEventListener('mousemove', doResize)
+  document.documentElement.addEventListener('mouseup', stopResize)
+}
+const doResize = (event: MouseEvent) => {
+  tableHeight.value = startHeight.value - event.pageY + startY.value
+  console.log(tableHeight)
+}
+const stopResize = () => {
+  document.documentElement.removeEventListener('mousemove', doResize)
+  document.documentElement.removeEventListener('mouseup', stopResize)
+}
 </script>
 
 <style scoped>
 @import '~~/assets/css/public.css';
 
-.solidX {
+/* .solidX {
   border-right: 1px solid #999;
   margin-right: 20px;
-}
+} */
 
 img {
   mix-blend-mode: screen;
@@ -830,5 +860,15 @@ img {
 
 .dialog-footer button:first-child {
   margin-right: 10px;
+}
+.resizer {
+  width: 100%; /* Width of the resizer */
+  height: 7px;
+
+  /* background-color: darkgray; */
+  cursor: n-resize; /* Cursor changes to indicate resizing */
+  order: 1; /* Place the resizer on the left side */
+  z-index: 999;
+  position: relative;
 }
 </style>
