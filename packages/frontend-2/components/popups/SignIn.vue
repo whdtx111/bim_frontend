@@ -3,7 +3,7 @@
     v-model:open="showDialog"
     dialog-mode
     max-width="sm"
-    subtitle="Create a free account to keep using Speckle!"
+    subtitle="创建一个免费帐户!"
     :hide-closer="dialogOpenCount >= 3"
     :prevent-close-on-click-outside="dialogOpenCount >= 3"
   />
