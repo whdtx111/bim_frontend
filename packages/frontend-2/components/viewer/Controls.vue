@@ -283,7 +283,7 @@ const {
 } = useInjectedViewerState()
 
 // import { Share, Star, User } from '@element-plus/icons-vue'
-
+let lastCategoryTreeWidth = 0
 const tourStage = useTourStageState()
 const {
   zoomExtentsOrSelection,
@@ -416,6 +416,12 @@ const clickIsTable = () => {
   tourStage.value.isShowTable = !tourStage.value.isShowTable
 }
 const clickIsStructure = () => {
+  if (tourStage.value.isStructure) {
+    lastCategoryTreeWidth = categoryTreeWidth.value
+    categoryTreeWidth.value = 9
+  } else {
+    categoryTreeWidth.value = lastCategoryTreeWidth
+  }
   tourStage.value.isStructure = !tourStage.value.isStructure
 }
 </script>

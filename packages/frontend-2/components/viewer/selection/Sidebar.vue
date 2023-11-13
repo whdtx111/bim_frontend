@@ -8,7 +8,9 @@
     >
       <ElTabs
         v-model="activeName"
+        style="margin-top: 10px; margin-right: 5px"
         class="ml-2 overflow-y-auto flex-1 mb-3 simple-scrollbar"
+        type="border-card"
         stretch="true"
       >
         <ElTabPane label="模型" name="1">
@@ -96,7 +98,16 @@
         />
       </div>
     </div>
-    <div class="resizer" @mousedown="startResize"></div>
+    <div class="resizer" @mousedown="startResize">
+      <!-- <ElButton>
+        <img
+          src="~/assets/images/tree_unfold.svg"
+          alt="tree unfold"
+          class="resize-button"
+          width="20"
+        />
+      </ElButton> -->
+    </div>
   </div>
 </template>
 <script setup lang="ts">
@@ -113,7 +124,6 @@ import { getTargetObjectIds } from '~~/lib/object-sidebar/helpers'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import { uniqWith } from 'lodash-es'
 import { useMixpanel } from '~~/lib/core/composables/mp'
-// import { ViewerExplorerCategoryTree } from '~~/.nuxt/components'
 
 const tourStage = useTourStageState()
 type ActiveControl = 'none' | 'models' | 'explorer' | 'filters' | 'discussions'
@@ -146,6 +156,7 @@ const startResize = (event: MouseEvent) => {
 
 const doResize = (event: MouseEvent) => {
   categoryTreeWidth.value = startWidth.value - event.pageX + startX.value
+  // console.log(categoryTreeWidth)
 }
 
 const stopResize = () => {
@@ -212,5 +223,15 @@ onKeyStroke('Escape', () => {
   cursor: col-resize; /* Cursor changes to indicate resizing */
   order: 1; /* Place the resizer on the left side */
   z-index: 999;
+  position: relative;
+}
+
+.resize-button {
+  position: absolute;
+  min-width: 20px;
+  height: auto;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
 }
 </style>
