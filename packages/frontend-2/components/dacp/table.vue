@@ -7,6 +7,7 @@
       </div>
       <div class="solidX"></div>
       <div
+        v-show="!buttonClass"
         :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
           showSelect ? 'text-primary' : ''
         }`"
@@ -17,6 +18,7 @@
         <span class="text-xs">显示/隐藏</span>
       </div>
       <div
+        v-show="!buttonClass"
         :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
           showScreen ? 'text-primary' : ''
         }`"
@@ -71,6 +73,7 @@
           @select="handleSelectionChange"
           @select-all="handleAllSelectionChange"
           @row-dblclick="dblclick"
+          class="bg-white"
         >
           <!-- 选择行 -->
           <ElTableColumn
@@ -145,7 +148,7 @@
             </template>
           </ElTableColumn>
         </ElTable>
-        <div v-else>
+        <div v-else class="bg-white">
           <div class="m-1">
             <ElText v-if="data[0] && data[0].category" size="large" tag="b">
               {{ data[0].category }}
@@ -428,7 +431,7 @@ const classSubmit = (val: any) => {
       const alikeJson: any = {}
       // groupNum 区间大小   endValue - startValue区间差值
       const num = Number(groupNum)
-      if (endValue - startValue < num) {
+      if ( Math.abs(endValue - startValue) < num) {
         ElMessage({
           message: '分组长度不超过滑块长度，请重新输入',
           type: 'warning'
