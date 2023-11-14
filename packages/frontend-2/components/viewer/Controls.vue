@@ -129,9 +129,10 @@
     </div>
     <!-- 底部按钮组 -->
     <div
-      :class="`absolute left-1/2 ${
-        tourStage.isShowTable ? 'top-[calc(100vh-18rem)]' : 'top-[calc(100vh-6rem)]'
-      } -translate-x-1/2 z-20`"
+      :class="`absolute left-1/2 -translate-x-1/2 z-20`"
+      :style="{
+        bottom: tourStage.isShowTable ? (tableHeight + 10) + 'px' : '30px'
+      }"
     >
       <!-- Standard viewer controls -->
       <ViewerControlsButtonGroup>
@@ -279,7 +280,7 @@ import { useClipboard } from '@vueuse/core'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 const {
-  ui: { categoryTreeWidth }
+  ui: { categoryTreeWidth, tableHeight }
 } = useInjectedViewerState()
 
 // import { Share, Star, User } from '@element-plus/icons-vue'

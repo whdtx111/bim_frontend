@@ -1,9 +1,10 @@
 <template>
   <div
     v-show="hasAnyFiltersApplied"
-    :class="`absolute left-0 w-screen p-2 bg-pink-300/0 flex justify-center pointer-events-none ${
-      tourStage.isShowTable ? 'top-[calc(100vh-20rem)]' : 'top-[calc(100vh-8rem)]'
-    }`"
+    :class="`absolute left-0 w-screen p-2 bg-pink-300/0 flex justify-center pointer-events-none`"
+    :style="{
+      bottom: tourStage.isShowTable ? tableHeight + 60 + 'px' : '80px'
+    }"
   >
     <Transition
       enter-active-class="transform ease-out duration-300 transition"
@@ -22,10 +23,14 @@
 <script setup lang="ts">
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
+import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 const {
   resetFilters,
   filters: { hasAnyFiltersApplied }
 } = useFilterUtilities()
+const {
+  ui: { tableHeight }
+} = useInjectedViewerState()
 const tourStage = useTourStageState()
 
 const mp = useMixpanel()
