@@ -10182,6 +10182,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@imengyu/vue3-context-menu@npm:^1.3.3":
+  version: 1.3.3
+  resolution: "@imengyu/vue3-context-menu@npm:1.3.3"
+  checksum: 513d1439bc467d66e51c3fe4836fe996df31aab2686eead2fc9155f534b844cf80203f871e47b6f2b69c4462154433b2518e28eea63d850e4ec5afd8cbd417b2
+  languageName: node
+  linkType: hard
+
 "@ioredis/commands@npm:^1.1.1":
   version: 1.2.0
   resolution: "@ioredis/commands@npm:1.2.0"
@@ -12680,6 +12687,7 @@ __metadata:
     "@graphql-codegen/client-preset": ^1.2.5
     "@headlessui/vue": ^1.7.13
     "@heroicons/vue": ^2.0.12
+    "@imengyu/vue3-context-menu": ^1.3.3
     "@nuxt/devtools": ^0.2.5
     "@nuxtjs/tailwindcss": ^6.3.0
     "@popperjs/core": "npm:@sxzz/popperjs-es@^2.11.7"
@@ -25382,6 +25390,16 @@ __metadata:
   dependencies:
     safe-buffer: ^5.0.1
   checksum: 207f9ab1c2669b8e65540bce29506134613dd5f122cccf1e6a560f4d63f2732d427d938f8481df175505aad94583bcb32c688737bb39a6df0625f903d6d93c03
+  languageName: node
+  linkType: hard
+
+"echarts@npm:^5.4.3":
+  version: 5.4.3
+  resolution: "echarts@npm:5.4.3"
+  dependencies:
+    tslib: 2.3.0
+    zrender: 5.4.4
+  checksum: f4f69becf1cf8f546f9488ffa3bffaa971dcfbd49f5d635f288cbc8c5177839154bd6c325d6ed72c2b822c89c9bba4947ac73400614fd23c6f2f7ace3c939132
   languageName: node
   linkType: hard
 
@@ -46113,15 +46131,6 @@ __metadata:
     ts-map: ^1.0.3
     vue-inbrowser-compiler-independent-utils: ^4.52.0
   checksum: 1f8968295e4dbdd0e6b16800fb1fae071b9f83ec23b7b53b7acb5f3fc64d5d8985d5067722d64eae2ce16abd9963d1b9c5504304919f47e65f8ab3549c97f72c
-  languageName: node
-  linkType: hard
-
-"vue-drag-resize@npm:^1.5.0-rc3, vue-drag-resize@npm:^1.5.4":
-  version: 1.5.4
-  resolution: "vue-drag-resize@npm:1.5.4"
-  dependencies:
-    vue-drag-resize: ^1.5.0-rc3
-  checksum: 2b4517a614c12193beb62184b86cb74372d357e1f15a979f374f2ded2ae2e1525a9186c999db98d0f50c9ac4424360df7d015e0f5d236ae04e2c185cc505ee9a
   languageName: node
   linkType: hard
 

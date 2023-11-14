@@ -194,18 +194,6 @@
               @select-all="handleAllSelectionChange"
               @row-dblclick="dblclick"
             >
-              <!-- 选择行 -->
-              <!-- <el-table-column
-              v-if="columns && columns.length > 0"
-              type="selection"
-              width="55"
-            /> -->
-              <!-- <el-table-column
-                v-if="columns && columns.length > 0"
-                prop="id"
-                width="220"
-                label="ID"
-              /> -->
               <ElTableColumn
                 v-for="(item, index) in columns"
                 :prop="item.key"
@@ -214,47 +202,6 @@
                 <template #header>
                   <div class="flex items-center">
                     <span class="mr-1">{{ item.title }}</span>
-                    <!-- <el-popover
-                    placement="top"
-                    :width="300"
-                    trigger="click"
-                    v-model:visible="visible[`${item.dataKey}-${index}`]"
-                    v-show="showScreen"
-                  >
-                    <template #reference>
-                      <ElIcon class="cursor-pointer hover:text-primary">
-                        <Filter />
-                      </ElIcon>
-                    </template>
-                    <el-form
-                      ref="formRef"
-                      :model="form[`${item.dataKey}-${index}`]"
-                      label-width="80px"
-                    >
-                      <el-form-item label="排序方式：">
-                        <el-radio-group
-                          v-model="form[`${item.dataKey}-${index}`].sortType"
-                        >
-                          <el-radio label="1">升序</el-radio>
-                          <el-radio label="2">降序</el-radio>
-                        </el-radio-group>
-                      </el-form-item>
-                      <el-form-item label="过滤属性：">
-                        <el-input v-model="form[`${item.dataKey}-${index}`].keyword" />
-                      </el-form-item>
-                      <el-form-item>
-                        <el-button
-                          type="primary"
-                          @click="onSubmit(formRef, `${item.dataKey}-${index}`)"
-                        >
-                          确定
-                        </el-button>
-                        <el-button @click="visible[`${item.dataKey}-${index}`] = false">
-                          取消
-                        </el-button>
-                      </el-form-item>
-                    </el-form>
-                  </el-popover> -->
                   </div>
                 </template>
               </ElTableColumn>
@@ -838,7 +785,7 @@ const startResize = (event: MouseEvent) => {
 const doResize = (event: MouseEvent) => {
   window ? window.getSelection()?.removeAllRanges() : document.selection?.empty()
   const heigh = startHeight.value - event.pageY + startY.value
-  const availHeight = document.body.offsetHeight - 110
+  const availHeight = document.body.offsetHeight - 300
   tableHeight.value = heigh < 170 ? 170 : heigh > availHeight ? availHeight : heigh
 }
 const stopResize = () => {
