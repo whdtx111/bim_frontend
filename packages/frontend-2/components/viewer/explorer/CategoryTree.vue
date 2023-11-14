@@ -1,38 +1,40 @@
 <template>
-  <ElInput v-model="filterText" type="text" placeholder="请输入搜索内容" />
-  <hr />
-  <ElTree
-    ref="treeRef"
-    :data="treeData"
-    :props="defaultProps"
-    :highlight-current="true"
-    :expand-on-click-node="true"
-    :show-checkbox="true"
-    :default-checked-keys="setDefaultCheckedKeys"
-    node-key="id"
-    :default-expanded-keys="defaultExpandedKeys"
-    :filter-node-method="filterNode"
-    @node-click="handleNodeClick"
-    @check="getCheckedKeys"
-  >
-    <template #default="{ node }">
-      <span class="custom-tree-node">
-        <span class="label-container" style="width: 64px">
-          <span @dblclick="zoomElement(node)">{{ node.label }}</span>
-        </span>
-        <span class="button-container">
-          <span v-if="node.data.level == 'category'">
-            <button @click.stop="setTreeVisible(node)">
-              <img
-                src="~~/assets/images/filter.svg"
-                class="h-3 w-3 mr-2 cursor-pointer"
-                style="width: 15px; height: 15px; padding-top: 2px; margin-right: 3px"
-                alt="unfold"
-              />
-            </button>
+  <div>
+    <ElInput v-model="filterText" type="text" placeholder="请输入搜索内容" />
+  </div>
+  <div class="transition simple-scrollbar overflow-y-auto w-full flex-1 mt-1 bg-white">
+    <ElTree
+      ref="treeRef"
+      :data="treeData"
+      :props="defaultProps"
+      :highlight-current="true"
+      :expand-on-click-node="true"
+      :show-checkbox="true"
+      :default-checked-keys="setDefaultCheckedKeys"
+      node-key="id"
+      :default-expanded-keys="defaultExpandedKeys"
+      :filter-node-method="filterNode"
+      @node-click="handleNodeClick"
+      @check="getCheckedKeys"
+    >
+      <template #default="{ node }">
+        <span class="custom-tree-node">
+          <span class="label-container" style="width: 64px">
+            <span @dblclick="zoomElement(node)">{{ node.label }}</span>
           </span>
-          <span v-if="node.data.level !== 'model'">
-            <!-- <button @click.stop="setElementVisible()">
+          <span class="button-container">
+            <span v-if="node.data.level == 'category'">
+              <button @click.stop="setTreeVisible(node)">
+                <img
+                  src="~~/assets/images/filter.svg"
+                  class="h-3 w-3 mr-2 cursor-pointer"
+                  style="width: 15px; height: 15px; padding-top: 2px; margin-right: 3px"
+                  alt="unfold"
+                />
+              </button>
+            </span>
+            <span v-if="node.data.level !== 'model'">
+              <!-- <button @click.stop="setElementVisible()">
               <ElIcon>
                 <img
                   v-if="!elementVisible"
@@ -48,27 +50,28 @@
                 />
               </ElIcon>
             </button> -->
-            <button @click.stop="setIsolate()">
-              <ElIcon>
-                <img
-                  v-if="!isIsolate"
-                  src="~~/assets/images/unisolated.png"
-                  class="h-3 w-3 mr-2 cursor-pointer"
-                  alt="unisolated"
-                />
-                <img
-                  v-if="isIsolate"
-                  src="~~/assets/images/isolated.png"
-                  class="h-3 w-3 mr-2 cursor-pointer"
-                  alt="isolated"
-                />
-              </ElIcon>
-            </button>
+              <button @click.stop="setIsolate()">
+                <ElIcon>
+                  <img
+                    v-if="!isIsolate"
+                    src="~~/assets/images/unisolated.png"
+                    class="h-3 w-3 mr-2 cursor-pointer"
+                    alt="unisolated"
+                  />
+                  <img
+                    v-if="isIsolate"
+                    src="~~/assets/images/isolated.png"
+                    class="h-3 w-3 mr-2 cursor-pointer"
+                    alt="isolated"
+                  />
+                </ElIcon>
+              </button>
+            </span>
           </span>
         </span>
-      </span>
-    </template>
-  </ElTree>
+      </template>
+    </ElTree>
+  </div>
 
   <DialogTreeIDialog
     v-model:visible="dialogTreeVisible"

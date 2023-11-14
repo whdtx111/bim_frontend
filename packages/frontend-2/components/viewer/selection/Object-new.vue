@@ -1,11 +1,15 @@
 <template>
-  <div class="py-1 px-1 mb-2">
+  <div class="px-1">
     <div
       class="mb-1 flex items-center justify-between bg-slate-100 p-1 cursor-pointer hover:bg-primary-muted"
       @click="unfold = !unfold"
     >
       <div class="truncate text-xs flex items-center">
-        <img src="~/assets/images/statsImg.png" alt="属性" class="w-4 dark:invert ml-1 mr-4" />
+        <img
+          src="~/assets/images/statsImg.png"
+          alt="属性"
+          class="w-4 dark:invert ml-1 mr-4"
+        />
         <div class="text-slate-400 truncate">
           <div
             v-if="getObj.family"

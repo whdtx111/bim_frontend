@@ -1,7 +1,7 @@
 <template>
   <NuxtLink class="flex items-center" to="/">
     <img
-      class="block h-5"
+      class="block w-[200px] max-w-none"
       :class="{ 'mr-2': !minimal, grayscale: active }"
       src="~~/assets/images/speckle_logo_big.png"
       alt="SMART LINK"

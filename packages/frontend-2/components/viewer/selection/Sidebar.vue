@@ -2,21 +2,20 @@
   <div class="resizable" :style="{ width: categoryTreeWidth + 'px' }">
     <div
       style="width: 100%"
-      :class="` bg-foundation simple-scrollbar absolute top-[3.5rem] right-0 pb-2 overflow-y-auto rounded-md shadow transition bg-slate-200 translate-x-0 opacity-100 flex flex-col ${
+      :class="` simple-scrollbar absolute top-[3.5rem] right-0 pb-2 rounded-md overflow-y-auto shadow transition bg-slate-200 translate-x-0 opacity-100 flex flex-col ${
         tourStage.isShowTable ? 'h-[calc(100vh-19rem)]' : 'h-[calc(100vh-5rem)]'
       }`"
     >
       <ElTabs
         v-model="activeName"
-        style="margin-top: 10px; margin-right: 5px"
-        class="ml-2 overflow-y-auto flex-1 mb-3 simple-scrollbar"
+        class="ml-2 flex-1 simple-scrollbar h-full flex flex-col bg-slate-200"
         type="border-card"
         stretch="true"
       >
-        <ElTabPane label="模型" name="1">
+        <ElTabPane label="模型" name="1" class="h-full">
           <div
             ref="scrollableControlsContainer"
-            :class="`simple-scrollbar z-10 mb-4 simple-scrollbar overflow-y-auto px-[2px] py-[2px] transition ${
+            :class="`bg-slate-200 simple-scrollbar z-10 simple-scrollbar px-[2px] py-[2px] transition h-full flex flex-col ${
               activeControl !== 'none'
                 ? 'translate-x-0 opacity-100'
                 : '-translate-x-[100%] opacity-0'
@@ -43,15 +42,29 @@
                 </div>
               </div>
             </div>
+            <!-- 属性面板 -->
+            <div
+              class="bg-white space-y-1 mt-2 pt-1 max-h-60 overflow-y-auto simple-scrollbar"
+            >
+              <ViewerSelectionObjectNew
+                v-for="object in objectsLimited"
+                :key="(object.id as string)"
+                :object="object"
+                :unfold="false"
+                :root="true"
+              />
+            </div>
           </div>
         </ElTabPane>
-        <ElTabPane label="对象" name="2">
-          <ViewerExplorerFilters :filters="allFilters || []" />
+        <ElTabPane label="对象" name="2" class="h-full">
+          <div class="overflow-y-auto simple-scrollbar">
+            <ViewerExplorerFilters :filters="allFilters || []" />
+          </div>
         </ElTabPane>
-        <ElTabPane label="分类" name="3">
+        <ElTabPane label="分类" name="3" class="h-full">
           <div
             ref="scrollableControlsContainer"
-            :class="`simple-scrollbar z-10 mb-4 simple-scrollbar overflow-y-auto px-[2px] py-[2px] transition ${
+            :class="`h-full simple-scrollbar z-10 mb-4 simple-scrollbar overflow-y-auto px-[2px] py-[2px] transition ${
               activeControl !== 'none'
                 ? 'translate-x-0 opacity-100'
                 : '-translate-x-[100%] opacity-0'
@@ -87,16 +100,6 @@
         </ElTabPane>
         <ElTabPane label="图层" name="4" disabled>图层</ElTabPane>
       </ElTabs>
-      <!-- 属性面板 -->
-      <div class="bg-white ms-2 space-y-2 max-h-60 overflow-y-auto simple-scrollbar">
-        <ViewerSelectionObjectNew
-          v-for="object in objectsLimited"
-          :key="(object.id as string)"
-          :object="object"
-          :unfold="false"
-          :root="true"
-        />
-      </div>
     </div>
     <div class="resizer" @mousedown="startResize">
       <!-- <ElButton>
@@ -155,7 +158,7 @@ const startResize = (event: MouseEvent) => {
 }
 
 const doResize = (event: MouseEvent) => {
-  window? window.getSelection()?.removeAllRanges():document.selection?.empty();
+  window ? window.getSelection()?.removeAllRanges() : document.selection?.empty()
   categoryTreeWidth.value = startWidth.value - event.pageX + startX.value
   // console.log(categoryTreeWidth)
 }
@@ -234,5 +237,11 @@ onKeyStroke('Escape', () => {
   right: 5px;
   top: 50%;
   transform: translateY(-50%);
+}
+:deep() {
+  .el-tabs__content {
+    padding: 0;
+    height: 100%;
+  }
 }
 </style>
