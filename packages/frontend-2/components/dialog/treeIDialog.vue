@@ -65,7 +65,7 @@ interface Option {
   label: string
 }
 const data = ref([])
-const SelectValue = ref([])
+const SelectValue = ref([]) as Ref<any[]>
 const selectArr = ref([])
 const headerList = ref()
 const tableData = useModelTableData().value
@@ -179,11 +179,7 @@ const confirm = () => {
     return selectValue.includes(item.value)
   })
 
-  tableData.filterHeader = [
-    { name: '名称', value: 'family' },
-    { name: '类型', value: 'type' },
-    ...filterHeader
-  ]
+  tableData.filterHeader = filterHeader
   closeDialog()
 }
 
@@ -205,7 +201,6 @@ const getList = async () => {
     // const { headerVOList, parameterData } = gpcData.data
     tableData.tableHadel = headerVOList
     tableData.tableList = parameterData
-    console.log('data', data)
 
     data.value = headerVOList.map((item: any) => {
       return {
@@ -213,6 +208,7 @@ const getList = async () => {
         label: item.name
       }
     })
+    SelectValue.value = ['family', 'type']
   }
 
   loading.value = false
