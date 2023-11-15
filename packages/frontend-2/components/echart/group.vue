@@ -75,7 +75,6 @@ const getValue = (key: string) => {
   }
 }
 const getData = computed(() => {
-
   const { xAxisData, seriesData } = getValue(props.header)
 
   return getValue(props.header)
@@ -130,6 +129,14 @@ const renderChart = () => {
   myChartData.setOption(option())
   myChart.value = myChartData
 }
+watch(
+  () => props.header,
+  (newVal) => {
+    console.log(newVal)
+
+    renderChart()
+  }
+)
 onMounted(() => {
   renderChart() // 生命周期挂载函数渲染图表
 })

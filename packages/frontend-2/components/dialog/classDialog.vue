@@ -41,7 +41,7 @@
           placeholder="请选择"
           no-match-text="暂无数据"
         >
-          <el-option key="1" label="按长度分组" value="1" />
+          <!-- <el-option key="1" label="按长度分组" value="1" /> -->
           <el-option key="2" label="按相同类型分组" value="2" />
           <el-option key="3" label="自定义分组" value="3" />
         </el-select>

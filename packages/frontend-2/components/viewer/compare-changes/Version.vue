@@ -9,7 +9,7 @@
     >
       {{ timeAgoCreatedAt }}
       <br />
-      {{ isNewest ? 'New' : 'Old' }} Version
+      {{ isNewest ? '新' : '旧' }} 版本
     </div>
   </div>
 </template>

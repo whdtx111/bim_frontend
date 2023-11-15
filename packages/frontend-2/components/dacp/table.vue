@@ -156,6 +156,7 @@
             </template>
           </ElTableColumn>
         </ElTable>
+        <!-- 分组列表 -->
         <div v-else class="bg-white">
           <div class="m-1">
             <ElText v-if="data[0] && data[0].category" size="large" tag="b">
@@ -171,7 +172,7 @@
                 <ElIcon v-if="shrinkList[single.id]"><ArrowDown /></ElIcon>
                 <ElIcon v-else><ArrowUp /></ElIcon>
               </ElButton>
-              <div class="text-xs mx-10">名称: {{ single.family }}</div>
+              <div class="text-xs mx-10">{{ single.titleName }}</div>
               <div class="text-xs">
                 数量: {{ single.children ? single.children.length : 0 }}
               </div>
@@ -259,10 +260,11 @@ import { getRandomColor } from '~~/lib/viewer/helpers/comments'
 import ExcelJS from 'exceljs'
 
 const tourState = useTourStageState()
-const tableData = useModelTableData().value as {
-  filterHeader: { name: string; value: string }[]
-  tableList: any
-}
+const tableData =
+  (useModelTableData().value as {
+    filterHeader: { name: string; value: string }[]
+    tableList: any
+  }) || []
 
 const {
   ui: { diff, tableHeight }
@@ -376,6 +378,7 @@ const classSubmit = (val: any) => {
         return acc
       }, [])
     } else if (type === '2') {
+      const headerName = tableData.filterHeader.find((x) => x.value === header).name
       const alikeJson: any = {}
       list.forEach((item: any) => {
         if (alikeJson[item[header]]) {
@@ -386,11 +389,19 @@ const classSubmit = (val: any) => {
       })
       result = Object.values(alikeJson).reduce((acc: any, curr: any) => {
         shrinkList.value[curr.id] = false
-        acc.push({ ...curr[0], children: curr })
+        const titleName = `${headerName}： ${curr[0][header]}`
+        acc.push({ ...curr[0], children: curr, titleName })
         return acc
       }, [])
     } else if (type === '3') {
-      const alikeJson: any = {}
+      if (!groupNum) {
+        ElMessage({
+          message: '请输入区间段分组长度',
+          type: 'warning'
+        })
+        return
+      }
+      const headerName = tableData.filterHeader.find((x) => x.value === header).name
       // groupNum 区间大小   endValue - startValue区间差值
       const num = Number(groupNum)
       if (Math.abs(endValue - startValue) < num) {
@@ -404,22 +415,32 @@ const classSubmit = (val: any) => {
       list.sort((a: any, b: any) => a[header] - b[header]) // 对数组进行排序
 
       let intervals = []
-      let currentInterval = [list[0]] // 当前区间，初始包含第一个元素
+      let currentInterval = [
+        { ...list[0], numberRange: `${list[0][header]} ~ ${list[0][header] * 1 + num}` }
+      ] // 当前区间，初始包含第一个元素
 
       for (let i = 1; i < list.length; i++) {
-        if (list[i][header] - currentInterval[0][header] < num) {
+        let item = list[i]
+        const initialNum = currentInterval[0][header]
+        if (item[header] - currentInterval[0][header] < num) {
           // 如果当前元素与前一个元素的差值不超过2，则添加到当前区间
-          currentInterval.push(list[i])
+          currentInterval.push(item)
         } else {
           // 否则，创建一个新的区间
           intervals.push(currentInterval)
-          currentInterval = [list[i]]
+          const initialNum = item[header]
+          item = {
+            ...item,
+            numberRange: `${initialNum} ~ ${initialNum * 1 + num}`
+          }
+          currentInterval = [item]
         }
       }
 
       intervals.push(currentInterval) // 将最后一个区间添加到结果中
       result = Object.values(intervals).reduce((acc, curr) => {
-        acc.push({ ...curr[0], children: curr })
+        const titleName = `${headerName}： ${curr[0].numberRange}`
+        acc.push({ ...curr[0], children: curr, titleName })
         return acc
       }, [])
     }
@@ -508,8 +529,8 @@ const exportExcel = async () => {
   ) {
     for (const oneGroup of list) {
       //第一行 显示名称 显示数量(children.length)
-      titleRow.push('名称: ' + oneGroup.family)
       const titleRow = []
+      titleRow.push('名称: ' + oneGroup.family)
       titleRow.push('数量:' + String(oneGroup.children.length))
       for (let index = 0; index < headers.length - 2; index++) {
         titleRow.push('')
