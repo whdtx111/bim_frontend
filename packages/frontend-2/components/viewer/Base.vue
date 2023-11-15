@@ -8,6 +8,7 @@ import {
   useInjectedViewer,
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
+import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
 import ContextMenu from '@imengyu/vue3-context-menu'
 
 const rendererparent = ref<HTMLElement>()
@@ -16,6 +17,11 @@ const {
   container,
   init: { promise: isInitializedPromise }
 } = useInjectedViewer()
+
+const {
+  resetFilters,
+  filters: { isolatedObjectIds, hiddenObjectIds }
+} = useFilterUtilities()
 
 const {
   ui: {
@@ -32,26 +38,24 @@ const onContextMenu = (e: MouseEvent) => {
     y: e.y,
     items: [
       {
-        label: '展示选中物体ID',
+        label: '隐藏选中物体',
         onClick: () => {
-          const selectIds = selectedObjects.value
-            .map((obj) => String(obj.id))
-            .join('<br/>')
-
-          ElMessage({
-            message:
-              '选中了 ' +
-              String(selectedObjects.value.length) +
-              '个物体<br/>' +
-              selectIds,
-            dangerouslyUseHTMLString: true,
-            type: 'warning'
-          })
+          const selectIds = selectedObjects.value.map((obj) => String(obj.id))
+          hiddenObjectIds.value = [...hiddenObjectIds.value, ...selectIds]
         }
       },
       {
-        label: '多级菜单测试',
-        children: [{ label: '操作1' }, { label: '操作2' }, { label: '操作3' }]
+        label: '隔离选中物体',
+        onClick: () => {
+          const selectIds = selectedObjects.value.map((obj) => String(obj.id))
+          isolatedObjectIds.value = [...selectIds]
+        }
+      },
+      {
+        label: '重置',
+        onClick: () => {
+          resetFilters()
+        }
       }
     ]
   })

@@ -9,7 +9,9 @@
     }"
   >
     <div class="relative">
-      <button
+      <!-- TODO: 点击物品后 显示一个加号图标 是评论的入口 // 这里先注释掉,
+      等开关上线后加个v-if逻辑 -->
+      <!-- <button
         v-tippy="!modelValue.isExpanded ? '新增评论' : '关闭'"
         :class="`bg-foundation-2 ${
           modelValue.isExpanded ? 'outline outline-2 outline-primary' : ''
@@ -21,7 +23,7 @@
             modelValue.isExpanded ? 'rotate-45' : ''
           } transition`"
         />
-      </button>
+      </button> -->
       <div
         v-if="modelValue.isExpanded"
         ref="threadContainer"
