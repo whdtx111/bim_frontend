@@ -2,9 +2,11 @@
   <div class="resizable" :style="{ width: categoryTreeWidth + 'px' }">
     <div
       style="width: 100%"
-      :class="` simple-scrollbar absolute top-[3.5rem] right-0 pb-2 rounded-md overflow-y-auto shadow transition bg-slate-200 translate-x-0 opacity-100 flex flex-col ${
-        tourStage.isShowTable ? 'h-[calc(100vh-19rem)]' : 'h-[calc(100vh-5rem)]'
-      }`"
+      :style="{
+        width: '100%',
+        bottom: tourStage.isShowTable ? tableHeight + 20 + 'px' : '80px'
+      }"
+      :class="` simple-scrollbar absolute top-[3.5rem] right-0 pb-2 rounded-md overflow-y-auto shadow transition bg-slate-200 translate-x-0 opacity-100 flex flex-col`"
     >
       <ElTabs
         v-model="activeName"
@@ -58,7 +60,7 @@
           </div>
         </ElTabPane>
         <ElTabPane label="对象" name="2" class="h-full">
-          <div class="overflow-y-auto simple-scrollbar">
+          <div class="h-full overflow-y-auto simple-scrollbar">
             <ViewerExplorerFilters :filters="allFilters || []" />
           </div>
         </ElTabPane>
@@ -140,7 +142,7 @@ const {
 } = useInjectedViewer()
 
 const {
-  ui: { diff, categoryTreeWidth }
+  ui: { diff, categoryTreeWidth, tableHeight }
 } = useInjectedViewerState()
 const { objects, clearSelection } = useSelectionUtilities()
 const { showObjects } = useFilterUtilities()

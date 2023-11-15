@@ -131,7 +131,7 @@
     <div
       :class="`absolute left-1/2 -translate-x-1/2 z-20`"
       :style="{
-        bottom: tourStage.isShowTable ? (tableHeight + 10) + 'px' : '30px'
+        bottom: tourStage.isShowTable ? tableHeight + 10 + 'px' : '30px'
       }"
     >
       <!-- Standard viewer controls -->
@@ -201,9 +201,10 @@
         activeControl !== 'none'
           ? 'translate-x-0 opacity-100'
           : '-translate-x-[100%] opacity-0'
-      } ${
-        tourStage.isShowTable ? 'max-h-[calc(100vh-22rem)]' : 'max-h-[calc(100vh-8rem)]'
       }`"
+      :style="{
+        maxHeight: tourStage.isShowTable ? maxHeight : '80px'
+      }"
     >
       <div v-show="resourceItems.length !== 0 && activeControl === 'models'">
         <KeepAlive>
@@ -425,4 +426,9 @@ const clickIsStructure = () => {
   }
   tourStage.value.isStructure = !tourStage.value.isStructure
 }
+
+const maxHeight = computed(() => {
+  const offsetHeight = document.body.offsetHeight
+  return offsetHeight - tableHeight.value - 130 + 'px'
+})
 </script>
