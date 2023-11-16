@@ -163,7 +163,7 @@ watch(resourceItems, async () => {
     }
     //如果treeData.value list只有一个对象 则默认展开
     if (treeData.value.length === 1) {
-      defaultExpandedKeys.value = [treeData.value[0].id]
+            defaultExpandedKeys.value = [treeData.value[0].id]
     } else {
       defaultExpandedKeys.value = []
     }
@@ -195,14 +195,16 @@ watch(
     if (filters.selectedObjects.value && filters.selectedObjects.value.length > 0) {
       const id = filters.selectedObjects.value[filters.selectedObjects.value.length - 1]
         .id as string
-      const nodeId = elemntList[id] ? elemntList[id].id : null
+            const nodeId = elemntList[id] ? elemntList[id].id : null
       if (nodeId) {
         treeRef.value?.setCurrentKey(nodeId)
         nextTick().then(() => {
-          const node = document.querySelector('.is-current') // 通过Id获取到对应的dom元素
-          if (node) {
-            node.scrollIntoView({ block: 'center' }) // 通过scrollIntoView方法将对应的dom元素定位到可见区域 【block: 'center'】这个属性是在垂直方向居中显示
-          }
+          setTimeout(() => {
+            let node = document.querySelector(`[data-key="${nodeId}"]`)
+            if (node) {
+              node.scrollIntoView({ block: 'center', behavior: 'smooth' }) // 通过scrollIntoView方法将对应的dom元素定位到可见区域 【block: 'center'】这个属性是在垂直方向居中显示
+            }
+          }, 500)
         })
       } else {
         //TODO: 先保留这个debug
