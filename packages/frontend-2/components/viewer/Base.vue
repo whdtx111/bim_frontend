@@ -26,7 +26,8 @@ const {
 const {
   ui: {
     filters: { selectedObjects }
-  }
+  },
+  viewer: { instance }
 } = useInjectedViewerState()
 
 const onContextMenu = (e: MouseEvent) => {
@@ -41,7 +42,7 @@ const onContextMenu = (e: MouseEvent) => {
         label: '隐藏选中物体',
         onClick: () => {
           const selectIds = selectedObjects.value.map((obj) => String(obj.id))
-          hiddenObjectIds.value = [...hiddenObjectIds.value, ...selectIds]
+          hiddenObjectIds.value = [...selectIds]
         }
       },
       {
@@ -49,6 +50,13 @@ const onContextMenu = (e: MouseEvent) => {
         onClick: () => {
           const selectIds = selectedObjects.value.map((obj) => String(obj.id))
           isolatedObjectIds.value = [...selectIds]
+        }
+      },
+      {
+        label: '聚焦到选中物体',
+        onClick: () => {
+          const selectIds = selectedObjects.value.map((obj) => String(obj.id))
+          instance.zoom([...selectIds])
         }
       },
       {
