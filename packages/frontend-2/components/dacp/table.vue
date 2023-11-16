@@ -215,7 +215,6 @@
                 <template #default="scope">
                   <ElColorPicker
                     v-model="columnColor[scope.row.id]"
-                    :predefine="getRandomColor()"
                     @change="(value:string, row:any)=>colorChange(value, scope)"
                   />
                 </template>
@@ -303,12 +302,24 @@ const startHeight = ref(0)
 
 //用户数据反显(默认选中）
 const multipleTable = ref()
-const columnColor = ref([])
+const columnColor = ref([]) as Ref<any[]>
 
 watch(
   () => data.value,
-  () => {
+  (newVal) => {
     reserveSelection()
+    newVal.forEach((item: any) => {
+      columnColor.value[item.id] = getRandomColor()
+    })
+    setModelColoerList(showTint.value)
+  },
+  { deep: true }
+)
+
+watch(
+  () => showTint.value,
+  (newVal) => {
+    setModelColoerList(newVal)
   },
   { deep: true }
 )
@@ -322,6 +333,19 @@ watch(
     data.value = newVal.length > 0 ? tableData.tableList : []
   }
 )
+
+const setModelColoerList = (newVal: boolean) => {
+  instance.setUserObjectColors([])
+  if (newVal) {
+    // 打开时分配颜色
+    const arr = columnColor.value
+    const groups = []
+    for (const key in arr) {
+      groups.push({ objectIds: [key], color: arr[key] })
+    }
+    instance.setUserObjectColors(groups)
+  }
+}
 
 // 每一行 双击事件
 const dblclick = (rew: any, column: any) => {
@@ -615,6 +639,9 @@ const clickSelect = () => {
 // 着色
 const setModelColoer = async () => {
   showTint.value = !showTint.value
+  if (!showTint.value) {
+    instance.setUserObjectColors([])
+  }
 }
 const colorChange = (value: string, scope: any) => {
   if (value) {

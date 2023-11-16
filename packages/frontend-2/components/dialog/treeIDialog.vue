@@ -175,10 +175,9 @@ const confirm = () => {
   const headerVOList = tableData.tableHadel
   const selectValue = SelectValue.value
   // 过滤后的表头
-  const filterHeader = headerVOList.filter((item: { name: string; value: string }) => {
-    return selectValue.includes(item.value)
+  const filterHeader = selectValue.map((item:any)=>{
+    return  headerVOList.find((item1:any) => item1.value === item);
   })
-
   tableData.filterHeader = filterHeader
   closeDialog()
 }
