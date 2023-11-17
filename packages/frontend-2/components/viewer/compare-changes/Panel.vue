@@ -159,7 +159,7 @@ const unchanged = computed(() => {
 })
 const unchangedIds = computed(() => unchanged.value.map((o) => o.id as string))
 const modified = computed(() => {
-  const mapped = diffState.result.value?.modified.map((tuple) => {
+    const mapped = diffState.result.value?.modified.map((tuple) => {
     return [tuple[0].model.raw as SpeckleObject, tuple[1].model.raw as SpeckleObject]
   })
   return uniqBy(mapped, (tuple) => tuple[0].id)

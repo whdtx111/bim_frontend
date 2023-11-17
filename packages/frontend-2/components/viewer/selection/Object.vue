@@ -21,7 +21,7 @@
           <span
             v-if="(props.root || props.modifiedSibling) && isModifiedQuery.modified"
           >
-            {{ isModifiedQuery.isNew ? '(New)' : '(Old)' }}
+            {{ isModifiedQuery.isNew ? '(新)' : '(旧)' }}
           </span>
         </div>
       </button>

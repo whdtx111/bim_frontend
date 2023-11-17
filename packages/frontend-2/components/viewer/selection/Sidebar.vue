@@ -179,7 +179,8 @@ const objectsUniqueByAppId = computed(() => {
 })
 
 const objectsLimited = computed(() => {
-  return objectsUniqueByAppId.value.slice(0, itemCount.value)
+  // return objectsUniqueByAppId.value.slice(0, itemCount.value)
+  return objectsUniqueByAppId.value
 })
 
 const allTargetIds = computed(() => {
