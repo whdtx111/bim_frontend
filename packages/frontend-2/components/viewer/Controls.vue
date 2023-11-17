@@ -203,7 +203,7 @@
           : '-translate-x-[100%] opacity-0'
       }`"
       :style="{
-        maxHeight: tourStage.isShowTable ? maxHeight : '80px'
+        maxHeight: maxHeight
       }"
     >
       <div v-show="resourceItems.length !== 0 && activeControl === 'models'">
@@ -429,6 +429,10 @@ const clickIsStructure = () => {
 
 const maxHeight = computed(() => {
   const offsetHeight = document.body.offsetHeight
-  return offsetHeight - tableHeight.value - 130 + 'px'
+  if (tourStage.value.isShowTable) {
+    return offsetHeight - tableHeight.value - 130 + 'px'
+  } else {
+    return offsetHeight - 130 + 'px'
+  }
 })
 </script>
