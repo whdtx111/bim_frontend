@@ -46,7 +46,7 @@
             </div>
             <!-- 属性面板 -->
             <div
-              class="bg-white space-y-1 mt-2 pt-1 max-h-60 overflow-y-auto simple-scrollbar"
+              class="bg-white space-y-1 mt-2 pt-1 px-1 max-h-60 overflow-y-auto simple-scrollbar"
               v-if="objectsLimited.length"
             >
               <ViewerSelectionObjectNew

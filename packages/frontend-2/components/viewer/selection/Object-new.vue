@@ -1,5 +1,11 @@
 <template>
-  <div class="px-1">
+  <div
+    :class="`${
+      isModifiedQuery.modified && root
+        ? 'outline outline-2 rounded py-1 px-1 outline-amber-500'
+        : ''
+    }`"
+  >
     <div
       class="mb-1 flex items-center justify-between bg-slate-100 p-1 cursor-pointer hover:bg-primary-muted"
       @click="unfold = !unfold"
@@ -8,20 +14,26 @@
         <img
           src="~/assets/images/statsImg.png"
           alt="属性"
-          class="w-4 dark:invert ml-1 mr-4"
+          class="w-4 dark:invert ml-1 mr-2"
         />
+        <span
+          :class="headerClasses"
+          v-if="(props.root || props.modifiedSibling) && isModifiedQuery.modified"
+        >
+          {{ isModifiedQuery.isNew ? '(新)' : '(旧)' }}
+        </span>
         <div class="text-slate-400 truncate">
           <div
             v-if="getObj.family"
             :title="(getObj.family as string)"
-            class="truncate w-100px"
+            :class="`${headerClasses} truncate w-100px`"
           >
             名称：{{ getObj.family }}
           </div>
           <div
             v-if="getObj.type"
             :title="(getObj.type as string)"
-            class="truncate w-100px"
+            :class="`${headerClasses} truncate w-100px`"
           >
             类型：{{ getObj.type }}
           </div>
@@ -31,31 +43,51 @@
         :class="`h-3 w-3 transition ${!unfold ? '-rotate-90' : 'rotate-0'}`"
       />
     </div>
-    <div v-if="unfold" class="ml-1 space-y-1">
-      <div
-        v-for="(kvp, index) in [
-          ...categorisedValuePairs.primitives,
-          ...categorisedValuePairs.nulls
-        ]"
-        :key="index"
+    <!-- <div v-else class="mb-1 flex items-center bg-slate-100 p-1">
+      <button
+        class="hover:bg-primary-muted hover:text-primary flex h-full min-w-0 items-center space-x-1 rounded"
+        @click="unfold = !unfold"
       >
-        <div
-          :class="`grid grid-cols-3 ${
-            kvp.value === null || kvp.value === undefined ? 'text-foreground-2' : ''
+        <ChevronDownIcon
+          :class="`h-3 w-3 transition cursor-pointer ${headerClasses} ${
+            !unfold ? '-rotate-90' : 'rotate-0'
           }`"
+        />
+        <div :class="`truncate text-xs font-bold ${headerClasses}`">
+          {{ title || headerAndSubheader.header }}
+          <span
+            v-if="(props.root || props.modifiedSibling) && isModifiedQuery.modified"
+          >
+            {{ isModifiedQuery.isNew ? '(新)' : '(旧)' }}
+          </span>
+        </div>
+      </button>
+    </div> -->
+    <div v-if="unfold" class="ml-1 space-y-1 divide-y divide-solid">
+      <table class="border-collapse border border-slate-400 w-full">
+        <tr
+          v-for="(kvp, index) in [
+            ...categorisedValuePairs.primitives,
+            ...categorisedValuePairs.nulls
+          ]"
+          :key="index"
+          class="grid grid-cols-3"
+          style="margin-top: 0; margin-bottom: 0"
         >
-          <div
-            class="col-span-1 truncate text-xs font-bold"
+          <td
+            class="col-span-1 truncate text-xs font-bold border border-slate-300 p-1"
             :title="(kvp.key as string)"
           >
             {{ kvp.key }}
-          </div>
-          <div class="col-span-2 truncate text-xs" :title="(kvp.value as string)">
-            <!-- NOTE: can't do kvp.value || 'null' because 0 || 'null' = 'null' -->
+          </td>
+          <td
+            class="col-span-2 truncate text-xs border border-slate-300 p-1"
+            :title="(kvp.value as string)"
+          >
             {{ kvp.value === null ? 'null' : kvp.value }}
-          </div>
-        </div>
-      </div>
+          </td>
+        </tr>
+      </table>
       <div v-for="(kvp, index) in categorisedValuePairs.objects" :key="index">
         <ViewerSelectionObject
           :object="(kvp.value as Record<string,unknown>) || {}"
@@ -100,7 +132,10 @@
       </div>
     </div>
     <div v-if="isModifiedQuery.modified && isModifiedQuery.pair && root" class="mt-2">
-      <ViewerSelectionObject :object="isModifiedQuery.pair" :modified-sibling="true" />
+      <ViewerSelectionObjectNew
+        :object="isModifiedQuery.pair"
+        :modified-sibling="true"
+      />
     </div>
   </div>
 </template>
@@ -109,6 +144,7 @@
 import { ChevronDownIcon } from '@heroicons/vue/24/solid'
 import { SpeckleObject } from '~~/lib/common/helpers/sceneExplorer'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
+import { getHeaderAndSubheaderForSpeckleObject } from '~~/lib/object-sidebar/helpers'
 const {
   ui: {
     diff: { result, enabled: diffEnabled }
@@ -127,7 +163,53 @@ const props = withDefaults(
   { debug: false, unfold: false, root: false, modifiedSibling: false }
 )
 
+const headerAndSubheader = computed(() => {
+  return getHeaderAndSubheaderForSpeckleObject(props.object)
+})
+
 const unfold = ref(props.unfold)
+
+const isAdded = computed(() => {
+  if (!diffEnabled.value) return false
+  return (
+    result.value?.added.findIndex(
+      (o) => (o.model.raw as SpeckleObject).applicationId === props.object.applicationId
+    ) !== -1
+  )
+})
+
+const isRemoved = computed(() => {
+  if (!diffEnabled.value) return false
+  return (
+    result.value?.removed.findIndex(
+      (o) => (o.model.raw as SpeckleObject).applicationId === props.object.applicationId
+    ) !== -1
+  )
+})
+
+const isUnchanged = computed(() => {
+  if (!diffEnabled.value) return false
+  return (
+    result.value?.unchanged.findIndex(
+      (o) => (o.model.raw as SpeckleObject).applicationId === props.object.applicationId
+    ) !== -1
+  )
+})
+
+const headerClasses = computed(() => {
+  if (props.modifiedSibling) return 'text-amber-500'
+  if (!props.root) return ''
+  if (!diffEnabled.value) return ''
+  if (!Object.keys(props.object).includes('applicationId')) return ''
+
+  if (isAdded.value) return 'text-green-500'
+
+  if (isRemoved.value) return 'text-red-500'
+
+  if (isUnchanged.value) return 'text-foreground'
+
+  return 'text-amber-500'
+})
 
 const isModifiedQuery = computed(() => {
   // if (props.modifiedSibling) return { modified: false } // prevent recursion?
