@@ -35,6 +35,7 @@ const onContextMenu = (e: MouseEvent) => {
   e.preventDefault()
   //show our menu
   ContextMenu.showContextMenu({
+    closeWhenScroll: false,
     x: e.x,
     y: e.y,
     items: [
@@ -42,7 +43,7 @@ const onContextMenu = (e: MouseEvent) => {
         label: '隐藏选中物体',
         onClick: () => {
           const selectIds = selectedObjects.value.map((obj) => String(obj.id))
-          hiddenObjectIds.value = [...selectIds]
+          hiddenObjectIds.value = [...hiddenObjectIds.value, ...selectIds]
         }
       },
       {
