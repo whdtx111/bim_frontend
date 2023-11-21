@@ -109,7 +109,7 @@
                   v-if="showScreen"
                   v-model:visible="visible[item.dataKey]"
                   placement="top"
-                  :width="300"
+                  :width="400"
                   trigger="click"
                 >
                   <template #reference>
@@ -118,23 +118,69 @@
                     </ElIcon>
                   </template>
                   <ElForm ref="formRef" :model="form[item.dataKey]" label-width="80px">
-                    <ElFormItem label="排序方式：">
+                    <ElFormItem label="排序：">
                       <ElRadioGroup v-model="form[item.dataKey].sortType">
                         <ElRadio label="1">升序</ElRadio>
                         <ElRadio label="2">降序</ElRadio>
                       </ElRadioGroup>
                     </ElFormItem>
-                    <ElFormItem label="过滤属性：">
-                      <ElInput v-model="form[item.dataKey].keyword" />
+                    <ElFormItem label="筛选器：">
+                      <el-row>
+                        <el-col :span="6">
+                          <el-select
+                            v-model="form[item.dataKey].inputType"
+                            placeholder="请选择"
+                            :teleported="false"
+                            @change="setSelector(item.dataKey)"
+                          >
+                            <el-option label="包含" value="1" />
+                            <el-option label="不包含" value="2" />
+                            <el-option label="等于" value="3" />
+                            <el-option label="不等于" value="4" />
+                          </el-select>
+                        </el-col>
+                        <el-col :span="17" :offset="1">
+                          <ElInput
+                            v-model="form[item.dataKey].keyword"
+                            @input="setSelector(item.dataKey)"
+                          ></ElInput>
+                        </el-col>
+                      </el-row>
                     </ElFormItem>
-                    <!-- 解决回车刷新问题 -->
-                    <ElFormItem style="margin-bottom: 0; display: none">
-                      <ElInput></ElInput>
+
+                    <ElFormItem>
+                      <div
+                        class="flex flex-col border border-inherit w-full p-2 max-h-40 transition simple-scrollbar overflow-y-auto"
+                      >
+                        <el-checkbox
+                          v-model="checkAll[item.dataKey]"
+                          :indeterminate="isIndeterminate[item.dataKey]"
+                          label="全选"
+                          @change="(val:any)=>handleCheckAllChange(val,item.dataKey)"
+                        >
+                          全选
+                        </el-checkbox>
+                        <el-checkbox-group
+                          v-model="form[item.dataKey].typeList"
+                          class="flex flex-col"
+                          @change="(val:any)=>changeChecked(val,item.dataKey)"
+                        >
+                          <el-checkbox
+                            v-for="(i, index) in groupList[item.dataKey]"
+                            :key="index"
+                            :label="i"
+                          >
+                            {{ i }}
+                          </el-checkbox>
+                          <!-- <el-checkbox label="空白">空白</el-checkbox> -->
+                        </el-checkbox-group>
+                      </div>
                     </ElFormItem>
                     <ElFormItem>
                       <ElButton type="primary" @click="onSubmit(formRef, item.dataKey)">
                         确定
                       </ElButton>
+                      <ElButton @click="reset(item)">重置</ElButton>
                       <ElButton @click="visible[item.dataKey] = false">取消</ElButton>
                     </ElFormItem>
                   </ElForm>
@@ -299,6 +345,9 @@ const dialogVisible = ref(false)
 const filename = ref('默认名')
 const startY = ref(0)
 const startHeight = ref(0)
+const groupList = ref([]) as any
+const isIndeterminate = ref([]) as any
+const checkAll = ref([]) as any
 
 //用户数据反显(默认选中）
 const multipleTable = ref()
@@ -722,12 +771,18 @@ const columns = computed(() => {
     // 每次Header改变时都重新计算form
     form.value[item.value] = {
       sortType: '',
-      keyword: ''
+      keyword: '',
+      inputType: '1',
+      typeList: []
     }
-    form.value[`${item.value}-${index}`] = {
-      sortType: '',
-      keyword: ''
-    }
+    groupList.value[item.value] = []
+    isIndeterminate.value[item.value] = false
+    checkAll.value[item.value] = false
+    // form.value[`${item.value}-${index}`] = {
+    //   sortType: '',
+    //   keyword: '',
+    //   inputType:''
+    // }
     return {
       title: item.name,
       key: item.value,
@@ -782,37 +837,43 @@ const isNonEmptyString = (str: string) => {
   return str && str.trim().length > 0
 }
 
+// 重置
+const reset = (item: any) => {
+  data.value = tableData.tableList
+  sortClose(item.dataKey)
+}
+
 // 过滤弹窗提交
 const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
   // if (!formEl) return
   // 点击提交时 过滤
-  console.log(form.value, dataKey)
-
-  const { sortType, keyword } = form.value[dataKey]
-  if (!sortType && !isNonEmptyString(keyword)) {
+  const { sortType, keyword, inputType, typeList } = form.value[dataKey]
+  const isKeyword = isNonEmptyString(keyword)
+  if (!sortType && !isKeyword) {
     ElMessage({
       message: '请至少选择一种条件筛选',
       type: 'warning'
     })
     return
   }
+
   let existsList = tableData.tableList
-  if (isNonEmptyString(keyword)) {
-    // 全局检索
-    // existsList = existsList.slice().filter((item: any) => {
-    //   const arrValues = Object.values(item)
-    //   console.log('arrValues', arrValues,  arrValues.includes(keyword))
-    //   return arrValues.includes(keyword)
-    // })
-    // 单个key检索
+  // 选择器筛选
+  if (isKeyword && inputType && typeList.length > 0) {
     existsList = existsList.slice().filter((item: any) => {
       const str = item[dataKey]
-      return str ? str.includes(keyword) : false
+      if (typeList.includes('空白')) {
+        return str ? typeList.includes(str) : true
+      } else {
+        return str ? typeList.includes(str) : false
+      }
     })
   }
+
   // 当没有选择排序方式时直接返回
   if (!sortType) {
     data.value = existsList
+    sortClose(dataKey)
     return
   }
   // 升序/降序
@@ -821,7 +882,74 @@ const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
   } else {
     data.value = onSort(dataKey, existsList).reverse()
   }
+  sortClose(dataKey)
+}
+
+// 关闭搜索弹窗
+const sortClose = (dataKey: string) => {
   visible.value[dataKey] = false
+}
+
+// 选择类型 和输入框值改变时回调
+const setSelector = (dataKey: string) => {
+  const { keyword, inputType } = form.value[dataKey]
+  const isKeyword = isNonEmptyString(keyword)
+  if (!inputType || !isKeyword) {
+    groupList.value[dataKey] = []
+    return
+  }
+
+  let existsList = tableData.tableList
+  // 1. 包含  2. 不包含 3.等于 4. 不等于
+  if (isKeyword) {
+    const keywordString = keyword.trim()
+    switch (inputType) {
+      case '1':
+        existsList = existsList.slice().filter((item: any) => {
+          const str = item[dataKey]
+          return str ? str.includes(keywordString) : false
+        })
+        break
+      case '2':
+        existsList = existsList.slice().filter((item: any) => {
+          const str = item[dataKey]
+          return str ? !str.includes(keywordString) : true
+        })
+        break
+      case '3':
+        existsList = existsList.slice().filter((item: any) => {
+          const str = item[dataKey]
+          return str ? str === keywordString : false
+        })
+        break
+      case '4':
+        existsList = existsList.slice().filter((item: any) => {
+          const str = item[dataKey]
+          return str ? str !== keywordString : true
+        })
+        break
+    }
+    let arr = existsList.map((item: any) => {
+      return item[dataKey]
+    })
+    arr = arr.length > 0 ? [...arr, '空白'] : []
+    arr = arr.filter((item: any) => item)
+    groupList.value[dataKey] = Array.from(new Set(arr))
+  }
+}
+
+const handleCheckAllChange = (val: any, key: string) => {
+  // console.log(val, '全选value')
+  form.value[key].typeList = val ? groupList.value[key] : []
+  isIndeterminate.value[key] = false
+}
+
+const changeChecked = (value: any, key: string) => {
+  // console.log(value, '勾选value')
+  let checkedCount = value.length
+  checkAll.value[key] = checkedCount === groupList.value[key].length
+  isIndeterminate.value[key] =
+    checkedCount > 0 && checkedCount < groupList.value[key].length
 }
 
 const startResize = (event: MouseEvent) => {
