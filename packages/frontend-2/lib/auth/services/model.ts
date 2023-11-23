@@ -1,11 +1,14 @@
-import { InvalidLoginParametersError } from '~~/lib/auth/errors/errors'
-
-type TParams = {
+type TObjParameterList = {
   resourceId: string
   category?: string
 }
 
-export async function getObjParameterList(params: TParams) {
+type TSnapshot = {
+  resourceId: string
+  category?: string
+}
+
+export async function getObjParameterList(params: TObjParameterList) {
   const currentParams: Record<string, string> = {
     ...params
   }
@@ -34,4 +37,30 @@ export async function getObjParameterList(params: TParams) {
   } else {
     return { headerVOList: [], parameterData: [] }
   }
+}
+
+// 新增着色快照
+export async function setSnapshot(params: TSnapshot) {
+  const currentParams: Record<string, string> = {
+    ...params
+  }
+
+  // 构建包含参数的完整 URL
+  const url = `http://10.5.120.150:80/sp/snapshot/save`
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(params)
+  })
+  console.log('res====>', res)
+
+  // if (body.data) {
+  //   const data = body.data as { headerVOList: any; parameterData: any }
+  //   return data
+  // } else {
+  //   return { headerVOList: [], parameterData: [] }
+  // }
 }

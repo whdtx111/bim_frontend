@@ -311,10 +311,6 @@ const tableData =
     tableList: any
   }) || []
 
-const {
-  ui: { diff, tableHeight }
-} = useInjectedViewerState()
-
 interface menuStatus {
   type: string | null | undefined
   header: string | null | undefined
@@ -322,6 +318,7 @@ interface menuStatus {
 
 const { instance } = useInjectedViewer()
 const {
+  ui: { columnColor, tableHeight },
   viewer: { instance: instanceState }
 } = useInjectedViewerState()
 const { hideObjects, showObjects } = useFilterUtilities()
@@ -351,7 +348,7 @@ const checkAll = ref([]) as any
 
 //用户数据反显(默认选中）
 const multipleTable = ref()
-const columnColor = ref([]) as Ref<any[]>
+// const columnColor = ref([]) as Ref<any[]>
 
 watch(
   () => data.value,

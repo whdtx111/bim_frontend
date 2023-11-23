@@ -47,15 +47,22 @@
         </NuxtLink>
       </div>
       <div class="flex flex-row items-center">
-        <div v-tippy="'分享'">
-          <ElIcon
-            class="h-6 mx-2 cursor-pointer hover:text-primary"
-            size="24"
-            @click="copyUrl"
-          >
-            <Share />
-          </ElIcon>
-        </div>
+        <el-icon
+          v-tippy="'保存着色快照'"
+          class="h-6 mx-2 cursor-pointer hover:text-primary"
+          size="24"
+          @click="saveTint"
+        >
+          <CameraFilled />
+        </el-icon>
+        <ElIcon
+          v-tippy="'分享'"
+          class="h-6 mx-2 cursor-pointer hover:text-primary"
+          size="24"
+          @click="copyUrl"
+        >
+          <Share />
+        </ElIcon>
         <!-- <ElButton type="danger" :icon="User" />
         <ElButton type="info" :icon="Star" />
         <ElButton type="info" :icon="Share" /> -->
@@ -252,6 +259,7 @@
         </div>
       </div>
     </div>
+    <DialogTintDialog v-model:visible="showTintDialog"/>
   </div>
 </template>
 <script setup lang="ts">
@@ -313,6 +321,8 @@ const {
   diff: { enabled }
 } = useInjectedViewerInterfaceState()
 
+const showTintDialog = ref(false)
+
 const modelsShortcut = ref(
   `视图 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'm'])})`
 )
@@ -355,6 +365,12 @@ const copyUrl = () => {
     type: 'success'
   })
 }
+
+// 保存着色快照
+const saveTint = ()=>{
+  showTintDialog.value = true
+}
+
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'm', () => {
   toggleActiveControl('models')
 })

@@ -256,6 +256,7 @@ export type InjectableViewerState = Readonly<{
     selection: Ref<Nullable<Vector3>>
     categoryTreeWidth: Ref<number>
     tableHeight: Ref<number>
+    columnColor: Ref<any[]>
   }
   /**
    * State stored in the anchor string of the URL
@@ -814,6 +815,7 @@ function setupInterfaceState(
   const selection = ref(null as Nullable<Vector3>)
   const categoryTreeWidth = ref(320)
   const tableHeight = ref(240)
+  const columnColor = ref([])
   /**
    * THREADS
    */
@@ -845,6 +847,7 @@ function setupInterfaceState(
       viewerBusy,
       categoryTreeWidth,
       tableHeight,
+      columnColor,
       threads: {
         items: commentThreads,
         openThread: {

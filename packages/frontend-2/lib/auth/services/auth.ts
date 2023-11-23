@@ -44,17 +44,17 @@ async function resolveAccessCode(res: Response): Promise<string> {
     if (body.err) {
       const errMsg = isString(body.err)
         ? body.err
-        : body.message || 'An issue occurred while resolving access code'
+        : body.message || '解析访问代码时发生问题'
       throw new AuthFailedError(errMsg)
     }
 
-    throw new AuthFailedError('Authentication request unexpectedly did not redirect')
+    throw new AuthFailedError('身份验证请求意外没有重定向')
   }
 
   const redirectUrl = res.url
   const accessCode = new URL(redirectUrl).searchParams.get('access_code')
   if (!accessCode) {
-    throw new AuthFailedError('Unable to resolver access_code from auth response')
+    throw new AuthFailedError('无法从验证响应中解析access_code')
   }
 
   return accessCode
