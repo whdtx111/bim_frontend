@@ -45,7 +45,7 @@ export async function getObjParameterList(params: TObjParameterList) {
 // 新增着色快照
 export async function setSnapshot(params: TSnapshot) {
   // 构建包含参数的完整 URL
-  const url = `http://10.5.120.150:80/sp/snapshot/save`
+  const url = `http://10.5.58.132:30318/sp/snapshot/save`
 
   const res = await fetch(url, {
     method: 'POST',
@@ -72,11 +72,11 @@ export async function getSnapshot(params: { commitId: string }) {
     .join('&')
 
   // 构建包含参数的完整 URL
-  const url = `http://10.5.120.150:80/sp/snapshot/detail?${queryString}`
+  const url = `http://10.5.58.132:30318/sp/snapshot/detail?${queryString}`
 
   const res = await fetch(url)
   const body = await res.json()
-  return body
+  return body.data
 }
 
 // 删除着色快照
@@ -92,7 +92,7 @@ export async function removeSnapshot(params: { snapshotUid: string }) {
     .join('&')
 
   // 构建包含参数的完整 URL
-  const url = `http://10.5.120.150:80/sp/snapshot/remove?${queryString}`
+  const url = `http://10.5.58.132:30318/sp/snapshot/remove?${queryString}`
 
   const res = await fetch(url)
   const body = await res.json()
