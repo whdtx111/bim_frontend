@@ -79,9 +79,8 @@ const closeDialog = () => {
 }
 
 const setSnapshotDetail = async (formData: TFormData) => {
-  const { name } = formData.value
+  const { name } = formData
   const colorArr = columnColor.value
-  const list = resourceItems.value.map((x) => x.versionId as string)
   const snapshotList = []
   for (const key in colorArr) {
     snapshotList.push({
@@ -89,25 +88,43 @@ const setSnapshotDetail = async (formData: TFormData) => {
       colorValue: colorArr[key]
     })
   }
+  if (snapshotList.length < 0) {
+    ElMessage({
+      message: '没有着色数据，请着色后再保存',
+      type: 'warning'
+    })
+    return
+  }
   for (let index = 0; index < resourceItems.value.length; index++) {
     const resouceID = resourceItems.value[index].versionId as string
-    const temp = await setSnapshot({
+    const res = await setSnapshot({
       snapshotName: name,
       commitId: resouceID,
       streamId: projectId.value,
-      userId: user.value.id,
+      userId: user?.value?.id,
       snapshotList
     })
+    if (res.code === 200) {
+      ElMessage({
+        message: '保存成功',
+        type: 'success'
+      })
+    } else {
+      ElMessage({
+        message: res.msg || '保存失败',
+        type: 'warning'
+      })
+    }
   }
-  if (!formEl) return
-  formEl.value.resetFields()
+  if (!formRef) return
+  formRef?.value?.resetFields()
 }
 
 const submitForm = async (formEl: FormInstance | undefined) => {
   const { name } = formData.value
   if (name) {
     loading.value = true
-    setSnapshotDetail(formData)
+    setSnapshotDetail({ name })
     closeDialog()
   } else {
     ElMessage({

@@ -131,6 +131,14 @@
       >
         <ElIcon :size="20"><Tickets /></ElIcon>
       </ViewerControlsButtonToggle>
+
+      <ViewerControlsButtonToggle
+        v-tippy="'着色配置'"
+        :active="activeControl === 'coloer'"
+        @click="toggleActiveControl('coloer')"
+      >
+        <ElIcon :size="20"><BrushFilled /></ElIcon>
+      </ViewerControlsButtonToggle>
       <!-- TODO: direct add comment -->
       <!-- <ViewerCommentsDirectAddComment v-show="activeControl === 'comments'" /> -->
     </div>
@@ -240,7 +248,12 @@
         v-if="resourceItems.length !== 0 && activeControl === 'filters'"
         class="pointer-events-auto"
       />
-
+      <!-- 着色配置列表 -->
+      <ViewerColoerList
+        v-if="resourceItems.length !== 0 && activeControl === 'coloer'"
+        class="pointer-events-auto"
+        @close="activeControl = 'none'"
+      />
       <!-- Empty state -->
       <div v-if="resourceItems.length === 0">
         <div class="flex items-center py-3 px-2">
@@ -259,7 +272,7 @@
         </div>
       </div>
     </div>
-    <DialogTintDialog v-model:visible="showTintDialog"/>
+    <DialogTintDialog v-model:visible="showTintDialog" />
   </div>
 </template>
 <script setup lang="ts">
@@ -313,6 +326,7 @@ type ActiveControl =
   | 'tree'
   | 'isStructure'
   | 'showTable'
+  | 'coloer'
 const openAddModel = ref(false)
 
 const activeControl = ref<ActiveControl>('models')
@@ -367,7 +381,7 @@ const copyUrl = () => {
 }
 
 // 保存着色快照
-const saveTint = ()=>{
+const saveTint = () => {
   showTintDialog.value = true
 }
 
