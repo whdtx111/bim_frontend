@@ -1,7 +1,25 @@
 <template>
   <ViewerLayoutPanel @close="$emit('close')">
     <template #actions>
-      <FormButton text size="xs">着色配置列表</FormButton>
+      <FormButton
+        size="xs"
+        text
+        :icon-left="PlusIcon"
+        :disabled="!currentRow"
+        @click="setObjectColors"
+      >
+        应用
+      </FormButton>
+      <FormButton
+        size="xs"
+        text
+        :color="'secondary'"
+        :icon-left="MinusIcon"
+        :disabled="!currentRow"
+        @click="removeObjectColors"
+      >
+        删除
+      </FormButton>
     </template>
     <div class="flex flex-col px-1">
       <el-table
@@ -10,7 +28,9 @@
         empty-text="暂无数据"
         size="small"
         :show-overflow-tooltip="true"
+        highlight-current-row
         @row-contextmenu="rowContextmenu"
+        @current-change="handleCurrentChange"
       >
         <el-table-column
           v-for="(item, index) in columns"
@@ -30,6 +50,7 @@ import {
 } from '~~/lib/viewer/composables/setup'
 import { getSnapshot, removeSnapshot } from '~~/lib/auth/services/model'
 import ContextMenu from '@imengyu/vue3-context-menu'
+import { MinusIcon, PlusIcon } from '@heroicons/vue/24/outline'
 
 const { instance } = useInjectedViewer()
 const {
@@ -38,6 +59,8 @@ const {
     response: { resourceItems }
   }
 } = useInjectedViewerState()
+const currentRow = ref()
+
 const columns = [
   {
     title: '配置名称',
@@ -65,6 +88,10 @@ const columns = [
   // }
 ]
 
+const handleCurrentChange = (val: any) => {
+  currentRow.value = val
+}
+
 const getList = async () => {
   let list = [] as any
   for (let index = 0; index < resourceItems.value.length; index++) {
@@ -87,35 +114,44 @@ const rowContextmenu = (row: any, column: any, e: any) => {
       {
         label: '删除',
         onClick: async () => {
-          const res = await removeSnapshot({ snapshotUid })
-          if (res.code === 200) {
-            ElMessage({
-              message: '删除成功',
-              type: 'success'
-            })
-            getList()
-          } else {
-            ElMessage({
-              message: res.msg || '删除失败',
-              type: 'warning'
-            })
-          }
+          removeObjectColors()
         }
       },
       {
         label: '应用配置',
         onClick: () => {
-          const groups = snapshotList.map((item: any) => {
-            return {
-              objectIds: [item.objId],
-              color: item.colorValue
-            }
-          })
-          instance.setUserObjectColors(groups)
+          setObjectColors()
         }
       }
     ]
   })
+}
+const setObjectColors = () => {
+  const { snapshotList } = currentRow.value
+  const groups = snapshotList.map((item: any) => {
+    return {
+      objectIds: [item.objId],
+      color: item.colorValue
+    }
+  })
+  instance.setUserObjectColors(groups)
+}
+
+const removeObjectColors = async () => {
+  const { snapshotUid } = currentRow.value
+  const res = await removeSnapshot({ snapshotUid })
+  if (res.code === 200) {
+    ElMessage({
+      message: '删除成功',
+      type: 'success'
+    })
+    getList()
+  } else {
+    ElMessage({
+      message: res.msg || '删除失败',
+      type: 'warning'
+    })
+  }
 }
 onMounted(async () => {
   getList()
