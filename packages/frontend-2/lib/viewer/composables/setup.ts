@@ -257,6 +257,7 @@ export type InjectableViewerState = Readonly<{
     categoryTreeWidth: Ref<number>
     tableHeight: Ref<number>
     columnColor: Ref<any[]>
+    colorTableData: Ref<any[]>
   }
   /**
    * State stored in the anchor string of the URL
@@ -816,6 +817,7 @@ function setupInterfaceState(
   const categoryTreeWidth = ref(320)
   const tableHeight = ref(240)
   const columnColor = ref([])
+  const colorTableData = ref([])
   /**
    * THREADS
    */
@@ -848,6 +850,7 @@ function setupInterfaceState(
       categoryTreeWidth,
       tableHeight,
       columnColor,
+      colorTableData,
       threads: {
         items: commentThreads,
         openThread: {

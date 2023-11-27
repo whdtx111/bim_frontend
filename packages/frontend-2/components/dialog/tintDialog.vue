@@ -37,12 +37,13 @@ import { setSnapshot } from '~~/lib/auth/services/model'
 import { useQuery } from '@vue/apollo-composable'
 import { profileEditDialogQuery } from '~~/lib/user/graphql/queries'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
+import { getSnapshot } from '~~/lib/auth/services/model'
 
 const route = useRoute()
 const projectId = computed(() => route.params.id as string)
 
 const {
-  ui: { columnColor },
+  ui: { columnColor, colorTableData },
   resources: {
     response: { resourceItems, project }
   }
@@ -109,6 +110,7 @@ const setSnapshotDetail = async (formData: TFormData) => {
         message: '保存成功',
         type: 'success'
       })
+      getList()
     } else {
       ElMessage({
         message: res.msg || '保存失败',
@@ -133,7 +135,15 @@ const submitForm = async (formEl: FormInstance | undefined) => {
     })
   }
 }
-const getList = async () => {}
+const getList = async () => {
+  let list = [] as any
+  for (let index = 0; index < resourceItems.value.length; index++) {
+    const resouceID = resourceItems.value[index].versionId as string
+    const res = await getSnapshot({ commitId: resouceID })
+    list = [...list, ...res]
+  }
+  colorTableData.value = list
+}
 
 defineExpose({
   closeDialog

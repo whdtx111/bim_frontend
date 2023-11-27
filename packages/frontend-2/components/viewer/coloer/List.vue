@@ -5,7 +5,7 @@
     </template>
     <div class="flex flex-col px-1">
       <el-table
-        :data="tableData"
+        :data="colorTableData"
         style="width: 100%"
         empty-text="暂无数据"
         size="small"
@@ -31,9 +31,9 @@ import {
 import { getSnapshot, removeSnapshot } from '~~/lib/auth/services/model'
 import ContextMenu from '@imengyu/vue3-context-menu'
 
-const tableData = ref([])
 const { instance } = useInjectedViewer()
 const {
+  ui: { colorTableData },
   resources: {
     response: { resourceItems }
   }
@@ -72,7 +72,7 @@ const getList = async () => {
     const res = await getSnapshot({ commitId: resouceID })
     list = [...list, ...res]
   }
-  tableData.value = list
+  colorTableData.value = list
 }
 
 // 右键事件
