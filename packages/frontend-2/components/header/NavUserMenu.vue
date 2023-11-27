@@ -43,7 +43,7 @@
               <UserAvatar :user="activeUser" size="sm" class="mr-1" />
             </NuxtLink>
           </MenuItem>
-
+<!-- 
           <MenuItem v-slot="{ active }">
             <NuxtLink
               :class="[
@@ -55,7 +55,7 @@
               {{ isDarkTheme ? '明主题' : '暗主题' }}
               <Icon class="w-5 h-5 mr-2" />
             </NuxtLink>
-          </MenuItem>
+          </MenuItem> -->
           <!-- <MenuItem v-if="activeUser" v-slot="{ active }">
             <NuxtLink
               :class="[
