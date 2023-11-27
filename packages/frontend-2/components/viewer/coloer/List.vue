@@ -29,7 +29,6 @@
         size="small"
         :show-overflow-tooltip="true"
         highlight-current-row
-        @row-contextmenu="rowContextmenu"
         @current-change="handleCurrentChange"
       >
         <el-table-column
@@ -49,7 +48,6 @@ import {
   useInjectedViewer
 } from '~~/lib/viewer/composables/setup'
 import { getSnapshot, removeSnapshot } from '~~/lib/auth/services/model'
-import ContextMenu from '@imengyu/vue3-context-menu'
 import { MinusIcon, PlusIcon } from '@heroicons/vue/24/outline'
 
 const { instance } = useInjectedViewer()
@@ -102,30 +100,6 @@ const getList = async () => {
   colorTableData.value = list
 }
 
-// 右键事件
-const rowContextmenu = (row: any, column: any, e: any) => {
-  const { snapshotUid, snapshotList } = row
-  e.preventDefault()
-  ContextMenu.showContextMenu({
-    closeWhenScroll: false,
-    x: e.x,
-    y: e.y,
-    items: [
-      {
-        label: '删除',
-        onClick: async () => {
-          removeObjectColors()
-        }
-      },
-      {
-        label: '应用配置',
-        onClick: () => {
-          setObjectColors()
-        }
-      }
-    ]
-  })
-}
 const setObjectColors = () => {
   const { snapshotList } = currentRow.value
   const groups = snapshotList.map((item: any) => {
