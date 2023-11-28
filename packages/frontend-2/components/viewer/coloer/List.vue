@@ -20,6 +20,8 @@
       >
         删除
       </FormButton>
+
+      <FormButton size="xs" text @click="resetObjectColors">重置</FormButton>
     </template>
     <div class="flex flex-col px-1">
       <el-table
@@ -52,7 +54,7 @@ import { MinusIcon, PlusIcon } from '@heroicons/vue/24/outline'
 
 const { instance } = useInjectedViewer()
 const {
-  ui: { colorTableData },
+  ui: { colorTableData, columnColor },
   resources: {
     response: { resourceItems }
   }
@@ -127,6 +129,13 @@ const removeObjectColors = async () => {
     })
   }
 }
+
+// 重置
+const resetObjectColors = () => {
+  instance.setUserObjectColors([])
+  columnColor.value = []
+}
+
 onMounted(async () => {
   getList()
 })
