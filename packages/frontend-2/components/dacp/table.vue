@@ -691,9 +691,16 @@ const setModelColoer = async () => {
 }
 const colorChange = (value: string, scope: any) => {
   if (value) {
-    // 实例所有节点
-    const objectIds = [scope.row.id]
-    instance.setUserObjectColors([{ objectIds, color: value }])
+    const id = scope.row.id
+    const objectIds = [id]
+    // 先保存着色
+    columnColor.value[id] = value
+     const groups = []
+    for (const key in columnColor.value) {
+      groups.push({ objectIds: [key], color: columnColor.value[key] })
+    }
+    instance.setUserObjectColors(groups)
+    // instance.setUserObjectColors([{ objectIds, color: value }])
     instanceState.zoom(objectIds)
   }
 }
