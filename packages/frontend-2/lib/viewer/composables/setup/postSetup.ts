@@ -686,7 +686,6 @@ function useDiffingIntegration() {
     (val) => {
       if (!hasInitialLoadFired.value) return
       if (!state.ui.diff.result.value) return
-
       state.viewer.instance.setDiffTime(state.ui.diff.result.value, val)
     }
   )

@@ -55,7 +55,7 @@ export default defineNuxtConfig({
     lodash: 'lodash-es',
     '@vue/apollo-composable': '@speckle/vue-apollo-composable'
   },
-
+  plugins: [{ src: './plugins/colorpicker.ts', mode: 'client' }],
   vite: {
     resolve: {
       alias: [{ find: /^lodash$/, replacement: 'lodash-es' }],
@@ -75,7 +75,6 @@ export default defineNuxtConfig({
         // allow: ['/home/fabis/Code/random/vue-apollo/']
       }
     },
-
     build: {
       rollupOptions: {
         output: <OutputOptions>{

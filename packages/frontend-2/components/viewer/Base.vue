@@ -2,14 +2,43 @@
   <div @contextmenu="onContextMenu($event)">
     <div ref="rendererparent" class="absolute w-full h-full"></div>
   </div>
+  <ContextMenu
+    v-model:show="rightMenushow"
+    :options="optionsComponent"
+    @close="menuClose"
+  >
+    <ContextMenuItem label="隐藏选中物体" @click="hideObject" />
+    <ContextMenuItem label="隔离选中物体" @click="isolatedObject" />
+    <ContextMenuItem label="聚焦到选中物体" @click="focusObject" />
+    <ContextMenuItem label="更改颜色" @click="showColorpicker" />
+    <ContextMenuItem label="重置" @click="resetFilters" />
+  </ContextMenu>
+  <ElDialog
+    v-model="dialogVisible"
+    width="276px"
+    style="--el-dialog-padding-primary: 0px"
+  >
+    <ColorPicker v-model:pureColor="pureColor" v-bind="colorpickerArgs" />
+    <template #footer>
+      <span class="dialog-footer">
+        <ElButton
+          type="primary"
+          style="margin-bottom: 5px; margin-top: -15px; margin-right: 20px"
+          @click="confirmColor"
+        >
+          关闭
+        </ElButton>
+      </span>
+    </template>
+  </ElDialog>
 </template>
 <script setup lang="ts">
+import { conforms } from 'lodash-es'
 import {
   useInjectedViewer,
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
 import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
-import ContextMenu from '@imengyu/vue3-context-menu'
 
 const rendererparent = ref<HTMLElement>()
 const {
@@ -25,49 +54,77 @@ const {
 
 const {
   ui: {
+    columnColor,
     filters: { selectedObjects }
   },
   viewer: { instance }
 } = useInjectedViewerState()
 
+const pureColor = ref('409EFF')
+const rightMenushow = ref(false)
+const dialogVisible = ref(false)
+const optionsComponent = ref({
+  iconFontClass: 'iconfont',
+  customClass: 'class-a',
+  zIndex: 13,
+  minWidth: 230,
+  x: 500,
+  y: 200
+})
+const colorpickerArgs = ref({
+  isWidget: true,
+  format: 'hex',
+  shape: 'circle',
+  useType: 'pure',
+  disableAlpha: true
+})
+const selectIds = computed(() => selectedObjects.value.map((obj) => String(obj.id)))
+
+watch(
+  () => pureColor.value,
+  (val) => {
+    for (const id of selectIds.value) {
+      columnColor.value[id] = pureColor.value
+    }
+    instance.setUserObjectColors([
+      { objectIds: selectIds.value, color: pureColor.value }
+    ])
+  }
+)
+
+const confirmColor = () => {
+  dialogVisible.value = false
+}
+
+const showColorpicker = () => {
+  if (selectIds.value.length === 0) {
+    return
+  }
+  if (columnColor.value) {
+    const color = columnColor.value[selectIds.value[0]]
+    if (color) {
+      pureColor.value = color
+    }
+  }
+  dialogVisible.value = true
+}
+
+const hideObject = () => {
+  hiddenObjectIds.value = [...hiddenObjectIds.value, ...selectIds.value]
+}
+const isolatedObject = () => {
+  isolatedObjectIds.value = [...selectIds.value]
+}
+const focusObject = () => {
+  instance.zoom([...selectIds.value])
+}
+
 const onContextMenu = (e: MouseEvent) => {
   //prevent the browser's default menu
   e.preventDefault()
-  //show our menu
-  ContextMenu.showContextMenu({
-    closeWhenScroll: false,
-    x: e.x,
-    y: e.y,
-    items: [
-      {
-        label: '隐藏选中物体',
-        onClick: () => {
-          const selectIds = selectedObjects.value.map((obj) => String(obj.id))
-          hiddenObjectIds.value = [...hiddenObjectIds.value, ...selectIds]
-        }
-      },
-      {
-        label: '隔离选中物体',
-        onClick: () => {
-          const selectIds = selectedObjects.value.map((obj) => String(obj.id))
-          isolatedObjectIds.value = [...selectIds]
-        }
-      },
-      {
-        label: '聚焦到选中物体',
-        onClick: () => {
-          const selectIds = selectedObjects.value.map((obj) => String(obj.id))
-          instance.zoom([...selectIds])
-        }
-      },
-      {
-        label: '重置',
-        onClick: () => {
-          resetFilters()
-        }
-      }
-    ]
-  })
+  optionsComponent.value.x = e.x
+  optionsComponent.value.y = e.y
+  rightMenushow.value = true
 }
 
 onMounted(async () => {
