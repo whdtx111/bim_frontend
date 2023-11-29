@@ -7,5 +7,6 @@ export const useTourStageState = () =>
     showViewerControls: true,
     showTour: false,
     isShowTable: true,
-    isStructure: true
+    isStructure: true,
+    isReview: false
   }))

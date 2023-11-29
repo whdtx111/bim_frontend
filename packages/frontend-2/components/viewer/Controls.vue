@@ -208,6 +208,14 @@
 
         <!-- Settings -->
         <ViewerSettingsMenu v-tippy="'设置'" />
+        <!-- 开启/关闭评论 -->
+        <div
+          class="w-10 h-10 flex items-center justify-center rounded-full mr-2 cursor-pointer bg-blue-500"
+          @click="setReview"
+        >
+          <el-icon v-show="!tourStage.isReview" color="#ffffff"><Comment /></el-icon>
+          <el-icon v-show="tourStage.isReview" color="#ffffff"><CloseBold /></el-icon>
+        </div>
       </ViewerControlsButtonGroup>
     </div>
     <div
@@ -383,6 +391,10 @@ const copyUrl = () => {
 // 保存着色快照
 const saveTint = () => {
   showTintDialog.value = true
+}
+
+const setReview = () => {
+  tourStage.value.isReview = !tourStage.value.isReview
 }
 
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'm', () => {
