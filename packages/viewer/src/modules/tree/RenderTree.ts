@@ -1,17 +1,16 @@
 import { Box3, Matrix4 } from 'three'
-import { GeometryConverter, SpeckleType } from '../converter/GeometryConverter'
 import { TreeNode, WorldTree } from './WorldTree'
 import Materials from '../materials/Materials'
 import { NodeRenderData, NodeRenderView } from './NodeRenderView'
 import { Geometry } from '../converter/Geometry'
 import Logger from 'js-logger'
+import { GeometryConverter, SpeckleType } from '../loaders/GeometryConverter'
 
 export class RenderTree {
   private tree: WorldTree
   private root: TreeNode
   private _treeBounds: Box3 = new Box3()
   private cancel = false
-
   public get treeBounds(): Box3 {
     return this._treeBounds
   }
@@ -25,26 +24,14 @@ export class RenderTree {
     this.root = subtreeRoot
   }
 
-  public buildRenderTree() {
-    this.tree.walk((node: TreeNode): boolean => {
-      const rendeNode = this.buildRenderNode(node)
+  public buildRenderTree(geometryConverter: GeometryConverter): Promise<boolean> {
+    const p = this.tree.walkAsync((node: TreeNode): boolean => {
+      const rendeNode = this.buildRenderNode(node, geometryConverter)
       node.model.renderView = rendeNode ? new NodeRenderView(rendeNode) : null
       this.applyTransforms(node)
-      return true
-    })
-  }
-
-  public buildRenderTreeAsync(priority: number): Promise<boolean> {
-    const p = this.tree.walkAsync(
-      (node: TreeNode): boolean => {
-        const rendeNode = this.buildRenderNode(node)
-        node.model.renderView = rendeNode ? new NodeRenderView(rendeNode) : null
-        this.applyTransforms(node)
-        return !this.cancel
-      },
-      this.root,
-      priority
-    )
+      if (!node.model.instanced) geometryConverter.disposeNodeGeometryData(node.model)
+      return !this.cancel
+    }, this.root)
     return p
   }
 
@@ -61,28 +48,29 @@ export class RenderTree {
         )
         node.model.renderView.computeAABB()
         this._treeBounds.union(node.model.renderView.aabb)
-
-        if (!GeometryConverter.keepGeometryData) {
-          GeometryConverter.disposeNodeGeometryData(node.model)
-        }
       } else if (node.model.renderView.hasMetadata) {
         node.model.renderView.renderData.geometry.bakeTransform.premultiply(transform)
       }
     }
   }
 
-  private buildRenderNode(node: TreeNode): NodeRenderData {
+  private buildRenderNode(
+    node: TreeNode,
+    geometryConverter: GeometryConverter
+  ): NodeRenderData {
     let ret: NodeRenderData = null
-    const geometryData = GeometryConverter.convertNodeToGeometryData(node.model)
+    const geometryData = geometryConverter.convertNodeToGeometryData(node.model)
     if (geometryData) {
       const renderMaterialNode = this.getRenderMaterialNode(node)
       const displayStyleNode = this.getDisplayStyleNode(node)
       ret = {
         id: node.model.id,
-        speckleType: GeometryConverter.getSpeckleType(node.model),
+        subtreeId: node.model.subtreeId,
+        speckleType: geometryConverter.getSpeckleType(node.model),
         geometry: geometryData,
         renderMaterial: Materials.renderMaterialFromNode(
-          renderMaterialNode || displayStyleNode
+          renderMaterialNode || displayStyleNode,
+          node
         ),
         /** Line-type geometry can also use a renderMaterial*/
         displayStyle: Materials.displayStyleFromNode(
@@ -169,8 +157,8 @@ export class RenderTree {
     if (
       node.model.atomic &&
       node.model.renderView &&
-      GeometryConverter.getSpeckleType(node.model) !== SpeckleType.RevitInstance &&
-      GeometryConverter.getSpeckleType(node.model) !== SpeckleType.BlockInstance
+      node.model.renderView.renderData.speckleType !== SpeckleType.RevitInstance &&
+      node.model.renderView.renderData.speckleType !== SpeckleType.BlockInstance
     ) {
       return [node.model.renderView]
     }
@@ -189,8 +177,8 @@ export class RenderTree {
     if (
       node.model.atomic &&
       node.model.renderView &&
-      GeometryConverter.getSpeckleType(node.model) !== SpeckleType.RevitInstance &&
-      GeometryConverter.getSpeckleType(node.model) !== SpeckleType.BlockInstance
+      node.model.renderView.renderData.speckleType !== SpeckleType.RevitInstance &&
+      node.model.renderView.renderData.speckleType !== SpeckleType.BlockInstance
     ) {
       return [node]
     }
@@ -211,21 +199,28 @@ export class RenderTree {
   }
 
   public getRenderViewsForNodeId(id: string): NodeRenderView[] {
-    const node = this.tree.findId(id)
-    if (!node) {
+    const nodes = this.tree.findId(id)
+    if (!nodes) {
       Logger.warn(`Id ${id} does not exist`)
       return null
     }
-    return this.getRenderViewsForNode(node)
+    const ret = []
+    nodes.forEach((node: TreeNode) => {
+      ret.push(...this.getRenderViewsForNode(node, node))
+    })
+    return ret
   }
 
   public getRenderViewForNodeId(id: string): NodeRenderView {
-    const node = this.tree.findId(id)
-    if (!node) {
+    const nodes = this.tree.findId(id)
+    if (!nodes) {
       Logger.warn(`Id ${id} does not exist`)
       return null
     }
-    return node.model.renderView
+    if (nodes.length > 1) {
+      Logger.warn(`Multiple nodes with ${id} found. Returning first only`)
+    }
+    return nodes[0].model.renderView
   }
 
   public purge() {
