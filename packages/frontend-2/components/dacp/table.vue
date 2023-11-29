@@ -427,7 +427,8 @@ const classSubmit = (val: any) => {
   }
   // 根据header key 重新整理数据结构
   // type : 2- 按照相同值整理归纳
-  const list = tableData.tableList
+  const list = onSort(header, tableData.tableList)
+
   if (header) {
     if (type === '1') {
       const extent = Number(groupLength)
@@ -457,12 +458,13 @@ const classSubmit = (val: any) => {
           alikeJson[item[header]] = [item]
         }
       })
-      result = Object.values(alikeJson).reduce((acc: any, curr: any) => {
+            result = Object.values(alikeJson).reduce((acc: any, curr: any) => {
         shrinkList.value[curr.id] = false
         const titleName = `${headerName}： ${curr[0][header]}`
         acc.push({ ...curr[0], children: curr, titleName })
         return acc
       }, [])
+      result = onSort(header, result)
     } else if (type === '3') {
       if (!groupNum) {
         ElMessage({
@@ -481,8 +483,6 @@ const classSubmit = (val: any) => {
         })
         return
       }
-
-      list.sort((a: any, b: any) => a[header] - b[header]) // 对数组进行排序
 
       let intervals = []
       let currentInterval = [
@@ -695,7 +695,7 @@ const colorChange = (value: string, scope: any) => {
     const objectIds = [id]
     // 先保存着色
     columnColor.value[id] = value
-     const groups = []
+    const groups = []
     for (const key in columnColor.value) {
       groups.push({ objectIds: [key], color: columnColor.value[key] })
     }
@@ -729,7 +729,7 @@ const handleSelectionChange = (val: any, row: any) => {
 }
 
 const handleAllSelectionChange = (val: any) => {
-  const arr = val.map((item: any) => {
+    const arr = val.map((item: any) => {
     return item.id
   })
   const dataList = data.value.map((item: any) => {
