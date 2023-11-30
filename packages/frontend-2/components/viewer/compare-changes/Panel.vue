@@ -7,7 +7,7 @@
     </template>
     <div class="flex flex-col space-y-2 text-sm p-2">
       <div class="text-xs bg-blue-500/20 text-primary p-1 rounded">
-        这是一个实验性的功能。
+        这是一个实验性的功能。1
       </div>
       <div class="flex space-x-2">
         <div class="grow w-1/2">
@@ -159,7 +159,7 @@ const unchanged = computed(() => {
 })
 const unchangedIds = computed(() => unchanged.value.map((o) => o.id as string))
 const modified = computed(() => {
-    const mapped = diffState.result.value?.modified.map((tuple) => {
+  const mapped = diffState.result.value?.modified.map((tuple) => {
     return [tuple[0].model.raw as SpeckleObject, tuple[1].model.raw as SpeckleObject]
   })
   return uniqBy(mapped, (tuple) => tuple[0].id)
