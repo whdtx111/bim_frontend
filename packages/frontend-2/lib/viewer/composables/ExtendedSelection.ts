@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2023-11-27 17:32:12
+ * @lastTime : 2023-11-30 11:27:22
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
@@ -21,6 +21,7 @@ import {
   SelectionExtension,
   Vector3
 } from '@speckle/viewer'
+import { vector } from 'echarts'
 import { Object3D } from 'three'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls'
 
@@ -29,12 +30,24 @@ export class ExtendedSelection extends SelectionExtension {
   private dummyAnchor: Object3D = new Object3D()
   /** Stock three.js gizmo */
   private transformControls: TransformControls = null
+  private isOpenDummyAnchor = false
 
   public init() {
     /** We set the layers to PROPS so that the viewer regular pipeline ignores it */
     this.dummyAnchor.layers.set(ObjectLayers.PROPS)
     this.viewer.getRenderer().scene.add(this.dummyAnchor)
     this.initGizmo()
+  }
+
+  public toggleGizmo(visible: boolean) {
+    this.isOpenDummyAnchor = visible
+  }
+
+  public resetObject() {
+    for (const k in this.selectionRvs) {
+      const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
+      batchObject.transformTRS(new Vector3(), undefined, undefined, undefined)
+    }
   }
 
   public selectObjects(ids: Array<string>, multiSelect = false) {
@@ -101,6 +114,7 @@ export class ExtendedSelection extends SelectionExtension {
    *  to getting selected
    */
   private updateGizmo(attach: boolean) {
+    if (!this.isOpenDummyAnchor) return
     const box = new Box3()
     for (const k in this.selectionRvs) {
       const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])

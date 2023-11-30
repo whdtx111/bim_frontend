@@ -237,6 +237,7 @@ export class LegacyViewer extends Viewer {
 
   public resetFilters(): Promise<FilteringState> {
     return new Promise<FilteringState>((resolve) => {
+      //   resolve(this.filtering.resetFilters())
       resolve(this.filtering.resetFilters())
     })
   }

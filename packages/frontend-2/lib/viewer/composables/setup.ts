@@ -320,10 +320,12 @@ function createViewerData(): CachedViewerState {
 
   const viewer = new LegacyViewer(container, DefaultViewerParams)
   const initPromise = viewer.init()
+  window['_app'] = viewer
 
   const extendedSelection = viewer.createExtension(ExtendedSelection)
+  viewer['selection'] = extendedSelection
   extendedSelection.init()
-
+  extendedSelection.toggleGizmo(true)
   return {
     instance: viewer,
     container,
