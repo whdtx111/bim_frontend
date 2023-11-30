@@ -47,14 +47,14 @@
         </NuxtLink>
       </div>
       <div class="flex flex-row items-center">
-        <el-icon
+        <ElIcon
           v-tippy="'保存着色快照'"
           class="h-6 mx-2 cursor-pointer hover:text-primary"
           size="24"
           @click="saveTint"
         >
           <CameraFilled />
-        </el-icon>
+        </ElIcon>
         <ElIcon
           v-tippy="'分享'"
           class="h-6 mx-2 cursor-pointer hover:text-primary"
@@ -72,6 +72,13 @@
     <div
       class="absolute z-20 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[7.2rem]"
     >
+      <ViewerControlsButtonToggle
+        v-tippy="testShortcut"
+        :active="activeControl === 'models'"
+        @click="test"
+      >
+        <CubeIcon class="h-5 w-5" />
+      </ViewerControlsButtonToggle>
       <!-- 视图 -->
       <ViewerControlsButtonToggle
         v-tippy="modelsShortcut"
@@ -203,6 +210,17 @@
         <!-- Explosion -->
         <ViewerExplodeMenu v-tippy="'爆炸'" />
 
+        <!-- Move -->
+        <ViewerControlsButtonToggle
+          v-tippy="移动"
+          flat
+          secondary
+          :active="isMoveEnabled"
+          @click="toggleMove()"
+        >
+          <ScissorsIcon class="h-5 w-5" />
+        </ViewerControlsButtonToggle>
+
         <!-- Views -->
         <ViewerViewsMenu v-tippy="'摄像机'" />
 
@@ -213,8 +231,8 @@
           class="w-10 h-10 flex items-center justify-center rounded-full mr-2 cursor-pointer bg-blue-500"
           @click="setReview"
         >
-          <el-icon v-show="!tourStage.isReview" color="#ffffff"><Comment /></el-icon>
-          <el-icon v-show="tourStage.isReview" color="#ffffff"><CloseBold /></el-icon>
+          <ElIcon v-show="!tourStage.isReview" color="#ffffff"><Comment /></ElIcon>
+          <ElIcon v-show="tourStage.isReview" color="#ffffff"><CloseBold /></ElIcon>
         </div>
       </ViewerControlsButtonGroup>
     </div>
@@ -310,9 +328,10 @@ import { useClipboard } from '@vueuse/core'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 const {
-  ui: { categoryTreeWidth, tableHeight }
+  ui: { categoryTreeWidth, tableHeight },
+  viewer: { instance }
 } = useInjectedViewerState()
-
+const isMoveEnabled = ref(false)
 // import { Share, Star, User } from '@element-plus/icons-vue'
 let lastCategoryTreeWidth = 0
 const tourStage = useTourStageState()
@@ -344,6 +363,15 @@ const {
 } = useInjectedViewerInterfaceState()
 
 const showTintDialog = ref(false)
+
+const toggleMove = () => {
+  isMoveEnabled.value = !isMoveEnabled.value
+  instance.selection.toggleGizmo(isMoveEnabled.value)
+}
+
+const testShortcut = ref(
+  `测试 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'q'])})`
+)
 
 const modelsShortcut = ref(
   `视图 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'm'])})`
