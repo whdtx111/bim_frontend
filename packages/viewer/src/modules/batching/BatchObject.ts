@@ -183,4 +183,18 @@ export class BatchObject {
     )
     this.transformDirty = true
   }
+
+  public transformSet(translation?: VectorLike) {
+    let T: Matrix4 = BatchObject.matBuff0.identity()
+
+    if (translation) {
+      T = BatchObject.matBuff0.makeTranslation(
+        translation.x,
+        translation.y,
+        translation.z
+      )
+      BatchObject.translationBuff.set(translation.x, translation.y, translation.z)
+    }
+    this.transform.premultiply(T)
+  }
 }

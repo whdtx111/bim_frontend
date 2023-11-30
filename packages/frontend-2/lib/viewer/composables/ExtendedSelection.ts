@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2023-11-30 11:27:22
+ * @lastTime : 2023-11-30 15:17:48
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
@@ -48,6 +48,7 @@ export class ExtendedSelection extends SelectionExtension {
       const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
       batchObject.transformTRS(new Vector3(), undefined, undefined, undefined)
     }
+    this.clearSelection()
   }
 
   public selectObjects(ids: Array<string>, multiSelect = false) {
