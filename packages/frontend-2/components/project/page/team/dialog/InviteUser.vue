@@ -9,7 +9,7 @@
         v-model="search"
         name="search"
         size="xl"
-        placeholder="搜索用户名或电子邮件"
+        placeholder="搜索用户名或手机号或电子邮件"
         input-classes="pr-[100px]"
         @input="onInput"
       >
@@ -78,15 +78,20 @@ const createInvite = useInviteUserToProject()
 
 let timer: NodeJS.Timeout //声明一个变量来接收延时器 初始值为null
 
+const isNonEmptyString = (str: string) => {
+  return str && str.trim().length > 0
+}
 const onInput = async (args: any) => {
-  if (!args.value) {
+  if (!isNonEmptyString(args.value)) {
     userSearchList.value = []
+    // 空数据时停止
+    clearTimeout(timer)
     return
   }
   clearTimeout(timer)
   timer = setTimeout(async () => {
     const { code, data } = await userByPhoneNameEmail({
-      str: args.value
+      str: args.value.trim()
     })
     if (code === 200) {
       userSearchList.value = data
