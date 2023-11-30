@@ -18,3 +18,23 @@ export function useUserSearch(params: { variables: Ref<UserSearchQueryVariables>
     searchVariables: usedVariables
   }
 }
+
+// 查询用户信息
+export async function userByPhoneNameEmail(params: { str: string }) {
+  const currentParams: Record<string, string> = {
+    ...params
+  }
+  // 将参数添加到 URL 查询字符串中
+  const queryString = Object.keys(currentParams)
+    .map(
+      (key) => `${encodeURIComponent(key)}=${encodeURIComponent(currentParams[key])}`
+    )
+    .join('&')
+
+  // 构建包含参数的完整 URL
+  const url = `http://10.5.120.150:80/sp/user/userByPhoneNameEmail?${queryString}`
+
+  const res = await fetch(url)
+  const body = await res.json()
+  return body
+}
