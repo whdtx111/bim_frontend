@@ -2,9 +2,9 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2023-11-30 15:17:48
+ * @lastTime : 2023-11-30 15:44:55
  * @LastAuthor : Do not edit
- * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
+ * @文件路径 : /packages/frontend-2/lib/viewer/composables/ExtendedSelection.ts
  */
 /*
  * @description :
@@ -21,7 +21,6 @@ import {
   SelectionExtension,
   Vector3
 } from '@speckle/viewer'
-import { vector } from 'echarts'
 import { Object3D } from 'three'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls'
 
@@ -40,6 +39,12 @@ export class ExtendedSelection extends SelectionExtension {
   }
 
   public toggleGizmo(visible: boolean) {
+    this.clearSelection()
+
+    if (!visible) {
+      this.transformControls.detach()
+    }
+
     this.isOpenDummyAnchor = visible
   }
 
