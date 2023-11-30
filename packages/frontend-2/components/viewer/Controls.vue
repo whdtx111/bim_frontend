@@ -331,7 +331,7 @@ const {
   ui: { categoryTreeWidth, tableHeight },
   viewer: { instance }
 } = useInjectedViewerState()
-const isMoveEnabled = ref(false)
+const isMoveEnabled = ref(true)
 // import { Share, Star, User } from '@element-plus/icons-vue'
 let lastCategoryTreeWidth = 0
 const tourStage = useTourStageState()
