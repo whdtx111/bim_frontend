@@ -218,9 +218,17 @@
                 <ElIcon v-if="shrinkList[single.id]"><ArrowDown /></ElIcon>
                 <ElIcon v-else><ArrowUp /></ElIcon>
               </ElButton>
-              <div class="text-xs mx-10">{{ single.titleName }}</div>
-              <div class="text-xs">
+              <div class="text-xs mx-10 flex items-center">{{ single.titleName }}</div>
+              <div class="text-xs flex items-center">
                 数量: {{ single.children ? single.children.length : 0 }}
+              </div>
+              <div class="flex items-center ml-4">
+                <el-button type="primary" link @click.stop="setIsolate(single)">
+                  {{ isIsolateList[single.id] ? '取消隔离' : '隔离' }}
+                </el-button>
+                <el-button type="primary" link @click.stop="setHide(single)">
+                  {{ isHideList[single.id] ? '显示' : '隐藏' }}
+                </el-button>
               </div>
             </div>
             <ElTable
@@ -321,7 +329,11 @@ const {
   ui: { columnColor, tableHeight },
   viewer: { instance: instanceState }
 } = useInjectedViewerState()
-const { hideObjects, showObjects } = useFilterUtilities()
+const {
+  hideObjects,
+  showObjects,
+  filters: { isolatedObjectIds, hiddenObjectIds }
+} = useFilterUtilities()
 const { setSelectionFromObjectIds } = useSelectionUtilities()
 const formRef = ref<FormInstance>()
 const form = ref([]) as any
@@ -345,6 +357,8 @@ const startHeight = ref(0)
 const groupList = ref([]) as any
 const isIndeterminate = ref([]) as any
 const checkAll = ref([]) as any
+const isIsolateList = ref([]) as any
+const isHideList = ref([]) as any
 
 //用户数据反显(默认选中）
 const multipleTable = ref()
@@ -379,6 +393,40 @@ watch(
     data.value = newVal.length > 0 ? tableData.tableList : []
   }
 )
+
+// 显示/隐藏
+const setHide = (item: any) => {
+  const { children, id } = item
+  if (isHideList.value[id]) {
+    hiddenObjectIds.value = []
+  } else {
+    const arr = children.map((i: any) => {
+      return i.id
+    })
+
+    hiddenObjectIds.value = arr
+  }
+  const isHide = isHideList.value[id]
+  isHideList.value = []
+  isHideList.value[id] = !isHide
+}
+
+// 隔离/取消隔离
+const setIsolate = (item: any) => {
+  const { children, id } = item
+  if (isIsolateList.value[id]) {
+    isolatedObjectIds.value = []
+  } else {
+    const arr = children.map((i: any) => {
+      return i.id
+    })
+
+    isolatedObjectIds.value = arr
+  }
+  const isIsolate = isIsolateList.value[id]
+  isIsolateList.value = []
+  isIsolateList.value[id] = !isIsolate
+}
 
 const setModelColoerList = (newVal: boolean) => {
   instance.setUserObjectColors([])
@@ -458,7 +506,7 @@ const classSubmit = (val: any) => {
           alikeJson[item[header]] = [item]
         }
       })
-            result = Object.values(alikeJson).reduce((acc: any, curr: any) => {
+      result = Object.values(alikeJson).reduce((acc: any, curr: any) => {
         shrinkList.value[curr.id] = false
         const titleName = `${headerName}： ${curr[0][header]}`
         acc.push({ ...curr[0], children: curr, titleName })
@@ -729,7 +777,7 @@ const handleSelectionChange = (val: any, row: any) => {
 }
 
 const handleAllSelectionChange = (val: any) => {
-    const arr = val.map((item: any) => {
+  const arr = val.map((item: any) => {
     return item.id
   })
   const dataList = data.value.map((item: any) => {
