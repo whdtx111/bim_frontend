@@ -32,8 +32,7 @@ export async function userByPhoneNameEmail(params: { str: string }) {
     .join('&')
 
   // 构建包含参数的完整 URL
-  const url = `http://10.5.120.150:80/sp/user/userByPhoneNameEmail?${queryString}`
-
+  const url = `http://10.5.58.132:30318/sp/user/userByPhoneNameEmail?${queryString}`
   const res = await fetch(url)
   const body = await res.json()
   return body
