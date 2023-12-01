@@ -10,8 +10,10 @@ type TSnapshot = {
   userId?: string
   snapshotList: any[]
 }
-
 export async function getObjParameterList(params: TObjParameterList) {
+  const {
+    public: { NUXT_PUBLIC_API_WBE }
+  } = useRuntimeConfig()
   const currentParams: Record<string, string> = {
     ...params
   }
@@ -24,7 +26,7 @@ export async function getObjParameterList(params: TObjParameterList) {
     .join('&')
 
   // 构建包含参数的完整 URL
-  const url = `http://10.5.58.132:30318/sp/objects/objParameterList?${queryString}`
+  const url = `${NUXT_PUBLIC_API_WBE}/sp/objects/objParameterList?${queryString}`
 
   const res = await fetch(url)
   const body = (await res.json()) as {
@@ -44,8 +46,11 @@ export async function getObjParameterList(params: TObjParameterList) {
 
 // 新增着色快照
 export async function setSnapshot(params: TSnapshot) {
+  const {
+    public: { NUXT_PUBLIC_API_WBE }
+  } = useRuntimeConfig()
   // 构建包含参数的完整 URL
-  const url = `http://10.5.58.132:30318/sp/snapshot/save`
+  const url = `${NUXT_PUBLIC_API_WBE}/sp/snapshot/save`
 
   const res = await fetch(url, {
     method: 'POST',
@@ -61,6 +66,9 @@ export async function setSnapshot(params: TSnapshot) {
 
 // 查询着色快照
 export async function getSnapshot(params: { commitId: string }) {
+  const {
+    public: { NUXT_PUBLIC_API_WBE }
+  } = useRuntimeConfig()
   const currentParams: Record<string, string> = {
     ...params
   }
@@ -72,7 +80,7 @@ export async function getSnapshot(params: { commitId: string }) {
     .join('&')
 
   // 构建包含参数的完整 URL
-  const url = `http://10.5.58.132:30318/sp/snapshot/detail?${queryString}`
+  const url = `${NUXT_PUBLIC_API_WBE}/sp/snapshot/detail?${queryString}`
 
   const res = await fetch(url)
   const body = await res.json()
@@ -81,6 +89,9 @@ export async function getSnapshot(params: { commitId: string }) {
 
 // 删除着色快照
 export async function removeSnapshot(params: { snapshotUid: string }) {
+  const {
+    public: { NUXT_PUBLIC_API_WBE }
+  } = useRuntimeConfig()
   const currentParams: Record<string, string> = {
     ...params
   }
@@ -92,7 +103,7 @@ export async function removeSnapshot(params: { snapshotUid: string }) {
     .join('&')
 
   // 构建包含参数的完整 URL
-  const url = `http://10.5.58.132:30318/sp/snapshot/remove?${queryString}`
+  const url = `${NUXT_PUBLIC_API_WBE}/sp/snapshot/remove?${queryString}`
 
   const res = await fetch(url)
   const body = await res.json()

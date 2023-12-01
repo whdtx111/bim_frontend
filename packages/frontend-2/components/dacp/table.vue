@@ -363,6 +363,9 @@ const isHideList = ref([]) as any
 //用户数据反显(默认选中）
 const multipleTable = ref()
 // const columnColor = ref([]) as Ref<any[]>
+const {
+  public: { NUXT_PUBLIC_API_WBE }
+} = useRuntimeConfig()
 
 watch(
   () => data.value,

@@ -62,6 +62,9 @@ async function resolveAccessCode(res: Response): Promise<string> {
 
 export async function getTokenFromPhone(params: LoginParams) {
   const { email, password, challenge } = params
+  const {
+    public: { NUXT_PUBLIC_API_WBE }
+  } = useRuntimeConfig()
 
   if (!email || !password) {
     throw new InvalidLoginParametersError('请输入合法的电话与密码!')
@@ -81,7 +84,7 @@ export async function getTokenFromPhone(params: LoginParams) {
     .join('&')
 
   // 构建包含参数的完整 URL
-  const url = `http://10.5.58.132:30318/sp/user/login?${queryString}`
+  const url = `${NUXT_PUBLIC_API_WBE}/sp/user/login?${queryString}`
 
   const res = await fetch(url)
   const body = (await res.json()) as {
@@ -156,6 +159,9 @@ export async function registerAndGetAccessCode(params: RegisterParams) {
 
 export async function registerAndGetAccessCodeWithPhone(params: RegisterParams) {
   const { challenge, user } = params
+  const {
+    public: { NUXT_PUBLIC_API_WBE }
+  } = useRuntimeConfig()
   if (!user.email || !user.password || !user.name) {
     throw new InvalidRegisterParametersError('注册需要邮箱,密码以及用户名!')
   }
@@ -196,7 +202,7 @@ export async function registerAndGetAccessCodeWithPhone(params: RegisterParams) 
     .join('&')
 
   // 构建包含参数的完整 URL
-  const url = `http://10.5.58.132:30318/sp/user/register?${queryString}`
+  const url = `${NUXT_PUBLIC_API_WBE}/sp/user/register?${queryString}`
   const res = await fetch(url)
   const body = (await res.json()) as { code: number; msg?: string; data?: string }
   if (body.code !== 200) {

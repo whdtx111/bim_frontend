@@ -96,6 +96,10 @@ import { getAllIds } from '~~/lib/viewer/helpers/comments'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 
 const {
+  public: { NUXT_PUBLIC_API_WBE }
+} = useRuntimeConfig()
+
+const {
   metadata: { worldTree }
 } = useInjectedViewer()
 const {
@@ -252,7 +256,7 @@ async function getTreeList(resourceId: string) {
     .join('&')
 
   // 构建包含参数的完整 URL
-  const url = `http://10.5.58.132:30318/sp/bim/bimCategoryTreeList-new3?${queryString}`
+  const url = `${NUXT_PUBLIC_API_WBE}/sp/bim/bimCategoryTreeList-new3?${queryString}`
   // const url = `http://10.5.120.150/sp/bim/bimCategoryTreeList-new3?${queryString}`
 
   const res = await fetch(url)

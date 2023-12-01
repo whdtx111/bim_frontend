@@ -55,7 +55,7 @@ export const useAuthCookie = () =>
 
 export const useAuthManager = () => {
   const {
-    public: { apiOrigin }
+    public: { apiOrigin, NUXT_PUBLIC_API_WBE }
   } = useRuntimeConfig()
 
   const resetAuthState = useResetAuthState()
@@ -339,7 +339,7 @@ export const useAuthManager = () => {
     }
     //TODO:这里插入登出逻辑请求自己接口
     const logoutURL =
-      `http://10.5.58.132:30318/sp/user/logOut?token=` + (token ? token : '')
+      `${NUXT_PUBLIC_API_WBE}/sp/user/logOut?token=` + (token ? token : '')
     fetch(logoutURL).then().catch()
 
     postAuthRedirect.deleteState()

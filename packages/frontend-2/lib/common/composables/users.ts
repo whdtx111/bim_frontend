@@ -21,6 +21,9 @@ export function useUserSearch(params: { variables: Ref<UserSearchQueryVariables>
 
 // 查询用户信息
 export async function userByPhoneNameEmail(params: { str: string }) {
+  const {
+    public: { NUXT_PUBLIC_API_WBE }
+  } = useRuntimeConfig()
   const currentParams: Record<string, string> = {
     ...params
   }
@@ -32,7 +35,7 @@ export async function userByPhoneNameEmail(params: { str: string }) {
     .join('&')
 
   // 构建包含参数的完整 URL
-  const url = `http://10.5.58.132:30318/sp/user/userByPhoneNameEmail?${queryString}`
+  const url = `${NUXT_PUBLIC_API_WBE}/sp/user/userByPhoneNameEmail?${queryString}`
   const res = await fetch(url)
   const body = await res.json()
   return body
