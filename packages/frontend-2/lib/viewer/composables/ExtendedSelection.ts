@@ -2,9 +2,9 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2023-11-30 15:44:55
+ * @lastTime : 2023-12-04 15:00:49
  * @LastAuthor : Do not edit
- * @文件路径 : /packages/frontend-2/lib/viewer/composables/ExtendedSelection.ts
+ * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
 /*
  * @description :
@@ -19,7 +19,8 @@ import {
   ObjectLayers,
   SelectionEvent,
   SelectionExtension,
-  Vector3
+  Vector3,
+  BatchObject
 } from '@speckle/viewer'
 import { Object3D } from 'three'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls'
@@ -30,6 +31,8 @@ export class ExtendedSelection extends SelectionExtension {
   /** Stock three.js gizmo */
   private transformControls: TransformControls = null
   private isOpenDummyAnchor = false
+
+  protected transformChangeObjList: BatchObject[] = []
 
   public init() {
     /** We set the layers to PROPS so that the viewer regular pipeline ignores it */
@@ -49,10 +52,10 @@ export class ExtendedSelection extends SelectionExtension {
   }
 
   public resetObject() {
-    for (const k in this.selectionRvs) {
-      const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
-      batchObject.transformTRS(new Vector3(), undefined, undefined, undefined)
-    }
+    console.log(this.transformChangeObjList)
+    this.transformChangeObjList.forEach((item) => {
+      item.transformTRS(new Vector3(), undefined, undefined, undefined)
+    })
     this.clearSelection()
   }
 
@@ -150,6 +153,13 @@ export class ExtendedSelection extends SelectionExtension {
 
     for (const k in this.selectionRvs) {
       const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
+
+      const _batchObject = this.transformChangeObjList.find(
+        (item) => item.renderView.guid === batchObject.renderView.guid
+      )
+      if (!_batchObject) this.transformChangeObjList.push(batchObject)
+
+      //   const _item = this.transformChangeObjList.find(item =>item)
       /** Only objects of type mesh can have batch objects.
        *  Lines and points do not
        */

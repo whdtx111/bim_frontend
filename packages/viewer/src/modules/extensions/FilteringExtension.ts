@@ -345,6 +345,7 @@ export class FilteringExtension extends Extension {
     for (const group of localGroups) {
       for (let k = 0; k < group.objectIds.length; k++) {
         const nodes = this.WTI.findId(group.objectIds[k])
+
         if (nodes) {
           group.nodes.push(...nodes)
           nodes.forEach((node: TreeNode) => {

@@ -64,7 +64,9 @@ import { LegacyViewer } from './modules/LegacyViewer'
 import Input, { InputEvent } from './modules/input/Input'
 import { GeometryType } from './modules/batching/Batch'
 import MeshBatch from './modules/batching/MeshBatch'
-
+console.warn = () => {
+  return true
+}
 export {
   Viewer,
   DebugViewer,

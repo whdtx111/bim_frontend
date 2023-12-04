@@ -11,9 +11,11 @@ import Materials, {
   MaterialOptions,
   RenderMaterial
 } from '../materials/Materials'
-import { TreeNode } from '../tree/WorldTree'
+import { TreeNode, WorldTree } from '../tree/WorldTree'
+
 export interface SelectionExtensionOptions {
   selectionMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
+  testMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
   hoverMaterialData?: RenderMaterial & DisplayStyle & MaterialOptions
 }
 
@@ -21,6 +23,17 @@ const DefaultSelectionExtensionOptions = {
   selectionMaterialData: {
     id: generateUUID(),
     color: 0x047efb,
+    opacity: 1,
+    roughness: 1,
+    metalness: 0,
+    vertexColors: false,
+    lineWeight: 1,
+    stencilOutlines: true,
+    pointSize: 4
+  },
+  testMaterialData: {
+    id: generateUUID(),
+    color: 0x00ff00,
     opacity: 1,
     roughness: 1,
     metalness: 0,
@@ -46,7 +59,7 @@ export class SelectionExtension extends Extension {
   public get inject() {
     return [ICameraProvider.Symbol]
   }
-
+  public WTI: WorldTree
   protected selectedNodes: Array<TreeNode> = []
   protected selectionRvs: { [id: string]: NodeRenderView } = {}
   protected selectionMaterials: { [id: string]: Material } = {}
@@ -54,6 +67,7 @@ export class SelectionExtension extends Extension {
   protected hoverRv: NodeRenderView
   protected hoverMaterial: Material
   protected selectionMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
+  protected testMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
   protected hoverMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
   protected transparentSelectionMaterialData: RenderMaterial &
     DisplayStyle &
@@ -62,6 +76,8 @@ export class SelectionExtension extends Extension {
     DisplayStyle &
     MaterialOptions
   protected _enabled = true
+
+  protected colorChangedObjList = []
 
   public get enabled() {
     return this._enabled
@@ -79,11 +95,13 @@ export class SelectionExtension extends Extension {
       .getRenderer()
       .input.on(InputEvent.PointerMove, this.onPointerMove.bind(this))
     this.setOptions(DefaultSelectionExtensionOptions)
+    this.WTI = this.viewer.getWorldTree()
   }
 
   public setOptions(options: SelectionExtensionOptions) {
     this.options = options
     this.selectionMaterialData = Object.assign({}, this.options.selectionMaterialData)
+    this.testMaterialData = Object.assign({}, this.options.testMaterialData)
     this.hoverMaterialData = Object.assign({}, this.options.hoverMaterialData)
     this.transparentSelectionMaterialData = Object.assign(
       {},
@@ -207,7 +225,6 @@ export class SelectionExtension extends Extension {
         this.selectionMaterials[value.guid].transparent &&
         this.selectionMaterials[value.guid].opacity < 1
     )
-
     this.viewer.getRenderer().setMaterial(opaqueRvs, this.selectionMaterialData)
     this.viewer
       .getRenderer()
@@ -218,12 +235,24 @@ export class SelectionExtension extends Extension {
   protected removeSelection() {
     this.removeHover()
     for (const k in this.selectionRvs) {
+      const _batchId = this.selectionRvs[k].batchId
+      const _changeBatch = this.colorChangedObjList.find(
+        (item) => item.batchId === _batchId
+      )
       this.viewer
         .getRenderer()
         .setMaterial([this.selectionRvs[k]], this.selectionMaterials[k])
+
+      if (_changeBatch?.color) {
+        this.testMaterialData.color = parseInt(_changeBatch.color.replace('#', ''), 16)
+        this.viewer
+          .getRenderer()
+          .setMaterial([this.selectionRvs[k]], this.testMaterialData)
+      }
     }
+    this.viewer.requestRender()
     this.selectionRvs = {}
-    this.selectionMaterials = {}
+    // this.selectionMaterials = {}
   }
 
   protected applyHover(renderView: NodeRenderView) {
@@ -255,5 +284,75 @@ export class SelectionExtension extends Extension {
     this.hoverRv = null
     this.hoverMaterial = null
     this.viewer.requestRender()
+  }
+
+  public setUserObjectColors(groups: { objectIds: string[]; color: string }[]) {
+    if (!groups || groups.length <= 0) {
+      //   this.removeSelection()
+      this.resetColor()
+      this.colorChangedObjList = []
+      return
+    }
+    const localGroups: {
+      objectIds: string[]
+      color: string
+      nodes: TreeNode[]
+      rvs: NodeRenderView[]
+    }[] = groups.map((g) => {
+      return { ...g, nodes: [], rvs: [] }
+    })
+
+    for (const group of localGroups) {
+      for (let k = 0; k < group.objectIds.length; k++) {
+        const nodes = this.WTI.findId(group.objectIds[k])
+
+        if (nodes) {
+          group.nodes.push(...nodes)
+          nodes.forEach((node: TreeNode) => {
+            const rvsNodes = this.WTI.getRenderTree()
+              .getRenderViewNodesForNode(node, node)
+              .map((rvNode) => rvNode.model.renderView)
+            if (rvsNodes) group.rvs.push(...rvsNodes)
+          })
+
+          const _res = this.colorChangedObjList.find((item) => {
+            return group.rvs[0].batchId === item.batchId
+          })
+          if (!_res) {
+            this.colorChangedObjList.push({
+              batchId: group.rvs[0].batchId,
+              color: group.color,
+              rvs: group.rvs
+            })
+          } else {
+            this.colorChangedObjList = this.colorChangedObjList.map((item) => {
+              if (item.batchId === _res.batchId) {
+                item.color = group.color
+                return {
+                  batchId: group.rvs[0].batchId,
+                  color: group.color,
+                  rvs: group.rvs,
+                  selfMaterials: this.selectionMaterials[item.rvs[0].guid]
+                }
+              } else {
+                return item
+              }
+            })
+          }
+          this.testMaterialData.color = parseInt(group.color.replace('#', ''), 16)
+          this.viewer.getRenderer().setMaterial(group.rvs, this.testMaterialData)
+          this.viewer.requestRender()
+        }
+      }
+    }
+  }
+
+  protected resetColor() {
+    this.colorChangedObjList.forEach((item) => {
+      this.viewer
+        .getRenderer()
+        .setMaterial(item.rvs, this.selectionMaterials[item.rvs[0].guid])
+      this.viewer.requestRender()
+    })
   }
 }
