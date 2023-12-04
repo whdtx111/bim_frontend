@@ -5,6 +5,8 @@ import {
   InvalidRegisterParametersError
 } from '~~/lib/auth/errors/errors'
 import { speckleWebAppId } from '~~/lib/auth/helpers/strategies'
+import { FetchService } from '~~/lib/server/fetch/service'
+const fetchService = new FetchService()
 
 // TODO: Should these differ from the old frontend values?
 const appId = speckleWebAppId
@@ -62,36 +64,19 @@ async function resolveAccessCode(res: Response): Promise<string> {
 
 export async function getTokenFromPhone(params: LoginParams) {
   const { email, password, challenge } = params
-  const {
-    public: { NUXT_PUBLIC_API_WBE }
-  } = useRuntimeConfig()
-
   if (!email || !password) {
     throw new InvalidLoginParametersError('请输入合法的电话与密码!')
   }
 
-  const currentParams: Record<string, string> = {
-    account: email,
-    password,
-    challenge
-  }
-
-  // 将参数添加到 URL 查询字符串中
-  const queryString = Object.keys(currentParams)
-    .map(
-      (key) => `${encodeURIComponent(key)}=${encodeURIComponent(currentParams[key])}`
-    )
-    .join('&')
-
-  // 构建包含参数的完整 URL
-  const url = `${NUXT_PUBLIC_API_WBE}/sp/user/login?${queryString}`
-
-  const res = await fetch(url)
-  const body = (await res.json()) as {
+  const body = await fetchService.get<{
     msg?: string
     code?: number
     data?: string
-  }
+  }>('/sp/user/login', {
+    account: email,
+    password,
+    challenge
+  })
   if (body.code !== 200) {
     throw new Error(body.msg)
   }
@@ -185,26 +170,19 @@ export async function registerAndGetAccessCodeWithPhone(params: RegisterParams) 
     body: JSON.stringify(user)
   })
   */
-  const currentParams: Record<string, string> = {
+  const body = await fetchService.get<{
+    msg?: string
+    code?: number
+    data?: string
+  }>('sp/user/register', {
     email: user.email,
     name: user.name,
     password: user.password,
     challenge,
     phone: user.phone ? user.phone : '',
     company: user.company ? user.company : ''
-  }
+  })
 
-  // 将参数添加到 URL 查询字符串中
-  const queryString = Object.keys(currentParams)
-    .map(
-      (key) => `${encodeURIComponent(key)}=${encodeURIComponent(currentParams[key])}`
-    )
-    .join('&')
-
-  // 构建包含参数的完整 URL
-  const url = `${NUXT_PUBLIC_API_WBE}/sp/user/register?${queryString}`
-  const res = await fetch(url)
-  const body = (await res.json()) as { code: number; msg?: string; data?: string }
   if (body.code !== 200) {
     throw new Error(body.msg)
   }

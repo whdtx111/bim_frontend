@@ -94,6 +94,8 @@ import { ElTree } from 'element-plus'
 import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
 import { getAllIds } from '~~/lib/viewer/helpers/comments'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
+import { getCategoryTreeList } from '~~/lib/auth/services/model'
+
 
 const {
   public: { NUXT_PUBLIC_API_WBE }
@@ -167,7 +169,7 @@ watch(resourceItems, async () => {
     }
     //如果treeData.value list只有一个对象 则默认展开
     if (treeData.value.length === 1) {
-            defaultExpandedKeys.value = [treeData.value[0].id]
+      defaultExpandedKeys.value = [treeData.value[0].id]
     } else {
       defaultExpandedKeys.value = []
     }
@@ -199,7 +201,7 @@ watch(
     if (filters.selectedObjects.value && filters.selectedObjects.value.length > 0) {
       const id = filters.selectedObjects.value[filters.selectedObjects.value.length - 1]
         .id as string
-            const nodeId = elemntList[id] ? elemntList[id].id : null
+      const nodeId = elemntList[id] ? elemntList[id].id : null
       if (nodeId) {
         treeRef.value?.setCurrentKey(nodeId)
         nextTick().then(() => {
@@ -244,29 +246,12 @@ const isObjectIdsexisted = (objectIds: string[]) => {
 
 async function getTreeList(resourceId: string) {
   //TODO: 这里可能有取出几个resourceID的情况, 之后考虑
-  const currentParams: Record<string, string> = {
+  const params = {
     resourceId
   }
+
   elemntList = {}
-  // 将参数添加到 URL 查询字符串中
-  const queryString = Object.keys(currentParams)
-    .map(
-      (key) => `${encodeURIComponent(key)}=${encodeURIComponent(currentParams[key])}`
-    )
-    .join('&')
-
-  // 构建包含参数的完整 URL
-  const url = `${NUXT_PUBLIC_API_WBE}/sp/bim/bimCategoryTreeList-new3?${queryString}`
-  // const url = `http://10.5.120.150/sp/bim/bimCategoryTreeList-new3?${queryString}`
-
-  const res = await fetch(url)
-  const body = (await res.json()) as {
-    code: number
-    msg?: string
-    success?: boolean
-    data: TreeNode[]
-  }
-
+  const body = await getCategoryTreeList(params)
   const data: TreeNode[] = body.data
 
   const items: TreeNode[] = []

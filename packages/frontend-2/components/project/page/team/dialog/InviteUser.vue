@@ -50,7 +50,7 @@
 <script setup lang="ts">
 import { Roles } from '@speckle/shared'
 import { Get } from 'type-fest'
-import { userByPhoneNameEmail } from '~~/lib/common/composables/users'
+import { userByPhoneNameEmail } from '~~/lib/auth/services/model'
 import {
   ProjectInviteCreateInput,
   ProjectPageTeamDialogFragment
