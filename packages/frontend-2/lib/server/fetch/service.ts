@@ -8,7 +8,7 @@ function getHeaders() {
   const appId = 'smartlink_id'
   const appSecret = 'smartlink_secret'
   const timestamp = Date.now().toString()
-  const nonce = 'asd'
+  const nonce = (Math.floor(Math.random() * 900) + 100).toString()
   let sign = `${appId}${appSecret}${timestamp}${nonce}`
   sign = md5(sign)
   return {
