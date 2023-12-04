@@ -5,10 +5,11 @@
         ? 'outline outline-2 rounded py-1 px-1 outline-amber-500'
         : ''
     }`"
+    style="margin-top: 0"
   >
     <div
       class="mb-1 flex items-center justify-between bg-slate-100 p-1 cursor-pointer hover:bg-primary-muted"
-      @click="unfold = !unfold"
+      @click="bannerClick"
     >
       <div class="truncate text-xs flex items-center">
         <img
@@ -17,8 +18,8 @@
           class="w-4 dark:invert ml-1 mr-2"
         />
         <span
-          :class="headerClasses"
           v-if="(props.root || props.modifiedSibling) && isModifiedQuery.modified"
+          :class="headerClasses"
         >
           {{ isModifiedQuery.isNew ? '(新)' : '(旧)' }}
         </span>
@@ -147,6 +148,7 @@ import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { getHeaderAndSubheaderForSpeckleObject } from '~~/lib/object-sidebar/helpers'
 const {
   ui: {
+    attributeHeight,
     diff: { result, enabled: diffEnabled }
   }
 } = useInjectedViewerState()
@@ -166,6 +168,14 @@ const props = withDefaults(
 const headerAndSubheader = computed(() => {
   return getHeaderAndSubheaderForSpeckleObject(props.object)
 })
+
+const bannerClick = () => {
+  if (attributeHeight.value <= 58) {
+    attributeHeight.value = 240
+  } else {
+    attributeHeight.value = 58
+  }
+}
 
 const unfold = ref(props.unfold)
 

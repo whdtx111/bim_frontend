@@ -46,14 +46,19 @@
             </div>
             <!-- 属性面板 -->
             <div
-              class="bg-white space-y-1 mt-2 pt-1 px-1 max-h-60 overflow-y-auto simple-scrollbar"
               v-if="objectsLimited.length"
+              class="resizable-height bg-white space-y-1 pt-1 px-1 overflow-y-auto simple-scrollbar"
+              :style="{
+                height: attributeHeight + 'px'
+              }"
             >
+              <div class="resizer-h" @mousedown="startResizeH" />
+
               <ViewerSelectionObjectNew
                 v-for="object in objectsLimited"
                 :key="(object.id as string)"
                 :object="object"
-                :unfold="false"
+                :unfold="true"
                 :root="true"
               />
             </div>
@@ -142,7 +147,7 @@ const {
 } = useInjectedViewer()
 
 const {
-  ui: { diff, categoryTreeWidth, tableHeight }
+  ui: { diff, categoryTreeWidth, attributeHeight, tableHeight }
 } = useInjectedViewerState()
 const { objects, clearSelection } = useSelectionUtilities()
 const { showObjects } = useFilterUtilities()
@@ -150,8 +155,28 @@ const { showObjects } = useFilterUtilities()
 const itemCount = ref(42)
 
 const startX = ref(0)
+const startY = ref(0)
 const startWidth = ref(0)
+const startHieght = ref(0)
 // const width = ref(262) // 初始宽度
+
+const startResizeH = (event: MouseEvent) => {
+  startY.value = event.pageY
+  startHieght.value = attributeHeight.value
+  document.documentElement.addEventListener('mousemove', doResizeH)
+  document.documentElement.addEventListener('mouseup', stopResizeH)
+}
+
+const doResizeH = (event: MouseEvent) => {
+  window ? window.getSelection()?.removeAllRanges() : document.selection?.empty()
+  attributeHeight.value = Math.max(58, startHieght.value - event.pageY + startY.value)
+  // console.log(categoryTreeWidth)
+}
+
+const stopResizeH = () => {
+  document.documentElement.removeEventListener('mousemove', doResizeH)
+  document.documentElement.removeEventListener('mouseup', stopResizeH)
+}
 
 const startResize = (event: MouseEvent) => {
   startX.value = event.pageX
@@ -223,12 +248,30 @@ onKeyStroke('Escape', () => {
   display: flex;
 }
 
+.resizable-height {
+  width: 100%;
+  /* position: fixed; */
+  right: 0;
+  bottom: 0;
+}
+
 .resizer {
   width: 7px; /* Width of the resizer */
   height: 100%;
 
   /* background-color: darkgray; */
   cursor: col-resize; /* Cursor changes to indicate resizing */
+  order: 1; /* Place the resizer on the left side */
+  z-index: 999;
+  position: relative;
+}
+
+.resizer-h {
+  width: 110%;
+  margin-left: -10px;
+  height: 6px;
+  background-color: #e5e7eb;
+  cursor: row-resize; /* Cursor changes to indicate resizing */
   order: 1; /* Place the resizer on the left side */
   z-index: 999;
   position: relative;
