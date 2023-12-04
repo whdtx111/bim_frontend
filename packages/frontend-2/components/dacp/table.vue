@@ -209,18 +209,19 @@
               {{ data[0].category }}
             </ElText>
           </div>
-          <div v-for="single in data" class="mb-1">
-            <div
-              class="flex bg-zinc-200 py-0.5 cursor-pointer hover:bg-primary-muted"
-              @click="shrinkClick(single)"
-            >
-              <ElButton link>
-                <ElIcon v-if="shrinkList[single.id]"><ArrowDown /></ElIcon>
-                <ElIcon v-else><ArrowUp /></ElIcon>
-              </ElButton>
-              <div class="text-xs mx-10 flex items-center">{{ single.titleName }}</div>
-              <div class="text-xs flex items-center">
-                数量: {{ single.children ? single.children.length : 0 }}
+          <div v-for="(single, index) in data" class="mb-1">
+            <div class="flex bg-zinc-200 py-0.5 hover:bg-primary-muted">
+              <div class="flex cursor-pointer hover:bg-primary-muted" @click="shrinkClick(single)">
+                <ElButton link>
+                  <ElIcon v-if="shrinkList[single.id]"><ArrowDown /></ElIcon>
+                  <ElIcon v-else><ArrowUp /></ElIcon>
+                </ElButton>
+                <div class="text-xs mx-10 flex items-center">
+                  {{ single.titleName }}
+                </div>
+                <div class="text-xs flex items-center">
+                  数量: {{ single.children ? single.children.length : 0 }}
+                </div>
               </div>
               <div class="flex items-center ml-4">
                 <el-button type="primary" link @click.stop="setIsolate(single)">
@@ -229,6 +230,17 @@
                 <el-button type="primary" link @click.stop="setHide(single)">
                   {{ isHideList[single.id] ? '显示' : '隐藏' }}
                 </el-button>
+                <div class="flex items-center ml-4" v-show="showTint">
+                  <span class="text-xs">着色</span>
+                  <client-only>
+                    <el-color-picker
+                      :id="single.id"
+                      ref="colorPicker"
+                      v-model="groupColor[single.id]"
+                      @change="(value:string, row:any)=>groupColorChange(value, single)"
+                    />
+                  </client-only>
+                </div>
               </div>
             </div>
             <ElTable
@@ -359,13 +371,11 @@ const isIndeterminate = ref([]) as any
 const checkAll = ref([]) as any
 const isIsolateList = ref([]) as any
 const isHideList = ref([]) as any
+const groupColor = ref([]) as any
 
 //用户数据反显(默认选中）
 const multipleTable = ref()
-// const columnColor = ref([]) as Ref<any[]>
-const {
-  public: { NUXT_PUBLIC_API_WBE }
-} = useRuntimeConfig()
+const colorPicker = ref()
 
 watch(
   () => data.value,
@@ -740,6 +750,8 @@ const setModelColoer = async () => {
     instance.setUserObjectColors([])
   }
 }
+
+// 单个着色
 const colorChange = (value: string, scope: any) => {
   if (value) {
     const id = scope.row.id
@@ -747,12 +759,35 @@ const colorChange = (value: string, scope: any) => {
     // 先保存着色
     columnColor.value[id] = value
     const groups = []
+    // 设置已保存的颜色
     for (const key in columnColor.value) {
       groups.push({ objectIds: [key], color: columnColor.value[key] })
     }
     instance.setUserObjectColors(groups)
     // instance.setUserObjectColors([{ objectIds, color: value }])
     instanceState.zoom(objectIds)
+  }
+}
+// 分组着色
+const groupColorChange = (value: string, single: any) => {
+  if (value) {
+    const { children, id } = single
+    const objectIds = children.map((item: any) => {
+      return item.id
+    })
+
+    // columnColor.value[id] = value
+    const groups = []
+    for (const key in objectIds) {
+      const ids = objectIds[key]
+      // 设置所有子元素颜色
+      columnColor.value[ids] = value
+    }
+    // 设置已保存的颜色
+    for (const key in columnColor.value) {
+      groups.push({ objectIds: [key], color: columnColor.value[key] })
+    }
+    instance.setUserObjectColors(groups)
   }
 }
 
