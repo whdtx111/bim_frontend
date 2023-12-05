@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2023-12-05 15:54:52
+ * @lastTime : 2023-12-05 16:20:30
  * @LastAuthor : Do not edit
  * @文件路径 : /packages/frontend-2/lib/viewer/composables/ExtendedSelection.ts
  */
@@ -51,10 +51,19 @@ export class ExtendedSelection extends SelectionExtension {
     this.isOpenDummyAnchor = visible
   }
 
-  public resetObject() {
+  public resetAllObject() {
     this.transformChangeObjList.forEach((item) => {
       item.transformTRS(new Vector3(), undefined, undefined, undefined)
     })
+    this.clearSelection()
+  }
+
+  public resetObject() {
+    for (const k in this.selectionRvs) {
+      const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
+      console.log(batchObject)
+      batchObject.transformTRS(new Vector3(), undefined, undefined, undefined)
+    }
     this.clearSelection()
   }
 
@@ -161,7 +170,18 @@ export class ExtendedSelection extends SelectionExtension {
       const _batchObject = this.transformChangeObjList.find(
         (item) => item.renderView.guid === batchObject.renderView.guid
       )
-      this.transformChangeObjList.push(batchObject)
+
+      if (!_batchObject) {
+        this.transformChangeObjList.push(batchObject)
+      } else {
+        this.transformChangeObjList = this.transformChangeObjList.map((item) => {
+          if (item.renderView.guid === batchObject.renderView.guid) {
+            return batchObject
+          } else {
+            return item
+          }
+        })
+      }
 
       //   const _item = this.transformChangeObjList.find(item =>item)
       /** Only objects of type mesh can have batch objects.
