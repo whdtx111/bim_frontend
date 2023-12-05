@@ -212,13 +212,18 @@
 
         <!-- Move -->
         <ViewerControlsButtonToggle
-          v-tippy="移动"
+          v-tippy="movingBoxShortcut"
           flat
           secondary
           :active="isMoveEnabled"
           @click="toggleMove()"
         >
-          <ScissorsIcon class="h-5 w-5" />
+          <img
+            v-if="!isOrthoProjection"
+            src="~~/assets/images/model/moving.svg"
+            class="h-4"
+            alt="Projection"
+          />
         </ViewerControlsButtonToggle>
 
         <!-- Views -->
@@ -390,6 +395,9 @@ const sectionBoxShortcut = ref(
 )
 const tableShortcut = ref(
   `显示/隐藏表格 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'l'])})`
+)
+const movingBoxShortcut = ref(
+  `移动开关 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'o'])})`
 )
 
 const structureShortcut = ref(
