@@ -2,9 +2,9 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2023-12-05 09:14:29
+ * @lastTime : 2023-12-05 10:37:53
  * @LastAuthor : Do not edit
- * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
+ * @文件路径 : /packages/frontend-2/lib/viewer/composables/ExtendedSelection.ts
  */
 /*
  * @description :
@@ -56,6 +56,11 @@ export class ExtendedSelection extends SelectionExtension {
       item.transformTRS(new Vector3(), undefined, undefined, undefined)
     })
     this.clearSelection()
+  }
+
+  public getResetObject() {
+    console.log(this.transformChangeObjList)
+    return this.transformChangeObjList
   }
 
   public selectObjects(ids: Array<string>, multiSelect = false) {

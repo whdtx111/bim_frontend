@@ -235,23 +235,17 @@ export class SelectionExtension extends Extension {
 
   protected removeSelection() {
     this.removeHover()
-    for (const k in this.selectionRvs) {
-      const _batchId = this.selectionRvs[k].batchId
-      const _guid = this.selectionRvs[k].guid
-      const _changeBatch = this.colorChangedObjList.find(
-        (item) => item.rvs[0].batchId === _batchId && item.rvs[0].guid === _guid
-      )
 
+    for (const k in this.selectionRvs) {
       this.viewer
         .getRenderer()
         .setMaterial([this.selectionRvs[k]], this.selectionMaterials[k])
-      if (_changeBatch?.color) {
-        this.testMaterialData.color = parseInt(_changeBatch.color.replace('#', ''), 16)
-        this.viewer
-          .getRenderer()
-          .setMaterial([this.selectionRvs[k]], this.testMaterialData)
-      }
     }
+    this.colorChangedObjList.forEach((item) => {
+      this.testMaterialData.color = parseInt(item.color.replace('#', ''), 16)
+      this.viewer.getRenderer().setMaterial(item.rvs, this.testMaterialData)
+    })
+
     this.viewer.requestRender()
     this.selectionRvs = {}
     // this.selectionMaterials = {}
@@ -346,10 +340,16 @@ export class SelectionExtension extends Extension {
 
   protected resetColor() {
     this.colorChangedObjList.forEach((item) => {
-      this.viewer
-        .getRenderer()
-        .setMaterial(item.rvs, this.selectionMaterials[item.rvs[0].guid])
-      this.viewer.requestRender()
+      item.rvs.forEach((_item) => {
+        this.viewer
+          .getRenderer()
+          .setMaterial([_item], this.selectionMaterials[_item.guid])
+        this.viewer.requestRender()
+      })
     })
+  }
+  public getChangedColorObj() {
+    console.log(this.colorChangedObjList)
+    return this.colorChangedObjList
   }
 }
