@@ -12,6 +12,7 @@ import Materials, {
   RenderMaterial
 } from '../materials/Materials'
 import { TreeNode, WorldTree } from '../tree/WorldTree'
+import { lowerFirst } from 'lodash'
 
 export interface SelectionExtensionOptions {
   selectionMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
@@ -137,8 +138,8 @@ export class SelectionExtension extends Extension {
   }
 
   protected onObjectClicked(selection: SelectionEvent) {
+    if (selection?.event?.button === 1 || selection?.event?.button === 2) return
     if (!this._enabled) return
-
     if (!selection) {
       this.removeSelection()
       return
@@ -236,13 +237,14 @@ export class SelectionExtension extends Extension {
     this.removeHover()
     for (const k in this.selectionRvs) {
       const _batchId = this.selectionRvs[k].batchId
+      const _guid = this.selectionRvs[k].guid
       const _changeBatch = this.colorChangedObjList.find(
-        (item) => item.batchId === _batchId
+        (item) => item.rvs[0].batchId === _batchId && item.rvs[0].guid === _guid
       )
+
       this.viewer
         .getRenderer()
         .setMaterial([this.selectionRvs[k]], this.selectionMaterials[k])
-
       if (_changeBatch?.color) {
         this.testMaterialData.color = parseInt(_changeBatch.color.replace('#', ''), 16)
         this.viewer
@@ -288,7 +290,7 @@ export class SelectionExtension extends Extension {
 
   public setUserObjectColors(groups: { objectIds: string[]; color: string }[]) {
     if (!groups || groups.length <= 0) {
-      //   this.removeSelection()
+      this.removeSelection()
       this.resetColor()
       this.colorChangedObjList = []
       return
@@ -305,44 +307,39 @@ export class SelectionExtension extends Extension {
     for (const group of localGroups) {
       for (let k = 0; k < group.objectIds.length; k++) {
         const nodes = this.WTI.findId(group.objectIds[k])
+        nodes.forEach((node: TreeNode) => {
+          const rvsNodes = this.WTI.getRenderTree()
+            .getRenderViewNodesForNode(node, node)
+            .map((rvNode) => rvNode.model.renderView)
 
-        if (nodes) {
-          group.nodes.push(...nodes)
-          nodes.forEach((node: TreeNode) => {
-            const rvsNodes = this.WTI.getRenderTree()
-              .getRenderViewNodesForNode(node, node)
-              .map((rvNode) => rvNode.model.renderView)
-            if (rvsNodes) group.rvs.push(...rvsNodes)
-          })
+          const _res = this.colorChangedObjList.find(
+            (item) => item.objectId === group.objectIds[k]
+          )
 
-          const _res = this.colorChangedObjList.find((item) => {
-            return group.rvs[0].batchId === item.batchId
-          })
           if (!_res) {
             this.colorChangedObjList.push({
-              batchId: group.rvs[0].batchId,
-              color: group.color,
-              rvs: group.rvs
+              rvs: rvsNodes,
+              objectId: group.objectIds[k],
+              color: group.color
             })
           } else {
             this.colorChangedObjList = this.colorChangedObjList.map((item) => {
-              if (item.batchId === _res.batchId) {
-                item.color = group.color
+              if (item.objectId === group.objectIds[k]) {
                 return {
-                  batchId: group.rvs[0].batchId,
-                  color: group.color,
-                  rvs: group.rvs,
-                  selfMaterials: this.selectionMaterials[item.rvs[0].guid]
+                  rvs: rvsNodes,
+                  objectId: group.objectIds[k],
+                  color: group.color
                 }
               } else {
                 return item
               }
             })
           }
+
           this.testMaterialData.color = parseInt(group.color.replace('#', ''), 16)
-          this.viewer.getRenderer().setMaterial(group.rvs, this.testMaterialData)
+          this.viewer.getRenderer().setMaterial(rvsNodes, this.testMaterialData)
           this.viewer.requestRender()
-        }
+        })
       }
     }
   }

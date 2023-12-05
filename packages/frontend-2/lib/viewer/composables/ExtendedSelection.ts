@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2023-12-04 15:00:49
+ * @lastTime : 2023-12-05 09:14:29
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
@@ -52,7 +52,6 @@ export class ExtendedSelection extends SelectionExtension {
   }
 
   public resetObject() {
-    console.log(this.transformChangeObjList)
     this.transformChangeObjList.forEach((item) => {
       item.transformTRS(new Vector3(), undefined, undefined, undefined)
     })
