@@ -20,12 +20,13 @@
 
           <!-- 新增顶部导航模块 -->
           <ElMenu
+            v-if="!isMobileDevice()"
             class="el-menu-demo"
             mode="horizontal"
             :ellipsis="false"
             :default-active="2"
             @select="handleSelect"
-            style="background-color: transparent;"
+            style="background-color: transparent"
           >
             <ElMenuItem
               v-for="(item, index) in topNavigation"
@@ -57,6 +58,7 @@
 <script setup lang="ts">
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { topNavigation } from '~~/lib/common/helpers/menu'
+import { isMobileDevice } from '~~/lib/common/helpers/utils'
 
 const { activeUser } = useActiveUser()
 

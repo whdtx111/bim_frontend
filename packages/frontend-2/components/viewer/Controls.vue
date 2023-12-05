@@ -15,7 +15,7 @@
         >
           <ElIcon class="mt-0.5"><Folder /></ElIcon>
           <div
-            class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1 pr-5"
+            class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1"
           >
             <div>项目库</div>
           </div>
@@ -28,7 +28,7 @@
         >
           <ElIcon class="mt-0.5"><Folder /></ElIcon>
           <div
-            class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1 pr-5"
+            class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1"
           >
             <div>子项目</div>
           </div>
@@ -40,7 +40,7 @@
         >
           <ElIcon class="mt-0.5"><View /></ElIcon>
           <div
-            class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1 pr-5"
+            class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1"
           >
             <div>模型查看器</div>
           </div>
@@ -125,6 +125,7 @@
       </ViewerControlsButtonToggle>
       <!-- 点击下方表格收缩 -->
       <ViewerControlsButtonToggle
+        v-if="!IsMobileDevice"
         v-tippy="tableShortcut"
         :active="tourStage.isShowTable"
         @click="clickIsTable()"
@@ -146,7 +147,7 @@
     <div
       :class="`absolute left-1/2 -translate-x-1/2 z-20`"
       :style="{
-        bottom: tourStage.isShowTable ? tableHeight + 10 + 'px' : '30px'
+        bottom: tourStage.isShowTable ? tableHeight + 10 + 'px' : '60px'
       }"
     >
       <!-- Standard viewer controls -->
@@ -309,6 +310,10 @@ import {
 import { useClipboard } from '@vueuse/core'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
+import { isMobileDevice } from '~~/lib/common/helpers/utils'
+
+
+const IsMobileDevice = isMobileDevice()
 const {
   ui: { categoryTreeWidth, tableHeight }
 } = useInjectedViewerState()

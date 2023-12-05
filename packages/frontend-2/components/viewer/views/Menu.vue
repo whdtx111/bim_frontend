@@ -14,7 +14,7 @@
       leave-to-class="opacity-0"
     >
       <MenuItems
-        class="absolute translate-x-0 w-32 left-12 bottom-14 bg-foundation max-h-64 simple-scrollbar overflow-y-auto outline outline-2 outline-primary-muted rounded-lg shadow-lg overflow-hidden flex flex-col"
+        class="absolute translate-x-0 w-32 bottom-14 bg-foundation max-h-64 simple-scrollbar overflow-y-auto outline outline-2 outline-primary-muted rounded-lg shadow-lg overflow-hidden flex flex-col"
       >
         <!-- Canonical views first -->
         <MenuItem

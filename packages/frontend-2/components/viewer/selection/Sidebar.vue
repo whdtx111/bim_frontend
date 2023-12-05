@@ -1,12 +1,20 @@
 <template>
-  <div class="resizable" :style="{ width: categoryTreeWidth + 'px' }">
+  <div
+    :class="`${IsMobileDevice ? 'resizable' : 'resizable'} top-[3.5rem]`"
+    :style="{
+      width: categoryTreeWidth + 'px',
+      bottom: tourStage.isShowTable
+        ? tableHeight + 20 + 'px'
+        : IsMobileDevice
+        ? '280px'
+        : '80px'
+    }"
+  >
     <div
-      style="width: 100%"
       :style="{
-        width: '100%',
-        bottom: tourStage.isShowTable ? tableHeight + 20 + 'px' : '80px'
+        width: '100%'
       }"
-      :class="` simple-scrollbar absolute top-[3.5rem] right-0 pb-2 rounded-md overflow-y-auto shadow transition bg-slate-200 translate-x-0 opacity-100 flex flex-col`"
+      :class="` simple-scrollbar top-[3.5rem] right-0 pb-2 rounded-md overflow-y-auto shadow transition bg-slate-200 translate-x-0 opacity-100 flex flex-col`"
     >
       <ElTabs
         v-model="activeName"
@@ -109,7 +117,7 @@
         <ElTabPane label="图层" name="4" disabled>图层</ElTabPane>
       </ElTabs>
     </div>
-    <div class="resizer" @mousedown="startResize">
+    <div v-if="!IsMobileDevice" class="resizer" @mousedown="startResize">
       <!-- <ElButton>
         <img
           src="~/assets/images/tree_unfold.svg"
@@ -135,7 +143,9 @@ import { getTargetObjectIds } from '~~/lib/object-sidebar/helpers'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import { uniqWith } from 'lodash-es'
 import { useMixpanel } from '~~/lib/core/composables/mp'
+import { isMobileDevice } from '~~/lib/common/helpers/utils'
 
+const IsMobileDevice = isMobileDevice()
 const tourStage = useTourStageState()
 type ActiveControl = 'none' | 'models' | 'explorer' | 'filters' | 'discussions'
 const activeName = ref('1')
@@ -241,10 +251,9 @@ onKeyStroke('Escape', () => {
 </script>
 <style scoped>
 .resizable {
-  height: 100%;
+  height: auto;
   position: fixed;
   right: 0;
-  top: 0;
   display: flex;
 }
 
@@ -263,7 +272,7 @@ onKeyStroke('Escape', () => {
   cursor: col-resize; /* Cursor changes to indicate resizing */
   order: 1; /* Place the resizer on the left side */
   z-index: 999;
-  position: relative;
+  position: absolute;
 }
 
 .resizer-h {
