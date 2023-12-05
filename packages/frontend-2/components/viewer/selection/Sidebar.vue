@@ -157,7 +157,7 @@ const {
 } = useInjectedViewer()
 
 const {
-  ui: { diff, categoryTreeWidth, attributeHeight, tableHeight }
+  ui: { diff, categoryTreeWidth, attributeHeight, minattributeHeight, tableHeight }
 } = useInjectedViewerState()
 const { objects, clearSelection } = useSelectionUtilities()
 const { showObjects } = useFilterUtilities()
@@ -179,7 +179,10 @@ const startResizeH = (event: MouseEvent) => {
 
 const doResizeH = (event: MouseEvent) => {
   window ? window.getSelection()?.removeAllRanges() : document.selection?.empty()
-  attributeHeight.value = Math.max(58, startHieght.value - event.pageY + startY.value)
+  attributeHeight.value = Math.max(
+    minattributeHeight.value,
+    startHieght.value - event.pageY + startY.value
+  )
   // console.log(categoryTreeWidth)
 }
 

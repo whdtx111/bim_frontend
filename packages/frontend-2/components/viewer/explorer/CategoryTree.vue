@@ -95,7 +95,7 @@ import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
 import { getAllIds } from '~~/lib/viewer/helpers/comments'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import { getCategoryTreeList } from '~~/lib/auth/services/model'
-
+useInjectedViewerState()
 
 const {
   public: { NUXT_PUBLIC_API_WBE }
@@ -106,7 +106,9 @@ const {
 } = useInjectedViewer()
 const {
   viewer: { instance },
-  ui: { filters, highlightedObjectIds },
+  ui: {
+    filters: { selectedObjects }
+  },
   resources: {
     response: { resourceItems, project }
   }
@@ -195,18 +197,27 @@ const modelNames = computed(() => {
   }
 })
 
+const selectedIds = ref([] as string[])
 watch(
-  filters.selectedObjects,
+  selectedIds,
   () => {
-    if (filters.selectedObjects.value && filters.selectedObjects.value.length > 0) {
-      const id = filters.selectedObjects.value[filters.selectedObjects.value.length - 1]
-        .id as string
+    setSelectionFromObjectIds(selectedIds.value)
+    console.log(selectedIds.value)
+  },
+  { immediate: true }
+)
+
+watch(
+  selectedObjects,
+  () => {
+    if (selectedObjects.value && selectedObjects.value.length > 0) {
+      const id = selectedObjects.value[selectedObjects.value.length - 1].id as string
       const nodeId = elemntList[id] ? elemntList[id].id : null
       if (nodeId) {
         treeRef.value?.setCurrentKey(nodeId)
         nextTick().then(() => {
           setTimeout(() => {
-            let node = document.querySelector(`[data-key="${nodeId}"]`)
+            const node = document.querySelector(`[data-key="${nodeId}"]`)
             if (node) {
               node.scrollIntoView({ block: 'center', behavior: 'smooth' }) // 通过scrollIntoView方法将对应的dom元素定位到可见区域 【block: 'center'】这个属性是在垂直方向居中显示
             }
@@ -330,22 +341,22 @@ const getCheckedKeys = (_checkedNodes: any, checkedKeys: any) => {
 }
 
 const setElementVisible = () => {
-  if (highlightedObjectIds.value.length > 0) {
+  if (selectedIds.value.length > 0) {
     if (elementVisible.value) {
       hiddenObjectIds.value = []
     } else {
-      hiddenObjectIds.value = highlightedObjectIds.value
+      hiddenObjectIds.value = selectedIds.value
     }
   }
   elementVisible.value = !elementVisible.value
 }
 
 const setIsolate = () => {
-  if (highlightedObjectIds.value.length > 0) {
+  if (selectedIds.value.length > 0) {
     if (isIsolate.value) {
       isolatedObjectIds.value = []
     } else {
-      isolatedObjectIds.value = highlightedObjectIds.value
+      isolatedObjectIds.value = selectedIds.value
     }
   }
   isIsolate.value = !isIsolate.value
@@ -355,12 +366,12 @@ const setIsolate = () => {
 const handleNodeClick = (node: TreeNode, _TreeNode: any, _a: any, _b: any) => {
   //判断当前状态是选中还是取消选中
   if (setSaveCheck === node) {
-    highlightedObjectIds.value = []
+    selectedIds.value = []
     setSaveCheck = {}
     return
   }
   setSaveCheck = node
-  highlightedObjectIds.value = getNodeAllObjId(node)
+  selectedIds.value = getNodeAllObjId(node)
 }
 
 const zoomElement = (node: Node) => {

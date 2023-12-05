@@ -149,6 +149,7 @@ import { getHeaderAndSubheaderForSpeckleObject } from '~~/lib/object-sidebar/hel
 const {
   ui: {
     attributeHeight,
+    minattributeHeight,
     diff: { result, enabled: diffEnabled }
   }
 } = useInjectedViewerState()
@@ -165,15 +166,17 @@ const props = withDefaults(
   { debug: false, unfold: false, root: false, modifiedSibling: false }
 )
 
+const hover = ref(false)
 const headerAndSubheader = computed(() => {
   return getHeaderAndSubheaderForSpeckleObject(props.object)
 })
 
 const bannerClick = () => {
-  if (attributeHeight.value <= 58) {
-    attributeHeight.value = 240
+  hover.value = !hover.value
+  if (attributeHeight.value <= minattributeHeight.value) {
+    attributeHeight.value = 200
   } else {
-    attributeHeight.value = 58
+    attributeHeight.value = minattributeHeight.value
   }
 }
 
@@ -244,6 +247,16 @@ const isModifiedQuery = computed(() => {
 
 const getObj = computed(() => {
   const { family, type, definition } = props.object
+  // debugger
+  //插入一个逻辑,是否存在family以及type attributeHeight.value的高度不同
+  if (definition ? definition.family || family : family) {
+    minattributeHeight.value = 58
+  } else {
+    minattributeHeight.value = 38
+  }
+  if (!hover.value) {
+    attributeHeight.value = minattributeHeight.value
+  }
   return {
     family: definition ? definition.family || family : family,
     type: definition ? definition.type || type : type

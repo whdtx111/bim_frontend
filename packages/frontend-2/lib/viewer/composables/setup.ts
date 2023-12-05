@@ -256,6 +256,7 @@ export type InjectableViewerState = Readonly<{
     selection: Ref<Nullable<Vector3>>
     categoryTreeWidth: Ref<number>
     attributeHeight: Ref<number>
+    minattributeHeight: Ref<number>
     tableHeight: Ref<number>
     columnColor: Ref<any[]>
     colorTableData: Ref<any[]>
@@ -816,7 +817,7 @@ function setupInterfaceState(
   const explodeFactor = ref(0)
   const selection = ref(null as Nullable<Vector3>)
   const categoryTreeWidth = ref(220)
-  const attributeHeight = ref(58)
+  const attributeHeight = ref(48)
   const tableHeight = ref(240)
   const columnColor = ref([])
   const colorTableData = ref([])
@@ -851,6 +852,7 @@ function setupInterfaceState(
       viewerBusy,
       categoryTreeWidth,
       attributeHeight,
+      minattributeHeight,
       tableHeight,
       columnColor,
       colorTableData,
