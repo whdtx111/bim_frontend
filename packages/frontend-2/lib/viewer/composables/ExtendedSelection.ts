@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2023-12-05 15:40:01
+ * @lastTime : 2023-12-05 15:54:52
  * @LastAuthor : Do not edit
  * @文件路径 : /packages/frontend-2/lib/viewer/composables/ExtendedSelection.ts
  */
@@ -161,7 +161,7 @@ export class ExtendedSelection extends SelectionExtension {
       const _batchObject = this.transformChangeObjList.find(
         (item) => item.renderView.guid === batchObject.renderView.guid
       )
-      if (!_batchObject) this.transformChangeObjList.push(batchObject)
+      this.transformChangeObjList.push(batchObject)
 
       //   const _item = this.transformChangeObjList.find(item =>item)
       /** Only objects of type mesh can have batch objects.
