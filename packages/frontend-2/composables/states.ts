@@ -1,7 +1,3 @@
-import { isMobileDevice } from '~~/lib/common/helpers/utils'
-
-const IsMobileDevice = isMobileDevice()
-
 export const useTextInputGlobalFocus = () =>
   useState<boolean>('text-input-focus', () => false)
 
@@ -10,7 +6,8 @@ export const useTourStageState = () =>
     showNavbar: true,
     showViewerControls: true,
     showTour: false,
-    isShowTable: !IsMobileDevice,
+    isShowTable: true,
     isStructure: true,
-    isReview: false
+    isReview: false,
+    isMobileDevice: false
   }))

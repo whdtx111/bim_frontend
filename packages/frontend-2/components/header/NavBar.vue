@@ -61,7 +61,17 @@ import { topNavigation } from '~~/lib/common/helpers/menu'
 import { isMobileDevice } from '~~/lib/common/helpers/utils'
 
 const { activeUser } = useActiveUser()
+const tourState = useTourStageState()
 
+if (isMobileDevice()) {
+  tourState.value.isMobileDevice = true
+  tourState.value.isShowTable = false
+  tourState.value.isStructure = false
+} else {
+  tourState.value.isMobileDevice = false
+  tourState.value.isShowTable = true
+  tourState.value.isStructure = true
+}
 // const activeIndex = ref('/downloads')
 const handleSelect = (key: string, keyPath: string[]) => {
   console.log(key, keyPath)

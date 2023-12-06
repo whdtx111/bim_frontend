@@ -13,7 +13,6 @@
       <FormButton
         size="xs"
         text
-        :color="'secondary'"
         :icon-left="MinusIcon"
         :disabled="!currentRow"
         @click="removeObjectColors"

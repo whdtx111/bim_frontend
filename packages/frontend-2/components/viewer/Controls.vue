@@ -2,7 +2,7 @@
   <div>
     <!-- 面包屑导航条 -->
     <div
-      :style="`width: calc(100vw - ${categoryTreeWidth + 12}px);`"
+      :style="[styleComputed]"
       :class="`absolute z-20 flex flex-row items-center bg-white px-2 top-16 h-10 rounded-md justify-between ${
         tourStage.isStructure ? '' : 'w-screen'
       }`"
@@ -14,9 +14,7 @@
           active-class="text-primary font-bold"
         >
           <ElIcon class="mt-0.5"><Folder /></ElIcon>
-          <div
-            class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1"
-          >
+          <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
             <div>项目库</div>
           </div>
           <ElIcon class="mt-0.5"><ArrowRight /></ElIcon>
@@ -27,9 +25,7 @@
           active-class="text-primary font-bold"
         >
           <ElIcon class="mt-0.5"><Folder /></ElIcon>
-          <div
-            class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1"
-          >
+          <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
             <div>子项目</div>
           </div>
           <ElIcon class="mt-0.5"><ArrowRight /></ElIcon>
@@ -39,9 +35,7 @@
           active-class="text-primary font-bold"
         >
           <ElIcon class="mt-0.5"><View /></ElIcon>
-          <div
-            class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1"
-          >
+          <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
             <div>模型查看器</div>
           </div>
         </NuxtLink>
@@ -312,7 +306,6 @@ import { useMixpanel } from '~~/lib/core/composables/mp'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { isMobileDevice } from '~~/lib/common/helpers/utils'
 
-
 const IsMobileDevice = isMobileDevice()
 const {
   ui: { categoryTreeWidth, tableHeight }
@@ -465,12 +458,12 @@ const clickIsTable = () => {
   tourStage.value.isShowTable = !tourStage.value.isShowTable
 }
 const clickIsStructure = () => {
-  if (tourStage.value.isStructure) {
-    lastCategoryTreeWidth = categoryTreeWidth.value
-    categoryTreeWidth.value = 9
-  } else {
-    categoryTreeWidth.value = lastCategoryTreeWidth
-  }
+  // if (tourStage.value.isStructure) {
+  //   lastCategoryTreeWidth = categoryTreeWidth.value
+  //   categoryTreeWidth.value = 9
+  // } else {
+  //   categoryTreeWidth.value = lastCategoryTreeWidth
+  // }
   tourStage.value.isStructure = !tourStage.value.isStructure
 }
 
@@ -480,6 +473,18 @@ const maxHeight = computed(() => {
     return offsetHeight - tableHeight.value - 130 + 'px'
   } else {
     return offsetHeight - 130 + 'px'
+  }
+})
+
+const styleComputed = computed(() => {
+  if (tourStage.value.isMobileDevice) {
+    return {
+      width: '100%'
+    }
+  }
+  const offsetWidth = document.body.offsetWidth - categoryTreeWidth.value - 12
+  return {
+    width: offsetWidth + 'px'
   }
 })
 </script>

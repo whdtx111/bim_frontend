@@ -1,5 +1,6 @@
 <template>
   <div
+  v-show="tourState.isStructure"
     class="resizable top-[3.5rem]"
     :style="{
       width: categoryTreeWidth + 'px',
@@ -147,6 +148,7 @@ import { uniqWith } from 'lodash-es'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { isMobileDevice } from '~~/lib/common/helpers/utils'
 
+const tourState = useTourStageState()
 const IsMobileDevice = isMobileDevice()
 const tourStage = useTourStageState()
 type ActiveControl = 'none' | 'models' | 'explorer' | 'filters' | 'discussions'

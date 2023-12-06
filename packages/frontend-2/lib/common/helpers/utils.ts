@@ -21,7 +21,6 @@ export const arraysEqual = (arr1: unknown[], arr2: unknown[]) => {
 export const isMobileDevice = () => {
   if (process.server) return 'unknown'
   const userAgent = window.navigator.userAgent
-  console.log('userAgent==>', userAgent)
   return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
     userAgent
   )
