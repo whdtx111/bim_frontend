@@ -818,7 +818,7 @@ function setupInterfaceState(
   const selection = ref(null as Nullable<Vector3>)
   const categoryTreeWidth = ref(220)
   const minattributeHeight = ref(48)
-  const attributeHeight = ref(48)
+  const attributeHeight = ref(248)
   const tableHeight = ref(240)
   const columnColor = ref([])
   const colorTableData = ref([])

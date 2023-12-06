@@ -5,21 +5,20 @@
         ? 'outline outline-2 rounded py-1 px-1 outline-amber-500'
         : ''
     }`"
-    style="margin-top: 0"
   >
     <div
       class="mb-1 flex items-center justify-between bg-slate-100 p-1 cursor-pointer hover:bg-primary-muted"
-      @click="bannerClick"
+      @click="unfold = !unfold"
     >
       <div class="truncate text-xs flex items-center">
         <img
-          src="~/assets/images/statsImg.svg"
+          src="~/assets/images/statsImgs.svg"
           alt="属性"
           class="w-6 dark:invert ml-1 mr-2"
         />
         <span
-          v-if="(props.root || props.modifiedSibling) && isModifiedQuery.modified"
           :class="headerClasses"
+          v-if="(props.root || props.modifiedSibling) && isModifiedQuery.modified"
         >
           {{ isModifiedQuery.isNew ? '(新)' : '(旧)' }}
         </span>
@@ -148,8 +147,6 @@ import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { getHeaderAndSubheaderForSpeckleObject } from '~~/lib/object-sidebar/helpers'
 const {
   ui: {
-    attributeHeight,
-    minattributeHeight,
     diff: { result, enabled: diffEnabled }
   }
 } = useInjectedViewerState()
@@ -166,19 +163,9 @@ const props = withDefaults(
   { debug: false, unfold: false, root: false, modifiedSibling: false }
 )
 
-const hover = ref(false)
 const headerAndSubheader = computed(() => {
   return getHeaderAndSubheaderForSpeckleObject(props.object)
 })
-
-const bannerClick = () => {
-  hover.value = !hover.value
-  if (attributeHeight.value <= minattributeHeight.value) {
-    attributeHeight.value = 200
-  } else {
-    attributeHeight.value = minattributeHeight.value
-  }
-}
 
 const unfold = ref(props.unfold)
 
@@ -247,16 +234,6 @@ const isModifiedQuery = computed(() => {
 
 const getObj = computed(() => {
   const { family, type, definition } = props.object
-  // debugger
-  //插入一个逻辑,是否存在family以及type attributeHeight.value的高度不同
-  if (definition ? definition.family || family : family) {
-    minattributeHeight.value = 58
-  } else {
-    minattributeHeight.value = 38
-  }
-  if (!hover.value) {
-    attributeHeight.value = minattributeHeight.value
-  }
   return {
     family: definition ? definition.family || family : family,
     type: definition ? definition.type || type : type

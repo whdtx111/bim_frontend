@@ -1,6 +1,6 @@
 <template>
   <div
-    :class="`${IsMobileDevice ? 'resizable' : 'resizable'} top-[3.5rem]`"
+    class="resizable top-[3.5rem]"
     :style="{
       width: categoryTreeWidth + 'px',
       bottom: tourStage.isShowTable
@@ -55,20 +55,22 @@
             <!-- 属性面板 -->
             <div
               v-if="objectsLimited.length"
-              class="resizable-height bg-white space-y-1 pt-1 px-1 overflow-y-auto simple-scrollbar"
+              class="bg-white"
               :style="{
-                height: attributeHeight + 'px'
+                maxHeight: attributeHeight + 'px'
               }"
             >
               <div class="resizer-h" @mousedown="startResizeH" />
 
-              <ViewerSelectionObjectNew
-                v-for="object in objectsLimited"
-                :key="(object.id as string)"
-                :object="object"
-                :unfold="true"
-                :root="true"
-              />
+              <div class="h-full space-y-1 pt-1 px-1 overflow-y-auto simple-scrollbar">
+                <ViewerSelectionObjectNew
+                  v-for="object in objectsLimited"
+                  :key="(object.id as string)"
+                  :object="object"
+                  :unfold="false"
+                  :root="true"
+                />
+              </div>
             </div>
           </div>
         </ElTabPane>
@@ -279,8 +281,7 @@ onKeyStroke('Escape', () => {
 }
 
 .resizer-h {
-  width: 110%;
-  margin-left: -10px;
+  width: 100%;
   height: 6px;
   background-color: #e5e7eb;
   cursor: row-resize; /* Cursor changes to indicate resizing */
