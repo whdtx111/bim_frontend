@@ -327,16 +327,13 @@ import {
 import { useClipboard } from '@vueuse/core'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
-<<<<<<< HEAD
-=======
-import { isMobileDevice } from '~~/lib/common/helpers/utils'
-
-const IsMobileDevice = isMobileDevice()
->>>>>>> refs/heads/dev
 const {
   ui: { categoryTreeWidth, tableHeight },
   viewer: { instance }
 } = useInjectedViewerState()
+import { isMobileDevice } from '~~/lib/common/helpers/utils'
+
+const IsMobileDevice = isMobileDevice()
 const isMoveEnabled = ref(true)
 // import { Share, Star, User } from '@element-plus/icons-vue'
 const lastCategoryTreeWidth = 0
