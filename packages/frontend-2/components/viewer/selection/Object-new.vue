@@ -12,9 +12,9 @@
     >
       <div class="truncate text-xs flex items-center">
         <img
-          src="~/assets/images/statsImg.png"
+          src="~/assets/images/statsImgs.svg"
           alt="属性"
-          class="w-4 dark:invert ml-1 mr-2"
+          class="w-6 dark:invert ml-1 mr-2"
         />
         <span
           :class="headerClasses"

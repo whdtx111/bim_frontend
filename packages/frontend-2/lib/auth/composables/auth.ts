@@ -16,6 +16,8 @@ import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables
 import { useMixpanel, useMixpanelUserIdentification } from '~~/lib/core/composables/mp'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { usePostAuthRedirect } from '~~/lib/auth/composables/postAuthRedirect'
+import { FetchService } from '~~/lib/server/fetch/service'
+const fetchService = new FetchService()
 
 /**
  * TODO:
@@ -55,7 +57,7 @@ export const useAuthCookie = () =>
 
 export const useAuthManager = () => {
   const {
-    public: { apiOrigin }
+    public: { apiOrigin, NUXT_PUBLIC_API_WBE }
   } = useRuntimeConfig()
 
   const resetAuthState = useResetAuthState()
@@ -338,10 +340,7 @@ export const useAuthManager = () => {
       })
     }
     //TODO:这里插入登出逻辑请求自己接口
-    const logoutURL =
-      `http://10.5.58.132:30318/sp/user/logOut?token=` + (token ? token : '')
-    fetch(logoutURL).then().catch()
-
+    fetchService.get('/sp/user/logOut', { token })
     postAuthRedirect.deleteState()
     goToLogin()
   }

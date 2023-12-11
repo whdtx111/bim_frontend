@@ -9,7 +9,12 @@
     @open="getList"
     v-loading="loading"
   >
-    <el-form ref="formRef" :model="formData" label-width="120px">
+    <el-form
+      ref="formRef"
+      :model="formData"
+      label-width="120px"
+      class="transition simple-scrollbar overflow-y-auto max-h-[30rem]"
+    >
       <el-form-item
         label="选择分组目标："
         :rules="[
@@ -53,11 +58,21 @@
         <EchartGroup ref="echartGroup" :header="formDataHeader" />
       </el-form-item>
       <el-form-item label="区间段分组长度" v-if="formData.type === '3'">
-        <div class="flex ml-4">
-          <div>0</div>
+        <div class="flex ml-4" v-for="(item, index) in formData.groupList" :key="index">
+          <div class="w-28">
+            <el-input v-model="item.start" />
+          </div>
           <div class="mx-2">~</div>
-          <div>
-            <el-input v-model="formData.groupNum" />
+          <div class="w-28">
+            <el-input v-model="item.end" />
+          </div>
+          <div class="ml-4">
+            <el-button v-show="formData.groupList.length > 1" type="danger" text @click="removeGroupItem(index)">
+              删除
+            </el-button>
+            <el-button v-show="index === 0" type="success" text @click="addGroupItem">
+              新增
+            </el-button>
           </div>
         </div>
       </el-form-item>
@@ -85,9 +100,13 @@ interface TFormData {
   type: string
   groupLength: number
   groupNum: number
+  groupList: { start: string; end: string }[]
 }
 const formRef = ref<FormInstance>()
-let formData = ref({}) as Ref<TFormData>
+const groupItem = { start: '', end: '' }
+let formData = ref({
+  groupList: [{ ...groupItem }]
+}) as unknown as Ref<TFormData>
 let loading = ref(false)
 const echartGroup = ref()
 
@@ -110,6 +129,19 @@ const filterHeader = computed(() => {
 
 const getVisible = computed(() => props.visible)
 
+// 新增区间
+const addGroupItem = () => {
+  formData.value.groupList.push({ ...groupItem })
+  console.log(formData.value.groupList)
+}
+
+// 删除区间
+const removeGroupItem = (index: number) => {
+  formData.value.groupList.splice(index, 1)
+  console.log(formData.value.groupList)
+}
+
+
 // 关闭回调
 const closeDialog = () => {
   emit('update:visible', false)
@@ -123,6 +155,8 @@ const submitForm = (formEl: FormInstance | undefined) => {
     if (valid) {
       const getSectionValue =
         formData.value.type === '3' ? echartGroup.value.getSectionValue() : {}
+      console.log(formData.value)
+
       const data = { ...formData.value, ...getSectionValue }
       emit('classSubmit', data)
       // closeDialog()

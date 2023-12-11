@@ -1,12 +1,21 @@
 <template>
-  <div class="resizable" :style="{ width: categoryTreeWidth + 'px' }">
+  <div
+  v-show="tourState.isStructure"
+    class="resizable top-[3.5rem]"
+    :style="{
+      width: categoryTreeWidth + 'px',
+      bottom: tourStage.isShowTable
+        ? tableHeight + 20 + 'px'
+        : IsMobileDevice
+        ? '280px'
+        : '80px'
+    }"
+  >
     <div
-      style="width: 100%"
       :style="{
-        width: '100%',
-        bottom: tourStage.isShowTable ? tableHeight + 20 + 'px' : '80px'
+        width: '100%'
       }"
-      :class="` simple-scrollbar absolute top-[3.5rem] right-0 pb-2 rounded-md overflow-y-auto shadow transition bg-slate-200 translate-x-0 opacity-100 flex flex-col`"
+      :class="` simple-scrollbar top-[3.5rem] right-0 pb-2 rounded-md overflow-y-auto shadow transition bg-slate-200 translate-x-0 opacity-100 flex flex-col`"
     >
       <ElTabs
         v-model="activeName"
@@ -46,16 +55,23 @@
             </div>
             <!-- 属性面板 -->
             <div
-              class="bg-white space-y-1 mt-2 pt-1 px-1 max-h-60 overflow-y-auto simple-scrollbar"
               v-if="objectsLimited.length"
+              class="bg-white"
+              :style="{
+                maxHeight: attributeHeight + 'px'
+              }"
             >
-              <ViewerSelectionObjectNew
-                v-for="object in objectsLimited"
-                :key="(object.id as string)"
-                :object="object"
-                :unfold="false"
-                :root="true"
-              />
+              <div class="resizer-h" @mousedown="startResizeH" />
+
+              <div class="h-full space-y-1 pt-1 px-1 overflow-y-auto simple-scrollbar">
+                <ViewerSelectionObjectNew
+                  v-for="object in objectsLimited"
+                  :key="(object.id as string)"
+                  :object="object"
+                  :unfold="false"
+                  :root="true"
+                />
+              </div>
             </div>
           </div>
         </ElTabPane>
@@ -104,7 +120,7 @@
         <ElTabPane label="图层" name="4" disabled>图层</ElTabPane>
       </ElTabs>
     </div>
-    <div class="resizer" @mousedown="startResize">
+    <div v-if="!IsMobileDevice" class="resizer" @mousedown="startResize">
       <!-- <ElButton>
         <img
           src="~/assets/images/tree_unfold.svg"
@@ -130,7 +146,10 @@ import { getTargetObjectIds } from '~~/lib/object-sidebar/helpers'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import { uniqWith } from 'lodash-es'
 import { useMixpanel } from '~~/lib/core/composables/mp'
+import { isMobileDevice } from '~~/lib/common/helpers/utils'
 
+const tourState = useTourStageState()
+const IsMobileDevice = isMobileDevice()
 const tourStage = useTourStageState()
 type ActiveControl = 'none' | 'models' | 'explorer' | 'filters' | 'discussions'
 const activeName = ref('1')
@@ -142,7 +161,7 @@ const {
 } = useInjectedViewer()
 
 const {
-  ui: { diff, categoryTreeWidth, tableHeight }
+  ui: { diff, categoryTreeWidth, attributeHeight, minattributeHeight, tableHeight }
 } = useInjectedViewerState()
 const { objects, clearSelection } = useSelectionUtilities()
 const { showObjects } = useFilterUtilities()
@@ -150,8 +169,31 @@ const { showObjects } = useFilterUtilities()
 const itemCount = ref(42)
 
 const startX = ref(0)
+const startY = ref(0)
 const startWidth = ref(0)
+const startHieght = ref(0)
 // const width = ref(262) // 初始宽度
+
+const startResizeH = (event: MouseEvent) => {
+  startY.value = event.pageY
+  startHieght.value = attributeHeight.value
+  document.documentElement.addEventListener('mousemove', doResizeH)
+  document.documentElement.addEventListener('mouseup', stopResizeH)
+}
+
+const doResizeH = (event: MouseEvent) => {
+  window ? window.getSelection()?.removeAllRanges() : document.selection?.empty()
+  attributeHeight.value = Math.max(
+    minattributeHeight.value,
+    startHieght.value - event.pageY + startY.value
+  )
+  // console.log(categoryTreeWidth)
+}
+
+const stopResizeH = () => {
+  document.documentElement.removeEventListener('mousemove', doResizeH)
+  document.documentElement.removeEventListener('mouseup', stopResizeH)
+}
 
 const startResize = (event: MouseEvent) => {
   startX.value = event.pageX
@@ -216,11 +258,17 @@ onKeyStroke('Escape', () => {
 </script>
 <style scoped>
 .resizable {
-  height: 100%;
+  height: auto;
   position: fixed;
   right: 0;
-  top: 0;
   display: flex;
+}
+
+.resizable-height {
+  width: 100%;
+  /* position: fixed; */
+  right: 0;
+  bottom: 0;
 }
 
 .resizer {
@@ -229,6 +277,16 @@ onKeyStroke('Escape', () => {
 
   /* background-color: darkgray; */
   cursor: col-resize; /* Cursor changes to indicate resizing */
+  order: 1; /* Place the resizer on the left side */
+  z-index: 999;
+  position: absolute;
+}
+
+.resizer-h {
+  width: 100%;
+  height: 6px;
+  background-color: #e5e7eb;
+  cursor: row-resize; /* Cursor changes to indicate resizing */
   order: 1; /* Place the resizer on the left side */
   z-index: 999;
   position: relative;

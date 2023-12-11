@@ -16,3 +16,12 @@ export const arraysEqual = (arr1: unknown[], arr2: unknown[]) => {
   if (arr1.length !== arr2.length) return false
   return intersection(arr1, arr2).length === arr1.length
 }
+
+// 判断是否为移动端
+export const isMobileDevice = () => {
+  if (process.server) return 'unknown'
+  const userAgent = window.navigator.userAgent
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+    userAgent
+  )
+}

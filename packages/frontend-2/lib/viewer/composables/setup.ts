@@ -258,6 +258,8 @@ export type InjectableViewerState = Readonly<{
     viewerBusy: WritableComputedRef<boolean>
     selection: Ref<Nullable<Vector3>>
     categoryTreeWidth: Ref<number>
+    attributeHeight: Ref<number>
+    minattributeHeight: Ref<number>
     tableHeight: Ref<number>
     columnColor: Ref<any[]>
     colorTableData: Ref<any[]>
@@ -842,7 +844,9 @@ function setupInterfaceState(
   const lightConfig = ref(DefaultLightConfiguration)
   const explodeFactor = ref(0)
   const selection = ref(null as Nullable<Vector3>)
-  const categoryTreeWidth = ref(320)
+  const categoryTreeWidth = ref(220)
+  const minattributeHeight = ref(48)
+  const attributeHeight = ref(248)
   const tableHeight = ref(240)
   const columnColor = ref([])
   const colorTableData = ref([])
@@ -876,6 +880,8 @@ function setupInterfaceState(
       spotlightUserSessionId,
       viewerBusy,
       categoryTreeWidth,
+      attributeHeight,
+      minattributeHeight,
       tableHeight,
       columnColor,
       colorTableData,

@@ -209,18 +209,41 @@
               {{ data[0].category }}
             </ElText>
           </div>
-          <div v-for="single in data" class="mb-1">
-            <div
-              class="flex bg-zinc-200 py-0.5 cursor-pointer hover:bg-primary-muted"
-              @click="shrinkClick(single)"
-            >
-              <ElButton link>
-                <ElIcon v-if="shrinkList[single.id]"><ArrowDown /></ElIcon>
-                <ElIcon v-else><ArrowUp /></ElIcon>
-              </ElButton>
-              <div class="text-xs mx-10">{{ single.titleName }}</div>
-              <div class="text-xs">
-                数量: {{ single.children ? single.children.length : 0 }}
+          <div v-for="(single, index) in data" class="mb-1">
+            <div class="flex justify-between bg-zinc-200 py-0.5 hover:bg-primary-muted">
+              <div
+                class="flex cursor-pointer hover:bg-primary-muted flex-1"
+                @click="shrinkClick(single)"
+              >
+                <ElButton link>
+                  <ElIcon v-if="shrinkList[single.id]"><ArrowDown /></ElIcon>
+                  <ElIcon v-else><ArrowUp /></ElIcon>
+                </ElButton>
+                <div class="text-xs mx-10 flex items-center">
+                  {{ single.titleName }}
+                </div>
+                <div class="text-xs flex items-center">
+                  数量: {{ single.children ? single.children.length : 0 }}
+                </div>
+              </div>
+              <div class="flex items-center mr-4">
+                <el-button type="primary" link @click.stop="setIsolate(single)">
+                  {{ isIsolateList[single.id] ? '取消隔离' : '隔离' }}
+                </el-button>
+                <el-button type="primary" link @click.stop="setHide(single)">
+                  {{ isHideList[single.id] ? '显示' : '隐藏' }}
+                </el-button>
+                <div class="flex items-center ml-4" v-show="showTint">
+                  <span class="text-xs">着色</span>
+                  <client-only>
+                    <el-color-picker
+                      :id="single.id"
+                      ref="colorPicker"
+                      v-model="groupColor[single.id]"
+                      @change="(value:string, row:any)=>groupColorChange(value, single)"
+                    />
+                  </client-only>
+                </div>
               </div>
             </div>
             <ElTable
@@ -272,6 +295,7 @@
     </ElAutoResizer>
     <!-- 分类成组弹窗 -->
     <DialogClassDialog
+      v-if="showClass"
       ref="dialogClass"
       v-model:visible="showClass"
       @classSubmit="classSubmit"
@@ -321,7 +345,11 @@ const {
   ui: { columnColor, tableHeight },
   viewer: { instance: instanceState }
 } = useInjectedViewerState()
-const { hideObjects, showObjects } = useFilterUtilities()
+const {
+  hideObjects,
+  showObjects,
+  filters: { isolatedObjectIds, hiddenObjectIds }
+} = useFilterUtilities()
 const { setSelectionFromObjectIds } = useSelectionUtilities()
 const formRef = ref<FormInstance>()
 const form = ref([]) as any
@@ -345,10 +373,13 @@ const startHeight = ref(0)
 const groupList = ref([]) as any
 const isIndeterminate = ref([]) as any
 const checkAll = ref([]) as any
+const isIsolateList = ref([]) as any
+const isHideList = ref([]) as any
+const groupColor = ref([]) as any
 
 //用户数据反显(默认选中）
 const multipleTable = ref()
-// const columnColor = ref([]) as Ref<any[]>
+const colorPicker = ref()
 
 watch(
   () => data.value,
@@ -380,6 +411,40 @@ watch(
   }
 )
 
+// 显示/隐藏
+const setHide = (item: any) => {
+  const { children, id } = item
+  if (isHideList.value[id]) {
+    hiddenObjectIds.value = []
+  } else {
+    const arr = children.map((i: any) => {
+      return i.id
+    })
+
+    hiddenObjectIds.value = arr
+  }
+  const isHide = isHideList.value[id]
+  isHideList.value = []
+  isHideList.value[id] = !isHide
+}
+
+// 隔离/取消隔离
+const setIsolate = (item: any) => {
+  const { children, id } = item
+  if (isIsolateList.value[id]) {
+    isolatedObjectIds.value = []
+  } else {
+    const arr = children.map((i: any) => {
+      return i.id
+    })
+
+    isolatedObjectIds.value = arr
+  }
+  const isIsolate = isIsolateList.value[id]
+  isIsolateList.value = []
+  isIsolateList.value[id] = !isIsolate
+}
+
 const setModelColoerList = (newVal: boolean) => {
   instance.setUserObjectColors([])
   if (newVal) {
@@ -407,7 +472,7 @@ const shrinkClick = (item: any) => {
 
 // 分类成组确认
 const classSubmit = (val: any) => {
-  const { header, type, groupLength, startValue, endValue, groupNum } = val
+  const { header, type, groupLength, startValue, endValue, groupNum, groupList } = val
   let result: any = []
   classifyStatus.value.type = type ? (type as string) : null
   classifyStatus.value.header = header ? (header as string) : null
@@ -430,25 +495,26 @@ const classSubmit = (val: any) => {
   const list = onSort(header, tableData.tableList)
 
   if (header) {
-    if (type === '1') {
-      const extent = Number(groupLength)
-      if (!extent) {
-        ElMessage({
-          message: '请输入正确的分组长度',
-          type: 'warning'
-        })
-        return
-      }
-      const segments = []
-      for (let i = 0; i < list.length; i += extent) {
-        segments.push(list.slice(i, i + extent))
-      }
-      result = segments.reduce((acc: any, curr: any) => {
-        shrinkList.value[curr.id] = false
-        acc.push({ ...curr[0], children: curr })
-        return acc
-      }, [])
-    } else if (type === '2') {
+    // if (type === '1') {
+    //   const extent = Number(groupLength)
+    //   if (!extent) {
+    //     ElMessage({
+    //       message: '请输入正确的分组长度',
+    //       type: 'warning'
+    //     })
+    //     return
+    //   }
+    //   const segments = []
+    //   for (let i = 0; i < list.length; i += extent) {
+    //     segments.push(list.slice(i, i + extent))
+    //   }
+    //   result = segments.reduce((acc: any, curr: any) => {
+    //     shrinkList.value[curr.id] = false
+    //     acc.push({ ...curr[0], children: curr })
+    //     return acc
+    //   }, [])
+    // } else
+    if (type === '2') {
       const headerName = tableData.filterHeader.find((x) => x.value === header).name
       const alikeJson: any = {}
       list.forEach((item: any) => {
@@ -458,7 +524,7 @@ const classSubmit = (val: any) => {
           alikeJson[item[header]] = [item]
         }
       })
-            result = Object.values(alikeJson).reduce((acc: any, curr: any) => {
+      result = Object.values(alikeJson).reduce((acc: any, curr: any) => {
         shrinkList.value[curr.id] = false
         const titleName = `${headerName}： ${curr[0][header]}`
         acc.push({ ...curr[0], children: curr, titleName })
@@ -466,49 +532,40 @@ const classSubmit = (val: any) => {
       }, [])
       result = onSort(header, result)
     } else if (type === '3') {
-      if (!groupNum) {
+      if (!groupList) {
         ElMessage({
           message: '请输入区间段分组长度',
           type: 'warning'
         })
         return
       }
-      const headerName = tableData.filterHeader.find((x) => x.value === header).name
-      // groupNum 区间大小   endValue - startValue区间差值
-      const num = Number(groupNum)
-      if (Math.abs(endValue - startValue) < num) {
+      const isSome = groupList.some((item: any) => {
+        return item.start === '' || item.end === ''
+      })
+      if (isSome) {
         ElMessage({
-          message: '分组长度不超过滑块长度，请重新输入',
+          message: '请正确输入区间段分组长度',
           type: 'warning'
         })
         return
       }
-
+      const headerName = tableData.filterHeader.find((x) => x.value === header).name
       let intervals = []
-      let currentInterval = [
-        { ...list[0], numberRange: `${list[0][header]} ~ ${list[0][header] * 1 + num}` }
-      ] // 当前区间，初始包含第一个元素
-
-      for (let i = 1; i < list.length; i++) {
-        let item = list[i]
-        const initialNum = currentInterval[0][header]
-        if (item[header] - currentInterval[0][header] < num) {
-          // 如果当前元素与前一个元素的差值不超过2，则添加到当前区间
-          currentInterval.push(item)
-        } else {
-          // 否则，创建一个新的区间
-          intervals.push(currentInterval)
-          const initialNum = item[header]
-          item = {
-            ...item,
-            numberRange: `${initialNum} ~ ${initialNum * 1 + num}`
-          }
-          currentInterval = [item]
+      // groupList 每一个子集代表一个区间
+      intervals = groupList.map((item: any) => {
+        let arr = list.filter((i: any) => {
+          return (
+            Number(i[header]) >= Number(item.start) &&
+            Number(i[header]) <= Number(item.end)
+          )
+        })
+        if (arr.length) {
+          arr[0] = { ...arr[0], numberRange: `${item.start} ~ ${item.end}` }
         }
-      }
-
-      intervals.push(currentInterval) // 将最后一个区间添加到结果中
-      result = Object.values(intervals).reduce((acc, curr) => {
+        return arr
+      })
+      intervals = intervals.filter((item: any) => item && item.length > 0)
+      result = Object.values(intervals).reduce((acc:any, curr:any) => {
         const titleName = `${headerName}： ${curr[0].numberRange}`
         acc.push({ ...curr[0], children: curr, titleName })
         return acc
@@ -689,6 +746,8 @@ const setModelColoer = async () => {
     instance.setUserObjectColors([])
   }
 }
+
+// 单个着色
 const colorChange = (value: string, scope: any) => {
   if (value) {
     const id = scope.row.id
@@ -696,12 +755,35 @@ const colorChange = (value: string, scope: any) => {
     // 先保存着色
     columnColor.value[id] = value
     const groups = []
+    // 设置已保存的颜色
     for (const key in columnColor.value) {
       groups.push({ objectIds: [key], color: columnColor.value[key] })
     }
     instance.setUserObjectColors(groups)
     // instance.setUserObjectColors([{ objectIds, color: value }])
     instanceState.zoom(objectIds)
+  }
+}
+// 分组着色
+const groupColorChange = (value: string, single: any) => {
+  if (value) {
+    const { children, id } = single
+    const objectIds = children.map((item: any) => {
+      return item.id
+    })
+
+    // columnColor.value[id] = value
+    const groups = []
+    for (const key in objectIds) {
+      const ids = objectIds[key]
+      // 设置所有子元素颜色
+      columnColor.value[ids] = value
+    }
+    // 设置已保存的颜色
+    for (const key in columnColor.value) {
+      groups.push({ objectIds: [key], color: columnColor.value[key] })
+    }
+    instance.setUserObjectColors(groups)
   }
 }
 
@@ -729,7 +811,7 @@ const handleSelectionChange = (val: any, row: any) => {
 }
 
 const handleAllSelectionChange = (val: any) => {
-    const arr = val.map((item: any) => {
+  const arr = val.map((item: any) => {
     return item.id
   })
   const dataList = data.value.map((item: any) => {

@@ -86,9 +86,11 @@ watch(
     for (const id of selectIds.value) {
       columnColor.value[id] = pureColor.value
     }
-    instance.selection.setUserObjectColors([
-      { objectIds: selectIds.value, color: pureColor.value }
-    ])
+    const groups = []
+    for (const key in columnColor.value) {
+      groups.push({ objectIds: [key], color: columnColor.value[key] })
+    }
+    instance.selection.setUserObjectColors(groups)
   }
 )
 

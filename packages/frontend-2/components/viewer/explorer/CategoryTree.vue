@@ -94,13 +94,21 @@ import { ElTree } from 'element-plus'
 import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
 import { getAllIds } from '~~/lib/viewer/helpers/comments'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
+import { getCategoryTreeList } from '~~/lib/auth/services/model'
+useInjectedViewerState()
+
+const {
+  public: { NUXT_PUBLIC_API_WBE }
+} = useRuntimeConfig()
 
 const {
   metadata: { worldTree }
 } = useInjectedViewer()
 const {
   viewer: { instance },
-  ui: { filters, highlightedObjectIds },
+  ui: {
+    filters: { selectedObjects }
+  },
   resources: {
     response: { resourceItems, project }
   }
@@ -163,7 +171,7 @@ watch(resourceItems, async () => {
     }
     //如果treeData.value list只有一个对象 则默认展开
     if (treeData.value.length === 1) {
-            defaultExpandedKeys.value = [treeData.value[0].id]
+      defaultExpandedKeys.value = [treeData.value[0].id]
     } else {
       defaultExpandedKeys.value = []
     }
@@ -189,18 +197,27 @@ const modelNames = computed(() => {
   }
 })
 
+const selectedIds = ref([] as string[])
 watch(
-  filters.selectedObjects,
+  selectedIds,
   () => {
-    if (filters.selectedObjects.value && filters.selectedObjects.value.length > 0) {
-      const id = filters.selectedObjects.value[filters.selectedObjects.value.length - 1]
-        .id as string
-            const nodeId = elemntList[id] ? elemntList[id].id : null
+    setSelectionFromObjectIds(selectedIds.value)
+    console.log(selectedIds.value)
+  },
+  { immediate: true }
+)
+
+watch(
+  selectedObjects,
+  () => {
+    if (selectedObjects.value && selectedObjects.value.length > 0) {
+      const id = selectedObjects.value[selectedObjects.value.length - 1].id as string
+      const nodeId = elemntList[id] ? elemntList[id].id : null
       if (nodeId) {
         treeRef.value?.setCurrentKey(nodeId)
         nextTick().then(() => {
           setTimeout(() => {
-            let node = document.querySelector(`[data-key="${nodeId}"]`)
+            const node = document.querySelector(`[data-key="${nodeId}"]`)
             if (node) {
               node.scrollIntoView({ block: 'center', behavior: 'smooth' }) // 通过scrollIntoView方法将对应的dom元素定位到可见区域 【block: 'center'】这个属性是在垂直方向居中显示
             }
@@ -240,29 +257,12 @@ const isObjectIdsexisted = (objectIds: string[]) => {
 
 async function getTreeList(resourceId: string) {
   //TODO: 这里可能有取出几个resourceID的情况, 之后考虑
-  const currentParams: Record<string, string> = {
+  const params = {
     resourceId
   }
+
   elemntList = {}
-  // 将参数添加到 URL 查询字符串中
-  const queryString = Object.keys(currentParams)
-    .map(
-      (key) => `${encodeURIComponent(key)}=${encodeURIComponent(currentParams[key])}`
-    )
-    .join('&')
-
-  // 构建包含参数的完整 URL
-  const url = `http://10.5.58.132:30318/sp/bim/bimCategoryTreeList-new3?${queryString}`
-  // const url = `http://10.5.120.150/sp/bim/bimCategoryTreeList-new3?${queryString}`
-
-  const res = await fetch(url)
-  const body = (await res.json()) as {
-    code: number
-    msg?: string
-    success?: boolean
-    data: TreeNode[]
-  }
-
+  const body = await getCategoryTreeList(params)
   const data: TreeNode[] = body.data
 
   const items: TreeNode[] = []
@@ -341,22 +341,22 @@ const getCheckedKeys = (_checkedNodes: any, checkedKeys: any) => {
 }
 
 const setElementVisible = () => {
-  if (highlightedObjectIds.value.length > 0) {
+  if (selectedIds.value.length > 0) {
     if (elementVisible.value) {
       hiddenObjectIds.value = []
     } else {
-      hiddenObjectIds.value = highlightedObjectIds.value
+      hiddenObjectIds.value = selectedIds.value
     }
   }
   elementVisible.value = !elementVisible.value
 }
 
 const setIsolate = () => {
-  if (highlightedObjectIds.value.length > 0) {
+  if (selectedIds.value.length > 0) {
     if (isIsolate.value) {
       isolatedObjectIds.value = []
     } else {
-      isolatedObjectIds.value = highlightedObjectIds.value
+      isolatedObjectIds.value = selectedIds.value
     }
   }
   isIsolate.value = !isIsolate.value
@@ -366,12 +366,12 @@ const setIsolate = () => {
 const handleNodeClick = (node: TreeNode, _TreeNode: any, _a: any, _b: any) => {
   //判断当前状态是选中还是取消选中
   if (setSaveCheck === node) {
-    highlightedObjectIds.value = []
+    selectedIds.value = []
     setSaveCheck = {}
     return
   }
   setSaveCheck = node
-  highlightedObjectIds.value = getNodeAllObjId(node)
+  selectedIds.value = getNodeAllObjId(node)
 }
 
 const zoomElement = (node: Node) => {
