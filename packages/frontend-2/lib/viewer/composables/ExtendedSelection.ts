@@ -2,9 +2,9 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2023-12-05 16:20:30
+ * @lastTime : 2023-12-08 09:38:22
  * @LastAuthor : Do not edit
- * @文件路径 : /packages/frontend-2/lib/viewer/composables/ExtendedSelection.ts
+ * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
 /*
  * @description :
@@ -24,7 +24,7 @@ import {
 } from '@speckle/viewer'
 import { Object3D } from 'three'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls'
-
+import { transformList } from './transform'
 export class ExtendedSelection extends SelectionExtension {
   /** This object will recieve the TransformControls translation */
   private dummyAnchor: Object3D = new Object3D()
@@ -32,7 +32,7 @@ export class ExtendedSelection extends SelectionExtension {
   private transformControls: TransformControls = null
   private isOpenDummyAnchor = false
 
-  protected transformChangeObjList: BatchObject[] = []
+  protected transformChangeObjList: any[] = []
 
   public init() {
     /** We set the layers to PROPS so that the viewer regular pipeline ignores it */
@@ -53,7 +53,7 @@ export class ExtendedSelection extends SelectionExtension {
 
   public resetAllObject() {
     this.transformChangeObjList.forEach((item) => {
-      item.transformTRS(new Vector3(), undefined, undefined, undefined)
+      item.batchObject.transformTRS(new Vector3(), undefined, undefined, undefined)
     })
     this.clearSelection()
   }
@@ -68,8 +68,40 @@ export class ExtendedSelection extends SelectionExtension {
   }
 
   public getResetObject() {
-    console.log(this.transformChangeObjList)
-    return this.transformChangeObjList
+    const _res = []
+    this.transformChangeObjList.forEach((item) => {
+      _res.push({
+        objectId: item.objectId,
+        translation: item.batchObject.translation
+      })
+    })
+    const batchs = this.viewer.getRenderer().batcher.getBatches()
+    console.log(transformList, batchs)
+    return _res
+  }
+
+  public setObjectPosition(objList?: any[]) {
+    if (!objList) objList = transformList
+    transformList.forEach((item) => {
+      const nodes = this.WTI.findId(item.objectId)
+      nodes.forEach((node) => {
+        const rvsNodes = this.WTI.getRenderTree()
+          .getRenderViewNodesForNode(node, node)
+          .map((rvNode) => rvNode.model.renderView)
+        rvsNodes.forEach((rvs) => {
+          const batchObject = this.viewer.getRenderer().getObject(rvs)
+          console.log(batchObject)
+
+          const v3 = new Vector3(
+            item.translation.x,
+            item.translation.y,
+            item.translation.z
+          )
+          batchObject.transformTRS(v3, undefined, undefined, undefined)
+        })
+      })
+    })
+    this.viewer.requestRender()
   }
 
   public selectObjects(ids: Array<string>, multiSelect = false) {
@@ -167,23 +199,51 @@ export class ExtendedSelection extends SelectionExtension {
     for (const k in this.selectionRvs) {
       const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
 
-      const _batchObject = this.transformChangeObjList.find(
-        (item) => item.renderView.guid === batchObject.renderView.guid
-      )
-
-      if (!_batchObject) {
-        this.transformChangeObjList.push(batchObject)
-      } else {
-        this.transformChangeObjList = this.transformChangeObjList.map((item) => {
-          if (item.renderView.guid === batchObject.renderView.guid) {
-            return batchObject
-          } else {
-            return item
-          }
+      //   console.log(this.selectionRvs[k], batchObject)
+      //   console.log(this.selectedNodes, batchObject)
+      this.selectedNodes.forEach((item) => {
+        const _res = this.transformChangeObjList.find((_item) => {
+          return _item.objectId === item.model.raw.id
         })
-      }
+        if (!_res) {
+          this.transformChangeObjList.push({
+            batchObject,
+            objectId: item.model.raw.id
+          })
+        } else {
+          this.transformChangeObjList.map((_item) => {
+            if (_item.objectId === item.model.raw.id) {
+              return {
+                batchObject,
+                objectId: item.model.raw.id
+              }
+            } else {
+              return _item
+            }
+          })
+        }
+      })
 
-      //   const _item = this.transformChangeObjList.find(item =>item)
+      console.log(this.transformChangeObjList)
+
+      //   const _batchObject = this.transformChangeObjList.find(
+      //     (item) => item.speckleId === batchObject.speckleId
+      //   )
+
+      //   if (!_batchObject) {
+      //     this.transformChangeObjList.push({
+      //         objectId:
+      //     })
+      //   } else {
+      //     this.transformChangeObjList = this.transformChangeObjList.map((item) => {
+      //       if (item.speckleId === batchObject.speckleId) {
+      //         return batchObject
+      //       } else {
+      //         return item
+      //       }
+      //     })
+      //   }
+
       /** Only objects of type mesh can have batch objects.
        *  Lines and points do not
        */
