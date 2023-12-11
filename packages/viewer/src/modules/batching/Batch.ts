@@ -1,5 +1,5 @@
 import { Box3, Material, Object3D, WebGLRenderer } from 'three'
-import { FilterMaterialOptions } from '../materials/Materials'
+import { MaterialOptions } from '../materials/Materials'
 import { NodeRenderView } from '../tree/NodeRenderView'
 
 export enum GeometryType {
@@ -19,21 +19,19 @@ export interface Batch {
   geometryType: GeometryType
 
   get bounds(): Box3
-  get drawCalls(): number
-  get minDrawCalls(): number
-  get materials(): Material[]
 
   getCount(): number
   setBatchMaterial(material: Material): void
-  setBatchBuffers(...range: BatchUpdateRange[]): void
   setVisibleRange(...range: BatchUpdateRange[])
   getVisibleRange(): BatchUpdateRange
   setDrawRanges(...ranges: BatchUpdateRange[])
+  insertDrawRanges(...ranges: BatchUpdateRange[])
+  removeDrawRanges(id: string)
+  autoFillDrawRanges()
   resetDrawRanges()
   buildBatch()
   getRenderView(index: number): NodeRenderView
   getMaterialAtIndex(index: number): Material
-  getMaterial(rv: NodeRenderView): Material
   onUpdate(deltaTime: number)
   onRender(renderer: WebGLRenderer)
   purge()
@@ -43,7 +41,7 @@ export interface BatchUpdateRange {
   offset: number
   count: number
   material?: Material
-  materialOptions?: FilterMaterialOptions
+  materialOptions?: MaterialOptions
   id?: string
 }
 

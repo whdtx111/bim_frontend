@@ -18,7 +18,9 @@
       >
         <div class="text-sm text-foreground-2 text-left">本地设置</div>
         <div class="flex items-center space-x-2 w-44">
-          <span class="text-xs text-left">防止相机进入模型下方</span>
+          <span class="text-xs text-left">
+            防止相机进入模型下方
+          </span>
           <FormButton
             size="xs"
             :outlined="!localViewerSettings.turntableMode"
@@ -32,10 +34,10 @@
   </Popover>
 </template>
 <script setup lang="ts">
+import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue'
+import { CogIcon } from '@heroicons/vue/24/outline'
 import { useSynchronizedCookie } from '~~/lib/common/composables/reactiveCookie'
 import { useInjectedViewer } from '~~/lib/viewer/composables/setup'
-import { CameraController } from '@speckle/viewer'
-
 type ViewerUserSettings = {
   turntableMode: boolean
 }
@@ -44,7 +46,7 @@ const localViewerSettings = useSynchronizedCookie<ViewerUserSettings>(
   `localViewerSettings`,
   {
     default: () => {
-      return { turntableMode: false }
+      return { turntableMode: true }
     }
   }
 )
@@ -52,8 +54,7 @@ const localViewerSettings = useSynchronizedCookie<ViewerUserSettings>(
 const { instance } = useInjectedViewer()
 
 const setViewerCameraHandlerControlsMaxPolarAngle = (angle: number) => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-  instance.getExtension(CameraController).controls.maxPolarAngle = angle
+  instance.cameraHandler.controls.maxPolarAngle = angle
 }
 
 const toggleTurntableMode = () => {

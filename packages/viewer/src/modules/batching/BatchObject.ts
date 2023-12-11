@@ -1,5 +1,5 @@
 /* eslint-disable camelcase */
-import { Box3, Euler, Matrix4, Quaternion, Vector3 } from 'three'
+import { Euler, Matrix4, Quaternion, Vector3 } from 'three'
 import { SpeckleMeshBVH } from '../objects/SpeckleMeshBVH'
 import { NodeRenderView } from '../tree/NodeRenderView'
 import { Geometry } from '../converter/Geometry'
@@ -18,11 +18,10 @@ export class BatchObject {
   public tasVertIndexEnd: number
 
   public quaternion: Quaternion = new Quaternion()
-  public eulerValue: Euler = new Euler()
   public pivot_High: Vector3 = new Vector3()
   public pivot_Low: Vector3 = new Vector3()
   public translation: Vector3 = new Vector3()
-  public scaleValue: Vector3 = new Vector3(1, 1, 1)
+  public scale: Vector3 = new Vector3(1, 1, 1)
 
   private static matBuff0: Matrix4 = new Matrix4()
   private static matBuff1: Matrix4 = new Matrix4()
@@ -31,8 +30,6 @@ export class BatchObject {
   private static translationBuff: Vector3 = new Vector3()
   private static scaleBuff: Vector3 = new Vector3()
   private static pivotBuff: Vector3 = new Vector3()
-
-  public transformDirty = true
 
   public get renderView(): NodeRenderView {
     return this._renderView
@@ -48,39 +45,6 @@ export class BatchObject {
 
   public get speckleId(): string {
     return this._renderView.renderData.id
-  }
-
-  public get aabb(): Box3 {
-    const box = new Box3().copy(this.renderView.aabb)
-    box.applyMatrix4(this.transform)
-    return box
-  }
-
-  public set position(value: Vector3) {
-    this.transformTRS(
-      new Vector3().subVectors(value, this._localOrigin),
-      this.eulerValue,
-      this.scaleValue,
-      new Vector3().addVectors(this.pivot_Low, this.pivot_High)
-    )
-  }
-
-  public set euler(euler: Euler) {
-    this.transformTRS(
-      this.translation,
-      euler,
-      this.scaleValue,
-      new Vector3().addVectors(this.pivot_Low, this.pivot_High)
-    )
-  }
-
-  public set scale(scale: Vector3) {
-    this.transformTRS(
-      this.translation,
-      this.eulerValue,
-      scale,
-      new Vector3().addVectors(this.pivot_Low, this.pivot_High)
-    )
   }
 
   public constructor(renderView: NodeRenderView, batchIndex: number) {
@@ -126,10 +90,10 @@ export class BatchObject {
   }
 
   public transformTRS(
-    translation?: VectorLike,
-    euler?: VectorLike,
-    scale?: VectorLike,
-    pivot?: VectorLike
+    translation: VectorLike,
+    euler: VectorLike,
+    scale: VectorLike,
+    pivot: VectorLike
   ) {
     let T: Matrix4 = BatchObject.matBuff0.identity()
     let R: Matrix4 = BatchObject.matBuff1.identity()
@@ -152,7 +116,6 @@ export class BatchObject {
       BatchObject.eulerBuff.set(euler.x, euler.y, euler.z, 'XYZ')
       R = BatchObject.matBuff1.makeRotationFromEuler(BatchObject.eulerBuff)
       this.quaternion.setFromEuler(BatchObject.eulerBuff)
-      this.eulerValue.copy(BatchObject.eulerBuff)
     }
 
     if (scale) {
@@ -174,27 +137,12 @@ export class BatchObject {
 
     this.translation.copy(BatchObject.translationBuff)
     this.quaternion.setFromEuler(BatchObject.eulerBuff)
-    this.scaleValue.copy(BatchObject.scaleBuff)
+    this.scale.copy(BatchObject.scaleBuff)
 
     Geometry.DoubleToHighLowVector(
       BatchObject.pivotBuff,
       this.pivot_Low,
       this.pivot_High
     )
-    this.transformDirty = true
-  }
-
-  public transformSet(translation?: VectorLike) {
-    let T: Matrix4 = BatchObject.matBuff0.identity()
-
-    if (translation) {
-      T = BatchObject.matBuff0.makeTranslation(
-        translation.x,
-        translation.y,
-        translation.z
-      )
-      BatchObject.translationBuff.set(translation.x, translation.y, translation.z)
-    }
-    this.transform.premultiply(T)
   }
 }

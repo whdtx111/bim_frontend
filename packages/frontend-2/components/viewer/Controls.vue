@@ -41,14 +41,14 @@
         </NuxtLink>
       </div>
       <div class="flex flex-row items-center">
-        <ElIcon
+        <el-icon
           v-tippy="'保存着色快照'"
           class="h-6 mx-2 cursor-pointer hover:text-primary"
           size="24"
           @click="saveTint"
         >
           <CameraFilled />
-        </ElIcon>
+        </el-icon>
         <ElIcon
           v-tippy="'分享'"
           class="h-6 mx-2 cursor-pointer hover:text-primary"
@@ -66,13 +66,6 @@
     <div
       class="absolute z-20 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[7.2rem]"
     >
-      <ViewerControlsButtonToggle
-        v-tippy="testShortcut"
-        :active="activeControl === 'models'"
-        @click="test"
-      >
-        <CubeIcon class="h-5 w-5" />
-      </ViewerControlsButtonToggle>
       <!-- 视图 -->
       <ViewerControlsButtonToggle
         v-tippy="modelsShortcut"
@@ -205,22 +198,6 @@
         <!-- Explosion -->
         <ViewerExplodeMenu v-tippy="'爆炸'" />
 
-        <!-- Move -->
-        <ViewerControlsButtonToggle
-          v-tippy="movingBoxShortcut"
-          flat
-          secondary
-          :active="isMoveEnabled"
-          @click="toggleMove()"
-        >
-          <img
-            v-if="!isOrthoProjection"
-            src="~~/assets/images/model/moving.svg"
-            class="h-4"
-            alt="Projection"
-          />
-        </ViewerControlsButtonToggle>
-
         <!-- Views -->
         <ViewerViewsMenu v-tippy="'摄像机'" />
 
@@ -231,8 +208,8 @@
           class="w-10 h-10 flex items-center justify-center rounded-full mr-2 cursor-pointer bg-blue-500"
           @click="setReview"
         >
-          <ElIcon v-show="!tourStage.isReview" color="#ffffff"><Comment /></ElIcon>
-          <ElIcon v-show="tourStage.isReview" color="#ffffff"><CloseBold /></ElIcon>
+          <el-icon v-show="!tourStage.isReview" color="#ffffff"><Comment /></el-icon>
+          <el-icon v-show="tourStage.isReview" color="#ffffff"><CloseBold /></el-icon>
         </div>
       </ViewerControlsButtonGroup>
     </div>
@@ -331,10 +308,9 @@ import { isMobileDevice } from '~~/lib/common/helpers/utils'
 
 const IsMobileDevice = isMobileDevice()
 const {
-  ui: { categoryTreeWidth, tableHeight },
-  viewer: { instance }
+  ui: { categoryTreeWidth, tableHeight }
 } = useInjectedViewerState()
-const isMoveEnabled = ref(true)
+
 // import { Share, Star, User } from '@element-plus/icons-vue'
 let lastCategoryTreeWidth = 0
 const tourStage = useTourStageState()
@@ -367,15 +343,6 @@ const {
 
 const showTintDialog = ref(false)
 
-const toggleMove = () => {
-  isMoveEnabled.value = !isMoveEnabled.value
-  instance.selection.toggleGizmo(isMoveEnabled.value)
-}
-
-const testShortcut = ref(
-  `测试 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'q'])})`
-)
-
 const modelsShortcut = ref(
   `视图 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'm'])})`
 )
@@ -393,9 +360,6 @@ const sectionBoxShortcut = ref(
 )
 const tableShortcut = ref(
   `显示/隐藏表格 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'l'])})`
-)
-const movingBoxShortcut = ref(
-  `移动开关 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'o'])})`
 )
 
 const structureShortcut = ref(

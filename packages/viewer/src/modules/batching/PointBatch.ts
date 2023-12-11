@@ -1,7 +1,5 @@
 import {
-  BufferAttribute,
   BufferGeometry,
-  DynamicDrawUsage,
   Float32BufferAttribute,
   Material,
   Object3D,
@@ -17,8 +15,9 @@ import {
   GeometryType,
   HideAllBatchUpdateRange
 } from './Batch'
+import { GeometryConverter } from '../converter/GeometryConverter'
+import { ObjectLayers } from '../SpeckleRenderer'
 import Logger from 'js-logger'
-import { ObjectLayers } from '../../IViewer'
 
 export default class PointBatch implements Batch {
   public id: string
@@ -27,21 +26,10 @@ export default class PointBatch implements Batch {
   private geometry: BufferGeometry
   public batchMaterial: Material
   public mesh: Points
-  private needsFlatten = false
-
-  private gradientIndexBuffer: BufferAttribute
 
   public get bounds() {
     if (!this.geometry.boundingBox) this.geometry.computeBoundingBox()
     return this.geometry.boundingBox
-  }
-
-  public get drawCalls(): number {
-    return this.geometry.groups.length
-  }
-
-  public get minDrawCalls(): number {
-    return (this.mesh.material as Material[]).length
   }
 
   public constructor(id: string, subtreeId: string, renderViews: NodeRenderView[]) {
@@ -50,16 +38,16 @@ export default class PointBatch implements Batch {
     this.renderViews = renderViews
   }
 
+  updateBatchObjects() {
+    // TO DO
+  }
+
   public get renderObject(): Object3D {
     return this.mesh
   }
 
   public get geometryType(): GeometryType {
     return this.renderViews[0].geometryType
-  }
-
-  public get materials(): Material[] {
-    return this.mesh.material as Material[]
   }
 
   public getCount() {
@@ -72,10 +60,6 @@ export default class PointBatch implements Batch {
 
   public onUpdate(deltaTime: number) {
     deltaTime
-    if (this.needsFlatten) {
-      this.flattenDrawGroups()
-      this.needsFlatten = false
-    }
   }
 
   public onRender(renderer: WebGLRenderer) {
@@ -106,47 +90,52 @@ export default class PointBatch implements Batch {
     return AllBatchUpdateRange
   }
 
-  public setBatchBuffers(...range: BatchUpdateRange[]): void {
-    let minGradientIndex = Infinity
-    let maxGradientIndex = 0
-    for (let k = 0; k < range.length; k++) {
-      if (range[k].materialOptions) {
-        if (range[k].materialOptions.rampIndex !== undefined) {
-          const start = range[k].offset
-          const len = range[k].offset + range[k].count
-          /** The ramp indices specify the *begining* of each ramp color. When sampling with Nearest filter (since we don't want filtering)
-           *  we'll always be sampling right at the edge between texels. Most GPUs will sample consistently, but some won't and we end up with
-           *  a ton of artifacts. To avoid this, we are shifting the sampling indices so they're right on the center of each texel, so no inconsistent
-           *  sampling can occur.
-           */
-          const shiftedIndex =
-            range[k].materialOptions.rampIndex +
-            0.5 / range[k].materialOptions.rampWidth
-          const minMaxIndices = this.updateGradientIndexBufferData(
-            start,
-            range[k].count === Infinity
-              ? this.geometry.attributes['gradientIndex'].array.length
-              : len,
-            shiftedIndex
-          )
-          minGradientIndex = Math.min(minGradientIndex, minMaxIndices.minIndex)
-          maxGradientIndex = Math.max(maxGradientIndex, minMaxIndices.maxIndex)
-        }
-      }
+  /**
+   * This is the first version for multi draw ranges with automatic fill support
+   * In the near future, we'll re-sort the index buffer so we minimize draw calls to
+   * a minimmum. For now it's ok
+   */
+  public setDrawRanges(...ranges: BatchUpdateRange[]) {
+    const materials = ranges.map((val) => val.material)
+    const uniqueMaterials = [...Array.from(new Set(materials.map((value) => value)))]
+    if (Array.isArray(this.mesh.material))
+      this.mesh.material = this.mesh.material.concat(uniqueMaterials)
+    else {
+      this.mesh.material = [this.mesh.material, ...uniqueMaterials]
     }
-    if (minGradientIndex < Infinity && maxGradientIndex > 0)
-      this.updateGradientIndexBuffer()
+    const sortedRanges = ranges.sort((a, b) => {
+      return a.offset - b.offset
+    })
+    const newGroups = []
+    for (let k = 0; k < sortedRanges.length; k++) {
+      const collidingGroup = this.getDrawRangeCollision(sortedRanges[k])
+      if (collidingGroup) {
+        // Logger.warn(`Draw range collision @ ${this.id} overwritting...`)
+        collidingGroup.materialIndex = this.mesh.material.indexOf(
+          sortedRanges[k].material
+        )
+        continue
+      }
+      newGroups.push(sortedRanges[k])
+    }
+    for (let i = 0; i < newGroups.length; i++) {
+      this.geometry.addGroup(
+        newGroups[i].offset,
+        newGroups[i].count,
+        this.mesh.material.indexOf(newGroups[i].material)
+      )
+    }
   }
 
-  public setDrawRanges(...ranges: BatchUpdateRange[]) {
-    const materials = ranges.map((val) => {
-      return val.material
-    })
+  insertDrawRanges(...ranges: BatchUpdateRange[]) {
+    const materials = ranges.map((val) => val.material)
     const uniqueMaterials = [...Array.from(new Set(materials.map((value) => value)))]
-
+    if (!Array.isArray(this.mesh.material)) {
+      this.mesh.material = [this.mesh.material]
+    }
     for (let k = 0; k < uniqueMaterials.length; k++) {
-      if (!this.materials.includes(uniqueMaterials[k]))
-        this.materials.push(uniqueMaterials[k])
+      if (!this.mesh.material.includes(uniqueMaterials[k]))
+        this.mesh.material.push(uniqueMaterials[k])
     }
 
     const sortedRanges = ranges.sort((a, b) => {
@@ -154,67 +143,22 @@ export default class PointBatch implements Batch {
     })
 
     for (let i = 0; i < sortedRanges.length; i++) {
-      const materialIndex = this.materials.indexOf(sortedRanges[i].material)
-      const collidingGroup = this.getDrawRangeCollision(sortedRanges[i])
-      if (collidingGroup) {
-        collidingGroup.materialIndex = this.materials.indexOf(sortedRanges[i].material)
-      } else {
-        const includingGroup = this.geDrawRangeInclusion(sortedRanges[i])
-        if (includingGroup && includingGroup.materialIndex !== materialIndex) {
-          this.geometry.groups.splice(this.geometry.groups.indexOf(includingGroup), 1)
-          if (includingGroup.start === sortedRanges[i].offset) {
-            this.geometry.addGroup(
-              sortedRanges[i].offset,
-              sortedRanges[i].count,
-              materialIndex
-            )
-            this.geometry.addGroup(
-              sortedRanges[i].offset + sortedRanges[i].count,
-              includingGroup.count - sortedRanges[i].count,
-              includingGroup.materialIndex
-            )
-          } else if (
-            sortedRanges[i].offset + sortedRanges[i].count ===
-            includingGroup.start + includingGroup.count
-          ) {
-            this.geometry.addGroup(
-              includingGroup.start,
-              includingGroup.count - sortedRanges[i].count,
-              includingGroup.materialIndex
-            )
-            this.geometry.addGroup(
-              sortedRanges[i].offset,
-              sortedRanges[i].count,
-              materialIndex
-            )
-          } else {
-            this.geometry.addGroup(
-              includingGroup.start,
-              sortedRanges[i].offset - includingGroup.start,
-              includingGroup.materialIndex
-            )
-            this.geometry.addGroup(
-              sortedRanges[i].offset,
-              sortedRanges[i].count,
-              materialIndex
-            )
-            this.geometry.addGroup(
-              sortedRanges[i].offset + sortedRanges[i].count,
-              includingGroup.count -
-                (sortedRanges[i].count + sortedRanges[i].offset - includingGroup.start),
-              includingGroup.materialIndex
-            )
-          }
-        }
+      const group = {
+        start: sortedRanges[i].offset,
+        count: sortedRanges[i].count,
+        materialIndex: this.mesh.material.indexOf(sortedRanges[i].material),
+        id: sortedRanges[i].id
       }
+      this.geometry.groups.push(group)
     }
-    let count = 0
-    this.geometry.groups.forEach((value) => (count += value.count))
-    if (count !== this.getCount()) {
-      Logger.error(`Draw groups invalid on ${this.id}`)
-    }
-    this.setBatchBuffers(...ranges)
-    this.needsFlatten = true
+
+    this.flattenGroups()
+  }
+
+  removeDrawRanges(id: string) {
+    this.geometry.groups = this.geometry.groups.filter((value) => {
+      return !(value['id'] && value['id'] === id)
+    })
   }
 
   private getDrawRangeCollision(range: BatchUpdateRange): {
@@ -224,10 +168,7 @@ export default class PointBatch implements Batch {
   } {
     if (this.geometry.groups.length > 0) {
       for (let i = 0; i < this.geometry.groups.length; i++) {
-        if (
-          range.offset === this.geometry.groups[i].start &&
-          range.count === this.geometry.groups[i].count
-        ) {
+        if (range.offset === this.geometry.groups[i].start) {
           return this.geometry.groups[i]
         }
       }
@@ -236,27 +177,81 @@ export default class PointBatch implements Batch {
     return null
   }
 
-  private geDrawRangeInclusion(range: BatchUpdateRange): {
-    start: number
-    count: number
-    materialIndex?: number
-  } {
-    if (this.geometry.groups.length > 0) {
-      for (let i = 0; i < this.geometry.groups.length; i++) {
+  public autoFillDrawRanges() {
+    const sortedRanges = this.geometry.groups
+      .sort((a, b) => {
+        return a.start - b.start
+      })
+      .slice()
+    // console.warn(`Batch ID ${this.id} Group count ${sortedRanges.length}`)
+    for (let k = 0; k < sortedRanges.length; k++) {
+      if (k === 0) {
+        if (sortedRanges[k].start > 0) {
+          this.geometry.addGroup(0, sortedRanges[k].start, 0)
+        }
         if (
-          range.offset >= this.geometry.groups[i].start &&
-          range.offset + range.count <=
-            this.geometry.groups[i].start + this.geometry.groups[i].count
+          sortedRanges.length === 1 &&
+          sortedRanges[k].start + sortedRanges[k].count < this.getCount()
         ) {
-          return this.geometry.groups[i]
+          this.geometry.addGroup(
+            sortedRanges[k].start + sortedRanges[k].count,
+            this.getCount() - sortedRanges[k].start + sortedRanges[k].count,
+            0
+          )
+        }
+      } else if (k === sortedRanges.length - 1) {
+        if (sortedRanges[k].start + sortedRanges[k].count < this.getCount()) {
+          this.geometry.addGroup(
+            sortedRanges[k].start + sortedRanges[k].count,
+            this.getCount() - sortedRanges[k].start + sortedRanges[k].count,
+            0
+          )
+        }
+        if (
+          sortedRanges[k - 1].start + sortedRanges[k - 1].count <
+          sortedRanges[k].start
+        ) {
+          this.geometry.addGroup(
+            sortedRanges[k - 1].start + sortedRanges[k - 1].count,
+            sortedRanges[k].start -
+              (sortedRanges[k - 1].start + sortedRanges[k - 1].count),
+            0
+          )
+        }
+        continue
+      } else {
+        if (
+          sortedRanges[k - 1].start + sortedRanges[k - 1].count <
+          sortedRanges[k].start
+        ) {
+          this.geometry.addGroup(
+            sortedRanges[k - 1].start + sortedRanges[k - 1].count,
+            sortedRanges[k].start -
+              (sortedRanges[k - 1].start + sortedRanges[k - 1].count),
+            0
+          )
         }
       }
-      return null
     }
-    return null
+    this.geometry.groups.sort((a, b) => {
+      return a.start - b.start
+    })
+
+    let count = 0
+    this.geometry.groups.forEach((val) => {
+      count += val.count
+    })
+    if (count < this.getCount()) {
+      console.error(`DrawRange autocomplete failed! ${count}vs${this.getCount()}`)
+    }
+
+    this.flattenGroups()
   }
 
-  private flattenDrawGroups() {
+  private flattenGroups() {
+    /** We're flattening sequential groups to avoid redundant draw calls.
+     *  ! Not thoroughly tested !
+     */
     const materialOrder = []
     this.geometry.groups.reduce((previousValue, currentValue) => {
       if (previousValue.indexOf(currentValue.materialIndex) === -1) {
@@ -274,9 +269,7 @@ export default class PointBatch implements Batch {
     }
     this.geometry.groups = []
     for (let matIndex = 0; matIndex < grouped.length; matIndex++) {
-      const matGroup = grouped[matIndex].sort((a, b) => {
-        return a.start - b.start
-      })
+      const matGroup = grouped[matIndex]
       for (let k = 0; k < matGroup.length; ) {
         let offset = matGroup[k].start
         let count = matGroup[k].count
@@ -288,28 +281,27 @@ export default class PointBatch implements Batch {
             count = matGroup[n].count
             runningCount += matGroup[n].count
           } else {
-            const group = {
-              start: matGroup[k].start,
-              count: runningCount,
-              materialIndex: matGroup[k].materialIndex,
-              id: matGroup[k].id
-            }
-            this.geometry.groups.push(group)
+            this.geometry.addGroup(
+              matGroup[k].start,
+              runningCount,
+              matGroup[k].materialIndex
+            )
             break
           }
         }
         if (n === matGroup.length) {
-          const group = {
-            start: matGroup[k].start,
-            count: runningCount,
-            materialIndex: matGroup[k].materialIndex,
-            id: matGroup[k].id
-          }
-          this.geometry.groups.push(group)
+          this.geometry.addGroup(
+            matGroup[k].start,
+            runningCount,
+            matGroup[k].materialIndex
+          )
         }
         k = n
       }
     }
+    // console.warn(
+    //   `Batch ID ${this.id} Group count ${this.geometry.groups.length} AUTOCOMPLETE`
+    // )
   }
 
   public resetDrawRanges() {
@@ -321,11 +313,9 @@ export default class PointBatch implements Batch {
   }
 
   public buildBatch() {
-    let attributeCount = 0
-    for (let k = 0; k < this.renderViews.length; k++) {
-      attributeCount +=
-        this.renderViews[k].renderData.geometry.attributes.POSITION.length
-    }
+    const attributeCount = this.renderViews.flatMap(
+      (val: NodeRenderView) => val.renderData.geometry.attributes.POSITION
+    ).length
     const position = new Float64Array(attributeCount)
     const color = new Float32Array(attributeCount).fill(1)
     let offset = 0
@@ -341,18 +331,16 @@ export default class PointBatch implements Batch {
 
       offset += geometry.attributes.POSITION.length
 
-      this.renderViews[k].disposeGeometry()
+      if (!GeometryConverter.keepGeometryData) {
+        this.renderViews[k].disposeGeometry()
+      }
     }
     this.makePointGeometry(position, color)
     this.mesh = new Points(this.geometry, this.batchMaterial)
     this.mesh.material = [this.batchMaterial]
     this.mesh.geometry.addGroup(0, this.getCount(), 0)
     this.mesh.uuid = this.id
-    this.mesh.layers.set(
-      this.renderViews[0].geometryType === GeometryType.POINT
-        ? ObjectLayers.STREAM_CONTENT_POINT
-        : ObjectLayers.STREAM_CONTENT_POINT_CLOUD
-    )
+    this.mesh.layers.set(ObjectLayers.STREAM_CONTENT_POINT)
   }
 
   public getRenderView(index: number): NodeRenderView {
@@ -392,21 +380,6 @@ export default class PointBatch implements Batch {
     }
   }
 
-  public getMaterial(rv: NodeRenderView): Material {
-    for (let k = 0; k < this.geometry.groups.length; k++) {
-      try {
-        if (
-          rv.batchStart >= this.geometry.groups[k].start &&
-          rv.batchEnd <= this.geometry.groups[k].start + this.geometry.groups[k].count
-        ) {
-          return this.materials[this.geometry.groups[k].materialIndex]
-        }
-      } catch (e) {
-        Logger.error('Failed to get material')
-      }
-    }
-  }
-
   private makePointGeometry(
     position: Float64Array,
     color: Float32Array
@@ -416,48 +389,13 @@ export default class PointBatch implements Batch {
     this.geometry.setAttribute('position', new Float32BufferAttribute(position, 3))
     this.geometry.setAttribute('color', new Float32BufferAttribute(color, 3))
 
-    const buffer = new Float32Array(position.length / 3)
-    this.gradientIndexBuffer = new Float32BufferAttribute(buffer, 1)
-    this.gradientIndexBuffer.setUsage(DynamicDrawUsage)
-    this.geometry.setAttribute('gradientIndex', this.gradientIndexBuffer)
-    this.updateGradientIndexBufferData(0, buffer.length, 0)
-    this.updateGradientIndexBuffer()
-
+    this.geometry.computeVertexNormals()
     this.geometry.computeBoundingSphere()
     this.geometry.computeBoundingBox()
 
     Geometry.updateRTEGeometry(this.geometry, position)
 
     return this.geometry
-  }
-
-  private updateGradientIndexBufferData(
-    start: number,
-    end: number,
-    value: number
-  ): { minIndex: number; maxIndex: number } {
-    const data = this.gradientIndexBuffer
-    ;(data.array as Float32Array).fill(value, start, end)
-    this.gradientIndexBuffer.updateRange = {
-      offset: start,
-      count: end - start
-    }
-    this.gradientIndexBuffer.needsUpdate = true
-    this.geometry.attributes['gradientIndex'].needsUpdate = true
-    return {
-      minIndex: start,
-      maxIndex: end
-    }
-  }
-
-  private updateGradientIndexBuffer(rangeMin?: number, rangeMax?: number) {
-    this.gradientIndexBuffer.updateRange = {
-      offset: rangeMin !== undefined ? rangeMin : 0,
-      count:
-        rangeMin !== undefined && rangeMax !== undefined ? rangeMax - rangeMin + 1 : -1
-    }
-    this.gradientIndexBuffer.needsUpdate = true
-    this.geometry.attributes['gradientIndex'].needsUpdate = true
   }
 
   public purge() {

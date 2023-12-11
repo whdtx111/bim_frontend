@@ -14,7 +14,7 @@ import { ExtendedTriangle } from 'three-mesh-bvh'
 import { BatchObject } from '../batching/BatchObject'
 import { ExtendedIntersection, ExtendedShapeCastCallbacks } from './SpeckleRaycaster'
 import { SpeckleMeshBVH } from './SpeckleMeshBVH'
-import { ObjectLayers } from '../../IViewer'
+import { ObjectLayers } from '../SpeckleRenderer'
 
 /** 
  * 
@@ -239,10 +239,6 @@ export class SpeckleBatchBVH {
       intersectsRange: (triangleOffset: number) => {
         const vertIndex = this.tas.geometry.index.array[triangleOffset * 3]
         const batchObjectIndex = Math.trunc(vertIndex / SpeckleBatchBVH.CUBE_VERTS)
-        if (callbacks.intersectTASRange) {
-          const ret = callbacks.intersectTASRange(this.batchObjects[batchObjectIndex])
-          if (!ret) return false
-        }
         ret ||= this.batchObjects[batchObjectIndex].bvh.shapecast(
           wrapCallbacks(this.batchObjects[batchObjectIndex])
         )

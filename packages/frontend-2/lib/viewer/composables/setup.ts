@@ -10,8 +10,7 @@ import {
   DefaultLightConfiguration,
   SpeckleView,
   DiffResult,
-  VisualDiffMode,
-  LegacyViewer
+  VisualDiffMode
 } from '@speckle/viewer'
 import { MaybeRef } from '@vueuse/shared'
 import {
@@ -68,8 +67,7 @@ import {
 import { useDiffUtilities, useFilterUtilities } from '~~/lib/viewer/composables/ui'
 import { flatten, reduce } from 'lodash-es'
 import { setupViewerCommentBubbles } from '~~/lib/viewer/composables/setup/comments'
-import { FilteringExtension } from '@speckle/viewer'
-import { ExtendedSelection } from './ExtendedSelection'
+
 export type LoadedModel = NonNullable<
   Get<ViewerLoadedResourcesQuery, 'project.models.items[0]'>
 >
@@ -98,7 +96,7 @@ export type InjectableViewerState = Readonly<{
     /**
      * The actual viewer instance
      */
-    instance: LegacyViewer
+    instance: Viewer
     /**
      * Container onto which the Viewer instance is attached
      */
@@ -320,14 +318,9 @@ function createViewerData(): CachedViewerState {
   container.style.width = '100%'
   container.style.height = '100%'
 
-  const viewer = new LegacyViewer(container, DefaultViewerParams)
+  const viewer = new Viewer(container, DefaultViewerParams)
   const initPromise = viewer.init()
-  window['_app'] = viewer
 
-  const extendedSelection = viewer.createExtension(ExtendedSelection)
-  viewer['selection'] = extendedSelection
-  extendedSelection.init()
-  extendedSelection.toggleGizmo(true)
   return {
     instance: viewer,
     container,
@@ -345,10 +338,10 @@ function setupViewerMetadata(params: {
   const filteringState = shallowRef(undefined as Optional<FilteringState>)
   const views = ref([] as SpeckleView[])
 
-  const refreshWorldTreeAndFilters = async (busy: boolean) => {
+  const refreshWorldTreeAndFilters = (busy: boolean) => {
     if (busy) return
     worldTree.value = viewer.getWorldTree()
-    availableFilters.value = await viewer.getObjectProperties()
+    availableFilters.value = viewer.getObjectProperties()
     views.value = viewer.getViews()
   }
   const updateFilteringState = (newState: FilteringState) => {
@@ -357,16 +350,12 @@ function setupViewerMetadata(params: {
 
   onMounted(() => {
     viewer.on(ViewerEvent.Busy, refreshWorldTreeAndFilters)
-    viewer
-      .getExtension(FilteringExtension)
-      .on(ViewerEvent.FilteringStateSet, updateFilteringState)
+    viewer.on(ViewerEvent.FilteringStateSet, updateFilteringState)
   })
 
   onBeforeUnmount(() => {
     viewer.removeListener(ViewerEvent.Busy, refreshWorldTreeAndFilters)
-    viewer
-      .getExtension(FilteringExtension)
-      .removeListener(ViewerEvent.FilteringStateSet, updateFilteringState)
+    viewer.removeListener(ViewerEvent.FilteringStateSet, updateFilteringState)
   })
 
   return {
@@ -506,14 +495,10 @@ function setupResponseResourceItems(
     result: resolvedResourcesResult,
     variables: resourceItemsQueryVariables,
     onError
-  } = useQuery(
-    projectViewerResourcesQuery,
-    () => ({
-      projectId: projectId.value,
-      resourceUrlString: resourceIdString.value
-    }),
-    { keepPreviousResult: true }
-  )
+  } = useQuery(projectViewerResourcesQuery, () => ({
+    projectId: projectId.value,
+    resourceUrlString: resourceIdString.value
+  }))
 
   onError((err) => {
     globalError.value = createError({
@@ -656,9 +641,7 @@ function setupResponseResourceData(
     variables: viewerLoadedResourcesVariables,
     onError: onViewerLoadedResourcesError,
     onResult: onViewerLoadedResourcesResult
-  } = useQuery(viewerLoadedResourcesQuery, viewerLoadedResourcesVariablesFunc, {
-    keepPreviousResult: true
-  })
+  } = useQuery(viewerLoadedResourcesQuery, viewerLoadedResourcesVariablesFunc)
 
   const project = computed(() => viewerLoadedResourcesResult.value?.project)
   const models = computed(() => project.value?.models?.items || [])
@@ -746,17 +729,13 @@ function setupResponseResourceData(
     result: viewerLoadedThreadsResult,
     onError: onViewerLoadedThreadsError,
     variables: threadsQueryVariables
-  } = useQuery(
-    viewerLoadedThreadsQuery,
-    () => ({
-      projectId: projectId.value,
-      filter: {
-        ...threadFilters.value,
-        resourceIdString: resourceIdString.value
-      }
-    }),
-    { keepPreviousResult: true }
-  )
+  } = useQuery(viewerLoadedThreadsQuery, () => ({
+    projectId: projectId.value,
+    filter: {
+      ...threadFilters.value,
+      resourceIdString: resourceIdString.value
+    }
+  }))
 
   const commentThreadsMetadata = computed(
     () => viewerLoadedThreadsResult.value?.project?.commentThreads

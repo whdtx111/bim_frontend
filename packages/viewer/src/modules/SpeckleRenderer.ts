@@ -8,7 +8,7 @@ import {
   DirectionalLightHelper,
   Group,
   Intersection,
-  Material,
+  Matrix4,
   Mesh,
   Object3D,
   Plane,
@@ -19,12 +19,15 @@ import {
   sRGBEncoding,
   Texture,
   Vector3,
-  VSMShadowMap
+  VSMShadowMap,
+  WebGLRenderer
 } from 'three'
 import { Batch, GeometryType } from './batching/Batch'
 import Batcher from './batching/Batcher'
 import { Geometry } from './converter/Geometry'
-import Input, { InputEvent, InputOptionsDefault } from './input/Input'
+import { SpeckleTypeAllRenderables } from './converter/GeometryConverter'
+import { FilterMaterial } from './filtering/FilteringManager'
+import Input, { InputOptionsDefault } from './input/Input'
 import { Intersections } from './Intersections'
 import SpeckleDepthMaterial from './materials/SpeckleDepthMaterial'
 import SpeckleStandardMaterial from './materials/SpeckleStandardMaterial'
@@ -32,66 +35,44 @@ import { NodeRenderView } from './tree/NodeRenderView'
 import { Viewer } from './Viewer'
 import { TreeNode } from './tree/WorldTree'
 import {
+  CanonicalView,
   DefaultLightConfiguration,
-  ObjectLayers,
+  InlineView,
+  PolarView,
   SelectionEvent,
+  SpeckleView,
   SunLightConfiguration,
   ViewerEvent
 } from '../IViewer'
-import { DefaultPipelineOptions, Pipeline, PipelineOptions } from './pipeline/Pipeline'
+import {
+  DefaultPipelineOptions,
+  Pipeline,
+  PipelineOptions,
+  RenderType
+} from './pipeline/Pipeline'
+import { MeshBVHVisualizer } from 'three-mesh-bvh'
 import MeshBatch from './batching/MeshBatch'
+import { PlaneId, SectionBoxOutlines } from './SectionBoxOutlines'
 import { Shadowcatcher } from './Shadowcatcher'
+import Logger from 'js-logger'
 import SpeckleMesh from './objects/SpeckleMesh'
 import { ExtendedIntersection } from './objects/SpeckleRaycaster'
 import { BatchObject } from './batching/BatchObject'
-import {
-  ICameraProvider,
-  CameraControllerEvent
-} from './extensions/core-extensions/Providers'
-import Materials, {
-  RenderMaterial,
-  DisplayStyle,
-  MaterialOptions,
-  FilterMaterial
-} from './materials/Materials'
-import { SpeckleMaterial } from './materials/SpeckleMaterial'
-import { SpeckleWebGLRenderer } from './objects/SpeckleWebGLRenderer'
-import { SpeckleTypeAllRenderables } from './loaders/GeometryConverter'
-import { BaseSpecklePass } from './pipeline/SpecklePass'
+import SpecklePointMaterial from './materials/SpecklePointMaterial'
+import SpeckleLineMaterial from './materials/SpeckleLineMaterial'
+import { Measurements } from './measurements/Measurements'
+import { MaterialOptions } from './materials/Materials'
 
-export class RenderingStats {
-  private renderTimeAcc = 0
-  private renderTimeSamples = 0
-  private readonly renderTimeMaxSamples = 500
-  private renderTimeStart = 0
-  public renderTime = 0
+export enum ObjectLayers {
+  STREAM_CONTENT_MESH = 10,
+  STREAM_CONTENT_LINE = 11,
+  STREAM_CONTENT_POINT = 12,
+  STREAM_CONTENT_TEXT = 13,
 
-  public objects: number
-  public batchCount: number
-  public drawCalls: number
-  public trisCount: number
-  public vertCount: number
-
-  public batchDetails: Array<{
-    drawCalls: number
-    minDrawCalls: number
-    tris: number
-    verts: number
-  }>
-
-  public frameStart() {
-    this.renderTimeStart = performance.now()
-  }
-  public frameEnd() {
-    this.renderTimeAcc += performance.now() - this.renderTimeStart
-    this.renderTimeSamples++
-    if (this.renderTimeSamples % this.renderTimeMaxSamples === 0) {
-      this.renderTime = this.renderTimeAcc / this.renderTimeSamples
-      this.renderTimeSamples = 0
-      this.renderTimeAcc = 0
-      // Logger.log(this.renderTime)
-    }
-  }
+  STREAM_CONTENT = 1,
+  PROPS = 2,
+  SHADOWCATCHER = 3,
+  MEASUREMENTS = 4
 }
 
 export default class SpeckleRenderer {
@@ -99,97 +80,35 @@ export default class SpeckleRenderer {
   private readonly IGNORE_ZERO_OPACITY_OBJECTS = true
   public SHOW_BVH = false
   private container: HTMLElement
-  private _renderer: SpeckleWebGLRenderer
-  private _renderinStats: RenderingStats
+  private _renderer: WebGLRenderer
   public _scene: Scene
   private _needsRender: boolean
   private rootGroup: Group
-  public batcher: Batcher
+  private batcher: Batcher
   private _intersections: Intersections
   public input: Input
   private sun: DirectionalLight
-  private sunConfiguration: SunLightConfiguration = DefaultLightConfiguration
   private sunTarget: Object3D
+  private sunConfiguration: SunLightConfiguration = DefaultLightConfiguration
   public viewer: Viewer // TEMPORARY
+  private filterBatchRecording: string[] = []
   private pipeline: Pipeline
-
+  private lastSectionPlanes: Plane[] = []
+  private sectionPlanesChanged: Plane[] = []
+  private sectionBoxOutlines: SectionBoxOutlines = null
   private _shadowcatcher: Shadowcatcher = null
+  private _measurements: Measurements = null
   private cancel: { [subtreeId: string]: boolean } = {}
 
-  private _cameraProvider: ICameraProvider = null
-  private _clippingPlanes: Plane[] = []
-  private _clippingVolume: Box3 = new Box3()
+  private explodeTime = -1
+  private explodeRange = 0
 
-  private _renderOverride: () => void = null
-
-  /********************************
-   * Renderer and rendering flags */
-  public get renderer(): SpeckleWebGLRenderer {
+  public get renderer(): WebGLRenderer {
     return this._renderer
   }
 
   public set needsRender(value: boolean) {
     this._needsRender ||= value
-  }
-
-  public set shadowMapNeedsUpdate(value: boolean) {
-    this._renderer.shadowMap.needsUpdate = value
-  }
-
-  /**********************
-   * Bounds and volumes */
-  public get sceneBox() {
-    return new Box3().setFromObject(this.allObjects)
-  }
-
-  public get sceneSphere() {
-    return this.sceneBox.getBoundingSphere(new Sphere())
-  }
-
-  public get sceneCenter() {
-    return this.sceneBox.getCenter(new Vector3())
-  }
-
-  public get clippingVolume(): Box3 {
-    return !this._clippingVolume.isEmpty()
-      ? new Box3().copy(this._clippingVolume)
-      : this.sceneBox
-  }
-
-  public set clippingVolume(box: Box3) {
-    this._clippingVolume = this.sceneBox.intersect(box)
-  }
-
-  /*****************
-   * Clipping planes */
-  public get clippingPlanes(): Plane[] {
-    return this._clippingPlanes
-  }
-
-  public set clippingPlanes(value: Plane[]) {
-    this._clippingPlanes = value.map((value: Plane) => new Plane().copy(value))
-    this.updateClippingPlanes()
-  }
-
-  /****************
-   * Common Objects */
-  public get allObjects() {
-    return this._scene.getObjectByName('ContentGroup')
-  }
-
-  public subtree(subtreeId: string) {
-    return this._scene.getObjectByName(subtreeId)
-  }
-
-  public get scene() {
-    return this._scene
-  }
-
-  /********
-   * Lights */
-
-  public get sunLight() {
-    return this.sun
   }
 
   public set indirectIBL(texture: Texture) {
@@ -209,36 +128,39 @@ export default class SpeckleRenderer {
     }
   }
 
-  /********
-   * Camera */
-  public get cameraProvider() {
-    return this._cameraProvider
+  /** TEMPORARY for backwards compatibility */
+  public get allObjects() {
+    return this._scene.getObjectByName('ContentGroup')
   }
 
-  public set cameraProvider(value: ICameraProvider) {
-    this._cameraProvider = value
-    this._cameraProvider.on(CameraControllerEvent.Dynamic, () => {
-      this._needsRender = true
-      this.pipeline.onStationaryEnd()
-    })
-    this._cameraProvider.on(CameraControllerEvent.Stationary, () => {
-      this._needsRender = true
-      this.pipeline.onStationaryBegin()
-    })
-    this._cameraProvider.on(CameraControllerEvent.FrameUpdate, (data: boolean) => {
-      this.needsRender = data
-      if (this.pipeline.needsAccumulation && data) {
-        this.pipeline.reset()
-      }
-    })
+  public subtree(subtreeId: string) {
+    return this._scene.getObjectByName(subtreeId)
   }
 
-  public get renderingCamera() {
-    return this._cameraProvider.renderingCamera
+  public get sceneBox() {
+    return new Box3().setFromObject(this.allObjects)
   }
 
-  /**********
-   * Pipeline */
+  public get sceneSphere() {
+    return this.sceneBox.getBoundingSphere(new Sphere())
+  }
+
+  public get sceneCenter() {
+    return this.sceneBox.getCenter(new Vector3())
+  }
+
+  public get sunLight() {
+    return this.sun
+  }
+
+  public get camera() {
+    return this.viewer.cameraHandler.activeCam.camera
+  }
+
+  public get scene() {
+    return this._scene
+  }
+
   public set pipelineOptions(value: PipelineOptions) {
     this.pipeline.pipelineOptions = value
   }
@@ -247,48 +169,32 @@ export default class SpeckleRenderer {
     return this.pipeline.pipelineOptions
   }
 
+  public set showBVH(value: boolean) {
+    this.SHOW_BVH = value
+    this.allObjects.traverse((obj) => {
+      if (obj.name.includes('_bvh')) {
+        obj.visible = this.SHOW_BVH
+      }
+    })
+  }
+
   public get shadowcatcher() {
     return this._shadowcatcher
   }
 
-  /**************
-   * Intersections */
   public get intersections() {
     return this._intersections
   }
 
-  /*****************
-   * Rendering Stats */
-  public get renderingStats(): RenderingStats {
-    const batches = Object.values(this.batcher.batches)
+  public get currentSectionBox() {
+    return this.viewer.sectionBox.getCurrentBox()
+  }
 
-    this._renderinStats.objects = batches.reduce(
-      (a: number, c: Batch) => a + c.renderViews.length,
-      0
-    )
-    this._renderinStats.batchCount = batches.length
-    ;(this._renderinStats.drawCalls = batches.reduce(
-      (a: number, c: Batch) => a + c.drawCalls,
-      0
-    )),
-      (this._renderinStats.trisCount = batches.reduce(
-        (a: number, c: Batch) => a + c.getCount(),
-        0
-      )),
-      (this._renderinStats.vertCount = 0),
-      (this._renderinStats.batchDetails = batches.map((batch: Batch) => {
-        return {
-          drawCalls: batch.drawCalls,
-          minDrawCalls: batch.minDrawCalls,
-          tris: batch.getCount(),
-          verts: 0
-        }
-      }))
-    return this._renderinStats
+  public get measurements() {
+    return this._measurements
   }
 
   public constructor(viewer: Viewer /** TEMPORARY */) {
-    this._renderinStats = new RenderingStats()
     this._scene = new Scene()
     this.rootGroup = new Group()
     this.rootGroup.name = 'ContentGroup'
@@ -297,10 +203,18 @@ export default class SpeckleRenderer {
 
     this._intersections = new Intersections()
     this.viewer = viewer
+    this.lastSectionPlanes.push(
+      new Plane(),
+      new Plane(),
+      new Plane(),
+      new Plane(),
+      new Plane(),
+      new Plane()
+    )
   }
 
   public create(container: HTMLElement) {
-    this._renderer = new SpeckleWebGLRenderer({
+    this._renderer = new WebGLRenderer({
       antialias: true,
       alpha: true,
       preserveDrawingBuffer: true,
@@ -311,12 +225,12 @@ export default class SpeckleRenderer {
     this._renderer.outputEncoding = sRGBEncoding
     this._renderer.toneMapping = ACESFilmicToneMapping
     this._renderer.toneMappingExposure = 0.5
-    this._renderer.shadowMap.enabled = true
-    this._renderer.shadowMap.type = VSMShadowMap
-    this._renderer.shadowMap.autoUpdate = false
-    this._renderer.shadowMap.needsUpdate = true
-    this._renderer.physicallyCorrectLights = true
-    this._renderer.autoClearStencil = false
+    this.renderer.shadowMap.enabled = true
+    this.renderer.shadowMap.type = VSMShadowMap
+    this.renderer.shadowMap.autoUpdate = false
+    this.renderer.shadowMap.needsUpdate = true
+    this.renderer.physicallyCorrectLights = true
+    this.renderer.autoClearStencil = false
 
     this.container = container
     this._renderer.setSize(container.offsetWidth, container.offsetHeight)
@@ -331,9 +245,33 @@ export default class SpeckleRenderer {
     this.pipeline.configure()
     this.pipeline.pipelineOptions = DefaultPipelineOptions
 
+    this.sectionBoxOutlines = new SectionBoxOutlines()
+    const sectionBoxCapperGroup = new Group()
+    sectionBoxCapperGroup.name = 'SectionBoxOutlines'
+    this.scene.add(sectionBoxCapperGroup)
+    sectionBoxCapperGroup.add(
+      this.sectionBoxOutlines.getPlaneOutline(PlaneId.NEGATIVE_Z).renderable
+    )
+    sectionBoxCapperGroup.add(
+      this.sectionBoxOutlines.getPlaneOutline(PlaneId.POSITIVE_Z).renderable
+    )
+    sectionBoxCapperGroup.add(
+      this.sectionBoxOutlines.getPlaneOutline(PlaneId.POSITIVE_X).renderable
+    )
+    sectionBoxCapperGroup.add(
+      this.sectionBoxOutlines.getPlaneOutline(PlaneId.NEGATIVE_X).renderable
+    )
+    sectionBoxCapperGroup.add(
+      this.sectionBoxOutlines.getPlaneOutline(PlaneId.POSITIVE_Y).renderable
+    )
+    sectionBoxCapperGroup.add(
+      this.sectionBoxOutlines.getPlaneOutline(PlaneId.NEGATIVE_Y).renderable
+    )
+
     this.input = new Input(this._renderer.domElement, InputOptionsDefault)
-    this.input.on(InputEvent.Click, this.onClick.bind(this))
-    this.input.on(InputEvent.DoubleClick, this.onDoubleClick.bind(this))
+    this.input.on(ViewerEvent.ObjectClicked, this.onObjectClick.bind(this))
+    // this.input.on('object-clicked-debug', this.onObjectClickDebug.bind(this))
+    this.input.on(ViewerEvent.ObjectDoubleClicked, this.onObjectDoubleClick.bind(this))
 
     this.addDirectLights()
     if (this.SHOW_HELPERS) {
@@ -341,7 +279,7 @@ export default class SpeckleRenderer {
       helpers.name = 'Helpers'
       this._scene.add(helpers)
 
-      const sceneBoxHelper = new Box3Helper(this.clippingVolume, new Color(0xff00ff))
+      const sceneBoxHelper = new Box3Helper(this.sceneBox, new Color(0x0000ff))
       sceneBoxHelper.name = 'SceneBoxHelper'
       sceneBoxHelper.layers.set(ObjectLayers.PROPS)
       helpers.add(sceneBoxHelper)
@@ -357,69 +295,103 @@ export default class SpeckleRenderer {
       helpers.add(camHelper)
     }
 
+    this.viewer.cameraHandler.controls.restThreshold = 0.001
+    this.viewer.cameraHandler.controls.addEventListener('rest', () => {
+      this._needsRender = true
+      this.pipeline.onStationaryBegin()
+      this._measurements.paused = false
+    })
+    this.viewer.cameraHandler.controls.addEventListener('controlstart', () => {
+      this._needsRender = true
+      this.pipeline.onStationaryEnd()
+    })
+
+    this.viewer.cameraHandler.controls.addEventListener('controlend', () => {
+      this._needsRender = true
+      if (this.viewer.cameraHandler.controls.hasRested)
+        this.pipeline.onStationaryBegin()
+      this._measurements.paused = false
+    })
+
+    this.viewer.cameraHandler.controls.addEventListener('control', () => {
+      this._needsRender = true
+      this.pipeline.onStationaryEnd()
+      this._measurements.paused = true
+    })
+    this.viewer.cameraHandler.controls.addEventListener('update', () => {
+      if (
+        !this.viewer.cameraHandler.controls.hasRested &&
+        this.pipeline.renderType === RenderType.ACCUMULATION
+      ) {
+        this._needsRender = true
+        this.pipeline.onStationaryEnd()
+      }
+    })
+
     this._shadowcatcher = new Shadowcatcher(ObjectLayers.SHADOWCATCHER, [
       ObjectLayers.STREAM_CONTENT_MESH
       // ObjectLayers.STREAM_CONTENT_LINE
     ])
-    let restoreVisibility, opaque
+    let restoreVisibility
     this._shadowcatcher.shadowcatcherPass.onBeforeRender = () => {
       restoreVisibility = this.batcher.saveVisiblity()
-      opaque = this.batcher.getOpaque()
+      const opaque = this.batcher.getOpaque()
       this.batcher.applyVisibility(opaque)
-      this.batcher.overrideMaterial(
-        opaque,
-        this._shadowcatcher.shadowcatcherPass.drawDepthMaterial
-      )
     }
     this._shadowcatcher.shadowcatcherPass.onAfterRender = () => {
       this.batcher.applyVisibility(restoreVisibility)
-      this.batcher.restoreMaterial(opaque)
     }
 
     this._scene.add(this._shadowcatcher.shadowcatcherMesh)
+
+    this._measurements = new Measurements(this)
   }
 
   public update(deltaTime: number) {
-    if (!this._cameraProvider) return
+    this.needsRender = this.viewer.cameraHandler.controls.update(deltaTime)
+
     this.batcher.update(deltaTime)
 
-    this.renderingCamera.updateMatrixWorld(true)
-    this._renderer.updateRTEViewModel(this.renderingCamera)
     this.updateRTEShadows()
-
     this.updateTransforms()
     this.updateFrustum()
+    this._measurements.update()
 
     this.pipeline.update(this)
 
     if (this.sunConfiguration.shadowcatcher) {
       this._shadowcatcher.update(this._scene)
     }
+
+    if (this.explodeTime > -1) {
+      this.explode(this.explodeTime, this.explodeRange)
+      this.explodeTime = -1
+    }
   }
 
-  private updateRTEShadowBuffers(): boolean {
-    if (!this._renderer.shadowMap.needsUpdate) return false
+  private updateRTEShadows() {
+    if (!this._renderer.shadowMap.needsUpdate) return
 
-    this._renderer.RTEBuffers.shadowViewer.set(
+    const viewer = new Vector3()
+    const viewerLow = new Vector3()
+    const viewerHigh = new Vector3()
+
+    viewer.set(
       this.sun.shadow.camera.matrixWorld.elements[12],
       this.sun.shadow.camera.matrixWorld.elements[13],
       this.sun.shadow.camera.matrixWorld.elements[14]
     )
-    Geometry.DoubleToHighLowVector(
-      this._renderer.RTEBuffers.shadowViewer,
-      this._renderer.RTEBuffers.shadowViewerLow,
-      this._renderer.RTEBuffers.shadowViewerHigh
-    )
+    Geometry.DoubleToHighLowVector(viewer, viewerLow, viewerHigh)
 
-    this._renderer.RTEBuffers.rteShadowViewModelMatrix.copy(
-      this.sun.shadow.camera.matrixWorldInverse
-    )
-    this._renderer.RTEBuffers.rteShadowViewModelMatrix.elements[12] = 0
-    this._renderer.RTEBuffers.rteShadowViewModelMatrix.elements[13] = 0
-    this._renderer.RTEBuffers.rteShadowViewModelMatrix.elements[14] = 0
+    const rteView = new Matrix4()
+    rteView.copy(this.sun.shadow.camera.matrixWorldInverse)
+    rteView.elements[12] = 0
+    rteView.elements[13] = 0
+    rteView.elements[14] = 0
 
+    const shadowMatrix = new Matrix4()
     // Lovely
-    this._renderer.RTEBuffers.rteShadowMatrix.set(
+    shadowMatrix.set(
       0.5,
       0.0,
       0.0,
@@ -438,42 +410,38 @@ export default class SpeckleRenderer {
       1.0
     )
 
-    this._renderer.RTEBuffers.rteShadowMatrix.multiply(
-      this.sun.shadow.camera.projectionMatrix
-    )
-    this._renderer.RTEBuffers.rteShadowMatrix.multiply(
-      this._renderer.RTEBuffers.rteShadowViewModelMatrix
-    )
-    return true
-  }
+    shadowMatrix.multiply(this.sun.shadow.camera.projectionMatrix)
+    shadowMatrix.multiply(rteView)
 
-  private updateRTEShadows() {
-    if (!this.updateRTEShadowBuffers()) return
-
-    const meshBatches = this.batcher.getBatches(
-      undefined,
-      GeometryType.MESH
-    ) as MeshBatch[]
+    const rteModelView = new Matrix4()
+    const meshBatches = this.batcher.getBatches(undefined, GeometryType.MESH)
     for (let k = 0; k < meshBatches.length; k++) {
-      const speckleMesh: SpeckleMesh = meshBatches[k].renderObject as SpeckleMesh
+      const meshBatch: SpeckleMesh = meshBatches[k].renderObject as SpeckleMesh
 
-      /** Shadowmap depth material does not go thorugh the normal flow.
-       * It's onBeforeRender is not getting called That's why we're updating
-       * the RTE related uniforms manually here
+      rteModelView.copy(rteView)
+      rteModelView.multiply(meshBatch.matrixWorld)
+      /** Shadowmap depth material does not go thorugh the normal flow. It's onBeforeRender is not getting called
+       *  That's why we're updating the RTE related uniforms manually here
        */
       const depthMaterial: SpeckleDepthMaterial =
-        speckleMesh.customDepthMaterial as SpeckleDepthMaterial
+        meshBatch.customDepthMaterial as SpeckleDepthMaterial
       if (depthMaterial) {
-        depthMaterial.userData.uViewer_low.value.copy(
-          this._renderer.RTEBuffers.shadowViewerLow
-        )
-        depthMaterial.userData.uViewer_high.value.copy(
-          this._renderer.RTEBuffers.shadowViewerHigh
-        )
-        depthMaterial.userData.rteModelViewMatrix.value.copy(
-          this._renderer.RTEBuffers.rteShadowViewModelMatrix
-        )
+        depthMaterial.userData.uViewer_low.value.copy(viewerLow)
+        depthMaterial.userData.uViewer_high.value.copy(viewerHigh)
+        depthMaterial.userData.rteModelViewMatrix.value.copy(rteModelView)
         depthMaterial.needsUpdate = true
+      }
+
+      let material: SpeckleStandardMaterial | SpeckleStandardMaterial[] =
+        meshBatch.material as SpeckleStandardMaterial | SpeckleStandardMaterial[]
+      material = Array.isArray(material) ? material : [material]
+      for (let k = 0; k < material.length; k++) {
+        if (material[k].userData.rteShadowMatrix) {
+          material[k].userData.rteShadowMatrix.value.copy(shadowMatrix)
+          material[k].userData.uShadowViewer_low.value.copy(viewerLow)
+          material[k].userData.uShadowViewer_high.value.copy(viewerHigh)
+          material[k].needsUpdate = true
+        }
       }
     }
   }
@@ -494,7 +462,9 @@ export default class SpeckleRenderer {
   private updateFrustum() {
     const v = new Vector3()
     const box = this.sceneBox
-    const camPos = new Vector3().copy(this.renderingCamera.position)
+    const camPos = new Vector3().copy(
+      this.viewer.cameraHandler.activeCam.camera.position
+    )
     let d = 0
     v.set(box.min.x, box.min.y, box.min.z) // 000
     d = Math.max(camPos.distanceTo(v), d)
@@ -512,30 +482,23 @@ export default class SpeckleRenderer {
     d = Math.max(camPos.distanceTo(v), d)
     v.set(box.max.x, box.max.y, box.max.z) // 111
     d = Math.max(camPos.distanceTo(v), d)
-    this.renderingCamera.far = d * 2
-    this.renderingCamera.updateProjectionMatrix()
+    this.viewer.cameraHandler.camera.far = d
+    this.viewer.cameraHandler.activeCam.camera.far = d * 2
+    this.viewer.cameraHandler.activeCam.camera.updateProjectionMatrix()
+    this.viewer.cameraHandler.camera.updateProjectionMatrix()
   }
 
-  public resetPipeline() {
+  public resetPipeline(force = false) {
     this._needsRender = true
-    this.pipeline.reset()
-    // if (force) this.pipeline.reset()
+    if (this.viewer.cameraHandler.controls.hasRested || force) this.pipeline.reset()
   }
 
   public render(): void {
-    if (this._renderOverride) {
-      this._renderOverride()
-      return
-    }
-
-    if (!this._cameraProvider) return
-    if (this._needsRender || this.pipeline.needsAccumulation) {
-      this._renderinStats.frameStart()
+    if (this._needsRender) {
       this.batcher.render(this.renderer)
       this._needsRender = this.pipeline.render()
+      // this.renderer.render(this.scene, this.viewer.cameraHandler.activeCam.camera)
       // this._needsRender = true
-      this._renderinStats.frameEnd()
-
       if (this.sunConfiguration.shadowcatcher) {
         this._shadowcatcher.render(this._renderer)
       }
@@ -548,48 +511,70 @@ export default class SpeckleRenderer {
     this._needsRender = true
   }
 
-  public async *addRenderTree(subtreeId: string) {
+  public async addRenderTree(subtreeId: string) {
+    await this.batcher.makeBatches(
+      this.viewer.getWorldTree().getRenderTree(subtreeId),
+      SpeckleTypeAllRenderables
+    )
+    const subtreeGroup = new Group()
+    subtreeGroup.name = subtreeId
+    subtreeGroup.layers.set(ObjectLayers.STREAM_CONTENT)
+    this.rootGroup.add(subtreeGroup)
+
+    const batches = this.batcher.getBatches(subtreeId)
+    batches.forEach((batch: Batch) => {
+      this.addBatch(batch, subtreeGroup)
+    })
+
+    this.updateDirectLights()
+    this.updateHelpers()
+    if (this.viewer.sectionBox.display.visible) {
+      this.viewer.setSectionBox()
+    }
+    this.updateShadowCatcher()
+    this._needsRender = true
+  }
+
+  public async addRenderTreeAsync(
+    subtreeId: string,
+    priority = 1,
+    zoomToObject = true
+  ) {
     this.cancel[subtreeId] = false
     const subtreeGroup = new Group()
     subtreeGroup.name = subtreeId
     subtreeGroup.layers.set(ObjectLayers.STREAM_CONTENT)
     this.rootGroup.add(subtreeGroup)
 
-    const generator = this.batcher.makeBatches(
+    const generator = this.batcher.makeBatchesAsync(
       this.viewer.getWorldTree().getRenderTree(subtreeId),
-      SpeckleTypeAllRenderables
+      SpeckleTypeAllRenderables,
+      undefined,
+      priority
     )
-    let currentBatchCount = 0
-    let lastBatchCount = -1
-    this._renderOverride = () => {
-      if (currentBatchCount > lastBatchCount) {
-        this.pipeline.render()
-        lastBatchCount = currentBatchCount
-      }
-    }
-
     for await (const batch of generator) {
       if (!batch) continue
 
       this.addBatch(batch, subtreeGroup)
+      if (zoomToObject) this.zoom()
       if (batch.geometryType === GeometryType.MESH) {
         this.updateDirectLights()
       }
-
+      this._needsRender = true
       if (this.cancel[subtreeId]) {
         generator.return()
         this.removeRenderTree(subtreeId)
         delete this.cancel[subtreeId]
         break
       }
-      currentBatchCount++
-      yield
     }
-    this._renderOverride = null
     this.updateHelpers()
 
     /** We'll just update the shadowcatcher after all batches are loaded */
     this.updateShadowCatcher()
+    if (this.viewer.sectionBox.display.visible) {
+      this.viewer.setSectionBox()
+    }
     delete this.cancel[subtreeId]
   }
 
@@ -609,6 +594,20 @@ export default class SpeckleRenderer {
         ['USE_RTE', 'ALPHATEST_REJECTION']
       )
 
+      if (this.SHOW_BVH) {
+        const bvhHelper: MeshBVHVisualizer = new MeshBVHVisualizer(
+          batchRenderable as Mesh,
+          10
+        )
+        bvhHelper.name = batch.renderObject.id + '_bvh'
+        bvhHelper.traverse((obj) => {
+          obj.layers.set(ObjectLayers.PROPS)
+        })
+        bvhHelper.displayParents = true
+        bvhHelper.visible = false
+        bvhHelper.update()
+        parent.add(bvhHelper)
+      }
       const speckleMesh = batchRenderable as SpeckleMesh
       speckleMesh.BVH.boxHelpers.forEach((helper: Box3Helper) => {
         this.scene.add(helper)
@@ -637,112 +636,68 @@ export default class SpeckleRenderer {
     }
   }
 
-  public setMaterial(rvs: NodeRenderView[], material: Material)
-  public setMaterial(
-    rvs: NodeRenderView[],
-    material: RenderMaterial & DisplayStyle & MaterialOptions
-  )
-  public setMaterial(rvs: NodeRenderView[], material: FilterMaterial)
-  public setMaterial(rvs: NodeRenderView[], material) {
-    if (!material) return
-
-    const rvMap = {}
-    for (let k = 0; k < rvs.length; k++) {
-      if (!rvs[k].batchId) {
-        continue
-      }
-      if (!rvMap[rvs[k].batchId]) rvMap[rvs[k].batchId] = []
-      rvMap[rvs[k].batchId].push(rvs[k])
-    }
-
-    if (Materials.isMaterialInstance(material)) {
-      this.setMaterialInstance(rvMap, material)
-    } else if (Materials.isFilterMaterial(material)) {
-      this.setFilterMaterial(rvMap, material as FilterMaterial)
-    } else if (
-      Materials.isRendeMaterial(material) ||
-      Materials.isDisplayStyle(material)
-    ) {
-      this.setDataMaterial(
-        rvMap,
-        material as RenderMaterial & DisplayStyle & MaterialOptions
-      )
-    }
-  }
-
-  private setMaterialInstance(
-    rvs: Record<string, NodeRenderView[]>,
-    material: Material
-  ) {
-    for (const k in rvs) {
-      const ranges = rvs[k].map((value: NodeRenderView) => {
-        return { offset: value.batchStart, count: value.batchCount, material }
-      })
-      if (this.batcher.batches[k]) this.batcher.batches[k].setDrawRanges(...ranges)
-    }
-  }
-
-  private setFilterMaterial(
-    rvs: Record<string, NodeRenderView[]>,
-    material: FilterMaterial
-  ) {
-    for (const k in rvs) {
-      const drawRanges = rvs[k].map((value: NodeRenderView) => {
-        return {
-          offset: value.batchStart,
-          count: value.batchCount,
-          material: this.batcher.materials.getFilterMaterial(value, material),
-          materialOptions: this.batcher.materials.getFilterMaterialOptions(material)
-        }
-      })
-      if (this.batcher.batches[k]) this.batcher.batches[k].setDrawRanges(...drawRanges)
-    }
-  }
-
-  private setDataMaterial(
-    rvs: Record<string, NodeRenderView[]>,
-    materialData: RenderMaterial & DisplayStyle & MaterialOptions
-  ) {
-    for (const k in rvs) {
-      const drawRanges = rvs[k].map((value: NodeRenderView) => {
-        const material = this.batcher.materials.getDataMaterial(value, materialData)
-        ;(material as unknown as SpeckleMaterial).setMaterialOptions(materialData)
-        return {
-          offset: value.batchStart,
-          count: value.batchCount,
-          material
-        }
-      })
-      if (this.batcher.batches[k]) this.batcher.batches[k].setDrawRanges(...drawRanges)
-    }
-  }
-
-  public getMaterial(rv: NodeRenderView): Material {
-    if (!rv || !rv.batchId) {
-      return null
-    }
-    return this.batcher.getBatch(rv).getMaterial(rv)
-  }
-
-  public getBatchMaterial(rv: NodeRenderView): Material {
-    if (!rv || !rv.batchId) {
-      return null
-    }
-    return this.batcher.getBatch(rv).batchMaterial
-  }
-
-  public resetMaterials() {
+  public clearFilter() {
     this.batcher.resetBatchesDrawRanges()
+    this.filterBatchRecording = []
   }
 
-  public getBatch(id: string): Batch {
-    return this.batcher.batches[id]
+  public applyFilter(ids: NodeRenderView[], filterMaterial: FilterMaterial) {
+    this.filterBatchRecording.push(
+      ...this.batcher.setObjectsFilterMaterial(ids, filterMaterial)
+    )
   }
 
-  protected updateClippingPlanes(planes?: Plane[]) {
+  public applyDirectFilter(ids: NodeRenderView[], filterMaterial: FilterMaterial) {
+    return this.batcher.insertObjectsFilterMaterial(ids, filterMaterial)
+  }
+
+  public removeDirectFilter(id: string) {
+    this.batcher.removeObjectsMaterial(id)
+  }
+
+  public applyMaterial(
+    ids: NodeRenderView[],
+    material: SpeckleStandardMaterial | SpecklePointMaterial
+  ) {
+    const materialOptions = { needsCopy: true } as MaterialOptions
+    this.filterBatchRecording.push(
+      ...this.batcher.setObjectsMaterial(ids, (rv: NodeRenderView) => {
+        return {
+          offset: rv.batchStart,
+          count: rv.batchCount,
+          material,
+          materialOptions
+        }
+      })
+    )
+  }
+
+  public beginFilter() {
+    this.filterBatchRecording = []
+  }
+
+  public endFilter() {
+    this.batcher.autoFillDrawRanges(this.filterBatchRecording)
+    this.updateClippingPlanes(this.viewer.sectionBox.planes)
+    if (this.viewer.sectionBox.display.visible) {
+      this.updateSectionBoxCapper()
+    }
+    this.renderer.shadowMap.needsUpdate = true
+    this.updateShadowCatcher()
+  }
+
+  public getBatchMaterials(): {
+    [id: string]: SpeckleStandardMaterial | SpecklePointMaterial | SpeckleLineMaterial
+  } {
+    return Object.keys(this.batcher.batches).reduce((accumulator, value) => {
+      return { ...accumulator, [value]: this.batcher.batches[value].batchMaterial }
+    }, {})
+  }
+
+  public updateClippingPlanes(planes?: Plane[]) {
     if (!this.allObjects) return
-    if (!planes) planes = this._clippingPlanes
-
+    if (!planes) planes = this.viewer.sectionBox.planes
+    /** This will be done via the batches in the near future */
     this.allObjects.traverse((object) => {
       const material = (object as unknown as { material }).material
       if (!material) return
@@ -755,16 +710,59 @@ export default class SpeckleRenderer {
       }
     })
     this.pipeline.updateClippingPlanes(planes)
+    this.sectionBoxOutlines.updateClippingPlanes(planes)
     this._shadowcatcher.updateClippingPlanes(planes)
+    this._measurements.updateClippingPlanes(planes)
     this.renderer.shadowMap.needsUpdate = true
     this.resetPipeline()
+    // console.log('Updated planes -> ', this.viewer.sectionBox.planes[2])
+  }
+
+  private setSectionPlaneChanged(planes: Plane[]) {
+    this.sectionPlanesChanged.length = 0
+    for (let k = 0; k < planes.length; k++) {
+      if (Math.abs(this.lastSectionPlanes[k].constant - planes[k].constant) > 0.0001)
+        this.sectionPlanesChanged.push(planes[k])
+      this.lastSectionPlanes[k].copy(planes[k])
+    }
+  }
+
+  public onSectionBoxDragStart() {
+    this.sectionBoxOutlines.enable(false)
+  }
+
+  public onSectionBoxDragEnd() {
+    const generate = () => {
+      this.setSectionPlaneChanged(this.viewer.sectionBox.planes)
+      this.updateSectionBoxCapper(this.sectionPlanesChanged)
+      this.updateShadowCatcher()
+      this.viewer.removeListener(ViewerEvent.SectionBoxUpdated, generate)
+    }
+    this.viewer.on(ViewerEvent.SectionBoxUpdated, generate)
+  }
+
+  public updateSectionBoxCapper(planes?: Plane[]) {
+    const start = performance.now()
+    if (!planes) planes = this.viewer.sectionBox.planes
+    for (let k = 0; k < planes.length; k++) {
+      this.sectionBoxOutlines.updatePlaneOutline(
+        this.batcher.getBatches(undefined, GeometryType.MESH) as MeshBatch[],
+        planes[k]
+      )
+    }
+    this.sectionBoxOutlines.enable(this.viewer.sectionBox.display.visible)
+    Logger.warn('Outline time: ', performance.now() - start)
+  }
+
+  public enableSectionBoxCapper(value: boolean) {
+    this.sectionBoxOutlines.enable(value)
   }
 
   public updateShadowCatcher() {
     this._shadowcatcher.shadowcatcherMesh.visible = this.sunConfiguration.shadowcatcher
     if (this.sunConfiguration.shadowcatcher) {
       this._shadowcatcher.bake(
-        this.clippingVolume,
+        this.sceneBox,
         this._renderer.capabilities.maxTextureSize
       )
       this.resetPipeline()
@@ -859,7 +857,9 @@ export default class SpeckleRenderer {
     this.sun.shadow.camera.far = Math.abs(lightSpaceBox.min.z)
     this.sun.shadow.camera.updateProjectionMatrix()
     this.renderer.shadowMap.needsUpdate = true
+    this.needsRender = true
     this.updateHelpers()
+    this.resetPipeline()
   }
 
   public setSunLightConfiguration(config: SunLightConfiguration) {
@@ -877,7 +877,7 @@ export default class SpeckleRenderer {
       ;(this._scene.getObjectByName('CamHelper') as CameraHelper).update()
       // Thank you prettier, this looks so much better
       ;(this._scene.getObjectByName('SceneBoxHelper') as Box3Helper).box.copy(
-        this.clippingVolume
+        this.sceneBox
       )
       ;(
         this._scene.getObjectByName('DirLightHelper') as DirectionalLightHelper
@@ -891,7 +891,27 @@ export default class SpeckleRenderer {
     const rvs = []
     const points = []
     for (let k = 0; k < results.length; k++) {
-      const rv = this.renderViewFromIntersection(results[k])
+      const batchObject = results[k].batchObject
+      let rv = null
+      if (batchObject) {
+        rv = batchObject.renderView
+        const material = (results[k].object as SpeckleMesh).getBatchObjectMaterial(
+          results[k].batchObject
+        )
+        if (material.opacity === 0 && this.IGNORE_ZERO_OPACITY_OBJECTS) continue
+      } else {
+        rv = this.batcher.getRenderView(
+          results[k].object.uuid,
+          results[k].faceIndex !== undefined ? results[k].faceIndex : results[k].index
+        )
+        if (rv) {
+          const material = this.batcher.getRenderViewMaterial(
+            results[k].object.uuid,
+            results[k].faceIndex !== undefined ? results[k].faceIndex : results[k].index
+          )
+          if (material.opacity === 0 && this.IGNORE_ZERO_OPACITY_OBJECTS) continue
+        }
+      }
 
       if (rv) {
         rvs.push(rv)
@@ -905,20 +925,16 @@ export default class SpeckleRenderer {
     }
 
     const queryResult = []
-    let searchTime = 0
     for (let k = 0; k < rvs.length; k++) {
       const hitId = rvs[k].renderData.id
-      const subtreeId = rvs[k].renderData.subtreeId
-      const start = performance.now()
-      const hitNode = this.viewer.getWorldTree().findId(hitId, subtreeId)[0]
-      searchTime += performance.now() - start
+      const hitNode = this.viewer.getWorldTree().findId(hitId)
       let parentNode = hitNode
       while (!parentNode.model.atomic && parentNode.parent) {
         parentNode = parentNode.parent
       }
       queryResult.push({ node: parentNode, point: points[k] })
     }
-    console.warn('Search time -> ', searchTime)
+
     return queryResult
   }
 
@@ -947,52 +963,38 @@ export default class SpeckleRenderer {
     return queryResult
   }
 
-  public renderViewFromIntersection(
-    intersection: ExtendedIntersection
-  ): NodeRenderView {
-    let rv = null
-    if (intersection.batchObject) {
-      rv = intersection.batchObject.renderView
-      const material = (intersection.object as SpeckleMesh).getBatchObjectMaterial(
-        intersection.batchObject
-      )
-      if (material.opacity === 0 && this.IGNORE_ZERO_OPACITY_OBJECTS) return null
-    } else {
-      rv = this.batcher.getRenderView(
-        intersection.object.uuid,
-        intersection.faceIndex !== undefined
-          ? intersection.faceIndex
-          : intersection.index
-      )
-      if (rv) {
-        const material = this.batcher.getRenderViewMaterial(
-          intersection.object.uuid,
-          intersection.faceIndex !== undefined
-            ? intersection.faceIndex
-            : intersection.index
-        )
-        if (material.opacity === 0 && this.IGNORE_ZERO_OPACITY_OBJECTS) return null
-      }
+  private onObjectClick(e) {
+    const measurement = this._measurements.pickMeasurement(e)
+    if (measurement) {
+      this._measurements.selectMeasurement(measurement, true)
+      return
     }
-    return rv
-  }
 
-  private onClick(e) {
+    if (this._measurements.enabled) return
+
     const results: Array<Intersection> = this._intersections.intersect(
       this._scene,
-      this.renderingCamera,
+      this.viewer.cameraHandler.activeCam.camera,
       e,
       true,
-      this.clippingVolume
+      this.viewer.sectionBox.getCurrentBox()
     )
 
     if (!results) {
       this.viewer.emit(ViewerEvent.ObjectClicked, null)
+      if (this.SHOW_BVH) {
+        this.allObjects.traverse((obj) => {
+          if (obj.name.includes('_bvh')) {
+            obj.visible = true
+          }
+        })
+      }
       return
     }
 
     let multiSelect = false
     if (e.multiSelect) multiSelect = true
+
     const queryResults = this.queryHits(results)
     if (!queryResults) {
       this.viewer.emit(
@@ -1007,7 +1009,8 @@ export default class SpeckleRenderer {
       event: e.event,
       hits: queryResults.map((value) => {
         return {
-          node: value.node,
+          guid: value.node.model.id,
+          object: value.node.model.raw,
           point: value.point
         }
       })
@@ -1015,13 +1018,21 @@ export default class SpeckleRenderer {
     this.viewer.emit(ViewerEvent.ObjectClicked, selectionInfo)
   }
 
-  private onDoubleClick(e) {
+  private onObjectDoubleClick(e) {
+    const measurement = this._measurements.pickMeasurement(e)
+    if (measurement) {
+      this.zoomToBox(measurement.bounds)
+      return
+    }
+
+    if (this._measurements.enabled) return
+
     const results: Array<Intersection> = this._intersections.intersect(
       this._scene,
-      this.renderingCamera,
+      this.viewer.cameraHandler.activeCam.camera,
       e,
       true,
-      this.clippingVolume
+      this.viewer.sectionBox.getCurrentBox()
     )
     if (!results) {
       this.viewer.emit(ViewerEvent.ObjectDoubleClicked, null)
@@ -1033,7 +1044,7 @@ export default class SpeckleRenderer {
 
     const queryResults = this.queryHits(results)
     if (!queryResults) {
-      this.viewer.emit(ViewerEvent.ObjectDoubleClicked, null)
+      this.viewer.emit(ViewerEvent.ObjectClicked, null)
       return
     }
 
@@ -1041,7 +1052,8 @@ export default class SpeckleRenderer {
       multiple: multiSelect,
       hits: queryResults.map((value) => {
         return {
-          node: value.node,
+          guid: value.node.model.id,
+          object: value.node.model.raw,
           point: value.point
         }
       })
@@ -1054,29 +1066,281 @@ export default class SpeckleRenderer {
     let box = new Box3()
     const rvs: NodeRenderView[] = []
     if (objectIds.length > 0) {
-      for (let k = 0; k < objectIds.length; k++) {
-        const nodes = this.viewer.getWorldTree().findId(objectIds[k])
-        nodes.forEach((node: TreeNode) => {
+      this.viewer.getWorldTree().walk((node: TreeNode) => {
+        if (!node.model.atomic) return true
+        if (!node.model.raw) return true
+        if (objectIds.indexOf(node.model.raw.id) !== -1) {
           rvs.push(
             ...this.viewer
               .getWorldTree()
               .getRenderTree()
               .getRenderViewsForNode(node, node)
           )
-        })
-      }
+        }
+        return true
+      })
     } else box = this.sceneBox
     for (let k = 0; k < rvs.length; k++) {
-      const object = this.getObject(rvs[k])
       let rvBox = null
-      if ((rvBox = object.aabb) !== null) {
+      if ((rvBox = rvs[k].aabb) !== null) {
         box.union(rvBox)
       }
     }
     if (box.getSize(new Vector3()).length() === 0) {
       console.error(`object selection resulted in empty box`)
+      return false
     }
     return box
+  }
+  public zoom(objectIds?: string[], fit?: number, transition?: boolean) {
+    if (!objectIds) {
+      this.zoomExtents(fit, transition)
+      this.pipeline.onStationaryEnd()
+      return
+    }
+    const zoomBox = this.boxFromObjects(objectIds)
+    if (zoomBox) {
+      this.zoomToBox(zoomBox, fit, transition)
+      this.pipeline.onStationaryEnd()
+      return true
+    } else {
+      return false
+    }
+  }
+
+  /** Taken from InteractionsHandler. Will revisit in the future */
+  private zoomExtents(fit = 1.2, transition = true) {
+    if (this.viewer.sectionBox.display.visible) {
+      this.zoomToBox(this.viewer.sectionBox.cube.geometry.boundingBox, 1.2, true)
+      return
+    }
+    if (this.allObjects.children.length === 0) {
+      const box = new Box3(new Vector3(-1, -1, -1), new Vector3(1, 1, 1))
+      this.zoomToBox(box, fit, transition)
+      return
+    }
+
+    const box = new Box3().setFromObject(this.allObjects)
+    /** This is for special cases like when the stream will only have one point
+     *  which three will not consider it's size when computing the bounding box
+     *  resulting in a zero size bounding box. That's why we make sure the bounding
+     *  box is never zero in size
+     */
+    if (box.min.equals(box.max)) {
+      box.expandByVector(new Vector3(1, 1, 1))
+    }
+    this.zoomToBox(box, fit, transition)
+    // this.viewer.controls.setBoundary( box )
+  }
+
+  /** Taken from InteractionsHandler. Will revisit in the future */
+  public zoomToBox(box, fit = 1.2, transition = true) {
+    if (box.max.x === Infinity || box.max.x === -Infinity) {
+      box = new Box3(new Vector3(-1, -1, -1), new Vector3(1, 1, 1))
+    }
+    const fitOffset = fit
+
+    const size = box.getSize(new Vector3())
+    const target = new Sphere()
+    box.getBoundingSphere(target)
+    target.radius = target.radius * fitOffset
+
+    const maxSize = Math.max(size.x, size.y, size.z)
+    const camFov = this.viewer.cameraHandler.camera.fov
+      ? this.viewer.cameraHandler.camera.fov
+      : 55
+    const camAspect = this.viewer.cameraHandler.camera.aspect
+      ? this.viewer.cameraHandler.camera.aspect
+      : 1.2
+    const fitHeightDistance = maxSize / (2 * Math.atan((Math.PI * camFov) / 360))
+    const fitWidthDistance = fitHeightDistance / camAspect
+    const distance = fitOffset * Math.max(fitHeightDistance, fitWidthDistance)
+
+    this.viewer.cameraHandler.controls.fitToSphere(target, transition)
+
+    this.viewer.cameraHandler.controls.minDistance = distance / 100
+    this.viewer.cameraHandler.controls.maxDistance = distance * 100
+    this.viewer.cameraHandler.camera.near =
+      Math.max(distance / 100, 0.1) < 3 ? Math.max(distance / 100, 0.1) : 3
+    this.viewer.cameraHandler.camera.far = distance * 100
+    this.viewer.cameraHandler.camera.updateProjectionMatrix()
+
+    if (this.viewer.cameraHandler.activeCam.name === 'ortho') {
+      this.viewer.cameraHandler.orthoCamera.far = distance * 100
+      this.viewer.cameraHandler.orthoCamera.updateProjectionMatrix()
+
+      // fit the camera inside, so we don't have clipping plane issues.
+      // WIP implementation
+      const camPos = this.viewer.cameraHandler.orthoCamera.position
+      let dist = target.distanceToPoint(camPos)
+      if (dist < 0) {
+        dist *= -1
+        this.viewer.cameraHandler.controls.setPosition(
+          camPos.x + dist,
+          camPos.y + dist,
+          camPos.z + dist
+        )
+      }
+    }
+  }
+
+  private isSpeckleView(
+    view: CanonicalView | SpeckleView | InlineView | PolarView
+  ): view is SpeckleView {
+    return (view as SpeckleView).name !== undefined
+  }
+
+  private isCanonicalView(
+    view: CanonicalView | SpeckleView | InlineView | PolarView
+  ): view is CanonicalView {
+    return typeof (view as CanonicalView) === 'string'
+  }
+
+  private isInlineView(
+    view: CanonicalView | SpeckleView | InlineView | PolarView
+  ): view is InlineView {
+    return (
+      (view as InlineView).position !== undefined &&
+      (view as InlineView).target !== undefined
+    )
+  }
+
+  private isPolarView(
+    view: CanonicalView | SpeckleView | InlineView | PolarView
+  ): view is PolarView {
+    return (
+      (view as PolarView).azimuth !== undefined &&
+      (view as PolarView).polar !== undefined
+    )
+  }
+
+  public setView(
+    view: CanonicalView | SpeckleView | InlineView | PolarView,
+    transition = true
+  ): void {
+    if (this.isSpeckleView(view)) {
+      this.setViewSpeckle(view, transition)
+    }
+    if (this.isCanonicalView(view)) {
+      this.setViewCanonical(view, transition)
+    }
+    if (this.isInlineView(view)) {
+      this.setViewInline(view, transition)
+    }
+    if (this.isPolarView(view)) {
+      this.setViewPolar(view, transition)
+    }
+    this.pipeline.onStationaryEnd()
+  }
+
+  private setViewSpeckle(view: SpeckleView, transition = true) {
+    this.viewer.cameraHandler.activeCam.controls.setLookAt(
+      view.view.origin['x'],
+      view.view.origin['y'],
+      view.view.origin['z'],
+      view.view.target['x'],
+      view.view.target['y'],
+      view.view.target['z'],
+      transition
+    )
+    this.viewer.cameraHandler.enableRotations()
+  }
+
+  /**
+   * Rotates camera to some canonical views
+   * @param  {string}  side       Can be any of front, back, up (top), down (bottom), right, left.
+   * @param  {Number}  fit        [description]
+   * @param  {Boolean} transition [description]
+   * @return {[type]}             [description]
+   */
+  private setViewCanonical(side: string, transition = true) {
+    const DEG90 = Math.PI * 0.5
+    const DEG180 = Math.PI
+
+    switch (side) {
+      case 'front':
+        this.zoomExtents()
+        this.viewer.cameraHandler.controls.rotateTo(0, DEG90, transition)
+        if (this.viewer.cameraHandler.activeCam.name === 'ortho')
+          this.viewer.cameraHandler.disableRotations()
+        break
+
+      case 'back':
+        this.zoomExtents()
+        this.viewer.cameraHandler.controls.rotateTo(DEG180, DEG90, transition)
+        if (this.viewer.cameraHandler.activeCam.name === 'ortho')
+          this.viewer.cameraHandler.disableRotations()
+        break
+
+      case 'up':
+      case 'top':
+        this.zoomExtents()
+        this.viewer.cameraHandler.controls.rotateTo(0, 0, transition)
+        if (this.viewer.cameraHandler.activeCam.name === 'ortho')
+          this.viewer.cameraHandler.disableRotations()
+        break
+
+      case 'down':
+      case 'bottom':
+        this.zoomExtents()
+        this.viewer.cameraHandler.controls.rotateTo(0, DEG180, transition)
+        if (this.viewer.cameraHandler.activeCam.name === 'ortho')
+          this.viewer.cameraHandler.disableRotations()
+        break
+
+      case 'right':
+        this.zoomExtents()
+        this.viewer.cameraHandler.controls.rotateTo(DEG90, DEG90, transition)
+        if (this.viewer.cameraHandler.activeCam.name === 'ortho')
+          this.viewer.cameraHandler.disableRotations()
+        break
+
+      case 'left':
+        this.zoomExtents()
+        this.viewer.cameraHandler.controls.rotateTo(-DEG90, DEG90, transition)
+        if (this.viewer.cameraHandler.activeCam.name === 'ortho')
+          this.viewer.cameraHandler.disableRotations()
+        break
+
+      case '3d':
+      case '3D':
+      default: {
+        let box
+        if (this.allObjects.children.length === 0)
+          box = new Box3(new Vector3(-1, -1, -1), new Vector3(1, 1, 1))
+        else box = new Box3().setFromObject(this.allObjects)
+        if (box.max.x === Infinity || box.max.x === -Infinity) {
+          box = new Box3(new Vector3(-1, -1, -1), new Vector3(1, 1, 1))
+        }
+        this.viewer.cameraHandler.controls.setPosition(
+          box.max.x,
+          box.max.y,
+          box.max.z,
+          transition
+        )
+        this.zoomExtents()
+        this.viewer.cameraHandler.enableRotations()
+        break
+      }
+    }
+  }
+
+  private setViewInline(view: InlineView, transition = true) {
+    this.viewer.cameraHandler.activeCam.controls.setLookAt(
+      view.position.x,
+      view.position.y,
+      view.position.z,
+      view.target.x,
+      view.target.y,
+      view.target.z,
+      transition
+    )
+    this.viewer.cameraHandler.enableRotations()
+  }
+
+  private setViewPolar(view: PolarView, transition = true) {
+    this.viewer.cameraHandler.controls.rotate(view.azimuth, view.polar, transition)
+    this.viewer.cameraHandler.enableRotations()
   }
 
   public screenToNDC(
@@ -1120,18 +1384,53 @@ export default class SpeckleRenderer {
     }
   }
 
+  /** DEBUG */
+  // public onObjectClickDebug(e) {
+  //   const results: Array<Intersection> = this._intersections.intersect(
+  //     this._scene,
+  //     this.viewer.cameraHandler.activeCam.camera,
+  //     e,
+  //     true,
+  //     this.viewer.sectionBox.getCurrentBox()
+  //   )
+  //   if (!results) {
+  //     this.batcher.resetBatchesDrawRanges()
+  //     return
+  //   }
+  //   const result = results[0]
+  //   // console.warn(result)
+  //   const rv = this.batcher.getRenderView(
+  //     result.object.uuid,
+  //     result.faceIndex !== undefined ? result.faceIndex : result.index
+  //   )
+  //   const hitId = rv.renderData.id
+
+  //   // const hitNode = WorldTree.getInstance(this.viewer.viewerGuid).findId(hitId)
+  //   // console.log(hitNode)
+
+  //   this.batcher.resetBatchesDrawRanges()
+
+  //   this.batcher.isolateRenderViewBatch(hitId)
+  //   if (this.SHOW_BVH) {
+  //     this.allObjects.traverse((obj) => {
+  //       if (obj.name.includes('_bvh')) {
+  //         obj.visible = false
+  //       }
+  //     })
+  //     this.scene.getObjectByName(result.object.id + '_bvh').visible = true
+  //   }
+  // }
+
   public debugShowBatches() {
+    this.batcher.resetBatchesDrawRanges()
     for (const k in this.batcher.batches) {
-      const renderMat = {
-        id: 'string',
-        color: Math.floor(Math.random() * 16777215),
-        opacity: 1,
-        roughness: 1,
-        metalness: 0,
-        vertexColors: false,
-        lineWeight: 1
-      } as RenderMaterial & DisplayStyle & MaterialOptions
-      this.setMaterial(this.batcher.batches[k].renderViews, renderMat)
+      this.batcher.batches[k].setDrawRanges({
+        offset: 0,
+        count: Infinity,
+        material: this.batcher.materials.getDebugBatchMaterial(
+          this.batcher.batches[k].renderViews[0]
+        )
+      })
     }
   }
 
@@ -1154,28 +1453,48 @@ export default class SpeckleRenderer {
     this.batcher.isolateBatch(batchId)
   }
 
-  public getObjects(): BatchObject[] {
+  public setExplode(time: number, range: number) {
+    this.explodeTime = time
+    this.explodeRange = range
+  }
+
+  private explode(time: number, range: number) {
+    const batches: MeshBatch[] = this.batcher.getBatches(
+      undefined,
+      GeometryType.MESH
+    ) as MeshBatch[]
+    const vecBuff: Vector3 = new Vector3()
+    for (let k = 0; k < batches.length; k++) {
+      const objects = batches[k].mesh.batchObjects
+      for (let i = 0; i < objects.length; i++) {
+        const center = objects[i].renderView.aabb.getCenter(vecBuff)
+        const dir = center.sub(this.viewer.World.worldOrigin)
+        dir.normalize().multiplyScalar(time * range)
+        objects[i].transformTRS(dir, undefined, undefined, undefined)
+      }
+      batches[k].mesh.transformsDirty = true
+    }
+    this.renderer.shadowMap.needsUpdate = true
+    this.needsRender = true
+    this.resetPipeline()
+  }
+
+  public getObjects(id: string): BatchObject[] {
+    const node = this.viewer.getWorldTree().findId(id)
+    const rvs = this.viewer
+      .getWorldTree()
+      .getRenderTree()
+      .getRenderViewsForNode(node, node)
     const batches = this.batcher.getBatches(undefined, GeometryType.MESH) as MeshBatch[]
     const meshes = batches.map((batch: MeshBatch) => batch.mesh)
     const objects = meshes.flatMap((mesh) => mesh.batchObjects)
-    return objects
+    const selectedObjects = objects.filter((obj: BatchObject) =>
+      rvs.includes(obj.renderView)
+    )
+    return selectedObjects
   }
 
-  public getObject(rv: NodeRenderView): BatchObject {
-    const batch = this.batcher.getBatch(rv) as MeshBatch
-    if (batch.geometryType !== GeometryType.MESH) {
-      // Logger.error('Render view is not of mesh type. No batch object found')
-      return null
-    }
-    return batch.mesh.batchObjects.find((value) => value.renderView.guid === rv.guid)
-  }
-
-  public enableLayers(layers: ObjectLayers[], value: boolean) {
-    this.pipeline.composer.passes.forEach((pass: BaseSpecklePass) => {
-      if (!(pass instanceof BaseSpecklePass)) return
-      layers.forEach((layer: ObjectLayers) => {
-        pass.enableLayer(layer, value)
-      })
-    })
+  public markTransformsDirty(batchId: string) {
+    ;(this.batcher.batches[batchId] as MeshBatch).mesh.transformsDirty = true
   }
 }

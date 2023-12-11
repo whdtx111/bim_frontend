@@ -1,3 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable camelcase */
 import { speckleShadowcatcherVert } from './shaders/speckle-shadowcatcher-vert'
 import { speckleShadowcatcherFrag } from './shaders/speckle-shadowcatche-frag'
 import SpeckleBasicMaterial from './SpeckleBasicMaterial'
@@ -5,11 +8,11 @@ import { Vector4 } from 'three'
 import { Uniforms } from './SpeckleMaterial'
 
 class SpeckleShadowcatcherMaterial extends SpeckleBasicMaterial {
-  protected get vertexProgram(): string {
+  protected get vertexShader(): string {
     return speckleShadowcatcherVert
   }
 
-  protected get fragmentProgram(): string {
+  protected get fragmentShader(): string {
     return speckleShadowcatcherFrag
   }
 

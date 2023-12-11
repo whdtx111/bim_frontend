@@ -1,8 +1,7 @@
 import Logger from 'js-logger'
 import { Intersection, Ray, Vector2, Vector3 } from 'three'
-import SpeckleRenderer from '../SpeckleRenderer'
+import SpeckleRenderer, { ObjectLayers } from '../SpeckleRenderer'
 import { IntersectionQuery, IntersectionQueryResult } from './Query'
-import { ObjectLayers } from '../../IViewer'
 
 export class IntersectionQuerySolver {
   private vecBuff0: Vector3 = new Vector3()
@@ -28,21 +27,21 @@ export class IntersectionQuerySolver {
 
   private solveOcclusion(query: IntersectionQuery): IntersectionQueryResult {
     const target = this.vecBuff0.set(query.point.x, query.point.y, query.point.z)
-    const dir = this.vecBuff1.copy(target).sub(this.renderer.renderingCamera.position)
+    const dir = this.vecBuff1.copy(target).sub(this.renderer.camera.position)
     dir.normalize()
-    const ray = new Ray(this.renderer.renderingCamera.position, dir)
+    const ray = new Ray(this.renderer.camera.position, dir)
     const results: Array<Intersection> = this.renderer.intersections.intersectRay(
       this.renderer.scene,
-      this.renderer.renderingCamera,
+      this.renderer.camera,
       ray,
       true,
-      this.renderer.clippingVolume,
+      this.renderer.currentSectionBox,
       [ObjectLayers.STREAM_CONTENT_MESH]
     )
     if (!results || results.length === 0) return { objects: null }
     const hits = this.renderer.queryHitIds(results)
     if (!hits) return { objects: null }
-    let targetDistance = this.renderer.renderingCamera.position.distanceTo(target)
+    let targetDistance = this.renderer.camera.position.distanceTo(target)
     targetDistance -= query.tolerance
 
     if (targetDistance < results[0].distance) {
@@ -62,10 +61,10 @@ export class IntersectionQuerySolver {
   private solvePick(query: IntersectionQuery): IntersectionQueryResult {
     const results: Array<Intersection> = this.renderer.intersections.intersect(
       this.renderer.scene,
-      this.renderer.renderingCamera,
+      this.renderer.camera,
       new Vector2(query.point.x, query.point.y),
       true,
-      this.renderer.clippingVolume
+      this.renderer.currentSectionBox
     )
     if (!results) return null
     const hits = this.renderer.queryHits(results)

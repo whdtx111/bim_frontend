@@ -11,7 +11,7 @@
     <ContextMenuItem label="隔离选中物体" @click="isolatedObject" />
     <ContextMenuItem label="聚焦到选中物体" @click="focusObject" />
     <ContextMenuItem label="更改颜色" @click="showColorpicker" />
-    <ContextMenuItem label="重置" @click="resetEverything" />
+    <ContextMenuItem label="重置" @click="resetFilters" />
   </ContextMenu>
   <ElDialog
     v-model="dialogVisible"
@@ -90,7 +90,7 @@ watch(
     for (const key in columnColor.value) {
       groups.push({ objectIds: [key], color: columnColor.value[key] })
     }
-    instance.selection.setUserObjectColors(groups)
+    instance.setUserObjectColors(groups)
   }
 )
 
@@ -111,10 +111,6 @@ const showColorpicker = () => {
   dialogVisible.value = true
 }
 
-const resetEverything = () => {
-  instance.selection.resetObject()
-  resetFilters()
-}
 const hideObject = () => {
   hiddenObjectIds.value = [...hiddenObjectIds.value, ...selectIds.value]
 }
@@ -141,8 +137,7 @@ onMounted(async () => {
   rendererparent.value?.appendChild(container)
 
   viewer.resize()
-  // Not needed
-  // viewer.cameraHandler.onWindowResize()
+  viewer.cameraHandler.onWindowResize()
 })
 
 onBeforeUnmount(() => {

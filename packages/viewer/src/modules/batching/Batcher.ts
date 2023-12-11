@@ -1,7 +1,8 @@
 import { generateUUID } from 'three/src/math/MathUtils'
 import MeshBatch from './MeshBatch'
+import { SpeckleType } from '../converter/GeometryConverter'
 import LineBatch from './LineBatch'
-import Materials, { FilterMaterialType } from '../materials/Materials'
+import Materials from '../materials/Materials'
 import { NodeRenderView } from '../tree/NodeRenderView'
 import {
   AllBatchUpdateRange,
@@ -11,13 +12,19 @@ import {
   HideAllBatchUpdateRange
 } from './Batch'
 import PointBatch from './PointBatch'
+// import { FilterMaterialType } from '../FilteringManager'
 import { Material, Mesh, WebGLRenderer } from 'three'
+import { FilterMaterial, FilterMaterialType } from '../filtering/FilteringManager'
 import Logger from 'js-logger'
-import { AsyncPause } from '../World'
+import { World } from '../World'
 import { RenderTree } from '../tree/RenderTree'
+import SpeckleMesh from '../objects/SpeckleMesh'
 import TextBatch from './TextBatch'
-import SpeckleMesh, { TransformStorage } from '../objects/SpeckleMesh'
-import { SpeckleType } from '../loaders/GeometryConverter'
+
+export enum TransformStorage {
+  VERTEX_TEXTURE = 0,
+  UNIFORM_ARRAY = 1
+}
 
 export default class Batcher {
   private maxHardwareUniformCount = 0
@@ -37,7 +44,7 @@ export default class Batcher {
     this.materials.createDefaultMaterials()
   }
 
-  public async *makeBatches(
+  public async makeBatches(
     renderTree: RenderTree,
     speckleType: SpeckleType[],
     batchType?: GeometryType
@@ -49,7 +56,54 @@ export default class Batcher {
         if (b.renderMaterialHash === 0) return 1
         return a.renderMaterialHash - b.renderMaterialHash
       })
+    const materialHashes = [
+      ...Array.from(new Set(renderViews.map((value) => value.renderMaterialHash)))
+    ]
 
+    Logger.warn(`Batch count: ${materialHashes}`)
+
+    for (let i = 0; i < materialHashes.length; i++) {
+      let renderViewsBatch = renderViews.filter(
+        (value) => value.renderMaterialHash === materialHashes[i]
+      )
+      /** Prune any meshes with no geometry data */
+      let vertCount
+      renderViewsBatch = renderViewsBatch.filter((value) => {
+        const valid = value.validGeometry
+        if (valid) {
+          vertCount += value.renderData.geometry.attributes.POSITION.length / 3
+        }
+        return valid || value.hasMetadata
+      })
+      const batches = this.splitBatch(renderViewsBatch, vertCount)
+      for (let k = 0; k < batches.length; k++) {
+        const restrictedRvs = batches[k]
+        const batch = await this.buildBatch(
+          renderTree,
+          restrictedRvs,
+          materialHashes[i],
+          batchType
+        )
+        this.batches[batch.id] = batch
+      }
+    }
+  }
+
+  public async *makeBatchesAsync(
+    renderTree: RenderTree,
+    speckleType: SpeckleType[],
+    batchType?: GeometryType,
+    priority?: number
+  ) {
+    const pause = World.getPause(priority)
+
+    const renderViews = renderTree
+      .getRenderableRenderViews(...speckleType)
+      .sort((a, b) => {
+        if (a.renderMaterialHash === 0) return -1
+        if (b.renderMaterialHash === 0) return 1
+        return a.renderMaterialHash - b.renderMaterialHash
+      })
     const materialHashes = [
       ...Array.from(new Set(renderViews.map((value) => value.renderMaterialHash)))
     ]
@@ -59,7 +113,6 @@ export default class Batcher {
       average = 0,
       batchCount = 0
 
-    const pause = new AsyncPause()
     for (let i = 0; i < materialHashes.length; i++) {
       let renderViewsBatch = renderViews.filter(
         (value) => value.renderMaterialHash === materialHashes[i]
@@ -73,14 +126,8 @@ export default class Batcher {
         }
         return valid || value.hasMetadata
       })
-
-      if (renderViewsBatch.length === 0) continue
       const batches = this.splitBatch(renderViewsBatch, vertCount)
       for (let k = 0; k < batches.length; k++) {
-        pause.tick(100)
-        if (pause.needsWait) {
-          await pause.wait(50)
-        }
         const restrictedRvs = batches[k]
         const batch = await this.buildBatch(
           renderTree,
@@ -95,6 +142,7 @@ export default class Batcher {
         average += batch.renderViews.length
         batchCount++
         yield this.batches[batch.id]
+        await pause()
       }
     }
     console.warn(
@@ -102,13 +150,6 @@ export default class Batcher {
         average / materialHashes.length
       }`
     )
-    console.warn('Buffer setup -> ', MeshBatch.bufferSetup)
-    console.warn('Array work -> ', MeshBatch.arrayWork)
-    console.warn('Object BVH -> ', MeshBatch.objectBvh)
-    console.warn('Compute normals -> ', MeshBatch.computeNormals)
-    console.warn('Compute box and sphere -> ', MeshBatch.computeBoxAndSphere)
-    console.warn('Compute RTE -> ', MeshBatch.computeRTE)
-    console.warn('Batch BVH -> ', MeshBatch.batchBVH)
   }
 
   private splitBatch(
@@ -168,11 +209,11 @@ export default class Batcher {
     materialHash: number,
     batchType?: GeometryType
   ): Promise<Batch> {
-    // const batch = renderViews.filter(
-    //   (value) => value.renderMaterialHash === materialHash
-    // )
+    const batch = renderViews.filter(
+      (value) => value.renderMaterialHash === materialHash
+    )
 
-    if (!renderViews.length) {
+    if (!batch.length) {
       /** This is for the case when all renderviews have invalid geometries, and it generally
        * means there is something wrong with the stream
        */
@@ -183,8 +224,7 @@ export default class Batcher {
       return null
     }
 
-    const geometryType =
-      batchType !== undefined ? batchType : renderViews[0].geometryType
+    const geometryType = batchType !== undefined ? batchType : batch[0].geometryType
     let matRef = null
 
     if (geometryType === GeometryType.MESH) {
@@ -208,23 +248,23 @@ export default class Batcher {
         geometryBatch = new MeshBatch(
           batchID,
           renderTree.id,
-          renderViews,
+          batch,
           this.floatTextures
             ? TransformStorage.VERTEX_TEXTURE
             : TransformStorage.UNIFORM_ARRAY
         )
         break
       case GeometryType.LINE:
-        geometryBatch = new LineBatch(batchID, renderTree.id, renderViews)
+        geometryBatch = new LineBatch(batchID, renderTree.id, batch)
         break
       case GeometryType.POINT:
-        geometryBatch = new PointBatch(batchID, renderTree.id, renderViews)
+        geometryBatch = new PointBatch(batchID, renderTree.id, batch)
         break
       case GeometryType.POINT_CLOUD:
-        geometryBatch = new PointBatch(batchID, renderTree.id, renderViews)
+        geometryBatch = new PointBatch(batchID, renderTree.id, batch)
         break
       case GeometryType.TEXT:
-        geometryBatch = new TextBatch(batchID, renderTree.id, renderViews)
+        geometryBatch = new TextBatch(batchID, renderTree.id, batch)
         break
     }
 
@@ -365,6 +405,28 @@ export default class Batcher {
     }
   }
 
+  public getByMaterialUUID(materialUUID: string) {
+    const visibilityRanges = {}
+    for (const k in this.batches) {
+      const batch: Batch = this.batches[k]
+      const batchMesh: Mesh = batch.renderObject as Mesh
+      if (batchMesh.geometry.groups.length === 0) {
+        if ((batchMesh.material as Material).uuid === materialUUID)
+          visibilityRanges[k] = AllBatchUpdateRange
+      } else {
+        const materialUUIDGroup = batchMesh.geometry.groups.find((value) => {
+          return batchMesh.material[value.materialIndex].uuid === materialUUID
+        })
+        visibilityRanges[k] = {
+          offset: 0,
+          count:
+            materialUUIDGroup !== undefined ? materialUUIDGroup.start : batch.getCount()
+        }
+      }
+    }
+    return visibilityRanges
+  }
+
   public purgeBatches(subtreeId: string) {
     for (const k in this.batches) {
       if (this.batches[k].subtreeId === subtreeId) {
@@ -384,7 +446,9 @@ export default class Batcher {
   }
 
   public getBatch(rv: NodeRenderView) {
-    return this.batches[rv.batchId]
+    return Object.values(this.batches).find((value: Batch) => {
+      return value.renderViews.includes(rv)
+    })
   }
 
   public getRenderView(batchId: string, index: number) {
@@ -411,6 +475,106 @@ export default class Batcher {
     }
   }
 
+  public setObjectsFilterMaterial(
+    rvs: NodeRenderView[],
+    filterMaterial: FilterMaterial,
+    uniqueRvsOnly = true
+  ): string[] {
+    return this.setObjectsMaterial(
+      rvs,
+      (rv: NodeRenderView) => {
+        return {
+          offset: rv.batchStart,
+          count: rv.batchCount,
+          material: this.materials.getFilterMaterial(
+            rv,
+            filterMaterial.filterType
+          ) as Material,
+          materialOptions: this.materials.getFilterMaterialOptions(filterMaterial)
+        } as BatchUpdateRange
+      },
+      uniqueRvsOnly
+    )
+  }
+
+  public setObjectsMaterial(
+    rvs: NodeRenderView[],
+    batchRangeDelegate: (rv: NodeRenderView) => BatchUpdateRange,
+    uniqueRvsOnly = true
+  ): string[] {
+    let renderViews = rvs
+    if (uniqueRvsOnly) renderViews = [...Array.from(new Set(rvs.map((value) => value)))]
+    const batchIds = [...Array.from(new Set(renderViews.map((value) => value.batchId)))]
+    for (let i = 0; i < batchIds.length; i++) {
+      if (!batchIds[i]) {
+        continue
+      }
+      const batch = this.batches[batchIds[i]]
+      const views = renderViews
+        .filter((value) => value.batchId === batchIds[i])
+        .map(batchRangeDelegate)
+      batch.setDrawRanges(...views)
+    }
+    return batchIds
+  }
+
+  public insertObjectsFilterMaterial(
+    rvs: NodeRenderView[],
+    filterMaterial: FilterMaterial
+  ): string {
+    let renderViews = rvs
+    renderViews = [...Array.from(new Set(rvs.map((value) => value)))]
+    const batchIds = [...Array.from(new Set(renderViews.map((value) => value.batchId)))]
+    const id = generateUUID()
+    for (let i = 0; i < batchIds.length; i++) {
+      if (!batchIds[i]) {
+        continue
+      }
+      const batch = this.batches[batchIds[i]]
+      const batchRenderViews = renderViews.filter(
+        (value) => value.batchId === batchIds[i]
+      )
+      const opaqueRvs = batchRenderViews.filter((rv) => !rv.transparent)
+      const transparentRvs = batchRenderViews.filter((rv) => rv.transparent)
+      let opaqueMaterial, transparentMaterial
+      if (opaqueRvs.length)
+        opaqueMaterial = this.materials
+          .getFilterMaterial(opaqueRvs[0], filterMaterial.filterType)
+          .clone() as Material
+      if (transparentRvs.length)
+        transparentMaterial = this.materials
+          .getFilterMaterial(transparentRvs[0], filterMaterial.filterType)
+          .clone() as Material
+      const views = batchRenderViews.map((rv: NodeRenderView) => {
+        return {
+          offset: rv.batchStart,
+          count: rv.batchCount,
+          material: rv.transparent ? transparentMaterial : opaqueMaterial,
+          materialOptions: this.materials.getFilterMaterialOptions(filterMaterial),
+          id
+        } as BatchUpdateRange
+      })
+      batch.insertDrawRanges(...views)
+    }
+    return id
+  }
+
+  public removeObjectsMaterial(id: string) {
+    for (const k in this.batches) {
+      if (this.batches[k]) {
+        this.batches[k].removeDrawRanges(id)
+      }
+    }
+  }
+
+  public autoFillDrawRanges(batchIds: string[]) {
+    const uniqueBatches = [...Array.from(new Set(batchIds.map((value) => value)))]
+    uniqueBatches.forEach((value) => {
+      if (!value) return
+      this.batches[value].autoFillDrawRanges()
+    })
+  }
+
   /**
    * Used for debuggin only
    */
@@ -422,9 +586,10 @@ export default class Batcher {
         this.batches[k].setDrawRanges({
           offset: 0,
           count: this.batches[k].getCount(),
-          material: this.materials.getFilterMaterial(this.batches[k].renderViews[0], {
-            filterType: FilterMaterialType.GHOST
-          })
+          material: this.materials.getFilterMaterial(
+            this.batches[k].renderViews[0],
+            FilterMaterialType.GHOST
+          )
         })
       }
     }
@@ -436,9 +601,10 @@ export default class Batcher {
         this.batches[k].setDrawRanges({
           offset: 0,
           count: this.batches[k].getCount(),
-          material: this.materials.getFilterMaterial(this.batches[k].renderViews[0], {
-            filterType: FilterMaterialType.GHOST
-          })
+          material: this.materials.getFilterMaterial(
+            this.batches[k].renderViews[0],
+            FilterMaterialType.GHOST
+          )
         })
       }
     }

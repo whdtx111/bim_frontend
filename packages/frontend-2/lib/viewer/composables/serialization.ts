@@ -12,7 +12,6 @@ import {
   useSelectionUtilities
 } from '~~/lib/viewer/composables/ui'
 import { NumericPropertyInfo } from '@speckle/viewer'
-import { CameraController } from '@speckle/viewer'
 
 type SerializedViewerState = SpeckleViewer.ViewerState.SerializedViewerState
 
@@ -51,7 +50,7 @@ export function useStateSerialization() {
   ): SerializedViewerState => {
     const { concreteResourceIdString } = options || {}
 
-    const camControls = state.viewer.instance.getExtension(CameraController).controls
+    const camControls = state.viewer.instance.cameraHandler.activeCam.controls
     const box = state.viewer.instance.getCurrentSectionBox()
 
     const ret: SerializedViewerState = {

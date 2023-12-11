@@ -1,9 +1,9 @@
 import TreeModel from 'tree-model'
+import { DataTree, DataTreeBuilder } from './DataTree'
 import { NodeRenderView } from './NodeRenderView'
 import { RenderTree } from './RenderTree'
 import Logger from 'js-logger'
-import { AsyncPause } from '../World'
-import { NodeMap } from './NodeMap'
+import { World } from '../World'
 
 export type TreeNode = TreeModel.Node<NodeData>
 export type SearchPredicate = (node: TreeNode) => boolean
@@ -15,17 +15,13 @@ export interface NodeData {
   children: TreeNode[]
   nestedNodes: TreeNode[]
   atomic: boolean
-  subtreeId?: number
   renderView?: NodeRenderView
-  instanced?: boolean
 }
 
 export class WorldTree {
   private renderTreeInstances: { [id: string]: RenderTree } = {}
-  private nodeMaps: { [id: string]: NodeMap } = {}
   private readonly supressWarnings = true
   public static readonly ROOT_ID = 'ROOT'
-  private subtreeId: number = 0
 
   public constructor() {
     this.tree = new TreeModel()
@@ -44,13 +40,17 @@ export class WorldTree {
       return null
     }
 
-    const renderTreeRoot = subtreeId ? this.findSubtree(subtreeId) : this.root
-    const subtreeRootId = renderTreeRoot.model.id
-    if (!this.renderTreeInstances[subtreeRootId]) {
-      this.renderTreeInstances[subtreeRootId] = new RenderTree(this, renderTreeRoot)
+    const id = subtreeId ? subtreeId : this.root.model.id
+
+    if (!this.renderTreeInstances[id]) {
+      this.renderTreeInstances[id] = new RenderTree(this, this.findId(id))
     }
 
-    return this.renderTreeInstances[subtreeRootId]
+    return this.renderTreeInstances[id]
+  }
+
+  public getDataTree(): DataTree {
+    return DataTreeBuilder.build(this)
   }
 
   private tree: TreeModel
@@ -60,22 +60,8 @@ export class WorldTree {
     return this._root
   }
 
-  public get nextSubtreeId(): number {
-    return ++this.subtreeId
-  }
-
-  public get nodeCount() {
-    let nodeCount = 0
-    for (const k in this.nodeMaps) nodeCount += this.nodeMaps[k].nodeCount
-    return nodeCount
-  }
-
   public isRoot(node: TreeNode) {
     return node === this._root
-  }
-
-  public isSubtreeRoot(node: TreeNode) {
-    return node.parent === this._root
   }
 
   public parse(model) {
@@ -83,23 +69,16 @@ export class WorldTree {
   }
 
   public addSubtree(node: TreeNode) {
-    if (this.nodeMaps[node.id]) {
-      Logger.error(`Subtree with id ${node.id} already exists!`)
-      return
-    }
-    const subtreeId = this.nextSubtreeId
-    node.model.subtreeId = subtreeId
-    this.nodeMaps[subtreeId] = new NodeMap(node)
+    // Logger.warn(`Adding subtree with id: ${node.model.id}`)
     this._root.addChild(node)
   }
 
   public addNode(node: TreeNode, parent: TreeNode) {
-    if (parent === null || parent.model.subtreeId === undefined) {
+    if (parent === null) {
       Logger.error(`Invalid parent node!`)
       return
     }
-    node.model.subtreeId = parent.model.subtreeId
-    if (this.nodeMaps[parent.model.subtreeId].addNode(node)) parent.addChild(node)
+    parent.addChild(node)
   }
 
   public removeNode(node: TreeNode) {
@@ -113,25 +92,13 @@ export class WorldTree {
     return (node ? node : this.root).all(predicate)
   }
 
-  public findId(id: string, subtreeId?: number) {
-    let idNode = null
-    if (subtreeId) {
-      idNode = this.nodeMaps[subtreeId].getNodeById(id)
-    } else {
-      for (const k in this.nodeMaps) {
-        const nodes = this.nodeMaps[k].getNodeById(id)
-        if (nodes) idNode = [...nodes]
-      }
+  public findId(id: string, node?: TreeNode) {
+    if (!node && !this.supressWarnings) {
+      Logger.warn(`Root will be used for searching. You might not want that`)
     }
-    return idNode
-  }
-
-  public findSubtree(id: string) {
-    let idNode = null
-    for (const k in this.nodeMaps) {
-      if ((idNode = this.nodeMaps[k].getSubtreeById(id))) break
-    }
-    return idNode
+    return (node ? node : this.root).first((_node: TreeNode) => {
+      return _node.model.id === id
+    })
   }
 
   public getAncestors(node: TreeNode): Array<TreeNode> {
@@ -147,50 +114,45 @@ export class WorldTree {
 
   public async walkAsync(
     predicate: SearchPredicate,
-    node?: TreeNode
+    node?: TreeNode,
+    priority?: number
   ): Promise<boolean> {
     if (!node && !this.supressWarnings) {
       Logger.warn(`Root will be used for searching. You might not want that`)
     }
-    const pause = new AsyncPause()
+    const pause = World.getPause(priority)
 
-    let success = true
-    async function depthFirstPreOrderAsync(callback, context) {
+    async function* depthFirstPreOrderAsync(callback, context) {
       let i, childCount
-      pause.tick(100)
-      if (pause.needsWait) {
-        await pause.wait(16)
-      }
-
-      success &&= callback(context)
-
+      yield callback(context)
       for (i = 0, childCount = context.children.length; i < childCount; i++) {
-        if (!(await depthFirstPreOrderAsync(callback, context.children[i]))) break
+        yield* depthFirstPreOrderAsync(callback, context.children[i])
       }
-      return success
     }
 
-    return depthFirstPreOrderAsync(predicate, node ? node : this._root)
+    const generator = depthFirstPreOrderAsync(predicate, node ? node : this._root)
+    let ret = true
+    for await (const step of generator) {
+      ret = step
+      if (step === false) {
+        generator.return()
+      }
+      await pause()
+    }
+
+    return Promise.resolve(ret)
   }
 
   public purge(subtreeId?: string) {
     if (subtreeId) {
       delete this.renderTreeInstances[subtreeId]
-      const subtreeNode = this.findId(subtreeId)[0]
-      this.nodeMaps[subtreeNode.model.subtreeId].purge()
-      delete this.nodeMaps[subtreeNode.model.subtreeId]
-      this.removeNode(subtreeNode)
+      this.removeNode(this.findId(subtreeId))
       return
     }
 
     Object.keys(this.renderTreeInstances).forEach(
       (key) => delete this.renderTreeInstances[key]
     )
-    Object.keys(this.nodeMaps).forEach((key) => {
-      this.nodeMaps[key].purge
-      delete this.nodeMaps[key]
-    })
-
     this._root.drop()
     this._root.children.length = 0
     this.tree = new TreeModel()

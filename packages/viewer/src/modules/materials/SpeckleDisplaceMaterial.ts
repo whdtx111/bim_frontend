@@ -1,15 +1,18 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable camelcase */
 import { speckleDisplaceVert } from './shaders/speckle-displace.vert'
 import { speckleDisplaceFrag } from './shaders/speckle-displace-frag'
-import { Material, Vector2 } from 'three'
+import { Vector2 } from 'three'
 import SpeckleBasicMaterial from './SpeckleBasicMaterial'
 import { Uniforms } from './SpeckleMaterial'
 
 class SpeckleDisplaceMaterial extends SpeckleBasicMaterial {
-  protected get vertexProgram(): string {
+  protected get vertexShader(): string {
     return speckleDisplaceVert
   }
 
-  protected get fragmentProgram(): string {
+  protected get fragmentShader(): string {
     return speckleDisplaceFrag
   }
 
@@ -17,13 +20,8 @@ class SpeckleDisplaceMaterial extends SpeckleBasicMaterial {
     return { ...super.uniformsDef, size: new Vector2(), displacement: 0 }
   }
 
-  constructor(parameters, defines = ['USE_RTE']) {
+  constructor(parameters, defines = []) {
     super(parameters, defines)
-  }
-
-  public fastCopy(from: Material, to: Material) {
-    super.fastCopy(from, to)
-    to.userData.displacement.value = from.userData.displacement.value
   }
 }
 
