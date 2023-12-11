@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2023-12-08 09:38:22
+ * @lastTime : 2023-12-11 09:22:18
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
@@ -78,6 +78,10 @@ export class ExtendedSelection extends SelectionExtension {
     const batchs = this.viewer.getRenderer().batcher.getBatches()
     console.log(transformList, batchs)
     return _res
+  }
+
+  public clearResetObject() {
+    this.transformChangeObjList = []
   }
 
   public setObjectPosition(objList?: any[]) {
