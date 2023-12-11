@@ -70,6 +70,7 @@ import { flatten, reduce } from 'lodash-es'
 import { setupViewerCommentBubbles } from '~~/lib/viewer/composables/setup/comments'
 import { FilteringExtension } from '@speckle/viewer'
 import { ExtendedSelection } from './ExtendedSelection'
+import { Categorize } from './Categorize'
 export type LoadedModel = NonNullable<
   Get<ViewerLoadedResourcesQuery, 'project.models.items[0]'>
 >
@@ -326,6 +327,12 @@ function createViewerData(): CachedViewerState {
   viewer['selection'] = extendedSelection
   extendedSelection.init()
   extendedSelection.toggleGizmo(true)
+
+  //   const categorize = viewer.createExtension(Categorize)
+  //   viewer['categorize'] = categorize
+
+  //   console.log(categorize)
+
   return {
     instance: viewer,
     container,

@@ -1,73 +1,57 @@
 export const transformList = [
     {
-        "objectId": "c6e53a3d33b41be7be3642c5c4fb9923",
+        "objectId": "f9e15dddecb0390044d88a2c94656319",
         "translation": {
             "x": 0,
             "y": 0,
-            "z": 12.129607853024376
+            "z": 9.755538170986952
         }
     },
     {
-        "objectId": "298d5b6247e98a8c28b883a27a84148e",
+        "objectId": "447e5c1fa18e05df9a1e1c2a87ff1ea9",
         "translation": {
             "x": 0,
-            "y": 14.637038501305824,
+            "y": -14.566479957051264,
             "z": 0
         }
     },
     {
-        "objectId": "54e2c337ff3382e9f655b4ac65608d51",
+        "objectId": "b8853a125edc744291543685c00ad666",
         "translation": {
             "x": 0,
             "y": 0,
-            "z": 5.901614716371263
+            "z": 5.927368650889139
         }
     },
     {
-        "objectId": "03fcafc303662b82f798f44e5ebad625",
+        "objectId": "3196a83ba4f2ed2eb749290e26e6b7b4",
         "translation": {
-            "x": 0,
-            "y": 6.293617720327598,
-            "z": 0
-        }
-    },
-    {
-        "objectId": "072e42be98be839986031830c8452078",
-        "translation": {
-            "x": 11.246042172344259,
+            "x": -11.244414527765336,
             "y": 0,
             "z": 0
         }
     },
     {
-        "objectId": "55848867523c1f67697c6e38118b9d40",
+        "objectId": "53e031c304b8bb504afcf0f304587ccd",
         "translation": {
-            "x": 11.43071710951839,
-            "y": 0,
+            "x": 0,
+            "y": 11.555099412043687,
             "z": 0
         }
     },
     {
-        "objectId": "7999396429acf4998c16b21624eb60fa",
+        "objectId": "ac6fc9e5bec9fadbdd70a2044f125053",
         "translation": {
             "x": 0,
             "y": 0,
-            "z": 7.429188222238077
+            "z": 5.244553397271931
         }
     },
     {
-        "objectId": "667be0aff1bcd36f43b6418adde3402b",
-        "translation": {
-            "x": 7.501569993624493,
-            "y": 0,
-            "z": 0
-        }
-    },
-    {
-        "objectId": "65419a9822032fbcb6ddae0afc37204e",
+        "objectId": "179227eb23f58869d35691f22b6bbe1d",
         "translation": {
             "x": 0,
-            "y": -9.022939326040142,
+            "y": 15.52420345718961,
             "z": 0
         }
     }
