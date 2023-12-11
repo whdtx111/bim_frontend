@@ -210,9 +210,9 @@
             </ElText>
           </div>
           <div v-for="(single, index) in data" class="mb-1">
-            <div class="flex bg-zinc-200 py-0.5 hover:bg-primary-muted">
+            <div class="flex justify-between bg-zinc-200 py-0.5 hover:bg-primary-muted">
               <div
-                class="flex cursor-pointer hover:bg-primary-muted"
+                class="flex cursor-pointer hover:bg-primary-muted flex-1"
                 @click="shrinkClick(single)"
               >
                 <ElButton link>
@@ -226,7 +226,7 @@
                   数量: {{ single.children ? single.children.length : 0 }}
                 </div>
               </div>
-              <div class="flex items-center ml-4">
+              <div class="flex items-center mr-4">
                 <el-button type="primary" link @click.stop="setIsolate(single)">
                   {{ isIsolateList[single.id] ? '取消隔离' : '隔离' }}
                 </el-button>
