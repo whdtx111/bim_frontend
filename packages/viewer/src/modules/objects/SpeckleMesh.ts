@@ -18,11 +18,10 @@ import {
   Vector2,
   Vector3
 } from 'three'
-import { TransformStorage } from '../batching/Batcher'
 import { BatchObject } from '../batching/BatchObject'
 import { SpeckleBatchBVH } from './SpeckleBatchBVH'
-import { ObjectLayers } from '../SpeckleRenderer'
 import Materials from '../materials/Materials'
+import { ObjectLayers } from '../../IViewer'
 
 const _inverseMatrix = new Matrix4()
 const _ray = new Ray()
@@ -50,6 +49,11 @@ const _intersectionPointWorld = new Vector3()
 const ray = /* @__PURE__ */ new Ray()
 const tmpInverseMatrix = /* @__PURE__ */ new Matrix4()
 
+export enum TransformStorage {
+  VERTEX_TEXTURE = 0,
+  UNIFORM_ARRAY = 1
+}
+
 export default class SpeckleMesh extends Mesh {
   public static MeshBatchNumber = 0
 
@@ -61,7 +65,6 @@ export default class SpeckleMesh extends Mesh {
   private _batchObjects: BatchObject[]
   private transformsBuffer: Float32Array = null
   private transformStorage: TransformStorage
-  public transformsDirty = true
 
   public transformsTextureUniform: DataTexture = null
   public transformsArrayUniforms: Matrix4[] = null
@@ -77,9 +80,13 @@ export default class SpeckleMesh extends Mesh {
     return this._batchObjects
   }
 
-  constructor(geometry: BufferGeometry, material: Material) {
-    super(geometry, material)
-    this.batchMaterial = material
+  constructor(geometry: BufferGeometry) {
+    super(geometry)
+  }
+
+  public setBatchMaterial(material: Material) {
+    this.batchMaterial = this.getCachedMaterial(material)
+    this.material = [this.batchMaterial]
   }
 
   public setBatchObjects(
@@ -106,18 +113,16 @@ export default class SpeckleMesh extends Mesh {
 
   public setOverrideMaterial(material: Material) {
     this.materialStack.push(this.material)
-    if (!this.materialCache[material.id]) {
-      this.materialCache[material.id] = material.clone()
-    }
-    this.materialCache[material.id].copy(material)
-    this.material = this.materialCache[material.id]
+
+    this.material = this.getCachedMaterial(material, true)
     this.material.needsUpdate = true
   }
 
   public getCachedMaterial(material: Material, copy = false) {
     if (!this.materialCache[material.id]) {
       this.materialCache[material.id] = material.clone()
-    } else if (copy) {
+      this.updateMaterialTransformsUniform(this.materialCache[material.id])
+    } else if (copy || material['needsCopy']) {
       Materials.fastCopy(material, this.materialCache[material.id])
     }
     return this.materialCache[material.id]
@@ -148,12 +153,12 @@ export default class SpeckleMesh extends Mesh {
   }
 
   public updateTransformsUniform() {
-    if (!this.transformsDirty) {
-      if (this.bvh) this.bvh.lastRefitTime = 0
-      return
-    }
+    let needsUpdate = false
     if (this.transformStorage === TransformStorage.VERTEX_TEXTURE) {
-      this._batchObjects.forEach((batchObject: BatchObject) => {
+      for (let k = 0; k < this._batchObjects.length; k++) {
+        const batchObject = this._batchObjects[k]
+        if (!(needsUpdate ||= batchObject.transformDirty)) continue
+
         const index = batchObject.batchIndex * 16
         this.transformsBuffer[index] = batchObject.quaternion.x
         this.transformsBuffer[index + 1] = batchObject.quaternion.y
@@ -163,22 +168,27 @@ export default class SpeckleMesh extends Mesh {
         this.transformsBuffer[index + 4] = batchObject.pivot_Low.x
         this.transformsBuffer[index + 5] = batchObject.pivot_Low.y
         this.transformsBuffer[index + 6] = batchObject.pivot_Low.z
-        this.transformsBuffer[index + 7] = batchObject.scale.x
+        this.transformsBuffer[index + 7] = batchObject.scaleValue.x
 
         this.transformsBuffer[index + 8] = batchObject.pivot_High.x
         this.transformsBuffer[index + 9] = batchObject.pivot_High.y
         this.transformsBuffer[index + 10] = batchObject.pivot_High.z
-        this.transformsBuffer[index + 11] = batchObject.scale.y
+        this.transformsBuffer[index + 11] = batchObject.scaleValue.y
 
         this.transformsBuffer[index + 12] = batchObject.translation.x
         this.transformsBuffer[index + 13] = batchObject.translation.y
         this.transformsBuffer[index + 14] = batchObject.translation.z
-        this.transformsBuffer[index + 15] = batchObject.scale.z
-      })
-      this.transformsTextureUniform.needsUpdate = true
+        this.transformsBuffer[index + 15] = batchObject.scaleValue.z
+
+        batchObject.transformDirty = false
+      }
+      this.transformsTextureUniform.needsUpdate = needsUpdate
     } else {
-      this._batchObjects.forEach((batchObject: BatchObject, index: number) => {
-        this.transformsArrayUniforms[index].set(
+      for (let k = 0; k < this._batchObjects.length; k++) {
+        const batchObject = this._batchObjects[k]
+        if (!(needsUpdate ||= batchObject.transformDirty)) continue
+
+        this.transformsArrayUniforms[k].set(
           batchObject.quaternion.x,
           batchObject.pivot_Low.x,
           batchObject.pivot_High.x,
@@ -192,13 +202,13 @@ export default class SpeckleMesh extends Mesh {
           batchObject.pivot_High.z,
           batchObject.translation.z,
           batchObject.quaternion.w,
-          batchObject.scale.x,
-          batchObject.scale.y,
-          batchObject.scale.z
+          batchObject.scaleValue.x,
+          batchObject.scaleValue.y,
+          batchObject.scaleValue.z
         )
-      })
+      }
     }
-    if (this.bvh) {
+    if (this.bvh && needsUpdate) {
       this.bvh.refit()
       this.bvh.getBoundingBox(this.bvh.bounds)
       this.geometry.boundingBox.copy(this.bvh.bounds)
@@ -209,7 +219,6 @@ export default class SpeckleMesh extends Mesh {
         this.parent.add(this.boxHelper)
       }
     }
-    this.transformsDirty = false
   }
 
   public buildBVH() {
