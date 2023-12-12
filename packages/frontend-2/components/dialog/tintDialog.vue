@@ -103,7 +103,7 @@ const setSnapshotDetail = async (formData: TFormData) => {
       commitId: resouceID,
       streamId: projectId.value,
       userId: user?.value?.id,
-      snapshotList
+      colorData: JSON.stringify(snapshotList)
     })
     if (res.code === 200) {
       ElMessage({
