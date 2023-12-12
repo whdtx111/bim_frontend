@@ -12,7 +12,6 @@ import Materials, {
   RenderMaterial
 } from '../materials/Materials'
 import { TreeNode, WorldTree } from '../tree/WorldTree'
-import { lowerFirst } from 'lodash'
 
 export interface SelectionExtensionOptions {
   selectionMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
@@ -79,6 +78,37 @@ export class SelectionExtension extends Extension {
   protected _enabled = true
 
   protected colorChangedObjList = []
+
+  public filterObjectList: string[] = []
+
+  public setFilterObjectList(list: string[]) {
+    if (list.length) {
+      this.filterObjectList = Array.from(new Set([...this.filterObjectList, ...list]))
+    } else {
+      this.filterObjectList = []
+    }
+  }
+
+  public removeFilterObjectList(list: string[]) {
+    list.forEach((item) => {
+      const index = this.filterObjectList.indexOf(item)
+      if (index >= 0) this.filterObjectList.splice(index, 1)
+    })
+  }
+
+  public getFilterRvs() {
+    let list: any[] = []
+    this.filterObjectList.forEach((item) => {
+      const nodes = this.WTI.findId(item)
+      nodes.forEach((node: TreeNode) => {
+        const rvsNodes = this.WTI.getRenderTree()
+          .getRenderViewNodesForNode(node, node)
+          .map((rvNode) => rvNode.model.renderView)
+        list = [...list, ...rvsNodes]
+      })
+    })
+    return list
+  }
 
   public get enabled() {
     return this._enabled
@@ -211,6 +241,7 @@ export class SelectionExtension extends Extension {
       })
     }
 
+    const filterRvs = this.getFilterRvs()
     const rvs = Object.values(this.selectionRvs)
     const opaqueRvs = rvs.filter(
       (value) =>
@@ -218,7 +249,8 @@ export class SelectionExtension extends Extension {
         !(
           this.selectionMaterials[value.guid].transparent &&
           this.selectionMaterials[value.guid].opacity < 1
-        )
+        ) &&
+        !filterRvs.find((item) => item.guid === value.guid)
     )
     const transparentRvs = rvs.filter(
       (value) =>
@@ -236,14 +268,24 @@ export class SelectionExtension extends Extension {
   protected removeSelection() {
     this.removeHover()
 
+    const filterRvs = this.getFilterRvs()
     for (const k in this.selectionRvs) {
-      this.viewer
-        .getRenderer()
-        .setMaterial([this.selectionRvs[k]], this.selectionMaterials[k])
+      const _filter = filterRvs.find((item) => {
+        return item.guid === this.selectionRvs[k].guid
+      })
+      if (!_filter) {
+        this.viewer
+          .getRenderer()
+          .setMaterial([this.selectionRvs[k]], this.selectionMaterials[k])
+      }
     }
+
     this.colorChangedObjList.forEach((item) => {
-      this.testMaterialData.color = parseInt(item.color.replace('#', ''), 16)
-      this.viewer.getRenderer().setMaterial(item.rvs, this.testMaterialData)
+      const _index = this.filterObjectList.indexOf(item.objectId)
+      if (_index < 0) {
+        this.testMaterialData.color = parseInt(item.color.replace('#', ''), 16)
+        this.viewer.getRenderer().setMaterial(item.rvs, this.testMaterialData)
+      }
     })
 
     this.viewer.requestRender()

@@ -486,15 +486,18 @@ function useViewerFiltersIntegration() {
       if (hidable.length) {
         withWatchersDisabled(() => {
           instance.hideObjects(hidable, stateKey, true)
+          instance.selection.setFilterObjectList(hidable)
           filters.isolatedObjectIds.value = []
         })
       }
       if (showable.length) {
         withWatchersDisabled(() => {
           instance.showObjects(showable, stateKey, true)
+          instance.selection.removeFilterObjectList(showable)
           filters.isolatedObjectIds.value = []
         })
       }
+      console.log(instance.selection.filterObjectList)
     },
     { immediate: true, flush: 'sync' }
   )
