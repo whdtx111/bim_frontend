@@ -112,7 +112,7 @@ const showColorpicker = () => {
 }
 
 const resetEverything = () => {
-  instance.selection.resetObject()
+  instance.selection.setUserObjectColors()
   resetFilters()
 }
 const hideObject = () => {
