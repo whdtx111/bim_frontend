@@ -11,7 +11,7 @@
             class="capitalize"
             @click="showAllFilters = !showAllFilters"
           >
-            {{ title.split('.').reverse()[0] || title || 'No Title' }}
+            {{ title.split('.').reverse()[0] || title || '无标题' }}
           </FormButton>
           <FormButton
             v-if="title !== 'Object Type'"
@@ -178,10 +178,10 @@ const relevantFiltersLimited = computed(() => {
 // Too lazy to follow up in here for now, as i think we need a bit of a better strategy in connectors first :/
 const title = computed(() => {
   const currentFilterKey =
-    propertyFilter.filter.value?.key || speckleTypeFilter.value?.key || 'Loading'
+    propertyFilter.filter.value?.key || speckleTypeFilter.value?.key || '加载中'
 
-  if (currentFilterKey === 'level.name') return 'Level Name'
-  if (currentFilterKey === 'speckle_type') return 'Object Type'
+  if (currentFilterKey === 'level.name') return '级别名称'
+  if (currentFilterKey === 'speckle_type') return '对象类型'
 
   // Handle revit names :/
   if (
