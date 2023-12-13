@@ -11,7 +11,7 @@
         <span class="text-xs">数据视图</span>
       </div>
       <div class="solidX"></div>
-      <div
+      <!-- <div
         v-show="!buttonClass"
         :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
           showSelect ? 'text-primary' : ''
@@ -21,7 +21,7 @@
         <ElIcon v-if="showSelect"><View /></ElIcon>
         <ElIcon v-else><Hide /></ElIcon>
         <span class="text-xs">显示/隐藏</span>
-      </div>
+      </div> -->
       <div
         v-show="!buttonClass"
         :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
@@ -79,13 +79,14 @@
           :row-key="getRowKeys"
           empty-text="暂无数据"
           @select="handleSelectionChange"
-          @select-all="handleAllSelectionChange"
+          @select-all="handleSelectionChange"
           @row-dblclick="dblclick"
           class="bg-white"
+          @contextmenu="onContextMenu($event)"
         >
           <!-- 选择行 -->
           <ElTableColumn
-            v-if="showSelect && columns && columns.length > 0"
+            v-if="columns && columns.length > 0"
             type="selection"
             width="55"
             fixed="left"
@@ -316,6 +317,8 @@
         </span>
       </template>
     </ElDialog>
+    <!-- 右键弹窗 -->
+    <ViewerRightButton ref="rightButton" />
   </div>
 </template>
 <script setup lang="ts">
@@ -355,7 +358,6 @@ const formRef = ref<FormInstance>()
 const form = ref([]) as any
 const data = ref([]) as any
 const visible = ref([]) as any
-const showSelect = ref(false)
 const showTint = ref(false)
 const showScreen = ref(false)
 const showClass = ref(false)
@@ -380,11 +382,12 @@ const groupColor = ref([]) as any
 //用户数据反显(默认选中）
 const multipleTable = ref()
 const colorPicker = ref()
+const rightButton = ref()
+const rightButtonIds = ref()
 
 watch(
   () => data.value,
   (newVal) => {
-    reserveSelection()
     newVal.forEach((item: any) => {
       columnColor.value[item.id] = getRandomColor()
     })
@@ -410,6 +413,29 @@ watch(
     data.value = newVal.length > 0 ? tableData.tableList : []
   }
 )
+
+// 右键选择
+const onContextMenu = (e: MouseEvent) => {
+  //prevent the browser's default menu
+  e.preventDefault()
+  const ids = rightButtonIds.value
+  // 没有选择数据时弹窗提示
+  if (!ids || ids.length <= 0) {
+    ElMessage({
+      message: '请选择数据后再进行右键操作',
+      type: 'warning'
+    })
+    return
+  }
+  // 打开弹窗
+  rightButton.value &&
+    rightButton.value.setState({
+      optionsComponentX: e.x,
+      optionsComponentY: e.y,
+      rightMenushow: true,
+      ids
+    })
+}
 
 // 显示/隐藏
 const setHide = (item: any) => {
@@ -565,7 +591,7 @@ const classSubmit = (val: any) => {
         return arr
       })
       intervals = intervals.filter((item: any) => item && item.length > 0)
-      result = Object.values(intervals).reduce((acc:any, curr:any) => {
+      result = Object.values(intervals).reduce((acc: any, curr: any) => {
         const titleName = `${headerName}： ${curr[0].numberRange}`
         acc.push({ ...curr[0], children: curr, titleName })
         return acc
@@ -735,10 +761,7 @@ const exportExcel = async () => {
   // 释放 URL 对象
   URL.revokeObjectURL(url)
 }
-// 显示隐藏
-const clickSelect = () => {
-  showSelect.value = !showSelect.value
-}
+
 // 着色
 const setModelColoer = async () => {
   showTint.value = !showTint.value
@@ -787,43 +810,11 @@ const groupColorChange = (value: string, single: any) => {
   }
 }
 
-// 手动单选 设置选中状态
-const reserveSelection = () => {
-  if (data.value.length !== 0) {
-    data.value.forEach((item: any) => {
-      setTimeout(() => {
-        multipleTable.value.toggleRowSelection(item, true) //让页面显示选中的数据
-      }, 0)
-    })
-  }
-}
 // 手动全选
 const handleSelectionChange = (val: any, row: any) => {
-  // true 为选中  false 为取消选中
-  const isInObject = val.some((item: any) => {
-    return item.id === row.id
-  })
-  if (isInObject) {
-    showObjects([row.id])
-  } else {
-    hideObjects([row.id])
-  }
-}
-
-const handleAllSelectionChange = (val: any) => {
-  const arr = val.map((item: any) => {
+  rightButtonIds.value = val.map((item: any) => {
     return item.id
   })
-  const dataList = data.value.map((item: any) => {
-    return item.id
-  })
-  // 全选
-  if (arr.length > 0) {
-    showObjects(dataList)
-  } else {
-    //全不选
-    hideObjects(dataList)
-  }
 }
 
 // 计算宽度
