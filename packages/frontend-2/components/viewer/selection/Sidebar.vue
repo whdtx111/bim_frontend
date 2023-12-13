@@ -8,7 +8,7 @@
         ? tableHeight + 20 + 'px'
         : IsMobileDevice
         ? '280px'
-        : '80px'
+        : '0px'
     }"
   >
     <div
