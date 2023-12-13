@@ -458,10 +458,13 @@ function useViewerFiltersIntegration() {
       const unisolatable = difference(oldVal || [], newVal)
 
       if (isolatable.length) {
+        instance.selection.enabled = false
         withWatchersDisabled(() => {
           instance.isolateObjects(isolatable, stateKey, true)
           filters.hiddenObjectIds.value = []
         })
+      } else {
+        instance.selection.enabled = true
       }
 
       if (unisolatable.length) {
@@ -487,6 +490,7 @@ function useViewerFiltersIntegration() {
         withWatchersDisabled(() => {
           instance.hideObjects(hidable, stateKey, true)
           instance.selection.setFilterObjectList(hidable)
+          instance.selection.removeSelection()
           filters.isolatedObjectIds.value = []
         })
       }
