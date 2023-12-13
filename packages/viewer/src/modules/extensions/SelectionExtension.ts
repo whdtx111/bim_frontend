@@ -89,6 +89,18 @@ export class SelectionExtension extends Extension {
     }
   }
 
+  public applyChangeColorObject() {
+    const _list = this.getChangedColorObj().map((item) => {
+      return {
+        objectIds: [item.objectId],
+        color: item.color
+      }
+    })
+    console.log(_list)
+
+    this.setUserObjectColors(_list)
+  }
+
   public removeFilterObjectList(list: string[]) {
     list.forEach((item) => {
       const index = this.filterObjectList.indexOf(item)

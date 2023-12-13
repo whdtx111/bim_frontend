@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2023-12-12 16:26:47
+ * @lastTime : 2023-12-13 16:05:55
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
@@ -227,26 +227,6 @@ export class ExtendedSelection extends SelectionExtension {
           })
         }
       })
-
-      console.log(this.transformChangeObjList)
-
-      //   const _batchObject = this.transformChangeObjList.find(
-      //     (item) => item.speckleId === batchObject.speckleId
-      //   )
-
-      //   if (!_batchObject) {
-      //     this.transformChangeObjList.push({
-      //         objectId:
-      //     })
-      //   } else {
-      //     this.transformChangeObjList = this.transformChangeObjList.map((item) => {
-      //       if (item.speckleId === batchObject.speckleId) {
-      //         return batchObject
-      //       } else {
-      //         return item
-      //       }
-      //     })
-      //   }
 
       /** Only objects of type mesh can have batch objects.
        *  Lines and points do not

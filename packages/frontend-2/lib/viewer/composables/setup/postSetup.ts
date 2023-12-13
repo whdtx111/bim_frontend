@@ -490,7 +490,8 @@ function useViewerFiltersIntegration() {
         withWatchersDisabled(() => {
           instance.hideObjects(hidable, stateKey, true)
           instance.selection.setFilterObjectList(hidable)
-          instance.selection.removeSelection()
+          //   instance.selection.removeSelection()
+          instance.selection.applyChangeColorObject()
           filters.isolatedObjectIds.value = []
         })
       }
@@ -498,6 +499,8 @@ function useViewerFiltersIntegration() {
         withWatchersDisabled(() => {
           instance.showObjects(showable, stateKey, true)
           instance.selection.removeFilterObjectList(showable)
+          instance.selection.applyChangeColorObject()
+          //   instance.selection.removeSelection()
           filters.isolatedObjectIds.value = []
         })
       }
