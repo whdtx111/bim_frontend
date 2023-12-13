@@ -119,6 +119,7 @@ export type SpeckleView = {
   name: string
   id: string
   view: Record<string, unknown>
+  value: string
 }
 
 export type InlineView = {

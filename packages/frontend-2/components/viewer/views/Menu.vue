@@ -29,7 +29,7 @@
               'text-foreground': !active,
               'text-sm py-2 transition': true
             }"
-            @click="setView(view.name.toLowerCase() as CanonicalView)"
+            @click="setView(view.value.toLowerCase() as CanonicalView)"
           >
             {{ view.name }}
           </button>
@@ -80,15 +80,15 @@ const setView = (v: CanonicalView | SpeckleView) => {
   mp.track('Viewer Action', {
     type: 'action',
     name: 'set-view',
-    view: (v as SpeckleView)?.name || v
+    view: (v as SpeckleView)?.value || v
   })
 }
 
 const canonicalViews = [
-  { name: '上方' },
-  { name: '前方' },
-  { name: '左方' },
-  { name: '后方' },
-  { name: '右方' }
+  { name: '上方', value: 'Top' },
+  { name: '前方', value: 'Front' },
+  { name: '左方', value: 'Left' },
+  { name: '后方', value: 'Back' },
+  { name: '右方', value: 'Right' }
 ]
 </script>
