@@ -492,7 +492,7 @@ function useViewerFiltersIntegration() {
           instance.selection.hideObjects(hidable)
           instance.selection.setFilterObjectList(hidable)
           //   instance.selection.removeSelection()
-          instance.selection.applyChangeColorObject()
+          //   instance.selection.applyChangeColorObject()
           filters.isolatedObjectIds.value = []
         })
       }
