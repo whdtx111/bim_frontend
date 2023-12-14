@@ -41,14 +41,14 @@
         </NuxtLink>
       </div>
       <div class="flex flex-row items-center">
-        <el-icon
+        <ElIcon
           v-tippy="'保存着色快照'"
           class="h-6 mx-2 cursor-pointer hover:text-primary"
           size="24"
           @click="saveTint"
         >
           <CameraFilled />
-        </el-icon>
+        </ElIcon>
         <ElIcon
           v-tippy="'分享'"
           class="h-6 mx-2 cursor-pointer hover:text-primary"
@@ -208,8 +208,8 @@
           class="w-10 h-10 flex items-center justify-center rounded-full mr-2 cursor-pointer bg-blue-500"
           @click="setReview"
         >
-          <el-icon v-show="!tourStage.isReview" color="#ffffff"><Comment /></el-icon>
-          <el-icon v-show="tourStage.isReview" color="#ffffff"><CloseBold /></el-icon>
+          <ElIcon v-show="!tourStage.isReview" color="#ffffff"><Comment /></ElIcon>
+          <ElIcon v-show="tourStage.isReview" color="#ffffff"><CloseBold /></ElIcon>
         </div>
       </ViewerControlsButtonGroup>
     </div>
@@ -458,12 +458,12 @@ const clickIsTable = () => {
   tourStage.value.isShowTable = !tourStage.value.isShowTable
 }
 const clickIsStructure = () => {
-  // if (tourStage.value.isStructure) {
-  //   lastCategoryTreeWidth = categoryTreeWidth.value
-  //   categoryTreeWidth.value = 9
-  // } else {
-  //   categoryTreeWidth.value = lastCategoryTreeWidth
-  // }
+  if (tourStage.value.isStructure) {
+    lastCategoryTreeWidth = categoryTreeWidth.value
+    categoryTreeWidth.value = 9
+  } else {
+    categoryTreeWidth.value = lastCategoryTreeWidth
+  }
   tourStage.value.isStructure = !tourStage.value.isStructure
 }
 
