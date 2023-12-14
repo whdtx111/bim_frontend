@@ -488,7 +488,8 @@ function useViewerFiltersIntegration() {
 
       if (hidable.length) {
         withWatchersDisabled(() => {
-          instance.hideObjects(hidable, stateKey, true)
+          // instance.hideObjects(hidable, stateKey, true)
+          instance.selection.hideObjects(hidable)
           instance.selection.setFilterObjectList(hidable)
           //   instance.selection.removeSelection()
           instance.selection.applyChangeColorObject()
@@ -497,14 +498,13 @@ function useViewerFiltersIntegration() {
       }
       if (showable.length) {
         withWatchersDisabled(() => {
-          instance.showObjects(showable, stateKey, true)
-          instance.selection.removeFilterObjectList(showable)
-          instance.selection.applyChangeColorObject()
+          //   instance.showObjects(showable, stateKey, true)
+          //   instance.selection.removeFilterObjectList(showable)
+          //   instance.selection.applyChangeColorObject()
           //   instance.selection.removeSelection()
-          filters.isolatedObjectIds.value = []
+          //   filters.isolatedObjectIds.value = []
         })
       }
-      console.log(instance.selection.filterObjectList)
     },
     { immediate: true, flush: 'sync' }
   )

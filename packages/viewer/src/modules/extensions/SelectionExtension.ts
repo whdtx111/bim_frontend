@@ -16,6 +16,7 @@ import { TreeNode, WorldTree } from '../tree/WorldTree'
 export interface SelectionExtensionOptions {
   selectionMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
   testMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
+  hideMaterialData?: RenderMaterial & DisplayStyle & MaterialOptions
   hoverMaterialData?: RenderMaterial & DisplayStyle & MaterialOptions
 }
 
@@ -35,6 +36,17 @@ const DefaultSelectionExtensionOptions = {
     id: generateUUID(),
     color: 0x00ff00,
     opacity: 1,
+    roughness: 1,
+    metalness: 0,
+    vertexColors: false,
+    lineWeight: 1,
+    stencilOutlines: true,
+    pointSize: 4
+  },
+  hideMaterialData: {
+    id: generateUUID(),
+    color: 0xffffff,
+    opacity: 0.001,
     roughness: 1,
     metalness: 0,
     vertexColors: false,
@@ -68,6 +80,7 @@ export class SelectionExtension extends Extension {
   protected hoverMaterial: Material
   protected selectionMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
   protected testMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
+  protected hideMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
   protected hoverMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
   protected transparentSelectionMaterialData: RenderMaterial &
     DisplayStyle &
@@ -80,6 +93,8 @@ export class SelectionExtension extends Extension {
   protected colorChangedObjList = []
 
   public filterObjectList: string[] = []
+
+  public hideObjectList: string[] = []
 
   public setFilterObjectList(list: string[]) {
     if (list.length) {
@@ -96,8 +111,6 @@ export class SelectionExtension extends Extension {
         color: item.color
       }
     })
-    console.log(_list)
-
     this.setUserObjectColors(_list)
   }
 
@@ -145,6 +158,7 @@ export class SelectionExtension extends Extension {
     this.options = options
     this.selectionMaterialData = Object.assign({}, this.options.selectionMaterialData)
     this.testMaterialData = Object.assign({}, this.options.testMaterialData)
+    this.hideMaterialData = Object.assign({}, this.options.hideMaterialData)
     this.hoverMaterialData = Object.assign({}, this.options.hoverMaterialData)
     this.transparentSelectionMaterialData = Object.assign(
       {},
@@ -408,5 +422,49 @@ export class SelectionExtension extends Extension {
 
   public clearChangedColorObj() {
     this.colorChangedObjList = []
+  }
+
+  public hideObjects(ids: string[]) {
+    this.hideObjectList = Array.from(new Set([...this.hideObjectList, ...ids]))
+    let list: any[] = []
+    ids.forEach((item) => {
+      const nodes = this.WTI.findId(item)
+      nodes.forEach((node: TreeNode) => {
+        const rvsNodes = this.WTI.getRenderTree()
+          .getRenderViewNodesForNode(node, node)
+          .map((rvNode) => rvNode.model.renderView)
+        list = [...list, ...rvsNodes]
+      })
+    })
+
+    list.forEach((item) => {
+      if (!this.selectionMaterials[item.guid]) {
+        this.selectionMaterials[item.guid] = this.viewer.getRenderer().getMaterial(item)
+      }
+      this.viewer.getRenderer().setMaterial([item], this.hideMaterialData)
+      this.viewer.requestRender()
+    })
+  }
+
+  public showObject() {
+    let list: any[] = []
+    this.hideObjectList.forEach((item) => {
+      const nodes = this.WTI.findId(item)
+      nodes.forEach((node: TreeNode) => {
+        const rvsNodes = this.WTI.getRenderTree()
+          .getRenderViewNodesForNode(node, node)
+          .map((rvNode) => rvNode.model.renderView)
+        list = [...list, ...rvsNodes]
+      })
+
+      list.forEach((_item) => {
+        this.viewer
+          .getRenderer()
+          .setMaterial([_item], this.selectionMaterials[_item.guid])
+        this.viewer.requestRender()
+      })
+    })
+    this.hideObjectList = []
+    this.setFilterObjectList([])
   }
 }
