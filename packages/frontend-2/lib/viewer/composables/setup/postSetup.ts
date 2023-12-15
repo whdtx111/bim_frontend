@@ -490,7 +490,8 @@ function useViewerFiltersIntegration() {
         withWatchersDisabled(() => {
           // instance.hideObjects(hidable, stateKey, true)
           instance.selection.hideObjects(hidable)
-          instance.selection.setFilterObjectList(hidable)
+          console.log(hidable)
+
           //   instance.selection.removeSelection()
           //   instance.selection.applyChangeColorObject()
           filters.isolatedObjectIds.value = []

@@ -92,17 +92,7 @@ export class SelectionExtension extends Extension {
 
   protected colorChangedObjList = []
 
-  public filterObjectList: string[] = []
-
   public hideObjectList: string[] = []
-
-  public setFilterObjectList(list: string[]) {
-    if (list.length) {
-      this.filterObjectList = Array.from(new Set([...this.filterObjectList, ...list]))
-    } else {
-      this.filterObjectList = []
-    }
-  }
 
   public applyChangeColorObject() {
     const _list = this.getChangedColorObj().map((item) => {
@@ -114,16 +104,9 @@ export class SelectionExtension extends Extension {
     this.setUserObjectColors(_list)
   }
 
-  public removeFilterObjectList(list: string[]) {
-    list.forEach((item) => {
-      const index = this.filterObjectList.indexOf(item)
-      if (index >= 0) this.filterObjectList.splice(index, 1)
-    })
-  }
-
   public getFilterRvs() {
     let list: any[] = []
-    this.filterObjectList.forEach((item) => {
+    this.hideObjectList.forEach((item) => {
       const nodes = this.WTI.findId(item)
       nodes.forEach((node: TreeNode) => {
         const rvsNodes = this.WTI.getRenderTree()
@@ -307,9 +290,10 @@ export class SelectionExtension extends Extension {
     }
 
     this.colorChangedObjList.forEach((item) => {
-      const _index = this.filterObjectList.indexOf(item.objectId)
+      const _index = this.hideObjectList.indexOf(item.objectId)
       if (_index < 0) {
         this.testMaterialData.color = parseInt(item.color.replace('#', ''), 16)
+        this.testMaterialData.opacity = 1
         this.viewer.getRenderer().setMaterial(item.rvs, this.testMaterialData)
       }
     })
@@ -399,6 +383,7 @@ export class SelectionExtension extends Extension {
           }
 
           this.testMaterialData.color = parseInt(group.color.replace('#', ''), 16)
+          this.testMaterialData.opacity = 1
           this.viewer.getRenderer().setMaterial(rvsNodes, this.testMaterialData)
           this.viewer.requestRender()
         })
@@ -441,30 +426,53 @@ export class SelectionExtension extends Extension {
       if (!this.selectionMaterials[item.guid]) {
         this.selectionMaterials[item.guid] = this.viewer.getRenderer().getMaterial(item)
       }
+
       this.viewer.getRenderer().setMaterial([item], this.hideMaterialData)
-      this.viewer.requestRender()
     })
+    this.selectionRvs = {}
+    this.viewer.requestRender()
   }
 
-  public showObject() {
-    let list: any[] = []
-    this.hideObjectList.forEach((item) => {
-      const nodes = this.WTI.findId(item)
-      nodes.forEach((node: TreeNode) => {
-        const rvsNodes = this.WTI.getRenderTree()
-          .getRenderViewNodesForNode(node, node)
-          .map((rvNode) => rvNode.model.renderView)
-        list = [...list, ...rvsNodes]
+  public showObject(ids?: string[]) {
+    if (ids && ids?.length > 0) {
+      let list: any[] = []
+      ids.forEach((item) => {
+        const nodes = this.WTI.findId(item)
+        nodes.forEach((node: TreeNode) => {
+          const rvsNodes = this.WTI.getRenderTree()
+            .getRenderViewNodesForNode(node, node)
+            .map((rvNode) => rvNode.model.renderView)
+          list = [...list, ...rvsNodes]
+        })
+        const _index = this.hideObjectList.indexOf(item)
+        if (_index >= 0) {
+          this.hideObjectList.splice(_index, 1)
+        }
       })
-
       list.forEach((_item) => {
         this.viewer
           .getRenderer()
           .setMaterial([_item], this.selectionMaterials[_item.guid])
         this.viewer.requestRender()
       })
-    })
-    this.hideObjectList = []
-    this.setFilterObjectList([])
+    } else {
+      let list: any[] = []
+      this.hideObjectList.forEach((item) => {
+        const nodes = this.WTI.findId(item)
+        nodes.forEach((node: TreeNode) => {
+          const rvsNodes = this.WTI.getRenderTree()
+            .getRenderViewNodesForNode(node, node)
+            .map((rvNode) => rvNode.model.renderView)
+          list = [...list, ...rvsNodes]
+        })
+      })
+      list.forEach((_item) => {
+        this.viewer
+          .getRenderer()
+          .setMaterial([_item], this.selectionMaterials[_item.guid])
+        this.viewer.requestRender()
+      })
+      this.hideObjectList = []
+    }
   }
 }
