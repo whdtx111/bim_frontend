@@ -2,7 +2,7 @@ export const topNavigation = [
   {
     index: 1,
     to: '/',
-    disabled: true,
+    disabled: false,
     title: '项目管理'
   },
   {

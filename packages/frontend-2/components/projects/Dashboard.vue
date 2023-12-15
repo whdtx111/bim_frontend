@@ -16,9 +16,9 @@
     </div>
     <div
       v-if="!showEmptyState"
-      class="flex flex-col space-y-2 md:flex-row md:items-center mb-8 pt-4"
+      class="flex flex-col space-y-2 md:flex-row md:items-center mb-4 pt-4"
     >
-      <h1 class="h4 font-bold">项目列表</h1>
+      <h1 class="h4 font-semibold">项目列表</h1>
 
       <div
         class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:space-x-2 grow md:justify-end"
@@ -33,6 +33,7 @@
           :show-clear="!!search"
           @change="updateSearchImmediately"
           @update:model-value="updateDebouncedSearch"
+          class="text-xs"
         ></FormTextInput>
         <div class="flex items-center space-x-2">
           <FormSelectProjectRoles
@@ -41,19 +42,20 @@
             class="w-56 grow md:grow-0"
             fixed-height
           />
-          <FormButton :icon-left="PlusIcon" @click="openNewProject = true">
+          <FormButton :icon-left="PlusIcon" @click="openNewProject = true" style="width: 88px;" class="text-sm">
             新增
           </FormButton>
         </div>
       </div>
     </div>
+    <div class="font-normal text-sm text-slate-600">项目库 / 全部项目 /</div>
     <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
     <ProjectsDashboardEmptyState
       v-if="showEmptyState"
       @create-project="openNewProject = true"
     />
     <template v-else-if="projects?.items?.length">
-      <ProjectsDashboardFilled :projects="projects" />
+      <DacpDashboardFilled :projects="projects" />
       <InfiniteLoading
         :settings="{ identifier: infiniteLoaderId }"
         @infinite="infiniteLoad"
@@ -103,7 +105,7 @@ const onUserProjectsUpdateSubscription = graphql(`
   }
 `)
 
-const logger = useLogger()
+const logger = useLogger() as any
 
 const infiniteLoaderId = ref('')
 const cursor = ref(null as Nullable<string>)
