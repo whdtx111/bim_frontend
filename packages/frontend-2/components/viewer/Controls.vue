@@ -66,13 +66,6 @@
     <div
       class="absolute z-20 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[7.2rem]"
     >
-      <ViewerControlsButtonToggle
-        v-tippy="testShortcut"
-        :active="activeControl === 'models'"
-        @click="test"
-      >
-        <CubeIcon class="h-5 w-5" />
-      </ViewerControlsButtonToggle>
       <!-- 视图 -->
       <ViewerControlsButtonToggle
         v-tippy="modelsShortcut"
