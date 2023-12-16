@@ -1,42 +1,42 @@
 <!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <!-- eslint-disable @typescript-eslint/no-unsafe-assignment -->
 <template>
-  <div class="flex flex-col space-y-4">
-    <div class="h4 font-bold flex items-center space-x-2">
-      <InformationCircleIcon class="w-6 h-6" />
+  <div class="flex flex-col space-y-4 pb-4">
+    <div class="h5 font-bold flex items-center space-x-2 border-b pb-2">
       <span>开发者管理</span>
     </div>
     <div class="flex flex-col space-y-4">
-      <ElCard class="box-card">
-        <template #header>
-          <div class="card-header">
-            <span>API Token</span>
-            <ElButton class="button" text @click="dialogVisible = true">
-              申请Token
+      <div class="card-header">
+        <span class="font-semibold">API Token</span>
+        <ElButton class="button ml-1" text @click="dialogVisible = true">
+          申请Token
+        </ElButton>
+      </div>
+      <ElTable
+        :data="tokens"
+        style="width: 100%"
+        max-height="250"
+        :show-overflow-tooltip="true"
+      >
+        <ElTableColumn fixed prop="name" label="名称" width="80" />
+        <ElTableColumn prop="id" label="tokenid" width="90" />
+        <ElTableColumn prop="scopes" label="权限" width="380" />
+        <ElTableColumn fixed="right" label="操作" width="60">
+          <template #default="scope">
+            <ElButton
+              link
+              type="primary"
+              size="small"
+              @click.prevent="revokeApiToken(scope)"
+            >
+              删除
             </ElButton>
-          </div>
-        </template>
-        <ElTable :data="tokens" style="width: 100%" max-height="250">
-          <ElTableColumn fixed prop="name" label="名称" width="70" />
-          <ElTableColumn prop="id" label="tokenid" width="100" />
-          <ElTableColumn prop="scopes" label="权限" width="400" />
-          <ElTableColumn fixed="right" label="操作" width="80">
-            <template #default="scope">
-              <ElButton
-                link
-                type="primary"
-                size="small"
-                @click.prevent="revokeApiToken(scope)"
-              >
-                Remove
-              </ElButton>
-            </template>
-          </ElTableColumn>
-        </ElTable>
-        <!-- <div v-for="one in tokens" :key="one.id" class="text item">
+          </template>
+        </ElTableColumn>
+      </ElTable>
+      <!-- <div v-for="one in tokens" :key="one.id" class="text item">
           {{ one.id }}
         </div> -->
-      </ElCard>
     </div>
   </div>
   <ElDialog v-model="dialogVisible" title="创建 API" :style="{ top: '45%' }">
@@ -161,6 +161,7 @@ const revokeApiToken = async (scope) => {
 }
 </script>
 <style scoped>
+@import '~~/assets/css/public.css';
 .dialog-footer {
   display: flex;
   justify-content: flex-end;

@@ -4,7 +4,6 @@
       'text-foreground-on-primary flex shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold uppercase transition',
       sizeClasses,
       bgClasses,
-      borderClasses,
       hoverClasses,
       activeClasses
     ]"

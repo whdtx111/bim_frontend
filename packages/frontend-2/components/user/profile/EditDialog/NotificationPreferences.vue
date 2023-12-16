@@ -1,24 +1,24 @@
 <template>
   <div class="flex flex-col space-y-4">
-    <div class="h4 font-bold flex items-center space-x-2">
-      <BellIcon class="w-6 h-6" />
+    <div class="h5 font-bold flex items-center space-x-2 border-b pb-2">
+      <!-- <BellIcon class="w-6 h-6" /> -->
       <span>通知偏好</span>
     </div>
     <table class="table-auto">
-      <thead class="text-foreground-2 border-b">
+      <thead class="font-semibold ">
         <tr>
           <th>通知类型</th>
-          <th v-for="channel in notificationChannels" :key="channel">
+          <th v-for="channel in notificationChannels" :key="channel" class="flex justify-center">
             {{ capitalize(channel) }}
           </th>
         </tr>
       </thead>
-      <tbody>
-        <tr v-for="[type, settings] in Object.entries(localPreferences)" :key="type">
+      <tbody class="text-sm">
+        <tr v-for="[type, settings] in Object.entries(localPreferences)" :key="type" class="leading-8">
           <td>
             {{ notificationTypeMapping[type] || 'Unknown' }}
           </td>
-          <td v-for="channel in notificationChannels" :key="channel">
+          <td v-for="channel in notificationChannels" :key="channel" class="flex justify-center mt-1">
             <FormCheckbox
               :name="`${type} (${channel})`"
               :disabled="loading"

@@ -1,17 +1,17 @@
 <template>
   <div class="flex justify-center">
-    <LazyUserAvatarEditor
+    <!-- <LazyUserAvatarEditor
       v-if="editMode"
       :user="user"
       @cancel="editMode = false"
       @save="editMode = false"
-    />
-    <div v-else class="relative group">
-      <UserAvatar :user="user" size="editable" />
+    /> -->
+    <div class="relative group">
+      <UserAvatar :user="user" size="xl" />
       <div
         class="opacity-0 transition-all absolute group-hover:opacity-100 inset-0 flex items-end justify-center bottom-4"
       >
-        <FormButton color="secondary" @click="editMode = true">更改</FormButton>
+        <FormButton color="secondary" size="xs" @click="clickEditMode">更改</FormButton>
       </div>
     </div>
   </div>
@@ -19,6 +19,14 @@
 <script setup lang="ts">
 import { graphql } from '~~/lib/common/generated/gql'
 import { UserAvatarEditable_UserFragment } from '~~/lib/common/generated/gql/graphql'
+
+const props = withDefaults(
+  defineProps<{
+    editMode: boolean,
+    user: UserAvatarEditable_UserFragment
+  }>(),
+  { editMode: false }
+)
 
 graphql(`
   fragment UserAvatarEditable_User on User {
@@ -28,9 +36,13 @@ graphql(`
   }
 `)
 
-defineProps<{
-  user: UserAvatarEditable_UserFragment
+
+const emit = defineEmits<{
+  (e: 'update:editMode', val: boolean): void
 }>()
 
-const editMode = ref(false)
+const clickEditMode = () => {
+  emit('update:editMode', true)
+}
+
 </script>
