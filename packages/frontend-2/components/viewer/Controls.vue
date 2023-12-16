@@ -458,12 +458,15 @@ const clickIsTable = () => {
   tourStage.value.isShowTable = !tourStage.value.isShowTable
 }
 const clickIsStructure = () => {
-  if (tourStage.value.isStructure) {
-    lastCategoryTreeWidth = categoryTreeWidth.value
-    categoryTreeWidth.value = 9
-  } else {
-    categoryTreeWidth.value = lastCategoryTreeWidth
+  if (!IsMobileDevice) {
+    if (tourStage.value.isStructure) {
+      lastCategoryTreeWidth = categoryTreeWidth.value
+      categoryTreeWidth.value = 9
+    } else {
+      categoryTreeWidth.value = lastCategoryTreeWidth
+    }
   }
+
   tourStage.value.isStructure = !tourStage.value.isStructure
 }
 
