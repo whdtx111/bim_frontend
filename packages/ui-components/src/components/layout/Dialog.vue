@@ -29,7 +29,7 @@
           >
             <DialogPanel
               :class="[
-                'transform rounded-lg bg-foundation text-left shadow-xl transition-all',
+                'transform rounded-lg bg-white text-left shadow-xl transition-all',
                 widthClasses
               ]"
             >
