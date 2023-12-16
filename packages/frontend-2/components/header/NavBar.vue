@@ -7,7 +7,7 @@
         <div class="flex items-center">
           <HeaderLogoBlock :active="false" class="mr-20" />
 
-          <div class="flex items-center h-full ml-10">
+          <div class="flex items-center h-full ml-10" v-if="!isMobileDevice()">
             <div
               v-for="(item, index) in topNavigation"
               :key="index"
@@ -48,6 +48,7 @@ const router = useRouter()
 const { activeUser } = useActiveUser()
 const tourState = useTourStageState()
 const active = ref(2)
+console.log(isMobileDevice());
 
 if (isMobileDevice()) {
   tourState.value.isMobileDevice = true

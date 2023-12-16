@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-row flex-wrap justify-between">
-    <div v-for="project in items" :key="project.id" class="w-[700px] mb-4">
+    <div v-for="project in items" :key="project.id" class="w-[55remx] mb-4">
       <DacpProjectDashboardCard :key="project.id" :project="project" />
     </div>
   </div>
