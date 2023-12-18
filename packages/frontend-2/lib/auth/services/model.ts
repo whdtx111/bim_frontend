@@ -64,10 +64,32 @@ export async function getCategoryTreeList(params: { resourceId: string }) {
   return res
 }
 
-
 // 查询用户信息
 export async function userByPhoneNameEmail(params: { str: string }) {
   const url = `/sp/user/userByPhoneNameEmail`
   const res = await fetchService.get<TData>(url, params)
   return res
+}
+
+// 对象类型下拉框查询
+export async function getObjectParametersName(params: { resourceId: string }) {
+  const url = `/sp/objects/getObjectParametersName`
+  const res = await fetchService.get<TData>(url, params)
+  if (res) {
+    return res.data
+  }
+  return []
+}
+
+// 对象类型下拉框 选择查询
+export async function selectObjectParametersAllByStr(params: {
+  resourceId: string
+  str: string
+}) {
+  const url = `/sp/objects/selectObjectParametersAllByStr`
+  const res = await fetchService.get<TData>(url, params)
+  if (res) {
+    return res.data
+  }
+  return []
 }
