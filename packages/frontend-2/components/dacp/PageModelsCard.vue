@@ -26,8 +26,7 @@
           type="subversion"
           class="px-4 w-full text-foreground-2 text-sm flex flex-col items-center space-y-1"
         />
-        <img src="~~/assets/images/basic-white-cube-3-1146148.jpg" alt="unisolated" />
-        <!-- <PreviewImage v-else-if="previewUrl" :preview-url="previewUrl" /> -->
+        <PreviewImage v-else-if="previewUrl" :preview-url="previewUrl" />
         <div
           v-if="!isPendingModelFragment(model)"
           v-show="!previewUrl && !pendingVersion"
