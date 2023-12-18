@@ -174,7 +174,7 @@ export async function registerAndGetAccessCodeWithPhone(params: RegisterParams) 
     msg?: string
     code?: number
     data?: string
-  }>('sp/user/register', {
+  }>('/sp/user/register', {
     email: user.email,
     name: user.name,
     password: user.password,
