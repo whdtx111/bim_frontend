@@ -3,10 +3,7 @@
     <form class="flex flex-col text-foreground" @submit="onSubmit">
       <div class="h4 font-bold mb-4">创建新项目</div>
       <div class="flex flex-col space-y-4 mb-6">
-        <el-row :gutter="20">
-          <el-col :span="6"><div class="grid-content ep-bg-purple" /></el-col>
-          <el-col :span="18"><div class="grid-content ep-bg-purple" /></el-col>
-        </el-row>
+  
         <FormLayoutItem name="项目名称">
           <template #value>
             <FormTextInput

@@ -16,7 +16,7 @@
       />
       <div
         v-else-if="initials"
-        class="flex h-full w-full select-none items-center justify-center"
+        class="flex h-full w-full select-none items-center justify-center bg-white text-blue-600"
       >
         {{ initials }}
       </div>

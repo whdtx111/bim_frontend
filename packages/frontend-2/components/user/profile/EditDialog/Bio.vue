@@ -7,15 +7,19 @@
 
     <div>
       <LazyUserAvatarEditor
-      v-if="editMode"
-      :user="user"
-      @cancel="editMode = false"
-      @save="editMode = false"
-    />
+        v-if="editMode"
+        :user="user"
+        @cancel="editMode = false"
+        @save="editMode = false"
+      />
     </div>
     <div class="flex flex-row space-x-4">
       <!-- <LazyUserAvatarEditor class="w-6/12 self-center" /> -->
-      <UserAvatarEditable class="self-center" :user="user" v-model:editMode="editMode"/>
+      <UserAvatarEditable
+        class="self-center"
+        :user="user"
+        v-model:editMode="editMode"
+      />
       <div class="flex flex-col">
         <div class="flex flex-row space-x-4">
           <FormTextInput
@@ -51,7 +55,6 @@
             :rules="[isStringOfLength({ maxLength: 2048 })]"
             @change="save"
             wrapperClasses="flex flex-row items-center space-x-4"
-            class="text-xs"
           />
         </div>
       </div>

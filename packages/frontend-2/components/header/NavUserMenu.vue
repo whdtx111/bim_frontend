@@ -2,9 +2,9 @@
   <div>
     <Menu as="div" class="ml-2 flex items-center">
       <MenuButton v-slot="{ open: userOpen }">
-        <span class="sr-only">Open user menu</span>
-        <UserAvatar v-if="!userOpen" size="lg" :user="activeUser" hover-effect />
-        <UserAvatar v-else size="lg" hover-effect>
+        <span class="sr-only">打开用户菜单</span>
+        <UserAvatar v-if="!userOpen" size="base" :user="activeUser" hover-effect />
+        <UserAvatar v-else size="base" hover-effect>
           <XMarkIcon class="w-5 h-5" />
         </UserAvatar>
       </MenuButton>

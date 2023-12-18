@@ -11,7 +11,7 @@
             <div
               v-for="(item, index) in topNavigation"
               :key="index"
-              :class="`text-base font-semibold lg:px-6 pb-3 pt-2 mt-3 rounded-t-lg md:px-3 ${
+              :class="`text-base font-semibold pb-3 pt-2 mt-3 rounded-t-lg px-3 md:px-3 lg:px-6 truncate ${
                 active === item.index
                   ? 'bg-white text-blue-600 shadow-lg '
                   : 'text-white'
@@ -52,11 +52,9 @@ console.log(isMobileDevice())
 
 if (isMobileDevice()) {
   tourState.value.isMobileDevice = true
-  tourState.value.isShowTable = false
   tourState.value.isStructure = false
 } else {
   tourState.value.isMobileDevice = false
-  tourState.value.isShowTable = true
   tourState.value.isStructure = true
 }
 
