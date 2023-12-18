@@ -86,7 +86,7 @@ const fileSelected = async (params) => {
     // }
     const blob = new Blob([file.file], { type: 'application/octet-stream' })
     // 使用 fetch 发送文件
-    fetch('/upload/uploadFile', {
+    fetch('/uploadFile', {
       method: 'POST',
       body: blob,
       headers
