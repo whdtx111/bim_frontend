@@ -3,7 +3,7 @@
     <template #actions>
       <div class="flex justify-between items-center w-full">
         <div>
-          <FormButton
+          <!-- <FormButton
             v-tippy="'更改文件'"
             text
             size="xs"
@@ -12,7 +12,7 @@
             @click="showAllFilters = !showAllFilters"
           >
             {{ title.split('.').reverse()[0] || title || '无标题' }}
-          </FormButton>
+          </FormButton> -->
           <FormButton
             v-if="title !== 'Object Type'"
             text
@@ -70,6 +70,7 @@
         </FormButton>
       </div>
     </div>
+    <DacpObjTypeList />
     <div v-if="activeFilter">
       <ViewerExplorerStringFilter
         v-if="activeFilter.type === 'string'"

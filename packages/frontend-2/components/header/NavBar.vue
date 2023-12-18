@@ -5,17 +5,17 @@
     <div class="px-4">
       <div class="flex items-center h-14 transition-all justify-between">
         <div class="flex items-center">
-          <HeaderLogoBlock :active="false" class="mr-20" />
+          <HeaderLogoBlock :active="false" class="lg:mr-20 md:mr-10" />
 
           <div class="flex items-center h-full ml-10" v-if="!isMobileDevice()">
             <div
               v-for="(item, index) in topNavigation"
               :key="index"
-              :class="`text-base font-semibold px-6 pb-3 pt-2 mt-3 rounded-t-lg cursor-pointer  ${
+              :class="`text-base font-semibold lg:px-6 pb-3 pt-2 mt-3 rounded-t-lg md:px-3 ${
                 active === item.index
                   ? 'bg-white text-blue-600 shadow-lg '
                   : 'text-white'
-              } ${item.disabled ? '' : 'cursor-no-drop'}`"
+              } ${item.disabled ? 'cursor-pointer' : 'cursor-no-drop'}`"
               @click="handleSelect(item)"
             >
               {{ item.title }}
@@ -48,7 +48,7 @@ const router = useRouter()
 const { activeUser } = useActiveUser()
 const tourState = useTourStageState()
 const active = ref(2)
-console.log(isMobileDevice());
+console.log(isMobileDevice())
 
 if (isMobileDevice()) {
   tourState.value.isMobileDevice = true
