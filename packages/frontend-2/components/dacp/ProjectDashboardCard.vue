@@ -6,13 +6,13 @@
       <div
         class="w-full flex justify-between flex-row flex-wrap col-span-3 lg:col-span-1 mb-4"
       >
-        <div class="text-2xl font-bold group-hover:text-primary transition w-[400px] truncate ">
+        <div class="text-2xl font-bold group-hover:text-primary transition flex-1 truncate ">
           <NuxtLink :to="projectRoute(project.id)" class="break-words">
             {{ project.name }}
           </NuxtLink>
           <!-- <UserAvatarGroup :users="teamUsers" :max-count="2" class="mt-2" /> -->
         </div>
-        <div class="flex-grow"></div>
+        <!-- <div class="flex-grow"></div> -->
         <div class="flex gap-x-2">
           <div class="flex flex-col">
             <span class="text-xs text-foreground-2">更新日期</span>

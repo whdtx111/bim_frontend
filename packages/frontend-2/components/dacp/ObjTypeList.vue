@@ -51,6 +51,10 @@ const objList = ref()
 const loading = ref(false)
 const isSelected = ref()
 
+watch(resourceItems, () => {
+  getList()
+})
+
 const setSelection = (item: any) => {
   if (isSelected.value === item.id) return clearSelection()
   isSelected.value = item.id
@@ -89,9 +93,6 @@ const changeList = async (val: any) => {
 
   objList.value = arr
 }
-onMounted(async () => {
-  getList()
-})
 </script>
 
 <style scoped>
