@@ -16,7 +16,7 @@ import SpecklePointColouredMaterial from './SpecklePointColouredMaterial'
 
 export interface RenderMaterial {
   id: string
-  color: number
+  color: number | string
   opacity: number
   roughness: number
   metalness: number

@@ -46,13 +46,13 @@ const DefaultSelectionExtensionOptions = {
   hideMaterialData: {
     id: generateUUID(),
     color: 0xffffff,
-    opacity: 0.001,
+    opacity: 0.01,
     roughness: 1,
     metalness: 0,
     vertexColors: false,
-    lineWeight: 1,
-    stencilOutlines: true,
-    pointSize: 4
+    lineWeight: 0,
+    stencilOutlines: false,
+    pointSize: 0
   }
   // hoverMaterialData: {
   //   id: generateUUID(),
@@ -475,4 +475,6 @@ export class SelectionExtension extends Extension {
       this.hideObjectList = []
     }
   }
+
+  public getRvsByObjectId(ids: string[]) {}
 }
