@@ -33,7 +33,7 @@
       enter-active-class="transition duration-1000"
     >
       <KeepAlive>
-        <HeaderNavBar v-show="tourState.showNavbar" class="relative z-20 mb-6" />
+        <HeaderNavBar class="relative z-20 mb-6" />
       </KeepAlive>
     </Transition>
     <main class="absolute top-0 left-0 z-10 h-screen w-screen">
