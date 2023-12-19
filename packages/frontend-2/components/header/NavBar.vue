@@ -5,21 +5,18 @@
     <div class="px-4">
       <div class="flex items-center h-14 transition-all justify-between">
         <div class="flex items-center">
-          <HeaderLogoBlock :active="false" class="lg:mr-20 md:mr-10" />
-
-          <div v-if="!isMobileDevice()" class="flex items-center h-full ml-10">
-            <div
-              v-for="(item, index) in topNavigation"
-              :key="index"
-              :class="`text-base font-semibold pb-3 pt-2 mt-3 rounded-t-lg px-3 md:px-3 lg:px-6 truncate ${
-                active === item.index
-                  ? 'bg-white text-blue-600 shadow-lg '
-                  : 'text-white'
-              } ${item.disabled ? 'cursor-pointer' : 'cursor-no-drop'}`"
-              @click="handleSelect(item)"
-            >
-              {{ item.title }}
-            </div>
+          <HeaderLogoBlock :active="false" class="" />
+        </div>
+        <div v-if="!isMobileDevice()" class="flex items-center h-full">
+          <div
+            v-for="(item, index) in topNavigation"
+            :key="index"
+            :class="`text-base font-semibold pb-3 pt-2 mt-3 rounded-t-lg px-3 md:px-3 lg:px-6 truncate ${
+              active === item.index ? 'bg-white text-blue-600 shadow-lg ' : 'text-white'
+            } ${item.disabled ? 'cursor-pointer' : 'cursor-no-drop'}`"
+            @click="handleSelect(item)"
+          >
+            {{ item.title }}
           </div>
         </div>
         <div>

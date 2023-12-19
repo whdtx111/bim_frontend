@@ -1,7 +1,7 @@
 <!-- eslint-disable vuejs-accessibility/mouse-events-have-key-events -->
 <template>
   <div
-    :class="['w-[150px] h-48 ml-2', containerClasses]"
+    :class="['w-full xl:w-[22%] lg:w-[45%] h-48 ml-2', containerClasses]"
     @mouseleave=";(showActionsMenu = false), (hovered = false)"
     @mouseenter="hovered = true"
   >
