@@ -15,7 +15,7 @@
         :value="item.value"
       ></el-option>
     </el-select>
-    <ul class="mt-2" v-infinite-scroll="load" v-loading="loading">
+    <ul class="mt-2" v-loading="loading">
       <li
         v-for="i in objList"
         :class="`pl-4 py-0.5 hover:bg-primary-muted hover:shadow-md overflow-hidden cursor-pointer ${
