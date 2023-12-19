@@ -102,7 +102,8 @@ const getList = async () => {
 }
 
 const setObjectColors = () => {
-  const { snapshotList } = currentRow.value
+  const { colorData } = currentRow.value
+  const snapshotList = JSON.parse(colorData)
   const groups = snapshotList.map((item: any) => {
     return {
       objectIds: [item.objId],
@@ -113,8 +114,8 @@ const setObjectColors = () => {
 }
 
 const removeObjectColors = async () => {
-  const { snapshotUid } = currentRow.value
-  const res = await removeSnapshot({ snapshotUid })
+  const { id } = currentRow.value
+  const res = await removeSnapshot({ ids: id })
   if (res.code === 200) {
     ElMessage({
       message: '删除成功',

@@ -11,7 +11,7 @@
         <span class="text-xs">数据视图</span>
       </div>
       <div class="solidX"></div>
-      <div
+      <!-- <div
         v-show="!buttonClass"
         :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
           showSelect ? 'text-primary' : ''
@@ -21,7 +21,7 @@
         <ElIcon v-if="showSelect"><View /></ElIcon>
         <ElIcon v-else><Hide /></ElIcon>
         <span class="text-xs">显示/隐藏</span>
-      </div>
+      </div> -->
       <div
         v-show="!buttonClass"
         :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
@@ -78,14 +78,15 @@
           :show-overflow-tooltip="true"
           :row-key="getRowKeys"
           empty-text="暂无数据"
-          @select="handleSelectionChange"
-          @select-all="handleAllSelectionChange"
-          @row-dblclick="dblclick"
           class="bg-white"
+          @select="handleSelectionChange"
+          @select-all="handleSelectionChange"
+          @row-dblclick="dblclick"
+          @contextmenu="onContextMenu($event)"
         >
           <!-- 选择行 -->
           <ElTableColumn
-            v-if="showSelect && columns && columns.length > 0"
+            v-if="columns && columns.length > 0"
             type="selection"
             width="55"
             fixed="left"
@@ -125,55 +126,55 @@
                       </ElRadioGroup>
                     </ElFormItem>
                     <ElFormItem label="筛选器：">
-                      <el-row>
-                        <el-col :span="6">
-                          <el-select
+                      <ElRow>
+                        <ElCol :span="6">
+                          <ElSelect
                             v-model="form[item.dataKey].inputType"
                             placeholder="请选择"
                             :teleported="false"
                             @change="setSelector(item.dataKey)"
                           >
-                            <el-option label="包含" value="1" />
-                            <el-option label="不包含" value="2" />
-                            <el-option label="等于" value="3" />
-                            <el-option label="不等于" value="4" />
-                          </el-select>
-                        </el-col>
-                        <el-col :span="17" :offset="1">
+                            <ElOption label="包含" value="1" />
+                            <ElOption label="不包含" value="2" />
+                            <ElOption label="等于" value="3" />
+                            <ElOption label="不等于" value="4" />
+                          </ElSelect>
+                        </ElCol>
+                        <ElCol :span="17" :offset="1">
                           <ElInput
                             v-model="form[item.dataKey].keyword"
                             @input="setSelector(item.dataKey)"
                           ></ElInput>
-                        </el-col>
-                      </el-row>
+                        </ElCol>
+                      </ElRow>
                     </ElFormItem>
 
                     <ElFormItem>
                       <div
                         class="flex flex-col border border-inherit w-full p-2 max-h-40 transition simple-scrollbar overflow-y-auto"
                       >
-                        <el-checkbox
+                        <ElCheckbox
                           v-model="checkAll[item.dataKey]"
                           :indeterminate="isIndeterminate[item.dataKey]"
                           label="全选"
                           @change="(val:any)=>handleCheckAllChange(val,item.dataKey)"
                         >
                           全选
-                        </el-checkbox>
-                        <el-checkbox-group
+                        </ElCheckbox>
+                        <ElCheckboxGroup
                           v-model="form[item.dataKey].typeList"
                           class="flex flex-col"
                           @change="(val:any)=>changeChecked(val,item.dataKey)"
                         >
-                          <el-checkbox
+                          <ElCheckbox
                             v-for="(i, index) in groupList[item.dataKey]"
                             :key="index"
                             :label="i"
                           >
                             {{ i }}
-                          </el-checkbox>
+                          </ElCheckbox>
                           <!-- <el-checkbox label="空白">空白</el-checkbox> -->
-                        </el-checkbox-group>
+                        </ElCheckboxGroup>
                       </div>
                     </ElFormItem>
                     <ElFormItem>
@@ -227,22 +228,22 @@
                 </div>
               </div>
               <div class="flex items-center mr-4">
-                <el-button type="primary" link @click.stop="setIsolate(single)">
+                <ElButton type="primary" link @click.stop="setIsolate(single)">
                   {{ isIsolateList[single.id] ? '取消隔离' : '隔离' }}
-                </el-button>
-                <el-button type="primary" link @click.stop="setHide(single)">
+                </ElButton>
+                <ElButton type="primary" link @click.stop="setHide(single)">
                   {{ isHideList[single.id] ? '显示' : '隐藏' }}
-                </el-button>
-                <div class="flex items-center ml-4" v-show="showTint">
+                </ElButton>
+                <div v-show="showTint" class="flex items-center ml-4">
                   <span class="text-xs">着色</span>
-                  <client-only>
-                    <el-color-picker
+                  <ClientOnly>
+                    <ElColorPicker
                       :id="single.id"
                       ref="colorPicker"
                       v-model="groupColor[single.id]"
                       @change="(value:string, row:any)=>groupColorChange(value, single)"
                     />
-                  </client-only>
+                  </ClientOnly>
                 </div>
               </div>
             </div>
@@ -316,6 +317,8 @@
         </span>
       </template>
     </ElDialog>
+    <!-- 右键弹窗 -->
+    <ViewerRightButton ref="rightButton" />
   </div>
 </template>
 <script setup lang="ts">
@@ -355,7 +358,6 @@ const formRef = ref<FormInstance>()
 const form = ref([]) as any
 const data = ref([]) as any
 const visible = ref([]) as any
-const showSelect = ref(false)
 const showTint = ref(false)
 const showScreen = ref(false)
 const showClass = ref(false)
@@ -380,11 +382,12 @@ const groupColor = ref([]) as any
 //用户数据反显(默认选中）
 const multipleTable = ref()
 const colorPicker = ref()
+const rightButton = ref()
+const rightButtonIds = ref()
 
 watch(
   () => data.value,
   (newVal) => {
-    reserveSelection()
     newVal.forEach((item: any) => {
       columnColor.value[item.id] = getRandomColor()
     })
@@ -410,6 +413,29 @@ watch(
     data.value = newVal.length > 0 ? tableData.tableList : []
   }
 )
+
+// 右键选择
+const onContextMenu = (e: MouseEvent) => {
+  //prevent the browser's default menu
+  e.preventDefault()
+  const ids = rightButtonIds.value
+  // 没有选择数据时弹窗提示
+  if (!ids || ids.length <= 0) {
+    ElMessage({
+      message: '请选择数据后再进行右键操作',
+      type: 'warning'
+    })
+    return
+  }
+  // 打开弹窗
+  rightButton.value &&
+    rightButton.value.setState({
+      optionsComponentX: e.x,
+      optionsComponentY: e.y,
+      rightMenushow: true,
+      ids
+    })
+}
 
 // 显示/隐藏
 const setHide = (item: any) => {
@@ -446,7 +472,7 @@ const setIsolate = (item: any) => {
 }
 
 const setModelColoerList = (newVal: boolean) => {
-  instance.setUserObjectColors([])
+  instance.selection.setUserObjectColors([])
   if (newVal) {
     // 打开时分配颜色
     const arr = columnColor.value
@@ -454,7 +480,7 @@ const setModelColoerList = (newVal: boolean) => {
     for (const key in arr) {
       groups.push({ objectIds: [key], color: arr[key] })
     }
-    instance.setUserObjectColors(groups)
+    instance.selection.setUserObjectColors(groups)
   }
 }
 
@@ -553,7 +579,7 @@ const classSubmit = (val: any) => {
       let intervals = []
       // groupList 每一个子集代表一个区间
       intervals = groupList.map((item: any) => {
-        let arr = list.filter((i: any) => {
+        const arr = list.filter((i: any) => {
           return (
             Number(i[header]) >= Number(item.start) &&
             Number(i[header]) <= Number(item.end)
@@ -565,7 +591,7 @@ const classSubmit = (val: any) => {
         return arr
       })
       intervals = intervals.filter((item: any) => item && item.length > 0)
-      result = Object.values(intervals).reduce((acc:any, curr:any) => {
+      result = Object.values(intervals).reduce((acc: any, curr: any) => {
         const titleName = `${headerName}： ${curr[0].numberRange}`
         acc.push({ ...curr[0], children: curr, titleName })
         return acc
@@ -735,15 +761,12 @@ const exportExcel = async () => {
   // 释放 URL 对象
   URL.revokeObjectURL(url)
 }
-// 显示隐藏
-const clickSelect = () => {
-  showSelect.value = !showSelect.value
-}
+
 // 着色
 const setModelColoer = async () => {
   showTint.value = !showTint.value
   if (!showTint.value) {
-    instance.setUserObjectColors([])
+    instance.selection.setUserObjectColors([])
   }
 }
 
@@ -759,8 +782,8 @@ const colorChange = (value: string, scope: any) => {
     for (const key in columnColor.value) {
       groups.push({ objectIds: [key], color: columnColor.value[key] })
     }
-    instance.setUserObjectColors(groups)
-    // instance.setUserObjectColors([{ objectIds, color: value }])
+    instance.selection.setUserObjectColors(groups)
+    // instance.selection.setUserObjectColors([{ objectIds, color: value }])
     instanceState.zoom(objectIds)
   }
 }
@@ -783,47 +806,15 @@ const groupColorChange = (value: string, single: any) => {
     for (const key in columnColor.value) {
       groups.push({ objectIds: [key], color: columnColor.value[key] })
     }
-    instance.setUserObjectColors(groups)
+    instance.selection.setUserObjectColors(groups)
   }
 }
 
-// 手动单选 设置选中状态
-const reserveSelection = () => {
-  if (data.value.length !== 0) {
-    data.value.forEach((item: any) => {
-      setTimeout(() => {
-        multipleTable.value.toggleRowSelection(item, true) //让页面显示选中的数据
-      }, 0)
-    })
-  }
-}
 // 手动全选
 const handleSelectionChange = (val: any, row: any) => {
-  // true 为选中  false 为取消选中
-  const isInObject = val.some((item: any) => {
-    return item.id === row.id
-  })
-  if (isInObject) {
-    showObjects([row.id])
-  } else {
-    hideObjects([row.id])
-  }
-}
-
-const handleAllSelectionChange = (val: any) => {
-  const arr = val.map((item: any) => {
+  rightButtonIds.value = val.map((item: any) => {
     return item.id
   })
-  const dataList = data.value.map((item: any) => {
-    return item.id
-  })
-  // 全选
-  if (arr.length > 0) {
-    showObjects(dataList)
-  } else {
-    //全不选
-    hideObjects(dataList)
-  }
 }
 
 // 计算宽度
@@ -1032,7 +1023,7 @@ const handleCheckAllChange = (val: any, key: string) => {
 
 const changeChecked = (value: any, key: string) => {
   // console.log(value, '勾选value')
-  let checkedCount = value.length
+  const checkedCount = value.length
   checkAll.value[key] = checkedCount === groupList.value[key].length
   isIndeterminate.value[key] =
     checkedCount > 0 && checkedCount < groupList.value[key].length

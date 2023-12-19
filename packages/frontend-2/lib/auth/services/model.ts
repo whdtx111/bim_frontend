@@ -19,7 +19,8 @@ type TSnapshot = {
   commitId: string
   streamId: string
   userId?: string
-  snapshotList: any[]
+  colorData?: string
+  modelData?: string
 }
 export async function getObjParameterList(params: TObjParameterList) {
   const url = `/sp/objects/objParameterList`
@@ -34,14 +35,14 @@ export async function getObjParameterList(params: TObjParameterList) {
 
 // 新增着色快照
 export async function setSnapshot(params: TSnapshot) {
-  const url = `/sp/snapshot/save`
-  const res = await fetchService.post(url, params)
+  const url = `/sp/objsnapshot/save`
+  const res = await fetchService.post<TData>(url, params)
   return res
 }
 
 // 查询着色快照
 export async function getSnapshot(params: { commitId: string }) {
-  const url = `/sp/snapshot/detail`
+  const url = `/sp/objsnapshot/detail`
   const res = await fetchService.get<TData>(url, params)
   if (res) {
     return res.data
@@ -50,23 +51,45 @@ export async function getSnapshot(params: { commitId: string }) {
 }
 
 // 删除着色快照
-export async function removeSnapshot(params: { snapshotUid: string }) {
-  const url = `/sp/snapshot/remove`
-  const res = await fetchService.get<TData>(url, params)
+export async function removeSnapshot(params: { ids: string }) {
+  const url = `/sp/objsnapshot/remove?ids=${params.ids}`
+  const res = await fetchService.post<TData>(url, params)
   return res
 }
 
-// 删除着色快照
+// 获取结构树数据
 export async function getCategoryTreeList(params: { resourceId: string }) {
   const url = `/sp/bim/bimCategoryTreeList-new3`
   const res = await fetchService.get<TData>(url, params)
   return res
 }
 
-
 // 查询用户信息
 export async function userByPhoneNameEmail(params: { str: string }) {
   const url = `/sp/user/userByPhoneNameEmail`
   const res = await fetchService.get<TData>(url, params)
   return res
+}
+
+// 对象类型下拉框查询
+export async function getObjectParametersName(params: { resourceId: string }) {
+  const url = `/sp/objects/getObjectParametersName`
+  const res = await fetchService.get<TData>(url, params)
+  if (res) {
+    return res.data
+  }
+  return []
+}
+
+// 对象类型下拉框 选择查询
+export async function selectObjectParametersAllByStr(params: {
+  resourceId: string
+  str: string
+}) {
+  const url = `/sp/objects/selectObjectParametersAllByStr`
+  const res = await fetchService.get<TData>(url, params)
+  if (res) {
+    return res.data
+  }
+  return []
 }

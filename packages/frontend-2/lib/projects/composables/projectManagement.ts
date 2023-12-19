@@ -342,7 +342,7 @@ export function useProcessProjectInvite() {
     if (data?.projectMutations.invites.use) {
       triggerNotification({
         type: input.accept ? ToastNotificationType.Success : ToastNotificationType.Info,
-        title: input.accept ? 'Invite accepted' : 'Invite dismissed'
+        title: input.accept ? '已接受' : '邀请了'
       })
     } else {
       const errMsg = getFirstErrorMessage(errors)

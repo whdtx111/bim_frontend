@@ -1,42 +1,26 @@
 <template>
   <nav
-    class="fixed top-0 h-14 bg-foundation max-w-full w-full shadow hover:shadow-md transition z-20"
+    class="fixed top-0 h-14 max-w-full w-full shadow hover:shadow-md transition z-20 bg-blue-500"
   >
     <div class="px-4">
       <div class="flex items-center h-14 transition-all justify-between">
         <div class="flex items-center">
-          <HeaderLogoBlock :active="false" class="mr-20" />
+          <HeaderLogoBlock :active="false" class="lg:mr-20 md:mr-10" />
 
-          <!-- 面包屑 -->
-          <!-- <div class="flex flex-shrink-0 items-center -ml-2 md:ml-0">
-            <HeaderNavLink
-              to="/"
-              name="Dashboard"
-              :separator="true"
-              class="hidden md:inline-block"
-            />
-            <PortalTarget name="navigation"></PortalTarget>
-          </div> -->
-
-          <!-- 新增顶部导航模块 -->
-          <ElMenu
-            v-if="!isMobileDevice()"
-            class="el-menu-demo"
-            mode="horizontal"
-            :ellipsis="false"
-            :default-active="2"
-            @select="handleSelect"
-            style="background-color: transparent"
-          >
-            <ElMenuItem
+          <div v-if="!isMobileDevice()" class="flex items-center h-full ml-10">
+            <div
               v-for="(item, index) in topNavigation"
               :key="index"
-              :index="item.index"
-              :disabled="!item.disabled"
+              :class="`text-base font-semibold pb-3 pt-2 mt-3 rounded-t-lg px-3 md:px-3 lg:px-6 truncate ${
+                active === item.index
+                  ? 'bg-white text-blue-600 shadow-lg '
+                  : 'text-white'
+              } ${item.disabled ? 'cursor-pointer' : 'cursor-no-drop'}`"
+              @click="handleSelect(item)"
             >
-              <NuxtLink :to="item.to">{{ item.title }}</NuxtLink>
-            </ElMenuItem>
-          </ElMenu>
+              {{ item.title }}
+            </div>
+          </div>
         </div>
         <div>
           <div class="flex items-center">
@@ -60,21 +44,24 @@ import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { topNavigation } from '~~/lib/common/helpers/menu'
 import { isMobileDevice } from '~~/lib/common/helpers/utils'
 
+const router = useRouter()
 const { activeUser } = useActiveUser()
 const tourState = useTourStageState()
+const active = ref(2)
+console.log(isMobileDevice())
 
 if (isMobileDevice()) {
   tourState.value.isMobileDevice = true
-  tourState.value.isShowTable = false
   tourState.value.isStructure = false
 } else {
   tourState.value.isMobileDevice = false
-  tourState.value.isShowTable = true
   tourState.value.isStructure = true
 }
-// const activeIndex = ref('/downloads')
-const handleSelect = (key: string, keyPath: string[]) => {
-  console.log(key, keyPath)
-  // activeIndex.value = key
+
+const handleSelect = (item: any) => {
+  if (item.disabled) {
+    active.value = item.index
+    router.push({ path: item.to })
+  }
 }
 </script>

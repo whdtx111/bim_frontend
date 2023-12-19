@@ -320,16 +320,17 @@ import {
 import { useClipboard } from '@vueuse/core'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
+import { isMobileDevice } from '~~/lib/common/helpers/utils'
+
 const {
   ui: { categoryTreeWidth, tableHeight },
   viewer: { instance }
 } = useInjectedViewerState()
-import { isMobileDevice } from '~~/lib/common/helpers/utils'
 
 const IsMobileDevice = isMobileDevice()
 const isMoveEnabled = ref(true)
 // import { Share, Star, User } from '@element-plus/icons-vue'
-const lastCategoryTreeWidth = 0
+let lastCategoryTreeWidth = 0
 const tourStage = useTourStageState()
 const {
   zoomExtentsOrSelection,
@@ -487,12 +488,15 @@ const clickIsTable = () => {
   tourStage.value.isShowTable = !tourStage.value.isShowTable
 }
 const clickIsStructure = () => {
-  // if (tourStage.value.isStructure) {
-  //   lastCategoryTreeWidth = categoryTreeWidth.value
-  //   categoryTreeWidth.value = 9
-  // } else {
-  //   categoryTreeWidth.value = lastCategoryTreeWidth
-  // }
+  if (!IsMobileDevice) {
+    if (tourStage.value.isStructure) {
+      lastCategoryTreeWidth = categoryTreeWidth.value
+      categoryTreeWidth.value = 9
+    } else {
+      categoryTreeWidth.value = lastCategoryTreeWidth
+    }
+  }
+
   tourStage.value.isStructure = !tourStage.value.isStructure
 }
 

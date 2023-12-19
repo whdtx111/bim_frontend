@@ -1,42 +1,63 @@
 <template>
   <div class="flex flex-col space-y-4">
     <div class="h4 font-bold flex items-center space-x-2">
-      <InformationCircleIcon class="w-6 h-6" />
+      <!-- <InformationCircleIcon class="w-6 h-6" /> -->
       <span>个人信息</span>
     </div>
-    <div class="flex flex-col space-y-4">
+
+    <div>
+      <LazyUserAvatarEditor
+        v-if="editMode"
+        :user="user"
+        @cancel="editMode = false"
+        @save="editMode = false"
+      />
+    </div>
+    <div class="flex flex-row space-x-4">
       <!-- <LazyUserAvatarEditor class="w-6/12 self-center" /> -->
-      <UserAvatarEditable class="w-6/12 self-center" :user="user" />
-      <FormTextInput
-        v-model="name"
-        label="名称"
-        name="name"
-        placeholder="John Doe"
-        :custom-icon="UserIcon"
-        show-label
-        show-required
-        :rules="[isRequired, isStringOfLength({ maxLength: 512 })]"
-        @change="save"
+      <UserAvatarEditable
+        class="self-center"
+        :user="user"
+        v-model:editMode="editMode"
       />
-      <FormTextInput
-        v-model="company"
-        label="公司"
-        name="company"
-        placeholder="有限公司的例子。"
-        :custom-icon="BriefcaseIcon"
-        show-label
-        :rules="[isStringOfLength({ maxLength: 512 })]"
-        @change="save"
-      />
-      <FormTextArea
-        v-model="bio"
-        name="bio"
-        label="个人信息"
-        show-label
-        placeholder="告诉每个人一点关于你自己的事情!"
-        :rules="[isStringOfLength({ maxLength: 2048 })]"
-        @change="save"
-      />
+      <div class="flex flex-col">
+        <div class="flex flex-row space-x-4">
+          <FormTextInput
+            v-model="name"
+            label="名称"
+            name="name"
+            placeholder="John Doe"
+            show-label
+            :rules="[isRequired, isStringOfLength({ maxLength: 512 })]"
+            @change="save"
+            wrapperClasses="flex flex-row items-center space-x-4"
+            inputClasses="mb-2"
+          />
+          <FormTextInput
+            v-model="company"
+            label="公司"
+            name="company"
+            placeholder="有限公司的例子。"
+            show-label
+            :rules="[isStringOfLength({ maxLength: 512 })]"
+            @change="save"
+            wrapperClasses="flex flex-row items-center space-x-4"
+            inputClasses="mb-2"
+          />
+        </div>
+        <div class="bio">
+          <FormTextInput
+            v-model="bio"
+            name="bio"
+            label="个人信息"
+            show-label
+            placeholder="告诉每个人一点关于你自己的事情!"
+            :rules="[isStringOfLength({ maxLength: 2048 })]"
+            @change="save"
+            wrapperClasses="flex flex-row items-center space-x-4"
+          />
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -72,6 +93,8 @@ const name = ref('')
 const company = ref('')
 const bio = ref('')
 
+const editMode = ref(false)
+
 const save = async () => {
   debouncedSave.cancel()
   const input: UserUpdateInput = {}
@@ -96,3 +119,13 @@ watch(
 
 watch(() => [name.value, company.value, bio.value], debouncedSave)
 </script>
+
+<style scoped>
+:deep() {
+  .bio {
+    .relative {
+      flex: 1;
+    }
+  }
+}
+</style>

@@ -1,6 +1,6 @@
 <template>
   <div
-  v-show="tourState.isStructure"
+    v-show="tourState.isStructure"
     class="resizable top-[3.5rem]"
     :style="{
       width: categoryTreeWidth + 'px',
@@ -8,7 +8,8 @@
         ? tableHeight + 20 + 'px'
         : IsMobileDevice
         ? '280px'
-        : '80px'
+        : '0px',
+      top: IsMobileDevice ? '110px' : '56px'
     }"
   >
     <div

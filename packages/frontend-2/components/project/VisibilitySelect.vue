@@ -14,13 +14,13 @@
         <div class="font-bold">
           {{ value.title }}
         </div>
-        <span class="text-foreground-2">{{ value.description }}</span>
+        <span class="text-foreground-2 text-xs">{{ value.description }}</span>
       </div>
     </template>
     <template #option="{ item }">
       <div class="flex flex-col">
         <div class="label">{{ item.title }}</div>
-        <div class="label label--light text-foreground-2">{{ item.description }}</div>
+        <div class="label label--light text-foreground-2 text-xs">{{ item.description }}</div>
       </div>
     </template>
   </FormSelectBase>

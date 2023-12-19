@@ -4,9 +4,9 @@ export const useTextInputGlobalFocus = () =>
 export const useTourStageState = () =>
   useState('global-ui-element-state', () => ({
     showNavbar: true,
-    showViewerControls: true,
+    showViewerControls: false,
     showTour: false,
-    isShowTable: true,
+    isShowTable: false,
     isStructure: true,
     isReview: false,
     isMobileDevice: false

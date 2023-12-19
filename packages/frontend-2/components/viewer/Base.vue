@@ -112,8 +112,10 @@ const showColorpicker = () => {
 }
 
 const resetEverything = () => {
+  //重置位置
+  instance.selection.resetObject()
   //重置颜色
-  debugger
+  instance.selection.resetColor()
   for (const id of selectIds.value) {
     delete columnColor.value[id]
   }
@@ -122,8 +124,7 @@ const resetEverything = () => {
     groups.push({ objectIds: [key], color: columnColor.value[key] })
   }
   instance.selection.setUserObjectColors(groups)
-  //重置位置
-  instance.selection.resetObject()
+
   resetFilters()
 }
 const hideObject = () => {

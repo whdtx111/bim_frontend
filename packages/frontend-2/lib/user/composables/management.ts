@@ -46,13 +46,13 @@ export function useUpdateUserProfile() {
       if (result?.data?.activeUserMutations.update.id) {
         triggerNotification({
           type: ToastNotificationType.Success,
-          title: '头像已更改'
+          title: '个人信息已更改'
         })
       } else {
         const errMsg = getFirstErrorMessage(result?.errors)
         triggerNotification({
           type: ToastNotificationType.Danger,
-          title: '头像更改失败',
+          title: '个人信息更改失败',
           description: errMsg
         })
       }
