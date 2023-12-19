@@ -3,9 +3,7 @@
     <!-- 面包屑导航条 -->
     <div
       :style="[styleComputed]"
-      :class="`absolute z-20 flex flex-row items-center bg-white px-2 top-16 h-10 rounded-md justify-between ${
-        tourStage.isStructure ? '' : 'w-screen'
-      }`"
+      :class="`absolute z-20 flex flex-row items-center bg-white px-2 top-16 left-0 h-10 rounded-md justify-between`"
     >
       <div class="flex flex-row items-center">
         <NuxtLink
@@ -480,14 +478,14 @@ const maxHeight = computed(() => {
 })
 
 const styleComputed = computed(() => {
-  if (tourStage.value.isMobileDevice) {
+  if (tourStage.value.isMobileDevice || !tourStage.value.isStructure) {
     return {
-      width: '100%'
+      right: '0'
     }
   }
-  const offsetWidth = document.body.offsetWidth - categoryTreeWidth.value - 12
+  const right = categoryTreeWidth.value + 12
   return {
-    width: offsetWidth + 'px'
+    right: right < 0 ? 0 : right + 'px'
   }
 })
 </script>
