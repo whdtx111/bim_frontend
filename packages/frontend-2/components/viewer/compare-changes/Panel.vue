@@ -7,7 +7,7 @@
     </template>
     <div class="flex flex-col space-y-2 text-sm p-2">
       <div class="text-xs bg-blue-500/20 text-primary p-1 rounded">
-        这是一个实验性的功能。1
+        这是一个测试中的功能。
       </div>
       <div class="flex space-x-2">
         <div class="grow w-1/2">
