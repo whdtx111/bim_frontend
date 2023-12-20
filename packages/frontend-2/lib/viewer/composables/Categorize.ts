@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2023-12-11 11:14:37
+ * @lastTime : 2023-12-20 10:08:53
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -95,6 +95,8 @@ export class Categorize extends Extension {
       return true
     })
 
+    console.log(categories)
+
     /** We'll place the categories on a circle around world origin */
 
     /** This is the offset between each category in radians */
@@ -124,10 +126,13 @@ export class Categorize extends Extension {
           .getRenderTree()
           .getRenderViewsForNode(node, node)
 
+        console.log(rvs)
+
         /** Get the batch objects which we'll animate */
         const objects = rvs.map((rv: NodeRenderView) => {
           return this.viewer.getRenderer().getObject(rv)
         })
+
         /** Filter out null values. Lines and points do not have
          * corresponding batch objects for now
          */

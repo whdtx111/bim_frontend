@@ -333,8 +333,6 @@ function createViewerData(): CachedViewerState {
   //   const categorize = viewer.createExtension(Categorize)
   //   viewer['categorize'] = categorize
 
-  //   console.log(categorize)
-
   return {
     instance: viewer,
     container,

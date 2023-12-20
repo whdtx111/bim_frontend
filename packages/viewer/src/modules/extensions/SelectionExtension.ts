@@ -475,6 +475,4 @@ export class SelectionExtension extends Extension {
       this.hideObjectList = []
     }
   }
-
-  public getRvsByObjectId(ids: string[]) {}
 }

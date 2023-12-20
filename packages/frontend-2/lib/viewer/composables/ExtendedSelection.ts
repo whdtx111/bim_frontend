@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2023-12-19 10:55:16
+ * @lastTime : 2023-12-20 15:09:17
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
@@ -96,7 +96,7 @@ export class ExtendedSelection extends SelectionExtension {
 
   public setObjectPosition(objList?: any[]) {
     if (!objList) objList = transformList
-    transformList.forEach((item) => {
+    objList.forEach((item) => {
       const nodes = this.WTI.findId(item.objectId)
       nodes.forEach((node) => {
         const rvsNodes = this.WTI.getRenderTree()
