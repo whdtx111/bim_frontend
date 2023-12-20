@@ -764,7 +764,6 @@ const exportExcel = async () => {
 
 // 着色
 const setModelColoer = async () => {
-  debugger
   showTint.value = !showTint.value
   if (!showTint.value) {
     instance.selection.setUserObjectColors([])

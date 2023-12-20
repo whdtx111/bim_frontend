@@ -102,15 +102,13 @@ const getList = async () => {
 }
 
 const setObjectColors = () => {
-  const { colorData } = currentRow.value
+  const { colorData, modelData } = currentRow.value
   const snapshotList = JSON.parse(colorData)
-  const groups = snapshotList.map((item: any) => {
-    return {
-      objectIds: [item.objId],
-      color: item.colorValue
-    }
-  })
-  instance.setUserObjectColors(groups)
+  const modelDataList = JSON.parse(modelData)
+  // 设置位置快照
+  instance.selection.setObjectPosition(modelDataList)
+  // 设置颜色快照
+  instance.selection.setUserObjectColors(snapshotList)
 }
 
 const removeObjectColors = async () => {

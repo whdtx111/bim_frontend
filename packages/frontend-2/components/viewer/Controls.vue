@@ -126,7 +126,7 @@
       </ViewerControlsButtonToggle>
 
       <ViewerControlsButtonToggle
-        v-tippy="'着色配置'"
+        v-tippy="'模型快照配置'"
         :active="activeControl === 'coloer'"
         @click="toggleActiveControl('coloer')"
       >

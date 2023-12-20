@@ -2,7 +2,7 @@
   <ElDialog
     v-model="getVisible"
     append-to-body
-    title="保存着色数据"
+    title="保存模型快照数据"
     width="350px"
     align-center
     @close="closeDialog"
@@ -11,7 +11,7 @@
   >
     <el-form ref="formRef" :model="formData" label-width="110px">
       <el-form-item
-        label="保存着色名称："
+        label="保存快照名称："
         :rules="[
           {
             required: true,
@@ -36,9 +36,13 @@ import type { FormInstance } from 'element-plus'
 import { setSnapshot } from '~~/lib/auth/services/model'
 import { useQuery } from '@vue/apollo-composable'
 import { profileEditDialogQuery } from '~~/lib/user/graphql/queries'
-import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
+import {
+  useInjectedViewerState,
+  useInjectedViewer
+} from '~~/lib/viewer/composables/setup'
 import { getSnapshot } from '~~/lib/auth/services/model'
 
+const { instance } = useInjectedViewer()
 const route = useRoute()
 const projectId = computed(() => route.params.id as string)
 
@@ -81,21 +85,24 @@ const closeDialog = () => {
 
 const setSnapshotDetail = async (formData: TFormData) => {
   const { name } = formData
-  const colorArr = columnColor.value
-  const snapshotList = []
-  for (const key in colorArr) {
-    snapshotList.push({
-      objId: key,
-      colorValue: colorArr[key]
-    })
-  }
-  if (snapshotList.length < 0) {
+  const getChangedColorObj = instance.selection.getChangedColorObj()
+  const getResetObject = instance.selection.getResetObject()
+  console.log('getChangedColorObj', getChangedColorObj)
+
+  if (getChangedColorObj.length < 0 && getResetObject.length < 0) {
     ElMessage({
-      message: '没有着色数据，请着色后再保存',
+      message: '未检测模型更改数据，请更改再保存快照',
       type: 'warning'
     })
     return
   }
+   const snapshotList = getChangedColorObj.map((item: any)=>{
+    return {
+      objectIds: [item.objectId],
+      color: item.color
+    }
+   })
+
   for (let index = 0; index < resourceItems.value.length; index++) {
     const resouceID = resourceItems.value[index].versionId as string
     const res = await setSnapshot({
@@ -103,7 +110,8 @@ const setSnapshotDetail = async (formData: TFormData) => {
       commitId: resouceID,
       streamId: projectId.value,
       userId: user?.value?.id,
-      colorData: JSON.stringify(snapshotList)
+      colorData: JSON.stringify(snapshotList),
+      modelData: JSON.stringify(getResetObject)
     })
     if (res.code === 200) {
       ElMessage({
@@ -135,6 +143,7 @@ const submitForm = async (formEl: FormInstance | undefined) => {
     })
   }
 }
+
 const getList = async () => {
   let list = [] as any
   for (let index = 0; index < resourceItems.value.length; index++) {
