@@ -486,7 +486,7 @@ function useViewerFiltersIntegration() {
       const hidable = difference(newVal, oldVal || [])
       const showable = difference(oldVal || [], newVal)
       instance.selection.showObject()
-      instance.selection.hideObjects(hidable)
+      instance.selection.hideObjects(newVal)
 
       filters.isolatedObjectIds.value = []
     },
