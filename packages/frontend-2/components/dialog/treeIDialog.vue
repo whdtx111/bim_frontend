@@ -53,9 +53,8 @@
 import type { VNode, VNodeProps } from 'vue'
 import { TtreeItem } from '~~/lib/common/helpers/sceneExplorer'
 import { getObjParameterList } from '~~/lib/auth/services/model'
-import { useInjectedViewerLoadedResources } from '~~/lib/viewer/composables/setup'
-import type { CheckboxValueType, Column } from 'element-plus'
 
+const tourStage = useTourStageState()
 const emit = defineEmits<{
   (e: 'update:visible', val: boolean): void
 }>()
@@ -179,6 +178,7 @@ const confirm = () => {
     return  headerVOList.find((item1:any) => item1.value === item);
   })
   tableData.filterHeader = filterHeader
+  tourStage.value.isShowTable = true
   closeDialog()
 }
 
