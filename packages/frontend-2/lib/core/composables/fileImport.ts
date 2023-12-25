@@ -166,7 +166,11 @@ export function useFileImport(params: {
         }
       })
       .catch((error) => {
-        console.error('Error during fetch:', error)
+        upload.value.result = {
+          uploadStatus: BlobUploadStatus.Failure,
+          uploadError: ensureError(error).message,
+          formKey: 'file'
+        }
       })
   }
 
