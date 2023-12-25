@@ -7,11 +7,16 @@ import { useAuthCookie } from '~~/lib/auth/composables/auth'
 import { BlobUploadStatus } from '~~/lib/core/api/blobStorage'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 
+let intervalId
+let timeoutId
+const maxDuration = 30000 // 请求 状态 30秒 上限
+const interval = 800 // 0.8秒
+
 export function useFileImport(params: {
   projectId: MaybeRef<string>
   modelName?: MaybeRef<MaybeNullOrUndefined<string>>
 }) {
-  const { projectId, modelName } = params
+  const { projectId, modelName, userId, streamId } = params
 
   // const { maxSizeInBytes } = useServerFileUploadLimit()
   const { maxSizeInBytes } = {
@@ -32,7 +37,11 @@ export function useFileImport(params: {
   }
 
   const mp = useMixpanel()
-  const onFilesSelected = async (params: { files: UploadableFileItem[] }) => {
+  const onFilesSelected = async (params: {
+    files: UploadableFileItem[]
+    streamId?: string
+    userId?: string
+  }) => {
     if (isUploading.value || !authToken.value) return
 
     const file = params.files[0]
@@ -55,12 +64,11 @@ export function useFileImport(params: {
     }
     isUploading.value = true
     const extension = file.file.name.split('.').pop()
-
     if (extension === 'rvt') {
       const headers = {
         filename: file.file.name,
-        userId: activeUser.value.id,
-        streamId: props.projectId
+        userId: params.userId,
+        streamId: params.streamId
       }
       //db没切换 只能先写死了
       // const headers = {
@@ -70,15 +78,15 @@ export function useFileImport(params: {
       // }
       const blob = new Blob([file.file], { type: 'application/octet-stream' })
       // 使用 fetch 发送文件
-      fetch('/uploadFile', {
+      fetch('/upload/uploadFile', {
         method: 'POST',
         body: blob,
         headers
       })
         .then((response) => response.json())
         .then((data) => {
-          upload.value.progress = 100
-          isUploading.value = false
+          upload.value.progress = 20
+          isUploading.value = true
         })
         .catch((error) => {
           upload.value.result = {
@@ -87,6 +95,8 @@ export function useFileImport(params: {
             formKey: 'file'
           }
         })
+      intervalId = setInterval(() => checkProgress(upload), interval)
+      timeoutId = setTimeout(stopRequests, maxDuration)
     } else {
       try {
         const res = await importFile(
@@ -123,6 +133,46 @@ export function useFileImport(params: {
         isUploading.value = false
       }
     }
+  }
+
+  function checkProgress(upload) {
+    fetch('/upload/getProgress')
+      .then((response) => {
+        return response.json()
+      })
+      .then((data) => {
+        const status = data.data.uploadState
+        switch (status) {
+          case 0:
+            break
+          case -1:
+            upload.value.result = {
+              uploadStatus: BlobUploadStatus.Failure,
+              uploadError: '文件上传失败',
+              formKey: 'file'
+            }
+            stopRequests()
+            break
+          case 1:
+            upload.value.progress = 60
+            break
+          case 2:
+            upload.value.progress = 100
+            isUploading.value = false
+            stopRequests()
+            break
+          default:
+            break
+        }
+      })
+      .catch((error) => {
+        console.error('Error during fetch:', error)
+      })
+  }
+
+  function stopRequests() {
+    clearInterval(intervalId)
+    clearTimeout(timeoutId)
   }
 
   return {

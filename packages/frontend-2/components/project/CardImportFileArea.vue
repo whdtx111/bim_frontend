@@ -65,6 +65,14 @@ const {
 } = useFileImport(toRefs(props))
 
 const fileSelected = async (params) => {
+  if (!params.files[0]) return
+  const file = params.files[0]
+  const extension = file.file.name.split('.').pop()
+
+  if (extension === 'rvt') {
+    params.userId = activeUser.value.id
+    params.streamId = props.projectId
+  }
   await onFilesSelected(params)
 }
 
