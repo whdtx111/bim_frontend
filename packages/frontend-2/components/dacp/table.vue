@@ -82,7 +82,6 @@
           @select="handleSelectionChange"
           @select-all="handleSelectionChange"
           @row-dblclick="dblclick"
-          class="bg-white"
           @contextmenu="onContextMenu($event)"
         >
           <!-- 选择行 -->

@@ -66,6 +66,7 @@ export type SpeckleView = {
   name: string
   id: string
   view: Record<string, unknown>
+  value: string
 }
 
 export type SelectionEvent = {
@@ -117,7 +118,6 @@ export enum ObjectLayers {
   SHADOWCATCHER = 3,
   OVERLAY = 4,
   MEASUREMENTS = 5
-  value: string
 }
 
 export enum UpdateFlags {
