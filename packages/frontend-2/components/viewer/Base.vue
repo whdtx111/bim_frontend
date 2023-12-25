@@ -115,7 +115,9 @@ const resetEverything = () => {
   //重置位置
   instance.selection.resetObject()
   //重置颜色
+  instance.selection.clearChangedColorObj()
   instance.selection.resetColor()
+
   for (const id of selectIds.value) {
     delete columnColor.value[id]
   }

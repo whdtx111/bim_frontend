@@ -228,22 +228,22 @@
                 </div>
               </div>
               <div class="flex items-center mr-4">
-                <el-button type="primary" link @click.stop="setIsolate(single)">
+                <ElButton type="primary" link @click.stop="setIsolate(single)">
                   {{ isIsolateList[single.id] ? '取消隔离' : '隔离' }}
-                </el-button>
-                <el-button type="primary" link @click.stop="setHide(single)">
+                </ElButton>
+                <ElButton type="primary" link @click.stop="setHide(single)">
                   {{ isHideList[single.id] ? '显示' : '隐藏' }}
-                </el-button>
-                <div class="flex items-center ml-4" v-show="showTint">
+                </ElButton>
+                <div v-show="showTint" class="flex items-center ml-4">
                   <span class="text-xs">着色</span>
-                  <client-only>
-                    <el-color-picker
+                  <ClientOnly>
+                    <ElColorPicker
                       :id="single.id"
                       ref="colorPicker"
                       v-model="groupColor[single.id]"
                       @change="(value:string, row:any)=>groupColorChange(value, single)"
                     />
-                  </client-only>
+                  </ClientOnly>
                 </div>
               </div>
             </div>
@@ -473,6 +473,7 @@ const setIsolate = (item: any) => {
 
 const setModelColoerList = (newVal: boolean) => {
   instance.selection.resetColor()
+  instance.selection.clearChangedColorObj()
   if (newVal) {
     // 打开时分配颜色
     const arr = columnColor.value
@@ -579,7 +580,7 @@ const classSubmit = (val: any) => {
       let intervals = []
       // groupList 每一个子集代表一个区间
       intervals = groupList.map((item: any) => {
-        let arr = list.filter((i: any) => {
+        const arr = list.filter((i: any) => {
           return (
             Number(i[header]) >= Number(item.start) &&
             Number(i[header]) <= Number(item.end)
