@@ -5,7 +5,7 @@
         <h1 class="h4 font-bold text-foreground">创建新模型</h1>
         <FormTextInput
           v-model="newModelName"
-          name="名称"
+          name="name"
           label="模型名称"
           placeholder="模型/名称/此时"
           :custom-icon="CubeIcon"

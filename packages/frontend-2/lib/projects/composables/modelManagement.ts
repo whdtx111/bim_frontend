@@ -89,7 +89,6 @@ export function useCreateNewModel() {
 
   return async (values: { name: string; projectId: string }) => {
     const { name, projectId } = values
-
     const { data, errors } = await apollo
       .mutate({
         mutation: createModelMutation,

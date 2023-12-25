@@ -68,39 +68,7 @@ const {
 } = useFileImport(toRefs(props))
 
 const fileSelected = async (params) => {
-  if (!params.files[0]) return
-  const file = params.files[0]
-  const extension = file.file.name.split('.').pop()
-
-  if (extension === 'rvt') {
-    const headers = {
-      filename: file.file.name,
-      userId: activeUser.value.id,
-      streamId: props.projectId
-    }
-    //db没切换 只能先写死了
-    // const headers = {
-    //   filename: file.file.name,
-    //   userId: '647a383b64',
-    //   streamId: 'd3b740c96b'
-    // }
-    const blob = new Blob([file.file], { type: 'application/octet-stream' })
-    // 使用 fetch 发送文件
-    fetch('/uploadFile', {
-      method: 'POST',
-      body: blob,
-      headers
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        console.log('Success:', data)
-      })
-      .catch((error) => {
-        console.error('Error:', error)
-      })
-  } else {
-    await onFilesSelected(params)
-  }
+  await onFilesSelected(params)
 }
 
 const { errorMessage, progressBarClasses, progressBarStyle } =

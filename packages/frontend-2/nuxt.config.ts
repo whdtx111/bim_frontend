@@ -71,10 +71,9 @@ export default defineNuxtConfig({
         }),
     server: {
       proxy: {
-        '/upload': {
+        '/uploadFile': {
           target: 'http://10.5.58.138:30031',
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/upload/, '')
+          changeOrigin: true
         }
         // 可以添加更多的代理规则
       },
@@ -172,5 +171,5 @@ export default defineNuxtConfig({
         manifest[key] = oldManifest[key]
       }
     }
-    }
+  }
 })
