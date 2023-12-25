@@ -117,6 +117,7 @@ export enum ObjectLayers {
   SHADOWCATCHER = 3,
   OVERLAY = 4,
   MEASUREMENTS = 5
+  value: string
 }
 
 export enum UpdateFlags {

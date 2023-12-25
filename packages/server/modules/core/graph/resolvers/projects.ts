@@ -46,7 +46,7 @@ export = {
         userId: context.userId
       })
       if (!stream) {
-        throw new StreamNotFoundError('Project not found')
+        throw new StreamNotFoundError('项目未找到')
       }
 
       await authorizeResolver(context.userId, args.id, Roles.Stream.Reviewer)

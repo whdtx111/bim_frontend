@@ -82,6 +82,7 @@
           @select="handleSelectionChange"
           @select-all="handleSelectionChange"
           @row-dblclick="dblclick"
+          class="bg-white"
           @contextmenu="onContextMenu($event)"
         >
           <!-- 选择行 -->
@@ -228,22 +229,22 @@
                 </div>
               </div>
               <div class="flex items-center mr-4">
-                <ElButton type="primary" link @click.stop="setIsolate(single)">
+                <el-button type="primary" link @click.stop="setIsolate(single)">
                   {{ isIsolateList[single.id] ? '取消隔离' : '隔离' }}
-                </ElButton>
-                <ElButton type="primary" link @click.stop="setHide(single)">
+                </el-button>
+                <el-button type="primary" link @click.stop="setHide(single)">
                   {{ isHideList[single.id] ? '显示' : '隐藏' }}
-                </ElButton>
-                <div v-show="showTint" class="flex items-center ml-4">
+                </el-button>
+                <div class="flex items-center ml-4" v-show="showTint">
                   <span class="text-xs">着色</span>
-                  <ClientOnly>
-                    <ElColorPicker
+                  <client-only>
+                    <el-color-picker
                       :id="single.id"
                       ref="colorPicker"
                       v-model="groupColor[single.id]"
                       @change="(value:string, row:any)=>groupColorChange(value, single)"
                     />
-                  </ClientOnly>
+                  </client-only>
                 </div>
               </div>
             </div>
@@ -579,7 +580,7 @@ const classSubmit = (val: any) => {
       let intervals = []
       // groupList 每一个子集代表一个区间
       intervals = groupList.map((item: any) => {
-        const arr = list.filter((i: any) => {
+        let arr = list.filter((i: any) => {
           return (
             Number(i[header]) >= Number(item.start) &&
             Number(i[header]) <= Number(item.end)

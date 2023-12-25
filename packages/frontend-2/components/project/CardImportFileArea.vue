@@ -37,10 +37,7 @@
         class="text-foreground-2 text-center leading-7"
         :class="isModelCardVariant ? ' opacity-50 group-hover:opacity-100' : ''"
       >
-        使用我们的
-        <FormButton link size="sm" to="/downloads">连接器</FormButton>
-        发布一份{{ modelName ? '' : '新视图' }}版本{{ modelName || '项目' }},
-        或者在这里拖放IFC/OBJ/STL文件.
+        使用当前窗口发布一个新的子项目或者在这里拖放Revit/IFC/OBJ/STL文件.
       </span>
     </div>
   </FormFileUploadZone>
