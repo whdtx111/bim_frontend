@@ -221,10 +221,11 @@ export function useFilterUtilities() {
 
 export function useSelectionUtilities() {
   const {
-    filters: { selectedObjects }
+        filters: { selectedObjects }
   } = useInjectedViewerInterfaceState()
   const {
-    metadata: { worldTree }
+    metadata: { worldTree },
+    instance
   } = useInjectedViewer()
 
   const setSelectionFromObjectIds = (objectIds: string[]) => {
@@ -243,12 +244,12 @@ export function useSelectionUtilities() {
       (node: TreeNode) => (node.model as Record<string, unknown>).raw as SpeckleObject
     )
     selectedObjects.value = objs
+    instance.selection.selectObjects(objectIds)
   }
 
   const addToSelection = (object: SpeckleObject) => {
     const idx = selectedObjects.value.findIndex((o) => o.id === object.id)
     if (idx !== -1) return
-
     selectedObjects.value = [...selectedObjects.value, object]
   }
 

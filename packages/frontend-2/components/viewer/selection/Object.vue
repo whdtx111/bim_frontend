@@ -257,7 +257,7 @@ const keyValuePairs = computed(() => {
 const categorisedValuePairs = computed(() => {
   return {
     primitives: keyValuePairs.value.filter(
-      (item) => item.type !== 'object' && item.type !== 'array' && item.value !== null
+      (item) => item.type !== 'object' && item.type !== 'array' && item.value !== null && !['speckleType', 'speckle_type'].includes(item.key as string)
     ),
     objects: keyValuePairs.value.filter(
       (item) => item.type === 'object' && item.value !== null

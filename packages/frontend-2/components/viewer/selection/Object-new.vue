@@ -303,10 +303,10 @@ const keyValuePairs = computed(() => {
 const categorisedValuePairs = computed(() => {
   return {
     primitives: keyValuePairs.value.filter(
-      (item) => item.type !== 'object' && item.type !== 'array' && item.value !== null
+      (item) => item.type !== 'object' && item.type !== 'array' && item.value !== null && !['speckleType', 'speckle_type'].includes(item.key as string)
     ),
     objects: keyValuePairs.value.filter(
-      (item) => item.type === 'object' && item.value !== null
+      (item) => item.type === 'object' && item.value !== null 
     ),
     nonPrimitiveArrays: keyValuePairs.value.filter(
       (item) =>
@@ -318,7 +318,7 @@ const categorisedValuePairs = computed(() => {
       (item) =>
         item.type === 'array' &&
         item.value !== null &&
-        !(item.innerType === 'object' || item.innerType === 'array')
+        !(item.innerType === 'object' || item.innerType === 'array') 
     ),
     nulls: keyValuePairs.value.filter((item) => item.value === null)
   }

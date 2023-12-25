@@ -205,7 +205,6 @@
           @click="toggleMove()"
         >
           <img
-            v-if="!isOrthoProjection"
             src="~~/assets/images/model/moving.svg"
             class="h-4"
             alt="Projection"
