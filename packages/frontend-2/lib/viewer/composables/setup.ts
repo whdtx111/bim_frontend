@@ -330,8 +330,8 @@ function createViewerData(): CachedViewerState {
   extendedSelection.init()
   extendedSelection.toggleGizmo(true)
 
-  //   const categorize = viewer.createExtension(Categorize)
-  //   viewer['categorize'] = categorize
+  const categorize = viewer.createExtension(Categorize)
+  viewer['categorize'] = categorize
 
   return {
     instance: viewer,

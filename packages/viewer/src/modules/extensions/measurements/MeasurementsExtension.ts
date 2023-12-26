@@ -312,6 +312,7 @@ export class MeasurementsExtension extends Extension {
       Logger.error('Ignoring zero value measurement!')
     }
     this.measurement = null
+    // this._enabled = false
   }
 
   public removeMeasurement() {

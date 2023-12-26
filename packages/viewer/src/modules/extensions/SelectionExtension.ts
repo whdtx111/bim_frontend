@@ -46,7 +46,7 @@ const DefaultSelectionExtensionOptions = {
   hideMaterialData: {
     id: generateUUID(),
     color: 0xffffff,
-    opacity: 0.01,
+    opacity: 0,
     roughness: 1,
     metalness: 0,
     vertexColors: false,
@@ -382,6 +382,13 @@ export class SelectionExtension extends Extension {
             })
           }
 
+          rvsNodes.forEach((rv) => {
+            if (!this.selectionMaterials[rv.guid])
+              this.selectionMaterials[rv.guid] = this.viewer
+                .getRenderer()
+                .getMaterial(rv)
+          })
+
           this.testMaterialData.color = parseInt(group.color.replace('#', ''), 16)
           this.testMaterialData.opacity = 1
           this.viewer.getRenderer().setMaterial(rvsNodes, this.testMaterialData)
@@ -401,6 +408,7 @@ export class SelectionExtension extends Extension {
       })
     })
   }
+
   public getChangedColorObj() {
     return this.colorChangedObjList
   }

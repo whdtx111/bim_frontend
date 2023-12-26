@@ -488,7 +488,7 @@ function useViewerFiltersIntegration() {
       instance.selection.showObject()
       instance.selection.hideObjects(newVal)
 
-      filters.isolatedObjectIds.value = []
+      //   filters.isolatedObjectIds.value = []
     },
     { immediate: true, flush: 'sync' }
   )
