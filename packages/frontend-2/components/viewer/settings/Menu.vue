@@ -32,6 +32,8 @@
   </Popover>
 </template>
 <script setup lang="ts">
+import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue'
+import { CogIcon } from '@heroicons/vue/24/outline'
 import { useSynchronizedCookie } from '~~/lib/common/composables/reactiveCookie'
 import { useInjectedViewer } from '~~/lib/viewer/composables/setup'
 import { CameraController } from '@speckle/viewer'
