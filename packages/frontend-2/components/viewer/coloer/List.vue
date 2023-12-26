@@ -130,7 +130,8 @@ const removeObjectColors = async () => {
 
 // 重置
 const resetObjectColors = () => {
-  instance.setUserObjectColors([])
+  instance.selection.resetColor()
+  instance.selection.clearChangedColorObj()
   columnColor.value = []
 }
 

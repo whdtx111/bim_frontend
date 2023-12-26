@@ -377,6 +377,7 @@ const setIsolate = (item: any) => {
 
 const setModelColoerList = (newVal: boolean) => {
     instance.selection.resetColor()
+    instance.selection.clearChangedColorObj()
     if (newVal) {
         // 打开时分配颜色
         const arr = columnColor.value
@@ -670,7 +671,8 @@ const exportExcel = async () => {
 const setModelColoer = async () => {
     showTint.value = !showTint.value
     if (!showTint.value) {
-        instance.selection.setUserObjectColors([])
+      instance.selection.resetColor()
+      instance.selection.clearChangedColorObj()
     }
 }
 

@@ -7,7 +7,7 @@
     <ContextMenuItem label="隐藏选中物体" @click="hideObject" />
     <ContextMenuItem label="隔离选中物体" @click="isolatedObject" />
     <ContextMenuItem label="聚焦到选中物体" @click="focusObject" />
-    <ContextMenuItem label="重置" @click="resetFilters" />
+    <ContextMenuItem label="重置" @click="resetEverything" />
   </ContextMenu>
   <ElDialog
     v-model="dialogVisible"
@@ -38,6 +38,10 @@ const {
 } = useFilterUtilities()
 
 const {
+  ui: {
+    columnColor,
+    filters: { selectedObjects }
+  },
   viewer: { instance }
 } = useInjectedViewerState()
 
@@ -61,6 +65,8 @@ const colorpickerArgs = ref({
 })
 // 被操作的id
 const ids = ref()
+
+const selectIds = computed(() => selectedObjects.value.map((obj) => String(obj.id)))
 
 const confirmColor = () => {
   dialogVisible.value = false
@@ -88,6 +94,24 @@ const setState = (data: {
   optionsComponent.value.y = data.optionsComponentY
   ids.value = data.ids
   console.log(data.ids)
+}
+
+const resetEverything = () => {
+  //重置位置
+  instance.selection.resetObject()
+  //重置颜色
+  instance.selection.resetColor()
+  instance.selection.clearChangedColorObj()
+
+  for (const id of ids.value) {
+    delete columnColor.value[id]
+  }
+  const groups = []
+  for (const key in columnColor.value) {
+    groups.push({ objectIds: [key], color: columnColor.value[key] })
+  }
+  instance.selection.setUserObjectColors(groups)
+  resetFilters()
 }
 
 // 对外变量
