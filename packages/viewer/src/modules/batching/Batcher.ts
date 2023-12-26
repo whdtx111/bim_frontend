@@ -1,4 +1,4 @@
-import { generateUUID } from 'three/src/math/MathUtils'
+import { generateUUID } from 'three/src/math/MathUtils.js'
 import MeshBatch from './MeshBatch'
 import LineBatch from './LineBatch'
 import Materials, { FilterMaterialType } from '../materials/Materials'

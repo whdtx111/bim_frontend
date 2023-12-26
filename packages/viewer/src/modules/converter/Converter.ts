@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { generateUUID } from 'three/src/math/MathUtils'
+import { generateUUID } from 'three/src/math/MathUtils.js'
 import { TreeNode, WorldTree } from '../tree/WorldTree'
 import Logger from 'js-logger'
 

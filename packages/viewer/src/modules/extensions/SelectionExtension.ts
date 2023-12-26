@@ -4,7 +4,7 @@ import { ICameraProvider } from './core-extensions/Providers'
 import { NodeRenderView } from '../tree/NodeRenderView'
 import { Material } from 'three'
 import { InputEvent } from '../input/Input'
-import { generateUUID } from 'three/src/math/MathUtils'
+import { generateUUID } from 'three/src/math/MathUtils.js'
 import { IViewer, ObjectLayers, SelectionEvent, ViewerEvent } from '../../IViewer'
 import Materials, {
   DisplayStyle,
