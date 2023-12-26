@@ -205,7 +205,14 @@
           @click="toggleMove()"
         >
           <img
-            src="~~/assets/images/model/moving.svg"
+            v-show="!isMoveEnabled"
+            src="~~/assets/images/model/moving1.svg"
+            class="h-4"
+            alt="Projection"
+          />
+          <img
+            v-show="isMoveEnabled"
+            src="~~/assets/images/model/moving2.svg"
             class="h-4"
             alt="Projection"
           />
@@ -325,7 +332,7 @@ const {
   viewer: { instance }
 } = useInjectedViewerState()
 
-const isMoveEnabled = ref(true)
+const isMoveEnabled = ref(false)
 // import { Share, Star, User } from '@element-plus/icons-vue'
 let lastCategoryTreeWidth = 0
 const tourStage = useTourStageState()
