@@ -12,7 +12,7 @@
             v-for="(item, index) in topNavigation"
             :key="index"
             :class="`text-base font-semibold pb-3 pt-2 mt-3 rounded-t-lg px-3 md:px-3 lg:px-6 truncate ${
-              active === item.index ? 'bg-white text-blue-600 shadow-lg ' : 'text-white'
+              active === item.index ? 'bg-white text-blue-600' : 'text-white'
             } ${item.disabled ? 'cursor-pointer' : 'cursor-no-drop'}`"
             @click="handleSelect(item)"
           >

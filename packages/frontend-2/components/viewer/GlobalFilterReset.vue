@@ -42,6 +42,9 @@ const trackAndResetFilters = () => {
   instance.selection.showObject()
   //重置所有构建位移
   instance.selection.resetAllObject()
+  // 重置颜色
+  instance.selection.resetColor()
+  instance.selection.clearChangedColorObj()
   mp.track('Viewer Action', { type: 'action', name: 'filters', action: 'reset' })
 }
 </script>
