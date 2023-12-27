@@ -136,12 +136,7 @@
       <!-- <ViewerCommentsDirectAddComment v-show="activeControl === 'comments'" /> -->
     </div>
     <!-- 底部按钮组 -->
-    <div
-      :class="`absolute left-1/2 -translate-x-1/2 z-20`"
-      :style="{
-        bottom: tourStage.isShowTable ? tableHeight + 10 + 'px' : '60px'
-      }"
-    >
+    <div :class="`absolute left-1/2 -translate-x-1/2 z-20`" :style="[styleBottom]">
       <!-- Standard viewer controls -->
       <ViewerControlsButtonGroup>
         <!-- Zoom extents -->
@@ -196,7 +191,7 @@
         <!-- Explosion -->
         <ViewerExplodeMenu v-tippy="'爆炸'" />
 
-        <!-- Move -->
+        <!-- 移动 -->
         <ViewerControlsButtonToggle
           v-tippy="movingBoxShortcut"
           flat
@@ -218,6 +213,21 @@
           />
         </ViewerControlsButtonToggle>
 
+        <!-- 测量 -->
+        <ViewerControlsButtonToggle v-tippy="'测量'" flat @click="setMeasure">
+          <img
+            v-show="!isMeasure"
+            src="~~/assets/images/model/measure1.svg"
+            class="h-4"
+            alt="Projection"
+          />
+          <img
+            v-show="isMeasure"
+            src="~~/assets/images/model/measure2.svg"
+            class="h-4"
+            alt="Projection"
+          />
+        </ViewerControlsButtonToggle>
         <!-- Views -->
         <ViewerViewsMenu v-tippy="'摄像机'" />
 
@@ -333,6 +343,8 @@ const {
 } = useInjectedViewerState()
 
 const isMoveEnabled = ref(false)
+const isMeasure = ref(false)
+
 // import { Share, Star, User } from '@element-plus/icons-vue'
 let lastCategoryTreeWidth = 0
 const tourStage = useTourStageState()
@@ -368,6 +380,11 @@ const showTintDialog = ref(false)
 const toggleMove = () => {
   isMoveEnabled.value = !isMoveEnabled.value
   instance.selection.toggleGizmo(isMoveEnabled.value)
+}
+
+const setMeasure = () => {
+  isMeasure.value = !isMeasure.value
+  instance.measurements.enabled = isMeasure.value
 }
 
 const testShortcut = ref(
@@ -522,6 +539,12 @@ const styleComputed = computed(() => {
   const right = categoryTreeWidth.value + 12
   return {
     right: right < 0 ? 0 : right + 'px'
+  }
+})
+
+const styleBottom = computed(() => {
+  return {
+    bottom: tourStage.value.isShowTable ? tableHeight.value + 10 + 'px' : '60px'
   }
 })
 </script>
