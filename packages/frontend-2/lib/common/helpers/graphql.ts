@@ -54,7 +54,7 @@ export function getCacheId(typeName: string, id: string) {
     __typename: typeName,
     id
   })
-  if (!cachedId) throw new Error('Unable to build Apollo cache ID')
+  if (!cachedId) throw new Error('无法建立缓存ID')
 
   return cachedId
 }
@@ -113,7 +113,7 @@ export function convertThrowIntoFetchResult(
  */
 export function getFirstErrorMessage(
   errs: readonly GraphQLError[] | undefined | null,
-  fallbackMessage = 'An unexpected issue occurred'
+  fallbackMessage = '发生意外问题'
 ): string {
   return errs?.[0]?.message || fallbackMessage
 }
@@ -156,9 +156,7 @@ export function updateCacheByFilter<TData, TVariables = unknown>(
   const logger = useLogger()
 
   if (!fragment && !query) {
-    throw new Error(
-      'Either fragment or query must be specified to be able to find cached data to update'
-    )
+    throw new Error('必须指定片段或查询，以便能够找到要更新的缓存数据')
   }
 
   const readData = (): TData | null => {
@@ -194,13 +192,13 @@ export function updateCacheByFilter<TData, TVariables = unknown>(
   } catch (e: unknown) {
     if (e instanceof Error) {
       // Invalid fragment - throw always
-      if (e.message.toLowerCase().includes('no fragment named')) {
+      if (e.message.toLowerCase().includes('没有命名的片段')) {
         throw e
       }
     }
 
     if (ignoreCacheErrors) {
-      logger.warn('Failed Apollo cache update:', e)
+      logger.warn('缓存更新失败:', e)
       return false
     }
     throw e
