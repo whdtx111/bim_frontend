@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2023-12-20 10:08:53
+ * @lastTime : 2023-12-28 15:03:41
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -244,5 +244,21 @@ export class Categorize extends Extension {
   /** Simple utility easing function */
   private easeInOutQuint(x: number): number {
     return x < 0.5 ? 16 * x * x * x * x * x : 1 - Math.pow(-2 * x + 2, 5) / 2
+  }
+
+  public decompose(objectIds: string[]) {
+    objectIds.forEach((item) => {
+      const nodes: any = this.WTI.findId(item.objectId)
+      nodes.forEach((node: TreeNode) => {
+        const rvsNodes = this.WTI.getRenderTree()
+          .getRenderViewNodesForNode(node, node)
+          .map((rvNode) => rvNode.model.renderView)
+        console.log(rvsNodes)
+        rvsNodes.forEach((rvs) => {
+          const batchObject = this.viewer.getRenderer().getObject(rvs)
+          batchObject.transformTRS(new Vector3(), undefined, undefined, undefined)
+        })
+      })
+    })
   }
 }
