@@ -107,7 +107,8 @@ const {
 const {
   viewer: { instance },
   ui: {
-    filters: { selectedObjects }
+    filters: { selectedObjects },
+    decomposeObjectIds
   },
   resources: {
     response: { resourceItems, project }
@@ -164,10 +165,35 @@ watch(resourceItems, async () => {
 
       // 设置全选
       setDefaultCheckedKeys.value = getAllIds(trees, 'id') || []
-
       setAllobjId.value = getAllIds(trees, 'objId')
       treeData.value = trees
       flagSet = calculateFlagSet(treeData.value)
+      decomposeObjectIds.value = []
+
+      // 计算一下, 从trees中获取每一个type下的第一个元素的id, 放到数组decomposeList中
+      for (const model of trees) {
+        // model层
+        if (model.children && model.children.length > 0) {
+          for (const category of model.children) {
+            //"category"层
+            if (category.children && category.children.length > 0) {
+              for (const family of category.children) {
+                // "family"层
+                if (family.children && family.children.length > 0) {
+                  for (const type of family.children) {
+                    // "type"层
+                    if (type.children && type.children.length > 0) {
+                      for (const element of type.children) {
+                        decomposeObjectIds.value.push(element.objId)
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
     //如果treeData.value list只有一个对象 则默认展开
     if (treeData.value.length === 1) {

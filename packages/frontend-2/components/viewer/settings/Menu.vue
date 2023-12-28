@@ -27,6 +27,10 @@
             {{ localViewerSettings.turntableMode ? 'ON' : 'OFF' }}
           </FormButton>
         </div>
+        <div class="text-sm text-foreground-2 text-left">调试用</div>
+        <div class="flex items-center space-x-2 w-44">
+          <FormButton size="xs" @click="decompose()">录入objidList</FormButton>
+        </div>
       </PopoverPanel>
     </Transition>
   </Popover>
@@ -35,9 +39,15 @@
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue'
 import { CogIcon } from '@heroicons/vue/24/outline'
 import { useSynchronizedCookie } from '~~/lib/common/composables/reactiveCookie'
-import { useInjectedViewer } from '~~/lib/viewer/composables/setup'
+import {
+  useInjectedViewer,
+  useInjectedViewerState
+} from '~~/lib/viewer/composables/setup'
 import { CameraController } from '@speckle/viewer'
 
+const {
+  ui: { decomposeObjectIds }
+} = useInjectedViewerState()
 type ViewerUserSettings = {
   turntableMode: boolean
 }
@@ -68,6 +78,11 @@ const toggleTurntableMode = () => {
   } else {
     setViewerCameraHandlerControlsMaxPolarAngle(Math.PI)
   }
+}
+
+const decompose = () => {
+  console.log(decomposeObjectIds.value)
+  instance.categorize.decompose(decomposeObjectIds.value)
 }
 
 onMounted(() => {
