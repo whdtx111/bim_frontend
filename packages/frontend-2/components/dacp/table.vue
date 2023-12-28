@@ -659,7 +659,6 @@ const exportExcel = async () => {
   //展示用表头
   const transformedData = [tableData.filterHeader.map((item: any) => item.name)]
   const colorRowNumber: number[] = []
-  debugger
   //如果是分类成组状态,
   if (
     classifyStatus.value.type &&
