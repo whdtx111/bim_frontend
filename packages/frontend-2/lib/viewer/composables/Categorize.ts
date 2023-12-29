@@ -2,9 +2,9 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2023-12-28 15:03:41
+ * @lastTime : 2023-12-29 11:23:08
  * @LastAuthor : Do not edit
- * @文件路径 : /lib/viewer/composables/Categorize.ts
+ * @文件路径 : /packages/frontend-2/lib/viewer/composables/Categorize.ts
  */
 import { Vector3 } from '@speckle/viewer'
 import { BatchObject } from '@speckle/viewer'
@@ -248,7 +248,7 @@ export class Categorize extends Extension {
 
   public decompose(objectIds: string[]) {
     objectIds.forEach((item) => {
-      const nodes: any = this.WTI.findId(item.objectId)
+      const nodes: any = this.WTI.findId(item)
       nodes.forEach((node: TreeNode) => {
         const rvsNodes = this.WTI.getRenderTree()
           .getRenderViewNodesForNode(node, node)
@@ -256,7 +256,7 @@ export class Categorize extends Extension {
         console.log(rvsNodes)
         rvsNodes.forEach((rvs) => {
           const batchObject = this.viewer.getRenderer().getObject(rvs)
-          batchObject.transformTRS(new Vector3(), undefined, undefined, undefined)
+          batchObject.transformTRS(new Vector3(0,0,10), undefined, undefined, undefined)
         })
       })
     })
