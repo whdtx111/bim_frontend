@@ -29,7 +29,12 @@
         </div>
         <div class="text-sm text-foreground-2 text-left">调试用</div>
         <div class="flex items-center space-x-2 w-44">
-          <FormButton size="xs" @click="decompose()">录入objidList</FormButton>
+          <FormButton size="xs" @click="decomposeAll()">录入全objid</FormButton>
+        </div>
+        <div class="flex items-center space-x-2 w-44">
+          <FormButton size="xs" @click="decomposeFamily()">
+            录入[faimly]objid
+          </FormButton>
         </div>
       </PopoverPanel>
     </Transition>
@@ -80,9 +85,13 @@ const toggleTurntableMode = () => {
   }
 }
 
-const decompose = () => {
-  console.log(decomposeObjectIds.value)
-  instance.categorize.decompose(decomposeObjectIds.value)
+const decomposeAll = () => {
+  console.log(decomposeObjectIds.value['all'])
+  instance.categorize.decompose(decomposeObjectIds.value['all'])
+}
+const decomposeFamily = () => {
+  console.log(decomposeObjectIds.value['family'])
+  instance.categorize.decompose(decomposeObjectIds.value['family'])
 }
 
 onMounted(() => {

@@ -258,7 +258,8 @@ export type InjectableViewerState = Readonly<{
     viewerBusy: WritableComputedRef<boolean>
     selection: Ref<Nullable<Vector3>>
     categoryTreeWidth: Ref<number>
-    decomposeObjectIds: Ref<string[]>
+
+    decomposeObjectIds: Ref<{ string: string[] }>
     attributeHeight: Ref<number>
     minattributeHeight: Ref<number>
     tableHeight: Ref<number>
@@ -839,7 +840,7 @@ function setupInterfaceState(
 
   const highlightedObjectIds = ref([] as string[])
   const spotlightUserSessionId = ref(null as Nullable<string>)
-  const decomposeObjectIds = ref([] as string[])
+  const decomposeObjectIds = ref({} as { string: string[] })
   const lightConfig = ref(DefaultLightConfiguration)
   const explodeFactor = ref(0)
   const selection = ref(null as Nullable<Vector3>)
