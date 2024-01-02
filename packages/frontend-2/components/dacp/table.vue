@@ -668,39 +668,7 @@ const exportExcel = async () => {
     for (const oneGroup of list) {
       //第一行 第一个,第二个单元格显示 分组的表头属性和数量(children.length)
       const titleRow = []
-      const headerName = tableData.filterHeader.find(
-        (x) => x.value === classifyStatus.value.header
-      ).name
-      titleRow.push(headerName + ': ' + oneGroup[classifyStatus.value.header])
-      titleRow.push('数量:' + String(oneGroup.children.length))
-      for (let index = 0; index < headers.length - 2; index++) {
-        titleRow.push('')
-      }
-      transformedData.push(titleRow)
-      colorRowNumber.push(transformedData.length - 1)
-
-      //后面直接展示chiled中内容
-      transformedData.push(
-        ...oneGroup.children.map((obj: { [x: string]: any }) =>
-          headers.map((header) => {
-            if (obj[header]) {
-              return obj[header]
-            } else {
-              return ''
-            }
-          })
-        )
-      )
-    }
-  } else if (
-    classifyStatus.value.type &&
-    classifyStatus.value.type === '1' &&
-    classifyStatus.value.header
-  ) {
-    for (const oneGroup of list) {
-      //第一行 显示名称 显示数量(children.length)
-      const titleRow = []
-      titleRow.push('名称: ' + oneGroup.family)
+      titleRow.push(oneGroup.titleName)
       titleRow.push('数量:' + String(oneGroup.children.length))
       for (let index = 0; index < headers.length - 2; index++) {
         titleRow.push('')
