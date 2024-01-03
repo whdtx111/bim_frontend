@@ -1,5 +1,5 @@
 import Stats from 'three/examples/jsm/libs/stats.module.js'
-
+import * as THREE from 'three'
 import EventEmitter from './EventEmitter'
 
 import { Clock, Texture } from 'three'
@@ -59,6 +59,35 @@ export class Viewer extends EventEmitter implements IViewer {
   /** Gets the World object. Currently it's used for info mostly */
   public get World(): World {
     return this.world
+  }
+
+  public getFaceLength() {
+    const _scene = this.speckleRenderer.scene
+    const _length = this.countGeometryFaces(_scene)
+    console.log(_length)
+  }
+
+  public countGeometryFaces(object) {
+    let faceCount = 0
+
+    if (object instanceof THREE.Mesh && object.geometry !== undefined) {
+      // 如果对象是网格并且包含几何体信息
+      const geometry = object.geometry
+      if (geometry instanceof THREE.BufferGeometry) {
+        const index = geometry.index
+        if (index !== null) {
+          faceCount += index.count / 3
+        } else {
+          faceCount += geometry.attributes.position.array.length / 9
+        }
+      } else {
+        faceCount += geometry.faces.length
+      }
+    }
+    for (let i = 0; i < object.children.length; ++i) {
+      faceCount += this.countGeometryFaces(object.children[i])
+    }
+    return faceCount
   }
 
   public get Utils(): Utils {
@@ -129,7 +158,9 @@ export class Viewer extends EventEmitter implements IViewer {
     if (params.showStats) {
       this.stats = Stats()
       this.container.prepend(this.stats.dom)
-      this.stats.dom.style.position = 'relative' // Mad CSS skills
+      this.stats.dom.style.position = 'absolute' // Mad CSS skills
+      this.stats.dom.style.bottom = '0' // Mad CSS skills
+      this.stats.dom.style.top = '' // Mad CSS skills
     }
     this.loaders = {}
     this.startupParams = params

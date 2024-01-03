@@ -422,6 +422,8 @@ export class SelectionExtension extends Extension {
     let list: any[] = []
     ids.forEach((item) => {
       const nodes = this.WTI.findId(item)
+      console.log(nodes)
+      if (!nodes || nodes.length <= 0) return
       nodes.forEach((node: TreeNode) => {
         const rvsNodes = this.WTI.getRenderTree()
           .getRenderViewNodesForNode(node, node)
@@ -446,6 +448,7 @@ export class SelectionExtension extends Extension {
       let list: any[] = []
       ids.forEach((item) => {
         const nodes = this.WTI.findId(item)
+        if (!nodes || nodes.length <= 0) return
         nodes.forEach((node: TreeNode) => {
           const rvsNodes = this.WTI.getRenderTree()
             .getRenderViewNodesForNode(node, node)
@@ -467,6 +470,7 @@ export class SelectionExtension extends Extension {
       let list: any[] = []
       this.hideObjectList.forEach((item) => {
         const nodes = this.WTI.findId(item)
+        if (!nodes || nodes.length <= 0) return
         nodes.forEach((node: TreeNode) => {
           const rvsNodes = this.WTI.getRenderTree()
             .getRenderViewNodesForNode(node, node)
