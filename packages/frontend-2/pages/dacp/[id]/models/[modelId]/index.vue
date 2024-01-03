@@ -52,7 +52,7 @@
         <!-- 右边弹窗 -->
         <Transition
           enter-from-class="opacity-0"
-          enter-active-class="transition duration-1000"
+          enter-active-class="transition duration-500"
         >
           <ViewerSelectionSidebar class="z-20 pt-1" />
         </Transition>
@@ -62,7 +62,12 @@
 
       <!-- 底部表格 -->
       <ClientOnly>
-        <DacpTable />
+        <Transition
+          enter-from-class="opacity-0"
+          enter-active-class="transition duration-500"
+        >
+          <DacpTable />
+        </Transition>
       </ClientOnly>
     </div>
   </ViewerPostSetupWrapper>
