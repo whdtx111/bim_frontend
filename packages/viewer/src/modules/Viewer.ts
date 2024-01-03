@@ -65,6 +65,7 @@ export class Viewer extends EventEmitter implements IViewer {
     const _scene = this.speckleRenderer.scene
     const _length = this.countGeometryFaces(_scene)
     console.log(_length)
+    return _length
   }
 
   public countGeometryFaces(object) {
