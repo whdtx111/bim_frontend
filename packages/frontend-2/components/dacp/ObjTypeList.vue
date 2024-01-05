@@ -1,20 +1,24 @@
 <template>
   <div>
-    <el-select
-      :popper-append-to-body="false"
-      v-model="value"
-      filterable
-      placeholder="请选择"
-      @change="changeList"
-      class="w-full"
-    >
-      <el-option
-        v-for="item in options"
-        :key="item.value"
-        :label="item.label"
-        :value="item.value"
-      ></el-option>
-    </el-select>
+    <div class="w-full px-2">
+      <el-select
+        :popper-append-to-body="false"
+        v-model="value"
+        filterable
+        placeholder="请选择"
+        @change="changeList"
+        :fit-input-width="true"
+        class="w-full"
+      >
+        <el-option
+          v-for="item in options"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value"
+          class="truncate"
+        ></el-option>
+      </el-select>
+    </div>
     <ul class="mt-2" v-loading="loading">
       <li
         v-for="i in objList"
