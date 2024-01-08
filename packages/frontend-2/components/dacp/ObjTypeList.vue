@@ -22,7 +22,7 @@
     <ul class="mt-2" v-loading="loading">
       <li
         v-for="i in objList"
-        :class="`pl-4 py-0.5 hover:bg-primary-muted hover:shadow-md overflow-hidden cursor-pointer ${
+        :class="`pl-4 py-0.5 hover:bg-primary-muted hover:shadow-md cursor-pointer flex space-x-2 items-center truncate ${
           isSelected === i.id ? 'border-primary bg-primary-muted' : 'border-transparent'
         }`"
         @click="setSelection(i)"
