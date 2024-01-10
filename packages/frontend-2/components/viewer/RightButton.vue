@@ -4,10 +4,22 @@
     :options="optionsComponent"
     @close="menuClose"
   >
-    <ContextMenuItem label="隐藏选中物体" @click="hideObject" />
-    <ContextMenuItem label="隔离选中物体" @click="isolatedObject" />
-    <ContextMenuItem label="聚焦到选中物体" @click="focusObject" />
-    <ContextMenuItem label="重置" @click="resetEverything" />
+    <ContextMenuItem v-for="(item, index) in data">
+      <div :key="index" class="w-full flex items-center justify-between px-2 py-1">
+        <span
+          @click="leftClick(item.leftClick)"
+          class="cursor-pointer text-sm text-black hover:text-primary"
+        >
+          {{ item.leftTitle }}
+        </span>
+        <span
+          @click="rigClick(item.rigClick)"
+          class="cursor-pointer text-blue-400 text-xs hover:text-primary"
+        >
+          {{ item.rigTitle }}
+        </span>
+      </div>
+    </ContextMenuItem>
   </ContextMenu>
   <ElDialog
     v-model="dialogVisible"
@@ -31,6 +43,51 @@
 <script setup lang="ts">
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
+
+const leftKey = {
+  HIDEOBJECT: 'HIDEOBJECT',
+  ISOLATEFOBJECT: 'ISOLATEFOBJECT',
+  RESETEVERYTHING: 'RESETEVERYTHING',
+  FOCUSOBJECT: 'FOCUSOBJECT'
+}
+
+const rigKey = {
+  HIDERESET: 'HIDERESET',
+  ISOLATEFRESET: 'ISOLATEFRESET',
+}
+
+const data = [
+  {
+    leftTitle: '隐藏选中物体',
+    leftClick: leftKey.HIDEOBJECT,
+    rigTitle: '重置',
+    rigClick: rigKey.HIDERESET
+  },
+  {
+    leftTitle: '隔离选中物体',
+    leftClick: leftKey.ISOLATEFOBJECT,
+    rigTitle: '重置',
+    rigClick: rigKey.ISOLATEFRESET
+  },
+  {
+    leftTitle: '聚焦到选中物体',
+    leftClick: leftKey.FOCUSOBJECT,
+    rigTitle: '',
+    rigClick: ''
+  },
+  {
+    leftTitle: '位置重置',
+    leftClick: leftKey.RESETEVERYTHING,
+    rigTitle: '',
+    rigClick: ''
+  },
+  {
+    leftTitle: '全部重置',
+    leftClick: leftKey.RESETEVERYTHING,
+    rigTitle: '',
+    rigClick: ''
+  }
+]
 
 const {
   resetFilters,
@@ -73,13 +130,58 @@ const confirmColor = () => {
 }
 
 const hideObject = () => {
-  hiddenObjectIds.value = ids.value
+  hiddenObjectIds.value = [...hiddenObjectIds.value, ...ids.value]
 }
 const isolatedObject = () => {
   isolatedObjectIds.value = ids.value
 }
 const focusObject = () => {
   instance.zoom(ids.value)
+}
+
+const leftClick = (key: string) => {
+  switch (key) {
+    case leftKey.HIDEOBJECT:
+      hideObject()
+      break
+    case leftKey.ISOLATEFOBJECT:
+      isolatedObject()
+      break
+    case leftKey.RESETEVERYTHING:
+      instance.selection.resetObject()
+      break
+    case leftKey.FOCUSOBJECT:
+      focusObject()
+      break
+    default:
+      console.log('未匹配事件')
+  }
+}
+
+const rigClick = (key: string) => {
+  switch (key) {
+    case rigKey.HIDERESET:
+      hideReset()
+      break
+    case rigKey.ISOLATEFRESET:
+      isolatedReset()
+      break
+    default:
+      console.log('未匹配事件')
+  }
+}
+// 隐藏重置
+const hideReset = () => {
+  hiddenObjectIds.value = hiddenObjectIds.value.filter((item) => {
+    return !ids.value.includes(item)
+  })
+}
+
+// 隔离重置
+const isolatedReset = () => {
+  isolatedObjectIds.value = isolatedObjectIds.value.filter((item) => {
+    return !ids.value.includes(item)
+  })
 }
 
 // 打开弹窗
@@ -96,6 +198,7 @@ const setState = (data: {
   console.log(data.ids)
 }
 
+// 全部重置
 const resetEverything = () => {
   //重置位置
   instance.selection.resetObject()
