@@ -105,3 +105,18 @@ export function getAllIds(obj: any[], keyID: string = 'id'): any[] {
 
   return filteredArray
 }
+
+
+//通过一个DataNode对象, 获取他的children以及他的children的children(如果有)的所有objId
+export function getNodeAllObjId(node: any): string[] {
+  const objIds: string[] = []
+  if (node.objId) {
+    objIds.push(node.objId)
+  }
+  if (node.children) {
+    for (const child of node.children) {
+      objIds.push(...getNodeAllObjId(child))
+    }
+  }
+  return objIds
+}

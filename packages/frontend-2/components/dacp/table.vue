@@ -775,7 +775,7 @@ const colorChange = (value: string, scope: any) => {
 }
 // 分组着色
 const groupColorChange = (value: string, single: any) => {
-  if (value) {
+    if (value) {
     const { children, id } = single
     const objectIds = children.map((item: any) => {
       return item.id

@@ -95,7 +95,7 @@ import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
 import { getAllIds } from '~~/lib/viewer/helpers/comments'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import { getCategoryTreeList } from '~~/lib/auth/services/model'
-useInjectedViewerState()
+import { getNodeAllObjId } from '~~/lib/viewer/helpers/comments'
 
 const {
   public: { NUXT_PUBLIC_API_WBE }
@@ -108,7 +108,8 @@ const {
   viewer: { instance },
   ui: {
     filters: { selectedObjects },
-    decomposeObjectIds
+    decomposeObjectIds,
+    treeData
   },
   resources: {
     response: { resourceItems, project }
@@ -121,7 +122,6 @@ const {
 } = useFilterUtilities()
 
 const filterText = ref('')
-const treeData = ref<TreeNode[]>([])
 const treeRef = ref<InstanceType<typeof ElTree>>()
 const dialogTreeVisible = ref(false)
 const elementVisible = ref(false)
@@ -434,20 +434,6 @@ const zoomElement = (node: Node) => {
       })
     }
   }
-}
-
-//通过一个DataNode对象, 获取他的children以及他的children的children(如果有)的所有objId
-const getNodeAllObjId = (node: TreeNode): string[] => {
-  const objIds: string[] = []
-  if (node.objId) {
-    objIds.push(node.objId)
-  }
-  if (node.children) {
-    for (const child of node.children) {
-      objIds.push(...getNodeAllObjId(child))
-    }
-  }
-  return objIds
 }
 
 const defaultProps = {

@@ -106,7 +106,6 @@ const {
 const {
   ui: {
     columnColor,
-    filters: { selectedObjects }
   },
   viewer: { instance }
 } = useInjectedViewerState()
@@ -131,8 +130,6 @@ const colorpickerArgs = ref({
 })
 // 被操作的id
 const ids = ref()
-
-const selectIds = computed(() => selectedObjects.value.map((obj) => String(obj.id)))
 
 watch(
   () => pureColor.value,

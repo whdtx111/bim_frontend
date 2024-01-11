@@ -40,7 +40,15 @@
       </div>
       <div class="flex flex-row items-center">
         <ElIcon
-          v-tippy="'保存着色快照'"
+          v-tippy="'模型隐藏反转'"
+          class="h-6 mx-2 cursor-pointer hover:text-primary"
+          size="24"
+          @click="reversal"
+        >
+          <Refresh />
+        </ElIcon>
+        <ElIcon
+          v-tippy="'保存模型快照'"
           class="h-6 mx-2 cursor-pointer hover:text-primary"
           size="24"
           @click="saveTint"
@@ -335,12 +343,17 @@ import { useClipboard } from '@vueuse/core'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { isMobileDevice } from '~~/lib/common/helpers/utils'
+import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
+import { getAllIds } from '~~/lib/viewer/helpers/comments'
 
 const IsMobileDevice = isMobileDevice()
 const {
-  ui: { categoryTreeWidth, tableHeight },
+  ui: { categoryTreeWidth, tableHeight, treeData },
   viewer: { instance }
 } = useInjectedViewerState()
+const {
+  filters: { isolatedObjectIds, hiddenObjectIds }
+} = useFilterUtilities()
 
 const isMoveEnabled = ref(false)
 const isMeasure = ref(false)
@@ -437,7 +450,17 @@ const copyUrl = () => {
   })
 }
 
-// 保存着色快照
+// 反转
+const reversal = () => {
+  if (hiddenObjectIds.value.length <= 0 || !treeData.value) return
+  const hiddenList = hiddenObjectIds.value
+  let data: any = getAllIds(treeData.value, 'objId')
+  hiddenObjectIds.value = data.filter((item: any) => {
+    return !hiddenList.includes(item)
+  })
+}
+
+// 保存模型快照
 const saveTint = () => {
   showTintDialog.value = true
 }
