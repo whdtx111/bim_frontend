@@ -98,7 +98,8 @@ export class SelectionExtension extends Extension {
     const _list = this.getChangedColorObj().map((item) => {
       return {
         objectIds: [item.objectId],
-        color: item.color
+        color: item.color,
+        alpha: item.alpha
       }
     })
     this.setUserObjectColors(_list)
@@ -293,7 +294,7 @@ export class SelectionExtension extends Extension {
       const _index = this.hideObjectList.indexOf(item.objectId)
       if (_index < 0) {
         this.testMaterialData.color = parseInt(item.color.replace('#', ''), 16)
-        this.testMaterialData.opacity = 1
+        this.testMaterialData.opacity = item.alpha ?? 1
         this.viewer.getRenderer().setMaterial(item.rvs, this.testMaterialData)
       }
     })
@@ -334,7 +335,9 @@ export class SelectionExtension extends Extension {
     this.viewer.requestRender()
   }
 
-  public setUserObjectColors(groups: { objectIds: string[]; color: string }[]) {
+  public setUserObjectColors(
+    groups: { objectIds: string[]; color: string; alpha: number }[]
+  ) {
     if (!groups || groups.length <= 0) {
       this.removeSelection()
       this.resetColor()
@@ -344,6 +347,7 @@ export class SelectionExtension extends Extension {
     const localGroups: {
       objectIds: string[]
       color: string
+      alpha: number
       nodes: TreeNode[]
       rvs: NodeRenderView[]
     }[] = groups.map((g) => {
@@ -366,7 +370,8 @@ export class SelectionExtension extends Extension {
             this.colorChangedObjList.push({
               rvs: rvsNodes,
               objectId: group.objectIds[k],
-              color: group.color
+              color: group.color,
+              alpha: group.alpha ?? 1
             })
           } else {
             this.colorChangedObjList = this.colorChangedObjList.map((item) => {
@@ -374,7 +379,8 @@ export class SelectionExtension extends Extension {
                 return {
                   rvs: rvsNodes,
                   objectId: group.objectIds[k],
-                  color: group.color
+                  color: group.color,
+                  alpha: group.alpha ?? 1
                 }
               } else {
                 return item
@@ -390,7 +396,7 @@ export class SelectionExtension extends Extension {
           })
 
           this.testMaterialData.color = parseInt(group.color.replace('#', ''), 16)
-          this.testMaterialData.opacity = 1
+          this.testMaterialData.opacity = group.alpha ?? 1
           this.viewer.getRenderer().setMaterial(rvsNodes, this.testMaterialData)
           this.viewer.requestRender()
         })
@@ -398,15 +404,36 @@ export class SelectionExtension extends Extension {
     }
   }
 
-  protected resetColor() {
-    this.colorChangedObjList.forEach((item) => {
-      item.rvs.forEach((_item) => {
-        this.viewer
-          .getRenderer()
-          .setMaterial([_item], this.selectionMaterials[_item.guid])
-        this.viewer.requestRender()
+  public resetColor(objectids?: string[]) {
+    if (objectids && objectids.length > 0) {
+      const _list = this.colorChangedObjList.filter((item) => {
+        if (objectids.indexOf(item.objectId) > -1) {
+          return item
+        }
       })
-    })
+      _list.forEach((item) => {
+        item.rvs.forEach((_item) => {
+          this.viewer
+            .getRenderer()
+            .setMaterial([_item], this.selectionMaterials[_item.guid])
+          this.viewer.requestRender()
+        })
+        const _index = this.colorChangedObjList.findIndex((_item) => {
+          return item.objectId === _item.objectId
+        })
+        this.colorChangedObjList.splice(_index, 1)
+      })
+    } else {
+      this.colorChangedObjList.forEach((item) => {
+        item.rvs.forEach((_item) => {
+          this.viewer
+            .getRenderer()
+            .setMaterial([_item], this.selectionMaterials[_item.guid])
+          this.viewer.requestRender()
+        })
+      })
+      this.colorChangedObjList = []
+    }
   }
 
   public getChangedColorObj() {
