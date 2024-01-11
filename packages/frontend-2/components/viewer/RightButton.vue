@@ -48,12 +48,15 @@ const leftKey = {
   HIDEOBJECT: 'HIDEOBJECT',
   ISOLATEFOBJECT: 'ISOLATEFOBJECT',
   RESETEVERYTHING: 'RESETEVERYTHING',
-  FOCUSOBJECT: 'FOCUSOBJECT'
+  FOCUSOBJECT: 'FOCUSOBJECT',
+  RESETOBJECT: 'RESETOBJECT',
+  SHOWCOLORPICKER: 'SHOWCOLORPICKER'
 }
 
 const rigKey = {
   HIDERESET: 'HIDERESET',
   ISOLATEFRESET: 'ISOLATEFRESET',
+  COLORPICKERRESET: 'COLORPICKERRESET'
 }
 
 const data = [
@@ -70,6 +73,12 @@ const data = [
     rigClick: rigKey.ISOLATEFRESET
   },
   {
+    leftTitle: '更改颜色',
+    leftClick: leftKey.SHOWCOLORPICKER,
+    rigTitle: '重置',
+    rigClick: rigKey.COLORPICKERRESET
+  },
+  {
     leftTitle: '聚焦到选中物体',
     leftClick: leftKey.FOCUSOBJECT,
     rigTitle: '',
@@ -77,7 +86,7 @@ const data = [
   },
   {
     leftTitle: '位置重置',
-    leftClick: leftKey.RESETEVERYTHING,
+    leftClick: leftKey.RESETOBJECT,
     rigTitle: '',
     rigClick: ''
   },
@@ -125,6 +134,20 @@ const ids = ref()
 
 const selectIds = computed(() => selectedObjects.value.map((obj) => String(obj.id)))
 
+watch(
+  () => pureColor.value,
+  (val) => {
+    for (const id of ids.value) {
+      columnColor.value[id] = pureColor.value
+    }
+    const groups = []
+    for (const key in columnColor.value) {
+      groups.push({ objectIds: [key], color: columnColor.value[key] })
+    }
+    instance.selection.setUserObjectColors(groups)
+  }
+)
+
 const confirmColor = () => {
   dialogVisible.value = false
 }
@@ -147,15 +170,34 @@ const leftClick = (key: string) => {
     case leftKey.ISOLATEFOBJECT:
       isolatedObject()
       break
-    case leftKey.RESETEVERYTHING:
-      instance.selection.resetObject()
+    case leftKey.SHOWCOLORPICKER:
+      showColorpicker()
       break
     case leftKey.FOCUSOBJECT:
       focusObject()
       break
+    case leftKey.RESETOBJECT:
+      instance.selection.resetObject()
+      break
+    case leftKey.RESETEVERYTHING:
+      resetEverything()
+      break
     default:
       console.log('未匹配事件')
   }
+}
+
+const showColorpicker = () => {
+  if (ids.value.length === 0) {
+    return
+  }
+  if (columnColor.value) {
+    const color = columnColor.value[ids.value[0]]
+    if (color) {
+      pureColor.value = color
+    }
+  }
+  dialogVisible.value = true
 }
 
 const rigClick = (key: string) => {
@@ -166,10 +208,20 @@ const rigClick = (key: string) => {
     case rigKey.ISOLATEFRESET:
       isolatedReset()
       break
+    case rigKey.COLORPICKERRESET:
+      colorPickerReset()
+      break
     default:
       console.log('未匹配事件')
   }
 }
+
+// 重置颜色
+const colorPickerReset = () => {
+  instance.selection.resetColor()
+  instance.selection.clearChangedColorObj()
+}
+
 // 隐藏重置
 const hideReset = () => {
   hiddenObjectIds.value = hiddenObjectIds.value.filter((item) => {
@@ -202,10 +254,8 @@ const setState = (data: {
 const resetEverything = () => {
   //重置位置
   instance.selection.resetObject()
-  //重置颜色
-  instance.selection.resetColor()
-  instance.selection.clearChangedColorObj()
 
+  colorPickerReset()
   for (const id of ids.value) {
     delete columnColor.value[id]
   }
