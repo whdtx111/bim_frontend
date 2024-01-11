@@ -45,9 +45,17 @@ export class WorldTree {
     }
 
     const renderTreeRoot = subtreeId ? this.findSubtree(subtreeId) : this.root
+
+    // TODO:资源加载入口
+    console.log(subtreeId, renderTreeRoot)
+
     const subtreeRootId = renderTreeRoot.model.id
     if (!this.renderTreeInstances[subtreeRootId]) {
-      this.renderTreeInstances[subtreeRootId] = new RenderTree(this, renderTreeRoot)
+      this.renderTreeInstances[subtreeRootId] = new RenderTree(
+        this,
+        // renderTreeRoot.children[0].children[5]
+        renderTreeRoot
+      )
     }
 
     return this.renderTreeInstances[subtreeRootId]
