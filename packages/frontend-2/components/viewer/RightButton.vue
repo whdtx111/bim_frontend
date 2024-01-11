@@ -221,16 +221,12 @@ const colorPickerReset = () => {
 
 // 隐藏重置
 const hideReset = () => {
-  hiddenObjectIds.value = hiddenObjectIds.value.filter((item) => {
-    return !ids.value.includes(item)
-  })
+  hiddenObjectIds.value = []
 }
 
 // 隔离重置
 const isolatedReset = () => {
-  isolatedObjectIds.value = isolatedObjectIds.value.filter((item) => {
-    return !ids.value.includes(item)
-  })
+  isolatedObjectIds.value = []
 }
 
 // 打开弹窗
