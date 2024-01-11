@@ -273,6 +273,8 @@ export class SelectionExtension extends Extension {
       .getRenderer()
       .setMaterial(transparentRvs, this.transparentSelectionMaterialData)
     this.viewer.requestRender()
+
+    console.log(this.selectionMaterials)
   }
 
   protected removeSelection() {
@@ -302,6 +304,7 @@ export class SelectionExtension extends Extension {
     this.viewer.requestRender()
     this.selectionRvs = {}
     // this.selectionMaterials = {}
+    console.log(this.selectionMaterials)
   }
 
   protected applyHover(renderView: NodeRenderView) {
@@ -344,6 +347,9 @@ export class SelectionExtension extends Extension {
       this.colorChangedObjList = []
       return
     }
+
+    console.log(groups)
+
     const localGroups: {
       objectIds: string[]
       color: string
@@ -513,5 +519,61 @@ export class SelectionExtension extends Extension {
       })
       this.hideObjectList = []
     }
+  }
+
+  public changeOpacity(groups: { objectIds: string[]; alpha: number }[]) {
+    if (!groups || groups.length <= 0) {
+      this.removeSelection()
+      this.resetColor()
+      this.colorChangedObjList = []
+      return
+    }
+
+    const localGroups: {
+      objectIds: string[]
+      alpha: number
+      nodes: TreeNode[]
+      rvs: NodeRenderView[]
+    }[] = groups.map((g) => {
+      return { ...g, nodes: [], rvs: [] }
+    })
+
+    for (const group of localGroups) {
+      for (let k = 0; k < group.objectIds.length; k++) {
+        const nodes = this.WTI.findId(group.objectIds[k])
+        nodes.forEach((node: TreeNode) => {
+          const rvsNodes = this.WTI.getRenderTree()
+            .getRenderViewNodesForNode(node, node)
+            .map((rvNode) => rvNode.model.renderView)
+
+          rvsNodes.forEach((rv) => {
+            const _material = this.viewer.getRenderer().getMaterial(rv)
+            this.testMaterialData.opacity = group.alpha ?? 1
+            // this.testMaterialData.color = parseInt(
+            //   (_material as any).color.getHexString(),
+            //   16
+            // )
+            this.viewer.getRenderer().setMaterial([rv], this.testMaterialData)
+            this.viewer.requestRender()
+            if (!this.selectionMaterials[rv.guid])
+              this.selectionMaterials[rv.guid] = _material
+          })
+        })
+      }
+    }
+  }
+
+  public deepClone(obj) {
+    const objClone = Array.isArray(obj) ? [] : {}
+    if (obj && typeof obj === 'object') {
+      for (const key in obj) {
+        if (obj[key] && typeof obj[key] === 'object') {
+          objClone[key] = this.deepClone(obj[key])
+        } else {
+          objClone[key] = obj[key]
+        }
+      }
+    }
+    return objClone
   }
 }
