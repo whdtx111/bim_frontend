@@ -27,6 +27,8 @@ export class WorldTree {
   public static readonly ROOT_ID = 'ROOT'
   private subtreeId: number = 0
 
+  public objectIds: string[] = []
+
   public constructor() {
     this.tree = new TreeModel()
     this._root = this.parse({
@@ -38,6 +40,19 @@ export class WorldTree {
     })
   }
 
+  public flilterObectIds(root: any) {
+    if (root.model.id) this.objectIds.push(root.model.id)
+    if (root.children && root.children.length > 0) {
+      root.children.forEach((item) => {
+        this.flilterObectIds(item)
+      })
+    }
+  }
+
+  public getObjectsIds() {
+    return Array.from(new Set(this.objectIds))
+  }
+
   public getRenderTree(subtreeId?: string): RenderTree {
     if (!this._root) {
       console.error(`WorldTree not initialised`)
@@ -47,7 +62,9 @@ export class WorldTree {
     const renderTreeRoot = subtreeId ? this.findSubtree(subtreeId) : this.root
 
     // TODO:资源加载入口
-    console.log(subtreeId, renderTreeRoot)
+    // console.log(subtreeId, renderTreeRoot)
+    this.flilterObectIds(renderTreeRoot)
+    // console.log(this.getObjectsIds())
 
     const subtreeRootId = renderTreeRoot.model.id
     if (!this.renderTreeInstances[subtreeRootId]) {
@@ -57,6 +74,8 @@ export class WorldTree {
         renderTreeRoot
       )
     }
+
+    // console.log(this.renderTreeInstances[subtreeRootId])
 
     return this.renderTreeInstances[subtreeRootId]
   }

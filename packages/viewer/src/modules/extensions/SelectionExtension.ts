@@ -446,8 +446,14 @@ export class SelectionExtension extends Extension {
     return this.colorChangedObjList
   }
 
-  public clearChangedColorObj() {
-    this.colorChangedObjList = []
+  public clearChangedColorObj(objectids?: string[]) {
+    if (objectids && objectids.length > 0) {
+      this.colorChangedObjList.filter((item) => {
+        if (objectids.indexOf(item.objectId) < 0) return item
+      })
+    } else {
+      this.colorChangedObjList = []
+    }
   }
 
   public hideObjects(ids: string[]) {
@@ -529,6 +535,8 @@ export class SelectionExtension extends Extension {
       return
     }
 
+    this.clearSelection()
+
     const localGroups: {
       objectIds: string[]
       alpha: number
@@ -547,33 +555,15 @@ export class SelectionExtension extends Extension {
             .map((rvNode) => rvNode.model.renderView)
 
           rvsNodes.forEach((rv) => {
-            const _material = this.viewer.getRenderer().getMaterial(rv)
-            this.testMaterialData.opacity = group.alpha ?? 1
-            // this.testMaterialData.color = parseInt(
-            //   (_material as any).color.getHexString(),
-            //   16
-            // )
-            this.viewer.getRenderer().setMaterial([rv], this.testMaterialData)
+            const _material = this.viewer.getRenderer().getMaterial(rv).clone()
+            this.selectionMaterials[rv.guid] = _material
+            _material.opacity = group.alpha
+            _material.transparent = group.alpha === 1 ? false : true
+            this.viewer.getRenderer().setMaterial(rvsNodes, _material)
             this.viewer.requestRender()
-            if (!this.selectionMaterials[rv.guid])
-              this.selectionMaterials[rv.guid] = _material
           })
         })
       }
     }
-  }
-
-  public deepClone(obj) {
-    const objClone = Array.isArray(obj) ? [] : {}
-    if (obj && typeof obj === 'object') {
-      for (const key in obj) {
-        if (obj[key] && typeof obj[key] === 'object') {
-          objClone[key] = this.deepClone(obj[key])
-        } else {
-          objClone[key] = obj[key]
-        }
-      }
-    }
-    return objClone
   }
 }
