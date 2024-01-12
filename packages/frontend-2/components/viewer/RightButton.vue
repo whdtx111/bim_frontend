@@ -215,8 +215,8 @@ const rigClick = (key: string) => {
 
 // 重置颜色
 const colorPickerReset = () => {
-  instance.selection.resetColor()
-  instance.selection.clearChangedColorObj()
+  instance.selection.resetColor(ids.value)
+  instance.selection.clearChangedColorObj(ids.value)
 }
 
 // 隐藏重置
@@ -252,15 +252,9 @@ const resetEverything = () => {
   //重置位置
   instance.selection.resetObject()
 
-  colorPickerReset()
-  for (const id of ids.value) {
-    delete columnColor.value[id]
-  }
-  const groups = []
-  for (const key in columnColor.value) {
-    groups.push({ objectIds: [key], color: columnColor.value[key] })
-  }
-  instance.selection.setUserObjectColors(groups)
+  instance.selection.resetColor()
+  instance.selection.clearChangedColorObj()
+  columnColor.value = []
 }
 
 // 对外变量
