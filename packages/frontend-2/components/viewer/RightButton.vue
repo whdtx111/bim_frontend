@@ -222,11 +222,13 @@ const colorPickerReset = () => {
 // 隐藏重置
 const hideReset = () => {
   hiddenObjectIds.value = []
+  instance.selection.showObject()
 }
 
 // 隔离重置
 const isolatedReset = () => {
   isolatedObjectIds.value = []
+  instance.selection.showObject()
 }
 
 // 打开弹窗
@@ -245,6 +247,8 @@ const setState = (data: {
 
 // 全部重置
 const resetEverything = () => {
+  resetFilters()
+  instance.selection.showObject()
   //重置位置
   instance.selection.resetObject()
 
@@ -257,7 +261,6 @@ const resetEverything = () => {
     groups.push({ objectIds: [key], color: columnColor.value[key] })
   }
   instance.selection.setUserObjectColors(groups)
-  resetFilters()
 }
 
 // 对外变量
