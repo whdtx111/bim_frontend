@@ -62,7 +62,7 @@ export class WorldTree {
     const renderTreeRoot = subtreeId ? this.findSubtree(subtreeId) : this.root
 
     // TODO:资源加载入口
-    // console.log(subtreeId, renderTreeRoot)
+    console.log(subtreeId, renderTreeRoot)
     this.flilterObectIds(renderTreeRoot)
     // console.log(this.getObjectsIds())
 
