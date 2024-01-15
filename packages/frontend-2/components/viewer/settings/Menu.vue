@@ -36,6 +36,9 @@
             录入[faimly]objid
           </FormButton>
         </div>
+        <div class="flex items-center space-x-2 w-44">
+          <FormButton size="xs" @click="hiddenInversion()">测试隐藏反选</FormButton>
+        </div>
       </PopoverPanel>
     </Transition>
   </Popover>
@@ -49,6 +52,11 @@ import {
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
 import { CameraController } from '@speckle/viewer'
+import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
+
+const {
+  filters: { hiddenObjectIds }
+} = useFilterUtilities()
 
 const {
   ui: { decomposeObjectIds }
@@ -66,7 +74,10 @@ const localViewerSettings = useSynchronizedCookie<ViewerUserSettings>(
   }
 )
 
-const { instance } = useInjectedViewer()
+const {
+  instance,
+  metadata: { worldTree }
+} = useInjectedViewer()
 
 const setViewerCameraHandlerControlsMaxPolarAngle = (angle: number) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
@@ -92,6 +103,69 @@ const decomposeAll = () => {
 const decomposeFamily = () => {
   console.log(decomposeObjectIds.value['family'])
   instance.categorize.decompose(decomposeObjectIds.value['family'])
+}
+const hiddenInversion = () => {
+  console.log(worldTree.value)
+  console.log(getRoot(worldTree.value._root))
+  // const data = instance.tree.getObjectsIds()
+  const data = getRoot(worldTree.value.root)
+  const nodeArray = getDebugData(worldTree.value.root)
+  // const data = worldTree.value.objectIds
+  const uniqueArray = [...new Set(data)]
+  //所有不在 hiddenObjectIds.value范围内的id 都应该被归入shouldHide
+  //没有个 hiddenObjectIds.value你的的id 通过parent反向检索, 找出他们的parents存入shouldShow
+  let shouldShow = []
+  for (const hiddenObjId of hiddenObjectIds.value) {
+    shouldShow.push(...findAllParent(nodeArray, hiddenObjId))
+  }
+  //合并
+  shouldShow.push(...hiddenObjectIds.value)
+  //去重
+  shouldShow = [...new Set(shouldShow)]
+  const shouldHide = uniqueArray.filter((id) => !shouldShow.includes(id))
+  //TODO:  张扬看这里
+  instance.selection.showObject(shouldShow)
+  instance.selection.hideObjects(shouldHide)
+  //反向记录隐藏
+  hiddenObjectIds.value = [...shouldHide]
+}
+
+//
+const findAllParent = (nodeArray, nodeID) => {
+  const result = []
+  let node = nodeArray.find((x) => x.model.id == nodeID)
+  while (node && node.parent) {
+    result.push(node.parent.model.id)
+    node = nodeArray.find((x) => x.model.id == node.parent.model.id)
+  }
+  return result
+}
+
+const getDebugData = (node) => {
+  const result = []
+  result.push(node)
+  if (node.children.length > 0) {
+    for (const childNode of node.children) {
+      result.push(...getDebugData(childNode))
+    }
+  }
+  return result
+}
+
+const getRoot = (node) => {
+  if (hiddenObjectIds.value.includes(node.model.id)) {
+    // debugger
+  }
+  const result = []
+  if (node.model.atomic) {
+    result.push(node.model.id)
+  }
+  if (node.children.length > 0) {
+    for (const childNode of node.children) {
+      result.push(...getRoot(childNode))
+    }
+  }
+  return result
 }
 
 onMounted(() => {
