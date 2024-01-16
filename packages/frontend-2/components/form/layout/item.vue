@@ -1,9 +1,9 @@
 <template>
-  <div class="flex flex-row space-x-3 mb-2">
-    <div>
+  <div class="flex items-center flex-row space-x-3 mb-2">
+    <div class="w-16 mr-2">
       {{ name }}
     </div>
-    <div class="flex-1">
+    <div class="flex-1 text-left">
       <slot name="value" />
     </div>
   </div>

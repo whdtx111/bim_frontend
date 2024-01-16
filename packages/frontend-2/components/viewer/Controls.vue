@@ -222,20 +222,7 @@
         </ViewerControlsButtonToggle>
 
         <!-- 测量 -->
-        <ViewerControlsButtonToggle v-tippy="'测量'" flat @click="setMeasure">
-          <img
-            v-show="!isMeasure"
-            src="~~/assets/images/model/measure1.svg"
-            class="h-4"
-            alt="Projection"
-          />
-          <img
-            v-show="isMeasure"
-            src="~~/assets/images/model/measure2.svg"
-            class="h-4"
-            alt="Projection"
-          />
-        </ViewerControlsButtonToggle>
+        <ViewerMeasureMenu v-tippy="'测量'" />
         <!-- Views -->
         <ViewerViewsMenu v-tippy="'摄像机'" />
 
