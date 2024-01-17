@@ -128,6 +128,8 @@ export class RenderTree {
   }
 
   public getRenderableRenderViews(...types: SpeckleType[]): NodeRenderView[] {
+    console.log(this.root)
+
     return this.root
       .all((node: TreeNode): boolean => {
         return (

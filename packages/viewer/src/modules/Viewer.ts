@@ -395,7 +395,8 @@ export class Viewer extends EventEmitter implements IViewer {
 
     if (treeBuilt) {
       const t0 = performance.now()
-      for await (const step of this.speckleRenderer.addRenderTree(loader.resource)) {
+      const renderTree = this.speckleRenderer.addRenderTree(loader.resource)
+      for await (const step of renderTree) {
         step
         if (zoomToObject) {
           const extension = this.getExtension(CameraController)

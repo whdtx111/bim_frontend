@@ -41,7 +41,7 @@ export class WorldTree {
   }
 
   public flilterObectIds(root: any) {
-    if (root.model.id) this.objectIds.push(root.model.id)
+    // if (root.model.id) this.objectIds.push(root.model.id)
     if (root.children && root.children.length > 0) {
       root.children.forEach((item) => {
         this.flilterObectIds(item)
@@ -59,25 +59,25 @@ export class WorldTree {
       return null
     }
 
-    const renderTreeRoot = subtreeId ? this.findSubtree(subtreeId) : this.root
+    const renderTreeRoot = this.getRenderTreeRoot(subtreeId)
 
     // TODO:资源加载入口
-    // console.log(subtreeId, renderTreeRoot)
-    this.flilterObectIds(renderTreeRoot)
-    // console.log(this.getObjectsIds())
 
     const subtreeRootId = renderTreeRoot.model.id
     if (!this.renderTreeInstances[subtreeRootId]) {
-      this.renderTreeInstances[subtreeRootId] = new RenderTree(
-        this,
-        // renderTreeRoot.children[0].children[5]
-        renderTreeRoot
-      )
+      this.renderTreeInstances[subtreeRootId] = new RenderTree(this, renderTreeRoot)
     }
-
-    // console.log(this.renderTreeInstances[subtreeRootId])
-
     return this.renderTreeInstances[subtreeRootId]
+  }
+
+  public getRenderTreeRoot(subtreeId?: string) {
+    const _root = subtreeId ? this.findSubtree(subtreeId) : this.root
+    this.flilterObectIds(_root)
+    return _root
+  }
+
+  public getRenderTreeInstances(renderTree: any) {
+    return new RenderTree(this, renderTree)
   }
 
   private tree: TreeModel
