@@ -1,24 +1,24 @@
 <template>
   <div>
-    <h1 class="block h4 font-bold mb-4">Versions</h1>
+    <h1 class="block h4 font-bold mb-4">版本</h1>
     <div
       v-if="selectedItems.length"
       class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:justify-between sm:items-center"
     >
       <div>
         {{ `${selectedItems.length} version${selectedItems.length > 1 ? 's' : ''}` }}
-        selected
+        选择
       </div>
       <div
         class="flex flex-wrap space-y-2 sm:items-center sm:space-x-2 sm:space-y-0 sm:flex-nowrap"
       >
         <FormButton outlined class="w-full sm:w-auto" @click="selectedItems = []">
-          Clear selection
+          确定选择
         </FormButton>
         <div class="flex space-x-2 w-full sm:w-auto">
           <FormButton class="grow" @click="onBatchMoveTo">Move to</FormButton>
           <FormButton color="danger" class="grow" @click="onBatchDelete">
-            Delete
+            删除
           </FormButton>
         </div>
       </div>
