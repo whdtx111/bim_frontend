@@ -457,6 +457,8 @@ export class SelectionExtension extends Extension {
   }
 
   public hideObjects(ids: string[]) {
+    if (!ids || ids?.length < 0) return
+
     this.hideObjectList = Array.from(new Set([...this.hideObjectList, ...ids]))
     let list: any[] = []
     ids.forEach((item) => {

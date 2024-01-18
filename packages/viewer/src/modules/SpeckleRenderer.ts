@@ -548,15 +548,20 @@ export default class SpeckleRenderer {
     this._needsRender = true
   }
 
-  public async *addRenderTree(subtreeId: string) {
-    this.cancel[subtreeId] = false
+  public async addRenderTreeTest(node: any) {
+    // const _root = this.viewer.getWorldTree().getRenderTreeRoot()
+    const _renderTree = this.viewer
+      .getWorldTree()
+      //   .getRenderTreeInstances(_root.children[0].children[0].children[index ?? 3])
+      .getRenderTreeInstances(node)
+
     const subtreeGroup = new Group()
-    subtreeGroup.name = subtreeId
     subtreeGroup.layers.set(ObjectLayers.STREAM_CONTENT)
     this.rootGroup.add(subtreeGroup)
 
     const generator = this.batcher.makeBatches(
-      this.viewer.getWorldTree().getRenderTree(subtreeId),
+      //   this.viewer.getWorldTree().getRenderTree(subtreeId),
+      _renderTree,
       SpeckleTypeAllRenderables
     )
     let currentBatchCount = 0
@@ -567,11 +572,52 @@ export default class SpeckleRenderer {
         lastBatchCount = currentBatchCount
       }
     }
-
     for await (const batch of generator) {
       if (!batch) continue
 
       this.addBatch(batch, subtreeGroup)
+      if (batch.geometryType === GeometryType.MESH) {
+        this.updateDirectLights()
+      }
+
+      currentBatchCount++
+    }
+    this._renderOverride = null
+    this.updateHelpers()
+
+    /** We'll just update the shadowcatcher after all batches are loaded */
+    this.updateShadowCatcher()
+  }
+
+  public async *addRenderTree(subtreeId: string) {
+    //  TODO : 拦截默认渲染事件
+    // return
+    this.cancel[subtreeId] = false
+
+    const subtreeGroup = new Group()
+    subtreeGroup.name = subtreeId
+    subtreeGroup.layers.set(ObjectLayers.STREAM_CONTENT)
+    this.rootGroup.add(subtreeGroup)
+
+    const generator = this.batcher.makeBatches(
+      this.viewer.getWorldTree().getRenderTree(subtreeId),
+      //   renderTree,
+      SpeckleTypeAllRenderables
+    )
+    let currentBatchCount = 0
+    let lastBatchCount = -1
+    this._renderOverride = () => {
+      if (currentBatchCount > lastBatchCount) {
+        this.pipeline.render()
+        lastBatchCount = currentBatchCount
+      }
+    }
+    for await (const batch of generator) {
+      if (!batch) continue
+
+      this.addBatch(batch, subtreeGroup)
+      console.log(batch)
+
       if (batch.geometryType === GeometryType.MESH) {
         this.updateDirectLights()
       }
