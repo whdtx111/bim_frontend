@@ -5,33 +5,36 @@
       <!-- Heading text w/ actions -->
       <ProjectPageHeaderNew :project="project" class="mb-8" />
       <div class="flex justify-between mb-4">
-        <div class="flex items-center space-x-2">
+        <div class="flex items-center space-x-3">
           <FormButton
-            color="secondary"
+            color="card"
             :icon-left="
               gridOrList === GridListToggleValue.List ? Squares2X2Icon : Bars3Icon
             "
             v-tippy="'交换网格/卡片视图'"
             @click="switchView"
             class="font-semibold"
+            size="lg"
           >
             切换列表视图
           </FormButton>
           <FormButton
             class="font-semibold"
-            color="secondary"
+            color="card"
             :icon-left="CubeIcon"
             :to="allModelsRoute"
+            size="lg"
           >
             全部以3D方式查看
           </FormButton>
           <FormButton
             v-if="canContribute"
-            class="grow"
+            class="rounded-br-lg pl-2 text-base"
             :icon-left="PlusIcon"
             @click="showNewDialog = true"
+            size="lg"
           >
-            新增
+            新增模型
           </FormButton>
         </div>
         <div>
@@ -40,7 +43,9 @@
             name="模式搜索"
             :show-label="false"
             placeholder="搜索"
+            :customIcon="MagnifyingGlassIcon"
             color="foundation"
+            size="lg"
             wrapper-classes="grow lg:w-60"
             :show-clear="search !== ''"
             @change="($event) => updateSearchImmediately($event.value)"
@@ -88,7 +93,7 @@ import { useGeneralProjectPageUpdateTracking } from '~~/lib/projects/composables
 import { SpeckleViewer } from '@speckle/shared'
 import { allProjectModelsRoute, modelRoute } from '~~/lib/common/helpers/route'
 import { CubeIcon } from '@heroicons/vue/24/outline'
-import { Bars3Icon, Squares2X2Icon, PlusIcon } from '@heroicons/vue/24/solid'
+import { Bars3Icon, Squares2X2Icon, PlusIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/solid'
 import { GridListToggleValue } from '~~/lib/layout/helpers/components'
 import { debounce } from 'lodash-es'
 import { canModifyModels } from '~~/lib/projects/helpers/permissions'

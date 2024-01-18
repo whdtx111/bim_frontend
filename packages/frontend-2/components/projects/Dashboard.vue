@@ -42,10 +42,14 @@
             class="w-56 grow md:grow-0"
             fixed-height
           />
-          <FormButton :icon-left="PlusIcon" @click="openNewProject = true" style="width: 88px;" class="text-sm">
-            新增
-          </FormButton>
         </div>
+        <FormButton
+          :icon-left="PlusIcon"
+          @click="openNewProject = true"
+          class="text-sm"
+        >
+          添加项目
+        </FormButton>
       </div>
     </div>
     <div class="font-normal text-sm text-slate-600">项目库 / 全部项目 /</div>

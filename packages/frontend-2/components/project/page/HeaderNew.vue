@@ -49,8 +49,8 @@
           <span class="text-2xl font-semibold">{{ project.commentThreadCount.totalCount || 0 }}</span>
         </div>
         <div class="ml-10 mr-5">
-          <FormButton class="mx-2" @click="dialogOpen = true">
-            {{ project.role === 'stream:owner' ? '管理' : '查看' }}
+          <FormButton class="mx-2 font-semibold" :icon-left="UsersIcon" @click="dialogOpen = true">
+            {{ project.role === 'stream:owner' ? '管理团队' : '查看' }}
           </FormButton>
         </div>
         <UserAvatarGroup :users="teamUsers" class="max-w-[104px]" />
@@ -61,7 +61,7 @@
 <script setup lang="ts">
 import { graphql } from '~~/lib/common/generated/gql'
 import { PencilIcon } from '@heroicons/vue/20/solid'
-import { InformationCircleIcon } from '@heroicons/vue/24/outline'
+import { UsersIcon } from '@heroicons/vue/24/outline'
 import {
   ProjectPageProjectHeaderFragment,
   ProjectUpdateInput
