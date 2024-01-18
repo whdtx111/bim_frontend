@@ -15,7 +15,7 @@
         {{ selectorPlaceholder }}
       </template>
       <template v-else>
-        {{ multiple ? 'Select projects' : 'Select a project' }}
+        {{ multiple ? '选择项目' : '选择一个项目' }}
       </template>
     </template>
     <template #something-selected="{ value }">
