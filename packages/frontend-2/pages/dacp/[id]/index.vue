@@ -3,29 +3,80 @@
     <div v-if="project">
       <ProjectsInviteBanner v-if="invite" :invite="invite" :show-stream-name="false" />
       <!-- Heading text w/ actions -->
-      <ProjectPageHeader :project="project" class="mb-8" />
-      <!-- Stats blocks -->
-      <div class="flex flex-col md:flex-row space-y-2 md:space-x-4 mb-14">
-        <ProjectPageStatsBlockTeam
-          :project="project"
-          class="shadow hover:shadow-xl w-full md:w-72 transition"
-        />
-        <div class="grow hidden md:flex"></div>
-        <div class="grid grid-cols-3 gap-2">
-          <ProjectPageStatsBlockVersions :project="project" />
-          <ProjectPageStatsBlockModels :project="project" />
-          <ProjectPageStatsBlockComments :project="project" />
+      <ProjectPageHeaderNew :project="project" class="mb-8" />
+      <div class="flex justify-between mb-4">
+        <div class="flex items-center space-x-2">
+          <FormButton
+            color="secondary"
+            :icon-left="
+              gridOrList === GridListToggleValue.List ? Squares2X2Icon : Bars3Icon
+            "
+            v-tippy="'交换网格/卡片视图'"
+            @click="switchView"
+            class="font-semibold"
+          >
+            切换列表视图
+          </FormButton>
+          <FormButton
+            class="font-semibold"
+            color="secondary"
+            :icon-left="CubeIcon"
+            :to="allModelsRoute"
+          >
+            全部以3D方式查看
+          </FormButton>
+          <FormButton
+            v-if="canContribute"
+            class="grow"
+            :icon-left="PlusIcon"
+            @click="showNewDialog = true"
+          >
+            新增
+          </FormButton>
+        </div>
+        <div>
+          <FormTextInput
+            v-model="search"
+            name="模式搜索"
+            :show-label="false"
+            placeholder="搜索"
+            color="foundation"
+            wrapper-classes="grow lg:w-60"
+            :show-clear="search !== ''"
+            @change="($event) => updateSearchImmediately($event.value)"
+            @update:model-value="updateDebouncedSearch"
+          ></FormTextInput>
         </div>
       </div>
-      <div class="flex flex-col space-y-14">
-        <!-- Latest models -->
-        <ProjectPageLatestItemsModels :project="project" />
-        <!-- Latest comments -->
-        <ProjectPageLatestItemsComments :project="project" />
-        <!-- More actions -->
-        <!-- <ProjectPageMoreActions /> -->
-      </div>
+      <ProjectPageLatestItems
+        :count="project.modelCount.totalCount"
+        :title="title"
+        :see-all-url="allProjectModelsRoute(project.id)"
+        hide-heading-bottom-margin
+      >
+        <template #default>
+          <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
+          <ProjectPageModelsListView
+            v-if="gridOrList === GridListToggleValue.List"
+            :search="debouncedSearch"
+            :project="project"
+            disable-pagination
+            @update:loading="queryLoading = $event"
+            @clear-search=";(search = ''), updateSearchImmediately()"
+          />
+          <ProjectPageModelsCardView
+            v-if="gridOrList === GridListToggleValue.Grid"
+            :search="debouncedSearch"
+            :project="project"
+            disable-pagination
+            @update:loading="queryLoading = $event"
+            @clear-search=";(search = ''), updateSearchImmediately()"
+          />
+        </template>
+      </ProjectPageLatestItems>
+      <ProjectPageLatestItemsComments :project="project" class="mt-8"/>
     </div>
+    <ProjectPageModelsNewDialog v-model:open="showNewDialog" :project-id="projectId" />
   </div>
 </template>
 <script setup lang="ts">
@@ -34,6 +85,14 @@ import { Optional } from '@speckle/shared'
 import { graphql } from '~~/lib/common/generated/gql'
 import { projectPageQuery } from '~~/lib/projects/graphql/queries'
 import { useGeneralProjectPageUpdateTracking } from '~~/lib/projects/composables/projectPages'
+import { SpeckleViewer } from '@speckle/shared'
+import { allProjectModelsRoute, modelRoute } from '~~/lib/common/helpers/route'
+import { CubeIcon } from '@heroicons/vue/24/outline'
+import { Bars3Icon, Squares2X2Icon, PlusIcon } from '@heroicons/vue/24/solid'
+import { GridListToggleValue } from '~~/lib/layout/helpers/components'
+import { debounce } from 'lodash-es'
+import { canModifyModels } from '~~/lib/projects/helpers/permissions'
+import { useProjectPageItemViewType } from '~~/lib/projects/composables/projectPages'
 
 graphql(`
   fragment ProjectPageProject on Project {
@@ -54,6 +113,16 @@ definePageMeta({
   middleware: ['require-valid-project']
 })
 
+const viewType = ref(GridListToggleValue.Grid)
+const search = ref('')
+const debouncedSearch = ref('')
+const showLoadingBar = ref(false)
+const showNewDialog = ref(false)
+const queryLoading = ref(false)
+const title = ref('模型')
+
+const gridOrList = useProjectPageItemViewType(title.value)
+
 const route = useRoute()
 const projectId = computed(() => route.params.id as string)
 useGeneralProjectPageUpdateTracking({ projectId }, { notifyOnProjectUpdate: true })
@@ -70,6 +139,40 @@ const { result: projectPageResult } = useQuery(
   })
 )
 
+const updateDebouncedSearch = debounce(() => {
+  debouncedSearch.value = search.value.trim()
+}, 500)
+
+const updateSearchImmediately = (val?: string) => {
+  updateDebouncedSearch.cancel()
+  debouncedSearch.value = (val ?? search.value).trim()
+}
+
+const switchView = () => {
+  const newVal =
+    gridOrList.value === GridListToggleValue.Grid
+      ? GridListToggleValue.List
+      : GridListToggleValue.Grid
+  gridOrList.value = newVal
+}
+
+const allModelsRoute = computed(() => {
+  const resourceIdString = SpeckleViewer.ViewerRoute.resourceBuilder()
+    .addAllModels()
+    .toString()
+  return modelRoute(projectId.value, resourceIdString)
+})
+
+const canContribute = computed(() =>
+  canModifyModels(projectPageResult.value?.project as any)
+)
 const project = computed(() => projectPageResult.value?.project)
 const invite = computed(() => projectPageResult.value?.projectInvite)
+
+watch(search, (newVal) => {
+  if (newVal) showLoadingBar.value = true
+  else showLoadingBar.value = false
+})
+
+watch(queryLoading, (newVal) => (showLoadingBar.value = newVal))
 </script>

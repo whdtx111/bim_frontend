@@ -6,9 +6,9 @@
       class="h-32"
     />
     <div class="text-sm">
-      <slot>No items matching your search query found!</slot>
+      <slot>没有找到与您的搜索查询匹配的项目!</slot>
     </div>
-    <FormButton size="sm" @click="() => $emit('clear-search')">Clear Search</FormButton>
+    <FormButton size="sm" @click="() => $emit('clear-search')">重新搜索</FormButton>
   </div>
 </template>
 <script setup lang="ts">

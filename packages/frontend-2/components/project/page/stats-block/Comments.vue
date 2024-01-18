@@ -3,7 +3,7 @@
     <template #top>
       <div class="flex space-x-1.5 items-center">
         <ChatBubbleOvalLeftIcon class="h-5 w-5" />
-        <span class="text-sm">线程</span>
+        <span class="text-sm">讨论</span>
       </div>
     </template>
     <template #bottom>

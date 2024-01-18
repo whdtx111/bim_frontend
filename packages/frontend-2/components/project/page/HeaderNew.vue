@@ -1,11 +1,10 @@
 <template>
-  <div>
+  <div class="bg-foundation rounded-lg p-4 shadow">
     <div
-      class="relative mb-3 mt-10 flex flex-col space-y-4 sm:space-y-0 sm:flex-row sm:items-center sm:justify-between"
+      class="relative flex flex-col space-y-4 sm:space-y-0 sm:flex-row sm:items-center sm:justify-between"
     >
       <div class="flex group">
         <label class="max-w-full overflow-hidden">
-          <div class="sr-only">Edit title</div>
           <div
             class="grow-textarea max-w-96 overflow-hidden"
             :data-replicated-value="titleState"
@@ -16,7 +15,8 @@
               v-model="titleState"
               maxlength="512"
               :class="titleInputClasses"
-              placeholder="Please enter a valid title"
+              class="font-semibold"
+              placeholder="请输入有效的标题"
               rows="1"
               spellcheck="false"
               :cols="titleState.length < 20 ? titleState.length : undefined"
@@ -32,54 +32,28 @@
           class="shrink-0 ml-2 mt-3 w-4 h-4 opacity-0 group-hover:opacity-100 transition text-foreground-2"
         />
       </div>
-      <Portal to="navigation">
-        <HeaderNavLink
-          :to="projectRoute(project.id)"
-          :name="project.name"
-        ></HeaderNavLink>
-      </Portal>
-      <!-- Note: commented out until we scope it properly. -->
-      <!-- <Portal to="primary-actions">
-        <div class="flex space-x-4">
-          <FormButton :icon-left="ShareIcon">Share</FormButton>
+      <div class="flex items-center">
+        <div class="flex items-center space-x-1.5 mr-7 ml-4">
+          <img src="~~/assets/images/model/edition.svg" class="h-6" alt="Projection" />
+          <span class="text-lg font-semibold text-slate-400">版本</span>
+          <span class="text-2xl font-semibold">{{ project.versionCount.totalCount || 0 }}</span>
         </div>
-      </Portal> -->
-    </div>
-    <div class="mt-3 flex space-x-2 group">
-      <div class="shrink-0 text-foreground-2">
-        <InformationCircleIcon class="hidden md:inline-block w-5 h-5" />
-      </div>
-      <label>
-        <div class="sr-only">Edit description</div>
-        <div
-          class="grow-textarea"
-          :data-replicated-value="descriptionState"
-          :class="descriptionInputClasses"
-        >
-          <textarea
-            ref="descriptionInput"
-            v-model="descriptionState"
-            :class="[
-              ...descriptionInputClasses,
-              descriptionState ? 'focus:min-w-0' : 'min-w-[280px]'
-            ]"
-            :placeholder="descriptionState ? undefined : '点击添加一段描述.'"
-            :disabled="anyMutationsLoading || !canEdit"
-            rows="1"
-            spellcheck="false"
-            maxlength="1000"
-            :cols="descriptionState.length < 20 ? descriptionState.length : undefined"
-            @keydown="onUpdatableInputKeydown"
-            @blur="save()"
-            @input="onInputChange()"
-          />
+        <div class="flex items-center space-x-1.5 mr-7">
+          <img src="~~/assets/images/model/modelCount.svg" class="h-6" alt="Projection" />
+          <span class="text-lg font-semibold text-slate-400">模型</span>
+          <span class="text-2xl font-semibold">{{ project.modelCount.totalCount || 0 }}</span>
         </div>
-      </label>
-      <div class="shrink-0 ml-2 mt-1 text-foreground-2">
-        <PencilIcon
-          v-if="canEdit"
-          class="w-4 h-4 opacity-0 group-hover:opacity-100 transition text-foreground-2"
-        />
+        <div class="flex items-center space-x-2">
+          <img src="~~/assets/images/model/commentThreadCount.svg" class="h-6" alt="Projection" />
+          <span class="text-lg font-semibold text-slate-400">讨论</span>
+          <span class="text-2xl font-semibold">{{ project.commentThreadCount.totalCount || 0 }}</span>
+        </div>
+        <div class="ml-10 mr-5">
+          <FormButton class="mx-2" @click="dialogOpen = true">
+            {{ project.role === 'stream:owner' ? '管理' : '查看' }}
+          </FormButton>
+        </div>
+        <UserAvatarGroup :users="teamUsers" class="max-w-[104px]" />
       </div>
     </div>
   </div>
@@ -92,6 +66,7 @@ import {
   ProjectPageProjectHeaderFragment,
   ProjectUpdateInput
 } from '~~/lib/common/generated/gql/graphql'
+import { ProjectPageStatsBlockTeamFragment } from '~~/lib/common/generated/gql/graphql'
 import { projectRoute } from '~~/lib/common/helpers/route'
 import { omit, debounce, trim } from 'lodash-es'
 import { isNullOrUndefined, Nullable } from '@speckle/shared'
@@ -112,7 +87,7 @@ graphql(`
 `)
 
 const props = defineProps<{
-  project: ProjectPageProjectHeaderFragment
+  project: any
 }>()
 
 const mp = useMixpanel()
@@ -135,7 +110,7 @@ const descriptionInputClasses = computed(() => [
   ...inputResetClasses.value
 ])
 const titleInputClasses = computed(() => [
-  'h3 tracking-tight border-0 border-b-2 transition focus:border-outline-3 max-w-full',
+  'h4 tracking-tight border-0 border-b-2 transition focus:border-outline-3 max-w-full',
   ...inputResetClasses.value
 ])
 
@@ -214,6 +189,8 @@ const onUpdatableInputKeydown = (e: KeyboardEvent) => {
     descriptionInput.value?.blur()
   }
 }
+
+const teamUsers = computed(() => props.project.team.map((t: any) => t.user))
 
 // Auto-save if editing & no key press for a few seconds
 const onInputChange = debounce(() => {
