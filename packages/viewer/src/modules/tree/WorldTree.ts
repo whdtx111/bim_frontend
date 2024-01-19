@@ -22,12 +22,10 @@ export interface NodeData {
 
 export class WorldTree {
   private renderTreeInstances: { [id: string]: RenderTree } = {}
-  private nodeMaps: { [id: string]: NodeMap } = {}
+  public nodeMaps: { [id: string]: NodeMap } = {}
   private readonly supressWarnings = true
   public static readonly ROOT_ID = 'ROOT'
   private subtreeId: number = 0
-
-  public objectIds: string[] = []
 
   public constructor() {
     this.tree = new TreeModel()
@@ -40,44 +38,19 @@ export class WorldTree {
     })
   }
 
-  public flilterObectIds(root: any) {
-    // if (root.model.id) this.objectIds.push(root.model.id)
-    if (root.children && root.children.length > 0) {
-      root.children.forEach((item) => {
-        this.flilterObectIds(item)
-      })
-    }
-  }
-
-  public getObjectsIds() {
-    return Array.from(new Set(this.objectIds))
-  }
-
   public getRenderTree(subtreeId?: string): RenderTree {
     if (!this._root) {
       console.error(`WorldTree not initialised`)
       return null
     }
 
-    const renderTreeRoot = this.getRenderTreeRoot(subtreeId)
-
-    // TODO:资源加载入口
-
+    const renderTreeRoot = subtreeId ? this.findSubtree(subtreeId) : this.root
     const subtreeRootId = renderTreeRoot.model.id
     if (!this.renderTreeInstances[subtreeRootId]) {
       this.renderTreeInstances[subtreeRootId] = new RenderTree(this, renderTreeRoot)
     }
+
     return this.renderTreeInstances[subtreeRootId]
-  }
-
-  public getRenderTreeRoot(subtreeId?: string) {
-    const _root = subtreeId ? this.findSubtree(subtreeId) : this.root
-    this.flilterObectIds(_root)
-    return _root
-  }
-
-  public getRenderTreeInstances(renderTree: any) {
-    return new RenderTree(this, renderTree)
   }
 
   private tree: TreeModel
@@ -163,6 +136,10 @@ export class WorldTree {
 
   public getAncestors(node: TreeNode): Array<TreeNode> {
     return node.getPath().reverse().slice(1) // We skip the node itself
+  }
+
+  public getInstances(subtree: string): { [id: string]: Record<string, TreeNode> } {
+    return this.nodeMaps[subtree].instances
   }
 
   public walk(predicate: SearchPredicate, node?: TreeNode): void {

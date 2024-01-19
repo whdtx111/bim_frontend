@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { generateUUID } from 'three/src/math/MathUtils.js'
+import { MathUtils } from 'three'
 import { TreeNode, WorldTree } from '../../tree/WorldTree'
 import Logger from 'js-logger'
-import { AsyncPause } from '../../World'
 import { NodeMap } from '../../tree/NodeMap'
 
 export type ConverterResultDelegate = () => Promise<void>
@@ -227,7 +226,7 @@ export default class SpeckleConverter {
   }
 
   private getNodeId(obj) {
-    if (this.spoofIDs) return generateUUID()
+    if (this.spoofIDs) return MathUtils.generateUUID()
     return obj.id
   }
 
@@ -358,8 +357,18 @@ export default class SpeckleConverter {
     return obj['@geometry'] || obj['geometry']
   }
 
-  private getCompoundId(baseId, parentId) {
-    return baseId + NodeMap.COMPOUND_ID_CHAR + parentId
+  /** We're wasting a few milis here, but it is what it is */
+  private getCompoundId(baseId, counter) {
+    const index = baseId.indexOf(NodeMap.COMPOUND_ID_CHAR)
+    if (index === -1) {
+      return baseId + NodeMap.COMPOUND_ID_CHAR + counter
+    }
+    return baseId.substring(0, index) + NodeMap.COMPOUND_ID_CHAR + counter
+  }
+
+  private getEmptyTransformData(id: string) {
+    // eslint-disable-next-line camelcase
+    return { id, speckle_type: 'Transform', units: 'm', matrix: new Array(16) }
   }
 
   /**
@@ -375,7 +384,7 @@ export default class SpeckleConverter {
    *  It's only looking for 'elements' and 'displayValues'
    *  I think it can be used for RevitInstances as well to replace it's current lookup, but I'm afraid to do it
    */
-  private async displayableLookup(obj, node) {
+  private async displayableLookup(obj, node, instanced) {
     if (this.directNodeConverterExists(obj)) {
       await this.convertToNode(obj, node)
     } else {
@@ -388,16 +397,65 @@ export default class SpeckleConverter {
       for (const entry of entries) {
         const value = await this.resolveReference(entry)
         const valueNode: TreeNode = this.tree.parse({
-          id: this.getNodeId(value),
+          id: this.getCompoundId(value.id, this.instanceCounter++),
           raw: value,
           atomic: false,
           children: [],
-          instanced: true
+          instanced
         })
+
         this.tree.addNode(valueNode, node)
-        await this.displayableLookup(value, valueNode)
+        await this.displayableLookup(value, valueNode, instanced)
       }
     }
+  }
+
+  private async parseInstanceDefinitionGeometry(
+    instanceObj,
+    defGeometry,
+    instanceNode
+  ) {
+    const transformNodeId = MathUtils.generateUUID()
+    let transformData = null
+    /** Legacy form of Transform */
+    if (Array.isArray(instanceObj.transform)) {
+      transformData = this.getEmptyTransformData(transformNodeId)
+      transformData.units = instanceObj.units
+      transformData.matrix = instanceObj.transform
+    } else {
+      transformData = instanceObj.transform
+        ? instanceObj.transform
+        : this.getEmptyTransformData(transformNodeId)
+    }
+    const transformNode = this.tree.parse({
+      id: transformNodeId,
+      raw: transformData,
+      atomic: false,
+      children: []
+    })
+    this.tree.addNode(transformNode, instanceNode)
+
+    const childNode: TreeNode = this.tree.parse({
+      id: this.getCompoundId(defGeometry.id, this.instanceCounter++),
+      raw: defGeometry,
+      atomic: false,
+      children: [],
+      instanced: true
+    })
+    this.tree.addNode(childNode, transformNode)
+
+    await this.displayableLookup(defGeometry, childNode, true)
+  }
+
+  private async parseInstanceElement(instanceObj, elementObj, instanceNode) {
+    const childNode: TreeNode = this.tree.parse({
+      id: this.getNodeId(elementObj),
+      raw: elementObj,
+      atomic: false,
+      children: []
+    })
+    this.tree.addNode(childNode, instanceNode)
+    await this.displayableLookup(elementObj, childNode, false)
   }
 
   private async BlockInstanceToNode(obj, node) {
@@ -405,63 +463,30 @@ export default class SpeckleConverter {
     node.model.raw.definition = definition
     for (const def of this.getBlockDefinitionGeometry(definition)) {
       const ref = await this.resolveReference(def)
-      /** We concatenate the ids to get unique ones */
-      ref.id = this.getCompoundId(ref.id, this.instanceCounter++)
-      const childNode: TreeNode = this.tree.parse({
-        id: this.getNodeId(ref),
-        raw: ref,
-        atomic: false,
-        children: [],
-        instanced: true
-      })
-      this.tree.addNode(childNode, node)
+      await this.parseInstanceDefinitionGeometry(obj, ref, node)
+    }
 
-      await this.displayableLookup(ref, childNode)
-      const elements = this.getElementsValue(obj)
-      if (elements) {
-        for (const element of elements) {
-          const ref = await this.resolveReference(element)
-          const childNode: TreeNode = this.tree.parse({
-            id: this.getNodeId(ref),
-            raw: ref,
-            atomic: false,
-            children: []
-          })
-          childNode.model.raw.host = obj.id
-          this.tree.addNode(childNode, node)
-          await this.displayableLookup(ref, childNode)
-        }
+    const elements = this.getElementsValue(obj)
+    if (elements) {
+      for (const element of elements) {
+        const elementObj = await this.resolveReference(element)
+        this.parseInstanceElement(obj, elementObj, node)
       }
     }
   }
 
   private async RevitInstanceToNode(obj, node) {
-    const traverseList = async (list, hostId?: string) => {
-      if (!list) return
-      for (const def of list) {
-        const ref = await this.resolveReference(def)
-        /** We concatenate the ids to get unique ones */
-        ref.id = this.getCompoundId(ref.id, this.instanceCounter++)
-        const childNode: TreeNode = this.tree.parse({
-          id: this.getNodeId(ref),
-          raw: ref,
-          atomic: false,
-          children: [],
-          instanced: true
-        })
-        if (hostId) {
-          childNode.model.raw.host = hostId
-        }
-        this.tree.addNode(childNode, node)
-        await this.convertToNode(ref, childNode)
-      }
-    }
     const definition = await this.resolveReference(obj.definition)
     node.model.raw.definition = definition
+    await this.parseInstanceDefinitionGeometry(obj, definition, node)
 
-    await traverseList(this.getElementsValue(definition))
-    await traverseList(this.getDisplayValue(definition))
-    await traverseList(this.getElementsValue(obj), obj.id)
+    const elements = this.getElementsValue(obj)
+    if (elements) {
+      for (const element of elements) {
+        const elementObj = await this.resolveReference(element)
+        this.parseInstanceElement(obj, elementObj, node)
+      }
+    }
   }
 
   private async PointcloudToNode(obj, node) {
@@ -564,7 +589,7 @@ export default class SpeckleConverter {
     }
     textObj['speckle_type'] = 'Objects.Other.Text'
     const textNode: TreeNode = this.tree.parse({
-      id: this.getNodeId(textObj),
+      id: MathUtils.generateUUID(),
       raw: textObj,
       atomic: false,
       children: []

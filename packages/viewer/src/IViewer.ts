@@ -40,7 +40,7 @@ export interface Asset {
  * a .png will work just fine.
  */
 export const DefaultViewerParams: ViewerParams = {
-  showStats: true,
+  showStats: false,
   verbose: false,
   environmentSrc: {
     src: sampleHdri,
@@ -66,7 +66,6 @@ export type SpeckleView = {
   name: string
   id: string
   view: Record<string, unknown>
-  value: string
 }
 
 export type SelectionEvent = {
@@ -139,7 +138,7 @@ export interface IViewer {
 
   getViews(): SpeckleView[]
 
-  loadObject(loader: Loader, priority?: number, zoomToObject?: boolean): Promise<void>
+  loadObject(loader: Loader, zoomToObject?: boolean): Promise<void>
   cancelLoad(url: string, unload?: boolean): Promise<void>
   unloadObject(url: string): Promise<void>
   unloadAll(): Promise<void>

@@ -485,10 +485,19 @@ function useViewerFiltersIntegration() {
 
       const hidable = difference(newVal, oldVal || [])
       const showable = difference(oldVal || [], newVal)
-      instance.selection.showObject()
-      instance.selection.hideObjects(newVal)
 
-      //   filters.isolatedObjectIds.value = []
+      if (hidable.length) {
+        withWatchersDisabled(() => {
+          instance.hideObjects(hidable, stateKey, true)
+          filters.isolatedObjectIds.value = []
+        })
+      }
+      if (showable.length) {
+        withWatchersDisabled(() => {
+          instance.showObjects(showable, stateKey, true)
+          filters.isolatedObjectIds.value = []
+        })
+      }
     },
     { immediate: true, flush: 'sync' }
   )

@@ -23,23 +23,26 @@
 <script setup lang="ts">
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
-import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
+import {
+  useInjectedViewerState,
+  useInjectedViewer
+} from '~~/lib/viewer/composables/setup'
 const {
   resetFilters,
-  filters: { hasAnyFiltersApplied }
+  filters: { hasAnyFiltersApplied, hiddenObjectIds }
 } = useFilterUtilities()
-const {
-  ui: { tableHeight },
-  viewer: { instance }
-} = useInjectedViewerState()
 
+const {
+  ui: { tableHeight }
+} = useInjectedViewerState()
+const { instance } = useInjectedViewer()
 const tourStage = useTourStageState()
 
 const mp = useMixpanel()
 const trackAndResetFilters = () => {
   resetFilters()
   //显示所有构建
-  instance.selection.showObject()
+  hiddenObjectIds.value = []
   //重置所有构建位移
   instance.selection.resetAllObject()
   // 重置颜色

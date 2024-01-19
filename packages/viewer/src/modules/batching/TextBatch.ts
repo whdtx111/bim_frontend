@@ -2,10 +2,18 @@
 import { Box3, Material, Object3D, WebGLRenderer } from 'three'
 
 import { NodeRenderView } from '../tree/NodeRenderView'
-import { AllBatchUpdateRange, Batch, BatchUpdateRange, GeometryType } from './Batch'
+import {
+  AllBatchUpdateRange,
+  Batch,
+  BatchUpdateRange,
+  GeometryType,
+  NoneBatchUpdateRange
+} from './Batch'
 
 import { SpeckleText } from '../objects/SpeckleText'
 import { ObjectLayers } from '../../IViewer'
+import { DrawGroup } from './InstancedMeshBatch'
+import Materials from '../materials/Materials'
 
 export default class TextBatch implements Batch {
   public id: string
@@ -13,7 +21,6 @@ export default class TextBatch implements Batch {
   public renderViews: NodeRenderView[]
   public batchMaterial: Material
   public mesh: SpeckleText
-  private insertedRanges: BatchUpdateRange[] = []
 
   public get bounds(): Box3 {
     return new Box3() //this.mesh.BVH.getBoundingBox(new Box3())
@@ -25,6 +32,17 @@ export default class TextBatch implements Batch {
 
   public get minDrawCalls(): number {
     return 1
+  }
+
+  public get triCount(): number {
+    return this.getCount()
+  }
+
+  public get vertCount(): number {
+    return (
+      this.mesh.textMesh.geometry.attributes.position.count +
+      this.mesh.backgroundMesh?.geometry.attributes.position.count
+    )
   }
 
   public constructor(id: string, subtreeId: string, renderViews: NodeRenderView[]) {
@@ -52,6 +70,10 @@ export default class TextBatch implements Batch {
     return this.mesh.material as Material[]
   }
 
+  public get groups(): DrawGroup[] {
+    return []
+  }
+
   public setBatchMaterial(material: Material) {
     this.batchMaterial = material
   }
@@ -70,6 +92,19 @@ export default class TextBatch implements Batch {
 
   public getVisibleRange(): BatchUpdateRange {
     return AllBatchUpdateRange
+  }
+
+  public getOpaque(): BatchUpdateRange {
+    if (Materials.isOpaque(this.batchMaterial)) return AllBatchUpdateRange
+    return NoneBatchUpdateRange
+  }
+  public getTransparent(): BatchUpdateRange {
+    if (Materials.isTransparent(this.batchMaterial)) return AllBatchUpdateRange
+    return NoneBatchUpdateRange
+  }
+  public getStencil(): BatchUpdateRange {
+    if (this.batchMaterial.stencilWrite === true) return AllBatchUpdateRange
+    return NoneBatchUpdateRange
   }
 
   public setBatchBuffers(...range: BatchUpdateRange[]): void {
@@ -102,7 +137,7 @@ export default class TextBatch implements Batch {
     this.renderViews[0].setBatchData(
       this.id,
       0,
-      this.mesh.textMesh.geometry.index.length / 3
+      this.mesh.textMesh.geometry.index.count / 3
     )
     this.mesh.textMesh.material = this.batchMaterial
   }

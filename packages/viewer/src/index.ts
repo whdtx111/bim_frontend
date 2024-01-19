@@ -61,16 +61,15 @@ import { Loader } from './modules/loaders/Loader'
 import { SpeckleLoader } from './modules/loaders/Speckle/SpeckleLoader'
 import { ObjLoader } from './modules/loaders/OBJ/ObjLoader'
 import { LegacyViewer } from './modules/LegacyViewer'
+import { SpeckleType } from './modules/loaders/GeometryConverter'
 import Input, { InputEvent } from './modules/input/Input'
 import { GeometryType } from './modules/batching/Batch'
 import MeshBatch from './modules/batching/MeshBatch'
-import { NodeRenderView } from './modules/tree/NodeRenderView'
 import SpeckleStandardMaterial from './modules/materials/SpeckleStandardMaterial'
 import SpeckleTextMaterial from './modules/materials/SpeckleTextMaterial'
 import { SpeckleText } from './modules/objects/SpeckleText'
-console.warn = () => {
-  return true
-}
+import { NodeRenderView } from './modules/tree/NodeRenderView'
+
 export {
   Viewer,
   DebugViewer,
@@ -101,6 +100,7 @@ export {
   SpeckleLoader,
   ObjLoader,
   UpdateFlags,
+  SpeckleType,
   Input,
   InputEvent,
   ObjectLayers,

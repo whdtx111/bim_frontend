@@ -146,7 +146,7 @@ export function useFilterUtilities() {
 
   const showObjects = (objectIds: string[]) => {
     filters.hiddenObjectIds.value = difference(filters.hiddenObjectIds.value, objectIds)
-    // instance.showObjects(objectIds, 'utilities', true)
+    // instance.showObjectss(objectIds, 'utilities', true)
   }
 
   /**
@@ -184,7 +184,7 @@ export function useFilterUtilities() {
     filters.propertyFilter.filter.value = null
     filters.propertyFilter.isApplied.value = false
     explodeFactor.value = 0
-    // filters.selectedObjects.value = []
+    filters.selectedObjects.value = []
   }
 
   const waitForAvailableFilter = async (
@@ -221,7 +221,7 @@ export function useFilterUtilities() {
 
 export function useSelectionUtilities() {
   const {
-        filters: { selectedObjects }
+    filters: { selectedObjects }
   } = useInjectedViewerInterfaceState()
   const {
     metadata: { worldTree },

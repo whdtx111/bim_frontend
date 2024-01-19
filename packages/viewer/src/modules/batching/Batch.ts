@@ -1,6 +1,7 @@
 import { Box3, Material, Object3D, WebGLRenderer } from 'three'
 import { FilterMaterialOptions } from '../materials/Materials'
 import { NodeRenderView } from '../tree/NodeRenderView'
+import { DrawGroup } from './InstancedMeshBatch'
 
 export enum GeometryType {
   MESH,
@@ -22,6 +23,9 @@ export interface Batch {
   get drawCalls(): number
   get minDrawCalls(): number
   get materials(): Material[]
+  get groups(): DrawGroup[]
+  get triCount(): number
+  get vertCount(): number
 
   getCount(): number
   setBatchMaterial(material: Material): void
@@ -34,6 +38,9 @@ export interface Batch {
   getRenderView(index: number): NodeRenderView
   getMaterialAtIndex(index: number): Material
   getMaterial(rv: NodeRenderView): Material
+  getOpaque(): BatchUpdateRange
+  getTransparent(): BatchUpdateRange
+  getStencil(): BatchUpdateRange
   onUpdate(deltaTime: number)
   onRender(renderer: WebGLRenderer)
   purge()
@@ -44,10 +51,9 @@ export interface BatchUpdateRange {
   count: number
   material?: Material
   materialOptions?: FilterMaterialOptions
-  id?: string
 }
 
-export const HideAllBatchUpdateRange = {
+export const NoneBatchUpdateRange = {
   offset: 0,
   count: 0
 } as BatchUpdateRange

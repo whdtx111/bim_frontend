@@ -7,14 +7,14 @@
     <ContextMenuItem v-for="(item, index) in data">
       <div :key="index" class="w-full flex items-center justify-between px-2 py-1">
         <span
-          @click="leftClick(item.leftClick)"
           class="cursor-pointer text-sm text-black hover:text-primary"
+          @click="leftClick(item.leftClick)"
         >
           {{ item.leftTitle }}
         </span>
         <span
-          @click="rigClick(item.rigClick)"
           class="cursor-pointer text-blue-400 text-xs hover:text-primary"
+          @click="rigClick(item.rigClick)"
         >
           {{ item.rigTitle }}
         </span>
@@ -104,9 +104,7 @@ const {
 } = useFilterUtilities()
 
 const {
-  ui: {
-    columnColor,
-  },
+  ui: { columnColor },
   viewer: { instance }
 } = useInjectedViewerState()
 
@@ -222,13 +220,11 @@ const colorPickerReset = () => {
 // 隐藏重置
 const hideReset = () => {
   hiddenObjectIds.value = []
-  instance.selection.showObject()
 }
 
 // 隔离重置
 const isolatedReset = () => {
   isolatedObjectIds.value = []
-  instance.selection.showObject()
 }
 
 // 打开弹窗
@@ -248,7 +244,7 @@ const setState = (data: {
 // 全部重置
 const resetEverything = () => {
   resetFilters()
-  instance.selection.showObject()
+  instance.showObjects()
   //重置位置
   instance.selection.resetObject()
 

@@ -57,6 +57,7 @@ import Materials, {
 import { SpeckleMaterial } from './materials/SpeckleMaterial'
 import { SpeckleWebGLRenderer } from './objects/SpeckleWebGLRenderer'
 import { SpeckleTypeAllRenderables } from './loaders/GeometryConverter'
+import SpeckleInstancedMesh from './objects/SpeckleInstancedMesh'
 import { BaseSpecklePass } from './pipeline/SpecklePass'
 
 export class RenderingStats {
@@ -111,7 +112,7 @@ export default class SpeckleRenderer {
   private sunConfiguration: SunLightConfiguration = DefaultLightConfiguration
   private sunTarget: Object3D
   public viewer: Viewer // TEMPORARY
-  private pipeline: Pipeline
+  public pipeline: Pipeline
 
   private _shadowcatcher: Shadowcatcher = null
   private cancel: { [subtreeId: string]: boolean } = {}
@@ -139,7 +140,12 @@ export default class SpeckleRenderer {
   /**********************
    * Bounds and volumes */
   public get sceneBox() {
-    return new Box3().setFromObject(this.allObjects)
+    const bounds: Box3 = new Box3()
+    const batches = this.batcher.getBatches()
+    for (let k = 0; k < batches.length; k++) {
+      bounds.union(batches[k].bounds)
+    }
+    return bounds
   }
 
   public get sceneSphere() {
@@ -197,14 +203,13 @@ export default class SpeckleRenderer {
   }
 
   public set indirectIBLIntensity(value: number) {
+    /** Update envMap intensity for mesh geometry types only */
     const batches = this.batcher.getBatches(undefined, GeometryType.MESH)
     for (let k = 0; k < batches.length; k++) {
-      let material: SpeckleStandardMaterial | SpeckleStandardMaterial[] = (
-        batches[k].renderObject as Mesh
-      ).material as SpeckleStandardMaterial | SpeckleStandardMaterial[]
-      material = Array.isArray(material) ? material : [material]
-      for (let k = 0; k < material.length; k++) {
-        material[k].envMapIntensity = value
+      const materials: SpeckleStandardMaterial[] = batches[k]
+        .materials as SpeckleStandardMaterial[]
+      for (let k = 0; k < materials.length; k++) {
+        materials[k].envMapIntensity = value
       }
     }
   }
@@ -272,16 +277,21 @@ export default class SpeckleRenderer {
       0
     )),
       (this._renderinStats.trisCount = batches.reduce(
-        (a: number, c: Batch) => a + c.getCount(),
+        (a: number, c: Batch) => a + c.triCount,
         0
       )),
-      (this._renderinStats.vertCount = 0),
+      (this._renderinStats.vertCount = batches.reduce(
+        (a: number, c: Batch) => a + c.vertCount,
+        0
+      )),
       (this._renderinStats.batchDetails = batches.map((batch: Batch) => {
         return {
+          type: batch.constructor.name,
+          objCount: batch.renderViews.length,
           drawCalls: batch.drawCalls,
           minDrawCalls: batch.minDrawCalls,
-          tris: batch.getCount(),
-          verts: 0
+          tris: batch.triCount,
+          verts: batch.vertCount
         }
       }))
     return this._renderinStats
@@ -455,39 +465,45 @@ export default class SpeckleRenderer {
       GeometryType.MESH
     ) as MeshBatch[]
     for (let k = 0; k < meshBatches.length; k++) {
-      const speckleMesh: SpeckleMesh = meshBatches[k].renderObject as SpeckleMesh
+      const speckleMesh: SpeckleMesh | SpeckleInstancedMesh = meshBatches[k]
+        .renderObject as SpeckleMesh | SpeckleInstancedMesh
 
       /** Shadowmap depth material does not go thorugh the normal flow.
        * It's onBeforeRender is not getting called That's why we're updating
        * the RTE related uniforms manually here
        */
-      const depthMaterial: SpeckleDepthMaterial =
-        speckleMesh.customDepthMaterial as SpeckleDepthMaterial
-      if (depthMaterial) {
-        depthMaterial.userData.uViewer_low.value.copy(
-          this._renderer.RTEBuffers.shadowViewerLow
-        )
-        depthMaterial.userData.uViewer_high.value.copy(
-          this._renderer.RTEBuffers.shadowViewerHigh
-        )
-        depthMaterial.userData.rteModelViewMatrix.value.copy(
-          this._renderer.RTEBuffers.rteShadowViewModelMatrix
-        )
-        depthMaterial.needsUpdate = true
-      }
+      speckleMesh.traverse((obj: Object3D) => {
+        const depthMaterial: SpeckleDepthMaterial =
+          obj.customDepthMaterial as SpeckleDepthMaterial
+        if (depthMaterial) {
+          depthMaterial.userData.uViewer_low.value.copy(
+            this._renderer.RTEBuffers.shadowViewerLow
+          )
+          depthMaterial.userData.uViewer_high.value.copy(
+            this._renderer.RTEBuffers.shadowViewerHigh
+          )
+          depthMaterial.userData.rteModelViewMatrix.value.copy(
+            this._renderer.RTEBuffers.rteShadowViewModelMatrix
+          )
+          depthMaterial.needsUpdate = true
+        }
+      })
     }
   }
 
   private updateTransforms() {
     const meshBatches = this.batcher.getBatches(undefined, GeometryType.MESH)
     for (let k = 0; k < meshBatches.length; k++) {
-      const meshBatch: SpeckleMesh = meshBatches[k].renderObject as SpeckleMesh
+      const meshBatch: SpeckleMesh | SpeckleInstancedMesh = meshBatches[k]
+        .renderObject as SpeckleMesh | SpeckleInstancedMesh
       meshBatch.updateTransformsUniform()
-      const depthMaterial: SpeckleDepthMaterial =
-        meshBatch.customDepthMaterial as SpeckleDepthMaterial
-      if (depthMaterial) {
-        meshBatch.updateMaterialTransformsUniform(depthMaterial)
-      }
+      meshBatch.traverse((obj: Object3D) => {
+        const depthMaterial: SpeckleDepthMaterial =
+          obj.customDepthMaterial as SpeckleDepthMaterial
+        if (depthMaterial) {
+          meshBatch.updateMaterialTransformsUniform(depthMaterial)
+        }
+      })
     }
   }
 
@@ -539,6 +555,7 @@ export default class SpeckleRenderer {
       if (this.sunConfiguration.shadowcatcher) {
         this._shadowcatcher.render(this._renderer)
       }
+      // console.log('Get transparent time -> ', InstancedMeshBatch.transparentTime)
     }
   }
 
@@ -548,60 +565,16 @@ export default class SpeckleRenderer {
     this._needsRender = true
   }
 
-  public async addRenderTreeTest(node: any) {
-    // const _root = this.viewer.getWorldTree().getRenderTreeRoot()
-    const _renderTree = this.viewer
-      .getWorldTree()
-      //   .getRenderTreeInstances(_root.children[0].children[0].children[index ?? 3])
-      .getRenderTreeInstances(node)
-
-    const subtreeGroup = new Group()
-    subtreeGroup.layers.set(ObjectLayers.STREAM_CONTENT)
-    this.rootGroup.add(subtreeGroup)
-
-    const generator = this.batcher.makeBatches(
-      //   this.viewer.getWorldTree().getRenderTree(subtreeId),
-      _renderTree,
-      SpeckleTypeAllRenderables
-    )
-    let currentBatchCount = 0
-    let lastBatchCount = -1
-    this._renderOverride = () => {
-      if (currentBatchCount > lastBatchCount) {
-        this.pipeline.render()
-        lastBatchCount = currentBatchCount
-      }
-    }
-    for await (const batch of generator) {
-      if (!batch) continue
-
-      this.addBatch(batch, subtreeGroup)
-      if (batch.geometryType === GeometryType.MESH) {
-        this.updateDirectLights()
-      }
-
-      currentBatchCount++
-    }
-    this._renderOverride = null
-    this.updateHelpers()
-
-    /** We'll just update the shadowcatcher after all batches are loaded */
-    this.updateShadowCatcher()
-  }
-
   public async *addRenderTree(subtreeId: string) {
-    //  TODO : 拦截默认渲染事件
-    // return
     this.cancel[subtreeId] = false
-
     const subtreeGroup = new Group()
     subtreeGroup.name = subtreeId
     subtreeGroup.layers.set(ObjectLayers.STREAM_CONTENT)
     this.rootGroup.add(subtreeGroup)
 
     const generator = this.batcher.makeBatches(
+      this.viewer.getWorldTree(),
       this.viewer.getWorldTree().getRenderTree(subtreeId),
-      //   renderTree,
       SpeckleTypeAllRenderables
     )
     let currentBatchCount = 0
@@ -612,12 +585,11 @@ export default class SpeckleRenderer {
         lastBatchCount = currentBatchCount
       }
     }
+
     for await (const batch of generator) {
       if (!batch) continue
 
       this.addBatch(batch, subtreeGroup)
-      console.log(batch)
-
       if (batch.geometryType === GeometryType.MESH) {
         this.updateDirectLights()
       }
@@ -631,6 +603,7 @@ export default class SpeckleRenderer {
       currentBatchCount++
       yield
     }
+
     this._renderOverride = null
     this.updateHelpers()
 
@@ -644,19 +617,21 @@ export default class SpeckleRenderer {
     parent.add(batch.renderObject)
 
     if (batch.geometryType === GeometryType.MESH) {
-      const mesh = batchRenderable as unknown as Mesh
-      const material = mesh.material as SpeckleStandardMaterial
-      batchRenderable.castShadow = !material.transparent
-      batchRenderable.receiveShadow = !material.transparent
-      batchRenderable.customDepthMaterial = new SpeckleDepthMaterial(
-        {
-          depthPacking: RGBADepthPacking
-        },
-        ['USE_RTE', 'ALPHATEST_REJECTION']
-      )
+      batchRenderable.traverse((obj: Object3D) => {
+        if (obj instanceof Mesh) {
+          obj.castShadow = !obj.material.transparent
+          obj.receiveShadow = !obj.material.transparent
+          obj.customDepthMaterial = new SpeckleDepthMaterial(
+            {
+              depthPacking: RGBADepthPacking
+            },
+            ['USE_RTE', 'ALPHATEST_REJECTION']
+          )
+        }
+      })
 
-      const speckleMesh = batchRenderable as SpeckleMesh
-      speckleMesh.BVH.boxHelpers.forEach((helper: Box3Helper) => {
+      const meshRenderable = batchRenderable as SpeckleMesh | SpeckleInstancedMesh
+      meshRenderable.TAS.boxHelpers.forEach((helper: Box3Helper) => {
         this.scene.add(helper)
       })
     }
@@ -938,7 +913,6 @@ export default class SpeckleRenderer {
     const points = []
     for (let k = 0; k < results.length; k++) {
       const rv = this.renderViewFromIntersection(results[k])
-
       if (rv) {
         rvs.push(rv)
         points.push(results[k].point)
@@ -951,20 +925,16 @@ export default class SpeckleRenderer {
     }
 
     const queryResult = []
-    let searchTime = 0
     for (let k = 0; k < rvs.length; k++) {
       const hitId = rvs[k].renderData.id
       const subtreeId = rvs[k].renderData.subtreeId
-      const start = performance.now()
       const hitNode = this.viewer.getWorldTree().findId(hitId, subtreeId)[0]
-      searchTime += performance.now() - start
       let parentNode = hitNode
       while (!parentNode.model.atomic && parentNode.parent) {
         parentNode = parentNode.parent
       }
       queryResult.push({ node: parentNode, point: points[k] })
     }
-    console.warn('Search time -> ', searchTime)
     return queryResult
   }
 
@@ -1020,6 +990,7 @@ export default class SpeckleRenderer {
         if (material.opacity === 0 && this.IGNORE_ZERO_OPACITY_OBJECTS) return null
       }
     }
+
     return rv
   }
 

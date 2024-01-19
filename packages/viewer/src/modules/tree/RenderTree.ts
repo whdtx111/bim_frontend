@@ -2,15 +2,16 @@ import { Box3, Matrix4 } from 'three'
 import { TreeNode, WorldTree } from './WorldTree'
 import Materials from '../materials/Materials'
 import { NodeRenderData, NodeRenderView } from './NodeRenderView'
-import { Geometry } from '../converter/Geometry'
 import Logger from 'js-logger'
 import { GeometryConverter, SpeckleType } from '../loaders/GeometryConverter'
+import { Geometry } from '../converter/Geometry'
 
 export class RenderTree {
   private tree: WorldTree
   private root: TreeNode
   private _treeBounds: Box3 = new Box3()
   private cancel = false
+
   public get treeBounds(): Box3 {
     return this._treeBounds
   }
@@ -42,10 +43,17 @@ export class RenderTree {
         if (node.model.renderView.renderData.geometry.bakeTransform) {
           transform.multiply(node.model.renderView.renderData.geometry.bakeTransform)
         }
-        Geometry.transformGeometryData(
-          node.model.renderView.renderData.geometry,
-          transform
+        if (
+          node.model.instanced &&
+          node.model.renderView.speckleType === SpeckleType.Mesh
         )
+          node.model.renderView.renderData.geometry.transform = transform
+        else {
+          Geometry.transformGeometryData(
+            node.model.renderView.renderData.geometry,
+            transform
+          )
+        }
         node.model.renderView.computeAABB()
         this._treeBounds.union(node.model.renderView.aabb)
       } else if (node.model.renderView.hasMetadata) {
@@ -106,20 +114,16 @@ export class RenderTree {
   }
 
   public computeTransform(node: TreeNode): Matrix4 {
+    /** We don't stack transforms nodes with each other */
+    if (node.model.renderView.speckleType === SpeckleType.Transform)
+      return node.model.renderView.renderData.transform
+
     const transform = new Matrix4()
     const ancestors = this.tree.getAncestors(node)
     for (let k = 0; k < ancestors.length; k++) {
       if (ancestors[k].model.renderView) {
         const renderNode: NodeRenderData = ancestors[k].model.renderView.renderData
-        if (
-          renderNode.speckleType === SpeckleType.RevitInstance ||
-          renderNode.speckleType === SpeckleType.BlockInstance
-        ) {
-          /** Revit Instances *hosted* on other instances do not stack the host's transform */
-          if (k > 0) {
-            const curentAncestorId = ancestors[k].model.raw.id
-            if (ancestors[k - 1].model.raw.host === curentAncestorId) continue
-          }
+        if (renderNode.speckleType === SpeckleType.Transform) {
           transform.premultiply(renderNode.geometry.transform)
         }
       }
@@ -127,18 +131,14 @@ export class RenderTree {
     return transform
   }
 
-  public getRenderableRenderViews(...types: SpeckleType[]): NodeRenderView[] {
-    console.log(this.root)
+  public getInstances() {
+    return this.tree.getInstances(this.root.model.subtreeId)
+  }
 
-    return this.root
-      .all((node: TreeNode): boolean => {
-        return (
-          node.model.renderView !== null &&
-          (node.model.renderView.hasGeometry || node.model.renderView.hasMetadata) &&
-          types.includes(node.model.renderView.renderData.speckleType)
-        )
-      })
-      .map((val: TreeNode) => val.model.renderView)
+  public getRenderableRenderViews(...types: SpeckleType[]): NodeRenderView[] {
+    return this.getRenderableNodes(...types).map(
+      (val: TreeNode) => val.model.renderView
+    )
   }
 
   public getRenderableNodes(...types: SpeckleType[]): TreeNode[] {

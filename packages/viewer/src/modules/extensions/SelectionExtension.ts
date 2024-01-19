@@ -4,25 +4,23 @@ import { ICameraProvider } from './core-extensions/Providers'
 import { NodeRenderView } from '../tree/NodeRenderView'
 import { Material } from 'three'
 import { InputEvent } from '../input/Input'
-import { generateUUID } from 'three/src/math/MathUtils.js'
+import { MathUtils } from 'three'
 import { IViewer, ObjectLayers, SelectionEvent, ViewerEvent } from '../../IViewer'
 import Materials, {
   DisplayStyle,
   MaterialOptions,
   RenderMaterial
 } from '../materials/Materials'
-import { TreeNode, WorldTree } from '../tree/WorldTree'
+import { TreeNode } from '../tree/WorldTree'
 
 export interface SelectionExtensionOptions {
   selectionMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
-  testMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
-  hideMaterialData?: RenderMaterial & DisplayStyle & MaterialOptions
   hoverMaterialData?: RenderMaterial & DisplayStyle & MaterialOptions
 }
 
-const DefaultSelectionExtensionOptions = {
+const DefaultSelectionExtensionOptions: SelectionExtensionOptions = {
   selectionMaterialData: {
-    id: generateUUID(),
+    id: MathUtils.generateUUID(),
     color: 0x047efb,
     opacity: 1,
     roughness: 1,
@@ -31,28 +29,6 @@ const DefaultSelectionExtensionOptions = {
     lineWeight: 1,
     stencilOutlines: true,
     pointSize: 4
-  },
-  testMaterialData: {
-    id: generateUUID(),
-    color: 0x00ff00,
-    opacity: 1,
-    roughness: 1,
-    metalness: 0,
-    vertexColors: false,
-    lineWeight: 1,
-    stencilOutlines: true,
-    pointSize: 4
-  },
-  hideMaterialData: {
-    id: generateUUID(),
-    color: 0xffffff,
-    opacity: 0,
-    roughness: 1,
-    metalness: 0,
-    vertexColors: false,
-    lineWeight: 0,
-    stencilOutlines: false,
-    pointSize: 0
   }
   // hoverMaterialData: {
   //   id: generateUUID(),
@@ -71,7 +47,7 @@ export class SelectionExtension extends Extension {
   public get inject() {
     return [ICameraProvider.Symbol]
   }
-  public WTI: WorldTree
+
   protected selectedNodes: Array<TreeNode> = []
   protected selectionRvs: { [id: string]: NodeRenderView } = {}
   protected selectionMaterials: { [id: string]: Material } = {}
@@ -79,8 +55,6 @@ export class SelectionExtension extends Extension {
   protected hoverRv: NodeRenderView
   protected hoverMaterial: Material
   protected selectionMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
-  protected testMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
-  protected hideMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
   protected hoverMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
   protected transparentSelectionMaterialData: RenderMaterial &
     DisplayStyle &
@@ -89,35 +63,6 @@ export class SelectionExtension extends Extension {
     DisplayStyle &
     MaterialOptions
   protected _enabled = true
-
-  protected colorChangedObjList = []
-
-  public hideObjectList: string[] = []
-
-  public applyChangeColorObject() {
-    const _list = this.getChangedColorObj().map((item) => {
-      return {
-        objectIds: [item.objectId],
-        color: item.color,
-        alpha: item.alpha
-      }
-    })
-    this.setUserObjectColors(_list)
-  }
-
-  public getFilterRvs() {
-    let list: any[] = []
-    this.hideObjectList.forEach((item) => {
-      const nodes = this.WTI.findId(item)
-      nodes.forEach((node: TreeNode) => {
-        const rvsNodes = this.WTI.getRenderTree()
-          .getRenderViewNodesForNode(node, node)
-          .map((rvNode) => rvNode.model.renderView)
-        list = [...list, ...rvsNodes]
-      })
-    })
-    return list
-  }
 
   public get enabled() {
     return this._enabled
@@ -135,14 +80,11 @@ export class SelectionExtension extends Extension {
       .getRenderer()
       .input.on(InputEvent.PointerMove, this.onPointerMove.bind(this))
     this.setOptions(DefaultSelectionExtensionOptions)
-    this.WTI = this.viewer.getWorldTree()
   }
 
   public setOptions(options: SelectionExtensionOptions) {
     this.options = options
     this.selectionMaterialData = Object.assign({}, this.options.selectionMaterialData)
-    this.testMaterialData = Object.assign({}, this.options.testMaterialData)
-    this.hideMaterialData = Object.assign({}, this.options.hideMaterialData)
     this.hoverMaterialData = Object.assign({}, this.options.hoverMaterialData)
     this.transparentSelectionMaterialData = Object.assign(
       {},
@@ -161,6 +103,8 @@ export class SelectionExtension extends Extension {
   }
 
   public selectObjects(ids: Array<string>, multiSelect = false) {
+    if (!this._enabled) return
+
     if (!multiSelect) {
       this.selectedNodes = []
     }
@@ -172,14 +116,39 @@ export class SelectionExtension extends Extension {
     this.applySelection()
   }
 
-  public clearSelection() {
-    this.removeSelection()
-    this.selectedNodes = []
+  public unselectObjects(ids: Array<string>) {
+    if (!this._enabled) return
+
+    const nodes = []
+    for (let k = 0; k < ids.length; k++) {
+      nodes.push(...this.viewer.getWorldTree().findId(ids[k]))
+    }
+    this.clearSelection(nodes)
+  }
+
+  public clearSelection(nodes?: Array<TreeNode>) {
+    if (!nodes) {
+      this.removeSelection()
+      this.selectedNodes = []
+      return
+    }
+
+    const rvs = []
+    nodes.forEach((node: TreeNode) => {
+      rvs.push(
+        ...this.viewer.getWorldTree().getRenderTree().getRenderViewsForNode(node, node)
+      )
+    })
+    this.removeSelection(rvs)
+
+    this.selectedNodes = this.selectedNodes.filter(
+      (node: TreeNode) => !nodes.includes(node)
+    )
   }
 
   protected onObjectClicked(selection: SelectionEvent) {
-    if (selection?.event?.button === 1 || selection?.event?.button === 2) return
     if (!this._enabled) return
+
     if (!selection) {
       this.removeSelection()
       return
@@ -200,7 +169,7 @@ export class SelectionExtension extends Extension {
       return
     }
     this.cameraProvider.setCameraView(
-      [selectionInfo.hits[0].node.model.raw.id as string],
+      [selectionInfo.hits[0].node.model.id as string],
       true
     )
   }
@@ -251,7 +220,6 @@ export class SelectionExtension extends Extension {
       })
     }
 
-    const filterRvs = this.getFilterRvs()
     const rvs = Object.values(this.selectionRvs)
     const opaqueRvs = rvs.filter(
       (value) =>
@@ -259,8 +227,7 @@ export class SelectionExtension extends Extension {
         !(
           this.selectionMaterials[value.guid].transparent &&
           this.selectionMaterials[value.guid].opacity < 1
-        ) &&
-        !filterRvs.find((item) => item.guid === value.guid)
+        )
     )
     const transparentRvs = rvs.filter(
       (value) =>
@@ -268,43 +235,25 @@ export class SelectionExtension extends Extension {
         this.selectionMaterials[value.guid].transparent &&
         this.selectionMaterials[value.guid].opacity < 1
     )
+
     this.viewer.getRenderer().setMaterial(opaqueRvs, this.selectionMaterialData)
     this.viewer
       .getRenderer()
       .setMaterial(transparentRvs, this.transparentSelectionMaterialData)
     this.viewer.requestRender()
-
-    console.log(this.selectionMaterials)
   }
 
-  protected removeSelection() {
+  protected removeSelection(rvs?: Array<NodeRenderView>) {
     this.removeHover()
 
-    const filterRvs = this.getFilterRvs()
-    for (const k in this.selectionRvs) {
-      const _filter = filterRvs.find((item) => {
-        return item.guid === this.selectionRvs[k].guid
-      })
-      if (!_filter) {
-        this.viewer
-          .getRenderer()
-          .setMaterial([this.selectionRvs[k]], this.selectionMaterials[k])
-      }
-    }
-
-    this.colorChangedObjList.forEach((item) => {
-      const _index = this.hideObjectList.indexOf(item.objectId)
-      if (_index < 0) {
-        this.testMaterialData.color = parseInt(item.color.replace('#', ''), 16)
-        this.testMaterialData.opacity = item.alpha ?? 1
-        this.viewer.getRenderer().setMaterial(item.rvs, this.testMaterialData)
+    rvs = rvs ? rvs : Object.values(this.selectionRvs)
+    rvs.forEach((rv: NodeRenderView) => {
+      if (this.selectionRvs[rv.guid]) {
+        this.viewer.getRenderer().setMaterial([rv], this.selectionMaterials[rv.guid])
+        delete this.selectionRvs[rv.guid]
+        delete this.selectionMaterials[rv.guid]
       }
     })
-
-    this.viewer.requestRender()
-    this.selectionRvs = {}
-    // this.selectionMaterials = {}
-    console.log(this.selectionMaterials)
   }
 
   protected applyHover(renderView: NodeRenderView) {
@@ -336,235 +285,5 @@ export class SelectionExtension extends Extension {
     this.hoverRv = null
     this.hoverMaterial = null
     this.viewer.requestRender()
-  }
-
-  public setUserObjectColors(
-    groups: { objectIds: string[]; color: string; alpha: number }[]
-  ) {
-    if (!groups || groups.length <= 0) {
-      this.removeSelection()
-      this.resetColor()
-      this.colorChangedObjList = []
-      return
-    }
-
-    console.log(groups)
-
-    const localGroups: {
-      objectIds: string[]
-      color: string
-      alpha: number
-      nodes: TreeNode[]
-      rvs: NodeRenderView[]
-    }[] = groups.map((g) => {
-      return { ...g, nodes: [], rvs: [] }
-    })
-
-    for (const group of localGroups) {
-      for (let k = 0; k < group.objectIds.length; k++) {
-        const nodes = this.WTI.findId(group.objectIds[k])
-        nodes.forEach((node: TreeNode) => {
-          const rvsNodes = this.WTI.getRenderTree()
-            .getRenderViewNodesForNode(node, node)
-            .map((rvNode) => rvNode.model.renderView)
-
-          const _res = this.colorChangedObjList.find(
-            (item) => item.objectId === group.objectIds[k]
-          )
-
-          if (!_res) {
-            this.colorChangedObjList.push({
-              rvs: rvsNodes,
-              objectId: group.objectIds[k],
-              color: group.color,
-              alpha: group.alpha ?? 1
-            })
-          } else {
-            this.colorChangedObjList = this.colorChangedObjList.map((item) => {
-              if (item.objectId === group.objectIds[k]) {
-                return {
-                  rvs: rvsNodes,
-                  objectId: group.objectIds[k],
-                  color: group.color,
-                  alpha: group.alpha ?? 1
-                }
-              } else {
-                return item
-              }
-            })
-          }
-
-          rvsNodes.forEach((rv) => {
-            if (!this.selectionMaterials[rv.guid])
-              this.selectionMaterials[rv.guid] = this.viewer
-                .getRenderer()
-                .getMaterial(rv)
-          })
-
-          this.testMaterialData.color = parseInt(group.color.replace('#', ''), 16)
-          this.testMaterialData.opacity = group.alpha ?? 1
-          this.viewer.getRenderer().setMaterial(rvsNodes, this.testMaterialData)
-          this.viewer.requestRender()
-        })
-      }
-    }
-  }
-
-  public resetColor(objectids?: string[]) {
-    if (objectids && objectids.length > 0) {
-      const _list = this.colorChangedObjList.filter((item) => {
-        if (objectids.indexOf(item.objectId) > -1) {
-          return item
-        }
-      })
-      _list.forEach((item) => {
-        item.rvs.forEach((_item) => {
-          this.viewer
-            .getRenderer()
-            .setMaterial([_item], this.selectionMaterials[_item.guid])
-          this.viewer.requestRender()
-        })
-        const _index = this.colorChangedObjList.findIndex((_item) => {
-          return item.objectId === _item.objectId
-        })
-        this.colorChangedObjList.splice(_index, 1)
-      })
-    } else {
-      this.colorChangedObjList.forEach((item) => {
-        item.rvs.forEach((_item) => {
-          this.viewer
-            .getRenderer()
-            .setMaterial([_item], this.selectionMaterials[_item.guid])
-          this.viewer.requestRender()
-        })
-      })
-      this.colorChangedObjList = []
-    }
-  }
-
-  public getChangedColorObj() {
-    return this.colorChangedObjList
-  }
-
-  public clearChangedColorObj(objectids?: string[]) {
-    if (objectids && objectids.length > 0) {
-      this.colorChangedObjList.filter((item) => {
-        if (objectids.indexOf(item.objectId) < 0) return item
-      })
-    } else {
-      this.colorChangedObjList = []
-    }
-  }
-
-  public hideObjects(ids: string[]) {
-    if (!ids || ids?.length < 0) return
-
-    this.hideObjectList = Array.from(new Set([...this.hideObjectList, ...ids]))
-    let list: any[] = []
-    ids.forEach((item) => {
-      const nodes = this.WTI.findId(item)
-      if (!nodes || nodes.length <= 0) return
-      nodes.forEach((node: TreeNode) => {
-        const rvsNodes = this.WTI.getRenderTree()
-          .getRenderViewNodesForNode(node, node)
-          .map((rvNode) => rvNode.model.renderView)
-        list = [...list, ...rvsNodes]
-      })
-    })
-
-    list.forEach((item) => {
-      if (!this.selectionMaterials[item.guid]) {
-        this.selectionMaterials[item.guid] = this.viewer.getRenderer().getMaterial(item)
-      }
-
-      this.viewer.getRenderer().setMaterial([item], this.hideMaterialData)
-    })
-    this.selectionRvs = {}
-    this.viewer.requestRender()
-  }
-
-  public showObject(ids?: string[]) {
-    if (ids && ids?.length > 0) {
-      let list: any[] = []
-      ids.forEach((item) => {
-        const nodes = this.WTI.findId(item)
-        if (!nodes || nodes.length <= 0) return
-        nodes.forEach((node: TreeNode) => {
-          const rvsNodes = this.WTI.getRenderTree()
-            .getRenderViewNodesForNode(node, node)
-            .map((rvNode) => rvNode.model.renderView)
-          list = [...list, ...rvsNodes]
-        })
-        const _index = this.hideObjectList.indexOf(item)
-        if (_index >= 0) {
-          this.hideObjectList.splice(_index, 1)
-        }
-      })
-      list.forEach((_item) => {
-        this.viewer
-          .getRenderer()
-          .setMaterial([_item], this.selectionMaterials[_item.guid])
-        this.viewer.requestRender()
-      })
-    } else {
-      let list: any[] = []
-      this.hideObjectList.forEach((item) => {
-        const nodes = this.WTI.findId(item)
-        if (!nodes || nodes.length <= 0) return
-        nodes.forEach((node: TreeNode) => {
-          const rvsNodes = this.WTI.getRenderTree()
-            .getRenderViewNodesForNode(node, node)
-            .map((rvNode) => rvNode.model.renderView)
-          list = [...list, ...rvsNodes]
-        })
-      })
-      list.forEach((_item) => {
-        this.viewer
-          .getRenderer()
-          .setMaterial([_item], this.selectionMaterials[_item.guid])
-        this.viewer.requestRender()
-      })
-      this.hideObjectList = []
-    }
-  }
-
-  public changeOpacity(groups: { objectIds: string[]; alpha: number }[]) {
-    if (!groups || groups.length <= 0) {
-      this.removeSelection()
-      this.resetColor()
-      this.colorChangedObjList = []
-      return
-    }
-
-    this.clearSelection()
-
-    const localGroups: {
-      objectIds: string[]
-      alpha: number
-      nodes: TreeNode[]
-      rvs: NodeRenderView[]
-    }[] = groups.map((g) => {
-      return { ...g, nodes: [], rvs: [] }
-    })
-
-    for (const group of localGroups) {
-      for (let k = 0; k < group.objectIds.length; k++) {
-        const nodes = this.WTI.findId(group.objectIds[k])
-        nodes.forEach((node: TreeNode) => {
-          const rvsNodes = this.WTI.getRenderTree()
-            .getRenderViewNodesForNode(node, node)
-            .map((rvNode) => rvNode.model.renderView)
-
-          rvsNodes.forEach((rv) => {
-            const _material = this.viewer.getRenderer().getMaterial(rv).clone()
-            this.selectionMaterials[rv.guid] = _material
-            _material.opacity = group.alpha
-            _material.transparent = group.alpha === 1 ? false : true
-            this.viewer.getRenderer().setMaterial(rvsNodes, _material)
-            this.viewer.requestRender()
-          })
-        })
-      }
-    }
   }
 }
