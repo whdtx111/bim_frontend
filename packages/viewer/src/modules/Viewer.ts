@@ -1,5 +1,5 @@
 import Stats from 'three/examples/jsm/libs/stats.module.js'
-
+import * as THREE from 'three'
 import EventEmitter from './EventEmitter'
 
 import { Clock, Texture } from 'three'
@@ -59,6 +59,95 @@ export class Viewer extends EventEmitter implements IViewer {
   /** Gets the World object. Currently it's used for info mostly */
   public get World(): World {
     return this.world
+  }
+
+  public getFaceLength() {
+    const _scene = this.speckleRenderer.scene
+    const _length = this.countGeometryFaces(_scene)
+    return _length
+  }
+
+  public countGeometryFaces(object) {
+    let faceCount = 0
+
+    if (object instanceof THREE.Mesh && object.geometry !== undefined) {
+      // 如果对象是网格并且包含几何体信息
+      const geometry = object.geometry
+      if (geometry instanceof THREE.BufferGeometry) {
+        const index = geometry.index
+        if (index !== null) {
+          faceCount += index.count / 3
+        } else {
+          faceCount += geometry.attributes.position.array.length / 9
+        }
+      } else {
+        faceCount += geometry.faces.length
+      }
+    }
+    for (let i = 0; i < object.children.length; ++i) {
+      faceCount += this.countGeometryFaces(object.children[i])
+    }
+    return faceCount
+  }
+
+  //   TODO : 统计场景内模型的表面积
+  public getAllObjectArea() {
+    const _scene = this.speckleRenderer.scene
+    // 创建一个变量来存储总表面积
+    let totalArea = 0
+
+    // 遍历场景中的每个对象
+    _scene.traverse((object) => {
+      // 判断当前对象是否为Mesh类型（包括Geometry、BufferGeometry等）
+      if (object instanceof THREE.Mesh && object.geometry !== undefined) {
+        // 根据不同的几何体类型进行处理
+        if (object.geometry.type === 'Geometry') {
+          for (let i = 0; i < object.geometry.faces.length; i++) {
+            const face = object.geometry.faces[i]
+            totalArea += this.calculateTriangleArea(
+              object.geometry.vertices[face.a],
+              object.geometry.vertices[face.b],
+              object.geometry.vertices[face.c]
+            )
+          }
+        } else if (object.geometry.type === 'BufferGeometry') {
+          const positionAttribute = object.geometry.attributes.position
+          let indexArray = null
+          if (object.geometry.index !== null) {
+            indexArray = object.geometry.index.array
+          } else {
+            indexArray = new Uint32Array(positionAttribute.count)
+            for (let i = 0; i < indexArray.length; i++) {
+              indexArray[i] = i
+            }
+          }
+          for (let i = 0; i < indexArray.length; i += 3) {
+            const aIndex = indexArray[i + 0]
+            const bIndex = indexArray[i + 1]
+            const cIndex = indexArray[i + 2]
+            const aPosition = new THREE.Vector3()
+            const bPosition = new THREE.Vector3()
+            const cPosition = new THREE.Vector3()
+            aPosition
+              .fromBufferAttribute(positionAttribute, aIndex)
+              .applyMatrix4(object.matrixWorld)
+            bPosition
+              .fromBufferAttribute(positionAttribute, bIndex)
+              .applyMatrix4(object.matrixWorld)
+            cPosition
+              .fromBufferAttribute(positionAttribute, cIndex)
+              .applyMatrix4(object.matrixWorld)
+            totalArea += this.calculateTriangleArea(aPosition, bPosition, cPosition)
+          }
+        }
+      }
+    })
+    return totalArea
+  }
+
+  public calculateTriangleArea(a, b, c) {
+    const v1 = new THREE.Triangle(a, b, c)
+    return v1.getArea()
   }
 
   public get Utils(): Utils {
