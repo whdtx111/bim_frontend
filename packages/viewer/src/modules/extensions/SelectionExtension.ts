@@ -172,6 +172,8 @@ export class SelectionExtension extends Extension {
   }
 
   protected onObjectClicked(selection: SelectionEvent) {
+    if (selection?.event?.button === 1 || selection?.event?.button === 2) return
+
     if (!this._enabled) return
 
     if (!selection) {
