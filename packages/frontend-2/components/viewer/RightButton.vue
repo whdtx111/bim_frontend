@@ -108,6 +108,7 @@ const colorpickerArgs = ref({
     shape: 'circle',
     useType: 'pure',
     disableAlpha: true
+
 })
 // 被操作的id
 const ids = ref()
