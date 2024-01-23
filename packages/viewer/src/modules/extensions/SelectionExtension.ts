@@ -187,6 +187,7 @@ export class SelectionExtension extends Extension {
   }
 
   protected onObjectDoubleClick(selectionInfo: SelectionEvent) {
+    if (selectionInfo?.event?.button === 1 || selectionInfo?.event?.button === 2) return
     if (!this._enabled) return
 
     if (!selectionInfo) {
