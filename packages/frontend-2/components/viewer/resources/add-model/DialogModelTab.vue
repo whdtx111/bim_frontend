@@ -3,9 +3,9 @@
     <div class="flex justify-end">
       <FormTextInput
         v-model="search"
-        name="modelsearch"
+        name="模式搜索"
         :show-label="false"
-        placeholder="Search"
+        placeholder="搜索"
         color="foundation"
         class="w-60"
         :show-clear="search !== ''"

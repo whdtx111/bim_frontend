@@ -2,15 +2,14 @@
   <section-card :elevation="4">
     <template #header>
       <v-icon small class="mr-2 mb-1">mdi-exit-run</v-icon>
-      <span class="d-inline-block">Leave stream</span>
+      <span class="d-inline-block">退出团队</span>
     </template>
     <v-card-text class="d-flex justify-space-between align-center">
       <div>
-        As long as you're not the only owner you can remove yourself from this stream's
-        list of collaborators.
+        只要你不是唯一的所有者，你就可以把自己从这个团队中移除合作者名单。
       </div>
       <div class="ml-1">
-        <v-btn color="primary" @click="dialogOpen = true">Leave</v-btn>
+        <v-btn color="primary" @click="dialogOpen = true">退出</v-btn>
       </div>
     </v-card-text>
     <!-- Confirmation dialog -->
@@ -24,19 +23,17 @@
           <v-app-bar-nav-icon style="pointer-events: none">
             <v-icon>mdi-exit-run</v-icon>
           </v-app-bar-nav-icon>
-          <v-toolbar-title>Are you sure?</v-toolbar-title>
+          <v-toolbar-title>是否确定退出</v-toolbar-title>
           <v-spacer></v-spacer>
-          <v-btn icon @click="dialogOpen = false"><v-icon>mdi-close</v-icon></v-btn>
+          <v-btn icon @click="dialogOpen = false"><v-icon>关闭</v-icon></v-btn>
         </v-toolbar>
         <v-card-text>
-          Removing yourself from the collaborators list is an irreversible action and
-          the only way you can get back on the list is if a stream owner invites you
-          back
+          把你从合作者名单上删除是不可逆转的，你可以回到列表的唯一方法是如果一个团队所有者邀请你回来
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn text @click="dialogOpen = false">Cancel</v-btn>
-          <v-btn color="error" @click="leaveStream">Leave stream</v-btn>
+          <v-btn text @click="dialogOpen = false">取消</v-btn>
+          <v-btn color="error" @click="leaveStream">退出团队</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -77,12 +74,12 @@ export default Vue.extend({
 
       if (data?.streamLeave) {
         this.$triggerNotification({
-          text: "You've removed yourself from the stream's collaborators"
+          text: "你已经将自己从团队的合作者中删除"
         })
         this.dialogOpen = false
-        this.$emit('removed')
+        this.$emit('删除')
       } else {
-        const errMsg = errors?.[0]?.message || 'An unexpected issue occurred'
+        const errMsg = errors?.[0]?.message || '请求异常'
         this.$triggerNotification({
           text: errMsg,
           type: 'error'

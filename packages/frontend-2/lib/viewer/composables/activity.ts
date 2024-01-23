@@ -206,7 +206,7 @@ export function useViewerUserActivityTracking(params: {
 
     if (!Object.keys(users.value).includes(incomingSessionId)) {
       triggerNotification({
-        description: `${userData.userName} joined.`,
+        description: `${userData.userName} 加入.`,
         type: ToastNotificationType.Info
       })
     }

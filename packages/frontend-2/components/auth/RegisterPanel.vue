@@ -5,23 +5,22 @@
         <h1
           class="h3 text-center font-bold bg-gradient-to-r py-1 from-blue-500 via-blue-400 to-blue-600 inline-block text-transparent bg-clip-text"
         >
-          Create your Speckle Account
+          创建您的帐户
         </h1>
         <h2 class="text-center text-foreground-2">
-          Interoperability, Collaboration and Automation for 3D
+          3D的互操作性、协作和自动化
         </h2>
       </div>
       <template v-if="isInviteOnly && !inviteToken">
         <div class="flex space-x-2 items-center">
           <ExclamationTriangleIcon class="h-8 w-8 text-warning" />
           <div>
-            This server is invite only. If you have received an invitation email, please
-            follow the instructions in it.
+            此服务器仅限邀请。如果您已收到邀请邮件，请按照上面的说明去做。
           </div>
         </div>
         <div class="flex space-x-2 items-center justify-center">
-          <span>Already have an account?</span>
-          <CommonTextLink :to="loginRoute">Log in</CommonTextLink>
+          <span>已经有账户了吗?</span>
+          <CommonTextLink :to="loginRoute">登录</CommonTextLink>
         </div>
       </template>
       <template v-else>
@@ -36,7 +35,7 @@
             v-if="hasThirdPartyStrategies"
             class="text-center label text-foreground-2 mb-3 text-xs font-normal"
           >
-            Or sign up with your email
+            或者注册你的电子邮件
           </div>
           <AuthRegisterWithEmailBlock
             v-if="serverInfo && hasLocalStrategy"

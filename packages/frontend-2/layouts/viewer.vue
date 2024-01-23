@@ -32,7 +32,9 @@
       enter-from-class="opacity-0"
       enter-active-class="transition duration-1000"
     >
-      <HeaderNavBar v-show="tourState.showNavbar" class="relative z-20 mb-6" />
+      <KeepAlive>
+        <HeaderNavBar class="relative z-20 mb-6" />
+      </KeepAlive>
     </Transition>
     <main class="absolute top-0 left-0 z-10 h-screen w-screen">
       <slot />

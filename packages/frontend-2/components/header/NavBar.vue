@@ -1,19 +1,22 @@
 <template>
   <nav
-    class="fixed top-0 h-14 bg-foundation max-w-full w-full shadow hover:shadow-md transition z-20"
+    class="fixed top-0 h-14 max-w-full w-full transition z-20 bg-blue-500"
   >
     <div class="px-4">
       <div class="flex items-center h-14 transition-all justify-between">
         <div class="flex items-center">
-          <HeaderLogoBlock :active="false" class="mr-0" />
-          <div class="flex flex-shrink-0 items-center -ml-2 md:ml-0">
-            <HeaderNavLink
-              to="/"
-              name="Dashboard"
-              :separator="true"
-              class="hidden md:inline-block"
-            />
-            <PortalTarget name="navigation"></PortalTarget>
+          <HeaderLogoBlock :active="false" class="" />
+        </div>
+        <div v-if="!isMobileDevice()" class="flex items-center h-full">
+          <div
+            v-for="(item, index) in topNavigation"
+            :key="index"
+            :class="`text-base font-semibold pb-3 pt-2 mt-3 rounded-t-lg px-3 md:px-3 lg:px-6 truncate ${
+              active === item.index ? 'bg-white text-blue-600' : 'text-white'
+            } ${item.disabled ? 'cursor-pointer' : 'cursor-no-drop'}`"
+            @click="handleSelect(item)"
+          >
+            {{ item.title }}
           </div>
         </div>
         <div>
@@ -35,5 +38,27 @@
 </template>
 <script setup lang="ts">
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
+import { topNavigation } from '~~/lib/common/helpers/menu'
+import { isMobileDevice } from '~~/lib/common/helpers/utils'
+
+const router = useRouter()
 const { activeUser } = useActiveUser()
+const tourState = useTourStageState()
+const active = ref(2)
+console.log(isMobileDevice())
+
+if (isMobileDevice()) {
+  tourState.value.isMobileDevice = true
+  tourState.value.isStructure = false
+} else {
+  tourState.value.isMobileDevice = false
+  tourState.value.isStructure = true
+}
+
+const handleSelect = (item: any) => {
+  if (item.disabled) {
+    active.value = item.index
+    router.push({ path: item.to })
+  }
+}
 </script>

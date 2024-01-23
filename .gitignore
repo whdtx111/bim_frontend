@@ -37,7 +37,7 @@ events.json
 *.cpuprofile
 
 # Optional eslint cache
-.eslintcache
+# .eslintcache
 
 .pnp.*
 .yarn/*
@@ -64,3 +64,5 @@ build-storybook.log
 ensure-tailwind-deps.mjs.lock
 vite.config.ts.timestamp-*.mjs
 introspected-schema.graphql
+/yarn.lock
+/.vscode/settings.json

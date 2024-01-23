@@ -7,7 +7,7 @@
         class="flex flex-col items-start space-y-1 sm:space-y-0 sm:flex-row sm:items-center sm:justify-between sm:space-x-2"
       >
         <NuxtLink
-          v-tippy="'View All'"
+          v-tippy="'查看全部'"
           class="flex items-center space-x-2 group hover:cursor-pointer"
           :to="seeAllUrl"
         >
@@ -26,7 +26,7 @@
       <slot v-if="!hideFilters" name="filters">
         <div class="flex space-x-4 items-center grow justify-end flex-wrap">
           <slot name="filters" />
-          <LayoutGridListToggle v-model="gridOrList" v-tippy="'Swap Grid/Card View'" />
+          <LayoutGridListToggle v-model="gridOrList" v-tippy="'交换网格/卡片视图'" />
         </div>
       </slot>
     </div>

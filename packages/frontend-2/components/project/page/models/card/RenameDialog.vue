@@ -1,13 +1,13 @@
 <template>
   <LayoutDialog v-model:open="isOpen" max-width="lg">
     <form class="flex flex-col text-foreground" @submit="onSubmit">
-      <div class="h4 font-bold mb-4">Rename model</div>
+      <div class="h4 font-bold mb-4">重命名</div>
       <div class="flex flex-col space-y-3 mb-6">
         <FormTextInput
           v-model="newName"
           name="name"
-          label="Model name"
-          placeholder="Model name"
+          label="模型名称"
+          placeholder="模型名称"
           size="lg"
           :rules="rules"
           show-required
@@ -16,7 +16,7 @@
         />
       </div>
       <div class="flex justify-end">
-        <FormButton submit :disabled="loading">Save</FormButton>
+        <FormButton submit :disabled="loading">保存</FormButton>
       </div>
     </form>
   </LayoutDialog>

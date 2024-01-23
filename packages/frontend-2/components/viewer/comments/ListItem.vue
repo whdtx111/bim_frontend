@@ -9,7 +9,7 @@
     <div class="flex justify-between items-center">
       <UserAvatarGroup :users="threadAuthors" />
       <FormButton
-        v-tippy="thread.archived ? 'Unresolve' : 'Resolve'"
+        v-tippy="thread.archived ? '撤回' : '已处理'"
         size="sm"
         :icon-left="thread.archived ? CheckCircleIcon : CheckCircleIconOutlined"
         text
@@ -35,15 +35,12 @@
         thread.replies.totalCount > 0 ? 'text-primary' : 'text-foreground-2'
       } mb-1`"
     >
-      <span
-        v-if="!isThreadResourceLoaded"
-        v-tippy="'Conversation started in a different version.'"
-      >
+      <span v-if="!isThreadResourceLoaded" v-tippy="'谈话开始于一个不同的版本。'">
         <ExclamationCircleIcon class="w-4 h-4" />
       </span>
       <span>
         {{ thread.replies.totalCount }}
-        {{ thread.replies.totalCount === 1 ? 'reply' : 'replies' }}
+        {{ thread.replies.totalCount === 1 ? '回复' : '回答' }}
       </span>
       <span class="text-foreground-2 text-xs">
         {{ formattedDate }}
@@ -147,7 +144,7 @@ const toggleCommentResolvedStatus = async () => {
     status: !props.thread.archived
   })
   triggerNotification({
-    description: `Thread ${props.thread.archived ? 'reopened.' : 'resolved.'}`,
+    description: `评论问题${props.thread.archived ? '已撤回' : '已处理'}`,
     type: ToastNotificationType.Info
   })
 }

@@ -2,9 +2,9 @@
   <div>
     <Menu as="div" class="ml-2 flex items-center">
       <MenuButton v-slot="{ open: userOpen }">
-        <span class="sr-only">Open user menu</span>
-        <UserAvatar v-if="!userOpen" size="lg" :user="activeUser" hover-effect />
-        <UserAvatar v-else size="lg" hover-effect>
+        <span class="sr-only">打开用户菜单</span>
+        <UserAvatar v-if="!userOpen" size="base" :user="activeUser" hover-effect />
+        <UserAvatar v-else size="base" hover-effect>
           <XMarkIcon class="w-5 h-5" />
         </UserAvatar>
       </MenuButton>
@@ -19,7 +19,7 @@
         <MenuItems
           class="absolute right-0 md:right-4 top-14 md:top-16 w-full md:w-64 origin-top-right bg-foundation outline outline-2 outline-primary-muted rounded-md shadow-lg overflow-hidden"
         >
-          <MenuItem v-slot="{ active }">
+          <!-- <MenuItem v-slot="{ active }">
             <NuxtLink
               :class="[
                 active ? 'bg-foundation-focus' : '',
@@ -30,7 +30,7 @@
               Connector Downloads
               <CloudArrowDownIcon class="w-5 h-5 mr-2 text-primary" />
             </NuxtLink>
-          </MenuItem>
+          </MenuItem> -->
           <MenuItem v-if="activeUser" v-slot="{ active }">
             <NuxtLink
               :class="[
@@ -39,11 +39,11 @@
               ]"
               @click="() => (showProfileEditDialog = true)"
             >
-              Edit Profile
+              修改用户信息
               <UserAvatar :user="activeUser" size="sm" class="mr-1" />
             </NuxtLink>
           </MenuItem>
-
+<!-- 
           <MenuItem v-slot="{ active }">
             <NuxtLink
               :class="[
@@ -52,11 +52,11 @@
               ]"
               @click="onThemeClick"
             >
-              {{ isDarkTheme ? 'Light Mode' : 'Dark Mode' }}
+              {{ isDarkTheme ? '明主题' : '暗主题' }}
               <Icon class="w-5 h-5 mr-2" />
             </NuxtLink>
-          </MenuItem>
-          <MenuItem v-if="activeUser" v-slot="{ active }">
+          </MenuItem> -->
+          <!-- <MenuItem v-if="activeUser" v-slot="{ active }">
             <NuxtLink
               :class="[
                 active ? 'bg-foundation-focus' : '',
@@ -67,7 +67,7 @@
               Invite to Speckle
               <EnvelopeIcon class="w-5 h-5 mr-2" />
             </NuxtLink>
-          </MenuItem>
+          </MenuItem> -->
           <MenuItem v-if="activeUser" v-slot="{ active }">
             <NuxtLink
               :class="[
@@ -76,7 +76,7 @@
               ]"
               @click="logout"
             >
-              Sign Out
+              登出
               <ArrowLeftOnRectangleIcon class="w-5 h-5 mr-2" />
             </NuxtLink>
           </MenuItem>
@@ -88,7 +88,7 @@
               ]"
               :to="loginUrl"
             >
-              Sign In
+              登入
               <ArrowRightOnRectangleIcon class="w-5 h-5 mr-2" />
             </NuxtLink>
           </MenuItem>
@@ -111,9 +111,9 @@ import {
   ArrowLeftOnRectangleIcon,
   ArrowRightOnRectangleIcon,
   SunIcon,
-  MoonIcon,
-  EnvelopeIcon,
-  CloudArrowDownIcon
+  MoonIcon
+  // EnvelopeIcon,
+  // CloudArrowDownIcon
 } from '@heroicons/vue/24/solid'
 import { useQuery } from '@vue/apollo-composable'
 import { Optional } from '@speckle/shared'
@@ -137,9 +137,9 @@ const token = computed(() => route.query.token as Optional<string>)
 const Icon = computed(() => (isDarkTheme.value ? SunIcon : MoonIcon))
 const version = computed(() => result.value?.serverInfo.version)
 
-const toggleInviteDialog = () => {
-  showInviteDialog.value = true
-}
+// const toggleInviteDialog = () => {
+//   showInviteDialog.value = true
+// }
 
 const onThemeClick = () => {
   if (isDarkTheme.value) {
@@ -149,9 +149,9 @@ const onThemeClick = () => {
   }
 }
 
-const goToConnectors = () => {
-  router.push('/downloads')
-}
+// const goToConnectors = () => {
+//   router.push('/downloads')
+// }
 
 const loginUrl = computed(() =>
   router.resolve({

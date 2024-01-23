@@ -86,7 +86,7 @@
 
                   <FormButton
                     v-if="step.active && !step.completed"
-                    v-tippy="'Mark completed'"
+                    v-tippy="'标记完成'"
                     text
                     link
                     size="xs"

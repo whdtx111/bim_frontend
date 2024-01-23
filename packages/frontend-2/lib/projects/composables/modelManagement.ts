@@ -89,7 +89,6 @@ export function useCreateNewModel() {
 
   return async (values: { name: string; projectId: string }) => {
     const { name, projectId } = values
-
     const { data, errors } = await apollo
       .mutate({
         mutation: createModelMutation,
@@ -109,13 +108,13 @@ export function useCreateNewModel() {
     if (data?.modelMutations?.create?.id) {
       triggerNotification({
         type: ToastNotificationType.Success,
-        title: 'New model created'
+        title: '新模型已创建'
       })
     } else {
       const errMsg = getFirstErrorMessage(errors)
       triggerNotification({
         type: ToastNotificationType.Danger,
-        title: 'Model creation failed',
+        title: '模型创建失败',
         description: errMsg
       })
     }
@@ -141,13 +140,13 @@ export function useUpdateModel() {
     if (data?.modelMutations.update.id) {
       triggerNotification({
         type: ToastNotificationType.Success,
-        title: 'Model updated'
+        title: '模型已更新'
       })
     } else {
       const errMsg = getFirstErrorMessage(errors)
       triggerNotification({
         type: ToastNotificationType.Danger,
-        title: 'Model update failed',
+        title: '模型更新失败',
         description: errMsg
       })
     }
@@ -182,13 +181,13 @@ export function useDeleteModel() {
     if (data?.modelMutations.delete) {
       triggerNotification({
         type: ToastNotificationType.Success,
-        title: 'Model deleted'
+        title: '模型已删除'
       })
     } else {
       const errMsg = getFirstErrorMessage(errors)
       triggerNotification({
         type: ToastNotificationType.Danger,
-        title: 'Model delete failed',
+        title: '模型删除失败',
         description: errMsg
       })
     }
@@ -242,8 +241,8 @@ export function useProjectModelUpdateTracking(
 
         triggerNotification({
           type: ToastNotificationType.Info,
-          title: 'Model has been deleted',
-          description: 'Redirecting to project page home'
+          title: '模型已经被删除',
+          description: '重定向到项目页面'
         })
       }
     }
@@ -378,10 +377,9 @@ export function useProjectPendingModelUpdateTracking(
       } else if (failure) {
         triggerNotification({
           type: ToastNotificationType.Danger,
-          title: 'File import failed',
+          title: '文件导入失败',
           description:
-            event.model.convertedMessage ||
-            `${event.model.modelName} could not be imported`
+            event.model.convertedMessage || `${event.model.modelName} 无法被导入`
         })
       }
     }
@@ -391,7 +389,7 @@ export function useProjectPendingModelUpdateTracking(
 }
 
 export function useCopyModelLink() {
-  const { copy } = useClipboard()
+  const { copy } = useClipboard({ legacy: true })
   const { triggerNotification } = useGlobalToast()
 
   return async (projectId: string, modelId: string, versionId?: string) => {

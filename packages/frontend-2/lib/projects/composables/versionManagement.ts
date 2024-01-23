@@ -206,7 +206,7 @@ export function useProjectVersionUpdateTracking(
         if (!silenceToast) {
           triggerNotification({
             type: ToastNotificationType.Info,
-            title: 'A new version was created!',
+            title: '一个新的版本创建成功!',
             cta: {
               title: 'View Version',
               url: modelRoute(
@@ -371,7 +371,7 @@ export function useDeleteVersions() {
       const errMsg = getFirstErrorMessage(errors)
       triggerNotification({
         type: ToastNotificationType.Danger,
-        title: 'Version deletion failed',
+        title: '版本删除失败',
         description: errMsg
       })
     }
@@ -494,13 +494,13 @@ export function useMoveVersions() {
       const deleteCount = input.versionIds.length
       triggerNotification({
         type: ToastNotificationType.Info,
-        title: `${deleteCount} version${deleteCount > 1 ? 's' : ''} moved`
+        title: `${deleteCount} 版本${deleteCount > 1 ? 's' : ''} 已移动`
       })
     } else {
       const errMsg = getFirstErrorMessage(errors)
       triggerNotification({
         type: ToastNotificationType.Danger,
-        title: 'Version move failed',
+        title: '改版本移动失败',
         description: errMsg
       })
     }
@@ -528,13 +528,13 @@ export function useUpdateVersion() {
     if (data?.versionMutations.update.id) {
       triggerNotification({
         type: ToastNotificationType.Success,
-        title: `Version successfully updated`
+        title: `版本已顺利更新`
       })
     } else {
       const errMsg = getFirstErrorMessage(errors)
       triggerNotification({
         type: ToastNotificationType.Danger,
-        title: 'Version update failed',
+        title: '版本更新失败',
         description: errMsg
       })
     }
@@ -611,10 +611,10 @@ export function useProjectPendingVersionUpdateTracking(
       } else if (failure) {
         triggerNotification({
           type: ToastNotificationType.Danger,
-          title: 'File import failed',
+          title: '文件导入失败',
           description:
             event.version.convertedMessage ||
-            `${event.version.modelName} version could not be imported`
+            `${event.version.modelName} 无法被顺利导入`
         })
       }
     }

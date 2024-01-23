@@ -8,21 +8,21 @@ export const registerRoute = '/authn/register'
 export const forgottenPasswordRoute = '/authn/forgotten-password'
 export const onboardingRoute = '/onboarding'
 export const downloadManagerRoute = '/download-manager'
-export const projectRoute = (id: string) => `/projects/${id}`
+export const projectRoute = (id: string) => `/dacp/${id}`
+// export const projectRoute = (id: string) => `/projects/${id}`
 export const modelRoute = (
   projectId: string,
   resourceIdString: string,
   hashState?: Partial<Record<ViewerHashStateKeys, string>>
 ) =>
-  `/projects/${projectId}/models/${encodeURIComponent(resourceIdString)}${
+  `/dacp/${projectId}/models/${encodeURIComponent(resourceIdString)}${
     hashState ? serializeHashState(hashState) || '' : ''
   }`
 export const modelVersionsRoute = (projectId: string, modelId: string) =>
-  `/projects/${projectId}/models/${modelId}/versions`
-export const allProjectModelsRoute = (projectId: string) =>
-  `/projects/${projectId}/models`
+  `/dacp/${projectId}/models/${modelId}/versions`
+export const allProjectModelsRoute = (projectId: string) => `/dacp/${projectId}/models`
 export const projectDiscussionsRoute = (projectId: string) =>
-  `/projects/${projectId}/discussions`
+  `/dacp/${projectId}/discussions`
 
 /**
  * TODO: Page doesn't exist

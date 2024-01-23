@@ -1,0 +1,25 @@
+{
+  "name": "my-node-service",
+  "version": "1.0.0",
+  "description": "A simple Node.js service to fetch and process jsonb data from PostgreSQL.",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "keywords": [
+    "node",
+    "express",
+    "postgresql",
+    "jsonb"
+  ],
+  "author": "Your Name",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "pg": "^8.11.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

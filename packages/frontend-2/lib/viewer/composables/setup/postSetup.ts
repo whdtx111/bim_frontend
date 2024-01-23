@@ -31,6 +31,7 @@ import { useViewerCommentUpdateTracking } from '~~/lib/viewer/composables/commen
 import {
   getCacheId,
   getObjectReference,
+  isReference,
   ModifyFnCacheData,
   modifyObjectFields
 } from '~~/lib/common/helpers/graphql'
@@ -47,6 +48,9 @@ import { Nullable } from '@speckle/shared'
 import { useCameraUtilities } from '~~/lib/viewer/composables/ui'
 import { watchTriggerable } from '@vueuse/core'
 import { setupDebugMode } from '~~/lib/viewer/composables/setup/dev'
+import { Reference } from '@apollo/client'
+import { Modifier } from '@apollo/client/cache'
+import { CameraController } from '@speckle/viewer'
 
 function useViewerIsBusyEventHandler() {
   const state = useInjectedViewerState()
@@ -95,7 +99,6 @@ function useViewerObjectAutoLoading() {
       viewer.loadObjectAsync(
         objectUrl,
         authToken.value || undefined,
-        undefined,
         undefined,
         options?.zoomToObject
       )
@@ -210,7 +213,11 @@ function useViewerSubscriptionEventTracker() {
           cache.modify({
             id: getCacheId('Comment', parentId),
             fields: {
-              replies: (oldValue: ModifyFnCacheData<Comment['replies']>) => {
+              replies: ((
+                oldValue: ModifyFnCacheData<Comment['replies']> | Reference
+              ) => {
+                if (isReference(oldValue)) return oldValue
+
                 const newValue: typeof oldValue = {
                   totalCount: (oldValue?.totalCount || 0) + 1,
                   items: [
@@ -219,7 +226,7 @@ function useViewerSubscriptionEventTracker() {
                   ]
                 }
                 return newValue
-              }
+              }) as Modifier<ModifyFnCacheData<Comment['replies']> | Reference>
             }
           })
         } else {
@@ -295,8 +302,7 @@ function useViewerCameraIntegration() {
   const hasInitialLoadFired = ref(false)
 
   const loadCameraDataFromViewer = () => {
-    const activeCam = instance.cameraHandler.activeCam
-    const controls = activeCam.controls
+    const controls = instance.getExtension(CameraController).controls
     const viewerPos = new Vector3()
     const viewerTarget = new Vector3()
 
@@ -452,10 +458,13 @@ function useViewerFiltersIntegration() {
       const unisolatable = difference(oldVal || [], newVal)
 
       if (isolatable.length) {
+        instance.selection.enabled = false
         withWatchersDisabled(() => {
           instance.isolateObjects(isolatable, stateKey, true)
           filters.hiddenObjectIds.value = []
         })
+      } else {
+        instance.selection.enabled = true
       }
 
       if (unisolatable.length) {
@@ -538,11 +547,11 @@ function useViewerFiltersIntegration() {
       if (arraysEqual(newIds, oldIds)) return
 
       if (!newVal.length) {
-        instance.resetSelection()
+        // instance.resetSelection()
         return
       }
 
-      instance.selectObjects(newIds)
+      //   instance.selectObjects(newIds)
     },
     { immediate: true, flush: 'sync' }
   )
@@ -595,6 +604,7 @@ function useExplodeFactorIntegration() {
   watch(
     explodeFactor,
     (newVal) => {
+      /** newVal turns out to be a string. It needs to be a */
       instance.explode(newVal)
     },
     { immediate: true }

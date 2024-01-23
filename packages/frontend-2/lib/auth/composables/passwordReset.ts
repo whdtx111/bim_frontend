@@ -27,7 +27,7 @@ export function usePasswordReset() {
     } catch (e) {
       triggerNotification({
         type: ToastNotificationType.Danger,
-        title: 'Password reset failed',
+        title: '密码重置失败',
         description: `${ensureError(e).message}`
       })
     } finally {
@@ -41,14 +41,14 @@ export function usePasswordReset() {
       await finalizePasswordReset({ password, token, apiOrigin })
       triggerNotification({
         type: ToastNotificationType.Success,
-        title: 'Password successfully changed',
+        title: '密码已经成功修改',
         description: `You can now log in with your new password`
       })
       await logout({ skipToast: true })
     } catch (e) {
       triggerNotification({
         type: ToastNotificationType.Danger,
-        title: 'Password change failed',
+        title: '密码修改失败',
         description: `${ensureError(e).message}`
       })
     } finally {

@@ -35,27 +35,53 @@
     <!-- Active user avatars in navbar -->
     <Portal to="secondary-actions">
       <ViewerScope :state="state">
-        <div
-          v-if="usersWithAvatars.length > 0"
-          class="px-1 py-1 flex space-x-1 items-center"
-        >
+        <div v-if="usersWithAvatars.length > 0" class="px-1 py-1 flex items-center">
           <!-- <UserAvatarGroup :users="activeUserAvatars" :overlap="false" hover-effect /> -->
-          <template v-for="user in usersWithAvatars" :key="user.id">
-            <button @click="setUserSpotlight(user.sessionId)">
-              <UserAvatar
-                v-tippy="
-                  `${
-                    user.sessionId === spotlightUserSessionId
-                      ? 'Stop Following'
-                      : 'Follow'
-                  } ${user.user.name}`
-                "
-                :user="user.user"
-                hover-effect
-                :active="user.sessionId === spotlightUserSessionId"
-              />
-            </button>
+          <template v-for="user in usersWithAvatarsEasy" :key="user.id">
+            <div class="userBotton">
+              <button @click="setUserSpotlight(user.sessionId)">
+                <UserAvatar
+                  v-tippy="
+                    `${
+                      user.sessionId === spotlightUserSessionId ? '停止关注' : '跟随'
+                    } ${user.user.name}`
+                  "
+                  :user="user.user"
+                  hover-effect
+                  :active="user.sessionId === spotlightUserSessionId"
+                />
+              </button>
+            </div>
           </template>
+          <div class="userBotton" v-if="usersWithAvatars.length > 2">
+            <el-popover placement="bottom" :width="100" trigger="click">
+              <template #reference>
+                <button @click="getUserList">
+                  <div
+                    class="text-gray-500 flex shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold uppercase transition w-8 h-8 text-sm bg-gray-200 border-2 border-foundation hover:border-gray-200 focus:border-gray-200 active:scale-95 pb-px"
+                  >
+                    +{{ usersWithAvatars.length - 2 }}
+                  </div>
+                </button>
+              </template>
+              <el-row class="space-y-0.5">
+                <el-col
+                  :span="24"
+                  v-for="item in usersWithAvatars"
+                  :key="item.id"
+                  class="truncate cursor-pointer hover:bg-primary-muted p-2"
+                  v-tippy="
+                    `${
+                      item.sessionId === spotlightUserSessionId ? '停止关注' : '跟随'
+                    } ${item.user.name}`
+                  "
+                  @click="setUserSpotlight(item.sessionId)"
+                >
+                  {{ item.user.name }}
+                </el-col>
+              </el-row>
+            </el-popover>
+          </div>
         </div>
       </ViewerScope>
     </Portal>
@@ -75,14 +101,14 @@
             class="truncate"
             @click="() => (spotlightUserSessionId = null)"
           >
-            <span>Stop Following {{ spotlightUser?.userName.split(' ')[0] }}</span>
+            <span>停止后 {{ spotlightUser?.userName.split(' ')[0] }}</span>
           </FormButton>
           <div
             v-else
             v-tippy="followers.map((u) => u.name).join(', ')"
             class="text-xs p-2 font-bold text-primary"
           >
-            Followed by {{ followers[0].name.split(' ')[0] }}
+            接着是 {{ followers[0].name.split(' ')[0] }}
             <span v-if="followers.length > 1">
               & {{ followers.length - 1 }}
               {{ followers.length - 1 === 1 ? 'other' : 'others' }}
@@ -197,6 +223,14 @@ const usersWithAvatars = computed(() =>
     (u): u is SetFullyRequired<typeof u, 'user'> => !!u.user
   )
 )
+
+const usersWithAvatarsEasy = computed(() => {
+  if (usersWithAvatars.value.length > 2) {
+    return usersWithAvatars.value.slice(0, 2)
+  }
+  return usersWithAvatars.value
+})
+
 const spotlightUser = computed(() => {
   return Object.values(users.value).find(
     (u) => u.sessionId === spotlightUserSessionId.value
@@ -225,3 +259,11 @@ function setUserSpotlight(sessionId: string) {
   })
 }
 </script>
+
+<style>
+.userBotton {
+  &:not(:first-child) {
+    margin-left: -10px;
+  }
+}
+</style>

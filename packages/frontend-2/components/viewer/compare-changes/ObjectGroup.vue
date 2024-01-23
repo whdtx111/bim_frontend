@@ -25,21 +25,21 @@ const {
 } = useSelectionUtilities()
 
 const props = defineProps<{
-  name: 'unchanged' | 'added' | 'removed' | 'modified'
+  name: '新增' | '删除' | '不变' | '修改'
   objectIds: string[]
 }>()
 
 const color = computed(() => {
   switch (props.name) {
-    case 'added':
+    case '新增':
       return 'text-green-500'
-    case 'removed':
+    case '删除':
       return 'text-rose-500'
-    case 'modified':
-      return 'text-yellow-500'
-    case 'unchanged':
-    default:
+    case '不变':
       return 'text-neutral-500'
+    case '修改':
+    default:
+      return 'text-yellow-500'
   }
 })
 
@@ -49,20 +49,20 @@ const isSelected = computed(() => {
 })
 
 const objectCount = computed(() => {
-  if (props.name === 'modified') return props.objectIds.length / 2
+  if (props.name === '修改') return props.objectIds.length / 2
   return props.objectIds.length
 })
 
 const description = computed(() => {
   switch (props.name) {
-    case 'added':
-      return 'in new version'
-    case 'removed':
-      return 'from old version'
-    case 'modified':
-      return 'across both versions'
+    case '新增':
+      return '在新版本中'
+    case '删除':
+      return '源自旧版本'
+    case '修改':
+      return '跨越两个版本'
     default:
-      return 'across both versions'
+      return '跨越两个版本'
   }
 })
 const mp = useMixpanel()

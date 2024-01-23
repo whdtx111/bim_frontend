@@ -64,13 +64,13 @@
                 class="mt-5"
                 :label="
                   model.allowPublicComments
-                    ? 'Anyone can comment'
-                    : 'Only collaborators can comment'
+                    ? '任何人都可以评论'
+                    : '只有合作者才能评论'
                 "
                 :hint="
                   model.allowPublicComments
-                    ? 'Any signed in user can leave a comment; the stream needs to be public.'
-                    : 'Only collaborators can comment.'
+                    ? '任何登录的用户都可以发表评论;该流需要是公共的。'
+                    : '只有合作者才能评论。'
                 "
                 persistent-hint
                 :disabled="isEditDisabled"
@@ -93,7 +93,7 @@
       </v-col>
       <v-col v-if="!isEditNotAuthorized" cols="12">
         <section-card :expand="true">
-          <template #header>Danger Zone</template>
+          <template #header>危险区域</template>
 
           <v-card-text class="d-flex align-center">
             <div>
@@ -109,10 +109,10 @@
               </v-btn>
             </div>
             <div class="ml-4">
-              <div class="text-subtitle-1">Permanently Delete Stream</div>
+              <div class="text-subtitle-1">永久删除流</div>
               <div class="caption">
-                Once you delete a stream, there is no going back! All data will be
-                removed, and existing collaborators will not be able to access it.
+                一旦你删除了一个流，就没有回头路了!
+                所有数据将删除，现有合作者将无法访问它。
               </div>
             </div>
           </v-card-text>
@@ -124,7 +124,7 @@
         >
           <v-card>
             <v-toolbar class="error mb-4">
-              <v-toolbar-title>Deleting Stream '{{ stream.name }}'</v-toolbar-title>
+              <v-toolbar-title>删除流 '{{ stream.name }}'</v-toolbar-title>
               <v-spacer></v-spacer>
               <v-toolbar-items>
                 <v-btn icon @click="deleteDialog = false">
@@ -134,11 +134,10 @@
             </v-toolbar>
 
             <v-card-text>
-              Type the name of the stream below to confirm you really want to delete it.
-              All data will be removed, and existing collaborators will not be able to
-              access it.
+              键入下面流的名称以确认您确实想要删除它。
+              所有的数据将被删除，现有的合作者将无法访问它
               <v-divider class="my-2"></v-divider>
-              <b>You cannot undo this action.</b>
+              <b>您无法撤消此操作。</b>
 
               <v-text-field
                 v-model="streamNameConfirm"
@@ -154,8 +153,7 @@
                 :disabled="streamNameConfirm !== stream.name"
                 @click="deleteStream"
               >
-                delete
-              </v-btn>
+                删除>
             </v-card-actions>
           </v-card>
         </v-dialog>

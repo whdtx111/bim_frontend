@@ -6,7 +6,7 @@
     :size-limit="maxSizeInBytes"
     :accept="accept"
     class="flex items-center"
-    @files-selected="onFilesSelected"
+    @files-selected="fileSelected"
   >
     <div
       class="w-full h-full border-dashed border-2 rounded-md p-4 flex items-center justify-center text-sm"
@@ -37,10 +37,7 @@
         class="text-foreground-2 text-center leading-7"
         :class="isModelCardVariant ? ' opacity-50 group-hover:opacity-100' : ''"
       >
-        Use our
-        <FormButton link size="sm" to="/downloads">connectors</FormButton>
-        to publish a {{ modelName ? '' : 'new model' }} version to
-        {{ modelName || 'this project' }}, or drag and drop a IFC/OBJ/STL file here.
+        使用当前窗口发布一个新的子项目或者在这里拖放Revit/IFC/OBJ/STL文件.
       </span>
     </div>
   </FormFileUploadZone>
@@ -50,6 +47,9 @@ import { useFileImport } from '~~/lib/core/composables/fileImport'
 import { useFileUploadProgressCore } from '~~/lib/form/composables/fileUpload'
 import { ExclamationTriangleIcon } from '@heroicons/vue/24/solid'
 import { Nullable } from '@speckle/shared'
+import { useActiveUser } from '~~/lib/auth/composables/activeUser'
+
+const { activeUser } = useActiveUser()
 
 const props = defineProps<{
   projectId: string
@@ -63,6 +63,18 @@ const {
   upload: fileUpload,
   isUploading
 } = useFileImport(toRefs(props))
+
+const fileSelected = async (params) => {
+  if (!params.files[0]) return
+  const file = params.files[0]
+  const extension = file.file.name.split('.').pop()
+
+  if (extension === 'rvt') {
+    params.userId = activeUser.value.id
+    params.streamId = props.projectId
+  }
+  await onFilesSelected(params)
+}
 
 const { errorMessage, progressBarClasses, progressBarStyle } =
   useFileUploadProgressCore({

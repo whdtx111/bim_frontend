@@ -3,7 +3,7 @@
     <div class="flex">
       <div class="flex flex-col px-2 space-y-1" :class="{ invisible: !activeImageUrl }">
         <FormButton
-          v-tippy="'Rotate left'"
+          v-tippy="'向左旋转'"
           :icon-left="ArrowUturnLeftIcon"
           hide-text
           size="sm"
@@ -11,7 +11,7 @@
           @click="rotateLeft"
         />
         <FormButton
-          v-tippy="'Rotate right'"
+          v-tippy="'向右旋转'"
           :icon-left="ArrowUturnRightIcon"
           hide-text
           size="sm"
@@ -19,7 +19,7 @@
           @click="rotateRight"
         />
         <FormButton
-          v-tippy="'Flip vertically'"
+          v-tippy="'垂直翻转'"
           :icon-left="ArrowUpOnSquareIcon"
           hide-text
           size="sm"
@@ -27,7 +27,7 @@
           @click="flipVertical"
         />
         <FormButton
-          v-tippy="'Flip horizontally'"
+          v-tippy="'水平翻转'"
           :icon-left="ArrowLeftOnRectangleIcon"
           hide-text
           size="sm"
@@ -62,19 +62,19 @@
           :class="[getDashedBorderClasses(isDraggingFiles)]"
           v-on="activatorOn"
         >
-          Click here or drag and drop an image
+          点击这里或拖放图像
         </div>
       </FormFileUploadZone>
       <div class="flex flex-col px-2 space-y-1" :class="{ invisible: !activeImageUrl }">
         <FormButton
-          v-tippy="'Replace image'"
+          v-tippy="'替换图像'"
           :icon-left="PhotoIcon"
           hide-text
           size="sm"
           @click="onReplace"
         />
         <FormButton
-          v-tippy="'Remove'"
+          v-tippy="'移除'"
           :icon-left="XMarkIcon"
           hide-text
           size="sm"
@@ -86,9 +86,9 @@
     <div class="flex mx-14 space-x-2">
       <div class="grow" />
       <FormButton color="secondary" size="sm" @click="$emit('cancel')">
-        Cancel
+        取消
       </FormButton>
-      <FormButton size="sm" :disabled="loading" @click="onSave">Save</FormButton>
+      <FormButton size="sm" :disabled="loading" @click="onSave">保存</FormButton>
     </div>
   </div>
 </template>

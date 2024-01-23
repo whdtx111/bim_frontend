@@ -8,10 +8,10 @@ import legacy from '@vitejs/plugin-legacy'
 // Copied out from nuxt vite-builder source to correctly build output chunk/entry/asset/etc file names
 const buildOutputFileName = (chunkName: string) =>
   withoutLeadingSlash(
-    join('/_nuxt/', `${sanitizeFilePath(filename(chunkName))}.[hash].js`)
+    join('_nuxt/', `${sanitizeFilePath(filename(chunkName))}.[hash].js`)
   )
 
-const { SPECKLE_SERVER_VERSION } = process.env
+const { SPECKLE_SERVER_VERSION, NUXT_PUBLIC_API_WBE } = process.env
 
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
@@ -22,6 +22,7 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/devtools',
     '@nuxtjs/tailwindcss',
+    '@element-plus/nuxt',
     [
       '~/lib/core/nuxt-modules/apollo/module.ts',
       {
@@ -32,6 +33,9 @@ export default defineNuxtConfig({
     ],
     '@speckle/ui-components-nuxt'
   ],
+  elementPlus: {
+    /** Options */
+  },
   runtimeConfig: {
     public: {
       apiOrigin: 'UNDEFINED',
@@ -42,16 +46,16 @@ export default defineNuxtConfig({
       logClientApiToken: '',
       logClientApiEndpoint: '',
       speckleServerVersion: SPECKLE_SERVER_VERSION || 'unknown',
-      serverName: 'UNDEFINED'
+      serverName: 'UNDEFINED',
+      NUXT_PUBLIC_API_WBE: NUXT_PUBLIC_API_WBE || '/'
     }
   },
-
   alias: {
     // Rewriting all lodash calls to lodash-es for proper tree-shaking & chunk splitting
     lodash: 'lodash-es',
     '@vue/apollo-composable': '@speckle/vue-apollo-composable'
   },
-
+  plugins: [{ src: './plugins/colorpicker.ts', mode: 'client' }],
   vite: {
     resolve: {
       alias: [{ find: /^lodash$/, replacement: 'lodash-es' }],
@@ -66,12 +70,19 @@ export default defineNuxtConfig({
           assetsInclude: ['**/*.mdx']
         }),
     server: {
+      proxy: {
+        '/upload': {
+          target: 'http://10.5.58.138:30031',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/upload/, '')
+        }
+        // 可以添加更多的代理规则
+      },
       fs: {
         // Allowing symlinks
         // allow: ['/home/fabis/Code/random/vue-apollo/']
       }
     },
-
     build: {
       rollupOptions: {
         output: <OutputOptions>{

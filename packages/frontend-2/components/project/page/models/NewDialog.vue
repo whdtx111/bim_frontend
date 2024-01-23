@@ -2,22 +2,22 @@
   <LayoutDialog v-model:open="openState" max-width="md" hide-closer>
     <form @submit="onSubmit">
       <div class="flex flex-col space-y-4">
-        <h1 class="h4 font-bold text-foreground">Create new model</h1>
+        <h1 class="h4 font-bold text-foreground">创建新模型</h1>
         <FormTextInput
           v-model="newModelName"
           name="name"
-          label="Model Name"
-          placeholder="model/name/here"
+          label="模型名称"
+          placeholder="模型/名称/此时"
           :custom-icon="CubeIcon"
           :rules="rules"
           :disabled="anyMutationsLoading"
         />
         <p class="text-foreground-2 label label--light">
-          Use forward slashes in the model name to nest it below other models.
+          在模型名称中使用正斜杠将其嵌套在其他模型下面。
         </p>
         <div class="grow flex justify-end">
-          <FormButton text @click="openState = false">Cancel</FormButton>
-          <FormButton submit :disabled="anyMutationsLoading">Create</FormButton>
+          <FormButton text @click="openState = false">取消</FormButton>
+          <FormButton submit :disabled="anyMutationsLoading">确定</FormButton>
         </div>
       </div>
     </form>

@@ -10,11 +10,17 @@
 import { useTheme } from '~~/lib/core/composables/theme'
 import { useAuthManager } from '~~/lib/auth/composables/auth'
 import { useMixpanelInitialization } from '~~/lib/core/composables/mp'
+import dayjs from 'dayjs'
+// 导入本地化插件
+import 'dayjs/locale/zh-cn'
+// 设置 dayjs 的语言环境为简体中文
+dayjs.locale('zh-cn')
+
 const { isDarkTheme } = useTheme()
 
 useHead({
   // Title suffix
-  titleTemplate: (titleChunk) => (titleChunk ? `${titleChunk} - Speckle` : 'Speckle'),
+  titleTemplate: (titleChunk) => (titleChunk ? `${titleChunk} - SMARTLINK` : 'SMARTLINK'),
   htmlAttrs: {
     class: computed(() => (isDarkTheme.value ? `dark` : ``)),
     lang: 'en'

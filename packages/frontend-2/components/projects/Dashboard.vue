@@ -5,9 +5,9 @@
       class="w-[calc(100vw-8px)] ml-[calc(50%-50vw+4px)] mr-[calc(50%-50vw+4px)] -mt-6 mb-10 rounded-b-xl bg-foundation transition shadow-md hover:shadow-xl divide-y divide-outline-3"
     >
       <ClientOnly>
-        <div v-if="showChecklist">
+        <!-- <div v-if="showChecklist">
           <OnboardingChecklistV1 show-intro />
-        </div>
+        </div> -->
       </ClientOnly>
       <ProjectsInviteBanners
         v-if="projectsPanelResult?.activeUser?.projectInvites?.length"
@@ -16,23 +16,24 @@
     </div>
     <div
       v-if="!showEmptyState"
-      class="flex flex-col space-y-2 md:flex-row md:items-center mb-8 pt-4"
+      class="flex flex-col space-y-2 md:flex-row md:items-center mb-4 pt-4"
     >
-      <h1 class="h4 font-bold">Projects</h1>
+      <h1 class="h4 font-semibold">项目列表</h1>
 
       <div
         class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:space-x-2 grow md:justify-end"
       >
         <FormTextInput
           v-model="search"
-          name="modelsearch"
+          name="模式搜索"
           :show-label="false"
-          placeholder="Search"
+          placeholder="搜索内容"
           color="foundation"
           wrapper-classes="grow md:grow-0 md:w-60"
           :show-clear="!!search"
           @change="updateSearchImmediately"
           @update:model-value="updateDebouncedSearch"
+          class="text-xs"
         ></FormTextInput>
         <div class="flex items-center space-x-2">
           <FormSelectProjectRoles
@@ -41,19 +42,24 @@
             class="w-56 grow md:grow-0"
             fixed-height
           />
-          <FormButton :icon-left="PlusIcon" @click="openNewProject = true">
-            New
-          </FormButton>
         </div>
+        <FormButton
+          :icon-left="PlusIcon"
+          @click="openNewProject = true"
+          class="text-sm"
+        >
+          添加项目
+        </FormButton>
       </div>
     </div>
+    <div class="font-normal text-sm text-slate-600">项目库 / 全部项目 /</div>
     <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
     <ProjectsDashboardEmptyState
       v-if="showEmptyState"
       @create-project="openNewProject = true"
     />
     <template v-else-if="projects?.items?.length">
-      <ProjectsDashboardFilled :projects="projects" />
+      <DacpDashboardFilled :projects="projects" />
       <InfiniteLoading
         :settings="{ identifier: infiniteLoaderId }"
         @infinite="infiniteLoad"
@@ -89,7 +95,7 @@ import { projectRoute } from '~~/lib/common/helpers/route'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { InfiniteLoaderState } from '~~/lib/global/helpers/components'
 import { Nullable, Optional, StreamRoles } from '@speckle/shared'
-import { useSynchronizedCookie } from '~~/lib/common/composables/reactiveCookie'
+// import { useSynchronizedCookie } from '~~/lib/common/composables/reactiveCookie'
 
 const onUserProjectsUpdateSubscription = graphql(`
   subscription OnUserProjectsUpdate {
@@ -103,7 +109,7 @@ const onUserProjectsUpdateSubscription = graphql(`
   }
 `)
 
-const logger = useLogger()
+const logger = useLogger() as any
 
 const infiniteLoaderId = ref('')
 const cursor = ref(null as Nullable<string>)
@@ -218,12 +224,12 @@ onUserProjectsUpdate((res) => {
   // Emit toast notification
   triggerNotification({
     type: ToastNotificationType.Info,
-    title: isNewProject ? 'New project added' : 'A project has been removed',
+    title: isNewProject ? '新增项目' : '项目已被移除',
     cta:
       isNewProject && incomingProject
         ? {
             url: projectRoute(incomingProject.id),
-            title: 'View project'
+            title: '查看项目'
           }
         : undefined
   })
@@ -257,6 +263,7 @@ watch(search, (newVal) => {
 
 watch(areQueriesLoading, (newVal) => (showLoadingBar.value = newVal))
 
+/*
 const hasCompletedChecklistV1 = useSynchronizedCookie<boolean>(
   `hasCompletedChecklistV1`,
   { default: () => false }
@@ -278,8 +285,10 @@ const hasDismissedChecklistTimeAgo = computed(() => {
     new Date(hasDismissedChecklistTime.value || Date.now()).getTime()
   )
 })
+*/
 
 const showChecklist = computed(() => {
+  /*
   if (hasDismissedChecklistForever.value) return false
   if (hasCompletedChecklistV1.value) return false
   if (hasDismissedChecklistTime.value === undefined) return true
@@ -288,6 +297,8 @@ const showChecklist = computed(() => {
     hasDismissedChecklistTimeAgo.value > 86400000 // 10_0000 // 86400000
   )
     return true
+    */
+  //教程默认关掉
   return false
 })
 

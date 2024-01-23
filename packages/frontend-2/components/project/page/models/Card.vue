@@ -58,7 +58,7 @@
               hovered ? 'w-auto' : 'w-0'
             }`"
           >
-            updated
+            更新自
             <b>{{ updatedAt }}</b>
           </div>
 
@@ -103,6 +103,10 @@
 </template>
 <script lang="ts" setup>
 import dayjs from 'dayjs'
+// 导入本地化插件
+import 'dayjs/locale/zh-cn'
+// 设置 dayjs 的语言环境为简体中文
+dayjs.locale('zh-cn')
 import {
   PendingFileUploadFragment,
   ProjectPageLatestItemsModelItemFragment,

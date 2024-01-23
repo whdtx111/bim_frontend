@@ -12,7 +12,7 @@
         <div class="w-full flex flex-col items-center my-2 space-y-2 mt-4">
           <div class="inline-flex items-center space-x-1">
             <CheckIcon class="w-5 h-5 text-success" />
-            <span class="text-foreground-2">That's it, you've loaded everything!</span>
+            <span class="text-foreground-2">已加载全部项目</span>
           </div>
         </div>
       </template>
@@ -20,9 +20,9 @@
         <div class="w-full flex flex-col items-center my-2 space-y-2 mt-4">
           <div class="inline-flex items-center space-x-1">
             <ExclamationTriangleIcon class="w-5 h-5 text-danger" />
-            <span class="text-foreground-2">An error occurred while loading</span>
+            <span class="text-foreground-2">载入中发生错误</span>
           </div>
-          <FormButton v-if="allowRetry" @click="retry">Retry</FormButton>
+          <FormButton v-if="allowRetry" @click="retry">重试</FormButton>
         </div>
       </template>
     </InternalInfiniteLoading>

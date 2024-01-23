@@ -1,7 +1,9 @@
 import {
   getAccessCode,
   getTokenFromAccessCode,
-  registerAndGetAccessCode
+  registerAndGetAccessCode,
+  getTokenFromPhone,
+  registerAndGetAccessCodeWithPhone
 } from '~~/lib/auth/services/auth'
 import { ensureError, Optional, SafeLocalStorage } from '@speckle/shared'
 import { CookieKeys, LocalStorageKeys } from '~~/lib/common/helpers/constants'
@@ -14,6 +16,8 @@ import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables
 import { useMixpanel, useMixpanelUserIdentification } from '~~/lib/core/composables/mp'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { usePostAuthRedirect } from '~~/lib/auth/composables/postAuthRedirect'
+import { FetchService } from '~~/lib/server/fetch/service'
+const fetchService = new FetchService()
 
 /**
  * TODO:
@@ -53,7 +57,7 @@ export const useAuthCookie = () =>
 
 export const useAuthManager = () => {
   const {
-    public: { apiOrigin }
+    public: { apiOrigin, NUXT_PUBLIC_API_WBE }
   } = useRuntimeConfig()
 
   const resetAuthState = useResetAuthState()
@@ -140,7 +144,7 @@ export const useAuthManager = () => {
         if (isNewStatus && newStatus === 'true') {
           triggerNotification({
             type: ToastNotificationType.Success,
-            title: 'Email successfully verified!'
+            title: '邮件验证成功!'
           })
 
           // wipe report
@@ -148,7 +152,7 @@ export const useAuthManager = () => {
         } else if (isNewError) {
           triggerNotification({
             type: ToastNotificationType.Danger,
-            title: 'Email verification failed',
+            title: '邮件验证失败',
             description: newError
           })
 
@@ -178,15 +182,15 @@ export const useAuthManager = () => {
 
             triggerNotification({
               type: ToastNotificationType.Success,
-              title: 'Welcome!',
-              description: "You've been successfully authenticated"
+              title: '欢迎!',
+              description: '您已成功验证登入'
             })
 
             postAuthRedirect.popAndFollowRedirect()
           } catch (e) {
             triggerNotification({
               type: ToastNotificationType.Danger,
-              title: 'Authentication failed',
+              title: '验证失败',
               description: `${ensureError(e).message}`
             })
           }
@@ -225,6 +229,63 @@ export const useAuthManager = () => {
     goHome({ query: { access_code: accessCode } })
 
     mixpanel.track('Log In', { type: 'action' })
+  }
+
+  /**
+   * 使用email后端登录, 跳过access_code阶段 直接拿到token
+   */
+  const loginWithServer = async (params: {
+    email: string
+    password: string
+    challenge: string
+  }) => {
+    const { email, password, challenge } = params
+
+    const { tokenString } = await getTokenFromPhone({
+      email,
+      password,
+      apiOrigin,
+      challenge
+    })
+
+    await saveNewToken(tokenString, { skipRedirect: false })
+
+    // goHome({})
+
+    mixpanel.track('Log In', { type: 'action' })
+  }
+
+  /**
+   * Trigger registration procedure with email & password
+   */
+  const signUpWithPhone = async (params: {
+    user: {
+      email: string
+      password: string
+      name: string
+      phone: string
+    }
+    challenge: string
+    inviteToken?: string
+    newsletter?: boolean
+  }) => {
+    const { user, challenge, inviteToken, newsletter } = params
+
+    const { accessCode } = await registerAndGetAccessCodeWithPhone({
+      apiOrigin,
+      challenge,
+      user,
+      inviteToken,
+      newsletter
+    })
+
+    // eslint-disable-next-line camelcase
+    goHome({ query: { access_code: accessCode } })
+
+    mixpanel.track('Sign Up', {
+      type: 'action',
+      isInvite: !!inviteToken
+    })
   }
 
   /**
@@ -268,16 +329,18 @@ export const useAuthManager = () => {
       skipToast: boolean
     }>
   ) => {
+    const token = authToken.value
     await saveNewToken(undefined, { skipRedirect: true })
 
     if (!options?.skipToast) {
       triggerNotification({
         type: ToastNotificationType.Info,
-        title: 'Goodbye!',
-        description: "You've been logged out"
+        title: '再会!',
+        description: '您已成功登出'
       })
     }
-
+    //TODO:这里插入登出逻辑请求自己接口
+    fetchService.get('/sp/user/logOut', { token })
     postAuthRedirect.deleteState()
     goToLogin()
   }
@@ -285,7 +348,9 @@ export const useAuthManager = () => {
   return {
     authToken,
     loginWithEmail,
+    loginWithServer,
     signUpWithEmail,
+    signUpWithPhone,
     logout,
     watchAuthQueryString,
     inviteToken

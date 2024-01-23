@@ -3,7 +3,7 @@
     :count="project.commentThreadCount.totalCount"
     :hide-filters="showCommentsIntro"
     :see-all-url="projectDiscussionsRoute(project.id)"
-    title="Discussions"
+    title="讨论"
   >
     <template #default="{ gridOrList }">
       <template v-if="!showCommentsIntro">

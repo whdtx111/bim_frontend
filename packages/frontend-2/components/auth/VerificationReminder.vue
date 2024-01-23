@@ -105,13 +105,13 @@ const requestVerification = async () => {
     const errMsg = getFirstErrorMessage(errors)
     triggerNotification({
       type: ToastNotificationType.Danger,
-      title: 'Resend failed',
+      title: '重新发送失败',
       description: errMsg
     })
   } else {
     triggerNotification({
       type: ToastNotificationType.Info,
-      title: 'Verification e-mail sent, please check your inbox'
+      title: '验证邮件已发送,请前往邮箱查收'
     })
     dismiss()
   }

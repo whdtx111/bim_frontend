@@ -75,7 +75,7 @@ const colorDefinitions: Ref<Record<string, ColorDefinition>> = ref({
 })
 
 const { triggerNotification } = useGlobalToast()
-const { copy } = useClipboard()
+const { copy } = useClipboard({ legacy: true })
 
 const buildColorString = (colorBase: string, variation: ColorVariation) => {
   let base = colorBase

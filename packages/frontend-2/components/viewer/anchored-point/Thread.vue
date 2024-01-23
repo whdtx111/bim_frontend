@@ -49,7 +49,7 @@
           <div class="relative w-80 flex pt-3">
             <div class="flex-grow flex items-center">
               <FormButton
-                v-tippy="'Previous'"
+                v-tippy="'以前的'"
                 size="sm"
                 :icon-left="ChevronLeftIcon"
                 text
@@ -57,7 +57,7 @@
                 @click="emit('prev', props.modelValue)"
               ></FormButton>
               <FormButton
-                v-tippy="'Next'"
+                v-tippy="'下一个'"
                 size="sm"
                 :icon-left="ChevronRightIcon"
                 text
@@ -67,7 +67,7 @@
               <div class="flex-grow"></div>
               <FormButton
                 v-show="isDragged"
-                v-tippy="'Pop In'"
+                v-tippy="'前进'"
                 size="sm"
                 :icon-left="ArrowTopRightOnSquareIcon"
                 text
@@ -78,7 +78,7 @@
             </div>
             <div>
               <FormButton
-                v-tippy="modelValue.archived ? 'Unresolve' : 'Resolve'"
+                v-tippy="modelValue.archived ? '撤回' : '已处理'"
                 size="sm"
                 :icon-left="
                   modelValue.archived ? CheckCircleIcon : CheckCircleIconOutlined
@@ -90,7 +90,7 @@
                 @click="toggleCommentResolvedStatus()"
               ></FormButton>
               <FormButton
-                v-tippy="'Copy link'"
+                v-tippy="'复制链接'"
                 size="sm"
                 :icon-left="LinkIcon"
                 text
@@ -115,9 +115,9 @@
                 v-if="!isThreadResourceLoaded"
                 class="pl-3 pr-1 py-1 mt-2 flex items-center justify-between text-xs text-primary bg-primary-muted"
               >
-                <span>Conversation started in a different version.</span>
+                <span>留言来自不同版本。</span>
                 <FormButton
-                  v-tippy="'Load thread context'"
+                  v-tippy="'加载评论上下文'"
                   size="xs"
                   text
                   @click="onLoadThreadContext"
@@ -203,7 +203,7 @@ const props = defineProps<{
 }>()
 
 const threadId = computed(() => props.modelValue.id)
-const { copy } = useClipboard()
+const { copy } = useClipboard({ legacy: true })
 const { activeUser } = useActiveUser()
 const archiveComment = useArchiveComment()
 const { triggerNotification } = useGlobalToast()
@@ -371,7 +371,7 @@ const toggleCommentResolvedStatus = async () => {
     status: props.modelValue.archived
   })
   triggerNotification({
-    description: `Thread ${props.modelValue.archived ? 'reopened.' : 'resolved.'}`,
+    description: `评论问题${props.modelValue.archived ? '已撤回' : '已处理'}`,
     type: ToastNotificationType.Info
   })
 }
@@ -412,7 +412,7 @@ const onCopyLink = async () => {
   } catch (e) {
     triggerNotification({
       type: ToastNotificationType.Danger,
-      title: 'Thread link copy failed',
+      title: '评论链接复制失败',
       description: ensureError(e).message
     })
     throw e
@@ -422,7 +422,7 @@ const onCopyLink = async () => {
 
   triggerNotification({
     type: ToastNotificationType.Info,
-    title: 'Thread link copied'
+    title: '评论链接已复制'
   })
 }
 

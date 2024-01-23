@@ -1,74 +1,218 @@
 <template>
   <div
-    :class="`bg-foundation simple-scrollbar fixed top-[4rem] right-4 mb-4 max-h-[calc(100vh-5.5rem)] w-64 overflow-y-auto rounded-md shadow transition ${
-      objects.length !== 0
-        ? 'translate-x-0 opacity-100'
-        : 'translate-x-[120%] opacity-0'
-    }`"
+    v-show="tourState.isStructure"
+    class="resizable top-[3.5rem]"
+    :style="{
+      width: categoryTreeWidth + 'px',
+      bottom: tourStage.isShowTable
+        ? tableHeight + 20 + 'px'
+        : IsMobileDevice
+        ? '280px'
+        : '0px',
+      top: IsMobileDevice ? '110px' : '56px'
+    }"
   >
-    <ViewerLayoutPanel @close="trackAndClearSelection()">
-      <template #actions>
-        <button
-          class="hover:text-primary px-1 py-2 transition"
-          @click.stop="hideOrShowSelection"
-        >
-          <EyeIcon v-if="!isHidden" class="h-3 w-3" />
-          <EyeSlashIcon v-else class="h-3 w-3" />
-        </button>
+    <div
+      :style="{
+        width: '100%'
+      }"
+      :class="` simple-scrollbar top-[3.5rem] right-0 pb-2 rounded-md overflow-y-auto shadow transition bg-slate-200 translate-x-0 opacity-100 flex flex-col`"
+    >
+      <ElTabs
+        v-model="activeName"
+        class="ml-2 flex-1 simple-scrollbar h-full flex flex-col bg-slate-200"
+        type="border-card"
+        stretch="true"
+      >
+        <ElTabPane label="模型" name="1" class="h-full">
+          <div
+            ref="scrollableControlsContainer"
+            :class="`bg-slate-200 simple-scrollbar z-10 simple-scrollbar px-[2px] py-[2px] transition h-full flex flex-col ${
+              activeControl !== 'none'
+                ? 'translate-x-0 opacity-100'
+                : '-translate-x-[100%] opacity-0'
+            }`"
+          >
+            <KeepAlive>
+              <ViewerExplorerCategoryTree />
+            </KeepAlive>
 
-        <button
-          class="hover:text-primary px-1 py-2 transition"
-          @click.stop="isolateOrUnisolateSelection"
-        >
-          <FunnelIconOutline v-if="!isIsolated" class="h-3 w-3" />
-          <FunnelIcon v-else class="h-3 w-3" />
-        </button>
-      </template>
-      <div class="px-1 py-2">
-        <div class="space-y-2">
-          <ViewerSelectionObject
-            v-for="object in objectsLimited"
-            :key="(object.id as string)"
-            :object="object"
-            :unfold="false"
-            :root="true"
-          />
-        </div>
-        <div v-if="itemCount <= objects.length" class="mb-2">
-          <FormButton size="xs" text full-width @click="itemCount += 10">
-            View More ({{ objects.length - itemCount }})
-          </FormButton>
-        </div>
-        <div v-if="objects.length === 1" class="text-foreground-2 mt-2 px-2 text-xs">
-          Hold down "shift" to select multiple objects.
-        </div>
-      </div>
-    </ViewerLayoutPanel>
+            <!-- Empty state -->
+            <div v-if="resourceItems.length === 0">
+              <div class="flex items-center py-3 px-2">
+                <div class="text-sm text-foreground-2">没有加载模型。</div>
+                <div>
+                  <FormButton
+                    size="xs"
+                    text
+                    :icon-left="PlusIcon"
+                    @click="openAddModel = true"
+                  >
+                    添加
+                  </FormButton>
+                  <ViewerResourcesAddModelDialog v-model:open="openAddModel" />
+                </div>
+              </div>
+            </div>
+            <!-- 属性面板 -->
+            <div
+              v-if="objectsLimited.length"
+              class="bg-white"
+              :style="{
+                maxHeight: attributeHeight + 'px'
+              }"
+            >
+              <div class="resizer-h" @mousedown="startResizeH" />
+
+              <div class="h-full space-y-1 pt-1 px-1 overflow-y-auto simple-scrollbar">
+                <ViewerSelectionObjectNew
+                  v-for="object in objectsLimited"
+                  :key="(object.id as string)"
+                  :object="object"
+                  :unfold="false"
+                  :root="true"
+                />
+              </div>
+            </div>
+          </div>
+        </ElTabPane>
+        <ElTabPane label="对象" name="2" class="h-full">
+          <div class="h-full overflow-y-auto simple-scrollbar">
+            <ViewerExplorerFilters :filters="allFilters || []" />
+          </div>
+        </ElTabPane>
+        <ElTabPane label="分类" name="3" class="h-full">
+          <div
+            ref="scrollableControlsContainer"
+            :class="`h-full simple-scrollbar z-10 mb-4 simple-scrollbar overflow-y-auto px-[2px] py-[2px] transition ${
+              activeControl !== 'none'
+                ? 'translate-x-0 opacity-100'
+                : '-translate-x-[100%] opacity-0'
+            }`"
+          >
+            <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
+              <KeepAlive>
+                <ViewerExplorerNew
+                  class="pointer-events-auto"
+                  @close="activeControl = 'none'"
+                />
+              </KeepAlive>
+            </div>
+
+            <!-- Empty state -->
+            <div v-if="resourceItems.length === 0">
+              <div class="flex items-center py-3 px-2">
+                <div class="text-sm text-foreground-2">没有加载模型。</div>
+                <div>
+                  <FormButton
+                    size="xs"
+                    text
+                    :icon-left="PlusIcon"
+                    @click="openAddModel = true"
+                  >
+                    添加
+                  </FormButton>
+                  <ViewerResourcesAddModelDialog v-model:open="openAddModel" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </ElTabPane>
+        <ElTabPane label="图层" name="4" disabled>图层</ElTabPane>
+      </ElTabs>
+    </div>
+    <div v-if="!IsMobileDevice" class="resizer" @mousedown="startResize">
+      <!-- <ElButton>
+        <img
+          src="~/assets/images/tree_unfold.svg"
+          alt="tree unfold"
+          class="resize-button"
+          width="20"
+        />
+      </ElButton> -->
+    </div>
   </div>
 </template>
 <script setup lang="ts">
-import { EyeIcon, EyeSlashIcon, FunnelIcon } from '@heroicons/vue/24/solid'
-import { FunnelIcon as FunnelIconOutline } from '@heroicons/vue/24/outline'
+import { ref } from 'vue'
+import { PlusIcon } from '@heroicons/vue/24/outline'
 
 import { onKeyStroke } from '@vueuse/core'
-import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
+import {
+  useInjectedViewerState,
+  useInjectedViewerLoadedResources,
+  useInjectedViewer
+} from '~~/lib/viewer/composables/setup'
 import { getTargetObjectIds } from '~~/lib/object-sidebar/helpers'
-import { containsAll } from '~~/lib/common/helpers/utils'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import { uniqWith } from 'lodash-es'
 import { useMixpanel } from '~~/lib/core/composables/mp'
+import { isMobileDevice } from '~~/lib/common/helpers/utils'
+
+const tourState = useTourStageState()
+const IsMobileDevice = isMobileDevice()
+const tourStage = useTourStageState()
+type ActiveControl = 'none' | 'models' | 'explorer' | 'filters' | 'discussions'
+const activeName = ref('1')
+const openAddModel = ref(false)
+const activeControl = ref<ActiveControl>('explorer')
+const { resourceItems } = useInjectedViewerLoadedResources()
+const {
+  metadata: { availableFilters: allFilters }
+} = useInjectedViewer()
 
 const {
-  viewer: {
-    metadata: { filteringState }
-  },
-  ui: { diff }
+  ui: { diff, categoryTreeWidth, attributeHeight, minattributeHeight, tableHeight }
 } = useInjectedViewerState()
 const { objects, clearSelection } = useSelectionUtilities()
-const { hideObjects, showObjects, isolateObjects, unIsolateObjects } =
-  useFilterUtilities()
+const { showObjects } = useFilterUtilities()
 
 const itemCount = ref(42)
+
+const startX = ref(0)
+const startY = ref(0)
+const startWidth = ref(0)
+const startHieght = ref(0)
+// const width = ref(262) // 初始宽度
+
+const startResizeH = (event: MouseEvent) => {
+  startY.value = event.pageY
+  startHieght.value = attributeHeight.value
+  document.documentElement.addEventListener('mousemove', doResizeH)
+  document.documentElement.addEventListener('mouseup', stopResizeH)
+}
+
+const doResizeH = (event: MouseEvent) => {
+  window ? window.getSelection()?.removeAllRanges() : document.selection?.empty()
+  attributeHeight.value = Math.max(
+    minattributeHeight.value,
+    startHieght.value - event.pageY + startY.value
+  )
+  // console.log(categoryTreeWidth)
+}
+
+const stopResizeH = () => {
+  document.documentElement.removeEventListener('mousemove', doResizeH)
+  document.documentElement.removeEventListener('mouseup', stopResizeH)
+}
+
+const startResize = (event: MouseEvent) => {
+  startX.value = event.pageX
+  startWidth.value = categoryTreeWidth.value
+  document.documentElement.addEventListener('mousemove', doResize)
+  document.documentElement.addEventListener('mouseup', stopResize)
+}
+
+const doResize = (event: MouseEvent) => {
+  window ? window.getSelection()?.removeAllRanges() : document.selection?.empty()
+  categoryTreeWidth.value = startWidth.value - event.pageX + startX.value
+  // console.log(categoryTreeWidth)
+}
+
+const stopResize = () => {
+  document.documentElement.removeEventListener('mousemove', doResize)
+  document.documentElement.removeEventListener('mouseup', stopResize)
+}
 
 const objectsUniqueByAppId = computed(() => {
   if (!diff.enabled.value) return objects.value
@@ -78,11 +222,9 @@ const objectsUniqueByAppId = computed(() => {
 })
 
 const objectsLimited = computed(() => {
-  return objectsUniqueByAppId.value.slice(0, itemCount.value)
+  // return objectsUniqueByAppId.value.slice(0, itemCount.value)
+  return objectsUniqueByAppId.value
 })
-
-const hiddenObjects = computed(() => filteringState.value?.hiddenObjects)
-const isolatedObjects = computed(() => filteringState.value?.isolatedObjects)
 
 const allTargetIds = computed(() => {
   const ids = []
@@ -93,65 +235,14 @@ const allTargetIds = computed(() => {
   return ids
 })
 
-const isHidden = computed(() => {
-  if (!hiddenObjects.value) return false
-  return containsAll(allTargetIds.value, hiddenObjects.value)
-})
-
-const isIsolated = computed(() => {
-  if (!isolatedObjects.value) return false
-  return containsAll(allTargetIds.value, isolatedObjects.value)
-})
-
 const mp = useMixpanel()
 
-const hideOrShowSelection = () => {
-  if (!isHidden.value) {
-    hideObjects(allTargetIds.value)
-    clearSelection() // when hiding, the objects disappear. they can't really stay "selected"
-    mp.track('Viewer Action', {
-      type: 'action',
-      name: 'selection',
-      action: 'hide'
-    })
-    return
-  }
-
-  showObjects(allTargetIds.value)
-  mp.track('Viewer Action', {
-    type: 'action',
-    name: 'selection',
-    action: 'show'
-  })
-}
-
-const isolateOrUnisolateSelection = () => {
-  if (isIsolated.value) {
-    unIsolateObjects(allTargetIds.value)
-    mp.track('Viewer Action', {
-      type: 'action',
-      name: 'selection',
-      action: 'unisolate'
-    })
-  } else {
-    isolateObjects(allTargetIds.value)
-    mp.track('Viewer Action', {
-      type: 'action',
-      name: 'selection',
-      action: 'isolate'
-    })
-  }
-}
-
-const trackAndClearSelection = () => {
-  clearSelection()
-  mp.track('Viewer Action', {
-    type: 'action',
-    name: 'selection',
-    action: 'clear',
-    source: 'sidebar-x-button'
-  })
-}
+showObjects(allTargetIds.value)
+mp.track('Viewer Action', {
+  type: 'action',
+  name: 'selection',
+  action: 'show'
+})
 
 onKeyStroke('Escape', () => {
   // Cleareance of any vis/iso state coming from here should happen in clearSelection()
@@ -166,3 +257,54 @@ onKeyStroke('Escape', () => {
   })
 })
 </script>
+<style scoped>
+.resizable {
+  height: auto;
+  position: fixed;
+  right: 0;
+  display: flex;
+}
+
+.resizable-height {
+  width: 100%;
+  /* position: fixed; */
+  right: 0;
+  bottom: 0;
+}
+
+.resizer {
+  width: 7px; /* Width of the resizer */
+  height: 100%;
+
+  /* background-color: darkgray; */
+  cursor: col-resize; /* Cursor changes to indicate resizing */
+  order: 1; /* Place the resizer on the left side */
+  z-index: 999;
+  position: absolute;
+}
+
+.resizer-h {
+  width: 100%;
+  height: 6px;
+  background-color: #e5e7eb;
+  cursor: row-resize; /* Cursor changes to indicate resizing */
+  order: 1; /* Place the resizer on the left side */
+  z-index: 999;
+  position: relative;
+}
+
+.resize-button {
+  position: absolute;
+  min-width: 20px;
+  height: auto;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+:deep() {
+  .el-tabs__content {
+    padding: 0;
+    height: 100%;
+  }
+}
+</style>

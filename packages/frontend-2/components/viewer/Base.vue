@@ -1,15 +1,52 @@
 <template>
-  <div ref="rendererparent" class="absolute w-full h-full"></div>
+  <div @contextmenu="onContextMenu($event)">
+    <div ref="rendererparent" class="absolute w-full h-full"></div>
+  </div>
+  <!-- 右键弹窗 -->
+  <ViewerRightButton ref="rightButton" />
 </template>
 <script setup lang="ts">
-import { useInjectedViewer } from '~~/lib/viewer/composables/setup'
+import {
+  useInjectedViewer,
+  useInjectedViewerState
+} from '~~/lib/viewer/composables/setup'
 
 const rendererparent = ref<HTMLElement>()
+const rightButton = ref()
+
 const {
   instance: viewer,
   container,
   init: { promise: isInitializedPromise }
 } = useInjectedViewer()
+
+const {
+  ui: {
+    filters: { selectedObjects }
+  },
+} = useInjectedViewerState()
+const selectIds = computed(() => selectedObjects.value.map((obj) => String(obj.id)))
+
+const onContextMenu = (e: MouseEvent) => {
+   e.preventDefault()
+  const ids = selectIds.value
+  // 没有选择数据时弹窗提示
+  if (!ids || ids.length <= 0) {
+    ElMessage({
+      message: '请选择数据后再进行右键操作',
+      type: 'warning'
+    })
+    return
+  }
+  // 打开弹窗
+  rightButton.value &&
+    rightButton.value.setState({
+      optionsComponentX: e.x,
+      optionsComponentY: e.y,
+      rightMenushow: true,
+      ids
+    })
+}
 
 onMounted(async () => {
   if (!process.client) return
@@ -19,7 +56,8 @@ onMounted(async () => {
   rendererparent.value?.appendChild(container)
 
   viewer.resize()
-  viewer.cameraHandler.onWindowResize()
+  // Not needed
+  // viewer.cameraHandler.onWindowResize()
 })
 
 onBeforeUnmount(() => {

@@ -7,7 +7,7 @@
       ></HeaderNavLink>
       <HeaderNavLink
         :to="allProjectModelsRoute(project.id)"
-        name="Models"
+        name="Models1"
       ></HeaderNavLink>
     </Portal>
     <div
@@ -40,9 +40,9 @@
       >
         <FormTextInput
           v-model="search"
-          name="modelsearch"
+          name="模式搜索"
           :show-label="false"
-          placeholder="Search"
+          placeholder="搜索"
           color="foundation"
           wrapper-classes="grow lg:grow-0 lg:ml-2 lg:w-40 xl:w-60"
           :show-clear="search !== ''"
@@ -75,7 +75,7 @@
             />
             <LayoutGridListToggle
               v-model="finalGridOrList"
-              v-tippy="'Swap Grid/Card View'"
+              v-tippy="'交换网格/卡片视图'"
               class="shrink-0"
             />
           </div>

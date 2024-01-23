@@ -7,19 +7,27 @@ import { useAuthCookie } from '~~/lib/auth/composables/auth'
 import { BlobUploadStatus } from '~~/lib/core/api/blobStorage'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 
+let intervalId
+let timeoutId
+const maxDuration = 30000 // 请求 状态 30秒 上限
+const interval = 800 // 0.8秒
+
 export function useFileImport(params: {
   projectId: MaybeRef<string>
   modelName?: MaybeRef<MaybeNullOrUndefined<string>>
 }) {
-  const { projectId, modelName } = params
+  const { projectId, modelName, userId, streamId } = params
 
-  const { maxSizeInBytes } = useServerFileUploadLimit()
+  // const { maxSizeInBytes } = useServerFileUploadLimit()
+  const { maxSizeInBytes } = {
+    maxSizeInBytes: 1024 * 1024 * 1000
+  }
   const authToken = useAuthCookie()
   const {
     public: { apiOrigin }
   } = useRuntimeConfig()
 
-  const accept = ref('.ifc,.stl,.obj')
+  const accept = ref('.ifc,.stl,.obj,.rvt')
   const upload = ref(null as Nullable<UploadFileItem>)
   const isUploading = ref(false)
 
@@ -29,7 +37,11 @@ export function useFileImport(params: {
   }
 
   const mp = useMixpanel()
-  const onFilesSelected = async (params: { files: UploadableFileItem[] }) => {
+  const onFilesSelected = async (params: {
+    files: UploadableFileItem[]
+    streamId?: string
+    userId?: string
+  }) => {
     if (isUploading.value || !authToken.value) return
 
     const file = params.files[0]
@@ -50,42 +62,121 @@ export function useFileImport(params: {
       result: undefined,
       progress: 0
     }
-
     isUploading.value = true
-    try {
-      const res = await importFile(
-        {
-          file: upload.value.file,
-          projectId: unref(projectId),
-          modelName: unref(modelName) || undefined,
-          authToken: authToken.value,
-          apiOrigin
-        },
-        {
-          onProgress: (percentage) => {
-            if (upload.value) upload.value.progress = percentage
-          }
-        }
-      )
-      upload.value.result = res
-
-      mp.track('Upload Action', {
-        type: 'action',
-        name: 'create',
-        source: unref(modelName) ? 'model card' : 'empty card'
-      })
-
-      onFileUploadedCb?.(upload.value)
-    } catch (e) {
-      upload.value.result = {
-        uploadStatus: BlobUploadStatus.Failure,
-        uploadError: ensureError(e).message,
-        formKey: 'file'
+    const extension = file.file.name.split('.').pop()
+    if (extension === 'rvt') {
+      const headers = {
+        filename: file.file.name,
+        userId: params.userId,
+        streamId: params.streamId
       }
-    } finally {
-      upload.value.progress = 100
-      isUploading.value = false
+      //db没切换 只能先写死了
+      // const headers = {
+      //   filename: file.file.name,
+      //   userId: '647a383b64',
+      //   streamId: 'd3b740c96b'
+      // }
+      const blob = new Blob([file.file], { type: 'application/octet-stream' })
+      // 使用 fetch 发送文件
+      fetch('/upload/uploadFile', {
+        method: 'POST',
+        body: blob,
+        headers
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          upload.value.progress = 20
+          isUploading.value = true
+        })
+        .catch((error) => {
+          upload.value.result = {
+            uploadStatus: BlobUploadStatus.Failure,
+            uploadError: ensureError(error).message,
+            formKey: 'file'
+          }
+        })
+      intervalId = setInterval(() => checkProgress(upload), interval)
+      timeoutId = setTimeout(stopRequests, maxDuration)
+    } else {
+      try {
+        const res = await importFile(
+          {
+            file: upload.value.file,
+            projectId: unref(projectId),
+            modelName: unref(modelName) || undefined,
+            authToken: authToken.value,
+            apiOrigin
+          },
+          {
+            onProgress: (percentage) => {
+              if (upload.value) upload.value.progress = percentage
+            }
+          }
+        )
+        upload.value.result = res
+
+        mp.track('Upload Action', {
+          type: 'action',
+          name: 'create',
+          source: unref(modelName) ? 'model card' : 'empty card'
+        })
+
+        onFileUploadedCb?.(upload.value)
+      } catch (e) {
+        upload.value.result = {
+          uploadStatus: BlobUploadStatus.Failure,
+          uploadError: ensureError(e).message,
+          formKey: 'file'
+        }
+      } finally {
+        upload.value.progress = 100
+        isUploading.value = false
+      }
     }
+  }
+
+  function checkProgress(upload) {
+    fetch('/upload/getProgress')
+      .then((response) => {
+        return response.json()
+      })
+      .then((data) => {
+        const status = data.data.uploadState
+        switch (status) {
+          case 0:
+            break
+          case -1:
+            upload.value.result = {
+              uploadStatus: BlobUploadStatus.Failure,
+              uploadError: '文件上传失败',
+              formKey: 'file'
+            }
+            stopRequests()
+            break
+          case 1:
+            upload.value.progress = 60
+            break
+          case 2:
+            upload.value.progress = 100
+            isUploading.value = false
+            stopRequests()
+            break
+          default:
+            break
+        }
+      })
+      .catch((error) => {
+        upload.value.result = {
+          uploadStatus: BlobUploadStatus.Failure,
+          uploadError: ensureError(error).message,
+          formKey: 'file'
+        }
+      })
+  }
+
+  function stopRequests() {
+    clearInterval(intervalId)
+    clearTimeout(timeoutId)
   }
 
   return {

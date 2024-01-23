@@ -34,7 +34,7 @@
             enter-from-class="opacity-0"
             enter-active-class="transition duration-1000"
           >
-            <ViewerAnchoredPoints v-show="tourState.showViewerControls" />
+            <ViewerAnchoredPoints />
           </Transition>
         </div>
 
@@ -46,14 +46,14 @@
           enter-from-class="opacity-0"
           enter-active-class="transition duration-1000"
         >
-          <ViewerControls v-show="tourState.showViewerControls" class="z-20" />
+          <ViewerControls class="z-20" />
         </Transition>
         <!-- Viewer Object Selection Info Display -->
         <Transition
           enter-from-class="opacity-0"
           enter-active-class="transition duration-1000"
         >
-          <ViewerSelectionSidebar v-show="tourState.showViewerControls" class="z-20" />
+          <ViewerSelectionSidebar class="z-20" />
         </Transition>
         <!-- Shows up when filters are applied for an easy return to normality -->
         <ViewerGlobalFilterReset class="z-20" />

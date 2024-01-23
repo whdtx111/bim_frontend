@@ -44,7 +44,7 @@
               </v-btn>
               <v-btn
                 v-if="true"
-                v-tooltip="'Remove this entry'"
+                v-tooltip="'删除此条目'"
                 icon
                 rounded
                 x-small

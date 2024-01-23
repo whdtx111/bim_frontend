@@ -920,10 +920,9 @@ export async function revokeStreamPermissions(params: {
     .count<{ count: string }[]>()
 
   if (parseInt(streamAclEntriesCount.count) === 1)
-    throw new StreamAccessUpdateError(
-      'Stream has only one ownership link left - cannot revoke permissions.',
-      { info: { streamId, userId } }
-    )
+    throw new StreamAccessUpdateError('流只剩下一个所有权链接-不能撤销权限。', {
+      info: { streamId, userId }
+    })
 
   const aclEntry = await StreamAcl.knex()
     .where({ resourceId: streamId, userId })
@@ -938,7 +937,7 @@ export async function revokeStreamPermissions(params: {
       })
       .count()
     if (parseInt(countObj.count) === 1)
-      throw new StreamAccessUpdateError('Could not revoke permissions for last admin', {
+      throw new StreamAccessUpdateError('无法撤销最后一个管理员的权限', {
         info: { streamId, userId }
       })
     else {
@@ -950,7 +949,7 @@ export async function revokeStreamPermissions(params: {
       .del()
 
     if (delCount === 0)
-      throw new StreamAccessUpdateError('Could not revoke permissions for user', {
+      throw new StreamAccessUpdateError('无法撤销用户的权限', {
         info: { streamId, userId }
       })
   }
@@ -969,7 +968,7 @@ export async function revokeStreamPermissions(params: {
 export async function markOnboardingBaseStream(streamId: string, version: string) {
   const stream = await getStream({ streamId })
   if (!stream) {
-    throw new Error(`Stream ${streamId} not found`)
+    throw new Error(`流 ${streamId} 未找到`)
   }
 
   const meta = metaHelpers(Streams)

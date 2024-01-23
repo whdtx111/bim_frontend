@@ -36,7 +36,7 @@
           <div class="space-x-1">
             <span class="text-xs font-bold text-primary">
               {{ thread.repliesCount.totalCount }}
-              {{ thread.repliesCount.totalCount === 1 ? 'reply' : 'replies' }}
+              {{ thread.repliesCount.totalCount === 1 ? '回复' : '回答' }}
             </span>
             <span class="text-xs">
               {{ updatedAt }}

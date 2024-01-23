@@ -2,7 +2,7 @@
   <v-card>
     <v-card-text>
       <div class="d-flex align-center">
-        <span class="mr-5">Sun shadows</span>
+        <span class="mr-5">太阳阴影</span>
         <v-switch v-model="config.enabled" inset :label="``" />
       </div>
       <v-slider
@@ -11,7 +11,7 @@
         max="10"
         min="1"
         :thumb-size="24"
-        label="Sun intensity"
+        label="声音强度"
         :disabled="!config.enabled"
       />
       <v-slider
@@ -20,7 +20,7 @@
         :min="0"
         :max="Math.PI"
         :thumb-size="24"
-        label="Sun elevation"
+        label="高度角"
         :disabled="!config.enabled"
       />
       <v-slider
@@ -29,7 +29,7 @@
         :min="-Math.PI * 0.5"
         :max="Math.PI * 0.5"
         :thumb-size="24"
-        label="Sun azimuth"
+        label="太阳方位角"
         :disabled="!config.enabled"
       />
       <v-slider
@@ -38,7 +38,7 @@
         min="0.0"
         max="5.0"
         :thumb-size="24"
-        label="Indirect light"
+        label="间接光"
       />
     </v-card-text>
   </v-card>

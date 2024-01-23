@@ -61,3 +61,62 @@ export function getLinkToThread(projectId: string, thread: LinkableCommentFragme
     [ViewerHashStateKeys.FocusedThreadId]: thread.id
   })
 }
+
+// 返回随机颜色
+export function getRandomColor() {
+  var letters = '0123456789ABCDEF'
+  var color = '#'
+  for (var i = 0; i < 6; i++) {
+    color += letters[Math.floor(Math.random() * 16)]
+  }
+  return color
+}
+
+// 返回json 里面对呀key的数组合集
+export function getAllIds(obj: any[], keyID: string = 'id'): any[] {
+  let ids: any[] = []
+
+  // 检查对象是否是数组
+  if (Array.isArray(obj)) {
+    obj.forEach((item) => {
+      // 递归调用函数，处理数组中的每个对象
+      ids = ids.concat(getAllIds(item, keyID))
+    })
+  } else if (typeof obj === 'object') {
+    // 对象不是数组，则遍历其属性
+    for (let key in obj) {
+      // 如果属性是 "id"，则添加到数组中
+      if (key === keyID) {
+        ids.push(obj[key])
+      } else if (typeof obj[key] === 'object') {
+        // 如果属性是对象，则递归处理
+        ids = ids.concat(getAllIds(obj[key], keyID))
+      }
+    }
+  }
+  // 使用 Set 去重
+  let uniqueArray = [...new Set(ids)]
+
+  // 使用 filter 去除空数据
+  let filteredArray = uniqueArray.filter(
+    (item) =>
+      item !== null && item !== undefined && item !== '' && item !== false && item !== 0
+  )
+
+  return filteredArray
+}
+
+
+//通过一个DataNode对象, 获取他的children以及他的children的children(如果有)的所有objId
+export function getNodeAllObjId(node: any): string[] {
+  const objIds: string[] = []
+  if (node.objId) {
+    objIds.push(node.objId)
+  }
+  if (node.children) {
+    for (const child of node.children) {
+      objIds.push(...getNodeAllObjId(child))
+    }
+  }
+  return objIds
+}

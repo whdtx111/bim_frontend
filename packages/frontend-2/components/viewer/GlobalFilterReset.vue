@@ -1,7 +1,10 @@
 <template>
   <div
     v-show="hasAnyFiltersApplied"
-    class="absolute bottom-4 left-0 w-screen p-2 bg-pink-300/0 flex justify-center pointer-events-none"
+    :class="`absolute left-0 w-screen p-2 bg-pink-300/0 flex justify-center pointer-events-none`"
+    :style="{
+      bottom: tourStage.isShowTable ? tableHeight + 60 + 'px' : '110px'
+    }"
   >
     <Transition
       enter-active-class="transform ease-out duration-300 transition"
@@ -12,7 +15,7 @@
       leave-to-class="opacity-0"
     >
       <FormButton size="sm" class="pointer-events-auto" @click="trackAndResetFilters">
-        Reset Filters
+        重置
       </FormButton>
     </Transition>
   </div>
@@ -20,14 +23,31 @@
 <script setup lang="ts">
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
+import {
+  useInjectedViewerState,
+  useInjectedViewer
+} from '~~/lib/viewer/composables/setup'
 const {
   resetFilters,
-  filters: { hasAnyFiltersApplied }
+  filters: { hasAnyFiltersApplied, hiddenObjectIds }
 } = useFilterUtilities()
+
+const {
+  ui: { tableHeight }
+} = useInjectedViewerState()
+const { instance } = useInjectedViewer()
+const tourStage = useTourStageState()
 
 const mp = useMixpanel()
 const trackAndResetFilters = () => {
   resetFilters()
+  //显示所有构建
+  hiddenObjectIds.value = []
+  //重置所有构建位移
+  instance.selection.resetAllObject()
+  // 重置颜色
+  instance.selection.resetColor()
+  instance.selection.clearChangedColorObj()
   mp.track('Viewer Action', { type: 'action', name: 'filters', action: 'reset' })
 }
 </script>

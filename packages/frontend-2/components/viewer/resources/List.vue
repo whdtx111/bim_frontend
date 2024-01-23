@@ -8,7 +8,7 @@
         :disabled="showRemove"
         @click="open = true"
       >
-        Add
+        新增
       </FormButton>
       <FormButton
         size="xs"
@@ -18,7 +18,7 @@
         :disabled="modelsAndVersionIds.length <= 1"
         @click="showRemove = !showRemove"
       >
-        {{ showRemove ? 'Done' : 'Remove' }}
+        {{ showRemove ? '完成' : '删除' }}
       </FormButton>
     </template>
     <div class="flex flex-col space-y-2 px-1 py-2">

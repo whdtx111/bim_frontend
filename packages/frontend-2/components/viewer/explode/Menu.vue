@@ -15,7 +15,7 @@
       leave-to-class="opacity-0"
     >
       <PopoverPanel
-        class="absolute translate-x-0 left-12 top-2 p-2 bg-foundation max-h-64 simple-scrollbar overflow-y-auto outline outline-2 outline-primary-muted rounded-lg shadow-lg overflow-hidden flex flex-col space-y-2"
+        class="absolute translate-x-0 bottom-20 p-2 bg-foundation max-h-64 simple-scrollbar overflow-y-auto outline outline-2 outline-primary-muted rounded-lg shadow-lg overflow-hidden flex flex-col space-y-2"
       >
         <div class="flex items-center space-x-1">
           <input
@@ -23,12 +23,12 @@
             v-model="explodeFactor"
             class="h-2 mr-2"
             type="range"
-            name="intensity"
+            name="强度"
             min="0"
             max="1"
             step="0.01"
           />
-          <label class="text-sm text-foreground-2" for="intensity">Intensity</label>
+          <label class="text-sm text-foreground-2 w-7" for="intensity">强度</label>
         </div>
       </PopoverPanel>
     </Transition>

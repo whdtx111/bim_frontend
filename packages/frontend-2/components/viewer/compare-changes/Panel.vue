@@ -2,12 +2,12 @@
   <ViewerLayoutPanel @close="$emit('close')">
     <template #actions>
       <FormButton size="xs" text :icon-left="ChevronLeftIcon" @click="clearDiff">
-        Back
+        返回
       </FormButton>
     </template>
     <div class="flex flex-col space-y-2 text-sm p-2">
       <div class="text-xs bg-blue-500/20 text-primary p-1 rounded">
-        This is an experimental feature.
+        这是一个测试中的功能。
       </div>
       <div class="flex space-x-2">
         <div class="grow w-1/2">
@@ -28,7 +28,7 @@
         </div>
       </div>
       <div class="grow flex items-center space-x-2 py-2">
-        <label for="diffTime" class="sr-only">Diff Time</label>
+        <label for="diffTime" class="sr-only">时间差异</label>
         <input
           id="diffTime"
           v-model="localDiffTime"
@@ -41,21 +41,21 @@
         />
       </div>
       <div class="flex items-center justify-between w-full px-1">
-        <span class="text-xs text-left">Color objects by status</span>
+        <span class="text-xs text-left">按状态给对象上色</span>
         <FormButton
           size="xs"
           :outlined="diffState.mode.value !== VisualDiffMode.COLORED"
           @click="swapDiffMode()"
         >
-          {{ diffState.mode.value === VisualDiffMode.COLORED ? 'ON' : 'OFF' }}
+          {{ diffState.mode.value === VisualDiffMode.COLORED ? '打开' : '关闭' }}
         </FormButton>
       </div>
       <!-- <div class="ml-1">Change summary:</div> -->
       <div class="grid grid-cols-2 gap-2">
-        <ViewerCompareChangesObjectGroup name="unchanged" :object-ids="unchangedIds" />
-        <ViewerCompareChangesObjectGroup name="modified" :object-ids="modifiedIds" />
-        <ViewerCompareChangesObjectGroup name="added" :object-ids="addedIds" />
-        <ViewerCompareChangesObjectGroup name="removed" :object-ids="removedIds" />
+        <ViewerCompareChangesObjectGroup name="不变" :object-ids="unchangedIds" />
+        <ViewerCompareChangesObjectGroup name="修改" :object-ids="modifiedIds" />
+        <ViewerCompareChangesObjectGroup name="新增" :object-ids="addedIds" />
+        <ViewerCompareChangesObjectGroup name="删除" :object-ids="removedIds" />
       </div>
     </div>
   </ViewerLayoutPanel>

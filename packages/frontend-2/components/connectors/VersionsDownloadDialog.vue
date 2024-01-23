@@ -30,12 +30,12 @@
         <div class="grow">
           <FormTextInput
             v-model="searchString"
-            name="search"
+            name="搜索"
             :custom-icon="MagnifyingGlassIcon"
             full-width
             search
             :show-clear="!!searchString"
-            placeholder="Search for a version"
+            placeholder="搜索版本"
           />
         </div>
       </div>

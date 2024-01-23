@@ -14,13 +14,13 @@
         <div class="font-bold">
           {{ value.title }}
         </div>
-        <span class="text-foreground-2">{{ value.description }}</span>
+        <span class="text-foreground-2 text-xs">{{ value.description }}</span>
       </div>
     </template>
     <template #option="{ item }">
       <div class="flex flex-col">
         <div class="label">{{ item.title }}</div>
-        <div class="label label--light text-foreground-2">{{ item.description }}</div>
+        <div class="label label--light text-foreground-2 text-xs">{{ item.description }}</div>
       </div>
     </template>
   </FormSelectBase>
@@ -47,18 +47,18 @@ const items = ref<
 >({
   [ProjectVisibility.Public]: {
     id: ProjectVisibility.Public,
-    description: 'Project will be visible to everyone',
-    title: 'Discoverable'
+    description: '项目将对所有人可见',
+    title: '可发现的'
   },
   [ProjectVisibility.Unlisted]: {
     id: ProjectVisibility.Unlisted,
-    description: 'Anyone with the link will be able to view',
-    title: 'Link Shareable'
+    description: '任何有链接的人都能看到',
+    title: '连接共享'
   },
   [ProjectVisibility.Private]: {
     id: ProjectVisibility.Private,
-    description: 'Only team members will have access',
-    title: 'Private'
+    description: '只有团队成员才能访问',
+    title: '私人的'
   }
 })
 

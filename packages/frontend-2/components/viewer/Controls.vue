@@ -1,8 +1,78 @@
 <template>
   <div>
+    <!-- 面包屑导航条 -->
     <div
-      class="absolute z-20 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[4.2rem]"
+      :style="[styleComputed]"
+      :class="`absolute z-20 flex flex-row items-center bg-white px-2 top-16 left-0 h-10 rounded-md justify-between`"
     >
+      <div class="flex flex-row items-center">
+        <NuxtLink
+          :to="'/'"
+          class="flex items-center text-sm ml-2.5"
+          active-class="text-primary font-bold"
+        >
+          <ElIcon class="mt-0.5"><Folder /></ElIcon>
+          <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
+            <div>项目库</div>
+          </div>
+          <ElIcon class="mt-0.5"><ArrowRight /></ElIcon>
+        </NuxtLink>
+        <NuxtLink
+          :to="'/dacp/1804212612'"
+          class="flex items-center text-sm ml-2.5"
+          active-class="text-primary font-bold"
+        >
+          <ElIcon class="mt-0.5"><Folder /></ElIcon>
+          <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
+            <div>子项目</div>
+          </div>
+          <ElIcon class="mt-0.5"><ArrowRight /></ElIcon>
+        </NuxtLink>
+        <NuxtLink
+          class="flex items-center text-sm ml-2.5"
+          active-class="text-primary font-bold"
+        >
+          <ElIcon class="mt-0.5"><View /></ElIcon>
+          <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
+            <div>模型查看器</div>
+          </div>
+        </NuxtLink>
+      </div>
+      <div class="flex flex-row items-center">
+        <ElIcon
+          v-tippy="'模型隐藏反转'"
+          class="h-6 mx-2 cursor-pointer hover:text-primary"
+          size="24"
+          @click="reversal"
+        >
+          <Refresh />
+        </ElIcon>
+        <ElIcon
+          v-tippy="'保存模型快照'"
+          class="h-6 mx-2 cursor-pointer hover:text-primary"
+          size="24"
+          @click="saveTint"
+        >
+          <CameraFilled />
+        </ElIcon>
+        <ElIcon
+          v-tippy="'分享'"
+          class="h-6 mx-2 cursor-pointer hover:text-primary"
+          size="24"
+          @click="copyUrl"
+        >
+          <Share />
+        </ElIcon>
+        <!-- <ElButton type="danger" :icon="User" />
+        <ElButton type="info" :icon="Star" />
+        <ElButton type="info" :icon="Share" /> -->
+      </div>
+    </div>
+    <!-- 左侧按钮 -->
+    <div
+      class="absolute z-20 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[7.2rem]"
+    >
+      <!-- 视图 -->
       <ViewerControlsButtonToggle
         v-tippy="modelsShortcut"
         :active="activeControl === 'models'"
@@ -10,13 +80,13 @@
       >
         <CubeIcon class="h-5 w-5" />
       </ViewerControlsButtonToggle>
-      <ViewerControlsButtonToggle
+      <!-- <ViewerControlsButtonToggle
         v-tippy="explorerShortcut"
         :active="activeControl === 'explorer'"
         @click="toggleActiveControl('explorer')"
       >
         <IconFileExplorer class="h-5 w-5" />
-      </ViewerControlsButtonToggle>
+      </ViewerControlsButtonToggle> -->
 
       <!-- TODO -->
       <!-- <ViewerControlsButtonToggle
@@ -34,19 +104,57 @@
       >
         <ChatBubbleLeftRightIcon class="h-5 w-5" />
       </ViewerControlsButtonToggle>
+      <!-- 点击右边树收缩 -->
+      <ViewerControlsButtonToggle
+        v-tippy="structureShortcut"
+        :active="tourStage.isStructure"
+        @click="clickIsStructure()"
+      >
+        <img
+          v-if="tourStage.isStructure"
+          src="~~/assets/images/model/structure1.svg"
+          class="h-6 w-6"
+          alt="unfold"
+        />
+        <img
+          v-else
+          src="~~/assets/images/model/structure2.svg"
+          class="h-6 w-6"
+          alt="unfold"
+        />
+      </ViewerControlsButtonToggle>
+      <!-- 点击下方表格收缩 -->
+      <ViewerControlsButtonToggle
+        v-if="!IsMobileDevice"
+        v-tippy="tableShortcut"
+        :active="tourStage.isShowTable"
+        @click="clickIsTable()"
+      >
+        <ElIcon :size="20"><Tickets /></ElIcon>
+      </ViewerControlsButtonToggle>
 
+      <ViewerControlsButtonToggle
+        v-tippy="'模型快照配置'"
+        :active="activeControl === 'coloer'"
+        @click="toggleActiveControl('coloer')"
+      >
+        <ElIcon :size="20"><BrushFilled /></ElIcon>
+      </ViewerControlsButtonToggle>
       <!-- TODO: direct add comment -->
       <!-- <ViewerCommentsDirectAddComment v-show="activeControl === 'comments'" /> -->
-
+    </div>
+    <!-- 底部按钮组 -->
+    <div :class="`absolute left-1/2 -translate-x-1/2 z-20`" :style="[styleBottom]">
       <!-- Standard viewer controls -->
       <ViewerControlsButtonGroup>
         <!-- Zoom extents -->
         <ViewerControlsButtonToggle
           v-tippy="zoomExtentsShortcut"
           flat
+          secondary
           @click="trackAndzoomExtentsOrSelection()"
         >
-          <ArrowsPointingOutIcon class="h-5 w-5" />
+          <ArrowsPointingOutIcon class="h-4 w-4 mt-2" />
         </ViewerControlsButtonToggle>
 
         <!-- Projection type -->
@@ -55,11 +163,23 @@
           v-tippy="projectionShortcut"
           flat
           secondary
-          :active="isOrthoProjection"
+          :active="!isOrthoProjection"
           @click="trackAndtoggleProjection()"
         >
-          <IconPerspective v-if="isOrthoProjection" class="h-4 w-4" />
-          <IconPerspectiveMore v-else class="h-4 w-4" />
+          <!-- <IconPerspective v-if="isOrthoProjection" class="h-4 w-4" /> -->
+          <!-- <IconPerspectiveMore class="h-4 w-4" /> -->
+          <img
+            v-if="!isOrthoProjection"
+            src="~~/assets/images/model/Projection1.svg"
+            class="h-4"
+            alt="Projection"
+          />
+          <img
+            v-else
+            src="~~/assets/images/model/Projection2.svg"
+            class="h-4"
+            alt="Projection"
+          />
         </ViewerControlsButtonToggle>
 
         <!-- Section Box -->
@@ -74,29 +194,64 @@
         </ViewerControlsButtonToggle>
 
         <!-- Sun and lights -->
-        <ViewerSunMenu v-tippy="'Light Controls'" />
+        <ViewerSunMenu v-tippy="'光照'" />
 
         <!-- Explosion -->
-        <ViewerExplodeMenu v-tippy="'Explode'" />
+        <ViewerExplodeMenu v-tippy="'爆炸'" />
 
+        <!-- 移动 -->
+        <ViewerControlsButtonToggle
+          v-tippy="movingBoxShortcut"
+          flat
+          secondary
+          :active="isMoveEnabled"
+          @click="toggleMove()"
+        >
+          <img
+            v-show="!isMoveEnabled"
+            src="~~/assets/images/model/moving1.svg"
+            class="h-4"
+            alt="Projection"
+          />
+          <img
+            v-show="isMoveEnabled"
+            src="~~/assets/images/model/moving2.svg"
+            class="h-4"
+            alt="Projection"
+          />
+        </ViewerControlsButtonToggle>
+
+        <!-- 测量 -->
+        <ViewerMeasureMenu v-tippy="'测量'" />
         <!-- Views -->
-        <ViewerViewsMenu v-tippy="'Views'" />
+        <ViewerViewsMenu v-tippy="'摄像机'" />
 
         <!-- Settings -->
-        <ViewerSettingsMenu />
+        <ViewerSettingsMenu v-tippy="'设置'" />
+        <!-- 开启/关闭评论 -->
+        <div
+          class="w-10 h-10 flex items-center justify-center rounded-full mr-2 cursor-pointer bg-blue-500"
+          @click="setReview"
+        >
+          <ElIcon v-show="!tourStage.isReview" color="#ffffff"><Comment /></ElIcon>
+          <ElIcon v-show="tourStage.isReview" color="#ffffff"><CloseBold /></ElIcon>
+        </div>
       </ViewerControlsButtonGroup>
     </div>
     <div
       ref="scrollableControlsContainer"
-      :class="`simple-scrollbar absolute z-10 mx-14 mt-[4rem] mb-4 max-h-[calc(100vh-5.5rem)] w-72 overflow-y-auto px-[2px] py-[2px] transition ${
+      :class="`simple-scrollbar absolute z-10 mx-14 mt-[4rem] mb-4 w-72 overflow-y-auto px-[2px] py-[2px] top-12 transition ${
         activeControl !== 'none'
           ? 'translate-x-0 opacity-100'
           : '-translate-x-[100%] opacity-0'
       }`"
+      :style="{
+        maxHeight: maxHeight
+      }"
     >
       <div v-show="resourceItems.length !== 0 && activeControl === 'models'">
         <KeepAlive>
-          <div>
+          <div :class="`ax-h-80 `">
             <ViewerResourcesList
               v-if="!enabled"
               class="pointer-events-auto"
@@ -107,11 +262,11 @@
           </div>
         </KeepAlive>
       </div>
-      <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
+      <!-- <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
         <KeepAlive>
           <ViewerExplorer class="pointer-events-auto" @close="activeControl = 'none'" />
         </KeepAlive>
-      </div>
+      </div> -->
       <ViewerComments
         v-if="resourceItems.length !== 0 && activeControl === 'discussions'"
         class="pointer-events-auto"
@@ -121,11 +276,16 @@
         v-if="resourceItems.length !== 0 && activeControl === 'filters'"
         class="pointer-events-auto"
       />
-
+      <!-- 着色配置列表 -->
+      <ViewerColoerList
+        v-if="resourceItems.length !== 0 && activeControl === 'coloer'"
+        class="pointer-events-auto"
+        @close="activeControl = 'none'"
+      />
       <!-- Empty state -->
       <div v-if="resourceItems.length === 0">
         <div class="flex items-center py-3 px-2">
-          <div class="text-sm text-foreground-2">No models loaded.</div>
+          <div class="text-sm text-foreground-2">没有加载的模型</div>
           <div>
             <FormButton
               size="xs"
@@ -133,13 +293,14 @@
               :icon-left="PlusIcon"
               @click="openAddModel = true"
             >
-              Add
+              添加
             </FormButton>
             <ViewerResourcesAddModelDialog v-model:open="openAddModel" />
           </div>
         </div>
       </div>
     </div>
+    <DialogTintDialog v-model:visible="showTintDialog" />
   </div>
 </template>
 <script setup lang="ts">
@@ -165,8 +326,28 @@ import {
   useInjectedViewerLoadedResources,
   useInjectedViewerInterfaceState
 } from '~~/lib/viewer/composables/setup'
+import { useClipboard } from '@vueuse/core'
 import { useMixpanel } from '~~/lib/core/composables/mp'
+import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
+import { isMobileDevice } from '~~/lib/common/helpers/utils'
+import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
+import { getAllIds } from '~~/lib/viewer/helpers/comments'
 
+const IsMobileDevice = isMobileDevice()
+const {
+  ui: { categoryTreeWidth, tableHeight, treeData },
+  viewer: { instance }
+} = useInjectedViewerState()
+const {
+  filters: { isolatedObjectIds, hiddenObjectIds }
+} = useFilterUtilities()
+
+const isMoveEnabled = ref(false)
+const isMeasure = ref(false)
+
+// import { Share, Star, User } from '@element-plus/icons-vue'
+let lastCategoryTreeWidth = 0
+const tourStage = useTourStageState()
 const {
   zoomExtentsOrSelection,
   toggleProjection,
@@ -176,7 +357,16 @@ const { resourceItems } = useInjectedViewerLoadedResources()
 
 const { toggleSectionBox, isSectionBoxEnabled } = useSectionBoxUtilities()
 
-type ActiveControl = 'none' | 'models' | 'explorer' | 'filters' | 'discussions'
+type ActiveControl =
+  | 'none'
+  | 'models'
+  | 'explorer'
+  | 'filters'
+  | 'discussions'
+  | 'tree'
+  | 'isStructure'
+  | 'showTable'
+  | 'coloer'
 const openAddModel = ref(false)
 
 const activeControl = ref<ActiveControl>('models')
@@ -185,35 +375,92 @@ const {
   diff: { enabled }
 } = useInjectedViewerInterfaceState()
 
-const modelsShortcut = ref(
-  `Models (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'm'])})`
-)
-const explorerShortcut = ref(
-  `Scene Explorer (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'e'])})`
-)
-const discussionsShortcut = ref(
-  `Discussions (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 't'])})`
-)
-const zoomExtentsShortcut = ref(
-  `Zoom Extents (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'Space'])})`
-)
-const projectionShortcut = ref(
-  `Projection (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'p'])})`
-)
-const sectionBoxShortcut = ref(
-  `Section Box (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'b'])})`
+const showTintDialog = ref(false)
+
+const toggleMove = () => {
+  isMoveEnabled.value = !isMoveEnabled.value
+  instance.selection.toggleGizmo(isMoveEnabled.value)
+}
+
+const setMeasure = () => {
+  isMeasure.value = !isMeasure.value
+  instance.measurements.enabled = isMeasure.value
+}
+
+const testShortcut = ref(
+  `测试 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'q'])})`
 )
 
-const toggleActiveControl = (control: ActiveControl) =>
-  activeControl.value === control
-    ? (activeControl.value = 'none')
-    : (activeControl.value = control)
+const modelsShortcut = ref(
+  `视图 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'm'])})`
+)
+const discussionsShortcut = ref(
+  `讨论 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 't'])})`
+)
+const zoomExtentsShortcut = ref(
+  `缩放 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'Space'])})`
+)
+const projectionShortcut = ref(
+  `正交视角 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'p'])})`
+)
+const sectionBoxShortcut = ref(
+  `剖切 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'b'])})`
+)
+const tableShortcut = ref(
+  `显示/隐藏表格 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'l'])})`
+)
+const movingBoxShortcut = ref(
+  `移动开关 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'o'])})`
+)
+
+const structureShortcut = ref(
+  `显示/隐藏结构树 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'k'])})`
+)
+
+const toggleActiveControl = (control: ActiveControl) => {
+  let type = 'none' as ActiveControl
+  if (activeControl.value === control) {
+    type = 'none'
+  } else {
+    type = control
+  }
+  activeControl.value = type
+}
+
+const copyUrl = () => {
+  const { copy } = useClipboard({ legacy: true })
+  const url = new URL(window.location.href).toString()
+  copy(url)
+  ElMessage({
+    message: '分享链接已复制，即可一键粘贴分享',
+    type: 'success'
+  })
+}
+
+// 反转
+const reversal = () => {
+  if (hiddenObjectIds.value.length <= 0 || !treeData.value) return
+  const hiddenList = hiddenObjectIds.value
+  let data: any = getAllIds(treeData.value, 'objId')
+  hiddenObjectIds.value = data.filter((item: any) => {
+    return !hiddenList.includes(item)
+  })
+}
+
+// 保存模型快照
+const saveTint = () => {
+  showTintDialog.value = true
+}
+
+const setReview = () => {
+  tourStage.value.isReview = !tourStage.value.isReview
+}
 
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'm', () => {
   toggleActiveControl('models')
 })
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'e', () => {
-  toggleActiveControl('explorer')
+  clickIsStructure()
 })
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'f', () => {
   toggleActiveControl('filters')
@@ -231,6 +478,9 @@ onKeyboardShortcut([ModifierKeys.AltOrOpt], 'p', () => {
 })
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'b', () => {
   toggleSectionBox()
+})
+onKeyboardShortcut([ModifierKeys.AltOrOpt], 'l', () => {
+  clickIsTable()
 })
 
 const mp = useMixpanel()
@@ -265,4 +515,46 @@ const scrollControlsToBottom = () => {
   // if (scrollableControlsContainer.value)
   //   scrollToBottom(scrollableControlsContainer.value)
 }
+const clickIsTable = () => {
+  tourStage.value.isShowTable = !tourStage.value.isShowTable
+}
+const clickIsStructure = () => {
+  if (!IsMobileDevice) {
+    if (tourStage.value.isStructure) {
+      lastCategoryTreeWidth = categoryTreeWidth.value
+      categoryTreeWidth.value = 9
+    } else {
+      categoryTreeWidth.value = lastCategoryTreeWidth
+    }
+  }
+
+  tourStage.value.isStructure = !tourStage.value.isStructure
+}
+
+const maxHeight = computed(() => {
+  const offsetHeight = document.body.offsetHeight
+  if (tourStage.value.isShowTable) {
+    return offsetHeight - tableHeight.value - 130 + 'px'
+  } else {
+    return offsetHeight - 130 + 'px'
+  }
+})
+
+const styleComputed = computed(() => {
+  if (tourStage.value.isMobileDevice || !tourStage.value.isStructure) {
+    return {
+      right: '0'
+    }
+  }
+  const right = categoryTreeWidth.value + 12
+  return {
+    right: right < 0 ? 0 : right + 'px'
+  }
+})
+
+const styleBottom = computed(() => {
+  return {
+    bottom: tourStage.value.isShowTable ? tableHeight.value + 10 + 'px' : '60px'
+  }
+})
 </script>

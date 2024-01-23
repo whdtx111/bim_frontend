@@ -100,7 +100,7 @@ const availableTargetIds = computed(() => {
 
 const setSelection = () => {
   if (isSelected.value) return clearSelection()
-  setSelectionFromObjectIds(availableTargetIds.value)
+    setSelectionFromObjectIds(availableTargetIds.value)
 }
 
 const isHidden = computed(() => {

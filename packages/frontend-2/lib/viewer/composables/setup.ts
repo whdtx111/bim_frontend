@@ -10,7 +10,8 @@ import {
   DefaultLightConfiguration,
   SpeckleView,
   DiffResult,
-  VisualDiffMode
+  VisualDiffMode,
+  LegacyViewer
 } from '@speckle/viewer'
 import { MaybeRef } from '@vueuse/shared'
 import {
@@ -67,7 +68,9 @@ import {
 import { useDiffUtilities, useFilterUtilities } from '~~/lib/viewer/composables/ui'
 import { flatten, reduce } from 'lodash-es'
 import { setupViewerCommentBubbles } from '~~/lib/viewer/composables/setup/comments'
-
+import { FilteringExtension } from '@speckle/viewer'
+import { ExtendedSelection } from './ExtendedSelection'
+import { Categorize } from './Categorize'
 export type LoadedModel = NonNullable<
   Get<ViewerLoadedResourcesQuery, 'project.models.items[0]'>
 >
@@ -96,7 +99,7 @@ export type InjectableViewerState = Readonly<{
     /**
      * The actual viewer instance
      */
-    instance: Viewer
+    instance: LegacyViewer
     /**
      * Container onto which the Viewer instance is attached
      */
@@ -254,6 +257,15 @@ export type InjectableViewerState = Readonly<{
     explodeFactor: Ref<number>
     viewerBusy: WritableComputedRef<boolean>
     selection: Ref<Nullable<Vector3>>
+    categoryTreeWidth: Ref<number>
+
+    decomposeObjectIds: Ref<{ string: string[] }>
+    attributeHeight: Ref<number>
+    minattributeHeight: Ref<number>
+    tableHeight: Ref<number>
+    columnColor: Ref<any[]>
+    colorTableData: Ref<any[]>
+    treeData: Ref<any[]>
   }
   /**
    * State stored in the anchor string of the URL
@@ -312,8 +324,17 @@ function createViewerData(): CachedViewerState {
   container.style.width = '100%'
   container.style.height = '100%'
 
-  const viewer = new Viewer(container, DefaultViewerParams)
+  const viewer = new LegacyViewer(container, DefaultViewerParams)
   const initPromise = viewer.init()
+  window['_app'] = viewer
+
+  const extendedSelection = viewer.createExtension(ExtendedSelection)
+  viewer['selection'] = extendedSelection
+  extendedSelection.init()
+  extendedSelection.toggleGizmo(false)
+
+  const categorize = viewer.createExtension(Categorize)
+  viewer['categorize'] = categorize
 
   return {
     instance: viewer,
@@ -332,10 +353,10 @@ function setupViewerMetadata(params: {
   const filteringState = shallowRef(undefined as Optional<FilteringState>)
   const views = ref([] as SpeckleView[])
 
-  const refreshWorldTreeAndFilters = (busy: boolean) => {
+  const refreshWorldTreeAndFilters = async (busy: boolean) => {
     if (busy) return
     worldTree.value = viewer.getWorldTree()
-    availableFilters.value = viewer.getObjectProperties()
+    availableFilters.value = await viewer.getObjectProperties()
     views.value = viewer.getViews()
   }
   const updateFilteringState = (newState: FilteringState) => {
@@ -344,12 +365,16 @@ function setupViewerMetadata(params: {
 
   onMounted(() => {
     viewer.on(ViewerEvent.Busy, refreshWorldTreeAndFilters)
-    viewer.on(ViewerEvent.FilteringStateSet, updateFilteringState)
+    viewer
+      .getExtension(FilteringExtension)
+      .on(ViewerEvent.FilteringStateSet, updateFilteringState)
   })
 
   onBeforeUnmount(() => {
     viewer.removeListener(ViewerEvent.Busy, refreshWorldTreeAndFilters)
-    viewer.removeListener(ViewerEvent.FilteringStateSet, updateFilteringState)
+    viewer
+      .getExtension(FilteringExtension)
+      .removeListener(ViewerEvent.FilteringStateSet, updateFilteringState)
   })
 
   return {
@@ -489,10 +514,14 @@ function setupResponseResourceItems(
     result: resolvedResourcesResult,
     variables: resourceItemsQueryVariables,
     onError
-  } = useQuery(projectViewerResourcesQuery, () => ({
-    projectId: projectId.value,
-    resourceUrlString: resourceIdString.value
-  }))
+  } = useQuery(
+    projectViewerResourcesQuery,
+    () => ({
+      projectId: projectId.value,
+      resourceUrlString: resourceIdString.value
+    }),
+    { keepPreviousResult: true }
+  )
 
   onError((err) => {
     globalError.value = createError({
@@ -635,7 +664,9 @@ function setupResponseResourceData(
     variables: viewerLoadedResourcesVariables,
     onError: onViewerLoadedResourcesError,
     onResult: onViewerLoadedResourcesResult
-  } = useQuery(viewerLoadedResourcesQuery, viewerLoadedResourcesVariablesFunc)
+  } = useQuery(viewerLoadedResourcesQuery, viewerLoadedResourcesVariablesFunc, {
+    keepPreviousResult: true
+  })
 
   const project = computed(() => viewerLoadedResourcesResult.value?.project)
   const models = computed(() => project.value?.models?.items || [])
@@ -723,13 +754,17 @@ function setupResponseResourceData(
     result: viewerLoadedThreadsResult,
     onError: onViewerLoadedThreadsError,
     variables: threadsQueryVariables
-  } = useQuery(viewerLoadedThreadsQuery, () => ({
-    projectId: projectId.value,
-    filter: {
-      ...threadFilters.value,
-      resourceIdString: resourceIdString.value
-    }
-  }))
+  } = useQuery(
+    viewerLoadedThreadsQuery,
+    () => ({
+      projectId: projectId.value,
+      filter: {
+        ...threadFilters.value,
+        resourceIdString: resourceIdString.value
+      }
+    }),
+    { keepPreviousResult: true }
+  )
 
   const commentThreadsMetadata = computed(
     () => viewerLoadedThreadsResult.value?.project?.commentThreads
@@ -806,10 +841,17 @@ function setupInterfaceState(
 
   const highlightedObjectIds = ref([] as string[])
   const spotlightUserSessionId = ref(null as Nullable<string>)
-
+  const decomposeObjectIds = ref({} as { string: string[] })
   const lightConfig = ref(DefaultLightConfiguration)
   const explodeFactor = ref(0)
   const selection = ref(null as Nullable<Vector3>)
+  const categoryTreeWidth = ref(220)
+  const minattributeHeight = ref(48)
+  const attributeHeight = ref(248)
+  const tableHeight = ref(240)
+  const columnColor = ref([])
+  const colorTableData = ref([])
+  const treeData = ref([])
 
   /**
    * THREADS
@@ -840,6 +882,14 @@ function setupInterfaceState(
       explodeFactor,
       spotlightUserSessionId,
       viewerBusy,
+      decomposeObjectIds,
+      categoryTreeWidth,
+      attributeHeight,
+      minattributeHeight,
+      tableHeight,
+      columnColor,
+      colorTableData,
+      treeData,
       threads: {
         items: commentThreads,
         openThread: {

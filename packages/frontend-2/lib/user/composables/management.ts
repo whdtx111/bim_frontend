@@ -46,13 +46,13 @@ export function useUpdateUserProfile() {
       if (result?.data?.activeUserMutations.update.id) {
         triggerNotification({
           type: ToastNotificationType.Success,
-          title: 'Profile updated'
+          title: '个人信息已更改'
         })
       } else {
         const errMsg = getFirstErrorMessage(result?.errors)
         triggerNotification({
           type: ToastNotificationType.Danger,
-          title: 'Profile update failed',
+          title: '个人信息更改失败',
           description: errMsg
         })
       }
@@ -91,13 +91,13 @@ export function useUpdateNotificationPreferences() {
       if (result?.data?.userNotificationPreferencesUpdate) {
         triggerNotification({
           type: ToastNotificationType.Success,
-          title: 'Notification preferences updated'
+          title: '通知设置已更新'
         })
       } else {
         const errMsg = getFirstErrorMessage(result?.errors)
         triggerNotification({
           type: ToastNotificationType.Danger,
-          title: 'Notification preferences update failed',
+          title: '通知设置更新失败',
           description: errMsg
         })
       }

@@ -14,7 +14,7 @@
       leave-to-class="opacity-0"
     >
       <MenuItems
-        class="absolute translate-x-0 w-32 left-12 top-2 bg-foundation max-h-64 simple-scrollbar overflow-y-auto outline outline-2 outline-primary-muted rounded-lg shadow-lg overflow-hidden flex flex-col"
+        class="absolute translate-x-0 w-32 bottom-14 bg-foundation max-h-64 simple-scrollbar overflow-y-auto outline outline-2 outline-primary-muted rounded-lg shadow-lg overflow-hidden flex flex-col"
       >
         <!-- Canonical views first -->
         <MenuItem
@@ -29,16 +29,16 @@
               'text-foreground': !active,
               'text-sm py-2 transition': true
             }"
-            @click="setView(view.name.toLowerCase() as CanonicalView)"
+            @click="setView(view.value.toLowerCase() as CanonicalView)"
           >
             {{ view.name }}
           </button>
         </MenuItem>
-        <div v-if="views.length !== 0" class="w-full border-b"></div>
+        <!-- <div v-if="views.length !== 0" class="w-full border-b"></div> -->
         <!-- <div v-else class="text-tiny text-foreground-2 p-2">No other model views</div> -->
 
         <!-- Any model other views -->
-        <MenuItem
+        <!-- <MenuItem
           v-for="view in views"
           :key="view.name"
           v-slot="{ active }"
@@ -52,10 +52,9 @@
             }"
             @click="setView(view)"
           >
-            <!-- TODO: For some reason using the `truncate` class creates weird behaviour in the layout -->
             {{ view.name.length > 12 ? view.name.substring(0, 12) + '...' : view.name }}
           </button>
-        </MenuItem>
+        </MenuItem> -->
       </MenuItems>
     </Transition>
   </Menu>
@@ -81,15 +80,15 @@ const setView = (v: CanonicalView | SpeckleView) => {
   mp.track('Viewer Action', {
     type: 'action',
     name: 'set-view',
-    view: (v as SpeckleView)?.name || v
+    view: (v as SpeckleView)?.value || v
   })
 }
 
 const canonicalViews = [
-  { name: 'Top' },
-  { name: 'Front' },
-  { name: 'Left' },
-  { name: 'Back' },
-  { name: 'Right' }
+  { name: '上方', value: 'Top' },
+  { name: '前方', value: 'Front' },
+  { name: '左方', value: 'Left' },
+  { name: '后方', value: 'Back' },
+  { name: '右方', value: 'Right' }
 ]
 </script>

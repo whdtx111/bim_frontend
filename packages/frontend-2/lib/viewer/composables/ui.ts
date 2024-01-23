@@ -1,4 +1,6 @@
 import { SpeckleViewer, timeoutAt } from '@speckle/shared'
+import { TreeNode } from '@speckle/viewer'
+import { CameraController } from '@speckle/viewer'
 import { PropertyInfo } from '@speckle/viewer'
 import { until } from '@vueuse/shared'
 import { difference, isString, uniq } from 'lodash-es'
@@ -59,9 +61,9 @@ export function useCameraUtilities() {
   const setView = (...args: Parameters<typeof instance.setView>) => {
     instance.setView(...args)
   }
-
-  const truck = (...args: Parameters<typeof instance.cameraHandler.controls.truck>) =>
-    instance.cameraHandler.controls.truck(...args)
+  const cameraController = instance.getExtension(CameraController)
+  const truck = (...args: Parameters<typeof cameraController.controls.truck>) =>
+    cameraController.controls.truck(...args)
 
   const zoomExtentsOrSelection = () => {
     const ids = selectedObjects.value.map((o) => o.id).filter(isNonNullable)
@@ -144,7 +146,7 @@ export function useFilterUtilities() {
 
   const showObjects = (objectIds: string[]) => {
     filters.hiddenObjectIds.value = difference(filters.hiddenObjectIds.value, objectIds)
-    // instance.showObjects(objectIds, 'utilities', true)
+    // instance.showObjectss(objectIds, 'utilities', true)
   }
 
   /**
@@ -182,7 +184,7 @@ export function useFilterUtilities() {
     filters.propertyFilter.filter.value = null
     filters.propertyFilter.isApplied.value = false
     explodeFactor.value = 0
-    // filters.selectedObjects.value = []
+    filters.selectedObjects.value = []
   }
 
   const waitForAvailableFilter = async (
@@ -222,12 +224,13 @@ export function useSelectionUtilities() {
     filters: { selectedObjects }
   } = useInjectedViewerInterfaceState()
   const {
-    metadata: { worldTree }
+    metadata: { worldTree },
+    instance
   } = useInjectedViewer()
 
   const setSelectionFromObjectIds = (objectIds: string[]) => {
     const res = worldTree.value
-      ? worldTree.value.findAll((node) => {
+      ? worldTree.value.findAll((node: TreeNode) => {
           const t = node.model as Record<string, unknown>
           const raw = t.raw as Record<string, unknown>
           const id = raw.id as string
@@ -238,15 +241,15 @@ export function useSelectionUtilities() {
       : []
 
     const objs = res.map(
-      (node) => (node.model as Record<string, unknown>).raw as SpeckleObject
+      (node: TreeNode) => (node.model as Record<string, unknown>).raw as SpeckleObject
     )
     selectedObjects.value = objs
+    instance.selection.selectObjects(objectIds)
   }
 
   const addToSelection = (object: SpeckleObject) => {
     const idx = selectedObjects.value.findIndex((o) => o.id === object.id)
     if (idx !== -1) return
-
     selectedObjects.value = [...selectedObjects.value, object]
   }
 

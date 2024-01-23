@@ -84,7 +84,7 @@
         </div>
         <div v-else-if="hasVersions" class="flex items-center space-x-10">
           <div class="text-xs text-foreground-2">
-            updated
+            更新
             <b>{{ updatedAt }}</b>
           </div>
           <div class="text-xs text-foreground-2 flex items-center space-x-1">

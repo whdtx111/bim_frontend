@@ -6,15 +6,14 @@
       <UserAvatar :user="invite.invitedBy" />
       <div class="text-foreground">
         <span class="font-bold">{{ invite.invitedBy.name }}</span>
-        has invited you to be part of the team from
-        <template v-if="showStreamName">the project {{ invite.projectName }}.</template>
-        <template v-else>this project.</template>
+        邀请你加入团队项目
+        <template v-if="showStreamName"> {{ invite.projectName }}.</template>
       </div>
     </div>
     <div class="flex space-x-2 w-full sm:w-auto shrink-0">
       <div v-if="isLoggedIn" class="flex items-center justify-end w-full space-x-2">
         <FormButton size="sm" color="danger" text @click="useInvite(false)">
-          Decline
+          拒接
         </FormButton>
         <FormButton
           size="sm"
@@ -22,12 +21,12 @@
           :icon-left="CheckIcon"
           @click="useInvite(true)"
         >
-          Accept
+          接受
         </FormButton>
       </div>
       <template v-else>
         <FormButton size="sm" full-width @click.stop.prevent="onLoginClick">
-          Log In
+          登录
         </FormButton>
       </template>
     </div>

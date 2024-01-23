@@ -20,5 +20,31 @@ export interface SpeckleObject {
   children?: SpeckleObject[] | SpeckleReference[]
   name?: string
   speckle_type?: string
+  definition?: any
   [key: string]: unknown
+}
+export interface TreeNode {
+  id: string
+  parentId?: string
+  level?: string
+  label: string
+  name: string
+  objId?: string
+  resourceId?: string
+  children?: TreeNode[]
+}
+export interface DataNode {
+  id: string
+  parentId: string
+  label: string
+  name?: string
+  objId?: string
+  children?: DataNode[]
+}
+
+export interface TtreeItem {
+  id: number
+  data: {
+    name: string
+  }
 }

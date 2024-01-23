@@ -15,12 +15,12 @@ export const VALID_EMAIL = /^[\w-_.+]+@[\w-_.+]+$/
  * E-mail validation rule (not perfect, but e-mails should be validated by sending out confirmation e-mails anyway)
  */
 export const isEmail: GenericValidateFunction<string> = (val) =>
-  (val || '').match(VALID_EMAIL) ? true : 'Value should be a valid e-mail address'
+  (val || '').match(VALID_EMAIL) ? true : 'Value 必须是一个合法的地址'
 
 export const isOneOrMultipleEmails: GenericValidateFunction<string> = (val) => {
   const emails = (val || '').split(',').map((i) => i.trim())
   const valid = emails.every((e) => e.match(VALID_EMAIL))
-  return valid || 'Value should be one or multiple comma-delimited e-mail addresses'
+  return valid || 'Value 应该是一个或多个以逗号分隔的电子邮件地址'
 }
 
 export const isRequired: GenericValidateFunction<unknown> = (val) => {
@@ -28,7 +28,7 @@ export const isRequired: GenericValidateFunction<unknown> = (val) => {
     val = val.trim()
   }
 
-  return val ? true : 'Value is required'
+  return val ? true : 'Value 必须填写'
 }
 
 export const isSameAs: (
@@ -38,9 +38,7 @@ export const isSameAs: (
   (otherFieldName, otherFieldDisplayName) => (val, meta) => {
     return val === meta.form[otherFieldName]
       ? true
-      : `Value must be the same as in field '${
-          otherFieldDisplayName || otherFieldName
-        }'`
+      : `Value 必须和 '${otherFieldDisplayName || otherFieldName}' 相同`
   }
 
 export const isStringOfLength =
@@ -68,7 +66,7 @@ export const stringContains =
   (val) => {
     const { match, message } = params
 
-    if (!isString(val)) return 'Value should be a text string'
+    if (!isString(val)) return 'Value 应该是字符'
     if (!match) return true
 
     if (isString(match)) {

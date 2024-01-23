@@ -16,7 +16,7 @@ export const passwordHasAtLeastOneUppercaseLetter = stringContains({
 
 export const passwordRules = [
   passwordLongEnough,
-  passwordHasAtLeastOneNumber,
-  passwordHasAtLeastOneLowercaseLetter,
-  passwordHasAtLeastOneUppercaseLetter
+  // passwordHasAtLeastOneNumber
+  passwordHasAtLeastOneLowercaseLetter
+  // passwordHasAtLeastOneUppercaseLetter
 ]

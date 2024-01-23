@@ -35,19 +35,19 @@ export default defineNuxtRouteMiddleware(async (to) => {
     return abortNavigation(
       createError({
         statusCode: 403,
-        message: 'You do not have access to this project'
+        message: '您无权访问此项目'
       })
     )
   }
 
   if (isProjectNotFound) {
     return abortNavigation(
-      createError({ statusCode: 404, message: 'Project not found' })
+      createError({ statusCode: 404, message: '项目未找到' })
     )
   }
 
   if (isModelNotFound) {
-    return abortNavigation(createError({ statusCode: 404, message: 'Model not found' }))
+    return abortNavigation(createError({ statusCode: 404, message: '模型未找到' }))
   }
 
   if (errors?.length) {

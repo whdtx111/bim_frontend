@@ -1,18 +1,17 @@
 <template>
-  <LayoutDisclosure title="Delete account" :icon="TrashIcon" color="danger">
+  <LayoutDisclosure title="删除账户" :icon="TrashIcon" color="danger">
     <form class="flex flex-col space-y-4" @submit="onDelete">
       <div>
-        This action cannot be undone. We will delete all projects where you are the sole
-        owner, and any associated data.
+        此操作不能撤消。我们将删除所有您是唯一的项目所有者，以及任何相关数据
         <br />
-        To delete your account, type in your
-        <HelpText :text="emailPlaceholder">e-mail address</HelpText>
-        and press the button.
+        要删除您的帐户，请键入
+        <HelpText :text="emailPlaceholder">电子邮件地址</HelpText>
+        然后按下按钮。
       </div>
       <div class="flex space-x-2">
         <FormTextInput
           name="deleteEmail"
-          label="Your e-mail address"
+          label="您的电子邮件地址"
           size="sm"
           :placeholder="emailPlaceholder"
           full-width
@@ -26,8 +25,9 @@
           size="sm"
           submit
           :disabled="!!Object.values(errors).length || loading"
+          class="w-16"
         >
-          Delete
+          删除
         </FormButton>
       </div>
     </form>

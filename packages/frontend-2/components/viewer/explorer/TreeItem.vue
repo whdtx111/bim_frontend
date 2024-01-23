@@ -39,6 +39,7 @@
               {{ header || headerAndSubheader.header }}
             </div>
             <div class="text-tiny text-foreground-2 truncate">
+              <!-- {{ headerAndSubheader.subheader }} -->
               {{ subHeader || headerAndSubheader.subheader }}
             </div>
             <div v-if="debug" class="text-tiny text-foreground-2">
@@ -51,6 +52,19 @@
           <div class="flex flex-shrink-0 items-center space-x-1">
             <!-- <div v-if="!(isSingleCollection || isMultipleCollection)"> -->
             <div class="flex space-x-2 transition">
+              <!-- 结构树操作按钮 -->
+              <button
+                :class="`hover:text-primary px-1 py-2 opacity-0 transition group-hover:opacity-100 ${
+                  isHidden ? 'opacity-100' : ''
+                }`"
+                @click.stop="setTreeVisible"
+                v-if="
+                  (isSingleCollection || isMultipleCollection) &&
+                  typeof childrenLength === 'number' && !subHeader
+                "
+              >
+                <ElIcon><Tickets /></ElIcon>
+              </button>
               <button
                 :class="`hover:text-primary px-1 py-2 opacity-0 transition group-hover:opacity-100 ${
                   isHidden ? 'opacity-100' : ''
@@ -102,7 +116,7 @@
             :manual-expand-level="manualExpandLevel"
             :debug="debug"
             :parent="treeItem"
-            @expanded="(e) => $emit('expanded', e)"
+            @expanded="(e: any) => $emit('expanded', e)"
           />
         </div>
       </div>
@@ -118,7 +132,7 @@
             :manual-expand-level="manualExpandLevel"
             :debug="debug"
             :parent="treeItem"
-            @expanded="(e) => $emit('expanded', e)"
+            @expanded="(e: any) => $emit('expanded', e)"
           />
         </div>
         <div v-if="itemCount <= singleCollectionItems.length" class="mb-2">
@@ -128,6 +142,7 @@
         </div>
       </div>
     </div>
+    <DialogTreeIDialog  v-model:visible="centerDialogVisible" :treeItem="treeItem"/>
   </div>
 </template>
 <script setup lang="ts">
@@ -150,6 +165,8 @@ import {
 } from '~~/lib/object-sidebar/helpers'
 import { containsAll } from '~~/lib/common/helpers/utils'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
+
+const centerDialogVisible = ref(false)
 
 const props = withDefaults(
   defineProps<{
@@ -359,5 +376,9 @@ const isolateOrUnisolateObject = () => {
   }
 
   unIsolateObjects(ids)
+}
+
+const setTreeVisible = () => {
+  centerDialogVisible.value = !centerDialogVisible.value
 }
 </script>

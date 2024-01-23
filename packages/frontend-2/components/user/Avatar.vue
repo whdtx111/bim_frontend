@@ -4,7 +4,6 @@
       'text-foreground-on-primary flex shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold uppercase transition',
       sizeClasses,
       bgClasses,
-      borderClasses,
       hoverClasses,
       activeClasses
     ]"
@@ -17,7 +16,7 @@
       />
       <div
         v-else-if="initials"
-        class="flex h-full w-full select-none items-center justify-center"
+        class="flex h-full w-full select-none items-center justify-center bg-white text-blue-600"
       >
         {{ initials }}
       </div>

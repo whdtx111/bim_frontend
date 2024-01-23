@@ -69,21 +69,21 @@ const openDialog = ref(null as Nullable<ActionTypes>)
 const isMain = computed(() => props.model.name === 'main')
 const actionsItems = computed<LayoutMenuItem[][]>(() => [
   [
-    { title: 'Rename', id: ActionTypes.Rename, disabled: !props.canEdit },
+    { title: '重命名', id: ActionTypes.Rename, disabled: !props.canEdit },
     {
-      title: 'Delete',
+      title: '删除',
       id: ActionTypes.Delete,
       disabled: isMain.value || !props.canEdit
     }
   ],
-  [{ title: 'Share', id: ActionTypes.Share }],
-  [
-    {
-      title: 'Upload new version',
-      id: ActionTypes.UploadVersion,
-      disabled: !props.canEdit
-    }
-  ]
+  // [{ title: '分享', id: ActionTypes.Share }],
+  // [
+  //   {
+  //     title: '上传新版本',
+  //     id: ActionTypes.UploadVersion,
+  //     disabled: !props.canEdit
+  //   }
+  // ]
 ])
 
 const isRenameDialogOpen = computed({

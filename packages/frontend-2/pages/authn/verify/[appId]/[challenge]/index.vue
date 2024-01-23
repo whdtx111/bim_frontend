@@ -10,7 +10,7 @@
           <UserAvatar :user="activeUser" size="lg" />
           <div class="text-foreground h6">{{ activeUser.name }}</div>
           <CommonTextLink size="xs" @click="() => logout()">
-            Not you? Switch accounts
+            不是你?切换账户
           </CommonTextLink>
         </div>
         <div class="text-foreground h4 text-center">
@@ -21,7 +21,7 @@
             />
             {{ app?.name }}
           </span>
-          is requesting access to your Speckle account
+          请求访问你的网账号
         </div>
         <div v-if="!app.trustByDefault" class="w-full">
           <Disclosure v-slot="{ open }">
@@ -29,7 +29,7 @@
               class="w-full flex justify-between items-center text-foreground px-4 py-2 rounded-lg hover:bg-foundation-focus"
             >
               <span class="font-bold">
-                App info & requested permissions ({{ app.scopes.length }})
+                应用程序信息和请求的权限({{ app.scopes.length }})
               </span>
               <ChevronUpIcon
                 :class="!open ? 'rotate-180 transform' : ''"
@@ -40,12 +40,12 @@
               class="flex flex-col px-4 py-2 space-y-2 label label--light"
             >
               <div v-if="app.author" class="space-x-1 inline-flex items-center">
-                <span class="font-bold">Author:</span>
+                <span class="font-bold">创建者:</span>
                 <span>{{ app.author.name }}</span>
                 <UserAvatar :user="app.author" size="sm" />
               </div>
               <div v-if="app.description?.length" class="space-x-1">
-                <span class="font-bold">Description:</span>
+                <span class="font-bold">描述:</span>
                 <span>{{ app.description }}</span>
               </div>
               <div>
@@ -61,26 +61,26 @@
         </div>
         <div class="flex space-x-2 w-full">
           <FormButton color="danger" full-width size="lg" @click="deny">
-            Deny
+            拒绝
           </FormButton>
           <FormButton full-width size="lg" @click="allow">Allow</FormButton>
         </div>
         <div class="w-full text-foreground-2 text-center label-light">
-          Clicking 'Allow' will redirect you to {{ app.redirectUrl }}
+          点击“允许”将重定向到{{ app.redirectUrl }}
         </div>
       </div>
       <div v-else-if="action" class="w-full flex flex-col items-center">
         <span class="font-bold">
-          <template v-if="action === ChosenAction.Allow">Permission granted.</template>
-          <template v-else>Permission denied.</template>
+          <template v-if="action === ChosenAction.Allow">授予许可。</template>
+          <template v-else>权限被拒绝。</template>
         </span>
         <span class="label-light text-foreground-2">
-          You will be redirected automatically
+          您将自动被重定向
         </span>
       </div>
       <div v-else-if="app === null" class="space-x-2">
-        <span>Could not resolve app.</span>
-        <CommonTextLink :to="homeRoute">Go Home</CommonTextLink>
+        <span>无法解析应用程序。</span>
+        <CommonTextLink :to="homeRoute">去首页</CommonTextLink>
       </div>
     </LayoutPanel>
   </div>

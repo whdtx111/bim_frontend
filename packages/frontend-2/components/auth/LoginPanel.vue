@@ -1,10 +1,5 @@
 <template>
-  <Component
-    :is="concreteComponent"
-    fancy-glow
-    no-shadow
-    class="max-w-lg mx-auto w-full"
-  >
+  <Component :is="concreteComponent" fancy-glow no-shadow class="max-w-lg mx-auto lg:w-[500px]">
     <div class="space-y-4">
       <div class="flex flex-col items-center space-y-2">
         <h1
@@ -24,11 +19,7 @@
       />
       <div>
         <div class="text-center label text-foreground-2 mb-3 text-xs font-normal">
-          {{
-            hasThirdPartyStrategies
-              ? 'Or login with your email'
-              : 'Login with your email'
-          }}
+          通过电话号码或邮箱登录
         </div>
         <AuthLoginWithEmailBlock v-if="hasLocalStrategy" :challenge="challenge" />
       </div>
@@ -50,8 +41,8 @@ const props = withDefaults(
   }>(),
   {
     dialogMode: false,
-    title: 'Speckle Login',
-    subtitle: 'Interoperability, Collaboration and Automation for 3D'
+    title: 'SMARTLINK 登录',
+    subtitle: ''
   }
 )
 

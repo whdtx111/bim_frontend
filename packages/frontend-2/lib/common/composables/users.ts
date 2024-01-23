@@ -1,6 +1,7 @@
 import { useQuery } from '@vue/apollo-composable'
 import { UserSearchQueryVariables } from '~~/lib/common/generated/gql/graphql'
 import { userSearchQuery } from '~~/lib/common/graphql/queries'
+import { userByPhoneNameEmail } from '~~/lib/auth/services/model'
 
 export function useUserSearch(params: { variables: Ref<UserSearchQueryVariables> }) {
   const { variables } = params

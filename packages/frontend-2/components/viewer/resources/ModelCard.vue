@@ -23,11 +23,11 @@
             v-tippy="modelName.subheader ? model.name : null"
             class="font-bold truncate min-w-0"
           >
-            {{ modelName.header }}
+            {{ modelName.header==='main'? '主分支': modelName.header }}
           </div>
           <div class="text-foreground-2 truncate text-xs">
             <span v-tippy="createdAt" class="text-xs font-semibold">
-              {{ isLatest ? 'latest version' : timeAgoCreatedAt }}
+              {{ isLatest ? '最新版本' : timeAgoCreatedAt }}
             </span>
           </div>
         </div>
@@ -85,7 +85,7 @@
           :disabled="!showLoadMore"
           @click="onLoadMore"
         >
-          {{ showLoadMore ? 'View older versions' : 'No more versions' }}
+          {{ showLoadMore ? '查看旧版本' : '没有更多版本' }}
         </FormButton>
       </div>
     </div>

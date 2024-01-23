@@ -17,19 +17,19 @@ export const roleSelectItems: Record<
 > = {
   [Roles.Stream.Owner]: {
     id: Roles.Stream.Owner,
-    title: 'Owner'
+    title: '所有者'
   },
   [Roles.Stream.Contributor]: {
     id: Roles.Stream.Contributor,
-    title: 'Can edit'
+    title: '可编辑'
   },
   [Roles.Stream.Reviewer]: {
     id: Roles.Stream.Reviewer,
-    title: 'Can view'
+    title: '可查看'
   },
   ['delete']: {
     id: 'delete',
-    title: 'Remove'
+    title: '移除'
   }
 }
 
@@ -44,11 +44,11 @@ export const commentPermissionsSelectItems: Record<
 > = {
   [CommentPermissions.Anyone]: {
     id: CommentPermissions.Anyone,
-    title: 'Anyone can comment'
+    title: '任何人都可以评论'
   },
   [CommentPermissions.TeamMembersOnly]: {
     id: CommentPermissions.TeamMembersOnly,
-    title: 'Only team members can comment'
+    title: '只有团队成员可以评论'
   }
 }
 

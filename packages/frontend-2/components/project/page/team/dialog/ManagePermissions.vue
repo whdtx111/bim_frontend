@@ -15,7 +15,7 @@
         v-if="project.visibility === ProjectVisibility.Private"
         class="w-6 h-6"
       />
-      <span>Access</span>
+      <span>访问</span>
     </div>
     <div class="flex flex-col space-y-2">
       <!-- <div class="text-foreground-2 text-sm">Project Access</div> -->

@@ -4,7 +4,7 @@
     <ViewerCommentsEditor
       ref="editor"
       v-model="commentValue"
-      prompt="Press enter to reply"
+      prompt="按enter键进行回复"
       autofocus
       max-height="150px"
       @keydown="onKeyDownHandler"

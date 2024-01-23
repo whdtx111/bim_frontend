@@ -8,7 +8,7 @@
         ].includes(upload.convertedStatus)
       "
     >
-      <span>{{ isSelfImport ? 'Importing' : 'Importing new version' }}</span>
+      <span>{{ isSelfImport ? '导入' : '导入新版本' }}</span>
       <CommonLoadingBar loading class="max-w-[100px]" />
     </template>
     <template
@@ -17,14 +17,14 @@
       <span class="inline-flex items-center space-x-1">
         <CheckCircleIcon class="h-4 w-4 text-success" />
         <span>
-          {{ isSelfImport ? 'Import successful' : 'Version import successful' }}
+          {{ isSelfImport ? '导入成功' : '版本导入成功' }}
         </span>
       </span>
     </template>
     <template v-else>
       <span class="inline-flex items-center space-x-1">
         <ExclamationTriangleIcon class="h-4 w-4 text-danger" />
-        <span>{{ isSelfImport ? 'Import failed' : 'Version import failed' }}</span>
+        <span>{{ isSelfImport ? '导入失败' : '版本导入失败' }}</span>
       </span>
       <span v-if="upload.convertedMessage" class="text-center">
         {{ upload.convertedMessage }}
