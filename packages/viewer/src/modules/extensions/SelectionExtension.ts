@@ -383,7 +383,7 @@ export class SelectionExtension extends Extension {
           })
 
           this.testMaterialData.color = parseInt(group.color.replace('#', ''), 16)
-          this.testMaterialData.opacity = group.alpha ?? 0
+          this.testMaterialData.opacity = group.alpha ?? 1
           this.viewer.getRenderer().setMaterial(rvsNodes, this.testMaterialData)
           this.viewer.requestRender()
         })
