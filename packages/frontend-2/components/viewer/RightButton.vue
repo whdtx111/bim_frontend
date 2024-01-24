@@ -246,8 +246,10 @@ const setState = (data: {
 
 // 全部重置
 const resetEverything = () => {
+  //张洋逻辑: 继续楼下当前的所有隐藏构建id 在resetFIlter()后 调用showObjects()显示
+  const nowHidden = hiddenObjectIds.value
   resetFilters()
-  instance.showObjects()
+  instance.showObjects(nowHidden)
   //重置位置
   instance.selection.resetObject()
 
