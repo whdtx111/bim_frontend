@@ -141,6 +141,7 @@ export class LegacyViewer extends Viewer {
     includeDescendants = false,
     ghost = false
   ): Promise<FilteringState> {
+    this.selection.hideObjects(objectIds)
     return new Promise<FilteringState>((resolve) => {
       this.selection.unselectObjects(objectIds)
       const filteringState = this.filtering.hideObjects(
@@ -162,6 +163,7 @@ export class LegacyViewer extends Viewer {
     stateKey: string = null,
     includeDescendants = false
   ): Promise<FilteringState> {
+    this.selection.showObjects(objectIds)
     return new Promise<FilteringState>((resolve) => {
       const filteringState = this.filtering.showObjects(
         objectIds,

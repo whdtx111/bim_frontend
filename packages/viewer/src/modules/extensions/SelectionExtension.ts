@@ -88,6 +88,9 @@ export class SelectionExtension extends Extension {
   protected _enabled = true
 
   protected colorChangedObjList = []
+
+  public hideObjectList: string[] = []
+
   public get enabled() {
     return this._enabled
   }
@@ -178,11 +181,24 @@ export class SelectionExtension extends Extension {
       this.removeSelection()
       return
     }
+
+    let selectNode = selection.hits[0].node
+    const hideNodes = this.getNodesByIds(this.hideObjectList)
+
+    const _res = hideNodes.find((item) => {
+      return item.model.id === selectNode?.model?.id
+    })
+
+    if (_res)
+      selectNode = selection.hits.find((item) => {
+        return item.node.model.id !== selection.hits[0].node.model.id
+      }).node
     if (selection.multiple) {
-      this.selectedNodes.push(selection.hits[0].node)
+      this.selectedNodes.push(selectNode)
     } else {
-      this.selectedNodes = [selection.hits[0].node]
+      this.selectedNodes = [selectNode]
     }
+
     this.applySelection()
   }
 
@@ -435,5 +451,43 @@ export class SelectionExtension extends Extension {
     } else {
       this.colorChangedObjList = []
     }
+  }
+
+  hideObjects(ids: string[]) {
+    this.hideObjectList = Array.from(new Set([...this.hideObjectList, ...ids]))
+
+    this.viewer.getWorldTree().findId(this.hideObjectList[0])
+  }
+
+  showObjects(ids: string[]) {
+    ids.forEach((item) => {
+      const _index = this.hideObjectList.indexOf(item)
+      if (_index >= 0) {
+        this.hideObjectList.splice(_index, 1)
+      }
+    })
+  }
+
+  getNodesByIds(ids: string[]) {
+    let nodes = []
+
+    function traverse(obj) {
+      if (obj.children && obj.children.length > 0) {
+        nodes = [...nodes, ...obj.children]
+        obj.children.forEach((item) => traverse(item))
+      }
+    }
+
+    let _list = []
+    ids.forEach((item) => {
+      const node = this.viewer.getWorldTree().findId(item)
+      _list = [..._list, ...node]
+
+      node.forEach((item) => traverse(item))
+      _list = [..._list, ...nodes]
+    })
+    console.log(_list)
+
+    return _list
   }
 }
