@@ -192,7 +192,11 @@ export class SelectionExtension extends Extension {
     if (_res)
       selectNode = selection.hits.find((item) => {
         return item.node.model.id !== selection.hits[0].node.model.id
-      }).node
+      })?.node
+    if (!selectNode) {
+      this.selectedNodes = []
+      return
+    }
     if (selection.multiple) {
       this.selectedNodes.push(selectNode)
     } else {
@@ -357,7 +361,9 @@ export class SelectionExtension extends Extension {
 
     for (const group of localGroups) {
       for (let k = 0; k < group.objectIds.length; k++) {
-        const nodes = this.viewer.getWorldTree().findId(group.objectIds[k])
+        const id = group.objectIds[k]
+        if (this.hideObjectList.indexOf(id) > -1) return
+        const nodes = this.viewer.getWorldTree().findId(id)
         nodes.forEach((node: TreeNode) => {
           const rvsNodes = this.viewer
             .getWorldTree()
@@ -486,7 +492,6 @@ export class SelectionExtension extends Extension {
       node.forEach((item) => traverse(item))
       _list = [..._list, ...nodes]
     })
-    console.log(_list)
 
     return _list
   }
