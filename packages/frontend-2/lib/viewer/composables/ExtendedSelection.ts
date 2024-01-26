@@ -2,9 +2,9 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2023-12-20 15:09:17
+ * @lastTime : 2024-01-26 16:40:43
  * @LastAuthor : Do not edit
- * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
+ * @文件路径 : /packages/frontend-2/lib/viewer/composables/ExtendedSelection.ts
  */
 /*
  * @description :
@@ -53,9 +53,11 @@ export class ExtendedSelection extends SelectionExtension {
 
   public resetAllObject() {
     this.transformChangeObjList.forEach((item) => {
-      const nodes = this.WTI.findId(item.objectId)
+      const nodes = this.viewer.getWorldTree().findId(item.objectId)
       nodes.forEach((node: TreeNode) => {
-        const rvsNodes = this.WTI.getRenderTree()
+        const rvsNodes = this.viewer
+          .getWorldTree()
+          .getRenderTree()
           .getRenderViewNodesForNode(node, node)
           .map((rvNode) => rvNode.model.renderView)
         console.log(rvsNodes)
@@ -66,6 +68,7 @@ export class ExtendedSelection extends SelectionExtension {
       })
     })
     this.clearSelection()
+    this.transformControls.detach()
   }
 
   public resetObject() {
@@ -75,6 +78,7 @@ export class ExtendedSelection extends SelectionExtension {
       batchObject.transformTRS(new Vector3(), undefined, undefined, undefined)
     }
     this.clearSelection()
+    this.transformControls.detach()
   }
 
   public getResetObject() {
@@ -97,9 +101,11 @@ export class ExtendedSelection extends SelectionExtension {
   public setObjectPosition(objList?: any[]) {
     if (!objList) objList = transformList
     objList.forEach((item) => {
-      const nodes = this.WTI.findId(item.objectId)
+      const nodes = this.viewer.getWorldTree().findId(item.objectId)
       nodes.forEach((node) => {
-        const rvsNodes = this.WTI.getRenderTree()
+        const rvsNodes = this.viewer
+          .getWorldTree()
+          .getRenderTree()
           .getRenderViewNodesForNode(node, node)
           .map((rvNode) => rvNode.model.renderView)
         rvsNodes.forEach((rvs) => {
