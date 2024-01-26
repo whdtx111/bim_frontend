@@ -159,6 +159,8 @@ export class FilteringExtension extends Extension {
 
   private visibilityWalk(node: TreeNode): boolean {
     if (!node.model.atomic) return true
+    console.log(this.VisibilityState)
+
     if (this.VisibilityState.ids[node.model.raw.id]) {
       this.VisibilityState.rvs.push(
         ...this.WTI.getRenderTree().getRenderViewsForNode(node, node)
@@ -384,7 +386,7 @@ export class FilteringExtension extends Extension {
   private setFilters(): FilteringState {
     // this.viewer.getRenderer().resetMaterials()
     this.CurrentFilteringState = {}
-
+    //
     // String based colors
     if (this.ColorStringFilterState) {
       this.CurrentFilteringState.colorGroups = []

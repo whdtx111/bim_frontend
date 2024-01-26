@@ -146,6 +146,7 @@ export class WorldTree {
     if (!node && !this.supressWarnings) {
       Logger.warn(`Root will be used for searching. You might not want that`)
     }
+
     this._root.walk(predicate, node)
   }
 

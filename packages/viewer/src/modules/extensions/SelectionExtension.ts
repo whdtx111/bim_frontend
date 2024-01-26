@@ -250,7 +250,7 @@ export class SelectionExtension extends Extension {
     this.applyHover(rv)
   }
 
-  protected applySelection() {
+  public applySelection() {
     this.removeSelection()
 
     for (let k = 0; k < this.selectedNodes.length; k++) {
@@ -288,7 +288,7 @@ export class SelectionExtension extends Extension {
     this.viewer.requestRender()
   }
 
-  protected removeSelection(rvs?: Array<NodeRenderView>) {
+  public removeSelection(rvs?: Array<NodeRenderView>) {
     this.removeHover()
 
     rvs = rvs ? rvs : Object.values(this.selectionRvs)
@@ -459,13 +459,13 @@ export class SelectionExtension extends Extension {
     }
   }
 
-  hideObjects(ids: string[]) {
+  public hideObjects(ids: string[]) {
     this.hideObjectList = Array.from(new Set([...this.hideObjectList, ...ids]))
 
     this.viewer.getWorldTree().findId(this.hideObjectList[0])
   }
 
-  showObjects(ids: string[]) {
+  public showObjects(ids: string[]) {
     ids.forEach((item) => {
       const _index = this.hideObjectList.indexOf(item)
       if (_index >= 0) {
@@ -474,7 +474,15 @@ export class SelectionExtension extends Extension {
     })
   }
 
-  getNodesByIds(ids: string[]) {
+  public getHideObjectList() {
+    return this.hideObjectList
+  }
+
+  public resetHideObjectList() {
+    this.hideObjectList = []
+  }
+
+  public getNodesByIds(ids: string[]) {
     let nodes = []
 
     function traverse(obj) {

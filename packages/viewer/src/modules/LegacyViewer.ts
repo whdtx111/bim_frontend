@@ -184,6 +184,7 @@ export class LegacyViewer extends Viewer {
     includeDescendants = false,
     ghost = true
   ): Promise<FilteringState> {
+    this.selection.removeSelection()
     return new Promise<FilteringState>((resolve) => {
       const filteringState = this.filtering.isolateObjects(
         objectIds,
