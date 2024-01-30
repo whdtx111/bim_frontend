@@ -398,7 +398,10 @@ export class CameraController extends Extension implements ICameraProvider {
 
     this._controls.minDistance = distance / 100
     this._controls.maxDistance = distance * 100
-    this._renderingCamera.near = Math.max(distance / 100, 0.1)
+    // this._renderingCamera.near = Math.max(distance / 100, 0.1)
+    this._renderingCamera.near = 0.1
+    //   Math.max(distance / 100, 0.1) < 3 ? Math.max(distance / 100, 0.1) : 3
+
     this._renderingCamera.far = distance * 100
     this._renderingCamera.updateProjectionMatrix()
 
