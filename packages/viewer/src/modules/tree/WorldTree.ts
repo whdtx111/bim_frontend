@@ -45,9 +45,15 @@ export class WorldTree {
     }
 
     const renderTreeRoot = subtreeId ? this.findSubtree(subtreeId) : this.root
+    console.log(renderTreeRoot)
+
     const subtreeRootId = renderTreeRoot.model.id
     if (!this.renderTreeInstances[subtreeRootId]) {
-      this.renderTreeInstances[subtreeRootId] = new RenderTree(this, renderTreeRoot)
+      this.renderTreeInstances[subtreeRootId] = new RenderTree(
+        this,
+        renderTreeRoot
+        // renderTreeRoot.children[0].children[4]
+      )
     }
 
     return this.renderTreeInstances[subtreeRootId]
