@@ -104,9 +104,10 @@
             fixed="left"
           />
           <ElTableColumn
-            v-for="(item, index) in columns"
+          v-for="(item, index) in columns"
             :prop="item.key"
             :width="item.width"
+            :key="item.key"
           >
             <template #header>
               <div class="flex items-center">
@@ -216,7 +217,7 @@
             </ElText>
           </div>
           <div v-for="(single, index) in data" class="mb-1">
-            <div class="flex justify-between bg-zinc-200 py-0.5 hover:bg-primary-muted">
+            <div class="h-7 flex justify-between bg-zinc-200 py-0.5 hover:bg-primary-muted">
               <div
                 class="flex cursor-pointer hover:bg-primary-muted flex-1"
                 @click="shrinkClick(single)"
@@ -758,6 +759,17 @@ const setModelColoer = async () => {
   if (!showTint.value) {
     instance.selection.resetColor()
     instance.selection.clearChangedColorObj()
+    
+    // 优化表格着色开关关闭时抖动问题,  分组时ref 相同遍历更改
+    nextTick().then(() => {
+      if (Array.isArray(multipleTable.value)) {
+        multipleTable.value.forEach((item: any) => {
+          item.doLayout()
+        })
+      } else {
+        multipleTable.value.doLayout()
+      }
+    })
   }
 }
 
@@ -1054,6 +1066,12 @@ const stopResize = () => {
 
 <style scoped>
 @import '~~/assets/css/public.css';
+
+:deep() {
+  .el-table .cell {
+    height: 24px !important;
+  }
+}
 
 /* .solidX {
   border-right: 1px solid #999;
