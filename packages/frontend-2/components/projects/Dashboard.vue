@@ -46,7 +46,7 @@
         <FormButton
           :icon-left="PlusIcon"
           @click="openNewProject = true"
-          class="text-sm"
+          class="text-sm rounded-br-[0.8rem]"
         >
           添加项目
         </FormButton>

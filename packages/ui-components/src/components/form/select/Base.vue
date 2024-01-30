@@ -18,7 +18,7 @@
         <!-- <div class="relative flex"> -->
         <ListboxButton v-slot="{ open }" :class="buttonClasses">
           <div class="flex items-center justify-between w-full">
-            <div class="block truncate grow text-left">
+            <div :class="['block truncate grow text-left', labelClass]">
               <template
                 v-if="!wrappedValue || (isArray(wrappedValue) && !wrappedValue.length)"
               >
@@ -313,6 +313,10 @@ const props = defineProps({
   fixedHeight: {
     type: Boolean,
     default: false
+  },
+  labelClass: {
+    type: String,
+    default: () => ''
   }
 })
 

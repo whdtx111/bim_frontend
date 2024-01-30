@@ -6,21 +6,21 @@
   >
     <div class="flex flex-col text-foreground">
       <div class="h4 font-bold mb-4">
-        Delete {{ `${versions.length} version${versions.length > 1 ? 's' : ''}` }}
+        删除 {{ `${versions.length} 版本${versions.length > 1 ? 's' : ''}` }}
       </div>
       <p class="mb-6">
-        Deleting versions is an irrevocable action! If you are sure about wanting to
-        delete
-        <template v-if="versions.length > 1">the selected versions,</template>
+        删除版本是不可撤销的操作!如果你确定想要
+        删除
+        <template v-if="versions.length > 1">选定的版本，</template>
         <template v-else-if="versions.length">
-          the selected version
+          所选版本
           <span class="inline font-bold">"{{ versions[0].message }}",</span>
         </template>
-        please click on the button below!
+        请点击下面的按钮!
       </p>
       <div class="flex justify-end">
         <FormButton :disabled="loading" color="danger" @click="onDelete">
-          Delete
+          删除
         </FormButton>
       </div>
     </div>

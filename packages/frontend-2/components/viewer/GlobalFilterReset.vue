@@ -15,7 +15,7 @@
       leave-to-class="opacity-0"
     >
       <FormButton size="sm" class="pointer-events-auto" @click="trackAndResetFilters">
-        重置
+        全部重置
       </FormButton>
     </Transition>
   </div>
@@ -47,6 +47,8 @@ const trackAndResetFilters = () => {
   instance.selection.resetAllObject()
   // 重置颜色
   instance.selection.resetColor()
+  columnColor.value = {}
+
   instance.selection.clearChangedColorObj()
   mp.track('Viewer Action', { type: 'action', name: 'filters', action: 'reset' })
 }

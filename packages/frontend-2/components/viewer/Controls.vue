@@ -39,14 +39,13 @@
         </NuxtLink>
       </div>
       <div class="flex flex-row items-center">
-        <ElIcon
+        <img
           v-tippy="'模型隐藏反转'"
-          class="h-6 mx-2 cursor-pointer hover:text-primary"
-          size="24"
+          src="~~/assets/images/model/reversal.svg"
+          class="h-6 w-6 mx-2 cursor-pointer hover:text-primary"
+          alt="模型隐藏反转"
           @click="reversal"
-        >
-          <Refresh />
-        </ElIcon>
+        />
         <ElIcon
           v-tippy="'保存模型快照'"
           class="h-6 mx-2 cursor-pointer hover:text-primary"

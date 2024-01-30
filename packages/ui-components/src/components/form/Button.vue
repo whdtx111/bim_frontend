@@ -335,7 +335,7 @@ const foregroundClasses = computed(() => {
 
 const roundedClasses = computed(() => {
   const classParts: string[] = []
-  classParts.push(props.rounded ? 'rounded-full' : 'rounded-md')
+  classParts.push(props.rounded ? 'rounded-full' : 'rounded')
   return classParts.join(' ')
 })
 

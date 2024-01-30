@@ -263,7 +263,7 @@ export type InjectableViewerState = Readonly<{
     attributeHeight: Ref<number>
     minattributeHeight: Ref<number>
     tableHeight: Ref<number>
-    columnColor: Ref<any[]>
+    columnColor: Ref<any>
     colorTableData: Ref<any[]>
     treeData: Ref<any[]>
   }
@@ -831,13 +831,6 @@ function setupInterfaceState(
   const selectedObjects = shallowRef<Raw<SpeckleObject>[]>([])
   const propertyFilter = ref(null as Nullable<PropertyInfo>)
   const isPropertyFilterApplied = ref(false)
-  const hasAnyFiltersApplied = computed(() => {
-    if (isolatedObjectIds.value.length) return true
-    if (hiddenObjectIds.value.length) return true
-    if (propertyFilter.value || isPropertyFilterApplied.value) return true
-    if (explodeFactor.value !== 0) return true
-    return false
-  })
 
   const highlightedObjectIds = ref([] as string[])
   const spotlightUserSessionId = ref(null as Nullable<string>)
@@ -849,9 +842,18 @@ function setupInterfaceState(
   const minattributeHeight = ref(48)
   const attributeHeight = ref(248)
   const tableHeight = ref(240)
-  const columnColor = ref([])
+  const columnColor = ref({})
   const colorTableData = ref([])
   const treeData = ref([])
+
+  const hasAnyFiltersApplied = computed(() => {
+    if (isolatedObjectIds.value.length) return true
+    if (hiddenObjectIds.value.length) return true
+    if (propertyFilter.value || isPropertyFilterApplied.value) return true
+    if (explodeFactor.value !== 0) return true
+    if (Object.keys(columnColor.value).length !== 0) return true
+    return false
+  })
 
   /**
    * THREADS

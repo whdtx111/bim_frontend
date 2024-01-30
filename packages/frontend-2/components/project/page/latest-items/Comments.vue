@@ -1,11 +1,11 @@
 <template>
   <ProjectPageLatestItems
     :count="project.commentThreadCount.totalCount"
-    :hide-filters="showCommentsIntro"
+    :hide-filters="true"
     :see-all-url="projectDiscussionsRoute(project.id)"
     title="讨论"
   >
-    <template #default="{ gridOrList }">
+    <template #default>
       <template v-if="!showCommentsIntro">
         <ProjectPageLatestItemsCommentsGrid
           v-if="gridOrList === GridListToggleValue.Grid"
@@ -66,7 +66,8 @@ graphql(`
 `)
 
 const props = defineProps<{
-  project: ProjectPageLatestItemsCommentsFragment
+  project: ProjectPageLatestItemsCommentsFragment,
+  gridOrList: any
 }>()
 
 const { result: latestCommentsResult } = useQuery(latestCommentThreadsQuery, () => ({

@@ -1,7 +1,7 @@
 <template>
   <div class="bg-foundation rounded-lg p-4 shadow">
     <div
-      class="relative flex flex-col space-y-4 sm:space-y-0 sm:flex-row sm:items-center sm:justify-between"
+      class="relative flex flex-col space-y-4 sm:space-y-0 sm:flex-row sm:items-center sm:justify-between flex-wrap"
     >
       <div class="flex group">
         <label class="max-w-full overflow-hidden">
@@ -15,7 +15,6 @@
               v-model="titleState"
               maxlength="512"
               :class="titleInputClasses"
-              class="font-semibold"
               placeholder="请输入有效的标题"
               rows="1"
               spellcheck="false"
@@ -32,42 +31,62 @@
           class="shrink-0 ml-2 mt-3 w-4 h-4 opacity-0 group-hover:opacity-100 transition text-foreground-2"
         />
       </div>
-      <div class="flex items-center">
-        <div class="flex items-center space-x-1.5 mr-7 ml-4">
-          <img src="~~/assets/images/model/edition.svg" class="h-6" alt="Projection" />
-          <span class="text-lg font-semibold text-slate-400">版本</span>
-          <span class="text-2xl font-semibold">{{ project.versionCount.totalCount || 0 }}</span>
+      <div class="flex items-center flex-wrap">
+        <div class="flex items-center mr-2 sm:mr-0">
+          <div class="flex items-center space-x-1 sm:space-x-1.5 mr-7">
+            <img
+              src="~~/assets/images/model/edition.svg"
+              class="h-4"
+              alt="Projection"
+            />
+            <span class="font-semibold text-slate-400">版本</span>
+            <span class="text-lg sm:text-xl font-semibold">
+              {{ project.versionCount.totalCount || 0 }}
+            </span>
+          </div>
+          <div class="flex items-center space-x-1 sm:space-x-1.5 mr-7">
+            <img
+              src="~~/assets/images/model/modelCount.svg"
+              class="h-4"
+              alt="Projection"
+            />
+            <span class="font-semibold text-slate-400">模型</span>
+            <span class="text-lg sm:text-xl font-semibold">
+              {{ project.modelCount.totalCount || 0 }}
+            </span>
+          </div>
+          <div class="flex items-center space-x-1 sm:space-x-1.5">
+            <img
+              src="~~/assets/images/model/commentThreadCount.svg"
+              class="h-4"
+              alt="讨论"
+            />
+            <span class="font-semibold text-slate-400">讨论</span>
+            <span class="text-lg sm:text-xl font-semibold">
+              {{ project.commentThreadCount.totalCount || 0 }}
+            </span>
+          </div>
         </div>
-        <div class="flex items-center space-x-1.5 mr-7">
-          <img src="~~/assets/images/model/modelCount.svg" class="h-6" alt="Projection" />
-          <span class="text-lg font-semibold text-slate-400">模型</span>
-          <span class="text-2xl font-semibold">{{ project.modelCount.totalCount || 0 }}</span>
-        </div>
-        <div class="flex items-center space-x-2">
-          <img src="~~/assets/images/model/commentThreadCount.svg" class="h-6" alt="Projection" />
-          <span class="text-lg font-semibold text-slate-400">讨论</span>
-          <span class="text-2xl font-semibold">{{ project.commentThreadCount.totalCount || 0 }}</span>
-        </div>
-        <div class="ml-10 mr-5">
-          <FormButton class="mx-2 font-semibold" :icon-left="UsersIcon" @click="dialogOpen = true">
+        <div class="flex sm:ml-10 mr-5">
+          <FormButton
+            class="mr-8 rounded-br-[0.8rem]"
+            :icon-left="UsersIcon"
+            @click="dialogOpen = true"
+          >
             {{ project.role === 'stream:owner' ? '管理团队' : '查看' }}
           </FormButton>
+          <UserAvatarGroup :users="teamUsers" class="max-w-[104px]" />
         </div>
-        <UserAvatarGroup :users="teamUsers" class="max-w-[104px]" />
       </div>
     </div>
+    <ProjectPageTeamDialog v-model:open="dialogOpen" :project="project" />
   </div>
 </template>
 <script setup lang="ts">
 import { graphql } from '~~/lib/common/generated/gql'
 import { PencilIcon } from '@heroicons/vue/20/solid'
 import { UsersIcon } from '@heroicons/vue/24/outline'
-import {
-  ProjectPageProjectHeaderFragment,
-  ProjectUpdateInput
-} from '~~/lib/common/generated/gql/graphql'
-import { ProjectPageStatsBlockTeamFragment } from '~~/lib/common/generated/gql/graphql'
-import { projectRoute } from '~~/lib/common/helpers/route'
+import { ProjectUpdateInput } from '~~/lib/common/generated/gql/graphql'
 import { omit, debounce, trim } from 'lodash-es'
 import { isNullOrUndefined, Nullable } from '@speckle/shared'
 import { useMixpanel } from '~~/lib/core/composables/mp'
@@ -98,6 +117,7 @@ const titleInput = ref(null as Nullable<HTMLTextAreaElement>)
 const descriptionInput = ref(null as Nullable<HTMLTextAreaElement>)
 const descriptionState = ref('')
 const titleState = ref('')
+const dialogOpen = ref(false)
 
 const canEdit = computed(() => canEditProject(props.project))
 

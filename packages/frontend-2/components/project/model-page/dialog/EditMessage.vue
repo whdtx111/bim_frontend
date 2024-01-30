@@ -5,18 +5,18 @@
     @fully-closed="$emit('fully-closed')"
   >
     <form class="flex flex-col text-foreground space-y-4" @submit="onSubmit">
-      <div class="h4 font-bold">Edit version message</div>
+      <div class="h4 font-bold">编辑版本信息</div>
       <FormTextInput
         v-model="message"
         name="newMessage"
-        label="Version message"
-        placeholder="Version message"
+        label="版本信息"
+        placeholder="版本信息"
         show-required
         :rules="[isRequired]"
         :disabled="loading"
       />
       <div class="flex justify-end">
-        <FormButton submit :disabled="loading">Save</FormButton>
+        <FormButton submit :disabled="loading">确定</FormButton>
       </div>
     </form>
   </LayoutDialog>

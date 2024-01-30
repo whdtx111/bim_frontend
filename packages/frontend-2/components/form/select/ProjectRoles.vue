@@ -4,6 +4,7 @@
     :items="Object.values(Roles.Stream)"
     :multiple="multiple"
     clearable
+    label-class="text-xs text-foreground"
     name="projectRoles"
     label="Project roles"
     class="min-w-[150px]"

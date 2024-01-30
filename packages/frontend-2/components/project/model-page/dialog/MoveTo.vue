@@ -6,7 +6,7 @@
   >
     <div class="flex flex-col space-y-4">
       <div class="h4 font-bold text-foreground">
-        Move {{ `${versions.length} version${versions.length > 1 ? 's' : ''}` }}
+        移动 {{ `${versions.length} 版本${versions.length > 1 ? 's' : ''}` }}
       </div>
       <LayoutTabs v-slot="{ activeItem }" :items="tabItems">
         <ProjectModelPageDialogMoveToExistingTab
@@ -58,8 +58,8 @@ const moveVersions = useMoveVersions()
 
 const loading = ref(false)
 const tabItems = ref<LayoutTabItem[]>([
-  { title: 'Existing model', id: 'existing-model' },
-  { title: 'New model', id: 'new-model' }
+  { title: '现有的模型', id: 'existing-model' },
+  { title: '新模型', id: 'new-model' }
 ])
 
 const isOpen = computed({

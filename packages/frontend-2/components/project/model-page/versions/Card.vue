@@ -49,9 +49,7 @@
             v-if="isSelectable"
             v-model="checkboxModel"
             v-tippy="
-              selectionDisabled
-                ? `要选择此版本，您必须是其或其项目的所有者`
-                : undefined
+              selectionDisabled ? `要选择此版本，您必须是其或其项目的所有者` : undefined
             "
             name="selected"
             hide-label

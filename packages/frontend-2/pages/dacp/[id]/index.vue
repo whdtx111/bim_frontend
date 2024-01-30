@@ -4,8 +4,10 @@
       <ProjectsInviteBanner v-if="invite" :invite="invite" :show-stream-name="false" />
       <!-- Heading text w/ actions -->
       <ProjectPageHeaderNew :project="project" class="mb-8" />
-      <div class="flex justify-between mb-4">
-        <div class="flex items-center space-x-3">
+      <div class="flex justify-between mb-4 sm:flex-row flex-wrap sm:space-y-0">
+        <div
+          class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:space-x-4 grow mt-3"
+        >
           <FormButton
             color="card"
             :icon-left="
@@ -14,7 +16,6 @@
             v-tippy="'交换网格/卡片视图'"
             @click="switchView"
             class="font-semibold"
-            size="lg"
           >
             切换列表视图
           </FormButton>
@@ -23,41 +24,38 @@
             color="card"
             :icon-left="CubeIcon"
             :to="allModelsRoute"
-            size="lg"
           >
             全部以3D方式查看
           </FormButton>
           <FormButton
             v-if="canContribute"
-            class="rounded-br-lg pl-2 text-base"
+            class="rounded-br-[0.8rem] pl-2 text-base"
             :icon-left="PlusIcon"
             @click="showNewDialog = true"
-            size="lg"
           >
             新增模型
           </FormButton>
         </div>
-        <div>
-          <FormTextInput
-            v-model="search"
-            name="模式搜索"
-            :show-label="false"
-            placeholder="搜索"
-            :customIcon="MagnifyingGlassIcon"
-            color="foundation"
-            size="lg"
-            wrapper-classes="grow lg:w-60"
-            :show-clear="search !== ''"
-            @change="($event) => updateSearchImmediately($event.value)"
-            @update:model-value="updateDebouncedSearch"
-          ></FormTextInput>
-        </div>
+        <FormTextInput
+          v-model="search"
+          class="mr-4 mt-3"
+          name="模式搜索"
+          :show-label="false"
+          placeholder="搜索"
+          :customIcon="MagnifyingGlassIcon"
+          color="foundation"
+          wrapper-classes="grow sm:w-32"
+          :show-clear="search !== ''"
+          @change="($event) => updateSearchImmediately($event.value)"
+          @update:model-value="updateDebouncedSearch"
+        ></FormTextInput>
       </div>
       <ProjectPageLatestItems
         :count="project.modelCount.totalCount"
         :title="title"
         :see-all-url="allProjectModelsRoute(project.id)"
         hide-heading-bottom-margin
+        :hideFilters="true"
       >
         <template #default>
           <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
@@ -79,7 +77,7 @@
           />
         </template>
       </ProjectPageLatestItems>
-      <ProjectPageLatestItemsComments :project="project" class="mt-8"/>
+      <ProjectPageLatestItemsComments :gridOrList="gridOrList" :project="project" class="mt-8" />
     </div>
     <ProjectPageModelsNewDialog v-model:open="showNewDialog" :project-id="projectId" />
   </div>
@@ -93,7 +91,12 @@ import { useGeneralProjectPageUpdateTracking } from '~~/lib/projects/composables
 import { SpeckleViewer } from '@speckle/shared'
 import { allProjectModelsRoute, modelRoute } from '~~/lib/common/helpers/route'
 import { CubeIcon } from '@heroicons/vue/24/outline'
-import { Bars3Icon, Squares2X2Icon, PlusIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/solid'
+import {
+  Bars3Icon,
+  Squares2X2Icon,
+  PlusIcon,
+  MagnifyingGlassIcon
+} from '@heroicons/vue/24/solid'
 import { GridListToggleValue } from '~~/lib/layout/helpers/components'
 import { debounce } from 'lodash-es'
 import { canModifyModels } from '~~/lib/projects/helpers/permissions'
@@ -118,7 +121,6 @@ definePageMeta({
   middleware: ['require-valid-project']
 })
 
-const viewType = ref(GridListToggleValue.Grid)
 const search = ref('')
 const debouncedSearch = ref('')
 const showLoadingBar = ref(false)
@@ -126,7 +128,7 @@ const showNewDialog = ref(false)
 const queryLoading = ref(false)
 const title = ref('模型')
 
-const gridOrList = useProjectPageItemViewType(title.value)
+const gridOrList = ref(GridListToggleValue.Grid)
 
 const route = useRoute()
 const projectId = computed(() => route.params.id as string)

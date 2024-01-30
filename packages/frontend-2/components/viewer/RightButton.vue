@@ -89,13 +89,13 @@ const data = [
     leftClick: leftKey.RESETOBJECT,
     rigTitle: '',
     rigClick: ''
-  },
-  {
-    leftTitle: '全部重置',
-    leftClick: leftKey.RESETEVERYTHING,
-    rigTitle: '',
-    rigClick: ''
   }
+  // {
+  //   leftTitle: '全部重置',
+  //   leftClick: leftKey.RESETEVERYTHING,
+  //   rigTitle: '',
+  //   rigClick: ''
+  // }
 ]
 
 const {
@@ -218,6 +218,7 @@ const rigClick = (key: string) => {
 const colorPickerReset = () => {
   instance.selection.resetColor(ids.value)
   instance.selection.clearChangedColorObj(ids.value)
+  columnColor.value = {}
 }
 
 // 隐藏重置

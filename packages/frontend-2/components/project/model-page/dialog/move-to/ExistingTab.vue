@@ -2,13 +2,12 @@
   <form @submit="onSubmit">
     <div class="flex flex-col space-y-4">
       <div class="">
-        Please select the target branch to move
-        <template v-if="versions.length > 1">all of the selected versions</template>
+       请选择要移动的目标分支
+        <template v-if="versions.length > 1">所有选定的版本</template>
         <template v-else-if="versions.length">
-          the selected version
+          所选版本
           <span class="font-bold">"{{ versions[0].message || 'no message' }}"</span>
         </template>
-        to.
       </div>
       <CommonModelSelect
         :project-id="projectId"
@@ -19,7 +18,7 @@
         :excluded-ids="modelId ? [modelId] : undefined"
       />
       <div class="flex justify-end">
-        <FormButton submit :disabled="disabled">Move</FormButton>
+        <FormButton submit :disabled="disabled">移动</FormButton>
       </div>
     </div>
   </form>

@@ -76,6 +76,7 @@
           >
             {{ versionCount }}
           </FormButton>
+          <!-- 角标选择 -->
           <ProjectPageModelsActions
             v-if="showActions && !isPendingModelFragment(model)"
             v-model:open="showActionsMenu"

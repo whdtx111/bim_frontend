@@ -6,7 +6,7 @@
       @click="showNewModelCard = true"
     >
       +
-      <span class="font-bold ml-1">NEW</span>
+      <span class="font-bold ml-1">添加</span>
     </button>
     <div
       v-if="showNewModelCard"

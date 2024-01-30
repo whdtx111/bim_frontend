@@ -31,13 +31,9 @@ const onContextMenu = (e: MouseEvent) => {
    e.preventDefault()
   const ids = selectIds.value
   // 没有选择数据时弹窗提示
-  if (!ids || ids.length <= 0) {
-    ElMessage({
-      message: '请选择数据后再进行右键操作',
-      type: 'warning'
-    })
-    return
-  }
+  // if (!ids || ids.length <= 0) {
+  //   return
+  // }
   // 打开弹窗
   rightButton.value &&
     rightButton.value.setState({

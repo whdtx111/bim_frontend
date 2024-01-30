@@ -28,11 +28,11 @@
     >
       <PopoverPanel
         style="transform: translate(-50%, 0%)"
-        class="w-80 bg-white absolute translate-x-0 bottom-20 max-h-64 simple-scrollbar overflow-y-auto outline outline-2 outline-primary-muted rounded-lg shadow-lg overflow-hidden flex flex-col space-y-2 divide-y divide-slate-200"
+        class="w-80 bg-white absolute translate-x-0 bottom-20 max-h-64 simple-scrollbar overflow-y-auto outline outline-2 outline-primary-muted rounded-lg shadow-lg overflow-hidden flex flex-col divide-y divide-slate-200"
       >
-        <div class="p-4 pb-0">
-          <FormLayoutItem name="测量类型">
-            <template #value>
+        <div class="">
+          <el-form label-width="80px" class="pt-2">
+            <el-form-item label="测量类型">
               <el-radio-group
                 v-model="radioValue"
                 class=""
@@ -41,22 +41,17 @@
                 <el-radio label="1">点到点</el-radio>
                 <el-radio label="2">面到面</el-radio>
               </el-radio-group>
-            </template>
-          </FormLayoutItem>
-          <FormLayoutItem name="捕捉对象">
-            <template #value>
+            </el-form-item>
+            <el-form-item label="捕捉对象" >
               <ElCheckbox
                 v-model="vertexSnap"
                 label="对齐到顶点"
                 @change="setMeasurementOptions"
               />
-            </template>
-          </FormLayoutItem>
-          <FormLayoutItem name="单位">
-            <template #value>
+            </el-form-item>
+            <el-form-item label="单位">
               <el-select
                 v-model="units"
-                class="m-2"
                 filterable
                 placeholder="请选择"
                 size="small"
@@ -70,10 +65,8 @@
                   :value="item.value"
                 />
               </el-select>
-            </template>
-          </FormLayoutItem>
-          <FormLayoutItem name="精确度">
-            <template #value>
+            </el-form-item>
+            <el-form-item label="精确度">
               <div class="flex items-center">
                 <input
                   id="intensity"
@@ -88,10 +81,10 @@
                 />
                 <div class="ml-2 mt-1">{{ precision }}</div>
               </div>
-            </template>
-          </FormLayoutItem>
+            </el-form-item>
+          </el-form>
         </div>
-        <div class="p-2 text-red-300 hover:text-red-400" @click="removeMeasurement">
+        <div class="p-1.5 text-sm text-red-400 hover:text-red-300" @click="removeMeasurement">
           删除
         </div>
       </PopoverPanel>
@@ -152,4 +145,16 @@ const removeMeasurement = () => {
 
 <style scoped>
 @import '~~/assets/css/public.css';
+
+:deep() {
+  .el-form-item__label {
+    color: #94a3b8;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    margin-right: 8px;
+  }
+  .el-form-item {
+    margin-bottom: 10px;
+  }
+}
 </style>

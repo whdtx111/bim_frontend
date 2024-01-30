@@ -10,6 +10,17 @@
       class="group bg-foundation w-full py-1 pr-1 flex rounded-md shadow hover:shadow-xl cursor-pointer hover:bg-primary-muted transition-all border-l-2 border-primary-muted hover:border-primary items-stretch"
       :to="modelLink || ''"
     >
+      <!-- 预览图标 -->
+      <div
+        v-if="!isPendingFileUpload(item) && item.model?.previewUrl && !pendingVersion"
+        class="w-24 h-20 mr-4"
+      >
+        <PreviewImage
+          v-if="item.model?.previewUrl"
+          :preview-url="item.model.previewUrl"
+        />
+      </div>
+      <div v-else class="h-20" />
       <div class="flex items-center flex-grow">
         <!-- Icon -->
         <template v-if="model">
@@ -82,25 +93,29 @@
             class="h-full w-full"
           />
         </div>
-        <div v-else-if="hasVersions" class="flex items-center space-x-10">
-          <div class="text-xs text-foreground-2">
-            更新
-            <b>{{ updatedAt }}</b>
+        <div v-else-if="hasVersions" class="flex items-center space-x-10 mr-4">
+          <div class="text-xs text-foreground-2 flex items-center">
+            <img
+              src="~~/assets/images/model/review.svg"
+              class="w-4 h-4"
+              alt="评论"
+            />
+            <span class="ml-2">评论：</span>
+            <span>{{ model?.commentThreadCount.totalCount }}条</span>
           </div>
-          <div class="text-xs text-foreground-2 flex items-center space-x-1">
-            <span>{{ model?.commentThreadCount.totalCount }}</span>
-            <ChatBubbleLeftRightIcon class="w-4 h-4" />
-          </div>
-          <div class="text-xs text-foreground-2">
-            <FormButton
-              v-if="!isPendingFileUpload(item) && item.model"
-              rounded
-              size="xs"
-              :icon-left="ArrowPathRoundedSquareIcon"
-              :to="modelVersionsRoute(projectId, item.model.id)"
-            >
-              {{ model?.versionCount.totalCount }}
-            </FormButton>
+          <NuxtLink
+            v-if="!isPendingFileUpload(item) && item.model"
+            class="text-xs text-foreground-2 flex items-center hover:text-blue-400"
+            :to="modelVersionsRoute(projectId, item.model.id)"
+          >
+            <ArrowPathRoundedSquareIcon class="w-4 h-4" />
+            <span class="ml-2">版本：</span>
+            <span>{{ model?.versionCount.totalCount }}个</span>
+          </NuxtLink>
+          <div class="text-xs text-foreground-2 flex items-center">
+            <ClockIcon class="w-4 h-4" />
+            <b class="mx-2">{{ updatedAt }}</b>
+            <span>更新</span>
           </div>
         </div>
         <ProjectPendingFileImportStatus
@@ -109,17 +124,6 @@
           class="text-foreground-2 text-sm flex flex-col items-center space-y-1 mr-4"
         />
       </div>
-      <!-- Preview or icon section -->
-      <div
-        v-if="!isPendingFileUpload(item) && item.model?.previewUrl && !pendingVersion"
-        class="w-24 h-20 ml-4"
-      >
-        <PreviewImage
-          v-if="item.model?.previewUrl"
-          :preview-url="item.model.previewUrl"
-        />
-      </div>
-      <div v-else class="h-20" />
     </NuxtLink>
     <!-- Doubling up for mixed items -->
     <div
@@ -223,7 +227,7 @@ import {
   ChatBubbleLeftRightIcon,
   ArrowTopRightOnSquareIcon
 } from '@heroicons/vue/24/solid'
-import { ArrowUpOnSquareIcon } from '@heroicons/vue/24/outline'
+import { ArrowUpOnSquareIcon, ClockIcon } from '@heroicons/vue/24/outline'
 import {
   PendingFileUploadFragment,
   SingleLevelModelTreeItemFragment

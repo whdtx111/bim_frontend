@@ -103,13 +103,6 @@
             width="55"
             fixed="left"
           />
-          <!-- 第一层表头 -->
-          <!-- <el-table-column
-            v-if="columns && columns.length > 0"
-            prop="id"
-            width="220"
-            label="ID"
-          /> -->
           <ElTableColumn
             v-for="(item, index) in columns"
             :prop="item.key"
@@ -278,9 +271,12 @@
               class="transition delay-150"
               empty-text="暂无数据"
               @select="handleSelectionChange"
-              @select-all="handleAllSelectionChange"
+              @select-all="handleSelectionChange"
               @row-dblclick="dblclick"
+              @contextmenu="onContextMenu($event)"
             >
+              <!-- 选择行 -->
+              <ElTableColumn type="selection" width="55" fixed="left" />
               <ElTableColumn
                 v-for="(item, index) in columns"
                 :prop="item.key"
@@ -400,6 +396,13 @@ const multipleTable = ref()
 const colorPicker = ref()
 const rightButton = ref()
 const rightButtonIds = ref()
+
+const formItem = {
+  sortType: '',
+  keyword: '',
+  inputType: '1',
+  typeList: []
+}
 
 watch(
   () => data.value,
@@ -636,6 +639,8 @@ const clickClass = () => {
   } else {
     showClass.value = true
   }
+  // 重置勾选
+  rightButtonIds.value = []
 }
 //导出Excel按钮
 const exportExcelButtonClick = () => {
@@ -775,7 +780,7 @@ const colorChange = (value: string, scope: any) => {
 }
 // 分组着色
 const groupColorChange = (value: string, single: any) => {
-    if (value) {
+  if (value) {
     const { children, id } = single
     const objectIds = children.map((item: any) => {
       return item.id
@@ -830,14 +835,10 @@ const calcWidth = (str: any) => {
 }
 
 const columns = computed(() => {
+  form.value = []
   return tableData.filterHeader.map((item: any, index: number) => {
     // 每次Header改变时都重新计算form
-    form.value[item.value] = {
-      sortType: '',
-      keyword: '',
-      inputType: '1',
-      typeList: []
-    }
+    form.value[item.value] = JSON.parse(JSON.stringify(formItem))
     groupList.value[item.value] = []
     isIndeterminate.value[item.value] = false
     checkAll.value[item.value] = false
@@ -904,13 +905,19 @@ const isNonEmptyString = (str: string) => {
 const reset = (item: any) => {
   data.value = tableData.tableList
   sortClose(item.dataKey)
+  let formValue: any = []
+  tableData.filterHeader.forEach((item: any) => {
+    formValue[item.value] = JSON.parse(JSON.stringify(formItem))
+  })
+  form.value = formValue
 }
 
 // 过滤弹窗提交
 const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
   // if (!formEl) return
   // 点击提交时 过滤
-  const { sortType, keyword, inputType, typeList } = form.value[dataKey]
+  const formData = form.value
+  const { sortType, keyword, inputType, typeList } = formData[dataKey]
   const isKeyword = isNonEmptyString(keyword)
   if (!sortType && !isKeyword) {
     ElMessage({
@@ -920,17 +927,29 @@ const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
     return
   }
 
+  if (isKeyword && typeList.length === 0) {
+    ElMessage({
+      message: '请勾选选择器结果',
+      type: 'warning'
+    })
+    return
+  }
+
   let existsList = tableData.tableList
   // 选择器筛选
-  if (isKeyword && inputType && typeList.length > 0) {
-    existsList = existsList.slice().filter((item: any) => {
-      const str = item[dataKey]
-      if (typeList.includes('空白')) {
-        return str ? typeList.includes(str) : true
-      } else {
-        return str ? typeList.includes(str) : false
-      }
-    })
+  for (const formDataKey in formData) {
+    const i = formData[formDataKey]
+    // 历史选择器条件筛选
+    if (isNonEmptyString(i.keyword) && i.inputType && i.typeList.length > 0) {
+      existsList = existsList.slice().filter((item: any) => {
+        const str = item[formDataKey]
+        if (i.typeList.includes('空白')) {
+          return str ? i.typeList.includes(str) : true
+        } else {
+          return str ? i.typeList.includes(str) : false
+        }
+      })
+    }
   }
 
   // 当没有选择排序方式时直接返回

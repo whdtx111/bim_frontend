@@ -6,7 +6,7 @@
       class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:justify-between sm:items-center"
     >
       <div>
-        {{ `${selectedItems.length} version${selectedItems.length > 1 ? 's' : ''}` }}
+        {{ `${selectedItems.length} 版本${selectedItems.length > 1 ? 's' : ''}` }}
         选择
       </div>
       <div
@@ -16,7 +16,7 @@
           确定选择
         </FormButton>
         <div class="flex space-x-2 w-full sm:w-auto">
-          <FormButton class="grow" @click="onBatchMoveTo">Move to</FormButton>
+          <FormButton class="grow" @click="onBatchMoveTo">移动到</FormButton>
           <FormButton color="danger" class="grow" @click="onBatchDelete">
             删除
           </FormButton>
