@@ -106,7 +106,6 @@ export function getAllIds(obj: any[], keyID: string = 'id'): any[] {
   return filteredArray
 }
 
-
 //通过一个DataNode对象, 获取他的children以及他的children的children(如果有)的所有objId
 export function getNodeAllObjId(node: any): string[] {
   const objIds: string[] = []
@@ -119,4 +118,27 @@ export function getNodeAllObjId(node: any): string[] {
     }
   }
   return objIds
+}
+
+// 从16进制色值 获取颜色和透明度
+export function hexToAlpha(hexColor: any) {
+  if (hexColor.length < 9) {
+    return {
+      color: hexColor,
+      opacity: 1
+    }
+  }
+  // 使用正则表达式提取最后一个字符作为透明度值
+  var alpha = hexColor.slice(-2)
+  var color = hexColor.slice(0, -2)
+  console.log(alpha)
+  // 将透明度值转换为十进制
+  var alphaDecimal = parseInt(alpha, 16)
+
+  // 返回透明度值（0-1之间的小数）
+  const opacity = alphaDecimal / 255
+  return {
+    color,
+    opacity
+  }
 }

@@ -31,9 +31,8 @@ const {
   resetFilters,
   filters: { hasAnyFiltersApplied, hiddenObjectIds }
 } = useFilterUtilities()
-
 const {
-  ui: { tableHeight }
+  ui: { tableHeight, columnColor }
 } = useInjectedViewerState()
 const { instance } = useInjectedViewer()
 const tourStage = useTourStageState()

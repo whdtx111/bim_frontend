@@ -43,6 +43,7 @@
 <script setup lang="ts">
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
+import { hexToAlpha } from '~~/lib/viewer/helpers/comments'
 
 const leftKey = {
   HIDEOBJECT: 'HIDEOBJECT',
@@ -121,10 +122,10 @@ const optionsComponent = ref({
 })
 const colorpickerArgs = ref({
   isWidget: true,
-  format: 'hex',
+  format: 'hex8',
   shape: 'circle',
   useType: 'pure',
-  disableAlpha: true
+  disableAlpha: false
 })
 // 被操作的id
 const ids = ref()
@@ -132,7 +133,7 @@ const ids = ref()
 watch(
   () => pureColor.value,
   (val) => {
-    //TODO: 这里要修改为, 只给选定的颜色着色
+        //TODO: 这里要修改为, 只给选定的颜色着色
     for (const id of ids.value) {
       columnColor.value[id] = pureColor.value
     }
@@ -140,8 +141,10 @@ watch(
     for (const key in columnColor.value) {
       groups.push({ objectIds: [key], color: columnColor.value[key] })
     }
+    const result = hexToAlpha(pureColor.value)
+
     instance.selection.setUserObjectColors([
-      { objectIds: ids.value, color: pureColor.value }
+      { objectIds: ids.value, color: result.color, alpha: result.opacity }
     ])
   }
 )

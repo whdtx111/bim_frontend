@@ -86,8 +86,8 @@ const closeDialog = () => {
 const setSnapshotDetail = async (formData: TFormData) => {
   const { name } = formData
   const getChangedColorObj = instance.selection.getChangedColorObj()
+  
   const getResetObject = instance.selection.getResetObject()
-  console.log('getChangedColorObj', getChangedColorObj)
 
   if (getChangedColorObj.length < 0 && getResetObject.length < 0) {
     ElMessage({
@@ -99,7 +99,8 @@ const setSnapshotDetail = async (formData: TFormData) => {
    const snapshotList = getChangedColorObj.map((item: any)=>{
     return {
       objectIds: [item.objectId],
-      color: item.color
+      color: item.color,
+      alpha: item.alpha
     }
    })
 

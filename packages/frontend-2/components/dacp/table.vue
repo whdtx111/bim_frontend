@@ -204,6 +204,8 @@
             <template #default="scope">
               <ElColorPicker
                 v-model="columnColor[scope.row.id]"
+                color-format="hex"
+                show-alpha
                 @change="(value: string, row: any) => colorChange(value, scope)"
               />
             </template>
@@ -251,6 +253,8 @@
                       :id="single.id"
                       ref="colorPicker"
                       v-model="groupColor[single.id]"
+                      color-format="hex"
+                      show-alpha
                       @change="(value: string, row: any) => groupColorChange(value, single)"
                     />
                   </ClientOnly>
@@ -298,6 +302,8 @@
                 <template #default="scope">
                   <ElColorPicker
                     v-model="columnColor[scope.row.id]"
+                    color-format="hex"
+                    show-alpha
                     @change="(value: string, row: any) => colorChange(value, scope)"
                   />
                 </template>
@@ -341,7 +347,7 @@ import {
   useInjectedViewer,
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
-import { getRandomColor } from '~~/lib/viewer/helpers/comments'
+import { getRandomColor, hexToAlpha } from '~~/lib/viewer/helpers/comments'
 import ExcelJS from 'exceljs'
 
 const tourState = useTourStageState()
@@ -499,7 +505,8 @@ const setModelColoerList = (newVal: boolean) => {
     const arr = columnColor.value
     const groups = []
     for (const key in arr) {
-      groups.push({ objectIds: [key], color: arr[key] })
+      const result = hexToAlpha(arr[key])
+      groups.push({ objectIds: [key], color: result.color, alpha: result.opacity})
     }
     instance.selection.setUserObjectColors(groups)
   }
@@ -775,6 +782,7 @@ const setModelColoer = async () => {
 
 // 单个着色
 const colorChange = (value: string, scope: any) => {
+  console.log('value', value)
   if (value) {
     const id = scope.row.id
     const objectIds = [id]
@@ -783,7 +791,8 @@ const colorChange = (value: string, scope: any) => {
     const groups = []
     // 设置已保存的颜色
     for (const key in columnColor.value) {
-      groups.push({ objectIds: [key], color: columnColor.value[key] })
+      const result = hexToAlpha(columnColor.value[key])
+      groups.push({ objectIds: [key], color: result.color, alpha: result.opacity})
     }
     instance.selection.setUserObjectColors(groups)
     // instance.selection.setUserObjectColors([{ objectIds, color: value }])
@@ -807,7 +816,8 @@ const groupColorChange = (value: string, single: any) => {
     }
     // 设置已保存的颜色
     for (const key in columnColor.value) {
-      groups.push({ objectIds: [key], color: columnColor.value[key] })
+      const result = hexToAlpha(columnColor.value[key])
+      groups.push({ objectIds: [key], color: result.color, alpha: result.opacity})
     }
     instance.selection.setUserObjectColors(groups)
   }
