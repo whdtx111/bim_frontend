@@ -39,6 +39,9 @@
         <div class="flex items-center space-x-2 w-44">
           <FormButton size="xs" @click="hiddenInversion()">测试隐藏反选</FormButton>
         </div>
+        <div class="flex items-center space-x-2 w-44">
+          <FormButton size="xs" @click="father()">当前父亲</FormButton>
+        </div>
       </PopoverPanel>
     </Transition>
   </Popover>
@@ -55,7 +58,7 @@ import { CameraController } from '@speckle/viewer'
 import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
 
 const {
-  filters: { hiddenObjectIds }
+  filters: { hiddenObjectIds, selectedObjects }
 } = useFilterUtilities()
 
 const {
@@ -104,43 +107,44 @@ const decomposeFamily = () => {
   console.log(decomposeObjectIds.value['family'])
   instance.categorize.decompose(decomposeObjectIds.value['family'])
 }
+
+const father = () => {
+  const node = selectedObjects.value[0]
+  const nodeArray = getDebugData(worldTree.value.root)
+  const fatherList = findAllParent(nodeArray, node.id)
+  const treeNode = nodeArray.find((x) => x.model.id === node.id)
+  console.log('爹: ', fatherList)
+}
+let currentHidden = []
 const hiddenInversion = () => {
-  console.log(worldTree.value)
-  console.log(getRoot(worldTree.value._root))
-  // const data = instance.tree.getObjectsIds()
+  if (currentHidden.length === 0) {
+    currentHidden = [...hiddenObjectIds.value]
+  }
   const data = getRoot(worldTree.value.root)
   const nodeArray = getDebugData(worldTree.value.root)
-  // const data = worldTree.value.objectIds
   const uniqueArray = [...new Set(data)]
-  //所有不在 hiddenObjectIds.value范围内的id 都应该被归入shouldHide
-  //没有个 hiddenObjectIds.value你的的id 通过parent反向检索, 找出他们的parents存入shouldShow
-  let shouldShow = []
-  for (const hiddenObjId of hiddenObjectIds.value) {
+  let shouldShow = [...currentHidden]
+  for (const hiddenObjId of currentHidden) {
     shouldShow.push(...findAllParent(nodeArray, hiddenObjId))
   }
-  //合并
-  shouldShow.push(...hiddenObjectIds.value)
-  //去重
   shouldShow = [...new Set(shouldShow)]
   const shouldHide = uniqueArray.filter((id) => !shouldShow.includes(id))
-  //TODO:  张扬看这里
-  shouldShow.forEach((item) => {
-    instance.showObjects([item])
-  })
-  shouldHide.forEach((item) => {
-    instance.hideObjects([item])
-  })
+  console.log(shouldShow)
+  console.log(shouldHide)
+  instance.hideObjects(shouldHide)
+  instance.showObjects(shouldShow)
+  currentHidden = [...shouldHide]
   //反向记录隐藏
-  hiddenObjectIds.value = [...shouldHide]
+  // hiddenObjectIds.value = [...shouldHide]
 }
 
 //
 const findAllParent = (nodeArray, nodeID) => {
   const result = []
-  let node = nodeArray.find((x) => x.model.id == nodeID)
+  let node = nodeArray.find((x) => x.model.id === nodeID)
   while (node && node.parent) {
     result.push(node.parent.model.id)
-    node = nodeArray.find((x) => x.model.id == node.parent.model.id)
+    node = nodeArray.find((x) => x.model.id === node.parent.model.id)
   }
   return result
 }
@@ -161,7 +165,11 @@ const getRoot = (node) => {
     // debugger
   }
   const result = []
-  if (node.model.atomic) {
+  if (
+    node.model.atomic &&
+    !worldTree.value?.isRoot(node) &&
+    !worldTree.value?.isSubtreeRoot(node)
+  ) {
     result.push(node.model.id)
   }
   if (node.children.length > 0) {

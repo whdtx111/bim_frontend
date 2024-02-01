@@ -25,7 +25,7 @@ export class WorldTree {
   public nodeMaps: { [id: string]: NodeMap } = {}
   private readonly supressWarnings = true
   public static readonly ROOT_ID = 'ROOT'
-  private subtreeId: number = 0
+  private subtreeId = 0
 
   public constructor() {
     this.tree = new TreeModel()
@@ -45,7 +45,6 @@ export class WorldTree {
     }
 
     const renderTreeRoot = subtreeId ? this.findSubtree(subtreeId) : this.root
-    console.log(renderTreeRoot)
 
     const subtreeRootId = renderTreeRoot.model.id
     if (!this.renderTreeInstances[subtreeRootId]) {
