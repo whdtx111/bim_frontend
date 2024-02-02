@@ -3,3 +3,6 @@
     box-shadow: none;
   }
 }
+.mx-context-menu-opacity{
+  opacity: 0.85;
+}

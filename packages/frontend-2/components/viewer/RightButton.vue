@@ -4,7 +4,7 @@
     :options="optionsComponent"
     @close="menuClose"
   >
-    <ContextMenuItem v-for="(item, index) in data">
+    <ContextMenuItem v-for="(item, index) in data" class="hover:opacity-90">
       <div :key="index" class="w-full flex items-center justify-between px-2 py-1">
         <span
           class="cursor-pointer text-sm text-black hover:text-primary"
@@ -114,7 +114,7 @@ const rightMenushow = ref(false)
 const dialogVisible = ref(false)
 const optionsComponent = ref({
   iconFontClass: 'iconfont',
-  customClass: 'class-a',
+  customClass: 'mx-context-menu-opacity',
   zIndex: 13,
   minWidth: 230,
   x: 500,
@@ -133,7 +133,7 @@ const ids = ref()
 watch(
   () => pureColor.value,
   (val) => {
-        //TODO: 这里要修改为, 只给选定的颜色着色
+    //TODO: 这里要修改为, 只给选定的颜色着色
     for (const id of ids.value) {
       columnColor.value[id] = pureColor.value
     }
