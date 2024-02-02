@@ -73,7 +73,7 @@ export async function getTokenFromPhone(params: LoginParams) {
     code?: number
     data?: string
   }>('/sp/user/login', {
-    account: email,
+    account: email.toLowerCase(),
     password,
     challenge
   })
@@ -175,7 +175,7 @@ export async function registerAndGetAccessCodeWithPhone(params: RegisterParams) 
     code?: number
     data?: string
   }>('/sp/user/register', {
-    email: user.email,
+    email: user.email.toLowerCase(),
     name: user.name,
     password: user.password,
     challenge,
