@@ -83,6 +83,7 @@ const closeDialog = () => {
   loading.value = false
 }
 
+// 提交后台
 const setSnapshotDetail = async (formData: TFormData) => {
   const { name } = formData
   const getChangedColorObj = instance.selection.getChangedColorObj()
@@ -130,7 +131,7 @@ const setSnapshotDetail = async (formData: TFormData) => {
   if (!formRef) return
   formRef?.value?.resetFields()
 }
-
+// 提交保存快照
 const submitForm = async (formEl: FormInstance | undefined) => {
   const { name } = formData.value
   if (name) {
@@ -139,12 +140,13 @@ const submitForm = async (formEl: FormInstance | undefined) => {
     closeDialog()
   } else {
     ElMessage({
-      message: '请输入保存着色名称',
+      message: '请输入保存快照名称',
       type: 'warning'
     })
   }
 }
 
+// 更新快照列表
 const getList = async () => {
   let list = [] as any
   for (let index = 0; index < resourceItems.value.length; index++) {
@@ -155,6 +157,7 @@ const getList = async () => {
   colorTableData.value = list
 }
 
+// 暴露方法
 defineExpose({
   closeDialog
 })

@@ -497,6 +497,7 @@ const setIsolate = (item: any) => {
   isIsolateList.value[id] = !isIsolate
 }
 
+// 打开着色时分配颜色
 const setModelColoerList = (newVal: boolean) => {
   instance.selection.resetColor()
   instance.selection.clearChangedColorObj()
@@ -520,6 +521,7 @@ const dblclick = (rew: any, column: any) => {
   setSelectionFromObjectIds([id])
 }
 
+// 打开关闭分组
 const shrinkClick = (item: any) => {
   shrinkList.value[item.id] = !shrinkList.value[item.id]
 }
@@ -760,7 +762,7 @@ const exportExcel = async () => {
   URL.revokeObjectURL(url)
 }
 
-// 着色
+// 面板着色按钮
 const setModelColoer = async () => {
   showTint.value = !showTint.value
   if (!showTint.value) {
@@ -855,7 +857,7 @@ const calcWidth = (str: any) => {
   }
   return flexWidth
 }
-
+// 表头
 const columns = computed(() => {
   form.value = []
   return tableData.filterHeader.map((item: any, index: number) => {
@@ -885,7 +887,7 @@ const columns = computed(() => {
 const getRowKeys = (row: any) => {
   return row.id
 }
-
+// 公共排序
 const onSort = (dataKey: string, existsList: any) => {
   return existsList
     .slice()
@@ -919,6 +921,7 @@ const onSort = (dataKey: string, existsList: any) => {
     })
 }
 
+// 校验字符串是否存在且是否为空
 const isNonEmptyString = (str: string) => {
   return str && str.trim().length > 0
 }
@@ -1042,12 +1045,14 @@ const setSelector = (dataKey: string) => {
   }
 }
 
+// 筛选器全选回调
 const handleCheckAllChange = (val: any, key: string) => {
   // console.log(val, '全选value')
   form.value[key].typeList = val ? groupList.value[key] : []
   isIndeterminate.value[key] = false
 }
 
+// 手动勾选回调
 const changeChecked = (value: any, key: string) => {
   // console.log(value, '勾选value')
   const checkedCount = value.length

@@ -45,6 +45,7 @@ import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
 import { hexToAlpha } from '~~/lib/viewer/helpers/comments'
 
+// 左边对象key
 const leftKey = {
   HIDEOBJECT: 'HIDEOBJECT',
   ISOLATEFOBJECT: 'ISOLATEFOBJECT',
@@ -54,12 +55,14 @@ const leftKey = {
   SHOWCOLORPICKER: 'SHOWCOLORPICKER'
 }
 
+// 右边对象key
 const rigKey = {
   HIDERESET: 'HIDERESET',
   ISOLATEFRESET: 'ISOLATEFRESET',
   COLORPICKERRESET: 'COLORPICKERRESET'
 }
 
+// 右键按钮组对象
 const data = [
   {
     leftTitle: '隐藏选中物体',
@@ -149,20 +152,24 @@ watch(
   }
 )
 
+// 关闭着色弹窗
 const confirmColor = () => {
   dialogVisible.value = false
 }
-
+// 隐藏构件
 const hideObject = () => {
   hiddenObjectIds.value = [...hiddenObjectIds.value, ...ids.value]
 }
+// 隔离构件
 const isolatedObject = () => {
   isolatedObjectIds.value = ids.value
 }
+// 聚焦到选中物体
 const focusObject = () => {
   instance.zoom(ids.value)
 }
 
+// 左边按钮公共事件
 const leftClick = (key: string) => {
   switch (key) {
     case leftKey.HIDEOBJECT:
@@ -188,6 +195,7 @@ const leftClick = (key: string) => {
   }
 }
 
+// 显示构件
 const showColorpicker = () => {
   if (ids.value.length === 0) {
     return
@@ -200,7 +208,7 @@ const showColorpicker = () => {
   }
   dialogVisible.value = true
 }
-
+// 右边按钮事件集
 const rigClick = (key: string) => {
   switch (key) {
     case rigKey.HIDERESET:
