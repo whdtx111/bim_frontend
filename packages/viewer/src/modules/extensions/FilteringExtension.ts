@@ -383,7 +383,7 @@ export class FilteringExtension extends Extension {
   }
 
   private setFilters(): FilteringState {
-    this.viewer.getRenderer().resetMaterials()
+    // this.viewer.getRenderer().resetMaterials()
     this.CurrentFilteringState = {}
 
     // String based colors

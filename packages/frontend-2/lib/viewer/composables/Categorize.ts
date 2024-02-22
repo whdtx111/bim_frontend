@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2024-01-02 16:25:05
+ * @lastTime : 2024-02-22 14:53:14
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -265,6 +265,7 @@ export class Categorize extends Extension {
         0
       )
 
+      let _list = []
       /** We go over each node in the category */
       for (let k = 0; k < group.length; k++) {
         const node = group[k]
@@ -289,6 +290,9 @@ export class Categorize extends Extension {
         const unionBox: Box3 = new Box3()
         objects.forEach((obj: BatchObject) => {
           unionBox.union(obj.renderView.aabb)
+          const v3 = new Vector3()
+          unionBox.getSize(v3)
+          _list = [..._list, { size: v3, object: obj }]
         })
         /** Get the union box's size and origin */
         const size = unionBox.getSize(new Vector3())
@@ -328,6 +332,7 @@ export class Categorize extends Extension {
       }
       /** Increase the category angle */
       theta += thetaOffset
+      console.log(_list)
 
       /** Store the category boxes */
       if (!categoryBox.isEmpty()) this.categoryBoxes[cat] = categoryBox
