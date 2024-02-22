@@ -31,26 +31,19 @@
         class="w-80 bg-white absolute translate-x-0 bottom-20 max-h-64 simple-scrollbar overflow-y-auto outline outline-2 outline-primary-muted rounded-lg shadow-lg overflow-hidden flex flex-col divide-y divide-slate-200"
       >
         <div class="">
-          <el-form label-width="80px" class="pt-2">
-            <el-form-item label="测量类型">
-              <el-radio-group
+          <ElForm label-width="80px" class="pt-2">
+            <ElFormItem label="测量类型">
+              <ElRadioGroup
                 v-model="radioValue"
                 class=""
                 @change="setMeasurementOptions"
               >
-                <el-radio label="1">点到点</el-radio>
-                <el-radio label="2">面到面</el-radio>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item label="捕捉对象" >
-              <ElCheckbox
-                v-model="vertexSnap"
-                label="对齐到顶点"
-                @change="setMeasurementOptions"
-              />
-            </el-form-item>
-            <el-form-item label="单位">
-              <el-select
+                <ElRadio label="0">点到点</ElRadio>
+                <ElRadio label="1">面到面</ElRadio>
+              </ElRadioGroup>
+            </ElFormItem>
+            <ElFormItem label="单位">
+              <ElSelect
                 v-model="units"
                 filterable
                 placeholder="请选择"
@@ -58,15 +51,23 @@
                 :teleported="false"
                 @change="setMeasurementOptions"
               >
-                <el-option
+                <ElOption
                   v-for="item in options"
                   :key="item.value"
                   :label="item.label"
                   :value="item.value"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="精确度">
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem label="捕捉对象">
+              <ElCheckbox
+                v-model="vertexSnap"
+                label="对齐到顶点"
+                @change="setMeasurementOptions"
+              />
+            </ElFormItem>
+
+            <ElFormItem label="精确度">
               <div class="flex items-center">
                 <input
                   id="intensity"
@@ -81,10 +82,13 @@
                 />
                 <div class="ml-2 mt-1">{{ precision }}</div>
               </div>
-            </el-form-item>
-          </el-form>
+            </ElFormItem>
+          </ElForm>
         </div>
-        <div class="p-1.5 text-sm text-red-400 hover:text-red-300" @click="removeMeasurement">
+        <div
+          class="p-1.5 text-sm text-red-400 hover:text-red-300"
+          @click="removeMeasurement"
+        >
           删除
         </div>
       </PopoverPanel>
@@ -99,9 +103,38 @@ import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 
 const options = [
   {
-    label: '米（m）',
+    label: '米',
     value: 'm'
+  },
+  {
+    label: '毫米',
+    value: 'mm'
+  },
+  {
+    label: '厘米',
+    value: 'cm'
   }
+  // ,
+  // {
+  //   label: '千米',
+  //   value: 'km'
+  // },
+  // {
+  //   label: '英寸',
+  //   value: 'in'
+  // },
+  // {
+  //   label: '英尺',
+  //   value: 'ft'
+  // },
+  // {
+  //   label: '码',
+  //   value: 'yd'
+  // },
+  // {
+  //   label: '英里',
+  //   value: 'mi'
+  // }
 ]
 
 const {
@@ -110,10 +143,10 @@ const {
 } = useInjectedViewerState()
 
 const visible = ref(false)
-const radioValue = ref('1')
+const radioValue = ref('0')
 const vertexSnap = ref(true)
 const units = ref('m')
-const precision = ref(3)
+const precision = ref(2)
 
 const mp = useMixpanel()
 watch(explodeFactor, (val) => {
@@ -121,21 +154,22 @@ watch(explodeFactor, (val) => {
 })
 
 const setMeasurementOptions = () => {
-  const options = {
+  // api要求 修改 参数setMeasurementOptions 时候需要将measurements.enabled 设置为false, 之后在改回true
+
+  instance.enableMeasurements(false)
+  const measurementOptions = {
     visible: true,
-    type: radioValue.value,
+    type: parseInt(radioValue.value),
     vertexSnap: vertexSnap.value,
     units: units.value,
     precision: precision.value
   }
-  instance.measurements.enabled = true
-  console.log(options)
-
-  instance.setMeasurementOptions(options)
+  instance.setMeasurementOptions(measurementOptions)
+  instance.enableMeasurements(true)
 }
 
-const setMeasure = (value) => {
-  instance.measurements.enabled = value
+const setMeasure = (value: boolean) => {
+  instance.enableMeasurements(value)
 }
 
 const removeMeasurement = () => {
