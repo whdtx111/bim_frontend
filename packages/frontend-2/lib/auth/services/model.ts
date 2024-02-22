@@ -58,7 +58,10 @@ export async function removeSnapshot(params: { ids: string }) {
 }
 
 // 获取结构树数据
-export async function getCategoryTreeList(params: { resourceId: string }) {
+export async function getCategoryTreeList(params: {
+  resourceId: string
+  streamId: string
+}) {
   const url = `/sp/bim/bimCategoryTreeList-new3`
   const res = await fetchService.get<TData>(url, params)
   return res

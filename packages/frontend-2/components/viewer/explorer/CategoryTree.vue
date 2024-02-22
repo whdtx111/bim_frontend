@@ -120,6 +120,8 @@ const { setSelectionFromObjectIds } = useSelectionUtilities()
 const {
   filters: { isolatedObjectIds, hiddenObjectIds }
 } = useFilterUtilities()
+const route = useRoute()
+const projectId = computed(() => route.params.id as string)
 
 const filterText = ref('')
 const treeRef = ref<InstanceType<typeof ElTree>>()
@@ -300,9 +302,9 @@ const isObjectIdsexisted = (objectIds: string[]) => {
 async function getTreeList(resourceId: string) {
   //TODO: 这里可能有取出几个resourceID的情况, 之后考虑
   const params = {
-    resourceId
+    resourceId,
+    streamId: projectId.value
   }
-
   elemntList = {}
   const body = await getCategoryTreeList(params)
   const data: TreeNode[] = body.data
