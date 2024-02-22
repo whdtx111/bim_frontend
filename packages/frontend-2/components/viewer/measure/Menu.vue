@@ -38,8 +38,8 @@
                 class=""
                 @change="setMeasurementOptions"
               >
-                <ElRadio label="0">点到点</ElRadio>
-                <ElRadio label="1">面到面</ElRadio>
+                <ElRadio label="1">点到点</ElRadio>
+                <ElRadio label="0">面到面</ElRadio>
               </ElRadioGroup>
             </ElFormItem>
             <ElFormItem label="单位">
@@ -143,7 +143,7 @@ const {
 } = useInjectedViewerState()
 
 const visible = ref(false)
-const radioValue = ref('0')
+const radioValue = ref('1')
 const vertexSnap = ref(true)
 const units = ref('m')
 const precision = ref(2)
