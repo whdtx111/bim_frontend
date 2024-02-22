@@ -405,6 +405,10 @@ export class LegacyViewer extends Viewer {
     this.measurements.options = options
   }
 
+  public getMeasurementOptions() {
+    return this.measurements.options
+  }
+
   public removeMeasurement() {
     this.measurements.removeMeasurement()
   }

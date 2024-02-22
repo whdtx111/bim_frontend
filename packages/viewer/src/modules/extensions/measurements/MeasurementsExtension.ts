@@ -93,6 +93,10 @@ export class MeasurementsExtension extends Extension {
     this.applyOptions()
   }
 
+  public get options() {
+    return this._options
+  }
+
   public constructor(viewer: IViewer, protected cameraProvider: ICameraProvider) {
     super(viewer)
     this.renderer = viewer.getRenderer()
@@ -285,6 +289,8 @@ export class MeasurementsExtension extends Extension {
       this.measurement = new PerpendicularMeasurement()
     else if (this._options.type === MeasurementType.POINTTOPOINT)
       this.measurement = new PointToPointMeasurement()
+
+    console.log(MeasurementState.DANGLING_START)
 
     this.measurement.state = MeasurementState.DANGLING_START
     this.measurement.frameUpdate(

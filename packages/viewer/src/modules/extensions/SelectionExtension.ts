@@ -141,6 +141,8 @@ export class SelectionExtension extends Extension {
       this.selectedNodes.push(...this.viewer.getWorldTree().findId(ids[k]))
     }
 
+    console.log(ids)
+
     this.applySelection()
   }
 
@@ -303,7 +305,8 @@ export class SelectionExtension extends Extension {
 
     this.colorChangedObjList.forEach((item) => {
       this.testMaterialData.color = parseInt(item.color.replace('#', ''), 16)
-      this.testMaterialData.opacity = item.alpha ?? 1
+      if (item.alpha && !isNaN(item.alpha))
+        this.testMaterialData.opacity = item.alpha > 0.01 ? item.alpha : 0.01
       this.viewer.getRenderer().setMaterial(item.rvs, this.testMaterialData)
     })
   }
@@ -406,7 +409,8 @@ export class SelectionExtension extends Extension {
           })
 
           this.testMaterialData.color = parseInt(group.color.replace('#', ''), 16)
-          this.testMaterialData.opacity = group.alpha ?? 1
+          if (group.alpha && !isNaN(group.alpha))
+            this.testMaterialData.opacity = group.alpha > 0.01 ? group.alpha : 0.01
           this.viewer.getRenderer().setMaterial(rvsNodes, this.testMaterialData)
           this.viewer.requestRender()
         })
