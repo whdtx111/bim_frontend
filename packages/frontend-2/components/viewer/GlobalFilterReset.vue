@@ -47,8 +47,9 @@ const trackAndResetFilters = () => {
   // 重置颜色
   instance.selection.resetColor()
   columnColor.value = {}
-
   instance.selection.clearChangedColorObj()
+  instance.getRenderer().resetMaterials()
+  instance.requestRender()
   mp.track('Viewer Action', { type: 'action', name: 'filters', action: 'reset' })
 }
 </script>
