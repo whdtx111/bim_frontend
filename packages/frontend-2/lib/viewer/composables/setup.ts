@@ -255,6 +255,8 @@ export type InjectableViewerState = Readonly<{
     highlightedObjectIds: Ref<string[]>
     lightConfig: Ref<SunLightConfiguration>
     explodeFactor: Ref<number>
+    isMeasure: Ref<boolean>
+    isMoveEnabled: Ref<boolean>
     viewerBusy: WritableComputedRef<boolean>
     selection: Ref<Nullable<Vector3>>
     categoryTreeWidth: Ref<number>
@@ -836,6 +838,8 @@ function setupInterfaceState(
   const spotlightUserSessionId = ref(null as Nullable<string>)
   const decomposeObjectIds = ref({} as { string: string[] })
   const lightConfig = ref(DefaultLightConfiguration)
+  const isMeasure = ref(false)
+  const isMoveEnabled = ref(false)
   const explodeFactor = ref(0)
   const selection = ref(null as Nullable<Vector3>)
   const categoryTreeWidth = ref(220)
@@ -852,6 +856,7 @@ function setupInterfaceState(
     if (propertyFilter.value || isPropertyFilterApplied.value) return true
     if (explodeFactor.value !== 0) return true
     if (Object.keys(columnColor.value).length !== 0) return true
+    if (isMoveEnabled.value) return true
     return false
   })
 
@@ -882,6 +887,8 @@ function setupInterfaceState(
       selection,
       lightConfig,
       explodeFactor,
+      isMeasure,
+      isMoveEnabled,
       spotlightUserSessionId,
       viewerBusy,
       decomposeObjectIds,

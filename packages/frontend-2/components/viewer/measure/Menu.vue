@@ -101,6 +101,9 @@ import { useMixpanel } from '~~/lib/core/composables/mp'
 // import { ChevronUpDownIcon } from '@heroicons/vue/24/outline'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 
+const {
+  ui: { isMeasure, isMoveEnabled }
+} = useInjectedViewerState()
 const options = [
   {
     label: '米',
@@ -169,8 +172,13 @@ const setMeasurementOptions = () => {
 }
 
 const setMeasure = (value: boolean) => {
-  instance.enableMeasurements(value)
+  isMeasure.value = value
+  isMoveEnabled.value = false
 }
+
+watch(isMeasure, (val) => {
+  instance.enableMeasurements(val)
+})
 
 const removeMeasurement = () => {
   instance.removeMeasurement()

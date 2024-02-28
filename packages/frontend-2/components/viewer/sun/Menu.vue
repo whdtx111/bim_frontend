@@ -1,7 +1,7 @@
 <template>
   <Popover as="div" class="relative z-30">
     <PopoverButton v-slot="{ open }" as="template">
-      <ViewerControlsButtonToggle flat secondary :active="open">
+      <ViewerControlsButtonToggle flat secondary :active="open" @click="beClicked()">
         <SunIcon class="w-5 h-5" />
       </ViewerControlsButtonToggle>
     </PopoverButton>
@@ -101,8 +101,12 @@ const createLightConfigComputed = <K extends keyof SunLightConfiguration>(key: K
   })
 
 const {
-  ui: { lightConfig }
+  ui: { isMeasure, lightConfig }
 } = useInjectedViewerState()
+
+const beClicked = () => {
+  isMeasure.value = false
+}
 
 const intensity = createLightConfigComputed('intensity')
 const elevation = createLightConfigComputed('elevation')

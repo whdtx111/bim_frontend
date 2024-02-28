@@ -187,7 +187,7 @@
           flat
           secondary
           :active="isSectionBoxEnabled"
-          @click="toggleSectionBox()"
+          @click="sectionBoxClick()"
         >
           <ScissorsIcon class="h-5 w-5" />
         </ViewerControlsButtonToggle>
@@ -334,15 +334,12 @@ import { getAllIds } from '~~/lib/viewer/helpers/comments'
 
 const IsMobileDevice = isMobileDevice()
 const {
-  ui: { categoryTreeWidth, tableHeight, treeData },
+  ui: { categoryTreeWidth, tableHeight, treeData, isMeasure, isMoveEnabled },
   viewer: { instance }
 } = useInjectedViewerState()
 const {
   filters: { isolatedObjectIds, hiddenObjectIds }
 } = useFilterUtilities()
-
-const isMoveEnabled = ref(false)
-const isMeasure = ref(false)
 
 // import { Share, Star, User } from '@element-plus/icons-vue'
 let lastCategoryTreeWidth = 0
@@ -379,11 +376,7 @@ const showTintDialog = ref(false)
 const toggleMove = () => {
   isMoveEnabled.value = !isMoveEnabled.value
   instance.selection.toggleGizmo(isMoveEnabled.value)
-}
-
-const setMeasure = () => {
-  isMeasure.value = !isMeasure.value
-  instance.measurements.enabled = isMeasure.value
+  isMeasure.value = false
 }
 
 const testShortcut = ref(
@@ -424,6 +417,7 @@ const toggleActiveControl = (control: ActiveControl) => {
     type = control
   }
   activeControl.value = type
+  isMeasure.value = false
 }
 
 const copyUrl = () => {
@@ -440,7 +434,7 @@ const copyUrl = () => {
 const reversal = () => {
   if (hiddenObjectIds.value.length <= 0 || !treeData.value) return
   const hiddenList = hiddenObjectIds.value
-  let data: any = getAllIds(treeData.value, 'objId')
+  const data: any = getAllIds(treeData.value, 'objId')
   hiddenObjectIds.value = data.filter((item: any) => {
     return !hiddenList.includes(item)
   })
@@ -476,7 +470,7 @@ onKeyboardShortcut([ModifierKeys.AltOrOpt], 'p', () => {
   toggleProjection()
 })
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'b', () => {
-  toggleSectionBox()
+  sectionBoxClick()
 })
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'l', () => {
   clickIsTable()
@@ -490,6 +484,11 @@ watch(activeControl, (newVal) => {
 const trackAndzoomExtentsOrSelection = () => {
   zoomExtentsOrSelection()
   mp.track('Viewer Action', { type: 'action', name: 'zoom', source: 'button' })
+}
+
+const sectionBoxClick = () => {
+  toggleSectionBox()
+  isMeasure.value = false
 }
 
 const trackAndtoggleProjection = () => {
