@@ -96,6 +96,7 @@ import { getAllIds } from '~~/lib/viewer/helpers/comments'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import { getCategoryTreeList } from '~~/lib/auth/services/model'
 import { getNodeAllObjId } from '~~/lib/viewer/helpers/comments'
+import { isNonNullable } from '~~/lib/common/helpers/utils'
 
 const {
   public: { NUXT_PUBLIC_API_WBE }
@@ -231,14 +232,15 @@ const modelNames = computed(() => {
 })
 
 const selectedIds = ref([] as string[])
-watch(
-  selectedIds,
-  () => {
-    setSelectionFromObjectIds(selectedIds.value)
-    console.log(selectedIds.value)
-  },
-  { immediate: true }
-)
+// watch(
+//   selectedIds,
+//   () => {
+//     console.log('selectedIds watch toggle')
+
+//     setSelectionFromObjectIds(selectedIds.value)
+//   },
+//   { immediate: true }
+// )
 
 watch(
   selectedObjects,
@@ -256,6 +258,8 @@ watch(
             }
           }, 500)
         })
+        console.log('selectedObjects watch toggle')
+        selectedIds.value = selectedObjects.value.map((o) => o.id).filter(isNonNullable)
       } else {
         //TODO: 先保留这个debug
         console.log('id为:  ' + id + '  的元素在结构树中不存在')
@@ -411,11 +415,14 @@ const handleNodeClick = (node: TreeNode, _TreeNode: any, _a: any, _b: any) => {
   //判断当前状态是选中还是取消选中
   if (setSaveCheck === node) {
     selectedIds.value = []
+    selectedObjects.value = []
     setSaveCheck = {}
     return
   }
   setSaveCheck = node
   selectedIds.value = getNodeAllObjId(node)
+
+  setSelectionFromObjectIds(selectedIds.value)
 }
 
 const zoomElement = (node: Node) => {
