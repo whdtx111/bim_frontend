@@ -2,17 +2,9 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2024-01-26 16:40:43
+ * @lastTime : 2024-02-27 09:23:04
  * @LastAuthor : Do not edit
  * @文件路径 : /packages/frontend-2/lib/viewer/composables/ExtendedSelection.ts
- */
-/*
- * @description :
- * @author : Chi11ax
- * @date : 2023-11-20 09:05:06
- * @lastTime : 2023-11-20 09:05:27
- * @LastAuthor : Do not edit
- * @文件路径 : /lib/viewer/composables/ExtendedSelection.js
  */
 import {
   Box3,
@@ -60,7 +52,6 @@ export class ExtendedSelection extends SelectionExtension {
           .getRenderTree()
           .getRenderViewNodesForNode(node, node)
           .map((rvNode) => rvNode.model.renderView)
-        console.log(rvsNodes)
         rvsNodes.forEach((rvs) => {
           const batchObject = this.viewer.getRenderer().getObject(rvs)
           batchObject.transformTRS(new Vector3(), undefined, undefined, undefined)
@@ -74,7 +65,6 @@ export class ExtendedSelection extends SelectionExtension {
   public resetObject() {
     for (const k in this.selectionRvs) {
       const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
-      console.log(batchObject)
       batchObject.transformTRS(new Vector3(), undefined, undefined, undefined)
     }
     this.clearSelection()
@@ -90,7 +80,6 @@ export class ExtendedSelection extends SelectionExtension {
       })
     })
     const batchs = this.viewer.getRenderer().batcher.getBatches()
-    console.log(transformList, batchs)
     return _res
   }
 
@@ -110,8 +99,6 @@ export class ExtendedSelection extends SelectionExtension {
           .map((rvNode) => rvNode.model.renderView)
         rvsNodes.forEach((rvs) => {
           const batchObject = this.viewer.getRenderer().getObject(rvs)
-          console.log(batchObject)
-
           const v3 = new Vector3(
             item.translation.x,
             item.translation.y,
@@ -196,6 +183,7 @@ export class ExtendedSelection extends SelectionExtension {
       box.union(batchObject.aabb)
     }
     const center = box.getCenter(new Vector3())
+
     this.dummyAnchor.position.copy(center)
     if (attach) this.transformControls.attach(this.dummyAnchor)
     else {
@@ -211,6 +199,7 @@ export class ExtendedSelection extends SelectionExtension {
      */
     const box = new Box3()
     for (const k in this.selectionRvs) {
+      console.log(this.selectionRvs[k].aabb)
       box.union(this.selectionRvs[k].aabb)
     }
     /** We get the center of the accumulated box */
@@ -246,6 +235,7 @@ export class ExtendedSelection extends SelectionExtension {
        *  Lines and points do not
        */
       if (!batchObject) continue
+      console.log(this.dummyAnchor.position)
 
       /** This is where we moved the gizmo to */
       const anchorPos = new Vector3().copy(this.dummyAnchor.position)
@@ -253,7 +243,12 @@ export class ExtendedSelection extends SelectionExtension {
        *  offsets consistent
        */
       anchorPos.sub(center)
+      console.log(center)
+
       /** Apply the transformation */
+
+      //   console.log(anchorPos)
+
       batchObject.transformTRS(anchorPos, undefined, undefined, undefined)
     }
   }

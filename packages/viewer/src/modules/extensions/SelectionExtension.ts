@@ -345,8 +345,6 @@ export class SelectionExtension extends Extension {
   public setUserObjectColors(
     groups: { objectIds: string[]; color: string; alpha: number }[]
   ) {
-    console.log(groups)
-
     if (!groups || groups.length <= 0) {
       this.removeSelection()
       this.resetColor()

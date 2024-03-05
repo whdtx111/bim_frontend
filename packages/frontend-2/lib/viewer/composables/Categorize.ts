@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2024-02-22 14:53:14
+ * @lastTime : 2024-03-05 14:55:46
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -259,11 +259,10 @@ export class Categorize extends Extension {
       const categoryBox = new Box3()
 
       /** This is the origin of each category in cartesian */
-      const groupOrigin = new Vector3(
-        this.animRadius * Math.sin(theta),
-        this.animRadius * Math.cos(theta),
-        0
-      )
+      const groupOrigin = new Vector3()
+      // this.animRadius * Math.sin(theta),
+      // this.animRadius * Math.cos(theta),
+      // 0
 
       let _list = []
       /** We go over each node in the category */
@@ -298,6 +297,8 @@ export class Categorize extends Extension {
         const size = unionBox.getSize(new Vector3())
         const origin = unionBox.getCenter(new Vector3())
 
+        console.log(origin)
+
         objects.forEach((obj: BatchObject) => {
           /** Compute end position for all batch objects */
           const pos = new Vector3().copy(groupOrigin)
@@ -306,15 +307,13 @@ export class Categorize extends Extension {
           this.animations.push({
             target: obj,
             start: new Vector3(),
-            end: new Vector3(pos.x + offset.x, pos.y + offset.y, pos.z),
+            end: new Vector3(pos.x, pos.y, 0),
             current: new Vector3(),
             time: 0
           })
           /** Compute the end position bounds for each object */
           const box = new Box3().copy(obj.aabb)
-          box.applyMatrix4(
-            new Matrix4().makeTranslation(pos.x + offset.x, pos.y + offset.y, pos.z)
-          )
+          box.applyMatrix4(new Matrix4().makeTranslation(pos.x, pos.y, 0))
           /** Accumulate the object boxes into the category boxes */
           categoryBox.union(box)
         })
