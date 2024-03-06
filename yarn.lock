@@ -12788,6 +12788,7 @@ __metadata:
     "@vueuse/core": ^9.13.0
     apollo-upload-client: ^17.0.0
     autoprefixer: ^10.4.14
+    bin-pack: ^1.0.2
     browserify-zlib: ^0.2.0
     chromatic: ^6.11.4
     concurrently: ^7.5.0
@@ -21498,6 +21499,13 @@ __metadata:
   version: 5.2.2
   resolution: "big.js@npm:5.2.2"
   checksum: b89b6e8419b097a8fb4ed2399a1931a68c612bce3cfd5ca8c214b2d017531191070f990598de2fc6f3f993d91c0f08aa82697717f6b3b8732c9731866d233c9e
+  languageName: node
+  linkType: hard
+
+"bin-pack@npm:^1.0.2":
+  version: 1.0.2
+  resolution: "bin-pack@npm:1.0.2"
+  checksum: 622e1c99cc1cef6d7dad39e98347c5a78cb7a27f861290cc57f15413992d37fb0a55fb7c1bdb7ed3dcc2931b2f5f049bf6aa26309e3a33fc35f33ee1ed23c446
   languageName: node
   linkType: hard
 

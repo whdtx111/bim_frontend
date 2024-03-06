@@ -15,6 +15,7 @@ import { Box3 } from '@speckle/viewer'
 import { Extension, IViewer, TreeNode } from '@speckle/viewer'
 import { NodeRenderView } from '@speckle/viewer'
 import { Vector2, Box3Helper, Color, Matrix4 } from 'three'
+import { pack } from '~~/lib/common/helpers/rectPack'
 
 /** Simple animation data interface */
 interface Animation {
@@ -331,8 +332,8 @@ export class Categorize extends Extension {
       }
       /** Increase the category angle */
       theta += thetaOffset
-      console.log(_list)
-
+      // TODO: 装箱后重新排序  张洋看这里
+      const packList = pack(_list)
       /** Store the category boxes */
       if (!categoryBox.isEmpty()) this.categoryBoxes[cat] = categoryBox
     }
