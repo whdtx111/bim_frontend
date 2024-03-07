@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2024-03-07 09:20:20
+ * @lastTime : 2024-03-07 10:23:09
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -290,10 +290,10 @@ export class Categorize extends Extension {
         /** Compute the union of all the batch objects bounds in the node */
         const unionBox: Box3 = new Box3()
         objects.forEach((obj: BatchObject) => {
-          unionBox.union(obj.renderView.aabb)
+          unionBox.union(obj.aabb)
           const v3 = new Vector3()
           unionBox.getSize(v3)
-          _list = [..._list, { size: v3, object: obj }]
+          _list = [..._list, { size: v3, object: obj, unionBox }]
         })
 
         /** Get the union box's size and origin */
@@ -321,21 +321,37 @@ export class Categorize extends Extension {
       packList.forEach((item: any) => {
         /** Compute end position for all batch objects */
         const pos = new Vector3()
-        // pos.sub(origin)
+        const origin = item.item.unionBox.getCenter(new Vector3())
+
+        pos.sub(origin)
         /** Add animation */
         this.animations.push({
           target: item.item.object,
           start: new Vector3(),
-          // end: new Vector3(pos.x, pos.y, 0),
-          end: new Vector3(item.target.x, item.target.y, 0),
+          //   end: new Vector3(pos.x, pos.y, 0),
+          end: new Vector3(item.target.x + pos.x, item.target.y + pos.y, 0),
           current: new Vector3(),
           time: 0
         })
-        /** Compute the end position bounds for each object */
-        const box = new Box3().copy(item.item.object.aabb)
-        box.applyMatrix4(new Matrix4().makeTranslation(pos.x, pos.y, 0))
-        /** Accumulate the object boxes into the category boxes */
-        categoryBox.union(box)
+
+        setTimeout(() => {
+          /** Compute the end position bounds for each object */
+          const box = new Box3().copy(item.item.object.aabb)
+          const boxHelper = new Box3Helper(box, new Color(0x047efb))
+          boxHelper.layers.set(ObjectLayers.PROPS)
+
+          /** Add the BoxHelper to the scene */
+          this.viewer.getRenderer().scene.add(boxHelper)
+          box.applyMatrix4(
+            new Matrix4().makeTranslation(
+              tem.target.x + pos.x,
+              item.target.y + pos.y,
+              0
+            )
+          )
+          /** Accumulate the object boxes into the category boxes */
+          categoryBox.union(box)
+        }, 5000)
       })
 
       /** Store the category boxes */
