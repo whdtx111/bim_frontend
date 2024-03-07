@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2024-03-05 14:55:46
+ * @lastTime : 2024-03-07 09:20:20
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -253,6 +253,8 @@ export class Categorize extends Extension {
 
     /** This is the current theta value */
     let theta = 0
+    let _list = []
+
     /** We go over each category */
     for (const cat in categories) {
       const group = categories[cat]
@@ -265,7 +267,6 @@ export class Categorize extends Extension {
       // this.animRadius * Math.cos(theta),
       // 0
 
-      let _list = []
       /** We go over each node in the category */
       for (let k = 0; k < group.length; k++) {
         const node = group[k]
@@ -294,30 +295,10 @@ export class Categorize extends Extension {
           unionBox.getSize(v3)
           _list = [..._list, { size: v3, object: obj }]
         })
+
         /** Get the union box's size and origin */
         const size = unionBox.getSize(new Vector3())
         const origin = unionBox.getCenter(new Vector3())
-
-        console.log(origin)
-
-        objects.forEach((obj: BatchObject) => {
-          /** Compute end position for all batch objects */
-          const pos = new Vector3().copy(groupOrigin)
-          pos.sub(origin)
-          /** Add animation */
-          this.animations.push({
-            target: obj,
-            start: new Vector3(),
-            end: new Vector3(pos.x, pos.y, 0),
-            current: new Vector3(),
-            time: 0
-          })
-          /** Compute the end position bounds for each object */
-          const box = new Box3().copy(obj.aabb)
-          box.applyMatrix4(new Matrix4().makeTranslation(pos.x, pos.y, 0))
-          /** Accumulate the object boxes into the category boxes */
-          categoryBox.union(box)
-        })
 
         /** Increase offset x */
         offset.x += Math.max(size.x, size.y, size.z)
@@ -331,9 +312,32 @@ export class Categorize extends Extension {
         }
       }
       /** Increase the category angle */
-      theta += thetaOffset
+      //   theta += thetaOffset
+
       // TODO: 装箱后重新排序  张洋看这里
       const packList = pack(_list)
+      console.log(packList)
+
+      packList.forEach((item: any) => {
+        /** Compute end position for all batch objects */
+        const pos = new Vector3()
+        // pos.sub(origin)
+        /** Add animation */
+        this.animations.push({
+          target: item.item.object,
+          start: new Vector3(),
+          // end: new Vector3(pos.x, pos.y, 0),
+          end: new Vector3(item.target.x, item.target.y, 0),
+          current: new Vector3(),
+          time: 0
+        })
+        /** Compute the end position bounds for each object */
+        const box = new Box3().copy(item.item.object.aabb)
+        box.applyMatrix4(new Matrix4().makeTranslation(pos.x, pos.y, 0))
+        /** Accumulate the object boxes into the category boxes */
+        categoryBox.union(box)
+      })
+
       /** Store the category boxes */
       if (!categoryBox.isEmpty()) this.categoryBoxes[cat] = categoryBox
     }
