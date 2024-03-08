@@ -1,4 +1,5 @@
 import pack from 'bin-pack-with-constraints'
+import fs from 'fs'
 
 export function rectpack(items) {
   items.forEach((item) => {
@@ -12,10 +13,19 @@ export function rectpack(items) {
     return {
       ...item,
       target: {
-        x: item.x - 0.5,
-        y: item.y - 0.5
+        x: item.x - 0.5 + item.width / 2,
+        y: item.y - 0.5 + item.height / 2
       }
     }
   })
+  const output = packedItems.map((item) => {
+    return {
+      width: item.width - 1,
+      height: item.height - 1,
+      x: item.x - 0.5 + item.width / 2,
+      y: item.y - 0.5 + item.height / 2
+    }
+  })
+  // console.log(JSON.stringify(output))
   return resultItems
 }
