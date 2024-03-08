@@ -1,19 +1,19 @@
-import binPack from 'bin-pack'
+import pack from 'bin-pack-with-constraints'
 
-export function pack(items) {
+export function rectpack(items) {
   items.forEach((item) => {
-    const width = item.size.x
-    const height = item.size.y
+    const width = item.size.x + 1
+    const height = item.size.y + 1
     item.width = width
     item.height = height
   })
-  const { items: packedItems } = binPack(items)
+  const { items: packedItems } = pack(items)
   const resultItems = packedItems.map((item) => {
     return {
       ...item,
       target: {
-        x: item.x,
-        y: item.y
+        x: item.x - 0.5,
+        y: item.y - 0.5
       }
     }
   })

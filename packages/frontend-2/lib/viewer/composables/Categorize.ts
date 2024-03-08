@@ -15,7 +15,7 @@ import { Box3 } from '@speckle/viewer'
 import { Extension, IViewer, TreeNode } from '@speckle/viewer'
 import { NodeRenderView } from '@speckle/viewer'
 import { Vector2, Box3Helper, Color, Matrix4 } from 'three'
-import { pack } from '~~/lib/common/helpers/rectPack'
+import { rectpack } from '~~/lib/common/helpers/rectPack'
 
 /** Simple animation data interface */
 interface Animation {
@@ -252,7 +252,7 @@ export class Categorize extends Extension {
     const thetaOffset = (2 * Math.PI) / Object.keys(categories).length
 
     /** This is the current theta value */
-    let theta = 0
+    const theta = 0
     let _list = []
 
     /** We go over each category */
@@ -315,7 +315,7 @@ export class Categorize extends Extension {
       //   theta += thetaOffset
 
       // TODO: 装箱后重新排序  张洋看这里
-      const packList = pack(_list)
+      const packList = rectpack(_list)
       console.log(packList)
 
       packList.forEach((item: any) => {
