@@ -12821,7 +12821,6 @@ __metadata:
     prettier: ^2.7.1
     react: ^18.2.0
     react-dom: ^18.2.0
-    rectangle-packer: ^0.0.9
     rollup-plugin-node-builtins: ^2.1.2
     seq-logging: ^2.1.1
     storybook: ^7.1.0
@@ -40427,13 +40426,6 @@ __metadata:
   dependencies:
     resolve: ^1.20.0
   checksum: ad3caed8afdefbc33fbc30e6d22b86c35b3d51c2005546f4e79bcc03c074df804b3640ad18945e6bef9ed12caedc035655ec1082f64a5e94c849ff939dc0a788
-  languageName: node
-  linkType: hard
-
-"rectangle-packer@npm:^0.0.9":
-  version: 0.0.9
-  resolution: "rectangle-packer@npm:0.0.9"
-  checksum: 05b0b81283dfdaff5a24bbc8e65e59d0e622e8397aba38ef6250c2fd949c9e67b6ae19682972064c0bdea19a4ba8806790a33aea63ab1fe563529df7dd8355f2
   languageName: node
   linkType: hard
 
