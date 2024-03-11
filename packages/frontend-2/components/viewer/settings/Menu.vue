@@ -100,11 +100,9 @@ const toggleTurntableMode = () => {
 }
 
 const decomposeAll = () => {
-  console.log(decomposeObjectIds.value['all'])
   instance.categorize.decompose(decomposeObjectIds.value['all'])
 }
 const decomposeFamily = () => {
-  console.log(decomposeObjectIds.value['family'])
   instance.categorize.decompose(decomposeObjectIds.value['family'])
 }
 

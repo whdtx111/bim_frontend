@@ -171,6 +171,7 @@ watch(resourceItems, async () => {
       setAllobjId.value = getAllIds(trees, 'objId')
       treeData.value = trees
       flagSet = calculateFlagSet(treeData.value)
+
       decomposeObjectIds.value['all'] = []
       decomposeObjectIds.value['family'] = []
       // 计算一下, 从trees中获取每一个type下的第一个元素的id, 放到数组decomposeList中
@@ -179,6 +180,7 @@ watch(resourceItems, async () => {
         if (model.children && model.children.length > 0) {
           for (const category of model.children) {
             //"category"层
+            const categoryName = category.name
             if (category.children && category.children.length > 0) {
               for (const family of category.children) {
                 // "family"层
@@ -188,9 +190,15 @@ watch(resourceItems, async () => {
                     // "type"层
                     if (type.children && type.children.length > 0) {
                       for (const element of type.children) {
-                        decomposeObjectIds.value['all'].push(element.objId)
+                        decomposeObjectIds.value['all'].push({
+                          id: element.objId,
+                          category: categoryName
+                        })
                         if (!flag) {
-                          decomposeObjectIds.value['family'].push(element.objId)
+                          decomposeObjectIds.value['family'].push({
+                            id: element.objId,
+                            category: categoryName
+                          })
                           flag = true
                         }
                       }

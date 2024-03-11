@@ -334,24 +334,24 @@ export class Categorize extends Extension {
           time: 0
         })
 
-        setTimeout(() => {
-          /** Compute the end position bounds for each object */
-          const box = new Box3().copy(item.item.object.aabb)
-          const boxHelper = new Box3Helper(box, new Color(0x047efb))
-          boxHelper.layers.set(ObjectLayers.PROPS)
+        // setTimeout(() => {
+        //   /** Compute the end position bounds for each object */
+        //   const box = new Box3().copy(item.item.object.aabb)
+        //   const boxHelper = new Box3Helper(box, new Color(0x047efb))
+        //   boxHelper.layers.set(ObjectLayers.PROPS)
 
-          /** Add the BoxHelper to the scene */
-          this.viewer.getRenderer().scene.add(boxHelper)
-          box.applyMatrix4(
-            new Matrix4().makeTranslation(
-              tem.target.x + pos.x,
-              item.target.y + pos.y,
-              0
-            )
-          )
-          /** Accumulate the object boxes into the category boxes */
-          categoryBox.union(box)
-        }, 5000)
+        //   /** Add the BoxHelper to the scene */
+        //   this.viewer.getRenderer().scene.add(boxHelper)
+        //   box.applyMatrix4(
+        //     new Matrix4().makeTranslation(
+        //       item.target.x + pos.x,
+        //       item.target.y + pos.y,
+        //       0
+        //     )
+        //   )
+        //   /** Accumulate the object boxes into the category boxes */
+        //   categoryBox.union(box)
+        // }, 5000)
       })
 
       /** Store the category boxes */

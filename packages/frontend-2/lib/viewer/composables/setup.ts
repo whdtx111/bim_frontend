@@ -261,7 +261,7 @@ export type InjectableViewerState = Readonly<{
     selection: Ref<Nullable<Vector3>>
     categoryTreeWidth: Ref<number>
 
-    decomposeObjectIds: Ref<{ string: string[] }>
+    decomposeObjectIds: Ref<{ family: object[]; all: object[] }>
     attributeHeight: Ref<number>
     minattributeHeight: Ref<number>
     tableHeight: Ref<number>
