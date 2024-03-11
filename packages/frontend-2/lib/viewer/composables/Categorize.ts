@@ -15,7 +15,7 @@ import { Box3 } from '@speckle/viewer'
 import { Extension, IViewer, TreeNode } from '@speckle/viewer'
 import { NodeRenderView } from '@speckle/viewer'
 import { Vector2, Box3Helper, Color, Matrix4 } from 'three'
-import { rectpack } from '~~/lib/common/helpers/rectPack'
+import { rectpack, categoryPack } from '~~/lib/common/helpers/rectPack'
 
 /** Simple animation data interface */
 interface Animation {
@@ -271,7 +271,7 @@ export class Categorize extends Extension {
           unionBox.union(obj.aabb)
           const v3 = new Vector3()
           unionBox.getSize(v3)
-          _list = [..._list, { size: v3, object: obj, unionBox, category: category }]
+          _list = [..._list, { size: v3, object: obj, unionBox, category }]
         })
       }
     }
@@ -279,7 +279,7 @@ export class Categorize extends Extension {
     console.log(_list)
 
     // TODO: 装箱后重新排序  张洋看这里
-    const packList = rectpack(_list)
+    const packList = categoryPack(_list)
     // console.log(packList)
 
     packList.forEach((item: any) => {
@@ -345,7 +345,7 @@ export class Categorize extends Extension {
   }
 
   public decompose(objectIds: string[]) {
-    let allNodes: any[] = []
+    const allNodes: any[] = []
     objectIds.forEach((item) => {
       const nodes: any = this.WTI.findId(item.id)
 

@@ -1,5 +1,6 @@
 import pack from 'bin-pack-with-constraints'
-import fs from 'fs'
+const ITEM_PADDING = 1
+const GROUP_PADDING = 20
 
 export function rectpack(items) {
   items.forEach((item) => {
@@ -18,14 +19,67 @@ export function rectpack(items) {
       }
     }
   })
-  const output = packedItems.map((item) => {
-    return {
-      width: item.width - 1,
-      height: item.height - 1,
-      x: item.x - 0.5 + item.width / 2,
-      y: item.y - 0.5 + item.height / 2
-    }
-  })
-  // console.log(JSON.stringify(output))
+
+  console.log(JSON.stringify(resultItems))
   return resultItems
+}
+//
+export function categoryPack(items) {
+  // 1. 按 category 分类
+  const categories = items.reduce((acc, item) => {
+    acc[item.category] = acc[item.category] || []
+    acc[item.category].push(
+      Object.assign(item, {
+        width: item.size.x + ITEM_PADDING,
+        height: item.size.y + ITEM_PADDING
+      })
+    )
+    return acc
+  }, {})
+
+  // 2. 对每个类别进行装箱
+  const packedCategories = Object.entries(categories).map(([category, rects]) => {
+    const { items: packedItems, width, height } = pack(rects)
+    return { category, packedItems, width, height }
+  })
+
+  // 3. 使用得到的大矩形进行第二次装箱
+
+  const { items: packedBigRects } = pack(
+    packedCategories.map(({ width, height, category, packedItems }) => ({
+      width: width + GROUP_PADDING,
+      height: height + GROUP_PADDING,
+      category,
+      packedItems
+    }))
+  )
+
+  // 4. 计算最终坐标
+  const finalItems = []
+  const logout = []
+  for (const packedBigRect of packedBigRects) {
+    let { x: bigRectX, y: bigRectY } = packedBigRect
+    bigRectX = bigRectX + GROUP_PADDING / 2
+    bigRectY = bigRectY + GROUP_PADDING / 2
+    for (const packedItem of packedBigRect.item.packedItems) {
+      const { x, y, width, height } = packedItem
+      finalItems.push({
+        ...packedItem,
+        target: {
+          x: x + ITEM_PADDING / 2 + bigRectX + (width - ITEM_PADDING) / 2,
+          y: y + ITEM_PADDING / 2 + bigRectY + (height - ITEM_PADDING) / 2
+        }
+      })
+      logout.push({
+        width: width - ITEM_PADDING,
+        height: height - ITEM_PADDING,
+        target: {
+          x: x + ITEM_PADDING / 2 + bigRectX,
+          y: y + ITEM_PADDING / 2 + bigRectY
+        }
+      })
+    }
+  }
+  console.log(JSON.stringify(logout))
+  return finalItems
 }
