@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2024-03-07 10:23:09
+ * @lastTime : 2024-03-11 10:17:00
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -241,35 +241,17 @@ export class Categorize extends Extension {
   //   }
 
   /** Example's main function */
-  public run(rvsNodes: string[]) {
-    const categories: { [id: string]: NodeRenderView[] } = {
-      all: rvsNodes
-    }
-
-    /** We'll place the categories on a circle around world origin */
-
-    /** This is the offset between each category in radians */
-    const thetaOffset = (2 * Math.PI) / Object.keys(categories).length
-
-    /** This is the current theta value */
-    const theta = 0
+  public run(ids: string[]) {
     let _list = []
 
-    /** We go over each category */
-    for (const cat in categories) {
-      const group = categories[cat]
-      const offset = new Vector3()
-      const categoryBox = new Box3()
+    const group = ids
+    const categoryBox = new Box3()
 
-      /** This is the origin of each category in cartesian */
-      const groupOrigin = new Vector3()
-      // this.animRadius * Math.sin(theta),
-      // this.animRadius * Math.cos(theta),
-      // 0
-
-      /** We go over each node in the category */
-      for (let k = 0; k < group.length; k++) {
-        const node = group[k]
+    for (let k = 0; k < group.length; k++) {
+      const nodes = group[k].node
+      const category = group[k].category
+      for (let i = 0; i < nodes.length; i++) {
+        const node = nodes[i]
         /** Get the render views */
         const rvs = this.viewer
           .getWorldTree()
@@ -281,10 +263,6 @@ export class Categorize extends Extension {
           return this.viewer.getRenderer().getObject(rv)
         })
 
-        /** Filter out null values. Lines and points do not have
-         * corresponding batch objects for now
-         */
-
         objects = objects.filter((obj: BatchObject) => obj)
 
         /** Compute the union of all the batch objects bounds in the node */
@@ -293,70 +271,56 @@ export class Categorize extends Extension {
           unionBox.union(obj.aabb)
           const v3 = new Vector3()
           unionBox.getSize(v3)
-          _list = [..._list, { size: v3, object: obj, unionBox }]
+          _list = [..._list, { size: v3, object: obj, unionBox, category: category }]
         })
-
-        /** Get the union box's size and origin */
-        const size = unionBox.getSize(new Vector3())
-        const origin = unionBox.getCenter(new Vector3())
-
-        /** Increase offset x */
-        offset.x += Math.max(size.x, size.y, size.z)
-        /** To avoid translating objects to a long single file formation
-         * we put them on multiple rows in a simple fast way
-         */
-
-        if (offset.x > 200) {
-          offset.x = 0
-          offset.y += 10
-        }
       }
-      /** Increase the category angle */
-      //   theta += thetaOffset
+    }
 
-      // TODO: 装箱后重新排序  张洋看这里
-      const packList = rectpack(_list)
-      console.log(packList)
+    console.log(_list)
 
-      packList.forEach((item: any) => {
-        /** Compute end position for all batch objects */
-        const pos = new Vector3()
-        const origin = item.item.unionBox.getCenter(new Vector3())
+    // TODO: 装箱后重新排序  张洋看这里
+    const packList = rectpack(_list)
+    // console.log(packList)
 
-        pos.sub(origin)
-        /** Add animation */
-        this.animations.push({
-          target: item.item.object,
-          start: new Vector3(),
-          //   end: new Vector3(pos.x, pos.y, 0),
-          end: new Vector3(item.target.x + pos.x, item.target.y + pos.y, 0),
-          current: new Vector3(),
-          time: 0
-        })
+    packList.forEach((item: any) => {
+      /** Compute end position for all batch objects */
+      const pos = new Vector3()
+      const origin = item.item.unionBox.getCenter(new Vector3())
 
-        // setTimeout(() => {
-        //   /** Compute the end position bounds for each object */
-        //   const box = new Box3().copy(item.item.object.aabb)
-        //   const boxHelper = new Box3Helper(box, new Color(0x047efb))
-        //   boxHelper.layers.set(ObjectLayers.PROPS)
-
-        //   /** Add the BoxHelper to the scene */
-        //   this.viewer.getRenderer().scene.add(boxHelper)
-        //   box.applyMatrix4(
-        //     new Matrix4().makeTranslation(
-        //       item.target.x + pos.x,
-        //       item.target.y + pos.y,
-        //       0
-        //     )
-        //   )
-        //   /** Accumulate the object boxes into the category boxes */
-        //   categoryBox.union(box)
-        // }, 5000)
+      pos.sub(origin)
+      /** Add animation */
+      this.animations.push({
+        target: item.item.object,
+        start: new Vector3(),
+        //   end: new Vector3(pos.x, pos.y, 0),
+        end: new Vector3(item.target.x + pos.x, item.target.y + pos.y, 0),
+        current: new Vector3(),
+        time: 0
       })
 
-      /** Store the category boxes */
-      if (!categoryBox.isEmpty()) this.categoryBoxes[cat] = categoryBox
-    }
+      //给每个构件加上保包围框
+      // setTimeout(() => {
+      //   /** Compute the end position bounds for each object */
+      //   const box = new Box3().copy(item.item.object.aabb)
+      //   const boxHelper = new Box3Helper(box, new Color(0x047efb))
+      //   boxHelper.layers.set(ObjectLayers.PROPS)
+
+      //   /** Add the BoxHelper to the scene */
+      //   this.viewer.getRenderer().scene.add(boxHelper)
+      //   box.applyMatrix4(
+      //     new Matrix4().makeTranslation(
+      //       item.target.x + pos.x,
+      //       item.target.y + pos.y,
+      //       0
+      //     )
+      //   )
+      //   /** Accumulate the object boxes into the category boxes */
+      //   categoryBox.union(box)
+      // }, 5000)
+    })
+
+    /** Store the category boxes */
+    if (!categoryBox.isEmpty()) this.categoryBoxes[cat] = categoryBox
 
     /** At this point, all objects have their end position computed
      *  We'll start on adding the category boxes and texts
@@ -380,45 +344,22 @@ export class Categorize extends Extension {
     }
   }
 
+  public decompose(objectIds: string[]) {
+    let allNodes: any[] = []
+    objectIds.forEach((item) => {
+      const nodes: any = this.WTI.findId(item.id)
+
+      if (!nodes || nodes.length <= 0) return
+      //   allNodes = [...allNodes, ...nodes]
+      allNodes.push({ node: nodes, category: item.category })
+    })
+
+    console.log(allNodes)
+    this.run(allNodes)
+  }
+
   /** Simple utility easing function */
   private easeInOutQuint(x: number): number {
     return x < 0.5 ? 16 * x * x * x * x * x : 1 - Math.pow(-2 * x + 2, 5) / 2
-  }
-
-  public decompose(objectIds: string[]) {
-    const unionBox: Box3 = new Box3()
-
-    let allNodes: any[] = []
-    objectIds.forEach((item) => {
-      const nodes: any = this.WTI.findId(item)
-      if (!nodes || nodes.length <= 0) return
-      allNodes = [...allNodes, ...nodes]
-      //   nodes.forEach((node: TreeNode) => {
-      //     const rvsNodes = this.WTI.getRenderTree()
-      //       .getRenderViewNodesForNode(node, node)
-      //       .map((rvNode) => rvNode.model.renderView)
-
-      //       this.run(rvsNodes)
-
-      //     rvsNodes.forEach((rvs) => {
-      //       const batchObject = this.viewer.getRenderer().getObject(rvs)
-
-      //       unionBox.union(batchObject.renderView.aabb)
-      //       const size = unionBox.getSize(new Vector3())
-      //       const origin = unionBox.getCenter(new Vector3())
-      //       const pos = new Vector3()
-      //       pos.sub(origin)
-
-      //       batchObject.transformTRS(
-      //         new Vector3(0, 0, pos.z),
-      //         undefined,
-      //         undefined,
-      //         undefined
-      //       )
-      //       this.viewer.requestRender()
-      //     })
-      //   })
-    })
-    this.run(allNodes)
   }
 }
