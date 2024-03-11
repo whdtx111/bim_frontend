@@ -279,8 +279,8 @@ export class Categorize extends Extension {
     console.log(_list)
 
     // TODO: 装箱后重新排序  张洋看这里
-    const packList = categoryPack(_list)
-    // console.log(packList)
+    const { items: packList, frames: frames } = categoryPack(_list)
+    console.log(frames)
 
     packList.forEach((item: any) => {
       /** Compute end position for all batch objects */

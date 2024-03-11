@@ -1,6 +1,6 @@
 import pack from 'bin-pack-with-constraints'
 const ITEM_PADDING = 1
-const GROUP_PADDING = 20
+const GROUP_PADDING = 10
 
 export function rectpack(items) {
   items.forEach((item) => {
@@ -44,7 +44,6 @@ export function categoryPack(items) {
   })
 
   // 3. 使用得到的大矩形进行第二次装箱
-
   const { items: packedBigRects } = pack(
     packedCategories.map(({ width, height, category, packedItems }) => ({
       width: width + GROUP_PADDING,
@@ -80,6 +79,15 @@ export function categoryPack(items) {
       })
     }
   }
-  console.log(JSON.stringify(logout))
-  return finalItems
+
+  // 5. 输出外框的数据
+  const outerFrame = packedBigRects.map(({ x, y, width, height, item }) => ({
+    category: item.category,
+    x: x + GROUP_PADDING / 2 + (width - GROUP_PADDING) / 2,
+    y: y + GROUP_PADDING / 2 + (height - GROUP_PADDING) / 2,
+    width: width - GROUP_PADDING,
+    height: height - GROUP_PADDING
+  }))
+  console.log(JSON.stringify(outerFrame))
+  return { items: finalItems, frames: outerFrame }
 }
