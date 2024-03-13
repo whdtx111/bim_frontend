@@ -88,6 +88,7 @@ import {
   useInjectedViewerState,
   useInjectedViewer
 } from '~~/lib/viewer/composables/setup'
+
 import type Node from 'element-plus/es/components/tree/src/model/node'
 import { ref, watch } from 'vue'
 import { ElTree } from 'element-plus'
@@ -110,7 +111,8 @@ const {
   ui: {
     filters: { selectedObjects },
     decomposeObjectIds,
-    treeData
+    treeData,
+    treeNodeDict
   },
   resources: {
     response: { resourceItems, project }
@@ -174,6 +176,7 @@ watch(resourceItems, async () => {
 
       decomposeObjectIds.value['all'] = []
       decomposeObjectIds.value['family'] = []
+      treeNodeDict.value = {} as { [key: string]: { category: string } }
       // 计算一下, 从trees中获取每一个type下的第一个元素的id, 放到数组decomposeList中
       for (const model of trees) {
         // model层
@@ -193,6 +196,11 @@ watch(resourceItems, async () => {
                         decomposeObjectIds.value['all'].push({
                           id: element.objId,
                           category: categoryName
+                        })
+                        Object.assign(treeNodeDict.value, {
+                          [element.objId as string]: {
+                            category: categoryName
+                          }
                         })
                         if (!flag) {
                           decomposeObjectIds.value['family'].push({

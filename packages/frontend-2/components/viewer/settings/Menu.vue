@@ -62,7 +62,7 @@ const {
 } = useFilterUtilities()
 
 const {
-  ui: { decomposeObjectIds }
+  ui: { decomposeObjectIds, treeData, treeNodeDict }
 } = useInjectedViewerState()
 type ViewerUserSettings = {
   turntableMode: boolean
@@ -100,7 +100,40 @@ const toggleTurntableMode = () => {
 }
 
 const decomposeAll = () => {
-  instance.categorize.decompose(decomposeObjectIds.value['all'])
+  //从worldtree中提取
+  const nodes = getRoot(worldTree.value.root)
+  const ids = []
+
+  for (const nodeId of nodes) {
+    const node = treeNodeDict.value[nodeId]
+    if (node) {
+      ids.push({
+        id: nodeId,
+        category: node.category
+      })
+    } else {
+      ids.push({
+        id: nodeId,
+        category: 'unknown'
+      })
+    }
+  }
+
+  // const nodes = getDebugData(worldTree.value.root)
+  // const ids = []
+  // debugger
+  // for (const one of nodes) {
+  //   const nodeId = one.model.id
+  //   const node = treeNodeDict.value[nodeId]
+  //   if (node) {
+  //     ids.push({
+  //       id: nodeId,
+  //       category: node.category
+  //     })
+  //   }
+  // }
+
+  instance.categorize.decompose(ids)
 }
 const decomposeFamily = () => {
   instance.categorize.decompose(decomposeObjectIds.value['family'])

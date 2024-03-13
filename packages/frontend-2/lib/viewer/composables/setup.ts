@@ -268,6 +268,7 @@ export type InjectableViewerState = Readonly<{
     columnColor: Ref<any>
     colorTableData: Ref<any[]>
     treeData: Ref<any[]>
+    treeNodeDict: Ref<{ string: { category: string } }>
   }
   /**
    * State stored in the anchor string of the URL
@@ -849,6 +850,7 @@ function setupInterfaceState(
   const columnColor = ref({})
   const colorTableData = ref([])
   const treeData = ref([])
+  const treeNodeDict = ref({} as object)
 
   const hasAnyFiltersApplied = computed(() => {
     if (isolatedObjectIds.value.length) return true
@@ -899,6 +901,7 @@ function setupInterfaceState(
       columnColor,
       colorTableData,
       treeData,
+      treeNodeDict,
       threads: {
         items: commentThreads,
         openThread: {

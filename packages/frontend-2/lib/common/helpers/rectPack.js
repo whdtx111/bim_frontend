@@ -88,6 +88,16 @@ export function categoryPack(items) {
     width: width - GROUP_PADDING,
     height: height - GROUP_PADDING
   }))
-  console.log(JSON.stringify(outerFrame))
+
+  const printFrame = packedBigRects.map(({ x, y, width, height, item }) => ({
+    category: item.category,
+    target: {
+      x: x + GROUP_PADDING / 2,
+      y: y + GROUP_PADDING / 2
+    },
+    width: width - GROUP_PADDING,
+    height: height - GROUP_PADDING
+  }))
+  console.log(JSON.stringify(printFrame))
   return { items: finalItems, frames: outerFrame }
 }
