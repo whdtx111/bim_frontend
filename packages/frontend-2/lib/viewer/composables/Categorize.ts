@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2024-03-13 15:34:15
+ * @lastTime : 2024-03-13 16:37:44
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -295,9 +295,8 @@ export class Categorize extends Extension {
     console.log(frames)
 
     const opts = {
-      size: 3,
-      height: 5,
-      //   fontWeight: "bold",
+      size: 6,
+      height: 0.1,
       bevelSize: 3,
       bevelEnabled: false,
       steps: 7,
@@ -317,11 +316,12 @@ export class Categorize extends Extension {
       boxHelper.layers.set(ObjectLayers.PROPS)
       this.viewer.getRenderer().scene.add(boxHelper)
 
-      ftloader.load('/fonts/helvetiker_regular.typeface.json', (font) => {
-        const txtGeo = new TextGeometry('sean', { ...opts, font })
-        const mesh = new Mesh(txtGeo, new MeshBasicMaterial({ color: '#e6c' }))
-        mesh.layers.set(ObjectLayers.PROPS)
-        this.viewer.getRenderer().scene.add(mesh)
+      ftloader.load('/fonts/PingFang_SC_Regular.json', (font) => {
+        const txtGeo = new TextGeometry(item.category, { ...opts, font })
+        const textMesh = new Mesh(txtGeo, new MeshBasicMaterial({ color: '#047efb' }))
+        textMesh.position.set(item.x - item.width / 2, item.y + item.height / 2 + 1, 0)
+        textMesh.layers.set(ObjectLayers.PROPS)
+        this.viewer.getRenderer().scene.add(textMesh)
       })
     })
 
