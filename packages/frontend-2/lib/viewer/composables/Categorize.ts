@@ -294,7 +294,7 @@ export class Categorize extends Extension {
     const { items: packList, frames: frames } = categoryPack(_list)
     console.log(frames)
 
-    let opts = {
+    const opts = {
       size: 3,
       height: 5,
       //   fontWeight: "bold",
@@ -317,8 +317,8 @@ export class Categorize extends Extension {
       boxHelper.layers.set(ObjectLayers.PROPS)
       this.viewer.getRenderer().scene.add(boxHelper)
 
-      ftloader.load(`~~/assets/font/helvetiker_regular.typeface.json`, (font) => {
-        const txtGeo = new TextGeometry('sean', { ...opts, font: font })
+      ftloader.load('/fonts/helvetiker_regular.typeface.json', (font) => {
+        const txtGeo = new TextGeometry('sean', { ...opts, font })
         const mesh = new Mesh(txtGeo, new MeshBasicMaterial({ color: '#e6c' }))
         mesh.layers.set(ObjectLayers.PROPS)
         this.viewer.getRenderer().scene.add(mesh)
