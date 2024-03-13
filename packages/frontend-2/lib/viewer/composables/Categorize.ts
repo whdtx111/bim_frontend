@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2024-03-11 10:17:00
+ * @lastTime : 2024-03-13 15:34:15
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -14,7 +14,19 @@ import { SpeckleText } from '@speckle/viewer'
 import { Box3 } from '@speckle/viewer'
 import { Extension, IViewer, TreeNode } from '@speckle/viewer'
 import { NodeRenderView } from '@speckle/viewer'
-import { Vector2, Box3Helper, Color, Matrix4 } from 'three'
+
+import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry'
+import { FontLoader } from 'three/examples/jsm/loaders/FontLoader'
+import fonts from 'three/examples/fonts/helvetiker_regular.typeface.json'
+import {
+  Vector2,
+  Box3Helper,
+  Color,
+  Matrix4,
+  BoxGeometry,
+  Mesh,
+  MeshBasicMaterial
+} from 'three'
 import { rectpack, categoryPack } from '~~/lib/common/helpers/rectPack'
 
 /** Simple animation data interface */
@@ -282,6 +294,37 @@ export class Categorize extends Extension {
     const { items: packList, frames: frames } = categoryPack(_list)
     console.log(frames)
 
+    let opts = {
+      size: 3,
+      height: 5,
+      //   fontWeight: "bold",
+      bevelSize: 3,
+      bevelEnabled: false,
+      steps: 7,
+      font: '',
+      bevelThickness: 1
+    }
+
+    const ftloader = new FontLoader()
+    frames.forEach((item) => {
+      const geometry = new BoxGeometry(item.width, item.height, 0)
+      const material = new MeshBasicMaterial()
+      const mesh = new Mesh(geometry, material)
+      mesh.position.set(item.x, item.y, 0)
+      const box = new Box3().setFromObject(mesh)
+      // .expandByVector(new Vector3(1.2, 1.2, 0))
+      const boxHelper = new Box3Helper(box, new Color(0x047efb))
+      boxHelper.layers.set(ObjectLayers.PROPS)
+      this.viewer.getRenderer().scene.add(boxHelper)
+
+      ftloader.load(`~~/assets/font/helvetiker_regular.typeface.json`, (font) => {
+        const txtGeo = new TextGeometry('sean', { ...opts, font: font })
+        const mesh = new Mesh(txtGeo, new MeshBasicMaterial({ color: '#e6c' }))
+        mesh.layers.set(ObjectLayers.PROPS)
+        this.viewer.getRenderer().scene.add(mesh)
+      })
+    })
+
     packList.forEach((item: any) => {
       /** Compute end position for all batch objects */
       const pos = new Vector3()
@@ -319,29 +362,26 @@ export class Categorize extends Extension {
       // }, 5000)
     })
 
-    /** Store the category boxes */
-    if (!categoryBox.isEmpty()) this.categoryBoxes[cat] = categoryBox
-
     /** At this point, all objects have their end position computed
      *  We'll start on adding the category boxes and texts
      */
-    for (const k in this.categoryBoxes) {
-      /** Expand the category box a bit */
-      const box = new Box3()
-        .copy(this.categoryBoxes[k])
-        .expandByVector(new Vector3(1.2, 1.2, 0))
-      /** Flatten the boxes, We basically want rectangles */
-      const size = box.getSize(new Vector3())
-      box.min.z = -size.z * 0.5
-      box.max.z = -size.z * 0.5
+    // for (const k in this.categoryBoxes) {
+    //   /** Expand the category box a bit */
+    //   const box = new Box3()
+    //     .copy(this.categoryBoxes[k])
+    //     .expandByVector(new Vector3(1.2, 1.2, 0))
+    //   /** Flatten the boxes, We basically want rectangles */
+    //   const size = box.getSize(new Vector3())
+    //   box.min.z = -size.z * 0.5
+    //   box.max.z = -size.z * 0.5
 
-      /** We'll be drawing the boxes using three's BoxHelpers */
-      const boxHelper = new Box3Helper(box, new Color(0x047efb))
-      /** Set the layers to PROPS, so that AO and interactions will ignore them */
-      boxHelper.layers.set(ObjectLayers.PROPS)
-      /** Add the BoxHelper to the scene */
-      this.viewer.getRenderer().scene.add(boxHelper)
-    }
+    //   /** We'll be drawing the boxes using three's BoxHelpers */
+    //   const boxHelper = new Box3Helper(box, new Color(0x047efb))
+    //   /** Set the layers to PROPS, so that AO and interactions will ignore them */
+    //   boxHelper.layers.set(ObjectLayers.PROPS)
+    //   /** Add the BoxHelper to the scene */
+    //   this.viewer.getRenderer().scene.add(boxHelper)
+    // }
   }
 
   public decompose(objectIds: string[]) {
