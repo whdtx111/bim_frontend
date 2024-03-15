@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2024-03-15 09:38:38
+ * @lastTime : 2024-03-15 15:16:40
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -173,7 +173,12 @@ export class Categorize extends Extension {
       ftloader.load('/fonts/PingFang_SC_Regular.json', (font) => {
         const txtGeo = new TextGeometry(item.category, { ...opts, font })
         const textMesh = new Mesh(txtGeo, new MeshBasicMaterial({ color: '#047efb' }))
-        textMesh.position.set(item.x - item.width / 2, item.y + item.height / 2 + 1, 0)
+        const box = new Box3().setFromObject(textMesh)
+        const size = new Vector3()
+        box.getSize(size)
+
+        textMesh.position.set(item.x + item.width / 2, item.y - item.height / 2 - 1, 0)
+        textMesh.rotation.set(0, 0, Math.PI)
         textMesh.layers.set(ObjectLayers.PROPS)
         this.viewer.getRenderer().scene.add(textMesh)
         this.frameList.push(textMesh)
@@ -217,27 +222,6 @@ export class Categorize extends Extension {
       //   categoryBox.union(box)
       // }, 5000)
     })
-
-    /** At this point, all objects have their end position computed
-     *  We'll start on adding the category boxes and texts
-     */
-    // for (const k in this.categoryBoxes) {
-    //   /** Expand the category box a bit */
-    //   const box = new Box3()
-    //     .copy(this.categoryBoxes[k])
-    //     .expandByVector(new Vector3(1.2, 1.2, 0))
-    //   /** Flatten the boxes, We basically want rectangles */
-    //   const size = box.getSize(new Vector3())
-    //   box.min.z = -size.z * 0.5
-    //   box.max.z = -size.z * 0.5
-
-    //   /** We'll be drawing the boxes using three's BoxHelpers */
-    //   const boxHelper = new Box3Helper(box, new Color(0x047efb))
-    //   /** Set the layers to PROPS, so that AO and interactions will ignore them */
-    //   boxHelper.layers.set(ObjectLayers.PROPS)
-    //   /** Add the BoxHelper to the scene */
-    //   this.viewer.getRenderer().scene.add(boxHelper)
-    // }
   }
 
   public decompose(objectIds: string[]) {
