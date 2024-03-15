@@ -62,7 +62,7 @@ const {
 } = useFilterUtilities()
 
 const {
-  ui: { decomposeObjectIds, treeData, treeNodeDict }
+  ui: { decomposeObjectIds, treeNodeDict }
 } = useInjectedViewerState()
 type ViewerUserSettings = {
   turntableMode: boolean

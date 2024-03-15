@@ -222,6 +222,27 @@
 
         <!-- 测量 -->
         <ViewerMeasureMenu v-tippy="'测量'" />
+
+        <!-- 装箱 -->
+        <ViewerControlsButtonToggle
+          v-tippy="rectPackShortcut"
+          flat
+          secondary
+          :active="isPackEnabled"
+          @click="togglePack()"
+        >
+          <img
+            v-show="!isPackEnabled"
+            src="~~/assets/images/model/pack1.svg"
+            alt="Projection"
+          />
+          <img
+            v-show="isPackEnabled"
+            src="~~/assets/images/model/pack2.svg"
+            alt="Projection"
+          />
+        </ViewerControlsButtonToggle>
+
         <!-- Views -->
         <ViewerViewsMenu v-tippy="'摄像机'" />
 
@@ -334,7 +355,15 @@ import { getAllIds } from '~~/lib/viewer/helpers/comments'
 
 const IsMobileDevice = isMobileDevice()
 const {
-  ui: { categoryTreeWidth, tableHeight, treeData, isMeasure, isMoveEnabled },
+  ui: {
+    categoryTreeWidth,
+    tableHeight,
+    treeData,
+    isMeasure,
+    isMoveEnabled,
+    isPackEnabled,
+    decomposeObjectIds
+  },
   viewer: { instance }
 } = useInjectedViewerState()
 const {
@@ -379,6 +408,16 @@ const toggleMove = () => {
   isMeasure.value = false
 }
 
+const togglePack = () => {
+  if (isPackEnabled.value) {
+    instance.categorize.compose()
+    isPackEnabled.value = false
+  } else {
+    instance.categorize.decompose(decomposeObjectIds.value['all'])
+    isPackEnabled.value = true
+  }
+}
+
 const testShortcut = ref(
   `测试 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'q'])})`
 )
@@ -401,9 +440,7 @@ const sectionBoxShortcut = ref(
 const tableShortcut = ref(
   `显示/隐藏表格 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'l'])})`
 )
-const movingBoxShortcut = ref(
-  `移动开关 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'o'])})`
-)
+const rectPackShortcut = ref(`装箱开关`)
 
 const structureShortcut = ref(
   `显示/隐藏结构树 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'k'])})`

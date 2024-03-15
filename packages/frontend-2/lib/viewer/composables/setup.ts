@@ -257,6 +257,7 @@ export type InjectableViewerState = Readonly<{
     explodeFactor: Ref<number>
     isMeasure: Ref<boolean>
     isMoveEnabled: Ref<boolean>
+    isPackEnabled: Ref<boolean>
     viewerBusy: WritableComputedRef<boolean>
     selection: Ref<Nullable<Vector3>>
     categoryTreeWidth: Ref<number>
@@ -841,6 +842,7 @@ function setupInterfaceState(
   const lightConfig = ref(DefaultLightConfiguration)
   const isMeasure = ref(false)
   const isMoveEnabled = ref(false)
+  const isPackEnabled = ref(false)
   const explodeFactor = ref(0)
   const selection = ref(null as Nullable<Vector3>)
   const categoryTreeWidth = ref(220)
@@ -859,6 +861,7 @@ function setupInterfaceState(
     if (explodeFactor.value !== 0) return true
     if (Object.keys(columnColor.value).length !== 0) return true
     if (isMoveEnabled.value) return true
+    if (isPackEnabled.value) return true
     return false
   })
 
@@ -891,6 +894,7 @@ function setupInterfaceState(
       explodeFactor,
       isMeasure,
       isMoveEnabled,
+      isPackEnabled,
       spotlightUserSessionId,
       viewerBusy,
       decomposeObjectIds,

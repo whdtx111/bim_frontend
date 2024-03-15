@@ -50,6 +50,8 @@ const trackAndResetFilters = () => {
   instance.selection.clearChangedColorObj()
   instance.getRenderer().resetMaterials()
   instance.requestRender()
+  //重置推箱子
+  instance.categorize.compose()
   mp.track('Viewer Action', { type: 'action', name: 'filters', action: 'reset' })
 }
 </script>
