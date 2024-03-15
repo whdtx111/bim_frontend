@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2024-03-15 15:16:40
+ * @lastTime : 2024-03-15 16:29:00
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -174,6 +174,8 @@ export class Categorize extends Extension {
         const size = new Vector3()
         box.getSize(size)
 
+        const scale = item.width / size.x > 1 ? 1 : item.width / size.x
+        textMesh.scale.set(scale, scale, scale)
         textMesh.position.set(item.x + item.width / 2, item.y - item.height / 2 - 1, 0)
         textMesh.rotation.set(0, 0, Math.PI)
         textMesh.layers.set(ObjectLayers.PROPS)
