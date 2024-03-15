@@ -58,7 +58,7 @@ export class Categorize extends Extension {
       this.viewer.getRenderer().scene.remove(item)
     })
     this.frameList = []
-    console.log(this.decomposeObject)
+    // console.log(this.decomposeObject)
     this.animations = []
     this.decomposeObject.forEach((item) => {
       item.transformTRS(new Vector3(), undefined, undefined, undefined)
@@ -141,11 +141,8 @@ export class Categorize extends Extension {
       }
     }
 
-    console.log(_list)
-
     // TODO: 装箱后重新排序  张洋看这里
     const { items: packList, frames: frames } = categoryPack(_list)
-    console.log(frames)
 
     const opts = {
       size: 6,
@@ -234,7 +231,7 @@ export class Categorize extends Extension {
       allNodes.push({ node: nodes, category: item.category })
     })
 
-    console.log(allNodes)
+    // console.log(allNodes)
     this.run(allNodes)
   }
 
