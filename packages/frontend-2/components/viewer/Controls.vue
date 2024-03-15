@@ -442,6 +442,8 @@ const tableShortcut = ref(
 )
 const rectPackShortcut = ref(`装箱开关`)
 
+const movingBoxShortcut = ref(`移动开关`)
+
 const structureShortcut = ref(
   `显示/隐藏结构树 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'k'])})`
 )

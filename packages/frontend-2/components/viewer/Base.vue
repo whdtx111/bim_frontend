@@ -23,12 +23,12 @@ const {
 const {
   ui: {
     filters: { selectedObjects }
-  },
+  }
 } = useInjectedViewerState()
 const selectIds = computed(() => selectedObjects.value.map((obj) => String(obj.id)))
 
 const onContextMenu = (e: MouseEvent) => {
-   e.preventDefault()
+  e.preventDefault()
   const ids = selectIds.value
   // 没有选择数据时弹窗提示
   // if (!ids || ids.length <= 0) {
@@ -46,12 +46,13 @@ const onContextMenu = (e: MouseEvent) => {
 
 onMounted(async () => {
   if (!process.client) return
-
+  console.log('viewer 初始化')
   await isInitializedPromise
   container.style.display = 'block'
   rendererparent.value?.appendChild(container)
 
   viewer.resize()
+
   // Not needed
   // viewer.cameraHandler.onWindowResize()
 })
@@ -59,7 +60,8 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   if (!process.client) return
   container.style.display = 'none'
-
+  //模型退出时候, 重置装箱状态
+  viewer.categorize.compose()
   document.body.appendChild(container)
 })
 </script>

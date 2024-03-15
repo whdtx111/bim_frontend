@@ -27,12 +27,13 @@ import {
   useInjectedViewerState,
   useInjectedViewer
 } from '~~/lib/viewer/composables/setup'
+
 const {
   resetFilters,
   filters: { hasAnyFiltersApplied, hiddenObjectIds }
 } = useFilterUtilities()
 const {
-  ui: { tableHeight, columnColor }
+  ui: { tableHeight, columnColor, isMeasure, isMoveEnabled, isPackEnabled }
 } = useInjectedViewerState()
 const { instance } = useInjectedViewer()
 const tourStage = useTourStageState()
@@ -52,6 +53,9 @@ const trackAndResetFilters = () => {
   instance.requestRender()
   //重置推箱子
   instance.categorize.compose()
+  isMeasure.value = false
+  isMoveEnabled.value = false
+  isPackEnabled.value = false
   mp.track('Viewer Action', { type: 'action', name: 'filters', action: 'reset' })
 }
 </script>
