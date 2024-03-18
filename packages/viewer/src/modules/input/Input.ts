@@ -42,12 +42,6 @@ export default class Input extends EventEmitter {
       this.emit(InputEvent.PointerDown, loc)
     })
 
-    this.container.addEventListener('contextmenu', (e) => {
-      e.preventDefault()
-      const loc = this._getNormalisedClickPosition(e)
-      this.emit(InputEvent.Contextmenu, loc)
-    })
-
     this.container.addEventListener('pointerup', (e) => {
       e.preventDefault()
       const loc = this._getNormalisedClickPosition(e)
@@ -61,7 +55,11 @@ export default class Input extends EventEmitter {
       if (delta > 250 || deltaClick < Input.MAX_DOUBLE_CLICK_TIMING) return
 
       if (e.shiftKey) (loc as unknown as Record<string, unknown>).multiSelect = true
-      this.emit(InputEvent.Click, loc)
+      if (e.button === 2) {
+        this.emit(InputEvent.Contextmenu, loc)
+      } else {
+        this.emit(InputEvent.Click, loc)
+      }
       this.lastClick = new Date().getTime()
     })
 

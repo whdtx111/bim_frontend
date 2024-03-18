@@ -10,7 +10,7 @@ import {
   useInjectedViewer,
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
-
+import { ViewerEvent } from '@speckle/viewer'
 const rendererparent = ref<HTMLElement>()
 const rightButton = ref()
 
@@ -27,8 +27,15 @@ const {
 } = useInjectedViewerState()
 const selectIds = computed(() => selectedObjects.value.map((obj) => String(obj.id)))
 
+let currentRightClick = {
+  x: 0,
+  y: 0
+}
 const onContextMenu = (e: MouseEvent) => {
-  e.preventDefault()
+  currentRightClick = { x: e.x, y: e.y }
+}
+
+const onRightClick = () => {
   const ids = selectIds.value
   // 没有选择数据时弹窗提示
   // if (!ids || ids.length <= 0) {
@@ -37,8 +44,8 @@ const onContextMenu = (e: MouseEvent) => {
   // 打开弹窗
   rightButton.value &&
     rightButton.value.setState({
-      optionsComponentX: e.x,
-      optionsComponentY: e.y,
+      optionsComponentX: currentRightClick.x,
+      optionsComponentY: currentRightClick.y,
       rightMenushow: true,
       ids
     })
@@ -52,7 +59,7 @@ onMounted(async () => {
   rendererparent.value?.appendChild(container)
 
   viewer.resize()
-
+  viewer.on(ViewerEvent.Contextmenu, onRightClick)
   // Not needed
   // viewer.cameraHandler.onWindowResize()
 })
