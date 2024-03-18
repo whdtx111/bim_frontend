@@ -344,6 +344,7 @@ export default class SpeckleRenderer {
     this.input = new Input(this._renderer.domElement, InputOptionsDefault)
     this.input.on(InputEvent.Click, this.onClick.bind(this))
     this.input.on(InputEvent.DoubleClick, this.onDoubleClick.bind(this))
+    this.input.on(InputEvent.Contextmenu, this.onContextmenu.bind(this))
 
     this.addDirectLights()
     if (this.SHOW_HELPERS) {
@@ -1065,6 +1066,11 @@ export default class SpeckleRenderer {
     } as SelectionEvent
 
     this.viewer.emit(ViewerEvent.ObjectDoubleClicked, selectionInfo)
+  }
+
+  protected onContextmenu(e) {
+    console.log('1111')
+    this.viewer.emit(ViewerEvent.Contextmenu, true)
   }
 
   public boxFromObjects(objectIds: string[]) {

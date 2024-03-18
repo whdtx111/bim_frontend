@@ -59,7 +59,8 @@ export enum ViewerEvent {
   UnloadAllComplete = 'unload-all-complete',
   Busy = 'busy',
   FilteringStateSet = 'filtering-state-set',
-  LightConfigUpdated = 'light-config-updated'
+  LightConfigUpdated = 'light-config-updated',
+  Contextmenu = 'context-menu'
 }
 
 export type SpeckleView = {

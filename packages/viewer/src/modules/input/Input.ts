@@ -15,7 +15,8 @@ export enum InputEvent {
   PointerMove,
   Click,
   DoubleClick,
-  KeyUp
+  KeyUp,
+  Contextmenu
 }
 
 export default class Input extends EventEmitter {
@@ -39,6 +40,12 @@ export default class Input extends EventEmitter {
       ;(loc as unknown as Record<string, unknown>).event = e
       mdTime = new Date().getTime()
       this.emit(InputEvent.PointerDown, loc)
+    })
+
+    this.container.addEventListener('contextmenu', (e) => {
+      e.preventDefault()
+      const loc = this._getNormalisedClickPosition(e)
+      this.emit(InputEvent.Contextmenu, loc)
     })
 
     this.container.addEventListener('pointerup', (e) => {
