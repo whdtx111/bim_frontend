@@ -4,8 +4,8 @@ const GROUP_PADDING = 10
 
 export function rectpack(items) {
   items.forEach((item) => {
-    const width = item.size.x + 1
-    const height = item.size.y + 1
+    const width = item.size.x + ITEM_PADDING
+    const height = item.size.y + ITEM_PADDING
     item.width = width
     item.height = height
   })
@@ -14,13 +14,12 @@ export function rectpack(items) {
     return {
       ...item,
       target: {
-        x: item.x - 0.5 + item.width / 2,
-        y: item.y - 0.5 + item.height / 2
+        x: item.x - ITEM_PADDING / 2 + (item.width - ITEM_PADDING) / 2,
+        y: item.y - ITEM_PADDING / 2 + (item.height - ITEM_PADDING) / 2
       }
     }
   })
 
-  console.log(JSON.stringify(resultItems))
   return resultItems
 }
 //
@@ -44,7 +43,11 @@ export function categoryPack(items) {
   })
 
   // 3. 使用得到的大矩形进行第二次装箱
-  const { items: packedBigRects } = pack(
+  const {
+    items: packedBigRects,
+    width,
+    height
+  } = pack(
     packedCategories.map(({ width, height, category, packedItems }) => ({
       width: width + GROUP_PADDING,
       height: height + GROUP_PADDING,
@@ -52,6 +55,7 @@ export function categoryPack(items) {
       packedItems
     }))
   )
+  const greatFrame = { width, height }
 
   // 4. 计算最终坐标
   const finalItems = []
@@ -80,6 +84,7 @@ export function categoryPack(items) {
     }
   }
 
+  console.log(JSON.stringify(logout))
   // 5. 输出外框的数据
   const outerFrame = packedBigRects.map(({ x, y, width, height, item }) => ({
     category: item.category,
@@ -90,14 +95,16 @@ export function categoryPack(items) {
   }))
 
   //位置调试用
-  // const printFrame = packedBigRects.map(({ x, y, width, height, item }) => ({
-  //   category: item.category,
-  //   target: {
-  //     x: x + GROUP_PADDING / 2,
-  //     y: y + GROUP_PADDING / 2
-  //   },
-  //   width: width - GROUP_PADDING,
-  //   height: height - GROUP_PADDING
-  // }))
-  return { items: finalItems, frames: outerFrame }
+  const printFrame = packedBigRects.map(({ x, y, width, height, item }) => ({
+    category: item.category,
+    target: {
+      x: x + GROUP_PADDING / 2,
+      y: y + GROUP_PADDING / 2
+    },
+    width: width - GROUP_PADDING,
+    height: height - GROUP_PADDING
+  }))
+  console.log(JSON.stringify(printFrame))
+
+  return { items: finalItems, frames: outerFrame, greatFrame }
 }

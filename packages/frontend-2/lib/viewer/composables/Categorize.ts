@@ -142,8 +142,8 @@ export class Categorize extends Extension {
     }
 
     // TODO: 装箱后重新排序  张洋看这里
-    const { items: packList, frames: frames } = categoryPack(_list)
-
+    const { items: packList, frames: frames, greatFrame } = categoryPack(_list)
+    console.log(greatFrame)
     const opts = {
       size: 6,
       height: 0.1,
