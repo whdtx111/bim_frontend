@@ -83,8 +83,7 @@ export function categoryPack(items) {
       })
     }
   }
-
-  console.log(JSON.stringify(logout))
+  // console.log(JSON.stringify(logout))
   // 5. 输出外框的数据
   const outerFrame = packedBigRects.map(({ x, y, width, height, item }) => ({
     category: item.category,
@@ -104,7 +103,16 @@ export function categoryPack(items) {
     width: width - GROUP_PADDING,
     height: height - GROUP_PADDING
   }))
-  console.log(JSON.stringify(printFrame))
+  printFrame.push({
+    category: 'greatFrame',
+    target: {
+      x: 0,
+      y: 0
+    },
+    width: greatFrame.width,
+    height: greatFrame.height
+  })
+  // console.log(JSON.stringify(printFrame))
 
   return { items: finalItems, frames: outerFrame, greatFrame }
 }

@@ -1,0 +1,14 @@
+{
+  "name": "pack-debug",
+  "version": "1.0.0",
+  "description": "装箱代码结果查看debug  将装箱数据本别写入packedData.js和frameData.js 使用index.html查看结果",
+  "main": "batchObjetcts(1).js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bin-pack": "^1.0.2"
+  }
+}

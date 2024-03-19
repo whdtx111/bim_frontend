@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Rectangle Packing Visualization - Scaled</title>
+  </head>
+  <body>
+    <canvas id="myCanvas" width="10240" height="7680"></canvas>
+    <script src="packedData.js"></script>
+    <script src="frameData.js"></script>
+    <!-- 引用生成的数据 -->
+    <script>
+      const canvas = document.getElementById('myCanvas')
+      const ctx = canvas.getContext('2d')
+
+      const colors = [
+        'rgba(255, 0, 0, 0.5)',
+        'rgba(0, 255, 0, 0.5)',
+        'rgba(0, 0, 255, 0.5)',
+        'rgba(255, 255, 0, 0.5)',
+        'rgba(0, 255, 255, 0.5)',
+        'rgba(255, 0, 255, 0.5)',
+      ]
+      // 为矩形定义一组颜色，以确保相邻矩形颜色不同
+      const scaleFactor = 5 // 定义放大因子
+      packedItems.forEach((item, index) => {
+        ctx.beginPath()
+
+        ctx.rect(
+          item.target.x * scaleFactor,
+          item.target.y * scaleFactor,
+          item.width * scaleFactor,
+          item.height * scaleFactor,
+        )
+        ctx.fillStyle = colors[index % colors.length] // 根据索引选择颜色
+        ctx.fill()
+        ctx.stroke()
+        ctx.closePath()
+      })
+
+      frameData.forEach((item, index) => {
+        ctx.beginPath()
+        ctx.rect(
+          item.target.x * scaleFactor,
+          item.target.y * scaleFactor,
+          item.width * scaleFactor,
+          item.height * scaleFactor,
+        )
+        ctx.fillStyle = colors[index % colors.length]
+        ctx.stroke()
+        ctx.closePath()
+      })
+    </script>
+  </body>
+</html>
