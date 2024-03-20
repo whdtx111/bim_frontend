@@ -144,6 +144,8 @@ const elemntIdList: { [key: string]: string } = {}
 let treeItem = {}
 let setSaveCheck: TreeNode | {} = {}
 
+const CATEGORY_BLACK_LIST = ['RVT 链接']
+
 watch(resourceItems, async () => {
   if (resourceItems.value && resourceItems.value.length > 0) {
     const list = resourceItems.value.map((x) => x.versionId as string)
@@ -318,7 +320,6 @@ const isObjectIdsexisted = (objectIds: string[]) => {
     : []
   return res.length > 0
 }
-
 async function getTreeList(resourceId: string) {
   //TODO: 这里可能有取出几个resourceID的情况, 之后考虑
   const params = {
@@ -331,7 +332,6 @@ async function getTreeList(resourceId: string) {
 
   const items: TreeNode[] = []
   const nodeList: { [key: string]: TreeNode } = {}
-
   for (const one of data) {
     nodeList[one.id] = one
     one.resourceId = resourceId
@@ -348,8 +348,12 @@ async function getTreeList(resourceId: string) {
       elemntIdList[one.id] = one.objId
     }
   }
+  //这里过滤掉所有x.id在 CATEGORY_BLACK_LIST 中的以及元素
 
-  const rootList = data.filter((x) => x.parentId === '0')
+  const rootList = data
+    .filter((x) => x.parentId === '0')
+    .filter((x) => !CATEGORY_BLACK_LIST.includes(x.label))
+
   for (const root of rootList) {
     root.name = root.label
     items.push(root)
