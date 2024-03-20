@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2024-03-15 16:29:00
+ * @lastTime : 2024-03-20 10:03:39
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -111,6 +111,7 @@ export class Categorize extends Extension {
     let _list = []
 
     const group = ids
+    const beforeUnibox: Box3 = new Box3()
 
     for (let k = 0; k < group.length; k++) {
       const nodes = group[k].node
@@ -134,16 +135,21 @@ export class Categorize extends Extension {
         const unionBox: Box3 = new Box3()
         objects.forEach((obj: BatchObject) => {
           unionBox.union(obj.aabb)
+          beforeUnibox.union(obj.aabb)
           const v3 = new Vector3()
           unionBox.getSize(v3)
           _list = [..._list, { size: v3, object: obj, unionBox, category }]
         })
       }
     }
+    const beforeV3 = new Vector3()
+    const originV3 = new Vector3()
+    beforeUnibox.getSize(beforeV3)
+    beforeUnibox.getCenter(originV3)
+    console.log(originV3, 'originV3')
 
     // TODO: 装箱后重新排序  张洋看这里
     const { items: packList, frames: frames, greatFrame } = categoryPack(_list)
-    console.log(greatFrame)
     const opts = {
       size: 6,
       height: 0.1,
@@ -159,7 +165,11 @@ export class Categorize extends Extension {
       const geometry = new BoxGeometry(item.width, item.height, 0)
       const material = new MeshBasicMaterial()
       const mesh = new Mesh(geometry, material)
-      mesh.position.set(item.x, item.y, 0)
+      mesh.position.set(
+        item.x - greatFrame.width / 2 + originV3.x,
+        item.y - greatFrame.height / 2 + originV3.y,
+        0
+      )
       const box = new Box3().setFromObject(mesh)
       // .expandByVector(new Vector3(1.2, 1.2, 0))
       const boxHelper = new Box3Helper(box, new Color(0x047efb))
@@ -176,7 +186,11 @@ export class Categorize extends Extension {
 
         const scale = item.width / size.x > 1 ? 1 : item.width / size.x
         textMesh.scale.set(scale, scale, scale)
-        textMesh.position.set(item.x + item.width / 2, item.y - item.height / 2 - 1, 0)
+        textMesh.position.set(
+          item.x + item.width / 2 - greatFrame.width / 2 + originV3.x,
+          item.y - item.height / 2 - 1 - greatFrame.height / 2 + originV3.y,
+          0
+        )
         textMesh.rotation.set(0, 0, Math.PI)
         textMesh.layers.set(ObjectLayers.PROPS)
         this.viewer.getRenderer().scene.add(textMesh)
@@ -196,7 +210,11 @@ export class Categorize extends Extension {
         target: item.item.object,
         start: new Vector3(),
         //   end: new Vector3(pos.x, pos.y, 0),
-        end: new Vector3(item.target.x + pos.x, item.target.y + pos.y, 0),
+        end: new Vector3(
+          item.target.x + pos.x - greatFrame.width / 2 + originV3.x,
+          item.target.y + pos.y - greatFrame.height / 2 + originV3.y,
+          0
+        ),
         current: new Vector3(),
         time: 0
       })
@@ -225,6 +243,8 @@ export class Categorize extends Extension {
 
   public decompose(objectIds: string[]) {
     const allNodes: any[] = []
+    console.log(objectIds)
+
     objectIds.forEach((item) => {
       const nodes: any = this.WTI.findId(item.id)
 
