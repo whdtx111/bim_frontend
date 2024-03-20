@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2024-03-20 10:03:39
+ * @lastTime : 2024-03-20 10:52:15
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -146,7 +146,6 @@ export class Categorize extends Extension {
     const originV3 = new Vector3()
     beforeUnibox.getSize(beforeV3)
     beforeUnibox.getCenter(originV3)
-    console.log(originV3, 'originV3')
 
     // TODO: 装箱后重新排序  张洋看这里
     const { items: packList, frames: frames, greatFrame } = categoryPack(_list)
@@ -168,7 +167,7 @@ export class Categorize extends Extension {
       mesh.position.set(
         item.x - greatFrame.width / 2 + originV3.x,
         item.y - greatFrame.height / 2 + originV3.y,
-        0
+        originV3.z
       )
       const box = new Box3().setFromObject(mesh)
       // .expandByVector(new Vector3(1.2, 1.2, 0))
@@ -189,7 +188,7 @@ export class Categorize extends Extension {
         textMesh.position.set(
           item.x + item.width / 2 - greatFrame.width / 2 + originV3.x,
           item.y - item.height / 2 - 1 - greatFrame.height / 2 + originV3.y,
-          0
+          originV3.z
         )
         textMesh.rotation.set(0, 0, Math.PI)
         textMesh.layers.set(ObjectLayers.PROPS)
@@ -202,8 +201,9 @@ export class Categorize extends Extension {
       /** Compute end position for all batch objects */
       const pos = new Vector3()
       const origin = item.item.unionBox.getCenter(new Vector3())
-
       pos.sub(origin)
+      const size = new Vector3()
+      item.item.unionBox.getSize(size)
       /** Add animation */
       this.decomposeObject.push(item.item.object)
       this.animations.push({
@@ -213,38 +213,28 @@ export class Categorize extends Extension {
         end: new Vector3(
           item.target.x + pos.x - greatFrame.width / 2 + originV3.x,
           item.target.y + pos.y - greatFrame.height / 2 + originV3.y,
-          0
+          pos.z + originV3.z + size.z / 2
         ),
         current: new Vector3(),
         time: 0
       })
 
       //给每个构件加上保包围框
-      // setTimeout(() => {
-      //   /** Compute the end position bounds for each object */
-      //   const box = new Box3().copy(item.item.object.aabb)
-      //   const boxHelper = new Box3Helper(box, new Color(0x047efb))
-      //   boxHelper.layers.set(ObjectLayers.PROPS)
+      setTimeout(() => {
+        /** Compute the end position bounds for each object */
+        const box = new Box3().copy(item.item.object.aabb)
+        const boxHelper = new Box3Helper(box, new Color(0xff0000))
+        boxHelper.layers.set(ObjectLayers.PROPS)
 
-      //   /** Add the BoxHelper to the scene */
-      //   this.viewer.getRenderer().scene.add(boxHelper)
-      //   box.applyMatrix4(
-      //     new Matrix4().makeTranslation(
-      //       item.target.x + pos.x,
-      //       item.target.y + pos.y,
-      //       0
-      //     )
-      //   )
-      //   /** Accumulate the object boxes into the category boxes */
-      //   categoryBox.union(box)
-      // }, 5000)
+        /** Add the BoxHelper to the scene */
+        this.viewer.getRenderer().scene.add(boxHelper)
+        box.applyMatrix4(new Matrix4().makeTranslation(0, 0, 0))
+      }, 4000)
     })
   }
 
   public decompose(objectIds: string[]) {
     const allNodes: any[] = []
-    console.log(objectIds)
-
     objectIds.forEach((item) => {
       const nodes: any = this.WTI.findId(item.id)
 
