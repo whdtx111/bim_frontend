@@ -578,6 +578,7 @@ export default class SpeckleRenderer {
       this.viewer.getWorldTree().getRenderTree(subtreeId),
       SpeckleTypeAllRenderables
     )
+
     let currentBatchCount = 0
     let lastBatchCount = -1
     this._renderOverride = () => {

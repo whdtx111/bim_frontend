@@ -82,6 +82,7 @@ export default class Batcher {
 
     let deInstancing = 0
     let instanceBuild = 0
+
     for (const v in instancedBatches) {
       for (let k = 0; k < instancedBatches[v].length; k++) {
         const nodes = worldTree.findId(instancedBatches[v][k])

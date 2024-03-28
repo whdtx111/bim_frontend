@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2024-03-20 10:52:15
+ * @lastTime : 2024-03-28 14:29:23
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -64,6 +64,7 @@ export class Categorize extends Extension {
       item.transformTRS(new Vector3(), undefined, undefined, undefined)
     })
     this.decomposeObject = []
+    this.viewer.requestRender()
   }
 
   /** We're tying in to the viewer core's frame event */
@@ -220,16 +221,16 @@ export class Categorize extends Extension {
       })
 
       //给每个构件加上保包围框
-      setTimeout(() => {
-        /** Compute the end position bounds for each object */
-        const box = new Box3().copy(item.item.object.aabb)
-        const boxHelper = new Box3Helper(box, new Color(0xff0000))
-        boxHelper.layers.set(ObjectLayers.PROPS)
+      //   setTimeout(() => {
+      //     /** Compute the end position bounds for each object */
+      //     const box = new Box3().copy(item.item.object.aabb)
+      //     const boxHelper = new Box3Helper(box, new Color(0xff0000))
+      //     boxHelper.layers.set(ObjectLayers.PROPS)
 
-        /** Add the BoxHelper to the scene */
-        this.viewer.getRenderer().scene.add(boxHelper)
-        box.applyMatrix4(new Matrix4().makeTranslation(0, 0, 0))
-      }, 4000)
+      //     /** Add the BoxHelper to the scene */
+      //     this.viewer.getRenderer().scene.add(boxHelper)
+      //     box.applyMatrix4(new Matrix4().makeTranslation(0, 0, 0))
+      //   }, 4000)
     })
   }
 
