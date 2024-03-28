@@ -1,0 +1,60 @@
+.page-dialog-param{
+    width: auto;
+    .el-dialog__header{
+        padding: 15px 20px;
+        margin: 0;
+        background-color: #0093FE;
+        color: #fff;
+    }
+    .el-dialog__body{
+        padding: 15px 12px 20px;
+    }
+
+    &-left{
+        width: 580px;
+    }
+    &-type{
+        padding: 10px;
+        border: 1px solid rgb(241, 241, 241);
+        color: #000;
+        font-family: "PingFang Regular";
+        p{
+            font-size: 12px;
+            color: rgb(199, 199, 199);
+        }
+        .el-form-item__label{
+            color: #000;
+        }
+    }
+    &-text{
+        .el-radio__label{
+            width: 10em;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            word-break: break-all;
+            white-space: nowrap;
+        }
+    }
+    &-radio{
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 1px solid #989898;
+        .page-dialog-param-radio-checked{
+            width: 12px;
+            height: 12px;
+            background-color: rgb(48, 147, 252);
+            border-radius: 50%;
+        }
+        .page-dialog-param-radio-indeterminate{
+            width: 8px;
+            height: 8px;
+            background-color: rgb(48, 147, 252);
+        }
+    }
+    &-checkbox{
+        width: 250px;
+        height: 340px;
+        border: 1px solid #c1c1c1;
+    }
+}

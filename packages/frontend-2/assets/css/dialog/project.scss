@@ -1,0 +1,83 @@
+.page-dialog-project{
+    width: 960px;
+    .el-dialog__header{
+        padding: 15px 20px;
+        margin: 0;
+        background-color: #0093FE;
+        color: #fff;
+    }
+    .el-dialog__body{
+        padding: 15px 12px 10px;
+    }
+    &-body{
+        .page-dialog-project-left, .page-dialog-project-right{
+            height: 400px;
+            border: 1px solid rgb(217, 217, 217);
+            margin: 0 2px;
+        }
+        .page-dialog-project-item{
+            padding: 0px 10px;
+            height: 100%;
+        }
+        .page-dialog-project-left{
+            .page-dialog-project-left-item{
+                color: #000;
+                border-bottom: 1px solid rgb(217, 217, 217);
+                &:hover{
+                    background-color: rgba(244, 247, 249, 1);
+                }
+            }
+        }
+    }
+    &-header{
+        color: #000;
+        font-family: 'PingFang Semibold';
+    }
+    &-relation{
+       width: 5em;
+       display: inline-block;
+       text-align: left; 
+    }
+    &-unlocked{
+        color: rgb(167, 168, 175);
+    }
+    &-active{
+        background-color: rgba(244, 247, 249, 1);
+    }
+    &-radio{
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 1px solid rgb(152, 152, 152);
+        .page-dialog-project-radio-checked{
+            width: 12px;
+            height: 12px;
+            background-color: rgb(48, 147, 252);
+            border-radius: 50%;
+        }
+        .page-dialog-project-radio-indeterminate{
+            width: 8px;
+            height: 8px;
+            background-color: rgb(48, 147, 252);
+        }
+    }
+    &-tree{
+        .page-dialog-project-tree-item{
+            color: #000;
+            font-family: 'PingFang Regular';
+            border-bottom: 1px solid rgb(217, 217, 217);
+        }
+    }
+    &-rotate{
+        // animation: i-rotate 0.5s both;
+        transform: rotate(180deg);
+    }
+    @keyframes i-rotate{
+        0%{
+            transform: rotate(0deg);
+        }
+        100%{
+            transform: rotate(180deg);
+        }
+    }
+}

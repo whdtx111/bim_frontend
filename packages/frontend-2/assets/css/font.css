@@ -1,0 +1,27 @@
+/* 使用iconfont的图标，通过font class的方式导入，class名称可在浏览器打开fonts目录下的demo_index.html查看 */
+@import '../fonts/iconfont.css';
+
+@font-face{
+    font-family: 'PingFang Light';
+    src: url('../fonts/PingFang_Light.ttf');
+}
+
+@font-face{
+    font-family: 'PingFang Medium';
+    src: url('../fonts/PingFang_Medium.ttf');
+}
+
+@font-face{
+    font-family: 'PingFang Regular';
+    src: url('../fonts/PingFang_Regular.ttf');
+}
+
+@font-face{
+    font-family: 'PingFang Semibold';
+    src: url('../fonts/PingFang_Semibold.ttf');
+}
+
+@font-face{
+    font-family: 'PingFang PC';
+    src: url('../fonts/PingFang.ttc');
+}

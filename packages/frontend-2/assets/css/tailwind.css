@@ -1,5 +1,6 @@
 /* stylelint-disable selector-id-pattern */
 @import '@speckle/ui-components/style.css';
+@import './font.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

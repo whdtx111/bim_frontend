@@ -1,0 +1,62 @@
+.page-dialog-meta{
+    width: auto;
+    padding-bottom: 20px;
+    .el-dialog__header{
+        padding: 15px 20px;
+        margin: 0;
+        background-color: #0093FE;
+        color: #fff;
+    }
+    .el-dialog__body{
+        margin: 10px 20px;
+        padding: 0;
+        .page-dialog-meta-table{
+            .el-table__row{
+                color: #000;
+                font-family: 'PingFang Regular';
+            }
+            .page-meta-table-title{
+                width: 100%;
+                overflow: hidden;
+                clear: both;
+                span{
+                    line-height: 32px;
+                }
+            }
+            .page-meta-table-btn{
+                width: 80px;
+                height: 32px;
+                float: right;
+            }
+            .cell{
+                text-align: center;
+            }
+        }
+    }
+    &-action{
+        color: blue;
+        span{
+            cursor: pointer;
+            padding-left: 10px; 
+        }
+    }
+    &-add{
+        width: 100%;
+        height: 40px;
+        text-align: center;
+        margin-top: 10px;
+        background-color: rgba(247, 247, 247, 1);
+        cursor: pointer;
+        span{
+            color: rgb(198, 198, 198);
+            line-height: 40px;
+        }
+    }
+    &-pagination{
+        margin-top: 10px;
+        display: flex;
+        flex-flow: row nowrap;
+        justify-content: space-between;
+        align-items: center;
+    }
+}
