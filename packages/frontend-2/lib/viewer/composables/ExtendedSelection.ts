@@ -2,9 +2,9 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2024-02-27 09:23:04
+ * @lastTime : 2024-04-02 15:11:29
  * @LastAuthor : Do not edit
- * @文件路径 : /packages/frontend-2/lib/viewer/composables/ExtendedSelection.ts
+ * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
 import {
   Box3,
@@ -243,7 +243,7 @@ export class ExtendedSelection extends SelectionExtension {
        *  offsets consistent
        */
       anchorPos.sub(center)
-      console.log(center)
+      console.log(batchObject)
 
       /** Apply the transformation */
 

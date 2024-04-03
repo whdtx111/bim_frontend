@@ -446,6 +446,11 @@ export class SelectionExtension extends Extension {
       })
       this.colorChangedObjList = []
     }
+
+    for (const key in this.selectionMaterials) {
+      const element = this.selectionMaterials[key]
+      element.opacity = 1
+    }
   }
 
   public getChangedColorObj() {
@@ -505,5 +510,24 @@ export class SelectionExtension extends Extension {
     })
 
     return _list
+  }
+
+  public changeOpacity(ids: string[], alpha: number) {
+    ids.forEach((id) => {
+      const nodes = this.viewer.getWorldTree().findId(id)
+      nodes.forEach((node) => {
+        const rvsNodes = this.viewer
+          .getWorldTree()
+          .getRenderTree()
+          .getRenderViewNodesForNode(node, node)
+          .map((rvNode) => rvNode.model.renderView)
+        rvsNodes.forEach((rv) => {
+          const _material = this.viewer.getRenderer().getMaterial(rv)
+          _material.transparent = true
+          _material.opacity = alpha
+          this.viewer.requestRender()
+        })
+      })
+    })
   }
 }
