@@ -1,95 +1,126 @@
 @font-face {
-  font-family: "iconfont"; /* Project id 4468658 */
-  src: url('iconfont.woff2?t=1711355339687') format('woff2'),
-       url('iconfont.woff?t=1711355339687') format('woff'),
-       url('iconfont.ttf?t=1711355339687') format('truetype');
+  font-family: 'iconfont'; /* Project id 4468658 */
+  src: url('iconfont.woff2?t=1712023235666') format('woff2'),
+    url('iconfont.woff?t=1712023235666') format('woff'),
+    url('iconfont.ttf?t=1712023235666') format('truetype');
 }
 
 .iconfont {
-  font-family: "iconfont" !important;
+  font-family: 'iconfont' !important;
   font-size: 16px;
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+.icon-xiazai:before {
+  content: '\e629';
+}
+
+.icon-bianji1:before {
+  content: '\e795';
+}
+
+.icon-shanchu:before {
+  content: '\e663';
+}
+
+.icon-chakan:before {
+  content: '\e66b';
+}
+
+.icon-tianjia1:before {
+  content: '\e64f';
+}
+
+.icon-jian:before {
+  content: '\e66e';
+}
+
+.icon-piliangbianji:before {
+  content: '\e617';
+}
+
+.icon-shezhi:before {
+  content: '\e643';
+}
+
 .icon-zhedie:before {
-  content: "\e6cf";
+  content: '\e6cf';
 }
 
 .icon-biaoqian101:before {
-  content: "\e660";
+  content: '\e660';
 }
 
 .icon-fenxiang-m:before {
-  content: "\e60e";
+  content: '\e60e';
 }
 
 .icon-charulie:before {
-  content: "\e6ed";
+  content: '\e6ed';
 }
 
 .icon-charuhang:before {
-  content: "\e6ee";
+  content: '\e6ee';
 }
 
 .icon-wenjianjia-dakai:before {
-  content: "\e61f";
+  content: '\e61f';
 }
 
 .icon-bianji:before {
-  content: "\e637";
+  content: '\e637';
 }
 
 .icon-tianjiawenjianjia:before {
-  content: "\e96e";
+  content: '\e96e';
 }
 
 .icon-shaixuan:before {
-  content: "\e671";
+  content: '\e671';
 }
 
 .icon-tianjia:before {
-  content: "\e610";
+  content: '\e610';
 }
 
 .icon-24gl-folder:before {
-  content: "\eabd";
+  content: '\eabd';
 }
 
 .icon-jiechubangding:before {
-  content: "\e642";
+  content: '\e642';
 }
 
 .icon-subject-template:before {
-  content: "\e608";
+  content: '\e608';
 }
 
 .icon-fenzu:before {
-  content: "\e770";
+  content: '\e770';
 }
 
 .icon-quanxian:before {
-  content: "\e684";
+  content: '\e684';
 }
 
 .icon-jietu:before {
-  content: "\e600";
+  content: '\e600';
 }
 
 .icon-biaoqian:before {
-  content: "\e7c7";
+  content: '\e7c7';
 }
 
 .icon-jiantou_xiangshang:before {
-  content: "\e601";
+  content: '\e601';
 }
 
 .icon-start:before {
-  content: "\e602";
+  content: '\e602';
 }
 
 .icon-wenjian-daoru:before {
-  content: "\e61d";
+  content: '\e61d';
 }
-

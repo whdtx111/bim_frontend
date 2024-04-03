@@ -1,30 +1,41 @@
 <template>
-  <div v-if="itemsCount" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-    <!-- Decrementing z-index necessary for the actions menu to render correctly. Each card has its own stacking context because of the scale property -->
-    <ProjectPageModelsCard
-      v-for="(item, i) in items"
-      :key="item.id"
-      :model="item"
-      :project="project"
-      :show-actions="showActions"
-      :show-versions="showVersions"
-      :disable-default-link="disableDefaultLinks"
-      :style="`z-index: ${items.length - i};`"
-      @click="($event) => $emit('model-clicked', { id: item.id, e: $event })"
-    />
+  <div class="flex flex-row">
+    <div class="flex-1">
+        <div v-if="itemsCount" :class="cardClass">
+          <!-- Decrementing z-index necessary for the actions menu to render correctly. Each card has its own stacking context because of the scale property -->
+          <ProjectPageModelsCard
+            v-for="(item, i) in items"
+            :key="item.id"
+            :model="item"
+            :project="project"
+            :show-actions="showActions"
+            :show-versions="showVersions"
+            :disable-default-link="disableDefaultLinks"
+            :style="`z-index: ${items.length - i};`"
+            @click="($event) => { openBox(project, item, $event) }"
+          />
+        </div>
+        <CommonEmptySearchState
+          v-else-if="isFiltering && items.length === 0"
+          @clear-search="() => $emit('clear-search')"
+        />
+        <div v-else>
+          <ProjectCardImportFileArea :project-id="project.id" class="h-36 col-span-4" />
+        </div>
+        <InfiniteLoading
+          v-if="items?.length && !disablePagination"
+          :settings="{ identifier: infiniteLoaderId }"
+          @infinite="infiniteLoad"
+        />
+    </div>
+    <Transition name="fade">
+      <ProjectPageModelsCardBox
+       v-if="isShowBox"
+       @close="closeBox"
+       :model="boxParams.model"
+       :project="boxParams.project"/>
+    </Transition>
   </div>
-  <CommonEmptySearchState
-    v-else-if="isFiltering && items.length === 0"
-    @clear-search="() => $emit('clear-search')"
-  />
-  <div v-else>
-    <ProjectCardImportFileArea :project-id="project.id" class="h-36 col-span-4" />
-  </div>
-  <InfiniteLoading
-    v-if="items?.length && !disablePagination"
-    :settings="{ identifier: infiniteLoaderId }"
-    @infinite="infiniteLoad"
-  />
 </template>
 <script setup lang="ts">
 import {
@@ -39,6 +50,7 @@ import {
 } from '~~/lib/projects/graphql/queries'
 import { Nullable, SourceAppDefinition } from '@speckle/shared'
 import { InfiniteLoaderState } from '~~/lib/global/helpers/components'
+import { modelRoute, modelVersionsRoute } from '~~/lib/common/helpers/route'
 
 const emit = defineEmits<{
   (e: 'update:loading', v: boolean): void
@@ -86,6 +98,12 @@ const latestModelsQueryVariables = computed(
 )
 
 const infiniteLoaderId = ref('')
+
+const isShowBox = ref<boolean>(false);
+const boxParams = ref({
+  project: null,
+  model: null
+})
 
 // Base query (all pending uploads + first page of models)
 const {
@@ -139,6 +157,8 @@ const moreToLoad = computed(
       baseResult.value.project.models.totalCount
 )
 
+const cardClass = computed(() => isShowBox.value ? ['page-cardview-grid', 'grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-3', 'gap-3'] : ['page-cardview-grid', 'grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-4', 'gap-3'])
+
 const infiniteLoad = async (state: InfiniteLoaderState) => {
   const cursor =
     extraPagesResult.value?.project?.models.cursor ||
@@ -170,6 +190,30 @@ const calculateLoaderId = () => {
   infiniteLoaderId.value = id
 }
 
+const openBox = (project: any, model: any, ev: any) => {
+  if(!project || !model){
+    return;
+  }
+  if(!model.previewUrl){
+    return;
+  }
+  isShowBox.value = true;
+  boxParams.value = {
+    project,
+    model
+  }
+  emit('model-clicked', { id: model.id, e: ev })
+  console.log('model:', model, 'project:', project);
+}
+
+const closeBox = () => {
+  isShowBox.value = false;
+  boxParams.value = {
+    project: null,
+    model: null
+  }
+}
+
 watch(areQueriesLoading, (newVal) => {
   emit('update:loading', newVal)
 })
@@ -177,3 +221,18 @@ watch(areQueriesLoading, (newVal) => {
 onBaseResult(calculateLoaderId)
 onExtraPagesResult(calculateLoaderId)
 </script>
+<style scoped>
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: all 0.5s ease;
+  }
+
+  .fade-enter-from,.fade-leave-to{
+    opacity: 0;
+    width: 0;
+  }
+  .page-cardview-grid{
+    max-height: 700px;
+    overflow-y: scroll;
+  }
+</style>

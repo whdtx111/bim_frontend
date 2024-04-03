@@ -4,16 +4,17 @@
     :class="containerClasses"
     @mouseleave=";(showActionsMenu = false), (hovered = false)"
     @mouseenter="hovered = true"
+    @click="$emit('click', $event)"
   >
     <!--
       Nested anchors are causing a hydration mismatch for some reason (template renders wrong in SSR), could be a Vue bug?
       TODO: Report it to Vue/Nuxt!
     -->
-    <NuxtLink
+    <!-- <NuxtLink
       :href="defaultLinkDisabled ? undefined : modelRoute(project.id, model.id)"
       class="cursor-pointer"
       @click="$emit('click', $event)"
-    >
+    > -->
       <div :class="`${height} flex items-center justify-center`">
         <ProjectPendingFileImportStatus
           v-if="isPendingModelFragment(model)"
@@ -99,7 +100,7 @@
         <ChatBubbleLeftRightIcon class="w-4 h-4" />
         <span>{{ model.commentThreadCount.totalCount }}</span>
       </div>
-    </NuxtLink>
+    <!-- </NuxtLink> -->
   </div>
 </template>
 <script lang="ts" setup>
