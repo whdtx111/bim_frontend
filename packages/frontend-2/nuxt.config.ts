@@ -55,7 +55,14 @@ export default defineNuxtConfig({
     lodash: 'lodash-es',
     '@vue/apollo-composable': '@speckle/vue-apollo-composable'
   },
-  plugins: [{ src: './plugins/colorpicker.ts', mode: 'client' }],
+  plugins: [
+    { src: './plugins/colorpicker.ts', mode: 'client' },
+    {
+      src: '~/plugins/vjmap.ts',
+      mode: 'client',
+      ssr: false
+    }
+  ],
   vite: {
     resolve: {
       alias: [{ find: /^lodash$/, replacement: 'lodash-es' }],
