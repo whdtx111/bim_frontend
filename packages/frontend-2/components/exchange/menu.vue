@@ -7,7 +7,7 @@
         node-key="id"
         :default-expanded-keys="[2, 3]"
         :icons="[
-          'icon-wenjianjia-dakai',
+          'icon-24gl-folderOpen',
           'icon-24gl-folder',
           'icon-biaoqian101',
           'icon-biaoqian101'
@@ -109,7 +109,7 @@
     v-if="showParamDialog"
     ref="paramDialog"
     v-model:paramVisible="showParamDialog"
-    :id="paramDiaglogId"
+    :id="paramDialogId"
   />
 </template>
 <script setup lang="ts">
@@ -128,7 +128,7 @@ const showPropDialog = ref<boolean>(false)
 const showProjectDialog = ref<boolean>(false)
 // const showParamDialog = ref<boolean>(true);
 const showParamDialog = useState('showParamDialog', () => false)
-const paramDiaglogId = useState('paramDialogId', () => '')
+const paramDialogId = useState('paramDialogId', () => '')
 
 const metaDialog = ref()
 const propDialog = ref()

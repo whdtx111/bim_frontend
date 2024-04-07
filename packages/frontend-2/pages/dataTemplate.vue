@@ -1,15 +1,15 @@
 <template>
   <div>
     <div class="page-template mt-half-3 pd-1 flex items-center">
-      <h3>模板元数据表</h3>
-      <el-select v-model="tableSpecies" style="width: 160px; margin-right: 12px">
-        <el-option
+      <h3>数据模板</h3>
+      <ElSelect v-model="tableSpecies" style="width: 160px; margin-right: 12px">
+        <ElOption
           v-for="item in options"
           :key="item.value"
           :label="item.label"
           :value="item.value"
         />
-      </el-select>
+      </ElSelect>
       <div class="page-template-icons">
         <span class="page-template-icon">
           <i class="iconfont icon-wenjian-daoru"></i>
@@ -25,26 +25,26 @@
         </span>
       </div>
     </div>
-    <el-tabs
+    <ElTabs
       v-model="activeName"
       type="card"
       class="page-template-tabs"
       :tab-position="'bottom'"
     >
-      <el-tab-pane label="数据交换模板" name="first">
+      <ElTabPane label="数据交换模板" name="first">
         <div class="page-template-container flex flex-row flex-nowrap">
           <ExchangeMenu />
           <ExchangeTable :key="'exchange'" />
         </div>
-      </el-tab-pane>
-      <el-tab-pane label="工程分解结构" name="second" :style="{ marginLeft: '5px' }">
+      </ElTabPane>
+      <ElTabPane label="工程分解结构" name="second" :style="{ marginLeft: '5px' }">
         <div class="page-template-resolve flex flex-row flex-nowrap">
           <ResolveMenu />
           <ResolveList />
           <ResolveTable />
         </div>
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
   </div>
 </template>
 <script setup lang="ts">

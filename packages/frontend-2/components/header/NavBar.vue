@@ -44,7 +44,7 @@ import { isMobileDevice } from '~~/lib/common/helpers/utils'
 const router = useRouter()
 const { activeUser } = useActiveUser()
 const tourState = useTourStageState()
-const active = ref(2)
+const active = ref(3)
 console.log(isMobileDevice())
 
 if (isMobileDevice()) {
