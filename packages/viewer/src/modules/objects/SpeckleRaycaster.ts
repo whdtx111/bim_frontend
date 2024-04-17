@@ -65,6 +65,8 @@ export class SpeckleRaycaster extends Raycaster {
 
   public intersectObjects(objects, recursive = true, intersects = []) {
     for (let i = 0, l = objects.length; i < l; i++) {
+      //   console.log(objects[i], this, intersects, recursive)
+
       intersectObject(objects[i], this, intersects, recursive)
     }
 

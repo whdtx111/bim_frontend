@@ -156,7 +156,7 @@ export default class SpeckleInstancedMesh extends Group {
         this.groups[k].count / InstancedMeshBatch.INSTANCE_TRANSFORM_BUFFER_STRIDE
       group.instanceMatrix.needsUpdate = true
       group.layers.set(ObjectLayers.STREAM_CONTENT_MESH)
-      group.frustumCulled = false
+      group.frustumCulled = true
 
       this.instances.push(group)
       this.add(group)

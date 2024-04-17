@@ -35,6 +35,8 @@ export class Viewer extends EventEmitter implements IViewer {
   protected container: HTMLElement
   protected stats: Optional<Stats>
 
+  public renderIndex = 0
+
   /** Viewer params used at init time */
   protected startupParams: ViewerParams
 
@@ -282,11 +284,13 @@ export class Viewer extends EventEmitter implements IViewer {
     extensions.forEach((ext: Extension) => {
       ext.onLateUpdate(delta)
     })
+    this.renderIndex++
     this.stats?.update()
     requestAnimationFrame(this.frame.bind(this))
   }
 
   private render() {
+    if (this.renderIndex % 2 === 1) return
     this.speckleRenderer.render()
     Object.values(this.extensions).forEach((ext: Extension) => {
       ext.onRender()

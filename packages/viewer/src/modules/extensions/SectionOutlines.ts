@@ -305,7 +305,7 @@ export class SectionOutlines extends Extension {
 
     const clipOutline = new LineSegments2(lineGeometry, material)
     clipOutline.name = `${planeId}-outline`
-    clipOutline.frustumCulled = false
+    clipOutline.frustumCulled = true
     clipOutline.renderOrder = 1
     clipOutline.layers.set(ObjectLayers.PROPS)
 

@@ -648,7 +648,7 @@ export default class InstancedMeshBatch implements Batch {
 
     this.mesh.uuid = this.id
     this.mesh.layers.set(ObjectLayers.STREAM_CONTENT_MESH)
-    this.mesh.frustumCulled = false
+    this.mesh.frustumCulled = true
 
     this.groups.push({
       start: 0,

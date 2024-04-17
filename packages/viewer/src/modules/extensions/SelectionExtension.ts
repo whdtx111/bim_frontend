@@ -12,7 +12,6 @@ import Materials, {
   RenderMaterial
 } from '../materials/Materials'
 import { TreeNode } from '../tree/WorldTree'
-
 export interface SelectionExtensionOptions {
   selectionMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
   testMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
@@ -177,6 +176,8 @@ export class SelectionExtension extends Extension {
   }
 
   protected onObjectClicked(selection: SelectionEvent) {
+    console.log(selection)
+
     if (!this._enabled) return
     if (selection?.event?.button === 1 || selection?.event?.button === 2) return
 

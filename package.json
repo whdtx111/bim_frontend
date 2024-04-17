@@ -77,5 +77,8 @@
     "commitizen": {
       "path": "cz-conventional-changelog"
     }
+  },
+  "dependencies": {
+    "@rollup/plugin-json": "^6.1.0"
   }
 }

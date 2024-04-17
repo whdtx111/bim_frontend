@@ -126,8 +126,11 @@ export class Intersections {
     if (target) {
       // const start = performance.now()
       results = this.raycaster.intersectObjects(target.children)
+
       // Logger.warn('Interesct time -> ', performance.now() - start)
     }
+    // console.log(results)
+
     this.raycaster.layers.mask = preserveMask
 
     if (results.length === 0) return null

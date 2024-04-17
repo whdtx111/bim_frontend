@@ -183,7 +183,7 @@ export class MeasurementPointGizmo extends Group {
     this.line = new LineSegments2(lineGeometry, null)
     this.line.computeLineDistances()
     this.line.name = `test-mesurements-line`
-    this.line.frustumCulled = false
+    this.line.frustumCulled = true
     this.line.renderOrder = 0
     this.line.layers.set(ObjectLayers.MEASUREMENTS)
 
