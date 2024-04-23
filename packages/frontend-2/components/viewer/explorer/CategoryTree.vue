@@ -112,7 +112,8 @@ const {
     filters: { selectedObjects },
     decomposeObjectIds,
     treeData,
-    treeNodeDict
+    treeNodeDict,
+    revitData
   },
   resources: {
     response: { resourceItems, project }
@@ -178,6 +179,11 @@ watch(resourceItems, async () => {
 
       decomposeObjectIds.value['all'] = []
       decomposeObjectIds.value['family'] = []
+      revitData.value = {
+        id2RevitId: {},
+        revitId2Id: {}
+      }
+
       treeNodeDict.value = {} as { [key: string]: { category: string } }
       // 计算一下, 从trees中获取每一个type下的第一个元素的id, 放到数组decomposeList中
       for (const model of trees) {
@@ -204,6 +210,8 @@ watch(resourceItems, async () => {
                             category: categoryName
                           }
                         })
+                        revitData.value.id2RevitId[element.objId] = element.name
+                        revitData.value.revitId2Id[element.name] = element.objId
                         if (!flag) {
                           decomposeObjectIds.value['family'].push({
                             id: element.objId,

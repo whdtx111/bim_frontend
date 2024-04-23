@@ -1,9 +1,13 @@
 <template>
-  <div @contextmenu="onContextMenu($event)">
-    <div ref="rendererparent" class="absolute w-full h-full"></div>
+  <div>
+    <div @contextmenu="onContextMenu($event)">
+      <div ref="rendererparent" class="absolute w-full h-full" :style="halfStyle"></div>
+    </div>
+    <ClientOnly>
+      <Vjmap v-show="vjShow"></Vjmap>
+      <ViewerRightButton ref="rightButton" />
+    </ClientOnly>
   </div>
-  <!-- 右键弹窗 -->
-  <ViewerRightButton ref="rightButton" />
 </template>
 <script setup lang="ts">
 import {
@@ -13,6 +17,7 @@ import {
 import { ViewerEvent } from '@speckle/viewer'
 const rendererparent = ref<HTMLElement>()
 const rightButton = ref()
+const tourStage = useTourStageState()
 
 const {
   instance: viewer,
@@ -22,7 +27,8 @@ const {
 
 const {
   ui: {
-    filters: { selectedObjects }
+    filters: { selectedObjects },
+    vjData
   }
 } = useInjectedViewerState()
 const selectIds = computed(() => selectedObjects.value.map((obj) => String(obj.id)))
@@ -34,7 +40,7 @@ let currentRightClick = {
 const onContextMenu = (e: MouseEvent) => {
   currentRightClick = { x: e.x, y: e.y }
 }
-
+const vjShow = ref(false)
 const onRightClick = () => {
   const ids = selectIds.value
   // 没有选择数据时弹窗提示
@@ -50,6 +56,24 @@ const onRightClick = () => {
       ids
     })
 }
+const halfStyle = ref({ width: '100%' })
+
+watch(
+  () => tourStage.value.isShowDWG,
+  (newValue) => {
+    vjShow.value = newValue
+    nextTick(() => {
+      if (vjData.value.map) {
+        // console.log('bounds', vjData.value.map.getBounds())
+        vjData.value.map.resize()
+      }
+    })
+    setTimeout(() => {}, 2000) // 2000毫秒 = 2秒
+
+    // viewer.resize()
+  },
+  { immediate: false }
+)
 
 onMounted(async () => {
   if (!process.client) return

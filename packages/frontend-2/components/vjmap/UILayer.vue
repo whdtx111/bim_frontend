@@ -1,7 +1,7 @@
 <template>
   <div style="z-index: 2">
-    <ControlBar />
-    <ToolBar />
+    <ControlBar style="margin-top: 10vh" />
+    <!-- <ToolBar /> -->
   </div>
 </template>
 

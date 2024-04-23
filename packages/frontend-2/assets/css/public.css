@@ -3,6 +3,10 @@
     box-shadow: none;
   }
 }
-.mx-context-menu-opacity{
+.mx-context-menu-opacity {
   opacity: 0.85;
+}
+
+.vjContextMenu_light {
+  z-index: 25 !important;
 }

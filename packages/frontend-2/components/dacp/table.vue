@@ -104,10 +104,10 @@
             fixed="left"
           />
           <ElTableColumn
-          v-for="(item, index) in columns"
+            v-for="(item, index) in columns"
+            :key="item.key"
             :prop="item.key"
             :width="item.width"
-            :key="item.key"
           >
             <template #header>
               <div class="flex items-center">
@@ -219,7 +219,9 @@
             </ElText>
           </div>
           <div v-for="(single, index) in data" class="mb-1">
-            <div class="h-7 flex justify-between bg-zinc-200 py-0.5 hover:bg-primary-muted">
+            <div
+              class="h-7 flex justify-between bg-zinc-200 py-0.5 hover:bg-primary-muted"
+            >
               <div
                 class="flex cursor-pointer hover:bg-primary-muted flex-1"
                 @click="shrinkClick(single)"
@@ -336,8 +338,10 @@
         </span>
       </template>
     </ElDialog>
-    <!-- 右键弹窗 -->
-    <ViewerRightButton ref="rightButton" />
+    <ClientOnly>
+      <!-- 右键弹窗 -->
+      <ViewerRightButton ref="rightButton" />
+    </ClientOnly>
   </div>
 </template>
 <script setup lang="ts">
@@ -507,7 +511,7 @@ const setModelColoerList = (newVal: boolean) => {
     const groups = []
     for (const key in arr) {
       const result = hexToAlpha(arr[key])
-      groups.push({ objectIds: [key], color: result.color, alpha: result.opacity})
+      groups.push({ objectIds: [key], color: result.color, alpha: result.opacity })
     }
     instance.selection.setUserObjectColors(groups)
   }
@@ -768,7 +772,7 @@ const setModelColoer = async () => {
   if (!showTint.value) {
     instance.selection.resetColor()
     instance.selection.clearChangedColorObj()
-    
+
     // 优化表格着色开关关闭时抖动问题,  分组时ref 相同遍历更改
     nextTick().then(() => {
       if (Array.isArray(multipleTable.value)) {
@@ -794,7 +798,7 @@ const colorChange = (value: string, scope: any) => {
     // 设置已保存的颜色
     for (const key in columnColor.value) {
       const result = hexToAlpha(columnColor.value[key])
-      groups.push({ objectIds: [key], color: result.color, alpha: result.opacity})
+      groups.push({ objectIds: [key], color: result.color, alpha: result.opacity })
     }
     instance.selection.setUserObjectColors(groups)
     // instance.selection.setUserObjectColors([{ objectIds, color: value }])
@@ -819,7 +823,7 @@ const groupColorChange = (value: string, single: any) => {
     // 设置已保存的颜色
     for (const key in columnColor.value) {
       const result = hexToAlpha(columnColor.value[key])
-      groups.push({ objectIds: [key], color: result.color, alpha: result.opacity})
+      groups.push({ objectIds: [key], color: result.color, alpha: result.opacity })
     }
     instance.selection.setUserObjectColors(groups)
   }
@@ -930,7 +934,7 @@ const isNonEmptyString = (str: string) => {
 const reset = (item: any) => {
   data.value = tableData.tableList
   sortClose(item.dataKey)
-  let formValue: any = []
+  const formValue: any = []
   tableData.filterHeader.forEach((item: any) => {
     formValue[item.value] = JSON.parse(JSON.stringify(formItem))
   })

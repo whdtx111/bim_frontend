@@ -141,6 +141,14 @@
       </ViewerControlsButtonToggle>
       <!-- TODO: direct add comment -->
       <!-- <ViewerCommentsDirectAddComment v-show="activeControl === 'comments'" /> -->
+      <ViewerControlsButtonToggle
+        v-if="!IsMobileDevice"
+        v-tippy="tableShortcut"
+        :active="tourStage.isShowDWG"
+        @click="clickIsShowDWG()"
+      >
+        <ElIcon :size="20"><Tickets /></ElIcon>
+      </ViewerControlsButtonToggle>
     </div>
     <!-- 底部按钮组 -->
     <div :class="`absolute left-1/2 -translate-x-1/2 z-20`" :style="[styleBottom]">
@@ -564,8 +572,12 @@ const clickIsStructure = () => {
       categoryTreeWidth.value = lastCategoryTreeWidth
     }
   }
-
   tourStage.value.isStructure = !tourStage.value.isStructure
+}
+
+const clickIsShowDWG = () => {
+  tourStage.value.isShowDWG = !tourStage.value.isShowDWG
+  console.log(tourStage.value.isShowDWG)
 }
 
 const maxHeight = computed(() => {

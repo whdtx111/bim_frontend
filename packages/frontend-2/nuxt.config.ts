@@ -15,6 +15,7 @@ const { SPECKLE_SERVER_VERSION, NUXT_PUBLIC_API_WBE } = process.env
 
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
+  // ssr: false,
   typescript: {
     shim: false,
     strict: true
@@ -65,7 +66,13 @@ export default defineNuxtConfig({
   ],
   vite: {
     resolve: {
-      alias: [{ find: /^lodash$/, replacement: 'lodash-es' }],
+      alias: [
+        { find: /^lodash$/, replacement: 'lodash-es' },
+        {
+          find: /##\//,
+          replacement: '@root/core/src/'
+        }
+      ],
       // i've no idea why, but the same version of various deps gets bundled twice
       // in the case of vee-validate, this is just a guess, but maybe it gets confused cause there's a vee-validate install both under ui-components
       // and also under frontend-2. they're the same version, but apparently that's not enough...
@@ -140,7 +147,8 @@ export default defineNuxtConfig({
     '/authn/login': {
       cors: true,
       headers: { 'access-control-allow-methods': 'GET' }
-    }
+    },
+    '/vjmap': { ssr: false }
   },
 
   build: {

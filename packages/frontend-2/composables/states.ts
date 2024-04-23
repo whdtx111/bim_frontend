@@ -9,5 +9,6 @@ export const useTourStageState = () =>
     isShowTable: false,
     isStructure: true,
     isReview: false,
-    isMobileDevice: false
+    isMobileDevice: false,
+    isShowDWG: false
   }))

@@ -1,16 +1,16 @@
 <template>
   <div :id="'tooltip-' + props.id">
     <strong>实体ID:</strong>
-    {{ props.id }}
+    {{ props.prop.id }}
     <br />
     <strong>图层名称:</strong>
-    {{ props.layerName }}
+    {{ props.prop.layerName }}
     <br />
     <strong>实体类型:</strong>
-    {{ props.typeName }}
+    {{ props.prop.typeName }}
     <br />
     <strong>实体颜色:</strong>
-    <Font :style="{ color: props.color }">{{ props.color }}</Font>
+    <p :style="{ color: props.prop.color }">{{ props.prop.color }}</p>
   </div>
 </template>
 
@@ -21,5 +21,3 @@ const props = defineProps({
   prop: Object
 })
 </script>
-
-<style scoped></style>

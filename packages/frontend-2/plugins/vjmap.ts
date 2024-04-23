@@ -1,10 +1,13 @@
-import { defineNuxtPlugin } from '#app'
-import vjmap from 'vjmap'
+import vjmap, { GeoBounds, Map, GeoPoint, DivOverlay } from 'vjmap'
 
 export default defineNuxtPlugin(() => {
   return {
     provide: {
-      vjmap
+      vjmap,
+      GeoBounds,
+      Map,
+      GeoPoint,
+      DivOverlay
     }
   }
 })

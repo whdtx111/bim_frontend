@@ -1,10 +1,6 @@
 <template>
-  <ContextMenu
-    v-model:show="rightMenushow"
-    :options="optionsComponent"
-    @close="menuClose"
-  >
-    <ContextMenuItem v-for="(item, index) in data" class="hover:opacity-90">
+  <ContextMenu v-model:show="rightMenushow" :options="optionsComponent">
+    <ContextMenuItem v-for="(item, index) in filteredData" class="hover:opacity-90">
       <div :key="index" class="w-full flex items-center justify-between px-2 py-1">
         <span
           class="cursor-pointer text-sm text-black hover:text-primary"
@@ -44,6 +40,8 @@
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
 import { hexToAlpha } from '~~/lib/viewer/helpers/comments'
+import { flashPos } from '~~/lib/vjmap/map'
+const tourStage = useTourStageState()
 
 // 左边对象key
 const leftKey = {
@@ -52,7 +50,8 @@ const leftKey = {
   RESETEVERYTHING: 'RESETEVERYTHING',
   FOCUSOBJECT: 'FOCUSOBJECT',
   RESETOBJECT: 'RESETOBJECT',
-  SHOWCOLORPICKER: 'SHOWCOLORPICKER'
+  SHOWCOLORPICKER: 'SHOWCOLORPICKER',
+  FOCUSINDWG: 'FOCUSINDWG'
 }
 
 // 右边对象key
@@ -63,6 +62,7 @@ const rigKey = {
 }
 
 // 右键按钮组对象
+
 const data = [
   {
     leftTitle: '隐藏选中物体',
@@ -89,6 +89,12 @@ const data = [
     rigClick: ''
   },
   {
+    leftTitle: '聚焦到选中物体图纸',
+    leftClick: leftKey.FOCUSINDWG,
+    rigTitle: '',
+    rigClick: ''
+  },
+  {
     leftTitle: '位置重置',
     leftClick: leftKey.RESETOBJECT,
     rigTitle: '',
@@ -102,13 +108,21 @@ const data = [
   // }
 ]
 
+const filteredData = computed(() => {
+  if (tourStage.value.isShowDWG) {
+    return data // 显示所有数据
+  } else {
+    return data.filter((item) => item.leftClick !== 'FOCUSINDWG') // 过滤掉不需要显示的数据项
+  }
+})
+
 const {
   resetFilters,
   filters: { isolatedObjectIds, hiddenObjectIds }
 } = useFilterUtilities()
 
 const {
-  ui: { columnColor },
+  ui: { columnColor, vjData, revitData },
   viewer: { instance }
 } = useInjectedViewerState()
 
@@ -184,9 +198,13 @@ const leftClick = (key: string) => {
     case leftKey.FOCUSOBJECT:
       focusObject()
       break
+    case leftKey.FOCUSINDWG:
+      focusInDwg()
+      break
     case leftKey.RESETOBJECT:
       instance.selection.resetObject()
       break
+
     case leftKey.RESETEVERYTHING:
       resetEverything()
       break
@@ -203,7 +221,7 @@ const showColorpicker = () => {
   if (columnColor.value) {
     const color = columnColor.value[ids.value[0]]
     if (color) {
-      pureColor.value = color
+      pureColor.value = color1
     }
   }
   dialogVisible.value = true
@@ -220,8 +238,34 @@ const rigClick = (key: string) => {
     case rigKey.COLORPICKERRESET:
       colorPickerReset()
       break
+
     default:
       console.log('未匹配事件')
+  }
+}
+
+// 聚焦到dwg
+const focusInDwg = () => {
+  if (ids.value.length > 0) {
+    const id = ids.value[0]
+    const elementId = revitData.value.id2RevitId[id]
+    if (elementId) {
+      const envelop = vjData.value.revitId2VjId[elementId].envelop
+      if (envelop) {
+        const map = vjData.value.map
+        const bounds = map.getEnvelopBounds(envelop)
+        // const center = bounds.center()
+        // map.flyTo({
+        //   center: map.toLngLat(center),
+        //   zoom: 4
+        // })
+        const lnglatBouds = map.toLngLat(bounds)
+        map.fitBounds(lnglatBouds, {
+          padding: { top: 150, bottom: 150, left: 150, right: 150 }
+        })
+        flashPos(map, bounds)
+      }
+    }
   }
 }
 
@@ -264,7 +308,6 @@ const resetEverything = () => {
   instance.showObjects(nowHidden)
   //重置位置
   instance.selection.resetObject()
-
   instance.selection.resetColor()
   instance.selection.clearChangedColorObj()
   columnColor.value = []

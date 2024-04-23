@@ -257,11 +257,21 @@ export type InjectableViewerState = Readonly<{
     explodeFactor: Ref<number>
     isMeasure: Ref<boolean>
     isMoveEnabled: Ref<boolean>
+    vjData: Ref<{
+      vjId2RevitId: { [key: string]: number }
+      revitId2VjId: { [key: number]: string }
+      section: string
+      sectionElementId: number
+      map: any
+    }>
     isPackEnabled: Ref<boolean>
     viewerBusy: WritableComputedRef<boolean>
     selection: Ref<Nullable<Vector3>>
     categoryTreeWidth: Ref<number>
-
+    revitData: Ref<{
+      id2RevitId: { [key: string]: number }
+      revitId2Id: { [key: number]: { envelop: string; id: string } }
+    }>
     decomposeObjectIds: Ref<{ family: object[]; all: object[] }>
     attributeHeight: Ref<number>
     minattributeHeight: Ref<number>
@@ -839,9 +849,17 @@ function setupInterfaceState(
   const highlightedObjectIds = ref([] as string[])
   const spotlightUserSessionId = ref(null as Nullable<string>)
   const decomposeObjectIds = ref({} as { string: string[] })
+  const revitData = ref({ revitId2Id: {}, id2RevitId: {} })
   const lightConfig = ref(DefaultLightConfiguration)
   const isMeasure = ref(false)
   const isMoveEnabled = ref(false)
+  const vjData = ref({
+    section: '',
+    vjId2RevitId: {},
+    revitId2VjId: {},
+    sectionElementId: -1,
+    map: null
+  })
   const isPackEnabled = ref(false)
   const explodeFactor = ref(0)
   const selection = ref(null as Nullable<Vector3>)
@@ -894,10 +912,12 @@ function setupInterfaceState(
       explodeFactor,
       isMeasure,
       isMoveEnabled,
+      vjData,
       isPackEnabled,
       spotlightUserSessionId,
       viewerBusy,
       decomposeObjectIds,
+      revitData,
       categoryTreeWidth,
       attributeHeight,
       minattributeHeight,
