@@ -40,7 +40,7 @@
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
 import { hexToAlpha } from '~~/lib/viewer/helpers/comments'
-import { flashPos } from '~~/lib/vjmap/map'
+import { flashPos } from '~~/lib/vjmap/utils/map'
 const tourStage = useTourStageState()
 
 // 左边对象key
@@ -200,10 +200,7 @@ const leftClick = (key: string) => {
       break
     case leftKey.FOCUSINDWG:
       focusInDwg()
-      break
-    case leftKey.RESETOBJECT:
       instance.selection.resetObject()
-      break
 
     case leftKey.RESETEVERYTHING:
       resetEverything()

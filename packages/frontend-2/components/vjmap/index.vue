@@ -12,6 +12,8 @@ import ToolTip from '~~/components/vjmap/ToolTip'
 import 'vjmap/dist/vjmap.min.css'
 import UILayer from '~~/components/vjmap/UILayer'
 import { createApp } from 'vue'
+import { useDrawTool } from '~/lib/vjmap/lib/drawtool'
+import { runMeasureCmd } from '~/lib/vjmap/lib/mapMeasure'
 
 import {
   useInjectedViewer,
@@ -20,11 +22,10 @@ import {
 const {
   ui: { vjData, revitData, highlightedObjectIds }
 } = useInjectedViewerState()
-const { instance: viewer } = useInjectedViewer()
 const map = ref(null)
+const drawTool = ref(null)
 
 // 使用provide提供数据
-provide('getMap', () => map.value)
 
 onMounted(async () => {
   const env = {
@@ -38,7 +39,8 @@ onMounted(async () => {
 
   const res = await svc.openMap({
     mapid: env.exampleMapId,
-    mapopenway: vjmap.MapOpenWay.GeomRender
+    mapopenway: vjmap.MapOpenWay.GeomRender,
+    style: vjmap.openMapDarkStyle()
   })
   if (res.error) {
     console.error(res.error)
@@ -105,6 +107,7 @@ onMounted(async () => {
       }
     }
   }
+  drawTool.value = useDrawTool(newMap)
   newMap.setMenu((event) => {
     return new vjmap.ContextMenu({
       event: event.originalEvent,
@@ -115,9 +118,52 @@ onMounted(async () => {
           label: '联动',
           onClick: () => {
             const sp_objId = revitData.value.revitId2Id[vjData.value.sectionElementId]
-            console.log('sp_objId', sp_objId)
             viewer.zoom([sp_objId])
-            viewer.highlightObjects([sp_objId])
+            selectedObjectIds.value = [sp_objId]
+          }
+        },
+        {
+          label: '绘图工具栏',
+          onClick: () => {
+            drawTool.value.showHideDrawTool()
+          }
+        },
+        { type: 'seperator' },
+
+        {
+          type: 'submenu',
+          label: '测量',
+          items: [
+            {
+              label: '测量距离',
+              onClick: () => {
+                runMeasureCmd(newMap, 'measureDist')
+              }
+            },
+            {
+              label: '测量面积',
+              onClick: () => {
+                runMeasureCmd(newMap, 'measureArea')
+              }
+            },
+            {
+              label: '测量角度',
+              onClick: () => {
+                runMeasureCmd(newMap, 'measureAngle')
+              }
+            },
+            {
+              label: '测量坐标',
+              onClick: () => {
+                runMeasureCmd(newMap, 'measureCoordinate')
+              }
+            }
+          ]
+        },
+        {
+          label: '取消测量',
+          onClick: () => {
+            runMeasureCmd(newMap, 'measureCancel')
           }
         }
       ]
@@ -156,11 +202,11 @@ const getRevitElementId = (jsonString) => {
 
 <style scoped>
 #map-container {
-  width: 40vw;
-  height: 40vh;
-  margin-top: 120px;
-  margin-right: 230px;
+  width: 45vw;
+  height: 88vh;
+  margin-top: 110px;
+  margin-right: 10px;
   float: right;
-  background: #e9ffff;
+  background: #022b4f;
 }
 </style>

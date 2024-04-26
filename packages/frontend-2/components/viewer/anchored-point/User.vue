@@ -1,5 +1,5 @@
 <template>
-  <div
+  <!-- <div
     :class="[
       'absolute pointer-events-auto',
       user.isStale ? 'opacity-20 hover:opacity-100' : 'opacity-100'
@@ -25,7 +25,7 @@
         <span v-if="isCreatingNewThread">is typing{{ ellipsis }}</span>
       </span>
     </button>
-  </div>
+  </div> -->
 </template>
 <script setup lang="ts">
 import { useMixpanel } from '~~/lib/core/composables/mp'

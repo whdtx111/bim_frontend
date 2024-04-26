@@ -143,7 +143,7 @@
       <!-- <ViewerCommentsDirectAddComment v-show="activeControl === 'comments'" /> -->
       <ViewerControlsButtonToggle
         v-if="!IsMobileDevice"
-        v-tippy="tableShortcut"
+        v-tippy="显示 / 隐藏图纸"
         :active="tourStage.isShowDWG"
         @click="clickIsShowDWG()"
       >
@@ -151,7 +151,7 @@
       </ViewerControlsButtonToggle>
     </div>
     <!-- 底部按钮组 -->
-    <div :class="`absolute left-1/2 -translate-x-1/2 z-20`" :style="[styleBottom]">
+    <div :class="`absolute -translate-x-1/2 z-20`" :style="[styleBottom]">
       <!-- Standard viewer controls -->
       <ViewerControlsButtonGroup>
         <!-- Zoom extents -->
@@ -570,6 +570,7 @@ const clickIsStructure = () => {
       categoryTreeWidth.value = 9
     } else {
       categoryTreeWidth.value = lastCategoryTreeWidth
+      tourStage.value.isShowDWG = false
     }
   }
   tourStage.value.isStructure = !tourStage.value.isStructure
@@ -577,7 +578,13 @@ const clickIsStructure = () => {
 
 const clickIsShowDWG = () => {
   tourStage.value.isShowDWG = !tourStage.value.isShowDWG
-  console.log(tourStage.value.isShowDWG)
+  if (tourStage.value.isShowDWG) {
+    if (tourStage.value.isStructure) {
+      lastCategoryTreeWidth = categoryTreeWidth.value
+      categoryTreeWidth.value = 9
+      tourStage.value.isStructure = !tourStage.value.isStructure
+    }
+  }
 }
 
 const maxHeight = computed(() => {
@@ -603,6 +610,7 @@ const styleComputed = computed(() => {
 
 const styleBottom = computed(() => {
   return {
+    left: tourStage.value.isShowDWG ? '25%' : '50%',
     bottom: tourStage.value.isShowTable ? tableHeight.value + 10 + 'px' : '60px'
   }
 })

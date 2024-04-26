@@ -11,7 +11,7 @@ import vjmap from 'vjmap'
 import ToolTip from '~~/components/vjmap/ToolTip'
 import 'vjmap/dist/vjmap.min.css'
 import UILayer from '~~/components/vjmap/UILayer'
-import { addMapContextMenu } from '~~/lib/vjmap/map'
+import { addMapContextMenu } from '~~/lib/vjmap/utils/map'
 import { createApp } from 'vue'
 
 // 创建响应式数据
@@ -106,7 +106,7 @@ onUnmounted(() => {
   }
 })
 
-constgetRevitElementId = (jsonString) => {
+const getRevitElementId = (jsonString) => {
   const jsonArray = JSON.parse(jsonString)
   let index1070 = -1
   // 遍历数组寻找 {"1070": 1}

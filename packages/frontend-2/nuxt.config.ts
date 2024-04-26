@@ -32,7 +32,8 @@ export default defineNuxtConfig({
         }
       }
     ],
-    '@speckle/ui-components-nuxt'
+    '@speckle/ui-components-nuxt',
+    '@pinia/nuxt'
   ],
   elementPlus: {
     /** Options */
