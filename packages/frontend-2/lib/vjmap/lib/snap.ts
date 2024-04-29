@@ -1,5 +1,5 @@
 import { Map } from 'vjmap'
-import { useAppStore } from '~~/lib/vjmap/store/app'
+import { useAppStore } from '#vjmap/store/app'
 
 const snapCache: Record<string, object> = {}
 export const getMapSnapPoints = async (map: Map, snapObj: any) => {

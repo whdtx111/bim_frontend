@@ -1,7 +1,10 @@
 <template>
   <div>
     <div id="map-container" class="vjmapgis-map" />
-    <!-- <UILayer /> -->
+    <div v-if="isMapReady" style="z-index: 2" class="mapui">
+      <SideBar v-if="curAction == 'free'"></SideBar>
+      <AnnoBar v-if="curAction == 'annotataion'"></AnnoBar>
+    </div>
   </div>
 </template>
 
@@ -10,22 +13,32 @@ import { onMounted, onUnmounted, ref, provide } from 'vue'
 import vjmap from 'vjmap'
 import ToolTip from '~~/components/vjmap/ToolTip'
 import 'vjmap/dist/vjmap.min.css'
-import UILayer from '~~/components/vjmap/UILayer'
+import { emitter, showError } from '#vjmap/utils/ui'
 import { createApp } from 'vue'
-import { useDrawTool } from '~/lib/vjmap/lib/drawtool'
-import { runMeasureCmd } from '~/lib/vjmap/lib/mapMeasure'
+import { useDrawTool } from '#vjmap/lib/drawtool'
+import { runMeasureCmd } from '#vjmap/lib/mapMeasure'
+import SideBar from '#vjmap/views/MapUI/SideBar.vue'
+import AnnoBar from '#vjmap/views/MapUI/AnnoBar.vue'
+import { useAppStore } from '#vjmap/store/app'
+const app = useAppStore()
 
 import {
   useInjectedViewer,
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
+import { useSelectionUtilities } from '~~/lib/viewer/composables/ui'
+const { setSelectionFromObjectIds } = useSelectionUtilities()
+
 const {
-  ui: { vjData, revitData, highlightedObjectIds }
+  ui: { vjData, revitData }
 } = useInjectedViewerState()
+const { instance: viewer } = useInjectedViewer()
 const map = ref(null)
 const drawTool = ref(null)
+const isMapReady = ref(false)
+const curAction = ref('free')
 
-// 使用provide提供数据
+provide('getMap', () => map.value)
 
 onMounted(async () => {
   const env = {
@@ -34,6 +47,11 @@ onMounted(async () => {
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6MSwiVXNlcm5hbWUiOiJyb290MSIsIk5pY2tOYW1lIjoicm9vdDEiLCJBdXRob3JpdHlJZCI6InJvb3QiLCJCdWZmZXJUaW1lIjo4NjQwMCwiZXhwIjo0ODY2OTM5MTE0LCJpc3MiOiJ2am1hcCIsIm5iZiI6MTcxMzMzODExNH0.UShWbz732MOc7g4eRgHrqNky4jeXWP5ZHNRUQ7KBz9g',
     exampleMapId: 'c361ecb7a680'
   }
+  app.setCurMapIdVer('c361ecb7a680')
+
+  emitter.on('changeUiAction', (a) => {
+    curAction.value = a
+  })
 
   const svc = new vjmap.Service(env.serviceUrl, env.accessToken)
 
@@ -60,8 +78,9 @@ onMounted(async () => {
     pitchWithRotate: false
   })
   vjData.value.map = newMap
-  window.vjamp = newMap
   map.value = newMap
+  isMapReady.value = true
+
   newMap.attach(svc, prj)
   await newMap.onLoad()
 
@@ -119,7 +138,7 @@ onMounted(async () => {
           onClick: () => {
             const sp_objId = revitData.value.revitId2Id[vjData.value.sectionElementId]
             viewer.zoom([sp_objId])
-            selectedObjectIds.value = [sp_objId]
+            setSelectionFromObjectIds([sp_objId])
           }
         },
         {
@@ -129,7 +148,15 @@ onMounted(async () => {
           }
         },
         { type: 'seperator' },
-
+        {
+          label: '标绘批注',
+          onClick: () => {
+            emitter.emit('activeSideBarTabs', {
+              name: 'Annotation'
+            })
+          }
+        },
+        { type: 'seperator' },
         {
           type: 'submenu',
           label: '测量',
@@ -175,6 +202,9 @@ onUnmounted(() => {
   if (map.value) {
     map.value.remove()
   }
+  vjData.value.map = null
+  isMapReady.value = false
+  // emitter.off('changeUiAction', changeUiAction)
 })
 
 const getRevitElementId = (jsonString) => {

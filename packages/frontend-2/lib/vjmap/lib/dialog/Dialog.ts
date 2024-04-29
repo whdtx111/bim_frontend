@@ -13,8 +13,8 @@ import Vue, {
 import { ElDialog } from 'element-plus'
 
 import deepmerge from 'deepmerge'
-import { extendRootApp } from '~/rootApp'
-import DialogWrap from '~/components/DialogWrap.vue'
+import { extendRootApp } from '#vjmap/rootApp'
+import DialogWrap from '#vjmap/components/DialogWrap.vue'
 import { dialogs } from './index'
 
 type DialogVm = InstanceType<typeof ElDialog> | null

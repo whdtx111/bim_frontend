@@ -1,5 +1,5 @@
 import vjmap, { Map, Draw, Control, Popup } from 'vjmap'
-import { useAppStore } from '~~/lib/vjmap/store/app'
+import { useAppStore } from '#vjmap/store/app'
 import { getMapSnapPoints } from './snap'
 // 具体文档查看绘图工具 https://vjmap.com/guide/draw.html
 // 如果要自定义绘图工具的界面风格，请参考示例 https://vjmap.com/demo/#/demo/map/draw/02drawCustomToolbar

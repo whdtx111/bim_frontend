@@ -3,6 +3,7 @@
   "extends": "./.nuxt/tsconfig.json",
   "compilerOptions": {
     "paths": {
+      "#vjmap/*": ["lib/vjmap/*"],
       "@speckle/shared": ["../shared/dist-esm/index"],
       "@speckle/viewer": ["../viewer/dist/index"],
       "@speckle/ui-components": ["../ui-components/dist/lib"],

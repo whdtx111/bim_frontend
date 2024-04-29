@@ -1,5 +1,5 @@
 import vjmap, { Map } from 'vjmap'
-import { sleep } from '~~/lib/vjmap/utils/ui'
+import { sleep } from '#vjmap/utils/ui'
 import { getMapSnapPoints } from './snap'
 let snapObj: any // 设置的捕捉的实体
 let curMeasureCmd: string // 当前测量命令

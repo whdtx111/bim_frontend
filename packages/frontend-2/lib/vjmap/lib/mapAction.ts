@@ -1,5 +1,5 @@
 import { ref, onUnmounted, watch, nextTick } from 'vue'
-import { emitter } from '~~/lib/vjmap/utils/ui'
+import { emitter } from '#vjmap/utils/ui'
 
 export const useMapAction = (eleClasses: string[], noEventsEleIds: string[]) => {
   const isMapDoActioning = ref(false)

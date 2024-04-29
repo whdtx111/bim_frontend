@@ -57,21 +57,18 @@ export default defineNuxtConfig({
     lodash: 'lodash-es',
     '@vue/apollo-composable': '@speckle/vue-apollo-composable'
   },
-  plugins: [
-    { src: './plugins/colorpicker.ts', mode: 'client' },
-    {
-      src: '~/plugins/vjmap.ts',
-      mode: 'client',
-      ssr: false
-    }
-  ],
+  plugins: [{ src: './plugins/colorpicker.ts', mode: 'client' }],
   vite: {
     resolve: {
       alias: [
         { find: /^lodash$/, replacement: 'lodash-es' },
         {
+          find: /#vjmap\//,
+          replacement: '@speckle/frontend-2/lib/vjmap/'
+        },
+        {
           find: /##\//,
-          replacement: '@root/core/src/'
+          replacement: '@vjmap-vue3/core/src/'
         }
       ],
       // i've no idea why, but the same version of various deps gets bundled twice

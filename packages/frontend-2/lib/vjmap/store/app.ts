@@ -2,13 +2,13 @@ import { defineStore } from 'pinia'
 import { APP_ID_KEY } from './keys'
 import vjmap, { GeoPoint } from 'vjmap'
 
-export const defaultServiceUrl = 'https://vjmap.com/server/api/v1'
+export const defaultServiceUrl = 'http://10.5.57.9:27660/api/v1'
 export const defaultAccessToken =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6MiwiVXNlcm5hbWUiOiJhZG1pbjEiLCJOaWNrTmFtZSI6ImFkbWluMSIsIkF1dGhvcml0eUlkIjoiYWRtaW4iLCJCdWZmZXJUaW1lIjo4NjQwMCwiZXhwIjo0ODEzMjY3NjM3LCJpc3MiOiJ2am1hcCIsIm5iZiI6MTY1OTY2NjYzN30.cDXCH2ElTzU2sQU36SNHWoTYTAc4wEkVIXmBAIzWh6M'
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6MSwiVXNlcm5hbWUiOiJyb290MSIsIk5pY2tOYW1lIjoicm9vdDEiLCJBdXRob3JpdHlJZCI6InJvb3QiLCJCdWZmZXJUaW1lIjo4NjQwMCwiZXhwIjo0ODY2OTM5MTE0LCJpc3MiOiJ2am1hcCIsIm5iZiI6MTcxMzMzODExNH0.UShWbz732MOc7g4eRgHrqNky4jeXWP5ZHNRUQ7KBz9g'
 
 // 如果已经私有化部署，用下面的地址，填入token; 再把router/index.ts中的createWebHashHistory('')改成createWebHashHistory('/_cloud');编译后放demo/cloud目录下面即可
-// export const defaultServiceUrl = location.protocol + "//" + location.hostname  + ":27660/api/v1";
-// export const defaultAccessToken = 'xxxxxx';
+//  export const defaultServiceUrl = location.protocol + "//" + location.hostname  + ":27660/api/v1";
+//  export const defaultAccessToken = 'xxxxxx';
 
 export interface ViewPortInfo {
   mapId: string
@@ -31,6 +31,30 @@ export interface AnnotataionInfo extends ViewPortInfo {
   height: number
   svg: string
   json: string
+}
+
+const myLocalStorage: Storage = {
+  //  localStorage 和 sessionStorage有5M左右的大小限制，如果保存过多会导致失败,这里重写下，导常捕捉下
+  setItem(key, state) {
+    try {
+      return localStorage.setItem(key, state)
+    } catch (error) {
+      console.error(error)
+    }
+  },
+  getItem(key) {
+    return localStorage.getItem(key)
+  },
+  length: localStorage.length,
+  clear(): void {
+    localStorage.clear()
+  },
+  key(index: number): string | null {
+    return localStorage.key(index)
+  },
+  removeItem(key: string): void {
+    return localStorage.removeItem(key)
+  }
 }
 
 export const useAppStore = defineStore(APP_ID_KEY, {
@@ -155,5 +179,34 @@ export const useAppStore = defineStore(APP_ID_KEY, {
         console.error(error)
       }
     }
+  },
+
+  /* 示例主要是把数据存localstorge, 实际工程项目中请保存至后台数据库中 */
+  persist: {
+    enabled: true,
+    /* 注意， 因为 localStorage 和 sessionStorage有5M左右的大小限制，如果保存过多会导致失败，此示例只是为了演示用法，实际项目请将数据保存至后台*/
+    strategies: [
+      {
+        storage: myLocalStorage,
+        paths: [
+          'lightTheme',
+          'curWorkspace',
+          'myMapIds',
+          'serviceUrl',
+          'accessToken',
+          'accessKey',
+          'snapQueryLimit',
+          'pageCount',
+          'showNavigationControl',
+          'showMousePositionControl',
+          'showMapExportControl',
+          'showMiniMapControl',
+          'showMapContextMenu',
+          'dataDisplayIdName',
+          'myViewPorts',
+          'myAnnotataions'
+        ]
+      }
+    ]
   }
 })

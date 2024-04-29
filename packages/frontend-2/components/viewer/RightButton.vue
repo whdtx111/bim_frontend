@@ -200,7 +200,11 @@ const leftClick = (key: string) => {
       break
     case leftKey.FOCUSINDWG:
       focusInDwg()
+
+      break
+    case leftKey.RESETOBJECT:
       instance.selection.resetObject()
+      break
 
     case leftKey.RESETEVERYTHING:
       resetEverything()

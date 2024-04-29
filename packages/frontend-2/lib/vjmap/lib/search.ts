@@ -1,6 +1,6 @@
 import vjmap, { Map, Service } from 'vjmap'
 import { ref } from 'vue'
-import { flashPos } from '~~/lib/vjmap/utils/map'
+import { flashPos } from '#vjmap/utils/map'
 interface TextItem {
   value: string
   bounds: string
