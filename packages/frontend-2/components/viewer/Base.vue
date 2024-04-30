@@ -69,6 +69,8 @@ watch(
         vjData.value.map.resize()
       }
       viewer.resize()
+      //每次进来三维切到俯视图
+      viewer.cameraController.setViewCanonical('top', true)
     })
   },
   { immediate: false }
@@ -76,7 +78,6 @@ watch(
 
 onMounted(async () => {
   if (!process.client) return
-  console.log('viewer 初始化')
   await isInitializedPromise
   container.style.display = 'block'
   rendererparent.value?.appendChild(container)

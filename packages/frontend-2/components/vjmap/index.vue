@@ -45,20 +45,20 @@ onMounted(async () => {
     serviceUrl: 'http://10.5.57.9:27660/api/v1',
     accessToken:
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6MSwiVXNlcm5hbWUiOiJyb290MSIsIk5pY2tOYW1lIjoicm9vdDEiLCJBdXRob3JpdHlJZCI6InJvb3QiLCJCdWZmZXJUaW1lIjo4NjQwMCwiZXhwIjo0ODY2OTM5MTE0LCJpc3MiOiJ2am1hcCIsIm5iZiI6MTcxMzMzODExNH0.UShWbz732MOc7g4eRgHrqNky4jeXWP5ZHNRUQ7KBz9g',
-    exampleMapId: 'c361ecb7a680'
+    // exampleMapId: 'c361ecb7a680'
+    exampleMapId: 'c6164113ab77'
   }
-  app.setCurMapIdVer('c361ecb7a680')
+  app.setCurMapIdVer(env.exampleMapId)
 
   emitter.on('changeUiAction', (a) => {
     curAction.value = a
   })
-
   const svc = new vjmap.Service(env.serviceUrl, env.accessToken)
-
   const res = await svc.openMap({
     mapid: env.exampleMapId,
     mapopenway: vjmap.MapOpenWay.GeomRender,
-    style: vjmap.openMapDarkStyle()
+    style: vjmap.openMapDarkStyle(),
+    version: 'v1'
   })
   if (res.error) {
     console.error(res.error)
