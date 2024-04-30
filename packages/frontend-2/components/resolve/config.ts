@@ -264,3 +264,194 @@
             ]
         }
     ]
+
+    export const tree: Tree[] = [
+        {
+            label: '地基',
+            children: [
+                {
+                    label: '地基',
+                    children: [
+                        {
+                            label: '地基'
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            label: '基坑',
+            children: [
+                {
+                    label: '基坑',
+                    children: [
+                        {
+                            label: '基坑'
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            label: '交通桥段',
+            children: [
+                {
+                    label: '底板桩基',
+                    children: [
+                        {
+                            label: '灌注桩',
+                            children: []
+                        },
+                        {
+                            label: '水泥搅拌桩',
+                            children: []
+                        }
+                    ]
+                },
+                {
+                    label: '基坑',
+                    children: [
+                        {
+                            label: '基坑'
+                        }
+                    ]
+                },
+                {
+                    label: '闸室下部结构（主体结构）',
+                    children: [
+                        {
+                            label: '闸室下部结构（主体结构）'
+                        }
+                    ]
+                },
+                {
+                    label: '闸室下部结构（金属结构、机电）',
+                    children: [
+                        {
+                            label: '闸室下部结构（金属结构、机电）'
+                        }
+                    ]
+                },
+                {
+                    label: '闸室上部结构',
+                    children: [
+                        {
+                            label: '闸室顶板'
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            label: '闸室段',
+            children: [
+                {
+                    label: '桩基础',
+                    children: [
+                        {
+                            label: '灌注桩'
+                        },
+                        {
+                            label: '水泥搅拌桩'
+                        }
+                    ]
+                },
+                {
+                    label: '基坑',
+                    children: [
+                        {
+                            label: '基坑'
+                        }
+                    ]
+                },
+                {
+                    label: '闸室下部结构（主体结构）',
+                    children: [
+                        {
+                            label: '闸室下部结构（主体结构）'
+                        }
+                    ]
+                },
+                {
+                    label: '闸室下部结构（金属结构、机电）',
+                    children: [
+                        {
+                            label: '闸室下部结构（金属结构、机电）'
+                        }
+                    ]
+                },
+                {
+                    label: '闸室上部结构',
+                    children: [
+                        {
+                            label: '闸室顶板'
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            label: '外江测消力池、海漫段',
+            children: [
+                {
+                    label: '桩基础',
+                    children: [
+                        {
+                            label: 'PHC'
+                        },
+                        {
+                            label: '水泥搅拌桩'
+                        }
+                    ]
+                },
+                {
+                    label: '基坑',
+                    children: [
+                        {
+                            label: '基坑'
+                        }
+                    ]
+                },
+                {
+                    label: '混凝土底板及挡墙结构',
+                    children: [
+                        {
+                            label: '混凝土底板及挡墙结构'
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            label: '迎水面翼墙段',
+            children: [
+                {
+                    label: '桩基础',
+                    children: [
+                        {
+                            label: '灌注桩'
+                        },
+                        {
+                            label: '联体搅拌桩'
+                        }
+                    ]
+                },
+                {
+                    label: '基坑',
+                    children: [
+                        {
+                            label: '基坑'
+                        }
+                    ]
+                },
+                {
+                    label: '翼墙底板及翼墙结构',
+                    children: [
+                        {
+                            label: '翼墙底板及翼墙结构'
+                        }
+                    ]
+                }
+            ]
+        }
+    ]

@@ -57,7 +57,9 @@ export default defineNuxtConfig({
     lodash: 'lodash-es',
     '@vue/apollo-composable': '@speckle/vue-apollo-composable'
   },
-  plugins: [{ src: './plugins/colorpicker.ts', mode: 'client' }],
+  plugins: [
+    { src: './plugins/colorpicker.ts', mode: 'client' }
+  ],
   vite: {
     resolve: {
       alias: [
@@ -133,7 +135,16 @@ export default defineNuxtConfig({
   },
 
   app: {
-    pageTransition: { name: 'page', mode: 'out-in' }
+    pageTransition: { name: 'page', mode: 'out-in' },
+    head: {
+      script: [
+        // iconfont symbol样式引入方式
+        // 1.将iconfont压缩包解压到public文件夹下，通过以下方式引入
+        { src: '/fonts/iconfont.js', type: 'text/javascript' },
+        // 2.使用阿里提供的cdn服务，这种方式可能导致链接失效
+        // { src: '//at.alicdn.com/t/c/font_4468658_450ion9xj9n.js', type: 'text/javascript' }
+      ]
+    }
   },
 
   routeRules: {

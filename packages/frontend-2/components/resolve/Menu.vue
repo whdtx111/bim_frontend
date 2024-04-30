@@ -10,50 +10,110 @@
                     placeholder="按分项名称搜索"
                     suffix-icon="Search"
                 />
-                <span>
-                    <i class="iconfont icon-shezhi"></i>
-                    设置
+                <span class="cursor-pointer page-resolve-search" @click="handleMenuDialog">
+                    <i class="iconfont icon-tianjia"></i>
+                    新建
                 </span>
             </div>
-            <MineTree
-             :data="data"
-             style="height: 871px;"
+            <!-- <h3 class="page-resolve-header">ZK60+568.92-ZK61+017.08</h3> -->
+            <!-- <MineTree
+             :data="treeData"
              node-key="id"
              :default-expanded-keys="[2, 3]"
-             :icons="['icon-wenjianjia-dakai', 'icon-24gl-folder', 'icon-biaoqian101', 'icon-biaoqian101']"
+             :icons="['icon-24gl-folderOpen', 'icon-24gl-folder', 'icon-24gl-folderOpen', 'icon-24gl-folder']"
+             style="padding: 0 10px;max-height: calc(100% - 80px);margin-top: 5px;"
+             empty-text="暂无数据，请点击上方新建按钮"
              >
-                <template #header>
-                    <h3>ZK60+568.92-ZK61+017.08</h3>
-                </template>
-            </MineTree>
+            </MineTree> -->
+        <el-tree
+            :data="treeData"
+            ref="tree"
+            node-key="id"
+            :default-expanded-keys="[2, 3]"
+            empty-text="暂无数据，请点击上方新建按钮"
+            style="padding: 0 10px;max-height: calc(100% - 80px);margin-top: 5px;font-family: 'PingFang Regular';"
+            class="overflow-y-scroll"
+            >
+            <template #default="scope">
+                <div
+                    :class="['page-mine-tree-text', 'text-black', scope.node.isLeaf ? 'pl-4' : '']"
+                    @click="handleNodeClick(scope)"
+                >
+                    <i class="iconfont icon-24gl-folderOpen" v-if="scope.node.level === 1 && scope.node.expanded"></i>
+                    <i class="iconfont icon-24gl-folder" v-if="scope.node.level === 1 && !scope.node.expanded"></i>
+                    <i class="iconfont icon-24gl-folderOpen" v-if="scope.node.level === 2 && scope.node.expanded"></i>
+                    <i class="iconfont icon-24gl-folder" v-if="scope.node.level === 2 && !scope.node.expanded"></i>
+                    {{ scope.node.label }}
+                </div>
+            </template>
+        </el-tree>
         </div>
     </div>
+    <DialogMenuDialog
+      v-if="showMenuDialog"
+      ref="menuDialog"
+      v-model:menuVisible="showMenuDialog"
+      @tree-change="treeChange"
+    />
 </template>
 <script setup lang="ts">
     import { data } from './config';
+
+    const { $eventBus } = useNuxtApp();
+
     const resolveName = ref<string>('');
 
+    const treeData = ref();
+
+    const menuDialog = ref();
+
+    const showMenuDialog = ref<boolean>(false);
+
+    const handleMenuDialog = () => {
+        showMenuDialog.value = true;
+    }
+
+    const handleNodeClick = (scope: any) => {
+        const node = scope.node;
+        if(!node.isLeaf || !node.data.name){
+            return;
+        }
+        const name = node.data.name;
+        console.log('node:', node, 'parent:', node.data.label);
+        ($eventBus as any).emit('getList', [name, node.data.label]);
+    }
+    
+    const treeChange = (menu = [], menuName = '') => {
+        treeData.value = [
+            {
+                label: menuName,
+                children: menu
+            }
+        ];
+    }
+
     onMounted(() => {
-        
+        // treeData.value = data;
     })
 </script>
 <style>
     .page-resolve{
         width: 385px;
         flex-shrink: 0;
-        height: 910px;
+        /* height: 910px; */
         background-color: #eaeef3;
         &-header{
             padding: 10px 15px 0;
-            span{
+            .page-resolve-search{
                 font-family: 'PingFang Semibold';
                 font-weight: 600;
                 font-size: 16px;
                 color: #000;
-                cursor: pointer;
             }
         }
         &-tree{
+            height: 100%;
+            background-color: #fff;
             h3{
                 font-family: 'PingFang Semibold';
                 font-weight: 600;

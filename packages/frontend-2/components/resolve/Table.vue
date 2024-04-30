@@ -1,6 +1,6 @@
 <template>
     <div class="page-resolve-table flex-1">
-        <ExchangeTable :height="'500px'" :key="'resolve'" >
+        <MineTable :height="'calc(100% - 410px)'" :maxHeight="'calc(100vh - 565px)'" :minHeight="'300px'" :width="'calc(100vw - 775px)'" :key="'resolve'" >
             <template #body>
                 <div class="page-resolve-computed mt-2 flex flex-col flex-wrap">
                     <h3 class="px-5 py-1">计算设置</h3>
@@ -58,7 +58,7 @@
                     </div>
                 </div>
             </template>
-        </ExchangeTable>
+        </MineTable>
     </div>
 </template>
 <script setup lang="ts">
@@ -66,6 +66,7 @@
 </script>
 <style scoped>
     .page-resolve-table{
+        height: 100%;
         .page-resolve-computed{
             height: 335px;
             background-color: #fff;

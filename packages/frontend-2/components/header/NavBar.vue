@@ -1,6 +1,7 @@
 <template>
   <nav
     class="fixed top-0 h-14 max-w-full w-full transition z-20 bg-blue-500"
+    style="font-family: 'PingFang Regular';"
   >
     <div class="px-4">
       <div class="flex items-center h-14 transition-all justify-between">
@@ -11,12 +12,17 @@
           <div
             v-for="(item, index) in topNavigation"
             :key="index"
-            :class="`text-base font-semibold pb-3 pt-2 mt-3 rounded-t-lg px-3 md:px-3 lg:px-6 truncate ${
+            :class="`flex flex-row items-center text-base pb-3 pt-2 mt-3 rounded-t-lg px-3 md:px-3 lg:px-6 truncate ${
               active === item.index ? 'bg-white text-blue-600' : 'text-white'
             } ${item.disabled ? 'cursor-pointer' : 'cursor-no-drop'}`"
             @click="handleSelect(item)"
           >
-            {{ item.title }}
+            <svg class="icon" aria-hidden="true" style="font-size: 24px;">
+              <use :xlink:href="active === item.index ? item.activeIcon : item.icon"></use>
+            </svg>
+            <span class="indent-1">
+              {{ item.title }}
+            </span>
           </div>
         </div>
         <div>
@@ -44,7 +50,8 @@ import { isMobileDevice } from '~~/lib/common/helpers/utils'
 const router = useRouter()
 const { activeUser } = useActiveUser()
 const tourState = useTourStageState()
-const active = ref(3)
+// const active = ref(3)
+const active = useNavActive();
 console.log(isMobileDevice())
 
 if (isMobileDevice()) {

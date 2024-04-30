@@ -182,4 +182,5 @@ watch(search, (newVal) => {
 })
 
 watch(queryLoading, (newVal) => (showLoadingBar.value = newVal))
+
 </script>

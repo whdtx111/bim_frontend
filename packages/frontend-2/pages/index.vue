@@ -9,5 +9,11 @@ definePageMeta({
   middleware: ['dashboard-redirect']
 })
 
+const navActive = useState('navActive');
+
 const { isLoggedIn } = useActiveUser()
+
+onMounted(() => {
+  navActive.value = 1;
+})
 </script>

@@ -584,6 +584,7 @@ const classSubmit = (val: any) => {
           alikeJson[item[header]] = [item]
         }
       })
+      console.log('alikeJson:', alikeJson);
       result = Object.values(alikeJson).reduce((acc: any, curr: any) => {
         shrinkList.value[curr.id] = false
         const titleName = `${headerName}： ${curr[0][header]}`

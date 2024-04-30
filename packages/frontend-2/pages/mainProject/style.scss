@@ -1,0 +1,30 @@
+.page-mainProj{
+    height: calc(100vh - 56px);
+    min-height: 800px;
+    :deep(&-tabs){
+        font-family: 'PingFang Regular';
+        height: 100%;
+        & > .el-tabs__header{
+            box-shadow: 1px 0px 10px 1px rgba(0, 0, 0, 0.12);
+        }
+        & > .el-tabs__content{
+            height: 100%;
+            h2{
+                font-size: 28px;
+            }
+            h3{
+                font-size: 20px;
+                font-family: 'PingFang Semibold';
+            }
+        }
+        .el-tabs__item{
+            padding-top: 8px;
+            height: auto;
+        }
+        .el-tabs__nav-scroll{
+            .el-tabs__active-bar{
+                display: none;
+            }
+        }
+    }
+}

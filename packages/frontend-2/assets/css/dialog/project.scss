@@ -68,16 +68,27 @@
             border-bottom: 1px solid rgb(217, 217, 217);
         }
     }
-    &-rotate{
-        // animation: i-rotate 0.5s both;
-        transform: rotate(180deg);
+
+    &-rotate0{
+        animation: i-rotate0 0.5s both;
     }
-    @keyframes i-rotate{
-        0%{
-            transform: rotate(0deg);
-        }
+    
+    &-rotate180{
+        animation: i-rotate180 0.5s both;
+    }
+
+    @keyframes i-rotate180{
         100%{
             transform: rotate(180deg);
+        }
+    }
+
+    @keyframes i-rotate0{
+        0%{
+            transform: rotate(180deg);
+        }
+        100%{
+            transform: rotate(0deg);
         }
     }
 }

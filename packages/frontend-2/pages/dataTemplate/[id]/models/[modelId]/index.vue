@@ -1,7 +1,7 @@
 <template>
-    <div>
-        <div class="page-template mt-half-3 pd-1 flex items-center">
-            <h3>模板元数据表</h3>
+    <div style="padding-top: 56px;">
+        <div class="page-template pd-1 flex items-center">
+            <h3>数据模板</h3>
             <el-select v-model="tableSpecies" style="width: 160px;margin-right: 12px;">
                 <el-option
                     v-for="item in options"
@@ -13,9 +13,6 @@
             <div class="page-template-icons">
                 <span class="page-template-icon">
                     <i class="iconfont icon-wenjian-daoru"></i>
-                </span>
-                <span class="page-template-icon">
-                    <i class="iconfont icon-bianji"></i>
                 </span>
                 <span class="page-template-icon">
                     <i class="iconfont icon-quanxian"></i>
@@ -31,17 +28,17 @@
             class="page-template-tabs"
             :tab-position="'bottom'"
         >
-            <el-tab-pane label="数据交换模板" name="first">
-                <div class="page-template-container flex flex-row flex-nowrap">
-                    <ExchangeMenu />
-                    <ExchangeTable :key="'exchange'" />
-                </div>
-            </el-tab-pane>
-            <el-tab-pane label="工程分解结构" name="second" :style="{ marginLeft: '5px' }">
+            <el-tab-pane label="工程分解结构" name="first">
                 <div class="page-template-resolve flex flex-row flex-nowrap">
                     <ResolveMenu />
                     <ResolveList />
                     <ResolveTable />
+                </div>
+            </el-tab-pane>
+            <el-tab-pane label="数据交换模板" name="second" :style="{ marginLeft: '5px' }">
+                <div class="page-template-exchange flex flex-row flex-nowrap ml-1">
+                    <ExchangeMenu />
+                    <MineTable :key="'exchange'" :width="'calc(100vw - 390px)'" :maxHeight="'calc(100vh - 222px)'" />
                 </div>
             </el-tab-pane>
         </el-tabs>
@@ -51,6 +48,8 @@
     definePageMeta({
         layout: 'fullscreen'
     })
+
+    const navActive = useState('navActive');
 
     const tableSpecies = ref('梁统计表');
 
@@ -62,7 +61,7 @@
     const activeName = ref('first');
 
     onMounted(() => {
-
+        navActive.value = 3;
     });
 </script>
 <style scoped>
@@ -89,6 +88,15 @@
             line-height: 35px;
             font-weight: bold;
         }
+        &-exchange, &-resolve{
+            height: 100%;
+        }
+        &-exchange{
+            min-width: 800px;
+        }
+        &-resolve{
+            min-width: 500px;
+        }
         &-tabs{
             :deep(.el-tabs__nav){
                 border: none;
@@ -98,28 +106,29 @@
                 border: none;
             }
             :deep(.el-tabs__content){
+                height: calc(100vh - 156px);
+                min-height: 800px;
                 overflow: visible;
+                .el-tab-pane{
+                    height: 100%;
+                }
             }
             :deep(.el-tabs__item){
                 margin-left: 10px;
                 border-top: none!important;
                 border-bottom-right-radius: 10px;
                 border-bottom-left-radius: 10px;
-                background-color: #fff;
+                border-color: rgba(211, 215, 221, 1);
+                background-color: rgba(230, 234, 239, 1);
             }
             :deep(.is-active){
                 color: #000;
-                border-color: rgba(211, 215, 221, 1);
-                background-color: rgba(230, 234, 239, 1);
+                background-color: #fff;
             }
         }
     }
 
     .pd-1{
         padding: 1rem;
-    }
-
-    .mt-half-3{
-        margin-top: 3.5rem;
     }
 </style>
