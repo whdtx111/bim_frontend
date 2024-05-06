@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "40171567",
+      "name": "图纸",
+      "font_class": "tuzhiziliao",
+      "unicode": "e69b",
+      "unicode_decimal": 59035
+    },
+    {
       "icon_id": "39986035",
       "name": "工程主数据-选中",
       "font_class": "gongchengzhushuju-xuanzhong",

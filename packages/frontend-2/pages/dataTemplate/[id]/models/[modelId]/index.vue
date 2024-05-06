@@ -36,7 +36,7 @@
                 </div>
             </el-tab-pane>
             <el-tab-pane label="数据交换模板" name="second" :style="{ marginLeft: '5px' }">
-                <div class="page-template-exchange flex flex-row flex-nowrap ml-1">
+                <div class="page-template-exchange flex flex-row flex-nowrap">
                     <ExchangeMenu />
                     <MineTable :key="'exchange'" :width="'calc(100vw - 390px)'" :maxHeight="'calc(100vh - 222px)'" />
                 </div>

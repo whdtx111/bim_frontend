@@ -1,7 +1,13 @@
 <template>
     <div class="page-exchange flex flex-col flex-nowrap justify-between">
         <div class="page-exchange-tree flex-1">
-            <h3>数据交换模板表</h3>
+            <div>
+                <h3 class="inline-block">数据交换模板表</h3>
+                <span class="cursor-pointer inline-block float-right hover:text-primary" @click="handleTemplateDialog">
+                    <i class="iconfont icon-tianjia"></i>
+                    新建
+                </span>
+            </div>
             <MineTree 
                 :data="treeData"
                 node-key="id"
@@ -24,8 +30,8 @@
                     表格位置
                 </div>
                 <div class="page-exchange-attribute-content">
-                    <span>节段梁</span>
-                    <el-input v-model="position" style="width: 120px" />
+                    <span>{{ templateInfo.position }}</span>
+                    <el-input v-model="templateInfo.content" style="width: 120px" />
                 </div>
             </div>
             <div class="page-exchange-attribute-item">
@@ -34,7 +40,7 @@
                 </div>
                 <div class="page-exchange-attribute-content border-bottom-solid">
                     <span>查看模板</span>
-                    <el-select v-model="tableInfo.template" style="width: 120px" placeholder=" ">
+                    <el-select v-model="templateInfo.template" style="width: 120px" placeholder=" ">
                         <el-option
                             v-for="item in options"
                             :key="item.value"
@@ -45,11 +51,11 @@
                 </div>
                 <div class="page-exchange-attribute-content border-bottom-solid">
                     <span>查看名称</span>
-                    <span>{{ tableInfo.name }}</span>
+                    <span>{{ templateInfo.name }}</span>
                 </div>
                 <div class="page-exchange-attribute-content">
                     <span>编辑人</span>
-                    <span>{{ tableInfo.editor }}</span>
+                    <span>{{ templateInfo.editor }}</span>
                 </div>
             </div>
             <div class="page-exchange-attribute-item">
@@ -92,6 +98,13 @@
       v-model:paramVisible="showParamDialog"
       :id="paramDialogId"
     />
+    <DialogTemplateDialog
+      v-if="showTemplateDialog"
+      ref="templateDialog"
+      v-model:templateVisible="showTemplateDialog"
+      @add-item="handleAddItem"
+      :templates="templates"
+    />
 </template>
 <script setup lang="ts">
     import { FetchService } from '~~/lib/server/fetch/service'
@@ -99,18 +112,23 @@
     import { isArray } from 'lodash-es'
 
     const fetchService = new FetchService()
-    const position = ref('BOQ')
 
-    const tableInfo = ref({
+    const { $eventBus } = useNuxtApp();
+
+    const templateInfo = ref({
+        position: '-',
+        content: '',
         template: '',
-        name: '',
-        editor: 'Liuweijia'
+        name: '-',
+        editor: '-'
     })
 
     const showMetaDialog = ref<boolean>(false);
     const showPropDialog = ref<boolean>(false);
     const showProjectDialog = ref<boolean>(false);
+    const showTemplateDialog = ref<boolean>(false);
     const treeData = ref<any>([]);
+    const templates = ref<any>([]);
     // const showParamDialog = ref<boolean>(true);
     const showParamDialog = useState('showParamDialog', () => false);
     const paramDialogId = useState('paramDialogId', () => '');
@@ -119,14 +137,12 @@
     const propDialog = ref();
     const projectDialog = ref();
     const paramDialog = ref();
+    const templateDialog = ref();
     const tree = ref();
 
     let folders: any = [];
 
-    const options: { label: string, value: string }[] = [
-        { label: '混凝土', value: '混凝土' },
-        { label: '钢筋', value: '钢筋' }
-    ]
+    const options = ref<{ label: string, value: string }[]>([]);
 
     const handleMetaDialogShow = () => {
         showMetaDialog.value = true;
@@ -138,6 +154,14 @@
 
     const handleProjectDialogShow = () => {
         showProjectDialog.value = true;
+    }
+
+    const handleMenuDialog = () => {
+
+    }
+
+    const handleTemplateDialog = () => {
+        showTemplateDialog.value = true;
     }
 
     const extractTreeNode = (folder: any = [], data: any = {}) => {
@@ -168,12 +192,25 @@
         console.log('node:', node);
     }
 
+    const handleAddItem = (item: any) => {
+
+    }
+
     watch(showMetaDialog, (newVal) => {
         console.log('showMetaDialog:', newVal);
     })
 
+    watch(() => showTemplateDialog.value, (newVal) => {
+        if(newVal === true){
+            tree.value.getAllParentNodes();
+        }
+    })
+
     onMounted(() => {
         treeData.value = data;
+        ($eventBus as any).on('changeInfo', (info = {}) => {
+            templateInfo.value = info as any;
+        });
         fetchService.get('/sp/template/getTemplateList.do', {
                 branchId: 'a92956eb43'
         }).then((res: any) => {

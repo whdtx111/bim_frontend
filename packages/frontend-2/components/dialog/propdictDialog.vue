@@ -23,12 +23,12 @@
              class="text-black"
              >
                 <el-row>
-                    <el-col :span="7">
+                    <el-col :span="6">
                         <el-form-item label="属性名称" prop="name" required>
                             <el-input v-model="formValue.name" size="default" placeholder="输入名称" />
                         </el-form-item>
                     </el-col>
-                    <el-col :span="5">
+                    <el-col :span="6">
                         <el-form-item label="版本" prop="version">
                             <el-input v-model="formValue.version" size="default" placeholder="输入版本" />
                         </el-form-item>
@@ -121,7 +121,7 @@
         version: '',
         desc: '',
         category: '',
-        unit: '',
+        unit: 'N/A',
         type: '',
         bim: '',
         params: '',
@@ -251,8 +251,20 @@
 
     const unit = [
         {
-            label: '',
-            value: ''
+            label: 'N/A',
+            value: 'N/A'
+        },
+        {
+            label: 'ml',
+            value: 'ml'
+        },
+        {
+            label: 'm2',
+            value: 'm2'
+        },
+        {
+            label: 'm3',
+            value: 'm3'
         }
     ]
 

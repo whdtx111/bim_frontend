@@ -1,0 +1,33 @@
+.page-dialog-template{
+    width: auto;
+    max-width: 80%;
+    min-width: 600px;
+    &-step{
+        font-family: 'PingFang Regular';
+    }
+    .left{
+        width: 250px;
+        height: 500px;
+        border-radius: 10px;
+        border: 1px solid #b1b3b8;
+    }
+    .right{
+        width: calc(100% - 250px);
+        height: 500px;
+        border-radius: 10px;
+        border: 1px solid #b1b3b8;
+        margin-left: 10px;
+    }
+    &-table{
+        height: 100%;
+    }
+}
+
+.page-dialog-templateDict{
+    width: auto;
+    max-width: 70%;
+    min-width: 960px;
+    .el-dialog__body{
+        padding: 10px 20px!important;
+    }
+}

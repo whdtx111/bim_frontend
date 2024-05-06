@@ -10,7 +10,7 @@
                     placeholder="搜索"
                     suffix-icon="Search"
                 />
-                <span class="cursor-pointer hover:text-primary">
+                <span class="cursor-pointer hover:text-primary" @click="handlePartShow">
                     <i class="iconfont icon-tianjia align-middle"></i>
                     <span style="font-size: 12px;"> 新增</span>
                 </span>
@@ -27,10 +27,10 @@
                 :data="treeData"
                 ref="tree"
                 node-key="id"
-                :default-expanded-keys="[1]"
                 empty-text="请选择部位"
                 style="padding: 0 10px;border-top: 1px solid #d4d4d4;font-family: 'PingFang Regular';"
                 class="overflow-y-scroll px-2 flex-1"
+                :default-expand-all="true"
             >
                 <template #default="scope">
                     <div
@@ -39,8 +39,8 @@
                     >
                         <i class="iconfont icon-biaoqian101" v-if="scope.node.level === 1 && scope.node.expanded"></i>
                         <i class="iconfont icon-biaoqian101" v-if="scope.node.level === 1 && !scope.node.expanded"></i>
-                        <i class="iconfont icon-jian" v-if="scope.node.level === 2 && scope.node.expanded"></i>
-                        <i class="iconfont icon-jia" v-if="scope.node.level === 2 && !scope.node.expanded"></i>
+                        <i class="iconfont icon-jia" v-if="scope.node.level === 2 && scope.node.expanded"></i>
+                        <i class="iconfont icon-jian" v-if="scope.node.level === 2 && !scope.node.expanded"></i>
                         {{ scope.node.label }}
                     </div>
                 </template>
@@ -136,6 +136,12 @@
       v-model:propdictVisible="showPropdictDialog"
       @add-item="handleTableAdd"
     />
+    <DialogPartDialog
+      v-if="showPartDialog"
+      ref="partDialog"
+      v-model:partVisible="showPartDialog"
+      @add-item="handleNodeAdd"
+    />
 </template>
 <script setup lang="ts">
     import { list } from './config';
@@ -149,8 +155,11 @@
     const activeRow = ref<number>(-1);
     const isEdit = ref<boolean>(false);
     const showPropdictDialog = ref<boolean>(false);
+    const showPartDialog = ref<boolean>(false);
+    const dialogVisible = ref<boolean>(false);
     const treeData = ref();
     const propDictDialog = ref();
+    const partDialog = ref();
 
     const tableData: any = ref([]);
 
@@ -159,22 +168,52 @@
     }
 
     const handleNodeClick = (scope: any) => {
-
+        const node = scope.node;
+        if(!node.isLeaf){
+            return;
+        }
+        console.log('scope:', scope);
+        menuWbs.child_id = scope.node.data.id;
+        const { list_id, child_id } = menuWbs;
+        tableData.value = menuWbs.list[list_id][child_id].props;
     }
 
     const handleDictShow = () => {
         showPropdictDialog.value = true;
+        console.log('menu_id:', menuWbs.menu_id, 'list_id:', menuWbs.list_id);
+    }
+
+    const handlePartShow = () => {
+        showPartDialog.value = true;
     }
 
     const handleTableAdd = (item = {}) => {
         console.log('item:', item);
-        tableData.value.push(item);
+        const { list_id = '', child_id = 0 } = menuWbs;
+        menuWbs.list[list_id][child_id].props.push({ ...item, list_id, child_id });
+        tableData.value = menuWbs.list[list_id][child_id].props;
+    }
+
+    // 属性新增
+    const handleNodeAdd = (item = {}) => {
+        console.log('node:', item, 'menuWbs:', menuWbs);
+        const { list_id = '', child_id = 0, menu_id = 0 } = menuWbs;
+        const props = menuWbs.list[list_id];
+        let len = props.length - 1 >= 0 ? props.length - 1 : 0;
+        const last = props[len] || { label: item.name, props: [], id: 0 };
+        console.log('last:', last, 'props:', props, 'child:', menuWbs.list[list_id]);
+        menuWbs.list[list_id].push({ label: item.name, props: [], id: (last.id || 0) + 1 })
+        treeData.value = [
+            {   
+                label: menuWbs.list_name,
+                children: menuWbs.list[list_id]
+            }
+        ];
     }
 
     onMounted(() => {
         // treeData.value = list;
         ($eventBus as any).on('getList', (arr: string[] = []) => {
-            console.log('name:', arr[0], 'title:', arr[1]);
             treeData.value = [
                 {
                     label: arr[1],

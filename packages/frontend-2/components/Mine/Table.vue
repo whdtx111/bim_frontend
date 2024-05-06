@@ -99,7 +99,7 @@
                             <span class="editable-row">{{ item.label }}</span>
                             <el-popover
                                 v-if="showScreen"
-                                v-model:visible="visible[item.label]"
+                                v-model:visible="visible[item.prop]"
                                 placement="top"
                                 :width="400"
                                 trigger="click"
@@ -109,9 +109,9 @@
                                         <Filter />
                                     </el-icon>
                                 </template>
-                                <el-form ref="formRef" :model="form[item.label]" label-width="80px">
+                                <el-form ref="formRef" :model="form[item.prop]" label-width="80px">
                                     <el-form-item label="排序：">
-                                        <el-radio-group v-model="form[item.label].sortType">
+                                        <el-radio-group v-model="form[item.prop].sortType">
                                             <el-radio label="1">升序</el-radio>
                                             <el-radio label="2">降序</el-radio>
                                         </el-radio-group>
@@ -120,10 +120,10 @@
                                         <el-row>
                                             <el-col :span="6">
                                                 <el-select
-                                                    v-model="form[item.label].inputType"
+                                                    v-model="form[item.prop].inputType"
                                                     placeholder="请选择"
                                                     :teleported="false"
-                                                    @change="setSelector(item.label)"
+                                                    @change="setSelector(item.prop)"
                                                 >
                                                     <el-option label="包含" value="1" />
                                                     <el-option label="不包含" value="2" />
@@ -133,8 +133,8 @@
                                             </el-col>
                                             <el-col :span="17" :offset="1">
                                                 <el-input
-                                                    v-model="form[item.label].keyword"
-                                                    @input="setSelector(item.label)"
+                                                    v-model="form[item.prop].keyword"
+                                                    @input="setSelector(item.prop)"
                                                 />
                                             </el-col>
                                         </el-row>
@@ -144,20 +144,20 @@
                                             class="flex flex-col border border-inherit w-full p-2 max-h-40 transition simple-scrollbar overflow-y-auto"
                                         >
                                             <el-checkbox
-                                                v-model="checkAll[item.label]"
-                                                :indeterminate="isIndeterminate[item.label]"
+                                                v-model="checkAll[item.prop]"
+                                                :indeterminate="isIndeterminate[item.prop]"
                                                 label="全选"
-                                                @change="(val: any) => handleCheckAllChange(val, item.label)"
+                                                @change="(val: any) => handleCheckAllChange(val, item.prop)"
                                                 >
                                                 全选
                                             </el-checkbox>
                                             <el-checkbox-group
-                                                v-model="form[item.label].typeList"
+                                                v-model="form[item.prop].typeList"
                                                 class="flex flex-col"
-                                                @change="(val: any) => changeChecked(val, item.label)"
+                                                @change="(val: any) => changeChecked(val, item.prop)"
                                                 >
                                                 <el-checkbox
-                                                    v-for="(i, index) in groupList[item.label]"
+                                                    v-for="(i, index) in groupList[item.prop]"
                                                     :key="index"
                                                     :label="i"
                                                 >
@@ -168,11 +168,11 @@
                                         </div>
                                     </el-form-item>
                                     <el-form-item>
-                                        <el-button type="primary" @click="onSubmit(formRef, item.label)">
+                                        <el-button type="primary" @click="onSubmit(formRef, item.prop)">
                                             确定
                                         </el-button>
                                         <el-button @click="reset(item)">重置</el-button>
-                                        <el-button @click="visible[item.label] = false">取消</el-button>
+                                        <el-button @click="visible[item.prop] = false">取消</el-button>
                                     </el-form-item>
                                 </el-form>
                             </el-popover>
@@ -279,6 +279,7 @@
     import "~/assets/css/popper/table.scss";
     import type { FormInstance, TableInstance } from 'element-plus'
     import { Excel, ExcelInfo, ExcelColumn } from './excel';
+    import { Json, JsonInfo, JsonColumn } from './json';
 
     interface Position{
         row: number;
@@ -344,13 +345,35 @@
     const tableData = useModelTableData().value;
 
     // 表单数据的备份
-    let originData:ExcelInfo = {
+    let originData:ExcelInfo | JsonInfo = {
         sheetName: '',
         columnName: [],
         rowData: []
     };
 
     const uploadChange = async (file: any) => {
+        console.log('file.raw:', file.raw);
+        if(file.raw?.type === 'application/json'){
+            const json = new Json(file.raw);
+            const res = await json.extractJsonToList();
+            console.log('res:', res);
+            tableData.filterHeader = res.columnName;
+            tableData.tableList = res.rowData;
+            originData = { ...res };
+            res.columnName.map(({ prop }) => {
+                visible.value[prop] = false;
+                form.value[prop] = {
+                    sortType: '',
+                    inputType: '',
+                    keyword: '',
+                    typeList: []
+                }
+                checkAll.value[prop] = false;
+            })
+            showTable.value = true;
+            rowCount.value = res.rowData?.length;
+            return;
+        }        
         // 表头字段数组
         if (file.raw?.type !== 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
             && file.raw?.type !== 'application/vnd.ms-excel') {
@@ -371,22 +394,18 @@
             console.log('res:', res);
             originData = { ...res };
 
-            res.columnName.map(({ label }) => {
-                visible.value[label] = false;
-                form.value[label] = {
+            res.columnName.map(({ prop }) => {
+                visible.value[prop] = false;
+                form.value[prop] = {
                     sortType: '',
                     inputType: '',
                     keyword: '',
                     typeList: []
                 }
-                checkAll.value[label] = false;
+                checkAll.value[prop] = false;
             })
             showTable.value = true;
             rowCount.value = res.rowData?.length;
-            // nextTick(() => {
-            //     console.log('table:', table.value);
-            //     table.value.doLayout();
-            // })
         } catch (err) {
             console.log(err);
         }
@@ -481,7 +500,7 @@
         sortClose(item.dataKey);
         let formValue: any = {};
         tableData.filterHeader.map((item: any) => {
-            formValue[item.label] = {
+            formValue[item.prop] = {
                 sortType: '',
                 keyword: '',
                 inputType: '',
@@ -529,7 +548,7 @@
     const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
         // if (!formEl) return
         // 点击提交时 过滤
-        console.log('dataKey:', dataKey);
+        console.log('dataKey:', dataKey, 'formData:', form.value);
         const formData = form.value;
         const { sortType, keyword, inputType, typeList } = formData[dataKey];
         const isKeyword = isNonEmptyString(keyword);
@@ -826,8 +845,32 @@
     onMounted(() => {
         console.log('columns:', columns);
         ($eventBus as any).on('changeColumn', (cols = []) => {
+            showTable.value = true;
             console.log('cols:', cols);
-            tableData.filterHeader = cols;
+            const columns = cols.map((item: any) => {
+                return { prop: item.value, label: item.value, value: item.value, name: item.value, type: 'input', editable: false }
+            })
+            columns.map(({ prop }) => {
+                visible.value[prop] = false;
+                form.value[prop] = {
+                    sortType: '',
+                    inputType: '',
+                    keyword: '',
+                    typeList: []
+                }
+                checkAll.value[prop] = false;
+            })
+            originData.columnName = columns as any;
+            tableData.filterHeader = columns;
+        })
+        console.log('eventBus:', $eventBus);
+        ($eventBus as any).on('changeRow', (rows = []) => {
+            const data = toRaw(rows);
+            showTable.value = true;
+            console.log('data:', data);
+            originData.rowData = data as any;
+            tableData.tableList = data;
+            rowCount.value = rows?.length;
         })
     });
 </script>

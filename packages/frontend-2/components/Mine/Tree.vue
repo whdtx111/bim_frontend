@@ -160,13 +160,14 @@
     // 获取所有非叶子节点的数据
     const getAllParentNodes = () => {
         const nodes = tree.value.store.nodesMap;
+        console.log('treeData:', treeData.value);
         const res = [];
         for(const key of Object.keys(nodes)){
             if(!nodes[key].isLeaf){
                 res.push(nodes[key]);
             }
         }
-        parentNodes.value = res;
+        return res;
     }
 
     // 将某一个节点移动到某个父节点中
@@ -272,7 +273,7 @@
         move(){
             action.value = 'move';
             visible.value = true;
-            getAllParentNodes();
+            parentNodes.value = getAllParentNodes();
         },
         // 删除树节点
         delete(){
@@ -329,7 +330,8 @@
     })
     
     defineExpose({
-        showContextMenu
+        showContextMenu,
+        getAllParentNodes
     })
 </script>
 <style scoped>

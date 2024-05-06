@@ -334,6 +334,7 @@ async function getTreeList(resourceId: string) {
     resourceId,
     streamId: projectId.value
   }
+  console.log('params:', params);
   elemntList = {}
   const body = await getCategoryTreeList(params)
   const data: TreeNode[] = body.data

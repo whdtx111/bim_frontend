@@ -361,6 +361,7 @@ function setupViewerMetadata(params: {
   viewer: Viewer
 }): InitialSetupState['viewer']['metadata'] {
   const { viewer } = params
+  console.log('world params:', params)
 
   const worldTree = shallowRef(undefined as Optional<WorldTree>)
   const availableFilters = shallowRef(undefined as Optional<PropertyInfo[]>)

@@ -1,5 +1,6 @@
 .page-dialog-project{
     width: 960px;
+    font-family: 'PingFang Regular';
     .el-dialog__header{
         padding: 15px 20px;
         margin: 0;
@@ -15,6 +16,9 @@
             border: 1px solid rgb(217, 217, 217);
             margin: 0 2px;
         }
+        .page-dialog-project-center{
+            height: 400px;
+        }
         .page-dialog-project-item{
             padding: 0px 10px;
             height: 100%;
@@ -22,10 +26,6 @@
         .page-dialog-project-left{
             .page-dialog-project-left-item{
                 color: #000;
-                border-bottom: 1px solid rgb(217, 217, 217);
-                &:hover{
-                    background-color: rgba(244, 247, 249, 1);
-                }
             }
         }
     }

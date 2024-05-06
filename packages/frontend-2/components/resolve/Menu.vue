@@ -29,7 +29,6 @@
             :data="treeData"
             ref="tree"
             node-key="id"
-            :default-expanded-keys="[2, 3]"
             empty-text="暂无数据，请点击上方新建按钮"
             style="padding: 0 10px;max-height: calc(100% - 80px);margin-top: 5px;font-family: 'PingFang Regular';"
             class="overflow-y-scroll"
@@ -60,6 +59,7 @@
     import { data } from './config';
 
     const { $eventBus } = useNuxtApp();
+    const wbsContext = useWbsContext().value;
 
     const resolveName = ref<string>('');
 
@@ -79,6 +79,9 @@
             return;
         }
         const name = node.data.name;
+        wbsContext.menu_id = node.parent.data.id;
+        wbsContext.list_id = node.data.name;
+        wbsContext.list_name = node.data.label;
         console.log('node:', node, 'parent:', node.data.label);
         ($eventBus as any).emit('getList', [name, node.data.label]);
     }
