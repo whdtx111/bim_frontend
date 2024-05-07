@@ -84,6 +84,10 @@ onMounted(async () => {
 
   viewer.resize()
   viewer.on(ViewerEvent.Contextmenu, onRightClick)
+
+  tourStage.value.isShowDWG = false
+  viewer.cameraController.setViewCanonical('3d', true)
+
   // Not needed
   // viewer.cameraHandler.onWindowResize()
 })
