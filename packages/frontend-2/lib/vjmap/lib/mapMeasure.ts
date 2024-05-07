@@ -1,6 +1,17 @@
+/* eslint-disable no-constant-condition */
+/* eslint-disable @typescript-eslint/restrict-template-expressions */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import vjmap, { Map } from 'vjmap'
-import { sleep } from '#vjmap/utils/ui'
+import { sleep, getInput } from '#vjmap/utils/ui'
 import { getMapSnapPoints } from './snap'
+import { useAppStore } from '#vjmap/store/app'
+const app = useAppStore()
+
 let snapObj: any // 设置的捕捉的实体
 let curMeasureCmd: string // 当前测量命令
 
@@ -31,6 +42,9 @@ export async function runMeasureCmd(map: Map, cmd: string) {
     case 'measureCancel':
       await measureCancel(map)
       break
+    case 'calibration':
+      await calibration(map)
+      break
   }
 }
 
@@ -42,6 +56,93 @@ const measureCancel = async (map: Map) => {
   map.fire('keyup', { keyCode: 27 })
   await sleep(100)
   map.setIsInteracting(false) // 没有进行交互操作了
+}
+
+//进行长度的标定
+const calibration = async (map: Map) => {
+  let isDrawing = false
+  const line = await vjmap.Draw.actionDrawLineSting(map, {
+    pointCount: 2, //仅仅允许绘制一条直线
+    api: {
+      getSnapFeatures: snapObj //要捕捉的数据项在后面，通过属性features赋值
+    },
+    updatecoordinate: (e: any) => {
+      if (!e.lnglat) return
+      isDrawing = true
+      const co = map.fromLngLat(e.feature.coordinates[e.feature.coordinates.length - 1])
+      let html = `【单位标定】当前坐标:<span style="color: #ff0000"> ${co.x.toFixed(
+        2
+      )}, ${co.y.toFixed(2)}</span>`
+      if (e.feature.coordinates.length == 1) {
+        html += '<br/>请指定要测量的第一点的坐标位置'
+      } else {
+        const len = e.feature.coordinates.length
+        html += `<br/>按Alt键取捕捉; Ctrl键启用正交; 退格键删除上一个点`
+        html += `<br/>距上一点距离: <span style="color: #ff0000">${getDist(map, [
+          e.feature.coordinates[len - 2],
+          e.feature.coordinates[len - 1]
+        ])}</span>`
+        html += `;  当前总的距离: <span style="color: #ff0000">${getDist(
+          map,
+          e.feature.coordinates
+        )}</span>`
+      }
+      setPopupText(html, map)
+    },
+    contextMenu: (e: any) => {
+      console.log(e.event.originalEvent)
+      new vjmap.ContextMenu({
+        event: e.event.originalEvent,
+        theme: 'dark', //light
+        width: '250px',
+        items: [
+          {
+            label: '确认',
+            onClick: () => {
+              // 给地图发送Enter键消息即可取消，模拟按Enter键
+              map.fire('keyup', { keyCode: 13 })
+              setPopupText('', map)
+            }
+          },
+          {
+            label: '取消',
+            onClick: () => {
+              // 给地图发送ESC键消息即可取消，模拟按ESC键
+              map.fire('keyup', { keyCode: 27 })
+              setPopupText('', map)
+            }
+          },
+          {
+            label: '删除上一个点',
+            onClick: () => {
+              // 给地图发送退格键Backspace消息即可删除上一个点，模拟按Backspace键
+              map.fire('keyup', { keyCode: 8 })
+            }
+          }
+        ]
+      })
+    }
+  })
+  if (line.cancel) {
+    setPopupText('', map)
+    return {
+      cancel: true,
+      exit: isDrawing === false // 如果还没有绘制，就取消的话，就结束测距
+    } // 取消操作
+  }
+  const input = await getInput('输入', '请输入实际距离(单位m)')
+  if (input) {
+    const mapDis = vjmap.Math2D.lineDist(
+      map.fromLngLat(line.features[0].geometry.coordinates)
+    )
+    const realDistence = parseInt(input?.toString())
+    app.setScale(realDistence / mapDis)
+  }
+  setPopupText('', map)
+  return {
+    cancel: true,
+    exit: isDrawing === false // 如果还没有绘制，就取消的话，就结束测距
+  } // 取消操作
 }
 
 let popup: vjmap.Popup | null
@@ -246,6 +347,8 @@ const addMarkersToLine = (
 // 得到距离值
 const getDist = (map: Map, coordinates: Array<[number, number]>) => {
   let result = vjmap.Math2D.lineDist(map.fromLngLat(coordinates))
+  //TODO: 这里需要给距离值增加一个标定转换
+  result = result * app.getScale()
   let unit = 'm'
   if (result >= 1000) {
     result /= 1000

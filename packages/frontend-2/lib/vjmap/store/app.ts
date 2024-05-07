@@ -1,3 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { defineStore } from 'pinia'
 import { APP_ID_KEY } from './keys'
 import vjmap, { GeoPoint } from 'vjmap'
@@ -67,6 +70,7 @@ export const useAppStore = defineStore(APP_ID_KEY, {
       curVersion: '',
       curWorkspace: '', // 当前工作区名称，如果为空则是默认的工作区
       curWorkspaceAlias: '', // / 当前工作区别名
+      scales: {}, // 地图缩放比例 默认单位m
       mapInfos: {},
       myMapIds: [], // 我上传的图形
       myViewPorts: {}, // 我保存的视口信息
@@ -94,7 +98,7 @@ export const useAppStore = defineStore(APP_ID_KEY, {
     },
     getVerInfo(prefix?: string) {
       let v = ''
-      if (this.curVersion != 'v1') {
+      if (this.curVersion !== 'v1') {
         v = this.curVersion ?? ''
       }
       if (v) {
@@ -102,6 +106,20 @@ export const useAppStore = defineStore(APP_ID_KEY, {
       } else {
         return ''
       }
+    },
+    getScale() {
+      const key = this.curMapId + '_' + this.curVersion
+      const scales = this.scales as any
+      console.log('scales', scales, key)
+      if (scales[key] === undefined) {
+        scales[key] = 1
+      }
+      return scales[key]
+    },
+    setScale(scale: number) {
+      const key = this.curMapId + '_' + this.curVersion
+      const scales = this.scales as any
+      scales[key] = scale
     },
     saveViewPort(viewInfo: ViewPortInfo) {
       const key = `${viewInfo.mapId}_${viewInfo.version}`
@@ -180,7 +198,6 @@ export const useAppStore = defineStore(APP_ID_KEY, {
       }
     }
   },
-
   /* 示例主要是把数据存localstorge, 实际工程项目中请保存至后台数据库中 */
   persist: {
     enabled: true,
@@ -204,7 +221,8 @@ export const useAppStore = defineStore(APP_ID_KEY, {
           'showMapContextMenu',
           'dataDisplayIdName',
           'myViewPorts',
-          'myAnnotataions'
+          'myAnnotataions',
+          'scales'
         ]
       }
     ]

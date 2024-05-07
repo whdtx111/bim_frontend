@@ -572,7 +572,7 @@ const clickIsStructure = () => {
       categoryTreeWidth.value = 9
     } else {
       categoryTreeWidth.value = lastCategoryTreeWidth
-      tourStage.value.isShowDWG = false
+      // tourStage.value.isShowDWG = false
     }
   }
   tourStage.value.isStructure = !tourStage.value.isStructure
