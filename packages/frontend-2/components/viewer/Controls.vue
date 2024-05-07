@@ -582,9 +582,9 @@ const clickIsShowDWG = () => {
   tourStage.value.isShowDWG = !tourStage.value.isShowDWG
   if (tourStage.value.isShowDWG) {
     if (tourStage.value.isStructure) {
-      lastCategoryTreeWidth = categoryTreeWidth.value
-      categoryTreeWidth.value = 9
-      tourStage.value.isStructure = !tourStage.value.isStructure
+      // lastCategoryTreeWidth = categoryTreeWidth.value
+      // categoryTreeWidth.value = 9
+      // tourStage.value.isStructure = !tourStage.value.isStructure
     }
   }
 }

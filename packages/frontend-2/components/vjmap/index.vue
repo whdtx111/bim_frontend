@@ -128,6 +128,7 @@ onMounted(async () => {
   }
   drawTool.value = useDrawTool(newMap)
   newMap.setMenu((event) => {
+    console.log('indexEvent', event.originalEvent)
     return new vjmap.ContextMenu({
       event: event.originalEvent,
       theme: 'light', //light
@@ -161,6 +162,12 @@ onMounted(async () => {
           type: 'submenu',
           label: '测量',
           items: [
+            {
+              label: '单位标定',
+              onClick: () => {
+                runMeasureCmd(newMap, 'calibration')
+              }
+            },
             {
               label: '测量距离',
               onClick: () => {
@@ -232,7 +239,7 @@ const getRevitElementId = (jsonString) => {
 
 <style scoped>
 #map-container {
-  width: 45vw;
+  width: 49vw;
   height: 88vh;
   margin-top: 110px;
   margin-right: 10px;

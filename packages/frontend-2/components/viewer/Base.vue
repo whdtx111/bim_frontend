@@ -62,7 +62,7 @@ watch(
   () => tourStage.value.isShowDWG,
   (newValue) => {
     vjShow.value = newValue
-    halfStyle.value = newValue ? { width: '55%' } : { width: '100%' }
+    halfStyle.value = newValue ? { width: '51%' } : { width: '100%' }
     nextTick(() => {
       if (vjData.value.map) {
         // console.log('bounds', vjData.value.map.getBounds())
