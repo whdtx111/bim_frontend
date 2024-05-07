@@ -109,6 +109,6 @@ graphql(`
 `)
 
 onMounted(() => {
-  navActive.value = 2;
+  navActive.value = 1;
 })
 </script>

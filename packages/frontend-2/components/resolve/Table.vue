@@ -68,7 +68,7 @@
     .page-resolve-table{
         height: 100%;
         .page-resolve-computed{
-            height: 335px;
+            height: 365px;
             background-color: #fff;
             h3{
                 font-family: 'PingFang Semibold';

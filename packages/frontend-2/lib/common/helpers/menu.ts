@@ -8,16 +8,10 @@ export const topNavigation = [
     icon: '#icon-xiangmuguanli-moren'
   },
   {
-    index: 2,
-    to: '/',
-    disabled: false,
-    title: '模型查看器'
-  },
-  {
     index: 3,
     to: '/',
-    disabled: true,
-    title: '数据模板',
+    disabled: false,
+    title: '数据交换',
     activeIcon: '#icon-shujujiaohuan-xuanzhong',
     icon: '#icon-shujujiaohuan-moren'
   },
