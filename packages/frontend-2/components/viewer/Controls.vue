@@ -143,11 +143,13 @@
       <!-- <ViewerCommentsDirectAddComment v-show="activeControl === 'comments'" /> -->
       <ViewerControlsButtonToggle
         v-if="!IsMobileDevice"
-        v-tippy="显示 / 隐藏图纸"
+        v-tippy="'显示 / 隐藏图纸'"
         :active="tourStage.isShowDWG"
         @click="clickIsShowDWG()"
       >
-        <ElIcon :size="20"><Tickets /></ElIcon>
+        <ElIcon :size="20">
+          <i class="iconfont icon-tuzhiziliao"></i>
+        </ElIcon>
       </ViewerControlsButtonToggle>
     </div>
     <!-- 底部按钮组 -->

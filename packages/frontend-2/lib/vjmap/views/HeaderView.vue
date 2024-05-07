@@ -78,7 +78,7 @@ const gotoVisual = () => {
 }
 
 .el-menu-bar {
-  justify-content: end;
+  justify-content: flex-end;
   height: 40px;
   align-items: center;
 }

@@ -6,6 +6,27 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "40209794",
+      "name": "文件夹 (1)",
+      "font_class": "a-wenjianjia1",
+      "unicode": "e602",
+      "unicode_decimal": 58882
+    },
+    {
+      "icon_id": "40206462",
+      "name": "模型查看-默认",
+      "font_class": "moxingchakan-moren",
+      "unicode": "e69c",
+      "unicode_decimal": 59036
+    },
+    {
+      "icon_id": "40206461",
+      "name": "模型查看-选中",
+      "font_class": "moxingchakan-xuanzhong",
+      "unicode": "e69d",
+      "unicode_decimal": 59037
+    },
+    {
       "icon_id": "40171567",
       "name": "图纸",
       "font_class": "tuzhiziliao",

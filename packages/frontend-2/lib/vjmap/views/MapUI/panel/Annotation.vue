@@ -145,7 +145,7 @@ const gotoView = (item: AnnotataionInfo) => {
   .header {
     display: flex;
     flex-direction: row;
-    justify-content: end;
+    justify-content: flex-end;
     border-bottom: 1px solid #989898;
     align-items: center;
     padding: 5px;

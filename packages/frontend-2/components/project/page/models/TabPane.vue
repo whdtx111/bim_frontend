@@ -1,7 +1,10 @@
 <template>
     <div class="page-tabpane">
-        <el-table :data="tableData" style="width: 100%;max-height: 360px;overflow: scroll;">
-            <el-table-column prop="name" label="名称" width="140">
+        <el-table :data="tableData" style="width: 100%;max-height: 360px;">
+            <el-table-column prop="name" width="140">
+                <template #header>
+                    <span class="pl-2">名称</span>
+                </template>
                 <template #default="scope">
                     <div class="flex flex-row flex-nowrap items-center">
                         <svg class="icon" aria-hidden="true" style="font-size: 30px;">
@@ -13,7 +16,7 @@
             </el-table-column>
             <el-table-column prop="version" label="版本" />
             <el-table-column prop="size" label="大小" />
-            <el-table-column prop="updatedAt" label="更新时间" width="160" />
+            <el-table-column prop="updatedAt" label="更新时间" width="150" />
             <el-table-column label="操作">
                 <template #default="scope">
                     <span class="text-primary cursor-pointer">查看</span>
@@ -80,7 +83,7 @@
         'Excel': '#icon-file-xls',
         'DWG': '#icon-file-dwg',
         'PDF': '#icon-file-pdf',
-        'Folder': '#icon-24gl-folderOpen'
+        'Folder': '#icon-a-wenjianjia1'
     }
 
     const handleRoute = (path: string = '') => {
@@ -94,10 +97,9 @@
 </script>
 <style scoped>
     .page-tabpane{
-        width: calc(100% - 20px);
-        padding: 10px 10px 0px;
+        width: calc(100%);
+        padding: 10px 0;
         margin: 0px auto;
-        background-color: #eaeef3;
         &-title{
             div{
                 display: inline-block;

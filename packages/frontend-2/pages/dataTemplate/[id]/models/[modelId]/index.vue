@@ -17,7 +17,7 @@
                 <span class="page-template-icon">
                     <i class="iconfont icon-quanxian"></i>
                 </span>
-                <span class="page-template-icon">
+                <span class="page-template-icon" @click="copyUrl">
                     <i class="iconfont icon-fenxiang-m"></i>
                 </span>
             </div>
@@ -45,6 +45,7 @@
     </div>
 </template>
 <script setup lang="ts">
+    import { useClipboard } from '@vueuse/core'
     definePageMeta({
         layout: 'fullscreen'
     })
@@ -53,15 +54,26 @@
 
     const tableSpecies = ref('梁统计表');
 
+    const activeName = ref('first');
+
     const options = [
         { value: '梁统计表', label: '梁统计表' },
         { value: '基本墙', label: '基本墙' }
     ];
-    
-    const activeName = ref('first');
+
+    const copyUrl = () => {
+        const { copy } = useClipboard({ legacy: true })
+        const url = new URL(window.location.href).toString()
+        copy(url)
+        ElMessage({
+            message: '分享链接已复制，即可一键粘贴分享',
+            type: 'success'
+        })
+    }
 
     onMounted(() => {
         navActive.value = 3;
+        activeName.value = 'first';
     });
 </script>
 <style scoped>
