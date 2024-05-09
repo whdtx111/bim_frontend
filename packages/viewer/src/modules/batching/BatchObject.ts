@@ -116,6 +116,7 @@ export class BatchObject {
     if (!bvh) {
       const indices = this._renderView.renderData.geometry.attributes.INDEX
       const position = this._renderView.renderData.geometry.attributes.POSITION
+
       bvh = AccelerationStructure.buildBVH(
         indices,
         new Float32Array(position),

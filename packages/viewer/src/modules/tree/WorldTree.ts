@@ -43,6 +43,7 @@ export class WorldTree {
       console.error(`WorldTree not initialised`)
       return null
     }
+    console.log(subtreeId)
 
     const renderTreeRoot = subtreeId ? this.findSubtree(subtreeId) : this.root
 
@@ -51,8 +52,13 @@ export class WorldTree {
       this.renderTreeInstances[subtreeRootId] = new RenderTree(
         this,
         renderTreeRoot
-        // renderTreeRoot.children[0].children[4]
+        // renderTreeRoot.children[0].children[3]
       )
+      //   this.renderTreeInstances[`${subtreeRootId}222`] = new RenderTree(
+      //     this,
+      //     // renderTreeRoot
+      //     renderTreeRoot.children[0].children[5]
+      //   )
     }
 
     return this.renderTreeInstances[subtreeRootId]

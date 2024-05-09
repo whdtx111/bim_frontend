@@ -71,6 +71,7 @@ import { setupViewerCommentBubbles } from '~~/lib/viewer/composables/setup/comme
 import { FilteringExtension } from '@speckle/viewer'
 import { ExtendedSelection } from './ExtendedSelection'
 import { Categorize } from './Categorize'
+import { BoxSelection } from './BoxSelection'
 export type LoadedModel = NonNullable<
   Get<ViewerLoadedResourcesQuery, 'project.models.items[0]'>
 >
@@ -349,6 +350,9 @@ function createViewerData(): CachedViewerState {
 
   const categorize = viewer.createExtension(Categorize)
   viewer['categorize'] = categorize
+
+  const boxSelection = viewer.createExtension(BoxSelection)
+  viewer['boxSelection'] = boxSelection
 
   return {
     instance: viewer,
