@@ -24,6 +24,7 @@
             :to="allModelsRoute"
           >
             3D视图快速查看
+            3D视图快速查看
           </FormButton>
         </div>
         <div
@@ -65,7 +66,6 @@
             accept=".rvt, .ifc, .obj, .stl, .dwg, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx"
             />
         </div>
-        
       </div>
       <ProjectPageLatestItems
         :count="project.modelCount.totalCount"
@@ -99,6 +99,7 @@
       <DacpFileUploadList 
         v-model:listVisible="showFileList"
         v-if="showFileList"
+        ref="uploadList"
       />
     </div>
   </div>
@@ -141,6 +142,16 @@ definePageMeta({
   middleware: ['require-valid-project']
 })
 
+interface UploadProgress{
+    id: number
+    fileName: string
+    progress: number
+    size: number
+    type: string
+    status: "waiting" | "loading" | "failed" | "succeed",
+    isHover: boolean
+}
+
 const search = ref('')
 const debouncedSearch = ref('')
 const showLoadingBar = ref(false)
@@ -152,6 +163,16 @@ const showFileList = ref(true);
 const gridOrList = ref(GridListToggleValue.Grid)
 
 const file = ref<HTMLInputElement>();
+const uploadList = ref();
+
+const fileList: UploadProgress[] = [
+    { id: 0, fileName: '桩基属性表.xls', progress: 30, size: 12.2, type: 'Excel', status: 'succeed', isHover: false },
+    { id: 1, fileName: '长沙水闸平面图.dwg', progress: 0, size: 12.2, type: 'Dwg', status: 'failed', isHover: false },
+    { id: 2, fileName: '承台设计说明.pdf', progress: 50, size: 8.4, type: 'Pdf', status: 'loading', isHover: false },
+    { id: 3, fileName: '承台模型文件.obj', progress: 40, size: 8.4, type: 'Obj', status: 'loading', isHover: false },
+    { id: 4, fileName: '长沙涌水闸v1版本BIM模型.rvt', progress: 0, size: 8.4, type: 'Rvt', status: 'waiting', isHover: false },
+    { id: 5, fileName: '桩基属性表.xls', progress: 0, size: 10.3, type: 'Excel', status: 'waiting', isHover: false }
+]
 
 const active = useNavActive();
 
@@ -215,5 +236,6 @@ watch(queryLoading, (newVal) => (showLoadingBar.value = newVal))
 
 onMounted(() => {
   active.value = 1;
+  uploadList.value.changeStatus('success', fileList)
 })
 </script>

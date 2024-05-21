@@ -6,18 +6,19 @@
       <div
         class="w-full flex justify-between flex-row flex-wrap"
       >
-        <div style="height: 240px;" class="flex-1">
-          <PreviewImage :preview-url="previewUrl" />
+        <div style="height: 240px;" class="flex-1 flex items-center">
+          <PreviewImage :preview-url="previewUrl" v-if="previewUrl"/>
+          <PreviewFile :status="'noFile'" v-else />
         </div>
         <div class="dashBoardCard flex-1 inline-flex flex-col justify-between" style="font-size: 14px;">
           <h3 class="py-2 group-hover:text-primary text-hidden lg:w-[80%] md:w-[70%]" :title="project.name">{{ project.name }}</h3>
           <div class="text-zinc-500">
-            <div class="py-2">
-              <div class="float-left">
+            <div class="py-2 flex items-center">
+              <div>
                 <el-icon class="align-middle"><Edit /></el-icon>
                 <span class="pl-1">项目描述</span>
               </div>
-              <span class="pl-2 w-[50%] text-hidden">水闸项目</span>
+              <span class="pl-2 min-w-0 truncate">水闸项目</span>
             </div>
             <div class="py-2">
               <el-icon class="align-middle"><Clock /></el-icon>
@@ -42,16 +43,6 @@
           <UserAvatarGroup :users="teamUsers" :max-count="2" class="ml-2 self-end" />
         </div>
       </div>
-
-      <!-- <div class="flex gap-2 flex-grow col-span-4 lg:col-span-3 flex-wrap">
-        <DacpPageModelsCardNew
-          :model="model"
-          :project="project"
-          :show-versions="false"
-          :show-actions="false"
-          height="h-36"
-        />
-      </div> -->
     </div>
   </NuxtLink>
 </template>
@@ -64,6 +55,9 @@ import { projectRoute } from '~~/lib/common/helpers/route'
 import { useGeneralProjectPageUpdateTracking } from '~~/lib/projects/composables/projectPages'
 import { roleCNName } from '~~/lib/common/helpers/chinesization'
 import { isPendingModelFragment } from '~~/lib/projects/helpers/models'
+
+type FileStatus = "noFile" | ""
+
 const props = defineProps<{
   project: ProjectDashboardItemFragment
 }>()
@@ -82,12 +76,14 @@ const model = computed(() => {
   return items[0];
 })
 
-console.log('project:', props.project);
+const pendingModels = computed(() => props.project.pendingImportedModels)
+
+const hasNoModels = computed(() => !props.project.models?.items.length && !pendingModels.value.length)
 
 const updatedAt = computed(() => dayjs(props.project.updatedAt).format('YYYY/MM/DD HH:mm'))
 
 const previewUrl = computed(() =>
-  isPendingModelFragment(model.value) ? null : model.value.previewUrl
+  model.value ? model.value.previewUrl : null
 )
 </script>
 <style scoped>

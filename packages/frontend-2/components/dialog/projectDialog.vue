@@ -8,7 +8,7 @@
             @close="closeDialog"
             v-loading="loading"
             :show-close="false"
-            custom-class="page-dialog-project"
+            class="page-dialog-project"
         >
             <template #header>
                 <div class="page-dialog-project-title">
