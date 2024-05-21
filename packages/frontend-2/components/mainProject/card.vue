@@ -69,7 +69,7 @@
     onMounted(() => {
         setTimeout(() => {
             loading.value = false;
-        }, 5 * 1000);
+        }, 0.5 * 1000);
     })
 </script>
 <style scoped>

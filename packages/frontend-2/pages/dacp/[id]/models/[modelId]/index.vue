@@ -110,5 +110,6 @@ graphql(`
 
 onMounted(() => {
   navActive.value = 1;
+  console.log('state:', state);
 })
 </script>

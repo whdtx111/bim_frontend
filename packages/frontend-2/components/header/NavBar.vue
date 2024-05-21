@@ -1,28 +1,27 @@
 <template>
   <nav
     class="fixed top-0 h-14 max-w-full w-full transition z-20 bg-blue-500"
-    style="font-family: 'PingFang Regular';"
   >
     <div class="px-4">
       <div class="flex items-center h-14 transition-all justify-between">
         <div class="flex items-center">
           <HeaderLogoBlock :active="false" class="" />
-        </div>
-        <div v-if="!isMobileDevice()" class="flex items-center h-full">
-          <div
-            v-for="(item, index) in topNavigation"
-            :key="index"
-            :class="`flex flex-row items-center text-base pb-3 pt-2 mt-3 rounded-t-lg px-3 md:px-3 lg:px-6 truncate ${
-              active === item.index ? 'bg-white text-blue-600' : 'text-white'
-            } ${item.disabled ? 'cursor-pointer' : 'cursor-no-drop'}`"
-            @click="handleSelect(item)"
-          >
-            <svg class="icon" aria-hidden="true" style="font-size: 24px;">
-              <use :xlink:href="active === item.index ? item.activeIcon : item.icon"></use>
-            </svg>
-            <span class="indent-1">
-              {{ item.title }}
-            </span>
+          <div v-if="!isMobileDevice()" class="flex items-center h-full ml-10">
+            <div
+              v-for="(item, index) in topNavigation"
+              :key="index"
+              :class="`flex flex-row items-center text-base pb-3 pt-2 mt-3 rounded-t-lg px-3 md:px-3 lg:px-6 truncate ${
+                active === item.index ? 'bg-white text-blue-600 nav-active' : 'text-white'
+              } ${item.disabled ? 'cursor-pointer' : 'cursor-no-drop'}`"
+              @click="handleSelect(item)"
+            >
+              <svg class="icon" aria-hidden="true" style="font-size: 24px;">
+                <use :xlink:href="active === item.index ? item.activeIcon : item.icon"></use>
+              </svg>
+              <span class="indent-1">
+                {{ item.title }}
+              </span>
+            </div>
           </div>
         </div>
         <div>
@@ -69,3 +68,11 @@ const handleSelect = (item: any) => {
   }
 }
 </script>
+<style scoped>
+  .nav-active{
+    border-radius: 10px 10px 0px 0px;
+    border: 1px solid #FFF;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, #FFF 100%);
+    color: rgb(59 130 246 / var(--tw-bg-opacity));
+  }
+</style>

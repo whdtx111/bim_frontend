@@ -9,7 +9,7 @@
                 <el-tab-pane name="first">
                     <template #label>
                         <div class="inline-flex flex-col items-center">
-                            <i class="iconfont icon-fenzu"></i>         
+                            <i class="iconfont icon-shujuziyuan" style="font-size: 24px;"></i>         
                             <span>数据资源</span>
                         </div>
                     </template>

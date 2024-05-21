@@ -235,6 +235,12 @@ const allTargetIds = computed(() => {
   return ids
 })
 
+watch(objects, (newVal) => {
+    console.log('objects:', newVal);
+  },
+  { immediate: true, flush: 'sync' }
+)
+
 const mp = useMixpanel()
 
 showObjects(allTargetIds.value)

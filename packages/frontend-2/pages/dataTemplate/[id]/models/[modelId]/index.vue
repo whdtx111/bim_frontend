@@ -46,8 +46,18 @@
 </template>
 <script setup lang="ts">
     import { useClipboard } from '@vueuse/core'
+    import { useSetupViewer } from '~~/lib/viewer/composables/setup'
+    import { graphql } from '~~/lib/common/generated/gql'
+
     definePageMeta({
         layout: 'fullscreen'
+    })
+
+    const route = useRoute()
+    const projectId = computed(() => route.params.id as string)
+
+    const state = useSetupViewer({
+        projectId
     })
 
     const navActive = useState('navActive');
@@ -71,9 +81,17 @@
         })
     }
 
+    graphql(`
+        fragment ModelPageProject on Project {
+            id
+            createdAt
+            name
+        }
+    `)
+
     onMounted(() => {
         navActive.value = 3;
-        activeName.value = 'first';
+        console.log('state:', state);
     });
 </script>
 <style scoped>
@@ -119,7 +137,8 @@
             }
             :deep(.el-tabs__content){
                 height: calc(100vh - 156px);
-                min-height: 800px;
+                /* min-height: 800px; */
+                min-height: 680px;
                 overflow: visible;
                 .el-tab-pane{
                     height: 100%;

@@ -4,9 +4,9 @@
       <ProjectsInviteBanner v-if="invite" :invite="invite" :show-stream-name="false" />
       <!-- Heading text w/ actions -->
       <ProjectPageHeaderNew :project="project" class="mb-8" />
-      <div class="flex justify-between mb-4 sm:flex-row flex-wrap sm:space-y-0">
+      <div class="flex justify-between items-center mb-4 sm:flex-row flex-wrap sm:space-y-0">
         <div
-          class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:space-x-4 grow mt-3"
+          class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:space-x-4 flex-[3_3_0%]"
         >
           <FormButton
             color="card"
@@ -15,40 +15,57 @@
             "
             v-tippy="'交换网格/卡片视图'"
             @click="switchView"
-            class="font-semibold"
           >
             切换列表视图
           </FormButton>
           <FormButton
-            class="font-semibold"
             color="card"
             :icon-left="CubeIcon"
             :to="allModelsRoute"
           >
-            全部以3D方式查看
-          </FormButton>
-          <FormButton
-            v-if="canContribute"
-            class="rounded-br-[0.8rem] pl-2 text-base"
-            :icon-left="PlusIcon"
-            @click="showNewDialog = true"
-          >
-            新增模型
+            3D视图快速查看
           </FormButton>
         </div>
-        <FormTextInput
-          v-model="search"
-          class="mr-4 mt-3"
-          name="模式搜索"
-          :show-label="false"
-          placeholder="搜索"
-          :customIcon="MagnifyingGlassIcon"
-          color="foundation"
-          wrapper-classes="grow sm:w-32"
-          :show-clear="search !== ''"
-          @change="($event) => updateSearchImmediately($event.value)"
-          @update:model-value="updateDebouncedSearch"
-        ></FormTextInput>
+        <div
+          class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:space-x-4 grow sm:pt-2"
+        >
+          <FormTextInput
+            v-model="search"
+            class="mr-4"
+            name="模式搜索"
+            :show-label="false"
+            placeholder="搜索"
+            :customIcon="MagnifyingGlassIcon"
+            color="foundation"
+            size="large"
+            wrapper-classes="grow sm:w-32"
+            :show-clear="search !== ''"
+            @change="($event) => updateSearchImmediately($event.value)"
+            @update:model-value="updateDebouncedSearch"
+          ></FormTextInput>
+          <el-button size="large" @click="showRelationDialog = true;">
+            <span class="iconfont icon-link pr-1"></span>
+            批量关联文件
+          </el-button>
+          <el-button
+           size="large"
+           type="primary"
+           @click="handleFilesUpload"
+          >
+            <i class="iconfont icon-share-01 pr-1"></i>
+            上传文件
+          </el-button>
+          <input
+            type="file"
+            class="hidden"
+            name="file"
+            multiple
+            ref="file"
+            @change="handleFilesChange"
+            accept=".rvt, .ifc, .obj, .stl, .dwg, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx"
+            />
+        </div>
+        
       </div>
       <ProjectPageLatestItems
         :count="project.modelCount.totalCount"
@@ -77,9 +94,13 @@
           />
         </template>
       </ProjectPageLatestItems>
-      <ProjectPageLatestItemsComments :gridOrList="gridOrList" :project="project" class="mt-8" />
+      <!-- <ProjectPageLatestItemsComments :gridOrList="gridOrList" :project="project" class="mt-8" /> -->
+      <ProjectPageModelsRelationDialog v-model:relationVisible="showRelationDialog"/>
+      <DacpFileUploadList 
+        v-model:listVisible="showFileList"
+        v-if="showFileList"
+      />
     </div>
-    <ProjectPageModelsNewDialog v-model:open="showNewDialog" :project-id="projectId" />
   </div>
 </template>
 <script setup lang="ts">
@@ -99,7 +120,6 @@ import {
 } from '@heroicons/vue/24/solid'
 import { GridListToggleValue } from '~~/lib/layout/helpers/components'
 import { debounce } from 'lodash-es'
-import { canModifyModels } from '~~/lib/projects/helpers/permissions'
 import { useProjectPageItemViewType } from '~~/lib/projects/composables/projectPages'
 
 graphql(`
@@ -124,11 +144,16 @@ definePageMeta({
 const search = ref('')
 const debouncedSearch = ref('')
 const showLoadingBar = ref(false)
-const showNewDialog = ref(false)
 const queryLoading = ref(false)
 const title = ref('模型')
+const showRelationDialog = ref(false);
+const showFileList = ref(true);
 
 const gridOrList = ref(GridListToggleValue.Grid)
+
+const file = ref<HTMLInputElement>();
+
+const active = useNavActive();
 
 const route = useRoute()
 const projectId = computed(() => route.params.id as string)
@@ -163,6 +188,14 @@ const switchView = () => {
   gridOrList.value = newVal
 }
 
+const handleFilesUpload = () => {
+  file.value && file.value.click();
+}
+
+const handleFilesChange = (e: Event) => {
+  console.log('files:', file?.value?.files);
+}
+
 const allModelsRoute = computed(() => {
   const resourceIdString = SpeckleViewer.ViewerRoute.resourceBuilder()
     .addAllModels()
@@ -170,9 +203,6 @@ const allModelsRoute = computed(() => {
   return modelRoute(projectId.value, resourceIdString)
 })
 
-const canContribute = computed(() =>
-  canModifyModels(projectPageResult.value?.project as any)
-)
 const project = computed(() => projectPageResult.value?.project)
 const invite = computed(() => projectPageResult.value?.projectInvite)
 
@@ -183,4 +213,7 @@ watch(search, (newVal) => {
 
 watch(queryLoading, (newVal) => (showLoadingBar.value = newVal))
 
+onMounted(() => {
+  active.value = 1;
+})
 </script>

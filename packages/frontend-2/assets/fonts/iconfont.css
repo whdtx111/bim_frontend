@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 4468658 */
-  src: url('iconfont.woff2?t=1715061329170') format('woff2'),
-       url('iconfont.woff?t=1715061329170') format('woff'),
-       url('iconfont.ttf?t=1715061329170') format('truetype');
+  src: url('iconfont.woff2?t=1715927851124') format('woff2'),
+       url('iconfont.woff?t=1715927851124') format('woff'),
+       url('iconfont.ttf?t=1715927851124') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,126 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-zhongmingming:before {
+  content: "\e6bc";
+}
+
+.icon-moxingchakan:before {
+  content: "\e6ba";
+}
+
+.icon-shujumoban:before {
+  content: "\e6bb";
+}
+
+.icon-jiahao:before {
+  content: "\e6b3";
+}
+
+.icon-sousuo:before {
+  content: "\e6b4";
+}
+
+.icon-check:before {
+  content: "\e6b5";
+}
+
+.icon-plus-circle:before {
+  content: "\e6b6";
+}
+
+.icon-guanbi:before {
+  content: "\e6b8";
+}
+
+.icon-minus-circle:before {
+  content: "\e6b9";
+}
+
+.icon-share-01:before {
+  content: "\e6b2";
+}
+
+.icon-guanlian:before {
+  content: "\e6a1";
+}
+
+.icon-baocun:before {
+  content: "\e6ac";
+}
+
+.icon-yunduanshangchuan:before {
+  content: "\e6b0";
+}
+
+.icon-jiebang:before {
+  content: "\e6b1";
+}
+
+.icon-file-ppt:before {
+  content: "\e6a5";
+}
+
+.icon-file-rvt:before {
+  content: "\e6a6";
+}
+
+.icon-drawing-color:before {
+  content: "\e6a7";
+}
+
+.icon-model-color:before {
+  content: "\e6a8";
+}
+
+.icon-document-color:before {
+  content: "\e6a9";
+}
+
+.icon-refresh:before {
+  content: "\e6aa";
+}
+
+.icon-split-screen:before {
+  content: "\e6ab";
+}
+
+.icon-error:before {
+  content: "\e6ad";
+}
+
+.icon-warming:before {
+  content: "\e6ae";
+}
+
+.icon-sucess:before {
+  content: "\e6af";
+}
+
+.icon-link:before {
+  content: "\e6a0";
+}
+
+.icon-documentation-files:before {
+  content: "\e6a2";
+}
+
+.icon-file-ifc:before {
+  content: "\e6a3";
+}
+
+.icon-file-obj:before {
+  content: "\e6a4";
+}
+
+.icon-wenjianjia-zhankai:before {
+  content: "\e69e";
+}
+
+.icon-wenjianjia-moren:before {
+  content: "\e69f";
 }
 
 .icon-a-wenjianjia1:before {
@@ -113,10 +233,6 @@
   content: "\e690";
 }
 
-.icon-fenleibianmaguanli:before {
-  content: "\e601";
-}
-
 .icon-arrup:before {
   content: "\e6fc";
 }
@@ -179,10 +295,6 @@
 
 .icon-charuhang:before {
   content: "\e6ee";
-}
-
-.icon-bianji:before {
-  content: "\e637";
 }
 
 .icon-tianjiawenjianjia:before {

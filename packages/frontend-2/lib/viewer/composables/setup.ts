@@ -42,7 +42,8 @@ import {
   ViewerResourceItem,
   ViewerLoadedThreadsQueryVariables,
   ProjectCommentsFilter,
-  ViewerModelVersionCardItemFragment
+  ViewerModelVersionCardItemFragment,
+  CommonModelSelectorModelFragmentDoc
 } from '~~/lib/common/generated/gql/graphql'
 import { SetNonNullable, Get } from 'type-fest'
 import {
@@ -374,6 +375,7 @@ function setupViewerMetadata(params: {
 
   const refreshWorldTreeAndFilters = async (busy: boolean) => {
     if (busy) return
+    console.log('world tree:', viewer.getWorldTree());
     worldTree.value = viewer.getWorldTree()
     availableFilters.value = await viewer.getObjectProperties()
     views.value = viewer.getViews()
@@ -820,7 +822,6 @@ function setupResourceResponse(
 ): InitialStateWithRequestAndResponse {
   const resourceItemsData = setupResponseResourceItems(state)
   const loadedResourceData = setupResponseResourceData(state, resourceItemsData)
-
   return {
     ...state,
     resources: {

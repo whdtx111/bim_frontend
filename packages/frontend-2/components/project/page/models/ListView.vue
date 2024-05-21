@@ -202,4 +202,8 @@ watch(areQueriesLoading, (newVal) => {
 
 onBaseResult(calculateLoaderId)
 onExtraPagesResult(calculateLoaderId)
+
+onMounted(() => {
+  console.log('projectModelsTreeTopLevelQuery:', projectModelsTreeTopLevelQuery);
+})
 </script>

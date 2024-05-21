@@ -626,10 +626,7 @@
                 font-family: 'PingFang Regular';
             }
             .editable-row-span{
-                display: inline-block;
-                width: 150px;
-                height: 30px;
-                line-height: 30px;
+                line-height: 40px;
                 overflow: hidden;
                 text-overflow: ellipsis;
                 word-break: break-all;

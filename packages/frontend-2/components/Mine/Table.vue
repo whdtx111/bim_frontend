@@ -78,7 +78,7 @@
         </div>
         <div class="page-table-content" v-else>
             <div v-if="!buttonClass">
-                <h3>{{ originData?.sheetName || '' }}</h3>
+                <h3>{{ originData?.sheetName || ' ' }}</h3>
                 <el-table 
                     :data="tableData?.tableList" 
                     class="page-table-body"
@@ -93,7 +93,7 @@
                         v-for="item in tableData.filterHeader"
                         :key="item.prop"
                         :label="item.label"
-                        :prop="item.label"
+                        :prop="item.prop"
                         >
                         <template #header>
                             <span class="editable-row">{{ item.label }}</span>
@@ -207,7 +207,7 @@
             <div 
              v-else
              class="bg-white"
-            :style='{"min-width": tableMinWidth, "max-height": "calc(100vh - 222px)", "min-height": tableMinHeight, "overflow-y": "scroll", "width": tableWidth, "height": tableHeight}'
+             :style='{"min-width": tableMinWidth, "max-height": "calc(100vh - 222px)", "min-height": tableMinHeight, "overflow-y": "scroll", "width": tableWidth, "height": tableHeight}'
              >
                 <div class="m-1">
                     <ElText v-if="data[0] && data[0].category" size="large" tag="b">
@@ -910,10 +910,7 @@
                 font-family: 'PingFang Regular';
             }
             .editable-row-span{
-                display: inline-block;
-                width: 150px;
-                height: 30px;
-                line-height: 30px;
+                line-height: 40px;
                 overflow: hidden;
                 text-overflow: ellipsis;
                 word-break: break-all;

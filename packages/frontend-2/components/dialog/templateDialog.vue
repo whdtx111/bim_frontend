@@ -11,7 +11,7 @@
         >
             <template #header>
                 <div class="page-dialog-template-title">
-                    <span>新建模板表</span>
+                    <span style="font-family: 'PingFang PC';">新建模板表</span>
                     <el-icon class="float-right cursor-pointer" @click="closeDialog"><Close /></el-icon>
                 </div>
             </template>
@@ -79,7 +79,7 @@
                 </el-table-column>
                 <el-table-column prop="value" label="值" width="140">
                     <template #default="scope">
-                        <el-input :value="scope.row.value" />
+                        <el-input v-model="tableData[scope.$index].value" />
                     </template>                    
                 </el-table-column>
                 <el-table-column prop="range" label="值范围" width="120">
@@ -107,7 +107,13 @@
             <div v-if="active === 2" class="flex flex-row flex-nowrap justify-between mt-2">
                 <div class="left px-2 py-3">
                     <div class="text-right">
-                        <el-select v-model="wbs" placeholder="选择WBS结构" size="default" style="width: 140px;font-size: 12px;">
+                        <el-select
+                         v-model="wbs"
+                         placeholder="选择WBS结构"
+                         size="default"
+                         style="width: 180px;font-size: 12px;"
+                         filterable
+                         >
                             <el-option v-for="item in options" :key="item.label" :label="item.label" :value="item.value"/>
                         </el-select>    
                     </div>
@@ -143,10 +149,10 @@
                             <el-table-column prop="version" label="版本" />
                             <el-table-column prop="unit" label="单位" />
                             <el-table-column prop="type" label="数据类型" />
-                            <el-table-column prop="params" label="参数类型" />
-                            <el-table-column prop="group" label="参数组" />
+                            <el-table-column prop="params" label="参数类型" width="120" />
+                            <el-table-column prop="group" label="参数组" width="120" />
                             <el-table-column prop="class" label="类别" />
-                            <el-table-column prop="ebs" label="EBS编码" />
+                            <el-table-column prop="ebs" label="EBS编码" width="120" />
                             <el-table-column label="操作">
                                 <template #default="scope">
                                     <span class="cursor-pointer text-primary">编辑</span>

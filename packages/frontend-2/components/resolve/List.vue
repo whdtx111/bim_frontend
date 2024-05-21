@@ -20,8 +20,8 @@
                 </span>
             </div>
             <p class="px-2 cursor-pointer hover:text-primary bg-white">
-                <i class="iconfont icon-chakan" style="font-size: 20px;vertical-align: middle;"></i>
-                <span style="font-size: 12px;"> 查看明细部位</span>
+                <i class="iconfont icon-chakan" style="font-size: 20px;"></i>
+                <span style="font-size: 12px;" class="align-text-top"> 查看明细部位</span>
             </p>
             <el-tree
                 :data="treeData"

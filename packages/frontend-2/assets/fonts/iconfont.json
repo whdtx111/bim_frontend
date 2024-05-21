@@ -6,6 +6,216 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "40363654",
+      "name": "重命名",
+      "font_class": "zhongmingming",
+      "unicode": "e6bc",
+      "unicode_decimal": 59068
+    },
+    {
+      "icon_id": "40362842",
+      "name": "模型查看",
+      "font_class": "moxingchakan",
+      "unicode": "e6ba",
+      "unicode_decimal": 59066
+    },
+    {
+      "icon_id": "40362841",
+      "name": "数据模版",
+      "font_class": "shujumoban",
+      "unicode": "e6bb",
+      "unicode_decimal": 59067
+    },
+    {
+      "icon_id": "40361702",
+      "name": "加号",
+      "font_class": "jiahao",
+      "unicode": "e6b3",
+      "unicode_decimal": 59059
+    },
+    {
+      "icon_id": "40361701",
+      "name": "搜索",
+      "font_class": "sousuo",
+      "unicode": "e6b4",
+      "unicode_decimal": 59060
+    },
+    {
+      "icon_id": "40361697",
+      "name": "check",
+      "font_class": "check",
+      "unicode": "e6b5",
+      "unicode_decimal": 59061
+    },
+    {
+      "icon_id": "40361700",
+      "name": "plus-circle",
+      "font_class": "plus-circle",
+      "unicode": "e6b6",
+      "unicode_decimal": 59062
+    },
+    {
+      "icon_id": "40361699",
+      "name": "关闭",
+      "font_class": "guanbi",
+      "unicode": "e6b8",
+      "unicode_decimal": 59064
+    },
+    {
+      "icon_id": "40361698",
+      "name": "minus-circle",
+      "font_class": "minus-circle",
+      "unicode": "e6b9",
+      "unicode_decimal": 59065
+    },
+    {
+      "icon_id": "40361279",
+      "name": "上传",
+      "font_class": "share-01",
+      "unicode": "e6b2",
+      "unicode_decimal": 59058
+    },
+    {
+      "icon_id": "40358156",
+      "name": "关联",
+      "font_class": "guanlian",
+      "unicode": "e6a1",
+      "unicode_decimal": 59041
+    },
+    {
+      "icon_id": "40358155",
+      "name": "保存",
+      "font_class": "baocun",
+      "unicode": "e6ac",
+      "unicode_decimal": 59052
+    },
+    {
+      "icon_id": "40358154",
+      "name": "云端上传",
+      "font_class": "yunduanshangchuan",
+      "unicode": "e6b0",
+      "unicode_decimal": 59056
+    },
+    {
+      "icon_id": "40358153",
+      "name": "解绑",
+      "font_class": "jiebang",
+      "unicode": "e6b1",
+      "unicode_decimal": 59057
+    },
+    {
+      "icon_id": "40307641",
+      "name": "file-ppt",
+      "font_class": "file-ppt",
+      "unicode": "e6a5",
+      "unicode_decimal": 59045
+    },
+    {
+      "icon_id": "40307640",
+      "name": "file-rvt",
+      "font_class": "file-rvt",
+      "unicode": "e6a6",
+      "unicode_decimal": 59046
+    },
+    {
+      "icon_id": "40307638",
+      "name": "drawing-color",
+      "font_class": "drawing-color",
+      "unicode": "e6a7",
+      "unicode_decimal": 59047
+    },
+    {
+      "icon_id": "40307637",
+      "name": "model-color",
+      "font_class": "model-color",
+      "unicode": "e6a8",
+      "unicode_decimal": 59048
+    },
+    {
+      "icon_id": "40307636",
+      "name": "document-color",
+      "font_class": "document-color",
+      "unicode": "e6a9",
+      "unicode_decimal": 59049
+    },
+    {
+      "icon_id": "40307635",
+      "name": "refresh",
+      "font_class": "refresh",
+      "unicode": "e6aa",
+      "unicode_decimal": 59050
+    },
+    {
+      "icon_id": "40307634",
+      "name": "split-screen",
+      "font_class": "split-screen",
+      "unicode": "e6ab",
+      "unicode_decimal": 59051
+    },
+    {
+      "icon_id": "40307630",
+      "name": "error",
+      "font_class": "error",
+      "unicode": "e6ad",
+      "unicode_decimal": 59053
+    },
+    {
+      "icon_id": "40307631",
+      "name": "warming",
+      "font_class": "warming",
+      "unicode": "e6ae",
+      "unicode_decimal": 59054
+    },
+    {
+      "icon_id": "40307629",
+      "name": "sucess",
+      "font_class": "sucess",
+      "unicode": "e6af",
+      "unicode_decimal": 59055
+    },
+    {
+      "icon_id": "40307646",
+      "name": "link",
+      "font_class": "link",
+      "unicode": "e6a0",
+      "unicode_decimal": 59040
+    },
+    {
+      "icon_id": "40307644",
+      "name": "documentation-files",
+      "font_class": "documentation-files",
+      "unicode": "e6a2",
+      "unicode_decimal": 59042
+    },
+    {
+      "icon_id": "40307643",
+      "name": "file-ifc",
+      "font_class": "file-ifc",
+      "unicode": "e6a3",
+      "unicode_decimal": 59043
+    },
+    {
+      "icon_id": "40307642",
+      "name": "file-obj",
+      "font_class": "file-obj",
+      "unicode": "e6a4",
+      "unicode_decimal": 59044
+    },
+    {
+      "icon_id": "40225771",
+      "name": "文件夹-展开",
+      "font_class": "wenjianjia-zhankai",
+      "unicode": "e69e",
+      "unicode_decimal": 59038
+    },
+    {
+      "icon_id": "40225770",
+      "name": "文件夹-默认",
+      "font_class": "wenjianjia-moren",
+      "unicode": "e69f",
+      "unicode_decimal": 59039
+    },
+    {
       "icon_id": "40209794",
       "name": "文件夹 (1)",
       "font_class": "a-wenjianjia1",
@@ -181,13 +391,6 @@
       "unicode_decimal": 59024
     },
     {
-      "icon_id": "39892790",
-      "name": "分类编码管理",
-      "font_class": "fenleibianmaguanli",
-      "unicode": "e601",
-      "unicode_decimal": 58881
-    },
-    {
       "icon_id": "37429332",
       "name": "长箭头-copy",
       "font_class": "arrup",
@@ -300,13 +503,6 @@
       "unicode_decimal": 59118
     },
     {
-      "icon_id": "3591003",
-      "name": "编辑",
-      "font_class": "bianji",
-      "unicode": "e637",
-      "unicode_decimal": 58935
-    },
-    {
       "icon_id": "6523034",
       "name": "添加文件夹",
       "font_class": "tianjiawenjianjia",
@@ -371,7 +567,7 @@
     },
     {
       "icon_id": "25537470",
-      "name": "标签",
+      "name": "编辑模式",
       "font_class": "biaoqian",
       "unicode": "e7c7",
       "unicode_decimal": 59335

@@ -1,5 +1,5 @@
 <template>
-  <ProjectsDashboard />
+  <ProjectsDashboardNew />
 </template>
 <script setup lang="ts">
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'

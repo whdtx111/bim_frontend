@@ -1,6 +1,6 @@
 <template>
     <div class="page-exchange flex flex-col flex-nowrap justify-between">
-        <div class="page-exchange-tree flex-1">
+        <div class="page-exchange-tree">
             <div>
                 <h3 class="inline-block">数据交换模板表</h3>
                 <span class="cursor-pointer inline-block float-right hover:text-primary" @click="handleTemplateDialog">
@@ -229,6 +229,9 @@
 <style scoped>
     .page-exchange{
         width: 385px;
+        @media screen and (max-width: 1440px) {
+            width: 320px;
+        }
         /* width: 20%; */
         flex-shrink: 0;
         height: 100%;
@@ -244,6 +247,10 @@
             height: calc(100vh - 156px - 450px - 15px);
             min-height: 340px;
             background-color: #fff;
+            @media screen and (max-width: 1440px) {
+                height: 220px;
+                min-height: 200px;
+            }
         }
         &-attribute{
             /* min-height: 300px; */

@@ -103,6 +103,9 @@
     .page-resolve{
         width: 385px;
         flex-shrink: 0;
+        @media screen and (max-width: 1440px) {
+            width: 360px;
+        }
         /* height: 910px; */
         background-color: #eaeef3;
         &-header{

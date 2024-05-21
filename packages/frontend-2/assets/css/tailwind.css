@@ -32,6 +32,7 @@ body,
 div#__nuxt,
 div#__nuxt > div {
   min-height: 100%;
+  font-family: 'PingFang Regular';
 }
 
 html,

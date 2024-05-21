@@ -46,6 +46,7 @@
                                     class="pl-3 mt-3 text-black"
                                     show-checkbox
                                     @check-change="handleCheckChange"
+                                    ref="leftTree"
                                     >
                                 </el-tree>
                             </div>
@@ -88,7 +89,7 @@
                             <div class="page-dialog-project-tree">
                                 <el-tree
                                     :data="rightTreeData"
-                                    ref="tree"
+                                    ref="rightTree"
                                     node-key="id"
                                 >
                                     <template #default="scope">
@@ -121,6 +122,13 @@
     import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
     import { getCategoryTreeList } from '~~/lib/auth/services/model'
     import { isEqual } from 'lodash-es'
+    import {
+        useInjectedViewerState,
+        useInjectedViewer
+    } from '~~/lib/viewer/composables/setup'
+    import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
+
+    const { objects, clearSelection, setSelectionFromObjectIds } = useSelectionUtilities()
 
     const props = withDefaults(
         defineProps<{
@@ -161,9 +169,10 @@
     const leftTreeData = ref<Tree[]>();
     const rightTreeData = ref<Tree[]>();
 
-    const tableCol = ref<string[]>([]);
+    const tableCol = ref<any>([]);
 
-    const tree = ref();
+    const leftTree = ref();
+    const rightTree = ref();
 
     const chooseItem = (index: number) => {
         activeNumber.value = index;
@@ -207,13 +216,21 @@
     }
 
     const handleCheckChange = (...data: any) => {
+        // console.log('checked data:', data);
         const node = data[0];
-        const level = node.parentId.split('|');
-        if(level.length !== 3){
-            return;
+        const typeNode = leftTree.value.getCheckedNodes().filter((item: any) => item.level === 'type');
+        const typeGroup: any = [];
+
+        console.log('typeNode:', typeNode);
+        try{
+            typeNode.map((item: any) => {
+                const [ family = '', type = '' ] = item.id?.split('|').slice(1);
+                typeGroup.push([ family, type ]);
+            })
+        }catch(e){
+            console.error('Error:', e);
         }
-        const [ category, family = '', type = '' ] = level;
-        tableCol.value = [ family, type];
+        tableCol.value = typeGroup;
     }
 
     const handleRotate = () => {
@@ -223,10 +240,24 @@
     // 将模型属性和实体关联
     const handleRelation = () => {
         console.log('changeRow...');
-        const [ family = '', type = '' ] = tableCol.value;
+        const ft = tableCol.value;
         const data = [];
-        for(const item of toRaw(wbsContext.data)){
-            data.push({ '名称': family, '类别': type, ...item });
+
+        for(const [ family, type ] of ft){
+            const pi = 3.1415;
+            const deep = Math.random() * 10 + 5
+            const r = Math.random() * 10;
+            const angle = Math.random();
+
+            data.push({ 
+                '名称': family,
+                '类别': type,
+                '桩深度': deep,
+                '半径': r,
+                '垂直角度': angle,
+                '面积': 2 * pi * r * r + deep * pi * r * 2,
+                '体积': pi * r * r * deep
+             });
         }
         ($eventBus as any).emit('changeRow', data);
     }
@@ -248,6 +279,7 @@
             resourceId,
             streamId: projectId.value
         }
+        console.log('params:', params);
         elemntList = {}
         const body = await getCategoryTreeList(params)
         const data: TreeNode[] = body.data
@@ -289,11 +321,20 @@
     })
 
     watch(isCollapse, (newVal) => {
-        const nodes = tree.value.store._getAllNodes();
+        const nodes = rightTree.value.store._getAllNodes();
         nodes.map((item: any) => {
             item.expanded = newVal;
         })
     })
+
+    watch(objects, (newVal) => {
+            console.log('objects:', newVal);
+        },
+        {
+            immediate: true,
+            flush: 'sync'
+        }
+    )
 
     const getVisible = computed(() => props.projectVisible)
 
@@ -312,6 +353,9 @@
         getTreeList('90050e472a').then(res => {
             leftTreeData.value = res as any;
         })
+        setTimeout(() => {
+            setSelectionFromObjectIds(ref<any>(['36b12a4c4e30d89bed1e3aa58fe44157', '55a02019a071b377844cf5ace77b4312', '201d42cd1a4723be580cb067cd1d7a32']))
+        }, 0)
     })
 
     defineExpose({

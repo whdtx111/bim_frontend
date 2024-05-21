@@ -120,7 +120,7 @@ const {
   }
 } = useInjectedViewerState()
 const { setSelectionFromObjectIds } = useSelectionUtilities()
-
+console.log('resourceItems:', resourceItems);
 const {
   filters: { isolatedObjectIds, hiddenObjectIds }
 } = useFilterUtilities()
@@ -450,7 +450,7 @@ const handleNodeClick = (node: TreeNode, _TreeNode: any, _a: any, _b: any) => {
   }
   setSaveCheck = node
   selectedIds.value = getNodeAllObjId(node)
-
+  console.log('selectIds:', selectedIds.value);
   setSelectionFromObjectIds(selectedIds.value)
 }
 
