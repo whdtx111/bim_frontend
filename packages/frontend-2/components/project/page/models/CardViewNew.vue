@@ -33,7 +33,8 @@
        v-if="isShowBox"
        @close="closeBox"
        :model="boxParams.model"
-       :project="boxParams.project"/>
+       :project="boxParams.project"
+      />
     </Transition>
   </div>
 </template>
@@ -157,7 +158,7 @@ const moreToLoad = computed(
       baseResult.value.project.models.totalCount
 )
 
-const cardClass = computed(() => isShowBox.value ? ['page-cardview-grid', 'pt-2', 'pb-20', 'px-5', 'grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-3', 'gap-3'] : ['page-cardview-grid', 'pt-2', 'pb-20', 'px-5', 'grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-4', 'gap-3'])
+const cardClass = computed(() => isShowBox.value ? ['pt-2', 'pl-1', 'pr-5', 'grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-3', 'gap-3'] : ['pt-2', 'pl-1', 'pr-5', 'grid', 'grid-cols-1', 'md:grid-cols-3', 'lg:grid-cols-5', 'gap-3'])
 
 const infiniteLoad = async (state: InfiniteLoaderState) => {
   const cursor =
@@ -230,9 +231,5 @@ onExtraPagesResult(calculateLoaderId)
   .fade-enter-from,.fade-leave-to{
     opacity: 0;
     width: 0;
-  }
-  .page-cardview-grid{
-    max-height: 700px;
-    overflow-y: scroll;
   }
 </style>

@@ -66,13 +66,24 @@
             />
         </div>
       </div>
-      <ProjectPageLatestItems
+      <ProjectPageLatestItemsNew
         :count="project.modelCount.totalCount"
-        :title="title"
+        :title="'模型文件'"
+        :icon="'#icon-model-color'"
+        :type="'model'"
         :see-all-url="allProjectModelsRoute(project.id)"
         hide-heading-bottom-margin
         :hideFilters="true"
+        @collapse="handleCollapse"
       >
+        <template #addModel>
+          <span class="text-primary inline-block cursor-pointer pl-3 text-sm"
+            v-if="canContribute"
+            @click="showNewDialog = true"
+            >
+            <span class="text-lg">+</span> 新增模型
+          </span>
+        </template>
         <template #default>
           <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
           <ProjectPageModelsListViewNew
@@ -92,9 +103,41 @@
             @clear-search=";(search = ''), updateSearchImmediately()"
           />
         </template>
-      </ProjectPageLatestItems>
+      </ProjectPageLatestItemsNew>
+      <el-divider border-style="dashed" />
+      <ProjectPageLatestItemsNew
+        :title="'图纸文件'"
+        :icon="'#icon-drawing-color'"
+        :type="'drawing'"
+        :see-all-url="allProjectModelsRoute(project.id)"
+        hide-heading-bottom-margin
+        :hideFilters="true"
+      >
+        <template #default>
+          <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
+          <el-empty :description="'暂无图纸文件，待上传'" />
+        </template>
+      </ProjectPageLatestItemsNew>
+      <el-divider border-style="dashed" />
+      <ProjectPageLatestItemsNew
+        :title="'文档文件'"
+        :icon="'#icon-document-color'"
+        :type="'document'"
+        :see-all-url="allProjectModelsRoute(project.id)"
+        hide-heading-bottom-margin
+        :hideFilters="true"
+      >
+        <template #default>
+          <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
+          <el-empty :description="'暂无文档文件，待上传'" />
+        </template>
+      </ProjectPageLatestItemsNew>
       <!-- <ProjectPageLatestItemsComments :gridOrList="gridOrList" :project="project" class="mt-8" /> -->
-      <ProjectPageModelsRelationDialog v-model:relationVisible="showRelationDialog"/>
+      <ProjectPageModelsRelationDialog
+        v-model:relationVisible="showRelationDialog"
+        :model="project"  
+      />
+      <ProjectPageModelsNewDialog v-model:open="showNewDialog" :project-id="projectId" />
       <DacpFileUploadList 
         v-model:listVisible="showFileList"
         v-if="showFileList"
@@ -120,6 +163,7 @@ import {
 } from '@heroicons/vue/24/solid'
 import { GridListToggleValue } from '~~/lib/layout/helpers/components'
 import { debounce } from 'lodash-es'
+import { canModifyModels } from '~~/lib/projects/helpers/permissions'
 import { useProjectPageItemViewType } from '~~/lib/projects/composables/projectPages'
 
 graphql(`
@@ -155,9 +199,9 @@ const search = ref('')
 const debouncedSearch = ref('')
 const showLoadingBar = ref(false)
 const queryLoading = ref(false)
-const title = ref('模型')
 const showRelationDialog = ref(false);
-const showFileList = ref(true);
+const showFileList = ref(false);
+const showNewDialog = ref(false)
 
 const gridOrList = ref(GridListToggleValue.Grid)
 
@@ -216,6 +260,10 @@ const handleFilesChange = (e: Event) => {
   console.log('files:', file?.value?.files);
 }
 
+const handleCollapse = (type: string = '', collapse: boolean = false) => {
+  console.log('type:', type, 'collapse:', collapse);
+}
+
 const allModelsRoute = computed(() => {
   const resourceIdString = SpeckleViewer.ViewerRoute.resourceBuilder()
     .addAllModels()
@@ -223,9 +271,13 @@ const allModelsRoute = computed(() => {
   return modelRoute(projectId.value, resourceIdString)
 })
 
+const canContribute = computed(() =>
+  canModifyModels(projectPageResult.value?.project as any)
+)
+
 const project = computed(() => projectPageResult.value?.project)
 const invite = computed(() => projectPageResult.value?.projectInvite)
-
+console.log('project:', project);
 watch(search, (newVal) => {
   if (newVal) showLoadingBar.value = true
   else showLoadingBar.value = false
@@ -235,6 +287,6 @@ watch(queryLoading, (newVal) => (showLoadingBar.value = newVal))
 
 onMounted(() => {
   active.value = 1;
-  uploadList.value.changeStatus('success', fileList)
+  uploadList.value && uploadList.value.changeStatus('success', fileList)
 })
 </script>

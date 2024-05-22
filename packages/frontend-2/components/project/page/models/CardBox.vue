@@ -1,5 +1,5 @@
 <template>
-    <div class="page-cardview-card ml-2">
+    <div class="page-cardview-card">
       <div class="px-3 py-2 text-right" @click="($event) => $emit('close')">
         <el-icon class="cursor-pointer"><Close /></el-icon>
       </div>
@@ -82,7 +82,7 @@
 <style scoped>
   .page-cardview-card{
     width: 550px;
-    height: 680px;
+    height: 640px;
     background-color: #fff;
     border-radius: 5px;
     box-shadow: 0px 0px 12px rgba(0, 0, 0, 0.12);
@@ -105,7 +105,7 @@
       }
     }
     :deep(&-tabs){
-      height: calc(680px - 281px);
+      height: calc(640px - 281px);
       display: flex;
       flex-flow: column nowrap;
       .el-tabs__nav-scroll{

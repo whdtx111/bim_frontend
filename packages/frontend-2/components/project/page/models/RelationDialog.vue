@@ -29,18 +29,23 @@
                             </el-checkbox>
                         </div>
                         <div class="inline-block vertical-middle">
-                            <span>0/15</span>
+                            <span>0</span>
                         </div>
                     </div>
                     <div class="grow p-3 max-h-full overflow-y-scroll">
-                        <div v-for="file in files" :key="file.id">
-                            <el-checkbox
-                                v-model="file.checked"
-                                size="default"
-                                @change="handleCheckFileChange"
-                            >
-                                <span style="font-size: 14px;">{{ file.name }}</span>
-                            </el-checkbox>
+                        <div v-if="!files.length">
+                            <div v-for="file in files" :key="file.id">
+                                <el-checkbox
+                                    v-model="file.checked"
+                                    size="default"
+                                    @change="handleCheckFileChange"
+                                >
+                                    <span style="font-size: 14px;">{{ file.name }}</span>
+                                </el-checkbox>
+                            </div>
+                        </div>
+                        <div class="text-center" v-else>
+                            <span class="text-center">暂无文件</span>
                         </div>
                     </div>
                 </div>
@@ -61,7 +66,7 @@
                             </el-checkbox>
                         </div>
                         <div>
-                            <span>4/15</span>
+                            <span>0/15</span>
                         </div>
                     </div>
                     <div class="grow p-3 max-h-full overflow-y-scroll">
@@ -76,9 +81,9 @@
                                 </el-checkbox>
                             </div>
                             <div v-if="model?.relation?.length">
-                                <span class="inline-block rounded-full bg-slate-200 w-5 h-5 text-center hover:bg-blue-500 hover:text-white cursor-pointer">
+                                <!-- <span class="inline-block rounded-full bg-slate-200 w-5 h-5 text-center hover:bg-blue-500 hover:text-white cursor-pointer">
                                     {{ model.relation?.length }}
-                                </span>
+                                </span> -->
                             </div>
                         </div>
                     </div>
@@ -102,7 +107,10 @@
     }>()
     const props = defineProps<{
         relationVisible: boolean
+        model: any
     }>();
+
+    console.log('props:', props);
 
     const files = ref<Option[]>([]);
 

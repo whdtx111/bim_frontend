@@ -18,7 +18,7 @@
                 <el-icon class="align-middle"><Edit /></el-icon>
                 <span class="pl-1">项目描述</span>
               </div>
-              <span class="pl-2 min-w-0 truncate">水闸项目</span>
+              <span class="pl-2 min-w-0 truncate">-</span>
             </div>
             <div class="py-2">
               <el-icon class="align-middle"><Clock /></el-icon>
@@ -33,11 +33,11 @@
             <div class="py-2">
               <el-icon class="align-middle"><Lock /></el-icon>
               <span class="pl-1">模型</span>
-              <span class="pl-2">38</span>
+              <span class="pl-2">{{ project.models.totalCount }}</span>
               <span class="pl-3">图纸</span>
-              <span class="pl-2">59</span>
+              <span class="pl-2">0</span>
               <span class="pl-3">文档</span>
-              <span class="pl-2">59</span>
+              <span class="pl-2">0</span>
             </div>
           </div>
           <UserAvatarGroup :users="teamUsers" :max-count="2" class="ml-2 self-end" />
@@ -61,6 +61,8 @@ type FileStatus = "noFile" | ""
 const props = defineProps<{
   project: ProjectDashboardItemFragment
 }>()
+
+console.log('project:', props.project);
 
 const projectId = computed(() => props.project.id)
 

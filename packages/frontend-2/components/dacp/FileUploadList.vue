@@ -1,5 +1,5 @@
 <template>
-    <div class="page-dacp-fileList fixed w-[500px] bg-white right-10 bottom-10 p-5" style="z-index: 100;">
+    <div class="page-dacp-fileList fixed w-[500px] bg-white right-16 bottom-10 p-5" style="z-index: 100;">
         <div class="flex flex-row justify-between items-center pb-5">
             <div class="flex flex-row items-center" v-if="uploadStatus === 'pending'">
                 <div class="page-dacp-progress">

@@ -11,9 +11,9 @@ export const topNavigation = [
     index: 3,
     to: '/',
     disabled: false,
-    title: '数据资源',
-    activeIcon: '#icon-shujujiaohuan-xuanzhong',
-    icon: '#icon-shujujiaohuan-moren'
+    title: '资源空间',
+    activeIcon: '#icon-gongchengzhushuju-xuanzhong',
+    icon: '#icon-gongchengzhushuju-moren'
   },
   // {
   //   index: 4,
