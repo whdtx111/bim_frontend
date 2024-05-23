@@ -5,6 +5,7 @@
       <SideBar v-if="curAction == 'free'"></SideBar>
       <AnnoBar v-if="curAction == 'annotataion'"></AnnoBar>
     </div>
+    <FormButton id="switch-button">切换</FormButton>
   </div>
 </template>
 
@@ -245,5 +246,13 @@ const getRevitElementId = (jsonString) => {
   margin-right: 10px;
   float: right;
   background: #022b4f;
+}
+
+#switch-button {
+  position: absolute;
+  right: 44%;
+  margin-top: 115px;
+  float: right;
+  z-index: 36 !important;
 }
 </style>

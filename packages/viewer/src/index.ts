@@ -37,6 +37,7 @@ import {
 } from './modules/extensions/measurements/MeasurementsExtension'
 import { Units } from './modules/converter/Units'
 import { SelectionExtension } from './modules/extensions/SelectionExtension'
+import { DiagramModelLinkage } from './modules/extensions/DiagramModelLinkage'
 import { CameraController } from './modules/extensions/core-extensions/CameraController'
 import {
   CameraControllerEvent,
@@ -109,7 +110,8 @@ export {
   SpeckleStandardMaterial,
   SpeckleTextMaterial,
   SpeckleText,
-  NodeRenderView
+  NodeRenderView,
+  DiagramModelLinkage
 }
 
 export type {

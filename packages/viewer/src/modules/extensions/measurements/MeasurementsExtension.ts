@@ -156,6 +156,7 @@ export class MeasurementsExtension extends Extension {
       )
       return !(material instanceof SpeckleGhostMaterial) && material.visible
     })
+    console.log(result)
 
     if (!result.length) {
       this._sceneHit = false

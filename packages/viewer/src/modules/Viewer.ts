@@ -218,9 +218,15 @@ export class Viewer extends EventEmitter implements IViewer {
 
     this.container = container || document.getElementById('renderer')
     if (params.showStats) {
+      const _div = document.createElement('div')
+      _div.id = 'stats'
+      _div.style.position = 'absolute' // Mad CSS skills
+      _div.style.bottom = '0'
+      _div.style.left = '0'
       this.stats = Stats()
-      this.container.prepend(this.stats.dom)
+      this.container.prepend(_div)
       this.stats.dom.style.position = 'relative' // Mad CSS skills
+      _div.append(this.stats.dom)
     }
     this.loaders = {}
     this.startupParams = params
