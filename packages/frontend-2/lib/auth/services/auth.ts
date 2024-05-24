@@ -58,7 +58,6 @@ async function resolveAccessCode(res: Response): Promise<string> {
   if (!accessCode) {
     throw new AuthFailedError('无法从验证响应中解析access_code')
   }
-
   return accessCode
 }
 
@@ -199,7 +198,6 @@ export async function registerAndGetAccessCodeWithPhone(params: RegisterParams) 
 
 export async function getTokenFromAccessCode(params: TokenParams) {
   const { apiOrigin, accessCode, challenge } = params
-
   const url = new URL('/auth/token', apiOrigin)
   const response = await fetch(url, {
     method: 'POST',

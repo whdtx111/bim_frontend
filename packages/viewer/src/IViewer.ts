@@ -40,7 +40,7 @@ export interface Asset {
  * a .png will work just fine.
  */
 export const DefaultViewerParams: ViewerParams = {
-  showStats: false,
+  showStats: true,
   verbose: false,
   environmentSrc: {
     src: sampleHdri,

@@ -86,7 +86,7 @@ export class SectionTool extends Extension implements ISectionProvider {
     this.viewer.getRenderer().scene.add(this.display)
 
     // box
-    this.boxGeometry = this._generateSimpleCube(5, 5, 5)
+    this.boxGeometry = this._generateSimpleCube(0.1, 0.1, 0.1)
     this.boxMaterial = new MeshStandardMaterial({
       color: 0x00ffff,
       opacity: 0,

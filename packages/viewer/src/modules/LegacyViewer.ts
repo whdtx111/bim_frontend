@@ -23,7 +23,8 @@ import {
   SpeckleLoader,
   DefaultViewerParams,
   ViewerParams,
-  SelectionEvent
+  SelectionEvent,
+  DiagramModelLinkage
 } from '..'
 import { FilteringExtension, FilteringState } from './extensions/FilteringExtension'
 import { PolarView } from './extensions/core-extensions/Providers'
@@ -51,7 +52,7 @@ export class LegacyViewer extends Viewer {
   private filtering: FilteringExtension = null
   private explodeExtension: ExplodeExtension = null
   private diffExtension: DiffExtension = null
-
+  private diagramModelLinkage: DiagramModelLinkage = null
   public constructor(
     container: HTMLElement,
     params: ViewerParams = DefaultViewerParams
@@ -65,6 +66,7 @@ export class LegacyViewer extends Viewer {
     this.filtering = this.createExtension(FilteringExtension)
     this.explodeExtension = this.createExtension(ExplodeExtension)
     this.diffExtension = this.createExtension(DiffExtension)
+    this.diagramModelLinkage = this.createExtension(DiagramModelLinkage)
   }
 
   public async init(): Promise<void> {

@@ -32,6 +32,45 @@ export async function getObjParameterList(params: TObjParameterList) {
     return { headerVOList: [], parameterData: [] }
   }
 }
+// 拉取dwg文件列表
+export async function dwgList(params: { projectId: string }) {
+  const url = `/sp/dwg/getAllDwg.do`
+  const res = await fetchService.get<TData>(url, params)
+  return res
+}
+
+// 删除dwg文件
+export async function deleteDwg(params: { mapId: string; projectId: string }) {
+  const url = `/sp/dwg/deleteDwgFile.do?mapId=${params.mapId}&projectId=${params.projectId}`
+  const res = await fetchService.post<TData>(url, params)
+  return res
+}
+
+// 新增Dwg文件
+export async function addDwg(params: {
+  name: string
+  mapId: string
+  projectId: string
+  detail: object
+  modifyUser: string
+}) {
+  const url = `/sp/dwg/addDwgFile.do`
+  const res = await fetchService.post<TData>(url, params)
+  return res
+}
+
+//修改dwg文件
+export async function editDwg(params: {
+  name: string
+  mapId: string
+  projectId: string
+  detail: object
+  modifyUser: string
+}) {
+  const url = `/sp/dwg/updateDwgFile.do`
+  const res = await fetchService.post<TData>(url, params)
+  return res
+}
 
 // 新增着色快照
 export async function setSnapshot(params: TSnapshot) {

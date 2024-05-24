@@ -375,7 +375,6 @@ function setupViewerMetadata(params: {
 
   const refreshWorldTreeAndFilters = async (busy: boolean) => {
     if (busy) return
-    console.log('world tree:', viewer.getWorldTree());
     worldTree.value = viewer.getWorldTree()
     availableFilters.value = await viewer.getObjectProperties()
     views.value = viewer.getViews()
