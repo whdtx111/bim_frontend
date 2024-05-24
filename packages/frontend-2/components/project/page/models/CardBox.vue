@@ -1,5 +1,5 @@
 <template>
-    <div class="page-cardview-card">
+    <div class="page-cardview-card ml-3">
       <div class="px-3 py-2 text-right" @click="($event) => $emit('close')">
         <el-icon class="cursor-pointer"><Close /></el-icon>
       </div>

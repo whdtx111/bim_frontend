@@ -97,13 +97,6 @@
       "unicode_decimal": 59056
     },
     {
-      "icon_id": "40358153",
-      "name": "解绑",
-      "font_class": "jiebang",
-      "unicode": "e6b1",
-      "unicode_decimal": 59057
-    },
-    {
       "icon_id": "40307641",
       "name": "file-ppt",
       "font_class": "file-ppt",
@@ -245,14 +238,14 @@
     },
     {
       "icon_id": "39986035",
-      "name": "工程主数据-选中",
+      "name": "数据资源-选中",
       "font_class": "gongchengzhushuju-xuanzhong",
       "unicode": "e69a",
       "unicode_decimal": 59034
     },
     {
       "icon_id": "39986047",
-      "name": "工程主数据-默认",
+      "name": "数据资源-默认",
       "font_class": "gongchengzhushuju-moren",
       "unicode": "e699",
       "unicode_decimal": 59033

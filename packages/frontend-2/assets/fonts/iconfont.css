@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 4468658 */
-  src: url('iconfont.woff2?t=1715927851124') format('woff2'),
-       url('iconfont.woff?t=1715927851124') format('woff'),
-       url('iconfont.ttf?t=1715927851124') format('truetype');
+  src: url('iconfont.woff2?t=1716537213062') format('woff2'),
+       url('iconfont.woff?t=1716537213062') format('woff'),
+       url('iconfont.ttf?t=1716537213062') format('truetype');
 }
 
 .iconfont {
@@ -63,10 +63,6 @@
 
 .icon-yunduanshangchuan:before {
   content: "\e6b0";
-}
-
-.icon-jiebang:before {
-  content: "\e6b1";
 }
 
 .icon-file-ppt:before {

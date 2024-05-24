@@ -1,7 +1,8 @@
 <template>
   <div class="flex flex-row">
     <div class="flex-1">
-        <div v-if="itemsCount" :class="cardClass">
+       <slot />
+       <div v-if="itemsCount" :class="cardClass">
           <!-- Decrementing z-index necessary for the actions menu to render correctly. Each card has its own stacking context because of the scale property -->
           <ProjectPageModelsCard
             v-for="(item, i) in items"
@@ -12,13 +13,14 @@
             :show-versions="showVersions"
             :disable-default-link="disableDefaultLinks"
             :style="`z-index: ${items.length - i};`"
-            @click="($event) => { openBox(project, item, $event) }"
+            @click="($event) => { openBox(project, item) }"
           />
         </div>
-        <CommonEmptySearchState
+        <el-empty v-else-if="items.length === 0" :description="emptyDescription"/>
+        <!-- <CommonEmptySearchState
           v-else-if="isFiltering && items.length === 0"
           @clear-search="() => $emit('clear-search')"
-        />
+        /> -->
         <div v-else>
           <ProjectCardImportFileArea :project-id="project.id" class="h-36 col-span-4" />
         </div>
@@ -28,14 +30,6 @@
           @infinite="infiniteLoad"
         />
     </div>
-    <Transition name="fade">
-      <ProjectPageModelsCardBox
-       v-if="isShowBox"
-       @close="closeBox"
-       :model="boxParams.model"
-       :project="boxParams.project"
-      />
-    </Transition>
   </div>
 </template>
 <script setup lang="ts">
@@ -55,7 +49,7 @@ import { modelRoute, modelVersionsRoute } from '~~/lib/common/helpers/route'
 
 const emit = defineEmits<{
   (e: 'update:loading', v: boolean): void
-  (e: 'model-clicked', v: { id: string; e: MouseEvent }): void
+  (e: 'model-clicked', v: any): void
   (e: 'clear-search'): void
 }>()
 
@@ -71,12 +65,18 @@ const props = withDefaults(
     disablePagination?: boolean
     sourceApps?: SourceAppDefinition[]
     contributors?: FormUsersSelectItemFragment[]
+    emptyDescription: string
+    type: string
   }>(),
   {
     showActions: true,
     showVersions: true
   }
 )
+
+const { $eventBus } = useNuxtApp();
+
+const collapseContext = useCollapseContext().value;
 
 const logger = useLogger()
 const areQueriesLoading = useQueryLoading()
@@ -101,10 +101,6 @@ const latestModelsQueryVariables = computed(
 const infiniteLoaderId = ref('')
 
 const isShowBox = ref<boolean>(false);
-const boxParams = ref({
-  project: null,
-  model: null
-})
 
 // Base query (all pending uploads + first page of models)
 const {
@@ -144,12 +140,25 @@ const pendingModels = computed(() =>
   isFiltering.value ? [] : baseResult.value?.project?.pendingImportedModels || []
 )
 
-const items = computed(() =>
-  [...pendingModels.value, ...models.value].slice(
-    0,
-    props.disablePagination ? 16 : undefined
-  )
-)
+// const items = computed(() =>
+//   [...pendingModels.value, ...models.value].slice(
+//     0,
+//     props.disablePagination ? 16 : undefined
+//   )
+// )
+
+const items = computed(() => {
+    switch(props.type){
+        case 'model': return collapseContext.model ? [...pendingModels.value, ...models.value] : [...pendingModels.value, ...models.value].slice(0, 5);
+        case 'drawing': return collapseContext.drawing ? [...pendingModels.value, ...models.value] : [...pendingModels.value, ...models.value].slice(0, 5);
+        case 'document': return collapseContext.document ? [...pendingModels.value, ...models.value] : [...pendingModels.value, ...models.value].slice(0, 5);
+    }
+    return [...pendingModels.value, ...models.value].slice(
+        0,
+        props.disablePagination ? 16 : undefined
+    )
+})
+
 const itemsCount = computed(() => items.value.length)
 const moreToLoad = computed(
   () =>
@@ -191,7 +200,7 @@ const calculateLoaderId = () => {
   infiniteLoaderId.value = id
 }
 
-const openBox = (project: any, model: any, ev: any) => {
+const openBox = (project: any, model: any) => {
   if(!project || !model){
     return;
   }
@@ -199,37 +208,23 @@ const openBox = (project: any, model: any, ev: any) => {
     return;
   }
   isShowBox.value = true;
-  boxParams.value = {
-    project,
-    model
-  }
-  emit('model-clicked', { id: model.id, e: ev })
+  emit('model-clicked', { project, model })
   console.log('model:', model, 'project:', project);
-}
-
-const closeBox = () => {
-  isShowBox.value = false;
-  boxParams.value = {
-    project: null,
-    model: null
-  }
 }
 
 watch(areQueriesLoading, (newVal) => {
   emit('update:loading', newVal)
 })
 
+onMounted(() => {
+    // items.value = originItems;
+    ($eventBus as any).on('card-close', () => {
+        if(props.type === 'model'){
+            isShowBox.value = false;
+        }
+    })
+})
+
 onBaseResult(calculateLoaderId)
 onExtraPagesResult(calculateLoaderId)
 </script>
-<style scoped>
-  .fade-enter-active,
-  .fade-leave-active {
-    transition: all 0.5s ease;
-  }
-
-  .fade-enter-from,.fade-leave-to{
-    opacity: 0;
-    width: 0;
-  }
-</style>

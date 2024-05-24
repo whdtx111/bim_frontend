@@ -71,6 +71,20 @@ export class FetchService {
     return data
   }
 
+  async upload<T>(url: string, body: any): Promise<T> {
+    url = getUrl(url);
+    console.log('body:', body)
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        ...getHeaders()
+      },
+      body: body
+    })
+    const data: T = await response.json();
+    return data;
+  }
+
   // async put<T>(url: string, body: any): Promise<T> {
   //   const response = await fetch(url, {
   //     method: 'PUT',
