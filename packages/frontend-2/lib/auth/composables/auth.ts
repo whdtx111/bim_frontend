@@ -217,7 +217,6 @@ export const useAuthManager = () => {
     challenge: string
   }) => {
     const { email, password, challenge } = params
-
     const { accessCode } = await getAccessCode({
       email,
       password,

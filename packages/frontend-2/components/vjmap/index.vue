@@ -1,11 +1,25 @@
 <template>
   <div>
+    <ElSelect
+      v-model="selectedOption"
+      placeholder="Select"
+      size="small"
+      style="width: 140px"
+      class="switch-btn"
+      @change="switchMap"
+    >
+      <ElOption
+        v-for="item in app.projectDwgList"
+        :key="item.value"
+        :label="item.label"
+        :value="item.value"
+      />
+    </ElSelect>
     <div id="map-container" class="vjmapgis-map" />
     <div v-if="isMapReady" style="z-index: 2" class="mapui">
       <SideBar v-if="curAction == 'free'"></SideBar>
       <AnnoBar v-if="curAction == 'annotataion'"></AnnoBar>
     </div>
-    <FormButton id="switch-button">切换</FormButton>
   </div>
 </template>
 
@@ -35,19 +49,63 @@ const {
 } = useInjectedViewerState()
 const { instance: viewer } = useInjectedViewer()
 const map = ref(null)
+const mapService = ref(null)
+const selectedOption = ref('')
+
 const drawTool = ref(null)
 const isMapReady = ref(false)
 const curAction = ref('free')
 
 provide('getMap', () => map.value)
 
+const switchMap = async (one) => {
+  console.log('switchMap', one)
+  await map.value.switchMap({
+    mapid: one,
+    style: vjmap.openMapDarkStyle()
+  })
+  try {
+    await LinkageData()
+  } catch (error) {
+    showError('联动数据失败!', error)
+  }
+}
+
+const LinkageData = async (svc) => {
+  //拉取所有的xdata
+  const query = await mapService.value.conditionQueryFeature({
+    condition: `1=1`,
+    fields: 'id,envelop,xdata',
+    limit: 100000
+  })
+
+  vjData.value.vjId2RevitId = []
+  vjData.value.revitId2VjId = []
+
+  for (const one of query.result) {
+    const elementId = getRevitElementId(one.xdata)
+    if (elementId > 0) {
+      vjData.value.vjId2RevitId[one.id] = elementId
+      vjData.value.revitId2VjId[elementId] = {
+        id: one.id,
+        envelop: one.envelop
+      }
+    }
+  }
+}
+
 onMounted(async () => {
+  if (app.projectDwgList.length === 0) {
+    showError('项目下无dwg文件')
+    return
+  }
+  selectedOption.value = app.projectDwgList[0].value
   const env = {
     serviceUrl: 'http://10.5.57.9:27660/api/v1',
     accessToken:
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6MSwiVXNlcm5hbWUiOiJyb290MSIsIk5pY2tOYW1lIjoicm9vdDEiLCJBdXRob3JpdHlJZCI6InJvb3QiLCJCdWZmZXJUaW1lIjo4NjQwMCwiZXhwIjo0ODY2OTM5MTE0LCJpc3MiOiJ2am1hcCIsIm5iZiI6MTcxMzMzODExNH0.UShWbz732MOc7g4eRgHrqNky4jeXWP5ZHNRUQ7KBz9g',
     // exampleMapId: 'c361ecb7a680'
-    exampleMapId: 'c6164113ab77'
+    exampleMapId: app.projectDwgList[0].value
   }
   app.setCurMapIdVer(env.exampleMapId)
 
@@ -55,6 +113,7 @@ onMounted(async () => {
     curAction.value = a
   })
   const svc = new vjmap.Service(env.serviceUrl, env.accessToken)
+  mapService.value = svc
   const res = await svc.openMap({
     mapid: env.exampleMapId,
     mapopenway: vjmap.MapOpenWay.GeomRender,
@@ -107,26 +166,6 @@ onMounted(async () => {
     popup.setLngLat(e.lngLat).setDOMContent(toolTipElement).addTo(newMap)
   })
 
-  //拉取所有的xdata
-  const query = await svc.conditionQueryFeature({
-    condition: `1=1`,
-    fields: 'id,envelop,xdata',
-    limit: 100000
-  })
-
-  vjData.value.vjId2RevitId = []
-  vjData.value.revitId2VjId = []
-
-  for (const one of query.result) {
-    const elementId = getRevitElementId(one.xdata)
-    if (elementId > 0) {
-      vjData.value.vjId2RevitId[one.id] = elementId
-      vjData.value.revitId2VjId[elementId] = {
-        id: one.id,
-        envelop: one.envelop
-      }
-    }
-  }
   drawTool.value = useDrawTool(newMap)
   newMap.setMenu((event) => {
     console.log('indexEvent', event.originalEvent)
@@ -204,11 +243,15 @@ onMounted(async () => {
       ]
     })
   })
+  await LinkageData()
 })
 
 onUnmounted(() => {
   if (map.value) {
     map.value.remove()
+  }
+  if (mapService.value) {
+    mapService.value = null
   }
   vjData.value.map = null
   isMapReady.value = false
@@ -248,11 +291,10 @@ const getRevitElementId = (jsonString) => {
   background: #022b4f;
 }
 
-#switch-button {
+.switch-btn {
   position: absolute;
-  right: 44%;
-  margin-top: 115px;
-  float: right;
-  z-index: 36 !important;
+  top: 13vh;
+  right: 41vw;
+  z-index: 999;
 }
 </style>

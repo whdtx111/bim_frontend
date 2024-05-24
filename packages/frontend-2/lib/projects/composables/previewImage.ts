@@ -101,7 +101,7 @@ export function usePreviewImageBlob(previewUrl: MaybeRef<string | null | undefin
       if (res.headers.has('X-Preview-Error')) {
         throw new Error('Failed getting preview')
       }
-
+      // debugger
       const blob = await res.blob()
       const blobUrl = URL.createObjectURL(blob)
       url.value = blobUrl

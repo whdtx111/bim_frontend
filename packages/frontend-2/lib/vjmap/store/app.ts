@@ -85,7 +85,8 @@ export const useAppStore = defineStore(APP_ID_KEY, {
       showMapContextMenu: true, // 右键时显示地图上下文菜单
       pageCount: 30, // 一页显示的地图总数
       accessKey: '', // 访问地图的key，也可以是superKey，如果多个时用;分开。设置了accessKey后，访问有密码保护的图如果key正确，将不会弹密码输入框
-      tempConfig: {} // 做为临时配置
+      tempConfig: {}, // 做为临时配置
+      projectDwgList: [] // 项目dwg列表
     }
   },
   actions: {
