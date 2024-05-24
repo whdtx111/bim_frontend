@@ -96,7 +96,6 @@ const LinkageData = async (svc) => {
 
 onMounted(async () => {
   if (app.projectDwgList.length === 0) {
-    showError('项目下无dwg文件')
     return
   }
   selectedOption.value = app.projectDwgList[0].value
