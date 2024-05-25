@@ -3,7 +3,8 @@
     v-show="hasAnyFiltersApplied"
     :class="`absolute left-0 w-screen p-2 bg-pink-300/0 flex justify-center pointer-events-none`"
     :style="{
-      bottom: tourStage.isShowTable ? tableHeight + 60 + 'px' : '110px'
+      bottom: tourStage.isShowTable ? tableHeight + 60 + 'px' : '110px',
+      left: tourStage.isShowDWG ? '-25%' : '0%'
     }"
   >
     <Transition
