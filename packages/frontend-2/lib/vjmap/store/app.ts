@@ -223,7 +223,8 @@ export const useAppStore = defineStore(APP_ID_KEY, {
           'dataDisplayIdName',
           'myViewPorts',
           'myAnnotataions',
-          'scales'
+          'scales',
+          'projectDwgList'
         ]
       }
     ]

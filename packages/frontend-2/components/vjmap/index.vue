@@ -35,6 +35,8 @@ import { runMeasureCmd } from '#vjmap/lib/mapMeasure'
 import SideBar from '#vjmap/views/MapUI/SideBar.vue'
 import AnnoBar from '#vjmap/views/MapUI/AnnoBar.vue'
 import { useAppStore } from '#vjmap/store/app'
+import { dwgList } from '~~/lib/auth/services/model'
+
 const app = useAppStore()
 
 import {
@@ -58,6 +60,12 @@ const curAction = ref('free')
 
 provide('getMap', () => map.value)
 
+function extractValueFromCurrentUrl() {
+  const url = window.location.href // 获取当前页面的URL
+  const regex = /\/dacp\/([^\/]+)\/models/ // 匹配 /dacp/ 和 /models/ 之间的任意字符但不包含斜杠
+  const match = url.match(regex)
+  return match ? match[1] : null // 如果匹配成功，返回捕获组
+}
 const switchMap = async (one) => {
   console.log('switchMap', one)
   await map.value.switchMap({
@@ -95,8 +103,16 @@ const LinkageData = async (svc) => {
 }
 
 onMounted(async () => {
+  //pinia的本地存储有问题  先每次拉取吧
+  const projectId = extractValueFromCurrentUrl()
+  const list = await dwgList({ projectId })
+  app.projectDwgList = list.data.map((item) => {
+    return {
+      label: item.name,
+      value: item.mapId
+    }
+  })
   if (app.projectDwgList.length === 0) {
-    showError('项目下无dwg文件')
     return
   }
   selectedOption.value = app.projectDwgList[0].value

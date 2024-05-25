@@ -5,7 +5,7 @@
     :style="{
       width: categoryTreeWidth + 'px',
       bottom: tourStage.isShowTable
-        ? tableHeight + 20 + 'px'
+        ? tableHeight + 0 + 'px'
         : IsMobileDevice
         ? '280px'
         : '0px',
@@ -168,6 +168,7 @@ const { objects, clearSelection } = useSelectionUtilities()
 const { showObjects } = useFilterUtilities()
 
 const itemCount = ref(42)
+const SIDEBAR_MAX_WIDTH = 600
 
 const startX = ref(0)
 const startY = ref(0)
@@ -188,7 +189,6 @@ const doResizeH = (event: MouseEvent) => {
     minattributeHeight.value,
     startHieght.value - event.pageY + startY.value
   )
-  // console.log(categoryTreeWidth)
 }
 
 const stopResizeH = () => {
@@ -205,7 +205,10 @@ const startResize = (event: MouseEvent) => {
 
 const doResize = (event: MouseEvent) => {
   window ? window.getSelection()?.removeAllRanges() : document.selection?.empty()
-  categoryTreeWidth.value = startWidth.value - event.pageX + startX.value
+  categoryTreeWidth.value = Math.min(
+    SIDEBAR_MAX_WIDTH,
+    startWidth.value - event.pageX + startX.value
+  )
   // console.log(categoryTreeWidth)
 }
 
@@ -235,8 +238,10 @@ const allTargetIds = computed(() => {
   return ids
 })
 
-watch(objects, (newVal) => {
-    console.log('objects:', newVal);
+watch(
+  objects,
+  (newVal) => {
+    console.log('objects:', newVal)
   },
   { immediate: true, flush: 'sync' }
 )

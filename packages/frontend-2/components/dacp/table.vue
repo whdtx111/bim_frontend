@@ -354,6 +354,9 @@ import {
 import { getRandomColor, hexToAlpha } from '~~/lib/viewer/helpers/comments'
 import ExcelJS from 'exceljs'
 
+const TABLE_MAX_HEIGHT = 360
+const TABLE_MIN_HEIGHT = 160
+
 const tourState = useTourStageState()
 const tableData =
   (useModelTableData().value as {
@@ -584,7 +587,7 @@ const classSubmit = (val: any) => {
           alikeJson[item[header]] = [item]
         }
       })
-      console.log('alikeJson:', alikeJson);
+      console.log('alikeJson:', alikeJson)
       result = Object.values(alikeJson).reduce((acc: any, curr: any) => {
         shrinkList.value[curr.id] = false
         const titleName = `${headerName}： ${curr[0][header]}`
@@ -1075,8 +1078,14 @@ const startResize = (event: MouseEvent) => {
 const doResize = (event: MouseEvent) => {
   window ? window.getSelection()?.removeAllRanges() : document.selection?.empty()
   const heigh = startHeight.value - event.pageY + startY.value
-  const availHeight = document.body.offsetHeight - 300
-  tableHeight.value = heigh < 170 ? 170 : heigh > availHeight ? availHeight : heigh
+
+  if (heigh < TABLE_MIN_HEIGHT) {
+    tableHeight.value = TABLE_MIN_HEIGHT
+  } else if (heigh > TABLE_MAX_HEIGHT) {
+    tableHeight.value = TABLE_MAX_HEIGHT
+  } else {
+    tableHeight.value = heigh
+  }
 }
 const stopResize = () => {
   document.documentElement.removeEventListener('mousemove', doResize)
