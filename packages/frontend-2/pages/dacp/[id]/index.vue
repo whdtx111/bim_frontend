@@ -15,6 +15,7 @@
             "
             v-tippy="'交换网格/卡片视图'"
             @click="switchView"
+            style="font-size: 14px;"
           >
             切换列表视图
           </FormButton>
@@ -22,6 +23,7 @@
             color="card"
             :icon-left="CubeIcon"
             :to="allModelsRoute"
+            style="font-size: 14px;"
           >
             3D视图快速查看
           </FormButton>
@@ -38,12 +40,13 @@
             :customIcon="MagnifyingGlassIcon"
             color="foundation"
             size="large"
+            style="font-size: 14px;"
             wrapper-classes="grow sm:w-32"
             :show-clear="search !== ''"
             @change="($event) => updateSearchImmediately($event.value)"
             @update:model-value="updateDebouncedSearch"
           ></FormTextInput>
-          <el-button size="large" @click="showRelationDialog = true;">
+          <el-button size="default" @click="showRelationDialog = true;">
             <span class="iconfont icon-link pr-1"></span>
             批量关联文件
           </el-button>
@@ -57,7 +60,7 @@
               :auto-upload="false"
               accept=".rvt, .ifc, .obj, .stl, .dwg, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx"
           >
-            <el-button type="primary" size="large">
+            <el-button type="primary" size="default">
               <i class="iconfont icon-share-01"></i>
               <span class="pl-1">上传文件</span>
             </el-button>
@@ -423,5 +426,10 @@ onMounted(() => {
   .fade-enter-from,.fade-leave-to{
     opacity: 0;
     width: 0;
+  }
+  :deep(){
+    .el-divider--horizontal{
+      margin-bottom: 20px;
+    }
   }
 </style>

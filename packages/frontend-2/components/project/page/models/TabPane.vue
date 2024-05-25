@@ -12,10 +12,10 @@
                 </template>
                 <template #default="scope">
                     <div class="flex flex-row flex-nowrap items-center">
-                        <svg class="icon" aria-hidden="true" style="font-size: 30px;">
+                        <svg class="icon px-1" aria-hidden="true" style="font-size: 30px;">
                             <use :xlink:href="icons[scope.row.type]"></use>
                         </svg>
-                        <span class="text-black font-semibold">{{ scope.row.name }}</span>
+                        <span class="text-black">{{ scope.row.name }}</span>
                     </div>
                 </template>
             </el-table-column>

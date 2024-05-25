@@ -39,8 +39,8 @@
               class="h-4"
               alt="Projection"
             />
-            <span class="font-semibold text-slate-400">版本</span>
-            <span class="text-lg sm:text-xl font-semibold">
+            <span class="text-slate-400">版本</span>
+            <span class="font-semibold text-slate-400">
               {{ project.versionCount.totalCount || 0 }}
             </span>
           </div>
@@ -50,8 +50,8 @@
               class="h-4"
               alt="Projection"
             />
-            <span class="font-semibold text-slate-400">模型</span>
-            <span class="text-lg sm:text-xl font-semibold">
+            <span class="text-slate-400">模型</span>
+            <span class="font-semibold text-slate-400">
               {{ project.modelCount.totalCount || 0 }}
             </span>
           </div>
@@ -61,8 +61,8 @@
               class="h-4"
               alt="讨论"
             />
-            <span class="font-semibold text-slate-400">讨论</span>
-            <span class="text-lg sm:text-xl font-semibold">
+            <span class="text-slate-400">讨论</span>
+            <span class="font-semibold text-slate-400">
               {{ project.commentThreadCount.totalCount || 0 }}
             </span>
           </div>
@@ -72,8 +72,9 @@
             class="mr-8 rounded-br-[0.8rem]"
             :icon-left="UsersIcon"
             @click="dialogOpen = true"
+            style="font-size: 14px;"
           >
-            {{ project.role === 'stream:owner' ? '管理团队' : '查看' }}
+            {{ project.role === 'stream:owner' ? '管理团队' : '查看团队' }}
           </FormButton>
           <UserAvatarGroup :users="teamUsers" class="max-w-[104px]" />
         </div>
@@ -130,7 +131,7 @@ const descriptionInputClasses = computed(() => [
   ...inputResetClasses.value
 ])
 const titleInputClasses = computed(() => [
-  'h4 tracking-tight border-0 border-b-2 transition focus:border-outline-3 max-w-full',
+  'h4 tracking-tight border-0 border-b-2 transition focus:border-outline-3 max-w-full font-semibold',
   ...inputResetClasses.value
 ])
 

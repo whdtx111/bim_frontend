@@ -32,11 +32,12 @@ body,
 div#__nuxt,
 div#__nuxt > div {
   min-height: 100%;
+  overflow: hidden;
   font-family: 'PingFang Regular,Alibaba Sans,-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Helvetica Neue,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol';
 }
 
 html,
 body,
 div#__nuxt {
-  /* height: 100%; */
+  height: 100%;
 }

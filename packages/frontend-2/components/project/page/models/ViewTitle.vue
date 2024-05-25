@@ -1,6 +1,6 @@
 <template>
     <div
-        class="w-full flex flex-col pr-5 justify-between items-start space-y-1 sm:space-y-0 sm:flex-row sm:items-center sm:justify-between sm:space-x-2"
+        class="w-full flex flex-col pr-5 pb-3 justify-between items-start space-y-1 sm:space-y-0 sm:flex-row sm:items-center sm:justify-between sm:space-x-2"
         >
         <div class="w-full flex justify-between items-center">
             <div
@@ -8,16 +8,15 @@
             >
                 <h2 
                     class="h5 transition group-hover:text-primary flex items-center" 
-                    v-tippy="'查看全部'"
                 >
                     <svg class="icon inline-block align-middle pr-1" style="font-size: 30px;" aria-hidden="true">
                         <use :xlink:href="icon"></use>
                     </svg>
-                    <span>{{ title }}</span>
+                    <span style="font-family: 'PingFang Semibold';">{{ title }}</span>
                 </h2>
                 <slot name="addModel" />
             </div>
-            <div class="cursor-pointer" @click="handleCollapse">
+            <div class="cursor-pointer" @click="handleCollapse" style="font-size: 14px;">
                 <span :class="['pr-1', 'inline-block', isCollapse ? '' : 'rotate-180']">
                     <i class="iconfont icon-zhedie"></i>
                 </span>
@@ -38,7 +37,7 @@
 
     const collapseContext = useCollapseContext().value;
     
-    const isCollapse = ref<boolean>(false);
+    const isCollapse = ref<boolean>(true);
     const type = computed(() => props.type);
 
     const handleCollapse = () => {

@@ -66,25 +66,30 @@
                             </el-checkbox>
                         </div>
                         <div>
-                            <span>0/15</span>
+                            <span>0</span>
                         </div>
                     </div>
                     <div class="grow p-3 max-h-full overflow-y-scroll">
-                        <div v-for="model in models" :key="model.id" class="flex justify-between items-center">
-                            <div>
-                                <el-checkbox
-                                    v-model="model.checked"
-                                    size="default"
-                                    @change="handleCheckModelChange"
-                                >
-                                    <span style="font-size: 14px;">{{ model.name }}</span>
-                                </el-checkbox>
+                        <div v-if="!models.length">
+                            <div v-for="model in models" :key="model.id" class="flex justify-between items-center">
+                                <div>
+                                    <el-checkbox
+                                        v-model="model.checked"
+                                        size="default"
+                                        @change="handleCheckModelChange"
+                                    >
+                                        <span style="font-size: 14px;">{{ model.name }}</span>
+                                    </el-checkbox>
+                                </div>
+                                <div v-if="model?.relation?.length">
+                                    <!-- <span class="inline-block rounded-full bg-slate-200 w-5 h-5 text-center hover:bg-blue-500 hover:text-white cursor-pointer">
+                                        {{ model.relation?.length }}
+                                    </span> -->
+                                </div>
                             </div>
-                            <div v-if="model?.relation?.length">
-                                <!-- <span class="inline-block rounded-full bg-slate-200 w-5 h-5 text-center hover:bg-blue-500 hover:text-white cursor-pointer">
-                                    {{ model.relation?.length }}
-                                </span> -->
-                            </div>
+                        </div>
+                        <div class="text-center" v-else>
+                            <span class="text-center">暂无文件</span>
                         </div>
                     </div>
                 </div>

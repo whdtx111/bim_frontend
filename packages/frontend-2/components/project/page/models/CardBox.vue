@@ -1,34 +1,40 @@
 <template>
   <div class="page-cardview-card ml-3 ml-2">
-    <div class="px-3 py-2 text-right" @click="($event) => $emit('close')">
-      <ElIcon class="cursor-pointer"><Close /></ElIcon>
+    <div class="flex flex-wrap justify-between px-8 mt-5">
+        <h3 class="mb-2 font-semibold">{{ model.displayName }}</h3>
+        <div @click="($event) => $emit('close')">
+            <ElIcon class="cursor-pointer"><Close /></ElIcon>
+        </div>
     </div>
-    <div class="page-cardview-card-content px-8 pt-3 flex flex-row items-center">
+    <div class="page-cardview-card-content px-8 pt-3 flex flex-row">
       <div class="page-cardview-card-info flex-1">
-        <h3 class="mb-2">{{ model.displayName }}</h3>
         <div>创建时间：{{ createdAt }}</div>
         <div>更新时间：{{ updatedAt }}</div>
         <div>创建人：黎晖</div>
         <div>版本数量：{{ model.versionCount.totalCount }}个</div>
       </div>
-      <div class="flex-1" style="height: 150px">
+      <div class="flex-1" style="height: 120px">
         <PreviewImage :preview-url="model.previewUrl" />
       </div>
     </div>
-    <div class="px-8 py-5">
+    <div class="px-8 pb-5">
       <ElButton
         type="primary"
-        style="height: 35px; font-size: 16px; padding: 20px"
+        size="default"
+        style=" font-size: 14px;"
         @click="handleModel"
       >
-        模型查看器
+        <i class="iconfont icon-moxingchakan pr-1"></i>
+        模型查看
       </ElButton>
       <ElButton
         type="primary"
-        style="height: 35px; font-size: 16px; padding: 20px"
+        size="default"
+        style="font-size: 14px;"
         @click="handleEdit"
       >
-        数据模板编辑器
+        <i class="iconfont icon-shujumoban pr-1"></i>
+        数据模板
       </ElButton>
     </div>
     <ClientOnly>
@@ -92,14 +98,12 @@ const handleEdit = () => {
 <style scoped>
 .page-cardview-card {
   width: 550px;
-  height: 680px;
+  height: 640px;
   background-color: #fff;
   border-radius: 5px;
   box-shadow: 0px 0px 12px rgba(0, 0, 0, 0.12);
   font-family: 'PingFang Regular';
-  &-content {
-    border-top: 1px solid #d4d4d4;
-  }
+
   &-info {
     h3 {
       font-size: 18px;

@@ -1,5 +1,5 @@
 export const useCollapseContext = () => useState('collapseContext', () => ({
-    model: false,
-    drawing: false,
-    document: false
+    model: true,
+    drawing: true,
+    document: true
 }))

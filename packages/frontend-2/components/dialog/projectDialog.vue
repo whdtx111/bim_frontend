@@ -252,11 +252,11 @@
             data.push({ 
                 '名称': family,
                 '类别': type,
-                '桩深度': deep,
-                '半径': r,
-                '垂直角度': angle,
-                '面积': 2 * pi * r * r + deep * pi * r * 2,
-                '体积': pi * r * r * deep
+                '桩深度': deep.toFixed(2),
+                '半径': r.toFixed(2),
+                '垂直角度': angle.toFixed(2),
+                '面积': (2 * pi * r * r + deep * pi * r * 2).toFixed(2),
+                '体积': (pi * r * r * deep).toFixed(2)
              });
         }
         ($eventBus as any).emit('changeRow', data);
