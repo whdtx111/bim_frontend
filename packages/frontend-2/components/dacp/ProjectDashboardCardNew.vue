@@ -11,7 +11,7 @@
           <PreviewFile :status="'noFile'" v-else />
         </div>
         <div class="dashBoardCard flex-1 inline-flex flex-col justify-between" style="font-size: 14px;">
-          <h3 class="py-2 group-hover:text-primary text-hidden lg:w-[80%] md:w-[70%]" :title="project.name">{{ project.name }}</h3>
+          <h3 class="py-2 group-hover:text-primary text-hidden lg:w-[80%] md:w-[70%] font-semibold" :title="project.name">{{ project.name }}</h3>
           <div class="text-zinc-500">
             <div class="py-2 flex items-center">
               <div>

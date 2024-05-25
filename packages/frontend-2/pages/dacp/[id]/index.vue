@@ -429,7 +429,7 @@ onMounted(() => {
   }
   :deep(){
     .el-divider--horizontal{
-      margin-bottom: 20px;
+      margin-bottom: 10px;
     }
   }
 </style>

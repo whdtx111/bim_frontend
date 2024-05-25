@@ -4,10 +4,10 @@
         >
         <div class="w-full flex justify-between items-center">
             <div
-            class="flex items-center space-x-2 group hover:cursor-pointer"
+            class="flex items-center space-x-2 group"
             >
                 <h2 
-                    class="h5 transition group-hover:text-primary flex items-center" 
+                    class="h5 transition flex items-center" 
                 >
                     <svg class="icon inline-block align-middle pr-1" style="font-size: 30px;" aria-hidden="true">
                         <use :xlink:href="icon"></use>
