@@ -1,6 +1,6 @@
 <template>
     <div class="page-exchange flex flex-col flex-nowrap justify-between">
-        <div class="page-exchange-tree">
+        <div class="page-exchange-tree flex-1">
             <div>
                 <h3 class="inline-block">数据交换模板表</h3>
                 <span class="cursor-pointer inline-block float-right hover:text-primary" @click="handleTemplateDialog">
@@ -20,7 +20,7 @@
                 >
             </MineTree>
         </div>
-        <div class="page-exchange-attribute mt-1">
+        <div class="page-exchange-attribute overflow-y-scroll mt-1">
             <h3 style="padding-bottom: 10px;">
                 <i class="iconfont icon-subject-template"></i>
                 <span class="page-exchange-template-attr">模板属性</span>
@@ -229,9 +229,6 @@
 <style scoped>
     .page-exchange{
         width: 385px;
-        @media screen and (max-width: 1440px) {
-            width: 320px;
-        }
         /* width: 20%; */
         flex-shrink: 0;
         height: 100%;
@@ -244,17 +241,10 @@
         &-tree{
             margin: 5px;
             padding: 10px 15px;
-            height: calc(100vh - 156px - 450px - 15px);
-            min-height: 340px;
             background-color: #fff;
-            @media screen and (max-width: 1440px) {
-                height: 220px;
-                min-height: 200px;
-            }
         }
         &-attribute{
-            /* min-height: 300px; */
-            min-height: 450px;
+            min-height: 300px;
             margin: 5px 5px 0;
             padding: 10px 15px;
             background-color: #fff;

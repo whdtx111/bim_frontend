@@ -1,7 +1,7 @@
 <template>
-  <div class="min-h-full">
+  <div class="h-full">
     <HeaderNavBar />
-    <main>
+    <main class="h-full">
       <slot />
     </main>
   </div>

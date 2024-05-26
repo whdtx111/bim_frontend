@@ -1,5 +1,5 @@
 <template>
-    <div style="padding-top: 56px;">
+    <div style="margin-top: 56px;" class="h-full">
         <div class="page-template pd-1 flex items-center">
             <h3>数据模板</h3>
             <el-select v-model="tableSpecies" style="width: 160px;margin-right: 12px;">
@@ -128,6 +128,7 @@
             min-width: 500px;
         }
         &-tabs{
+            height: calc(100% - 156px);
             :deep(.el-tabs__nav){
                 border: none;
             }
@@ -136,10 +137,7 @@
                 border: none;
             }
             :deep(.el-tabs__content){
-                height: calc(100vh - 156px);
-                /* min-height: 800px; */
-                min-height: 680px;
-                overflow: visible;
+                height: 100%;
                 .el-tab-pane{
                     height: 100%;
                 }

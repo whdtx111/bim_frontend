@@ -354,7 +354,7 @@ const handleFilesChange = (file: any, files: any) => {
   }
   const formData = new FormData();
   formData.append('file', file.raw);
-  formData.append('streamsId', projectId.value || '');
+  formData.append('streamId', projectId.value || '');
   formData.append('modifyUser', 'admin');
 
   fetchService.upload('/sp/modelMain/uploadFiles.do', formData).then((res: any) => {
@@ -429,7 +429,7 @@ onMounted(() => {
   }
   :deep(){
     .el-divider--horizontal{
-      margin-bottom: 10px;
+      margin-bottom: 0px;
     }
   }
 </style>
