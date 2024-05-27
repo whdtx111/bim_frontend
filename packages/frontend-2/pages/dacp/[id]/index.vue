@@ -134,7 +134,7 @@
             >
               <template #default>
                 <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
-                <ProjectPageModelsListViewNew
+                <ProjectPageDrawListView
                   v-if="gridOrList === GridListToggleValue.List"
                   :search="debouncedSearch"
                   :project="[]"
@@ -143,7 +143,7 @@
                   @update:loading="queryLoading = $event"
                   @clear-search=";(search = ''), updateSearchImmediately()"
                 />
-                <ProjectPageModelsCardViewNew
+                <ProjectPageDrawCardView
                   v-if="gridOrList === GridListToggleValue.Grid"
                   :search="debouncedSearch"
                   :project="[]"
@@ -159,7 +159,7 @@
                       :type="'drawing'"
                       />
                   </template>
-                </ProjectPageModelsCardViewNew>
+                </ProjectPageDrawCardView>
               </template>
             </ProjectPageLatestItemsNew>
             <el-divider border-style="dashed" />
@@ -169,7 +169,7 @@
             >
               <template #default>
                 <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
-                <ProjectPageModelsListViewNew
+                <ProjectPageFilesListView
                   v-if="gridOrList === GridListToggleValue.List"
                   :search="debouncedSearch"
                   :project="[]"
@@ -178,7 +178,7 @@
                   @update:loading="queryLoading = $event"
                   @clear-search=";(search = ''), updateSearchImmediately()"
                 />
-                <ProjectPageModelsCardViewNew
+                <ProjectPageFilesCardView
                   v-if="gridOrList === GridListToggleValue.Grid"
                   :search="debouncedSearch"
                   :project="[]"
@@ -194,7 +194,7 @@
                       :type="'document'"
                       />
                   </template>
-                </ProjectPageModelsCardViewNew>
+                </ProjectPageFilesCardView>
               </template>
             </ProjectPageLatestItemsNew>
         </div>

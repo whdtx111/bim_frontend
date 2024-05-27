@@ -31,11 +31,11 @@
                 style="padding: 0 10px;border-top: 1px solid #d4d4d4;font-family: 'PingFang Regular';"
                 class="overflow-y-scroll px-2 flex-1"
                 :default-expand-all="true"
+                @node-click="handleNodeClick"
             >
                 <template #default="scope">
                     <div
                         :class="['page-mine-tree-text', 'text-black', scope.node.isLeaf ? 'pl-4' : '']"
-                        @click="handleNodeClick(scope)"
                     >
                         <i class="iconfont icon-biaoqian101" v-if="scope.node.level === 1 && scope.node.expanded"></i>
                         <i class="iconfont icon-biaoqian101" v-if="scope.node.level === 1 && !scope.node.expanded"></i>
@@ -167,13 +167,13 @@
         console.log('scope:', scope);
     }
 
-    const handleNodeClick = (scope: any) => {
-        const node = scope.node;
+    const handleNodeClick = (...scope: any) => {
+        const node = scope[1];
         if(!node.isLeaf){
             return;
         }
         console.log('scope:', scope);
-        menuWbs.child_id = scope.node.data.id;
+        menuWbs.child_id = node.data.id;
         const { list_id, child_id } = menuWbs;
         tableData.value = menuWbs.list[list_id][child_id].props;
     }

@@ -127,7 +127,7 @@
                         class="overflow-y-scroll"
                     ></el-tree>
                 </div>
-                <div class="right py-5 relative">
+                <div class="right py-5 relative w-full">
                     <div class="px-3 flex flex-row justify-between">
                         <h3 class="text-black" style="font-size: 20px;">属性选择</h3>
                         <el-button type="primary" size="large" plain style="font-size: 16px;" @click="handleDialog">+ 导入字典属性</el-button>
@@ -136,7 +136,7 @@
                         <el-table
                          :data="attribute"
                          max-height="300"
-                         style="width: 100%"
+                         style="width: 100%;"
                          empty-text="暂无数据，请导入字典属性"
                          >
                             <el-table-column label="序号">
@@ -149,10 +149,10 @@
                             <el-table-column prop="version" label="版本" />
                             <el-table-column prop="unit" label="单位" />
                             <el-table-column prop="type" label="数据类型" />
-                            <el-table-column prop="params" label="参数类型" width="120" />
-                            <el-table-column prop="group" label="参数组" width="120" />
+                            <el-table-column prop="params" label="参数类型" />
+                            <el-table-column prop="group" label="参数组"/>
                             <el-table-column prop="class" label="类别" />
-                            <el-table-column prop="ebs" label="EBS编码" width="120" />
+                            <el-table-column prop="ebs" label="EBS编码" />
                             <el-table-column label="操作">
                                 <template #default="scope">
                                     <span class="cursor-pointer text-primary">编辑</span>

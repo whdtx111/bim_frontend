@@ -32,11 +32,11 @@
             empty-text="暂无数据，请点击上方新建按钮"
             style="padding: 0 10px;max-height: calc(100% - 80px);margin-top: 5px;font-family: 'PingFang Regular';"
             class="overflow-y-scroll"
+            @node-click="handleNodeClick"
             >
             <template #default="scope">
                 <div
                     :class="['page-mine-tree-text', 'text-black', scope.node.isLeaf ? 'pl-4' : '']"
-                    @click="handleNodeClick(scope)"
                 >
                     <i class="iconfont icon-24gl-folderOpen" v-if="scope.node.level === 1 && scope.node.expanded"></i>
                     <i class="iconfont icon-24gl-folder" v-if="scope.node.level === 1 && !scope.node.expanded"></i>
@@ -73,8 +73,8 @@
         showMenuDialog.value = true;
     }
 
-    const handleNodeClick = (scope: any) => {
-        const node = scope.node;
+    const handleNodeClick = (...scope: any) => {
+        const node = scope[1];
         if(!node.isLeaf || !node.data.name){
             return;
         }
