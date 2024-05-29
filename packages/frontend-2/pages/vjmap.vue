@@ -13,7 +13,9 @@ import 'vjmap/dist/vjmap.min.css'
 import UILayer from '~~/components/vjmap/UILayer'
 import { addMapContextMenu } from '~~/lib/vjmap/utils/map'
 import { createApp } from 'vue'
+import { useAppStore } from '#vjmap/store/app'
 
+const app = useAppStore()
 // 创建响应式数据
 const map = ref(null)
 
@@ -22,9 +24,8 @@ provide('getMap', () => map.value)
 
 onMounted(async () => {
   const env = {
-    serviceUrl: 'http://10.5.57.9:27660/api/v1',
-    accessToken:
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6MSwiVXNlcm5hbWUiOiJyb290MSIsIk5pY2tOYW1lIjoicm9vdDEiLCJBdXRob3JpdHlJZCI6InJvb3QiLCJCdWZmZXJUaW1lIjo4NjQwMCwiZXhwIjo0ODY2OTM5MTE0LCJpc3MiOiJ2am1hcCIsIm5iZiI6MTcxMzMzODExNH0.UShWbz732MOc7g4eRgHrqNky4jeXWP5ZHNRUQ7KBz9g',
+    serviceUrl: app.defaultServiceUrl,
+    accessToken: app.defaultAccessToken,
     exampleMapId: 'c361ecb7a680'
   }
 

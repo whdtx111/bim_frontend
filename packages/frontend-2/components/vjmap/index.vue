@@ -68,14 +68,19 @@ function extractValueFromCurrentUrl() {
 }
 const switchMap = async (one) => {
   console.log('switchMap', one)
-  await map.value.switchMap({
-    mapid: one,
-    style: vjmap.openMapDarkStyle()
-  })
+  await map.value.switchMap(
+    {
+      mapid: one,
+      mapopenway: vjmap.MapOpenWay.GeomRender,
+      style: vjmap.openMapDarkStyle()
+    },
+    true,
+    true
+  )
   try {
     await LinkageData()
   } catch (error) {
-    showError('联动数据失败!', error)
+    showError('联动数据获取失败!', error)
   }
 }
 
@@ -117,10 +122,8 @@ onMounted(async () => {
   }
   selectedOption.value = app.projectDwgList[0].value
   const env = {
-    serviceUrl: 'http://10.5.57.9:27660/api/v1',
-    accessToken:
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6MSwiVXNlcm5hbWUiOiJyb290MSIsIk5pY2tOYW1lIjoicm9vdDEiLCJBdXRob3JpdHlJZCI6InJvb3QiLCJCdWZmZXJUaW1lIjo4NjQwMCwiZXhwIjo0ODY2OTM5MTE0LCJpc3MiOiJ2am1hcCIsIm5iZiI6MTcxMzMzODExNH0.UShWbz732MOc7g4eRgHrqNky4jeXWP5ZHNRUQ7KBz9g',
-    // exampleMapId: 'c361ecb7a680'
+    serviceUrl: app.serviceUrl,
+    accessToken: app.accessToken,
     exampleMapId: app.projectDwgList[0].value
   }
   app.setCurMapIdVer(env.exampleMapId)
@@ -160,15 +163,15 @@ onMounted(async () => {
   newMap.attach(svc, prj)
   await newMap.onLoad()
 
-  const layers = svc.getMapLayers()
-  const { entTypeIdMap } = await svc.getConstData()
   const popup = new vjmap.Popup({ offset: 15 })
 
-  newMap.enableVectorLayerHoverHighlight((eventName, feature, layer, e) => {
+  newMap.enableVectorLayerHoverHighlight(async (eventName, feature, layer, e) => {
     if (eventName === 'mouseleave') {
       popup.remove()
       return
     }
+    const layers = svc.getMapLayers()
+    const { entTypeIdMap } = await svc.getConstData()
     const prop = feature.properties
     if (!feature || !prop) return
     prop.layerName = layers[prop.layer].name
@@ -194,8 +197,10 @@ onMounted(async () => {
           label: '联动',
           onClick: () => {
             const sp_objId = revitData.value.revitId2Id[vjData.value.sectionElementId]
-            viewer.zoom([sp_objId])
-            setSelectionFromObjectIds([sp_objId])
+            if (sp_objId) {
+              viewer.zoom([sp_objId])
+              setSelectionFromObjectIds([sp_objId])
+            }
           }
         },
         {
@@ -210,6 +215,15 @@ onMounted(async () => {
           onClick: () => {
             emitter.emit('activeSideBarTabs', {
               name: 'Annotation'
+            })
+          }
+        },
+        { type: 'seperator' },
+        {
+          label: '图层',
+          onClick: () => {
+            emitter.emit('activeSideBarTabs', {
+              name: 'LayerManage'
             })
           }
         },

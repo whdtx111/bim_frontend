@@ -5,9 +5,9 @@ import { defineStore } from 'pinia'
 import { APP_ID_KEY } from './keys'
 import vjmap, { GeoPoint } from 'vjmap'
 
-export const defaultServiceUrl = 'http://10.5.57.9:27660/api/v1'
+export const defaultServiceUrl = 'http://10.5.57.10:27660/api/v1'
 export const defaultAccessToken =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6MSwiVXNlcm5hbWUiOiJyb290MSIsIk5pY2tOYW1lIjoicm9vdDEiLCJBdXRob3JpdHlJZCI6InJvb3QiLCJCdWZmZXJUaW1lIjo4NjQwMCwiZXhwIjo0ODY2OTM5MTE0LCJpc3MiOiJ2am1hcCIsIm5iZiI6MTcxMzMzODExNH0.UShWbz732MOc7g4eRgHrqNky4jeXWP5ZHNRUQ7KBz9g'
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6MiwiVXNlcm5hbWUiOiJhZG1pbjEiLCJOaWNrTmFtZSI6ImFkbWluMSIsIkF1dGhvcml0eUlkIjoiYWRtaW4iLCJCdWZmZXJUaW1lIjo4NjQwMCwiZXhwIjo0ODEzMjE0NjY1LCJpc3MiOiJ2am1hcCIsIm5iZiI6MTY1OTYxMzY2NX0.h4AVDu_zLdOzw69UEBt4p0hE0HTQSiKNGLANJpcLbVw'
 
 // 如果已经私有化部署，用下面的地址，填入token; 再把router/index.ts中的createWebHashHistory('')改成createWebHashHistory('/_cloud');编译后放demo/cloud目录下面即可
 //  export const defaultServiceUrl = location.protocol + "//" + location.hostname  + ":27660/api/v1";
@@ -210,8 +210,6 @@ export const useAppStore = defineStore(APP_ID_KEY, {
           'lightTheme',
           'curWorkspace',
           'myMapIds',
-          'serviceUrl',
-          'accessToken',
           'accessKey',
           'snapQueryLimit',
           'pageCount',

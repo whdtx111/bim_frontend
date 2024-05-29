@@ -20,7 +20,12 @@
     width="60%"
     :before-close="handleClose"
   >
-    <ElForm :model="form" label-width="120px">
+    <ElForm
+      v-loading="opening"
+      :model="form"
+      element-loading-text="正在打开图形, 第一次打开时可能需要几十秒至几分钟不等，请稍侯..."
+      label-width="120px"
+    >
       <ElFormItem label="图名称">
         <ElInput v-model="form.name" />
       </ElFormItem>
@@ -32,6 +37,7 @@
           v-loading="loading"
           class="upload-demo"
           drag
+          :limit="1"
           :accept="acceptFormat"
           action="#"
           :auto-upload="false"
@@ -80,6 +86,7 @@ const isSetting = ref(false)
 const fileid = ref('') // 文件ID
 const uploadname = ref('') // 上传的文件名
 const maptype = ref('') // 地图类型，空为cad类型,image为图像类型
+const opening = ref(false)
 
 const templateRoute = (projectId: string, resourceIdString: string) =>
   `/dataTemplate/${projectId}/models/${encodeURIComponent(resourceIdString)}`
@@ -116,7 +123,6 @@ const refreshDwgList = async () => {
       value: item.mapId
     }
   })
-
   // const list = await dwgList({ projectId: 'a92956eb43' })
   tableData.value = []
   for (const one of list.data) {
@@ -156,6 +162,7 @@ const onChangeFile = async (file: any) => {
 }
 
 const openUpdateMap = async () => {
+  opening.value = true
   try {
     //写死矢量打开
     const mapopenway = vjmap.MapOpenWay.GeomRender
@@ -211,7 +218,7 @@ const openUpdateMap = async () => {
       // }
     }
     const data = await svc.openMap(res)
-
+    opening.value = false
     if (data.error) {
       showError('打开图形失败!', data.error)
     } else {
@@ -229,6 +236,7 @@ const openUpdateMap = async () => {
     }
     await refreshDwgList()
   } catch (error) {
+    opening.value = false
     showError('上传图形错误!', error)
   }
 }
