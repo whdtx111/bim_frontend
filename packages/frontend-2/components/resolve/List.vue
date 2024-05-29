@@ -19,47 +19,34 @@
                     <span style="font-size: 12px;"> 批量编辑</span>
                 </span>
             </div>
-            <p class="px-2 cursor-pointer hover:text-primary bg-white">
+            <p class="px-2 cursor-pointer hover:text-primary bg-white" style="border-bottom: 1px solid #d4d4d4;">
                 <i class="iconfont icon-chakan" style="font-size: 20px;"></i>
                 <span style="font-size: 12px;" class="align-text-top"> 查看明细部位</span>
             </p>
-            <el-tree
-                :data="treeData"
-                ref="tree"
-                node-key="id"
-                empty-text="请选择部位"
-                style="padding: 0 10px;border-top: 1px solid #d4d4d4;font-family: 'PingFang Regular';"
-                class="overflow-y-scroll px-2 flex-1"
-                :default-expand-all="true"
-                @node-click="handleNodeClick"
-            >
-                <template #default="scope">
-                    <div
-                        :class="['page-mine-tree-text', 'text-black', scope.node.isLeaf ? 'pl-4' : '']"
-                    >
-                        <i class="iconfont icon-biaoqian101" v-if="scope.node.level === 1 && scope.node.expanded"></i>
-                        <i class="iconfont icon-biaoqian101" v-if="scope.node.level === 1 && !scope.node.expanded"></i>
-                        <i class="iconfont icon-jia" v-if="scope.node.level === 2 && scope.node.expanded"></i>
-                        <i class="iconfont icon-jian" v-if="scope.node.level === 2 && !scope.node.expanded"></i>
-                        {{ scope.node.label }}
-                    </div>
-                </template>
-            </el-tree>
-            <!-- <MineTree
-             :data="treeData"
-             node-key="id"
-             :default-expanded-keys="[1]"
-             :icons="['icon-biaoqian101', 'icon-biaoqian101', 'icon-jian', 'icon-jia']"
-             class="page-resolve-tree px-2"
-             empty-text="请选择部位"
-             >
-                <template #header>
-                    <p class="px-2 cursor-pointer hover:text-primary">
-                        <i class="iconfont icon-chakan" style="font-size: 20px;vertical-align: middle;"></i>
-                        <span style="font-size: 12px;"> 查看明细部位</span>
-                    </p>
-                </template>
-            </MineTree> -->
+            <el-scrollbar>
+                <el-tree
+                    :data="treeData"
+                    ref="tree"
+                    node-key="id"
+                    empty-text="请选择部位"
+                    style="padding: 0 10px;font-family: 'PingFang Regular';"
+                    class="px-2 h-full"
+                    :default-expand-all="true"
+                    @node-click="handleNodeClick"
+                >
+                    <template #default="scope">
+                        <div
+                            :class="['page-mine-tree-text', 'text-black', scope.node.isLeaf ? 'pl-4' : '']"
+                        >
+                            <i class="iconfont icon-biaoqian101" v-if="scope.node.level === 1 && scope.node.expanded"></i>
+                            <i class="iconfont icon-biaoqian101" v-if="scope.node.level === 1 && !scope.node.expanded"></i>
+                            <i class="iconfont icon-jia" v-if="scope.node.level === 2 && scope.node.expanded"></i>
+                            <i class="iconfont icon-jian" v-if="scope.node.level === 2 && !scope.node.expanded"></i>
+                            {{ scope.node.label }}
+                        </div>
+                    </template>
+                </el-tree>
+            </el-scrollbar>
             <div class="page-resolve-edit">
                 <div class="page-resolve-edit-header flex flex-row flex-nowrap justify-between items-center p-2">
                     <h3>分部分项属性编辑器</h3>
@@ -81,7 +68,8 @@
                 <el-table
                  :data="tableData" 
                  class="page-resolve-table" 
-                 style="max-height: 220px;overflow-y:scroll;width: 100%;"
+                 height="240"
+                 style="width: 100%;"
                  empty-text="请选择部位并新增属性"
                  >
                     <el-table-column label="序" prop="id" width="60">
@@ -228,6 +216,9 @@
     .page-resolve{
         &-list{
             height: 100%;
+            :deep(.el-scrollbar__view){
+                height: 100%;
+            }
         }
         &-edit{
             height: 300px;

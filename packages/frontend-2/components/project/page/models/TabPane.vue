@@ -1,34 +1,35 @@
 <template>
     <div class="page-tabpane">
-        <el-table
-         :data="tableData"
-         style="width: 100%;max-height: 360px;overflow-y: scroll;"
-         class="pb-3"
-         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-         >
-            <el-table-column prop="name" width="140">
-                <template #header>
-                    <span class="pl-2">名称</span>
-                </template>
-                <template #default="scope">
-                    <div class="flex flex-row flex-nowrap items-center">
-                        <svg class="icon px-1" aria-hidden="true" style="font-size: 30px;">
-                            <use :xlink:href="icons[scope.row.type]"></use>
-                        </svg>
-                        <span class="text-black">{{ scope.row.name }}</span>
-                    </div>
-                </template>
-            </el-table-column>
-            <el-table-column prop="version" label="版本" />
-            <el-table-column prop="size" label="大小" />
-            <el-table-column prop="updatedAt" label="更新时间" width="150" />
-            <el-table-column label="操作">
-                <template #default="scope">
-                    <span class="text-primary cursor-pointer">查看</span>
-                    <span class="text-primary cursor-pointer pl-2" @click="handleDownload(scope)">下载</span>
-                </template>
-            </el-table-column>
-        </el-table>
+            <el-table
+                :data="tableData"
+                height="360"
+                style="width: 100%;"
+                class="pb-3"
+                :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            >
+                <el-table-column prop="name" width="140">
+                    <template #header>
+                        <span class="pl-2">名称</span>
+                    </template>
+                    <template #default="scope">
+                        <div class="flex flex-row flex-nowrap items-center">
+                            <svg class="icon px-1" aria-hidden="true" style="font-size: 30px;">
+                                <use :xlink:href="icons[scope.row.type]"></use>
+                            </svg>
+                            <span class="text-black">{{ scope.row.name }}</span>
+                        </div>
+                    </template>
+                </el-table-column>
+                <el-table-column prop="version" label="版本" />
+                <el-table-column prop="size" label="大小" />
+                <el-table-column prop="updatedAt" label="更新时间" width="150" />
+                <el-table-column label="操作">
+                    <template #default="scope">
+                        <span class="text-primary cursor-pointer">查看</span>
+                        <span class="text-primary cursor-pointer pl-2" @click="handleDownload(scope)">下载</span>
+                    </template>
+                </el-table-column>
+            </el-table>
     </div>
 </template>
 <script setup lang="ts">

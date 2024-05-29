@@ -136,7 +136,6 @@
                         <el-table
                          :data="attribute"
                          max-height="300"
-                         style="width: 100%;"
                          empty-text="暂无数据，请导入字典属性"
                          >
                             <el-table-column label="序号">

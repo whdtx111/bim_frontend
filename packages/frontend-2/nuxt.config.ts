@@ -143,7 +143,8 @@ export default defineNuxtConfig({
         { src: '/fonts/iconfont.js', type: 'text/javascript' },
         // 2.使用阿里提供的cdn服务，这种方式可能导致链接失效
         // { src: '//at.alicdn.com/t/c/font_4468658_450ion9xj9n.js', type: 'text/javascript' }
-      ]
+      ],
+      viewport: 'width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0'
     }
   },
 

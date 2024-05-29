@@ -8,73 +8,76 @@
                     新建
                 </span>
             </div>
-            <MineTree 
-                :data="treeData"
-                node-key="id"
-                :default-expanded-keys="[2, 3]"
-                :icons="['icon-24gl-folderOpen', 'icon-24gl-folder', 'icon-biaoqian101', 'icon-biaoqian101']"
-                style="max-height: calc(100% - 34px);"
-                @node-contextmenu="handleContextMenu"
-                ref="tree"
-                @selectNode="handleNodeSelect"
-                >
-            </MineTree>
+            <el-scrollbar style="max-height: calc(100% - 34px);width: 100%;">
+                <MineTree 
+                    :data="treeData"
+                    node-key="id"
+                    :default-expanded-keys="[2, 3]"
+                    :icons="['icon-24gl-folderOpen', 'icon-24gl-folder', 'icon-biaoqian101', 'icon-biaoqian101']"
+                    @node-contextmenu="handleContextMenu"
+                    ref="tree"
+                    @selectNode="handleNodeSelect"
+                    >
+                </MineTree>
+            </el-scrollbar>
         </div>
-        <div class="page-exchange-attribute overflow-y-scroll mt-1">
-            <h3 style="padding-bottom: 10px;">
-                <i class="iconfont icon-subject-template"></i>
-                <span class="page-exchange-template-attr">模板属性</span>
-            </h3>
-            <div class="page-exchange-attribute-item">
-                <div class="page-exchange-attribute-title">
-                    表格位置
+        <div class="page-exchange-attribute mt-1">
+            <el-scrollbar>
+                <h3 style="padding-bottom: 10px;">
+                    <i class="iconfont icon-subject-template"></i>
+                    <span class="page-exchange-template-attr">模板属性</span>
+                </h3>
+                <div class="page-exchange-attribute-item">
+                    <div class="page-exchange-attribute-title">
+                        表格位置
+                    </div>
+                    <div class="page-exchange-attribute-content">
+                        <span>{{ templateInfo.position }}</span>
+                        <el-input v-model="templateInfo.content" style="width: 120px" />
+                    </div>
                 </div>
-                <div class="page-exchange-attribute-content">
-                    <span>{{ templateInfo.position }}</span>
-                    <el-input v-model="templateInfo.content" style="width: 120px" />
+                <div class="page-exchange-attribute-item">
+                    <div class="page-exchange-attribute-title">
+                        表格信息
+                    </div>
+                    <div class="page-exchange-attribute-content border-bottom-solid">
+                        <span>查看模板</span>
+                        <el-select v-model="templateInfo.template" style="width: 120px" placeholder=" ">
+                            <el-option
+                                v-for="item in options"
+                                :key="item.value"
+                                :label="item.label"
+                                :value="item.value"
+                            />
+                        </el-select>
+                    </div>
+                    <div class="page-exchange-attribute-content border-bottom-solid">
+                        <span>查看名称</span>
+                        <span>{{ templateInfo.name }}</span>
+                    </div>
+                    <div class="page-exchange-attribute-content">
+                        <span>编辑人</span>
+                        <span>{{ templateInfo.editor }}</span>
+                    </div>
                 </div>
-            </div>
-            <div class="page-exchange-attribute-item">
-                <div class="page-exchange-attribute-title">
-                    表格信息
+                <div class="page-exchange-attribute-item">
+                    <div class="page-exchange-attribute-title">
+                        其他编辑
+                    </div>
+                    <div class="page-exchange-attribute-content border-bottom-solid">
+                        <span>属性字段对应</span>
+                        <el-button type="primary" style="width: 120px;" class="page-exchange-btn" @click="handlePropDialogShow">编&nbsp;&nbsp;辑</el-button>
+                    </div>
+                    <div class="page-exchange-attribute-content border-bottom-solid">
+                        <span>模板元数据定义</span>
+                        <el-button type="primary" style="width: 120px;" class="page-exchange-btn" @click="handleMetaDialogShow">编&nbsp;&nbsp;辑</el-button>
+                    </div>
+                    <div class="page-exchange-attribute-content">
+                        <span>工程分解结构关联</span>
+                        <el-button type="primary" style="width: 120px;" class="page-exchange-btn" @click="handleProjectDialogShow">编&nbsp;&nbsp;辑</el-button>
+                    </div>
                 </div>
-                <div class="page-exchange-attribute-content border-bottom-solid">
-                    <span>查看模板</span>
-                    <el-select v-model="templateInfo.template" style="width: 120px" placeholder=" ">
-                        <el-option
-                            v-for="item in options"
-                            :key="item.value"
-                            :label="item.label"
-                            :value="item.value"
-                        />
-                    </el-select>
-                </div>
-                <div class="page-exchange-attribute-content border-bottom-solid">
-                    <span>查看名称</span>
-                    <span>{{ templateInfo.name }}</span>
-                </div>
-                <div class="page-exchange-attribute-content">
-                    <span>编辑人</span>
-                    <span>{{ templateInfo.editor }}</span>
-                </div>
-            </div>
-            <div class="page-exchange-attribute-item">
-                <div class="page-exchange-attribute-title">
-                    其他编辑
-                </div>
-                <div class="page-exchange-attribute-content border-bottom-solid">
-                    <span>属性字段对应</span>
-                    <el-button type="primary" style="width: 120px;" class="page-exchange-btn" @click="handlePropDialogShow">编&nbsp;&nbsp;辑</el-button>
-                </div>
-                <div class="page-exchange-attribute-content border-bottom-solid">
-                    <span>模板元数据定义</span>
-                    <el-button type="primary" style="width: 120px;" class="page-exchange-btn" @click="handleMetaDialogShow">编&nbsp;&nbsp;辑</el-button>
-                </div>
-                <div class="page-exchange-attribute-content">
-                    <span>工程分解结构关联</span>
-                    <el-button type="primary" style="width: 120px;" class="page-exchange-btn" @click="handleProjectDialogShow">编&nbsp;&nbsp;辑</el-button>
-                </div>
-            </div>
+            </el-scrollbar>
         </div>
     </div>
     <DialogMetaDialog
@@ -228,8 +231,8 @@
 </script>
 <style scoped>
     .page-exchange{
-        width: 385px;
-        /* width: 20%; */
+        /* width: 385px; */
+        width: 20%;
         flex-shrink: 0;
         height: 100%;
         h3{

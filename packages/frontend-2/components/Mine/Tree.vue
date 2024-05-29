@@ -339,7 +339,6 @@
         &-tree{
             /* height: 450px; */
             /* max-height: calc(100% - 34px); */
-            overflow-y: scroll;
             &-text{
                 color: #000;
                 font-family: 'PingFang Regular';
