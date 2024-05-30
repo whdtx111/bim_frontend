@@ -1,4 +1,4 @@
-import { Vector3 } from 'three'
+import { Box3, Vector3 } from 'three'
 import sampleHdri from './assets/sample-hdri.png'
 import { PropertyInfo } from './modules/filtering/PropertyManager'
 import { Query, QueryArgsResultMap, QueryResult } from './modules/queries/Query'
@@ -162,6 +162,5 @@ export interface IViewer {
 
   createExtension<T extends Extension>(type: new () => T): T
   getExtension<T extends Extension>(type: new () => T): T
-
   dispose(): void
 }

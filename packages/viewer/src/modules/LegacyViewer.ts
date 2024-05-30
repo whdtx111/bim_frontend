@@ -24,7 +24,8 @@ import {
   DefaultViewerParams,
   ViewerParams,
   SelectionEvent,
-  DiagramModelLinkage
+  DiagramModelLinkage,
+  Box3
 } from '..'
 import { FilteringExtension, FilteringState } from './extensions/FilteringExtension'
 import { PolarView } from './extensions/core-extensions/Providers'
@@ -52,7 +53,7 @@ export class LegacyViewer extends Viewer {
   private filtering: FilteringExtension = null
   private explodeExtension: ExplodeExtension = null
   private diffExtension: DiffExtension = null
-  private diagramModelLinkage: DiagramModelLinkage = null
+  public diagramModelLinkage: DiagramModelLinkage = null
   public constructor(
     container: HTMLElement,
     params: ViewerParams = DefaultViewerParams
@@ -61,12 +62,18 @@ export class LegacyViewer extends Viewer {
     this.cameraController = this.createExtension(CameraController)
     this.selection = this.createExtension(LegacySelectionExtension)
     this.sections = this.createExtension(SectionTool)
-    this.sectionOutlines = this.createExtension(SectionOutlines)
+    // this.sectionOutlines = this.createExtension(SectionOutlines)
     this.measurements = this.createExtension(MeasurementsExtension)
     this.filtering = this.createExtension(FilteringExtension)
     this.explodeExtension = this.createExtension(ExplodeExtension)
     this.diffExtension = this.createExtension(DiffExtension)
     this.diagramModelLinkage = this.createExtension(DiagramModelLinkage)
+
+    this.sectionOutlines = new SectionOutlines(
+      this,
+      this.sections,
+      this.diagramModelLinkage
+    )
   }
 
   public async init(): Promise<void> {
@@ -415,6 +422,10 @@ export class LegacyViewer extends Viewer {
 
   public removeMeasurement() {
     this.measurements.removeMeasurement()
+  }
+
+  public setBundingBox(box: Box3) {
+    // this.diagramModelLinkage.setBoundingBox(box)
   }
 
   public dispose() {

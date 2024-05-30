@@ -57,7 +57,11 @@ export class SectionOutlines extends Extension {
   private sectionPlanesChanged: Plane[] = []
   private _enabled = false
 
-  public constructor(viewer: IViewer, protected sectionProvider: ISectionProvider) {
+  public constructor(
+    viewer: IViewer,
+    protected sectionProvider: ISectionProvider,
+    protected linkageProvider: ISectionProvider
+  ) {
     super(viewer)
     this.planeOutlines[PlaneId.POSITIVE_X] = this.createPlaneOutline(PlaneId.POSITIVE_X)
     this.planeOutlines[PlaneId.NEGATIVE_X] = this.createPlaneOutline(PlaneId.NEGATIVE_X)
@@ -94,6 +98,16 @@ export class SectionOutlines extends Extension {
       this.onSectionBoxDragEnd.bind(this)
     )
     this.sectionProvider.on(SectionToolEvent.Updated, this.sectionUpdated.bind(this))
+
+    this.linkageProvider.on(
+      SectionToolEvent.DragStart,
+      this.onSectionBoxDragStart.bind(this)
+    )
+    this.linkageProvider.on(
+      SectionToolEvent.DragEnd,
+      this.onSectionBoxDragEnd.bind(this)
+    )
+    this.linkageProvider.on(SectionToolEvent.Updated, this.sectionUpdated.bind(this))
   }
 
   public getPlaneOutline(planeId: PlaneId) {
@@ -110,7 +124,9 @@ export class SectionOutlines extends Extension {
   public sectionUpdated(planes: Plane[]) {
     if (!this.sectionProvider.enabled) this.enable(false)
     for (const plane in this.planeOutlines) {
-      const clippingPlanes = planes.filter((value) => this.getPlaneId(value) !== plane)
+      const clippingPlanes = planes.filter(
+        (value) => this.getPlaneId(value ?? new Plane()) !== plane
+      )
       this.planeOutlines[plane].renderable.material.clippingPlanes = clippingPlanes
     }
   }
@@ -325,6 +341,7 @@ export class SectionOutlines extends Extension {
       this.sectionProvider.removeListener(SectionToolEvent.Updated, generate)
     }
     this.sectionProvider.on(SectionToolEvent.Updated, generate)
+    this.linkageProvider.on(SectionToolEvent.Updated, generate)
   }
 
   private setSectionPlaneChanged(planes: Plane[]) {
@@ -376,5 +393,6 @@ export class SectionOutlines extends Extension {
     if (this.tmpVec.equals(this.down)) return PlaneId.NEGATIVE_Y
     if (this.tmpVec.equals(this.back)) return PlaneId.NEGATIVE_Z
     if (this.tmpVec.equals(this.forward)) return PlaneId.POSITIVE_Z
+    else return PlaneId.POSITIVE_Y
   }
 }

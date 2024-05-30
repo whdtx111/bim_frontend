@@ -1070,7 +1070,6 @@ export default class SpeckleRenderer {
   }
 
   protected onContextmenu(e) {
-    console.log('1111')
     this.viewer.emit(ViewerEvent.Contextmenu, true)
   }
 

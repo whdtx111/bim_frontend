@@ -50,12 +50,12 @@ export class SectionTool extends Extension implements ISectionProvider {
 
   protected sidesSimple: { [id: string]: { verts: number[]; axis: string } }
   protected currentRange: number[]
-  protected planes: Plane[]
+  public planes: Plane[]
 
   protected prevPosition: Vector3
   protected attachedToBox: boolean
 
-  protected controls: TransformControls
+  public controls: TransformControls
   protected allowSelection: boolean
 
   protected raycaster: Raycaster
@@ -264,6 +264,7 @@ export class SectionTool extends Extension implements ISectionProvider {
     let intersectedObjects = []
     if (this.display.visible) {
       intersectedObjects = this.raycaster.intersectObject(this.boxMesh)
+      console.log(intersectedObjects)
     }
 
     if (intersectedObjects.length === 0 && !this.dragging) {
