@@ -38,23 +38,24 @@
            placement="bottom"
            trigger="click"
            effect="light"
+           v-model:visible="tooltipVisible"
            >
             <template #content>
               <div>
-                <div class="hover:bg-slate-100 cursor-pointer px-5 py-1">
+                <div class="hover:bg-slate-100 cursor-pointer px-5 py-1" @click="handleRelation">
                   <i class="iconfont icon-guanlian align-middle"></i>
                   <span class="pl-2">关联模型</span>
                 </div>
-                <div class="hover:bg-slate-100 cursor-pointer px-5 py-1">
+                <div class="hover:bg-slate-100 cursor-pointer px-5 py-1" @click="handleRename">
                   <i class="iconfont icon-zhongmingming align-middle"></i>
                   <span class="pl-2">重命名</span>
                 </div>
                 <el-divider></el-divider>
-                <div class="hover:bg-slate-100 cursor-pointer px-5 py-1">
+                <div class="hover:bg-slate-100 cursor-pointer px-5 py-1" @click="handleDownload">
                   <i class="iconfont icon-xiazai align-middle"></i>
                   <span class="pl-2">下载</span>
                 </div>
-                <div class="hover:bg-slate-100 cursor-pointer px-5 py-1" @click="handleDrawDelete">
+                <div class="hover:bg-slate-100 cursor-pointer px-5 py-1" @click="handleFilesDelete">
                   <i class="iconfont icon-shanchu align-middle"></i>
                   <span class="pl-2">删除</span>
                 </div>
@@ -67,6 +68,24 @@
         </div>
       </div>
   </div>
+  <ProjectPageFilesCardRenameDialog 
+    v-model:open="isRenameDialogOpen"
+    :name="fileName"
+    :suffix="suffixName"
+    :fileId="files.id"
+    @updated=""
+  />
+  <ProjectPageFilesCardDeleteDialog 
+    v-model:open="isDeleteDialogOpen"
+    :name="files.name"
+    :fileId="files.id"
+    @updated=""
+  />
+  <ProjectPageRelationDialog
+    v-model:open="isRelationDialogOpen"
+    :id="files.id"
+    :models="getModels"
+  />
 </template>
 <script lang="ts" setup>
 import { FetchService } from '~~/lib/server/fetch/service'
@@ -83,7 +102,6 @@ defineEmits<{
 const props = withDefaults(
   defineProps<{
     file: any
-    models: any
     showVersions?: boolean
     showActions?: boolean
     disableDefaultLink?: boolean
@@ -100,16 +118,51 @@ const fetchService = new FetchService()
 
 const showActionsMenu = ref(false)
 const hovered = ref(false)
+const tooltipVisible = ref(false);
+const isRenameDialogOpen = ref(false);
+const isDeleteDialogOpen = ref(false);
+const isRelationDialogOpen = ref(false);
+
 const files = computed(() => props.file);
 
+const fileName = computed(() => {
+  const fileName = files.value.name.match(/(.*)?(?=\.[\s\S]*?)/g)?.[0] || '';
+  return fileName;
+});
+const suffixName = computed(() => {
+  const fileSuffix = files.value.name.match(/(?<=[\.]*?)(\.[^.]*?)$/g)?.[0] || '';
+  return fileSuffix;
+})
+
+const models = inject('models');
+console.log('file models:', models);
 console.log('files:', files);
 
-const handleDrawDelete = () => {
-  fetchService
-    .urlPost('/sp/modelMain/deleteStreamFiles.do', { id: files.value.id })
-    .then((res) => {
-      console.log('res:', res);
-    })
+const getModels = computed(() => models?.value);
+
+const handleFilesDelete = () => {
+  tooltipVisible.value = false;
+  isDeleteDialogOpen.value = true;
+}
+
+const handleDownload = () => {
+  let a = document.createElement('a'); 
+  a.style.display = 'none'; // 创建一个隐藏的a标签
+  a.download = files.value.name;
+  a.href = files.value.fileUrl;
+  document.body.appendChild(a);
+  a.click(); // 触发a标签的click事件
+  document.body.removeChild(a);
+}
+
+const handleRename = () => {
+  tooltipVisible.value = false;
+  isRenameDialogOpen.value = true;
+}
+
+const handleRelation = () => {
+  tooltipVisible.value = false;
+  isRelationDialogOpen.value = true;
 }
 
 const containerClasses = computed(() => {
@@ -126,7 +179,6 @@ const updatedAt = computed(() => {
   const modifyTime = files.value.modifyTime;
   return dayjs(modifyTime).from(dayjs())
 })
-const models = computed(() => props.models);
 const icon = computed(() => { 
   const suffix = files.value.name.match(/(?<=\.)(.*?)$/g)[0];
   switch (suffix) {
@@ -135,6 +187,7 @@ const icon = computed(() => {
     case 'doc' : return '#icon-file-doc';
     case 'docx' : return '#icon-file-doc';
     case 'ppt': return '#icon-file-ppt';
+    case 'pptx': return '#icon-file-ppt';
     default: return '#wenjianjia1'
   }
  })

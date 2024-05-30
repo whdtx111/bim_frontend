@@ -213,7 +213,9 @@
       <!-- <ProjectPageLatestItemsComments :gridOrList="gridOrList" :project="project" class="mt-8" /> -->
       <ProjectPageModelsRelationDialog
         v-model:relationVisible="showRelationDialog"
-        :model="project"  
+        :project="project"  
+        :model="models"
+        :file="allFiles"
       />
       <ProjectPageModelsNewDialog v-model:open="showNewDialog" :project-id="projectId" />
       <DacpFileUploadList 
@@ -225,10 +227,10 @@
   </div>
 </template>
 <script setup lang="ts">
-import { useQuery } from '@vue/apollo-composable'
+import { useQuery, useQueryLoading } from '@vue/apollo-composable'
 import { Optional } from '@speckle/shared'
 import { graphql } from '~~/lib/common/generated/gql'
-import { projectPageQuery } from '~~/lib/projects/graphql/queries'
+import { projectPageQuery, latestModelsPaginationQuery, latestModelsQuery } from '~~/lib/projects/graphql/queries'
 import { useGeneralProjectPageUpdateTracking } from '~~/lib/projects/composables/projectPages'
 import { SpeckleViewer } from '@speckle/shared'
 import { allProjectModelsRoute, modelRoute } from '~~/lib/common/helpers/route'
@@ -294,6 +296,7 @@ const boxParams = ref({
 
 const drawing = ref<any>();
 const files = ref<any>();
+const allFiles = ref<any>();
 
 const gridOrList = ref(GridListToggleValue.Grid)
 
@@ -314,6 +317,12 @@ const active = useNavActive();
 
 const route = useRoute()
 const projectId = computed(() => route.params.id as string)
+
+const {
+  result: baseResult,
+  variables: latestModelsVariables
+} = useQuery(latestModelsQuery, () => { return { projectId: route.params.id + '' } })
+
 useGeneralProjectPageUpdateTracking({ projectId }, { notifyOnProjectUpdate: true })
 const { result: projectPageResult } = useQuery(
   projectPageQuery,
@@ -370,6 +379,7 @@ const handleFilesChange = (file: any) => {
       type: 'success',
       message: res.msg
     })
+    init();
   })
 }
 
@@ -390,6 +400,25 @@ const closeBox = () => {
   }
 }
 
+const init = () => {
+  fetchService.get('/sp/modelMain/getAllStreamFiles.do', {
+    streamId: projectId.value || ''
+  }).then((res: any) => {
+    console.log('res:', res);
+    if (res.code === 200){
+      allFiles.value = res.data;
+      drawing.value = res.data.filter((item: any) => item.type === 'drawing');
+      files.value = res.data.filter((item: any) => item.type === 'file');
+      console.log('drawing:', drawing.value, 'files:', files.value);
+    }else{
+      ElMessage({
+        type: 'error',
+        message: res.msg || ''
+      })
+    }
+  })
+}
+
 const handleListCollapse = (type: string = '', collapse: boolean = false) => {
   console.log('type:', type, 'collapse:', collapse);
 }
@@ -406,8 +435,11 @@ const canContribute = computed(() =>
 )
 
 const project = computed(() => projectPageResult.value?.project)
+const models = computed(() => baseResult.value?.project.models);
+
 const invite = computed(() => projectPageResult.value?.projectInvite)
 console.log('project:', project);
+console.log('models:', models);
 watch(search, (newVal) => {
   if (newVal) showLoadingBar.value = true
   else showLoadingBar.value = false
@@ -418,21 +450,9 @@ watch(queryLoading, (newVal) => (showLoadingBar.value = newVal))
 onMounted(() => {
   active.value = 1;
   uploadList.value && uploadList.value.changeStatus('success', fileList);
- 
-  fetchService.get('/sp/modelMain/getAllStreamFiles.do', {
-    streamId: projectId.value || ''
-  }).then((res: any) => {
-    console.log('res:', res);
-    if (res.code === 200){
-      drawing.value = res.data.filter((item: any) => item.type === 'drawing');
-      files.value = res.data.filter((item: any) => item.type === 'file');
-      console.log('drawing:', drawing.value, 'files:', files.value);
-    }else{
-      ElMessage({
-        type: 'error',
-        message: res.msg || ''
-      })
-    }
+  init();
+  ($eventBus as any).on('update', () => {
+    init();
   })
 })
 </script>

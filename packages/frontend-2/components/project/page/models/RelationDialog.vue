@@ -29,18 +29,20 @@
                             </el-checkbox>
                         </div>
                         <div class="inline-block vertical-middle">
-                            <span>0</span>
+                            <span>{{ fileCount }}</span>
                         </div>
                     </div>
                     <div class="grow p-3 max-h-full overflow-y-scroll">
-                        <div v-if="!files.length">
-                            <div v-for="file in files" :key="file.id">
+                        <div v-if="files.length">
+                            <div v-for="file in files" :key="file.id" :title="file.name">
                                 <el-checkbox
                                     v-model="file.checked"
                                     size="default"
                                     @change="handleCheckFileChange"
                                 >
-                                    <span style="font-size: 14px;">{{ file.name }}</span>
+                                    <div class="w-[160px] truncate">
+                                        <span style="font-size: 14px;">{{ file.name }}</span>
+                                    </div>
                                 </el-checkbox>
                             </div>
                         </div>
@@ -66,11 +68,11 @@
                             </el-checkbox>
                         </div>
                         <div>
-                            <span>0</span>
+                            <span>{{ modelCount }}</span>
                         </div>
                     </div>
                     <div class="grow p-3 max-h-full overflow-y-scroll">
-                        <div v-if="!models.length">
+                        <div v-if="models.length">
                             <div v-for="model in models" :key="model.id" class="flex justify-between items-center">
                                 <div>
                                     <el-checkbox
@@ -82,9 +84,21 @@
                                     </el-checkbox>
                                 </div>
                                 <div v-if="model?.relation?.length">
-                                    <!-- <span class="inline-block rounded-full bg-slate-200 w-5 h-5 text-center hover:bg-blue-500 hover:text-white cursor-pointer">
-                                        {{ model.relation?.length }}
-                                    </span> -->
+                                    <el-tooltip
+                                        placement="right"
+                                        effect="light"
+                                        trigger="click"
+                                    >
+                                        <template #content>
+                                            <div v-for="item in model.relation" :key="item" class="bg-slate-200 px-3 py-1 my-1 rounded flex items-center">
+                                                <span>{{ item }}</span>
+                                                <i class="iconfont icon-guanbi pl-1 cursor-pointer"></i>
+                                            </div>
+                                        </template>
+                                        <span class="inline-block rounded-full bg-slate-200 w-5 h-5 text-center hover:bg-blue-500 hover:text-white cursor-pointer">
+                                            {{ model.relation?.length }}
+                                        </span>
+                                    </el-tooltip>
                                 </div>
                             </div>
                         </div>
@@ -112,10 +126,12 @@
     }>()
     const props = defineProps<{
         relationVisible: boolean
+        project: any
         model: any
+        file: any
     }>();
 
-    console.log('props:', props);
+    console.log('relation props:', props);
 
     const files = ref<Option[]>([]);
 
@@ -125,46 +141,47 @@
     const isFileIndeterminate = ref<boolean>(false);
     const checkAllModel = ref<boolean>(false);
     const isModelIndeterminate = ref<boolean>(false);
-    
+
+    let modelCheckedCount = ref(0), fileCheckedCount = ref(0);
 
     const handleCheckModelChange = (val: boolean) => {
         const len = models.value.length;
-        let checkedCount = 0;
+        modelCheckedCount.value = 0;
         models.value.map(item => {
             if(item.checked){
-                ++checkedCount;
+                ++modelCheckedCount.value;
             }
         })
-        if(checkedCount === 0){
+        if(modelCheckedCount.value === 0){
             checkAllModel.value = false;
             isModelIndeterminate.value = false;
         }
-        if(len === checkedCount){
+        if(len === modelCheckedCount.value){
             checkAllModel.value = true;
             isModelIndeterminate.value = false;
         }
-        if(len > checkedCount && checkedCount > 0){
+        if(len > modelCheckedCount.value && modelCheckedCount.value > 0){
             isModelIndeterminate.value = true;
         }
     }
 
     const handleCheckFileChange = (val: boolean) => {
         const len = files.value.length;
-        let checkedCount = 0;
+        fileCheckedCount.value = 0;
         files.value.map(item => {
             if(item.checked){
-                ++checkedCount;
+                ++fileCheckedCount.value;
             }
         })
-        if(checkedCount === 0){
+        if(fileCheckedCount.value === 0){
             checkAllFile.value = false;
             isFileIndeterminate.value = false;
         }
-        if(len === checkedCount){
+        if(len === fileCheckedCount.value){
             checkAllFile.value = true;
             isFileIndeterminate.value = false;
         }
-        if(len > checkedCount && checkedCount > 0){
+        if(len > fileCheckedCount.value && fileCheckedCount.value > 0){
             isFileIndeterminate.value = true;
         }
     }
@@ -179,6 +196,11 @@
     }
 
     watch(checkAllFile, (newVal) => {
+        if(newVal === true){
+            fileCheckedCount.value = files.value.length;
+        }else if(newVal === false){
+            fileCheckedCount.value = 0;
+        }
         isFileIndeterminate.value = false;
         files.value.map(item => {
             item.checked = newVal;
@@ -186,6 +208,11 @@
     })
 
     watch(checkAllModel, (newVal) => {
+        if(newVal === true){
+            modelCheckedCount.value = models.value.length;
+        }else if(newVal === false){
+            modelCheckedCount.value = 0;
+        }
         isModelIndeterminate.value = false;
         models.value.map(item => {
             item.checked = newVal;
@@ -193,8 +220,28 @@
     })
 
     const getVisible = computed(() => props.relationVisible);
+    const getFiles = computed(() => props.file || []);
+
+    const modelCount = computed(() => `${modelCheckedCount.value}/${models.value.length}`);
+    const fileCount = computed(() => `${fileCheckedCount.value}/${files.value.length}`);
 
     onMounted(() => {
+
+        // models.value = props.model?.items?.map((item: any) => {
+        //     return {
+        //         ...item,
+        //         checked: false,
+        //         relation: []
+        //     }
+        // })
+
+        // files.value = getFiles.value?.map((item: any) => {
+        //     return {
+        //         ...item,
+        //         checked: false
+        //     }
+        // });
+
         files.value = [
             { id: 1, name: '结构.dwg', checked: false },
             { id: 2, name: '长沙涌水闸.dwg', checked: false },

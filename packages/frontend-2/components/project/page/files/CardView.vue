@@ -76,6 +76,8 @@ console.log('file items:', items);
 
 const models = computed(() => baseResult.value?.project.models);
 
+provide('models', models);
+
 const itemsCount = computed(() => items.value.length)
 
 const cardClass = computed(() => isShowBox.value ? ['pt-2', 'pl-1', 'pr-5', 'grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-3', 'gap-3'] : ['pt-2', 'pl-1', 'pr-5', 'grid', 'grid-cols-1', 'md:grid-cols-3', 'lg:grid-cols-5', 'gap-3'])
