@@ -36,6 +36,7 @@ export async function getObjParameterList(params: TObjParameterList) {
 export async function dwgList(params: { projectId: string }) {
   const url = `/sp/dwg/getAllDwg.do`
   const res = await fetchService.get<TData>(url, params)
+
   return res
 }
 
@@ -61,11 +62,11 @@ export async function addDwg(params: {
 
 //修改dwg文件
 export async function editDwg(params: {
-  name: string
+  name?: string
   mapId: string
   projectId: string
   detail: object
-  modifyUser: string
+  modifyUser?: string
 }) {
   const url = `/sp/dwg/updateDwgFile.do`
   const res = await fetchService.post<TData>(url, params)

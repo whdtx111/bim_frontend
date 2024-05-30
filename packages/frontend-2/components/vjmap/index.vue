@@ -67,7 +67,6 @@ function extractValueFromCurrentUrl() {
   return match ? match[1] : null // 如果匹配成功，返回捕获组
 }
 const switchMap = async (one) => {
-  console.log('switchMap', one)
   await map.value.switchMap(
     {
       mapid: one,
@@ -77,6 +76,7 @@ const switchMap = async (one) => {
     true,
     true
   )
+  app.curMapId = one
   try {
     await LinkageData()
   } catch (error) {
@@ -114,7 +114,8 @@ onMounted(async () => {
   app.projectDwgList = list.data.map((item) => {
     return {
       label: item.name,
-      value: item.mapId
+      value: item.mapId,
+      detail: item.detail
     }
   })
   if (app.projectDwgList.length === 0) {
@@ -126,6 +127,7 @@ onMounted(async () => {
     accessToken: app.accessToken,
     exampleMapId: app.projectDwgList[0].value
   }
+  app.curProjectId = projectId
   app.setCurMapIdVer(env.exampleMapId)
 
   emitter.on('changeUiAction', (a) => {

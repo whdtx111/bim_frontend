@@ -120,7 +120,8 @@ const refreshDwgList = async () => {
   app.projectDwgList = list.data.map((item) => {
     return {
       label: item.name,
-      value: item.mapId
+      value: item.mapId,
+      detail: item.detail
     }
   })
   // const list = await dwgList({ projectId: 'a92956eb43' })

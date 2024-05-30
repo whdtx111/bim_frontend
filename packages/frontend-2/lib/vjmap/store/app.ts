@@ -4,6 +4,7 @@
 import { defineStore } from 'pinia'
 import { APP_ID_KEY } from './keys'
 import vjmap, { GeoPoint } from 'vjmap'
+import { editDwg } from '~~/lib/auth/services/model'
 
 export const defaultServiceUrl = 'http://10.5.57.10:27660/api/v1'
 export const defaultAccessToken =
@@ -67,10 +68,11 @@ export const useAppStore = defineStore(APP_ID_KEY, {
       serviceUrl: defaultServiceUrl,
       accessToken: defaultAccessToken,
       curMapId: '',
+      curProjectId: '',
       curVersion: '',
       curWorkspace: '', // 当前工作区名称，如果为空则是默认的工作区
       curWorkspaceAlias: '', // / 当前工作区别名
-      scales: {}, // 地图缩放比例 默认单位m
+      scales: null, // 地图缩放比例 默认单位m
       mapInfos: {},
       myMapIds: [], // 我上传的图形
       myViewPorts: {}, // 我保存的视口信息
@@ -109,18 +111,36 @@ export const useAppStore = defineStore(APP_ID_KEY, {
       }
     },
     getScale() {
-      const key = this.curMapId + '_' + this.curVersion
-      const scales = this.scales as any
-      console.log('scales', scales, key)
-      if (scales[key] === undefined) {
-        scales[key] = 1
+      // const key = this.curMapId + '_' + this.curVersion
+      // const scales = this.scales as any
+      // console.log('scales', scales, key)
+      // if (scales[key] === undefined) {
+      //   scales[key] = 1
+      // }
+      // return scales[key]
+      const item = this.projectDwgList.find((item) => item.value === this.curMapId)
+      if (item && item.detail && item.detail.scale) {
+        return item.detail.scale
       }
-      return scales[key]
+      return 1
     },
-    setScale(scale: number) {
-      const key = this.curMapId + '_' + this.curVersion
-      const scales = this.scales as any
-      scales[key] = scale
+    async setScale(scale: number) {
+      // const key = this.curMapId + '_' + this.curVersion
+      // const scales = this.scales as any
+      // scales[key] = scale
+      const item = this.projectDwgList.find((item) => item.value === this.curMapId)
+      if (item) {
+        if (!item.detail) {
+          item.detail = { scale }
+        } else {
+          item.detail.scale = scale
+        }
+        await editDwg({
+          projectId: this.curProjectId,
+          mapId: this.curMapId,
+          detail: item.detail
+        })
+      }
     },
     saveViewPort(viewInfo: ViewPortInfo) {
       const key = `${viewInfo.mapId}_${viewInfo.version}`
@@ -138,29 +158,45 @@ export const useAppStore = defineStore(APP_ID_KEY, {
         1
       )
     },
-    saveAnnotataion(annoInfo: AnnotataionInfo) {
-      const key = `${annoInfo.mapId}_${annoInfo.version}`
-      const annotataions = this.myAnnotataions as any
-      annotataions[key] = annotataions[key] || []
+    getAnnotataion() {
+      const item = this.projectDwgList.find((item) => item.value === this.curMapId)
+      const annotataions = item.detail.annotataions ? item.detail.annotataions : []
+      return annotataions
+    },
+    async saveAnnotataion(annoInfo: AnnotataionInfo) {
+      const item = this.projectDwgList.find((item) => item.value === this.curMapId)
+      const annotataions = item.detail.annotataions ? item.detail.annotataions : []
       annoInfo.id = annoInfo.id || vjmap.RandomID()
-      const findIdx = annotataions[key].findIndex(
+      const findIdx = annotataions.findIndex(
         (item: AnnotataionInfo) => item.id === annoInfo.id
       )
       if (findIdx >= 0) {
         // 修改
-        annotataions[key][findIdx] = annoInfo
+        annotataions[findIdx] = annoInfo
       } else {
-        annotataions[key].push(annoInfo)
+        annotataions.push(annoInfo)
       }
+      item.detail.annotataions = annotataions
+      await editDwg({
+        projectId: this.curProjectId,
+        mapId: this.curMapId,
+        detail: item.detail
+      })
     },
-    removeAnnotataion(mapId: string, version: string, id: string) {
-      const key = `${mapId}_${version}`
-      const annotataions = this.myAnnotataions as any
-      annotataions[key] = annotataions[key] || []
-      annotataions[key].splice(
-        annotataions[key].findIndex((item: AnnotataionInfo) => item.id === id),
+    async removeAnnotataion(mapId: string, version: string, id: string) {
+      const item = this.projectDwgList.find((item) => item.value === this.curMapId)
+      const annotataions = item.detail.annotataions ? item.detail.annotataions : []
+
+      annotataions.splice(
+        annotataions.findIndex((item: AnnotataionInfo) => item.id === id),
         1
       )
+      item.detail.annotataions = annotataions
+      await editDwg({
+        projectId: this.curProjectId,
+        mapId: this.curMapId,
+        detail: item.detail
+      })
     },
     addMyMapId(mapid: string) {
       const id = mapid as never
@@ -198,33 +234,33 @@ export const useAppStore = defineStore(APP_ID_KEY, {
         console.error(error)
       }
     }
-  },
-  /* 示例主要是把数据存localstorge, 实际工程项目中请保存至后台数据库中 */
-  persist: {
-    enabled: true,
-    /* 注意， 因为 localStorage 和 sessionStorage有5M左右的大小限制，如果保存过多会导致失败，此示例只是为了演示用法，实际项目请将数据保存至后台*/
-    strategies: [
-      {
-        storage: myLocalStorage,
-        paths: [
-          'lightTheme',
-          'curWorkspace',
-          'myMapIds',
-          'accessKey',
-          'snapQueryLimit',
-          'pageCount',
-          'showNavigationControl',
-          'showMousePositionControl',
-          'showMapExportControl',
-          'showMiniMapControl',
-          'showMapContextMenu',
-          'dataDisplayIdName',
-          'myViewPorts',
-          'myAnnotataions',
-          'scales',
-          'projectDwgList'
-        ]
-      }
-    ]
   }
+  /* 示例主要是把数据存localstorge, 实际工程项目中请保存至后台数据库中 */
+  // persist: {
+  //   enabled: true,
+  //   /* 注意， 因为 localStorage 和 sessionStorage有5M左右的大小限制，如果保存过多会导致失败，此示例只是为了演示用法，实际项目请将数据保存至后台*/
+  //   strategies: [
+  //     {
+  //       storage: myLocalStorage,
+  //       paths: [
+  //         'lightTheme',
+  //         'curWorkspace',
+  //         'myMapIds',
+  //         'accessKey',
+  //         'snapQueryLimit',
+  //         'pageCount',
+  //         'showNavigationControl',
+  //         'showMousePositionControl',
+  //         'showMapExportControl',
+  //         'showMiniMapControl',
+  //         'showMapContextMenu',
+  //         'dataDisplayIdName',
+  //         'myViewPorts',
+  //         'myAnnotataions',
+  //         'scales',
+  //         'projectDwgList'
+  //       ]
+  //     }
+  //   ]
+  // }
 })

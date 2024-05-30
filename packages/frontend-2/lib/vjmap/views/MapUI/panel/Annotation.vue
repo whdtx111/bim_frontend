@@ -72,9 +72,9 @@ const svc = map.getService()
 
 const getMapAnnotataions = computed(() => {
   const key = `${app.curMapId}_${app.curVersion}`
-  const Annotataions = app.myAnnotataions as any
-  if (!Annotataions || !(key in Annotataions)) return []
-  return [...(Annotataions[key] as AnnotataionInfo[])].reverse()
+  const Annotataions = app.getAnnotataion() as any
+  if (!Annotataions) return []
+  return [...(Annotataions as AnnotataionInfo[])].reverse()
 })
 
 const addAnnotataion = async () => {
