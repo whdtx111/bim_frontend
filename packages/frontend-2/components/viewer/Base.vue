@@ -1,19 +1,19 @@
 <template>
-    <div>
-        <div @contextmenu="onContextMenu($event)">
-            <div ref="rendererparent" class="absolute w-full h-full" :style="halfStyle"></div>
-        </div>
-        <ClientOnly>
-            <Vjmap v-show="vjShow"></Vjmap>
-            <ViewerRightButton ref="rightButton" />
-        </ClientOnly>
+  <div>
+    <div @contextmenu="onContextMenu($event)">
+      <div ref="rendererparent" class="absolute w-full h-full" :style="halfStyle"></div>
     </div>
+    <ClientOnly>
+      <Vjmap v-show="vjShow"></Vjmap>
+      <ViewerRightButton ref="rightButton" />
+    </ClientOnly>
+  </div>
 </template>
 
 <script setup lang="ts">
 import {
-    useInjectedViewer,
-    useInjectedViewerState
+  useInjectedViewer,
+  useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
 import { ViewerEvent } from '@speckle/viewer'
 import { isNonNullable } from '~~/lib/common/helpers/utils'
@@ -23,83 +23,83 @@ const rightButton = ref()
 const tourStage = useTourStageState()
 
 const {
-    instance: viewer,
-    container,
-    init: { promise: isInitializedPromise }
+  instance: viewer,
+  container,
+  init: { promise: isInitializedPromise }
 } = useInjectedViewer()
 
 const {
-    ui: {
-        filters: { selectedObjects },
-        vjData
-    }
+  ui: {
+    filters: { selectedObjects },
+    vjData
+  }
 } = useInjectedViewerState()
 const selectIds = computed(() => selectedObjects.value.map((obj) => String(obj.id)))
 
 let currentRightClick = {
-    x: 0,
-    y: 0
+  x: 0,
+  y: 0
 }
 const onContextMenu = (e: MouseEvent) => {
-    currentRightClick = { x: e.x, y: e.y }
+  currentRightClick = { x: e.x, y: e.y }
 }
 const vjShow = ref(false)
 const onRightClick = () => {
-    const ids = selectIds.value
-    // 没有选择数据时弹窗提示
-    // if (!ids || ids.length <= 0) {
-    //   return
-    // }
-    // 打开弹窗
-    rightButton.value &&
-        rightButton.value.setState({
-            optionsComponentX: currentRightClick.x,
-            optionsComponentY: currentRightClick.y,
-            rightMenushow: true,
-            ids
-        })
+  const ids = selectIds.value
+  // 没有选择数据时弹窗提示
+  // if (!ids || ids.length <= 0) {
+  //   return
+  // }
+  // 打开弹窗
+  rightButton.value &&
+    rightButton.value.setState({
+      optionsComponentX: currentRightClick.x,
+      optionsComponentY: currentRightClick.y,
+      rightMenushow: true,
+      ids
+    })
 }
 const halfStyle = ref({ width: '100%' })
 
 watch(
-    () => tourStage.value.isShowDWG,
-    (newValue) => {
-        vjShow.value = newValue
-        halfStyle.value = newValue ? { width: '51%' } : { width: '100%' }
-        nextTick(() => {
-            if (vjData.value.map) {
-                // console.log('bounds', vjData.value.map.getBounds())
-                vjData.value.map.resize()
-            }
-            viewer.resize()
-            //每次进来三维切到俯视图
-            viewer.cameraController.setViewCanonical('top', true)
-        })
-    },
-    { immediate: false }
+  () => tourStage.value.isShowDWG,
+  (newValue) => {
+    vjShow.value = newValue
+    halfStyle.value = newValue ? { width: '51%' } : { width: '100%' }
+    nextTick(() => {
+      if (vjData.value.map) {
+        // console.log('bounds', vjData.value.map.getBounds())
+        vjData.value.map.resize()
+      }
+      viewer.resize()
+      //每次进来三维切到俯视图
+      viewer.cameraController.setViewCanonical('top', true)
+    })
+  },
+  { immediate: false }
 )
 
 onMounted(async () => {
-    if (!process.client) return
-    await isInitializedPromise
-    container.style.display = 'block'
-    rendererparent.value?.appendChild(container)
+  if (!process.client) return
+  await isInitializedPromise
+  container.style.display = 'block'
+  rendererparent.value?.appendChild(container)
 
-    viewer.resize()
-    viewer.on(ViewerEvent.Contextmenu, onRightClick)
+  viewer.resize()
+  viewer.on(ViewerEvent.Contextmenu, onRightClick)
 
-    tourStage.value.isShowDWG = false
-    viewer.cameraController.setViewCanonical('3d', true)
+  tourStage.value.isShowDWG = false
+  viewer.cameraController.setViewCanonical('3d', true)
 
-    // Not needed
-    // viewer.cameraHandler.onWindowResize()
+  // Not needed
+  // viewer.cameraHandler.onWindowResize()
 })
 
 onBeforeUnmount(() => {
-    if (!process.client) return
-    container.style.display = 'none'
-    //模型退出时候, 重置装箱状态
-    viewer.categorize.compose()
-    document.body.appendChild(container)
+  if (!process.client) return
+  container.style.display = 'none'
+  //模型退出时候, 重置装箱状态
+  viewer.categorize.compose()
+  document.body.appendChild(container)
 })
 </script>

@@ -1,12 +1,6 @@
 <template>
   <div class="relative">
-    <div
-      class="absolute pointer-events-auto"
-      :style="{
-        ...modelValue.style,
-        opacity: 1
-      }"
-    >
+    <div class="absolute pointer-events-auto" :style="iconStyle">
       <div ref="threadActivator" class="relative">
         <button
           :class="`
@@ -230,10 +224,10 @@ const threadActivator = ref(null as Nullable<HTMLElement>)
 const handle = ref(null as Nullable<HTMLElement>)
 const justCreatedReply = ref(false)
 
-const comments = computed(() => [
-  props.modelValue,
-  ...props.modelValue.replies.items.slice().reverse()
-])
+const comments = computed(() => {
+  return [props.modelValue, ...props.modelValue.replies.items.slice().reverse()]
+})
+const tourStage = useTourStageState()
 
 // Note: conflicted with dragging styles, so took it out temporarily
 // const { style } = useExpandedThreadResponsiveLocation({
@@ -280,8 +274,29 @@ const { x, y, isDragging, position } = useDraggable(threadContainer, {
     mp.track('Comment Action', { type: 'action', name: 'drag' })
   }
 })
+const iconStyle = computed(() => {
+  const scale = tourStage.value.isShowDWG ? 0.51 : 1
+
+  const originalTransform = props.modelValue.style.transform
+  // 使用正则表达式提取x和y坐标
+  const [fullMatch, xValue, yValue] = originalTransform.match(
+    /translate\((\d+)px,(\d+)px\)/
+  )
+  // 计算新的x坐标
+  const newX = parseInt(xValue) * scale
+  // 构造新的transform字符串
+  const newTransform = `translate(${newX}px,${yValue}px)`
+  return {
+    ...props.modelValue.style,
+    opacity: 1,
+    transform: newTransform
+  }
+})
 
 const threadStyle = computed(() => {
+  const scale = tourStage.value.isShowDWG ? 0.51 : 1
+  const offsetX = tourStage.value.isShowDWG ? 15 : 0
+
   if (!threadActivator.value) return props.modelValue.style
 
   const activatorRect = threadActivator.value?.getBoundingClientRect()
@@ -289,7 +304,7 @@ const threadStyle = computed(() => {
   const xOffset =
     isDragged.value && areDraggableCoordsInitialized
       ? x.value
-      : (props.modelValue.style.x as number) + activatorRect.width + 20
+      : ((props.modelValue.style.x as number) + activatorRect.width) * scale + 20
   const threadHeight = threadContainer.value?.getBoundingClientRect().height || 0
   const yOffset =
     isDragged.value && areDraggableCoordsInitialized

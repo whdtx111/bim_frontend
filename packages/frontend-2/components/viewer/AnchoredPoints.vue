@@ -10,7 +10,6 @@
       class="z-[13]"
       @close="closeNewThread"
     />
-
     <!-- Comment bubbles -->
     <ViewerAnchoredPointThread
       v-for="thread in Object.values(commentThreads)"
@@ -53,8 +52,8 @@
               </button>
             </div>
           </template>
-          <div class="userBotton" v-if="usersWithAvatars.length > 2">
-            <el-popover placement="bottom" :width="100" trigger="click">
+          <div v-if="usersWithAvatars.length > 2" class="userBotton">
+            <ElPopover placement="bottom" :width="100" trigger="click">
               <template #reference>
                 <button @click="getUserList">
                   <div
@@ -64,23 +63,23 @@
                   </div>
                 </button>
               </template>
-              <el-row class="space-y-0.5">
-                <el-col
-                  :span="24"
+              <ElRow class="space-y-0.5">
+                <ElCol
                   v-for="item in usersWithAvatars"
                   :key="item.id"
-                  class="truncate cursor-pointer hover:bg-primary-muted p-2"
                   v-tippy="
                     `${
                       item.sessionId === spotlightUserSessionId ? '停止关注' : '跟随'
                     } ${item.user.name}`
                   "
+                  :span="24"
+                  class="truncate cursor-pointer hover:bg-primary-muted p-2"
                   @click="setUserSpotlight(item.sessionId)"
                 >
                   {{ item.user.name }}
-                </el-col>
-              </el-row>
-            </el-popover>
+                </ElCol>
+              </ElRow>
+            </ElPopover>
           </div>
         </div>
       </ViewerScope>
@@ -189,6 +188,7 @@ const onThreadExpandedChange = (isExpanded: boolean) => {
 
 const allThreadsChronologicalOrder = computed(() => {
   const vals = Object.values(commentThreads.value)
+
   return vals.sort(
     (a, b) => new Date(b.createdAt).getUTCDate() - new Date(a.createdAt).getUTCDate()
   )
