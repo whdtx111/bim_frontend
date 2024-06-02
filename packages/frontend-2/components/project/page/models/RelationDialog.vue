@@ -32,24 +32,26 @@
                             <span>{{ fileCount }}</span>
                         </div>
                     </div>
-                    <div class="grow p-3 max-h-full overflow-y-scroll">
-                        <div v-if="files.length">
-                            <div v-for="file in files" :key="file.id" :title="file.name">
-                                <el-checkbox
-                                    v-model="file.checked"
-                                    size="default"
-                                    @change="handleCheckFileChange"
-                                >
-                                    <div class="w-[160px] truncate">
-                                        <span style="font-size: 14px;">{{ file.name }}</span>
-                                    </div>
-                                </el-checkbox>
+                    <el-scrollbar>
+                        <div class="grow p-3">
+                            <div v-if="files.length">
+                                <div v-for="file in files" :key="file.id" :title="file.name">
+                                    <el-checkbox
+                                        v-model="file.checked"
+                                        size="default"
+                                        @change="handleCheckFileChange"
+                                    >
+                                        <div class="w-[160px] truncate">
+                                            <span style="font-size: 14px;">{{ file.name }}</span>
+                                        </div>
+                                    </el-checkbox>
+                                </div>
+                            </div>
+                            <div class="text-center" v-else>
+                                <span class="text-center">暂无文件</span>
                             </div>
                         </div>
-                        <div class="text-center" v-else>
-                            <span class="text-center">暂无文件</span>
-                        </div>
-                    </div>
+                    </el-scrollbar>
                 </div>
                 <div class="mx-8">
                     <el-button type="primary" size="default" class="mb-5">关联</el-button>
@@ -71,48 +73,54 @@
                             <span>{{ modelCount }}</span>
                         </div>
                     </div>
-                    <div class="grow p-3 max-h-full overflow-y-scroll">
-                        <div v-if="models.length">
-                            <div v-for="model in models" :key="model.id" class="flex justify-between items-center">
-                                <div>
-                                    <el-checkbox
-                                        v-model="model.checked"
-                                        size="default"
-                                        @change="handleCheckModelChange"
-                                    >
-                                        <span style="font-size: 14px;">{{ model.name }}</span>
-                                    </el-checkbox>
-                                </div>
-                                <div v-if="model?.relation?.length">
-                                    <el-tooltip
-                                        placement="right"
-                                        effect="light"
-                                        trigger="click"
-                                    >
-                                        <template #content>
-                                            <div v-for="item in model.relation" :key="item" class="bg-slate-200 px-3 py-1 my-1 rounded flex items-center">
-                                                <span>{{ item }}</span>
-                                                <i class="iconfont icon-guanbi pl-1 cursor-pointer"></i>
+                    <el-scrollbar>
+                        <div class="grow p-3">
+                            <div v-if="models.length">
+                                <div v-for="model in models" :key="model.id" class="flex justify-between items-center">
+                                    <div>
+                                        <el-checkbox
+                                            v-model="model.checked"
+                                            size="default"
+                                            @change="handleCheckModelChange"
+                                        >
+                                            <div class="w-[160px] truncate">
+                                                <span style="font-size: 14px;">{{ model.name }}</span>
                                             </div>
-                                        </template>
-                                        <span class="inline-block rounded-full bg-slate-200 w-5 h-5 text-center hover:bg-blue-500 hover:text-white cursor-pointer">
-                                            {{ model.relation?.length }}
-                                        </span>
-                                    </el-tooltip>
+                                        </el-checkbox>
+                                    </div>
+                                    <div v-if="model?.relation?.length">
+                                        <el-tooltip
+                                            placement="right"
+                                            effect="light"
+                                            trigger="click"
+                                        >
+                                            <template #content>
+                                                <div v-for="item in model.relation" :key="item" class="bg-slate-200 px-3 py-1 my-1 rounded flex items-center">
+                                                    <span>{{ item.name }}</span>
+                                                    <i class="iconfont icon-guanbi pl-1 cursor-pointer"></i>
+                                                </div>
+                                            </template>
+                                            <span class="inline-block rounded-full bg-slate-200 w-5 h-5 text-center hover:bg-blue-500 hover:text-white cursor-pointer">
+                                                {{ model.relation?.length }}
+                                            </span>
+                                        </el-tooltip>
+                                    </div>
                                 </div>
                             </div>
+                            <div class="text-center" v-else>
+                                <span class="text-center">暂无文件</span>
+                            </div>
                         </div>
-                        <div class="text-center" v-else>
-                            <span class="text-center">暂无文件</span>
-                        </div>
-                    </div>
+                    </el-scrollbar>
                 </div>
             </div>
         </el-dialog>
     </client-only>
 </template>
 <script setup lang="ts">
-    import '~~/assets/css/dialog/relation.scss'
+    import { createObjectOffset } from 'vjmap'
+import '~~/assets/css/dialog/relation.scss'
+    import { FetchService } from '~~/lib/server/fetch/service'
 
     interface Option{
         id: string | number
@@ -128,9 +136,11 @@
         relationVisible: boolean
         project: any
         model: any
-        file: any
     }>();
 
+    const fetchService = new FetchService();
+    const route = useRoute();
+    
     console.log('relation props:', props);
 
     const files = ref<Option[]>([]);
@@ -220,49 +230,79 @@
     })
 
     const getVisible = computed(() => props.relationVisible);
-    const getFiles = computed(() => props.file || []);
+    const projectId = computed(() => route.params.id);
 
     const modelCount = computed(() => `${modelCheckedCount.value}/${models.value.length}`);
     const fileCount = computed(() => `${fileCheckedCount.value}/${files.value.length}`);
 
     onMounted(() => {
 
-        // models.value = props.model?.items?.map((item: any) => {
-        //     return {
-        //         ...item,
-        //         checked: false,
-        //         relation: []
-        //     }
-        // })
+        const modelsId = props.model?.items.map((item: any) => {
+            return item.id
+        })
+        console.log('modelsId:', modelsId);
 
-        // files.value = getFiles.value?.map((item: any) => {
-        //     return {
-        //         ...item,
-        //         checked: false
-        //     }
-        // });
+        fetchService.get('/sp/modelMain/getAllStreamFiles.do', {
+            streamId: projectId.value || ''
+        }).then((res: any) => {
+            console.log('res:', res);
+            if (res.code === 200){
+                files.value = res.data;
+                models.value = props.model?.items.map((item: any) => {
+                    const data = { ...item };
+                    data.checked = false;
+                    data.relation = [];
+                    res.data.forEach((file: any) => {
+                        file.objectId?.map((item: any) => {
+                            if(modelsId.includes(item)){
+                                data.relation.push({ fileId: file.id, name: file.name });
+                            }
+                        })
+                    })
+                    return data;
+                })
+                // models.value = res.data.map((item: any) => {
+                //     const data = { ...item };
+                //     data.checked = false;
+                //     data.relation = [];
+                //     item.objectId?.map((item: any) => {
+                //         if(modelsId.includes(item)){
+                //             data.relation.push(item);
+                //         }
+                //     })
+                //     return data;
+                // })
+                console.log('models:', models.value);
+            }else{
+                ElMessage({
+                    type: 'error',
+                    message: res.msg || ''
+                })
+            }
+        })
 
-        files.value = [
-            { id: 1, name: '结构.dwg', checked: false },
-            { id: 2, name: '长沙涌水闸.dwg', checked: false },
-            { id: 3, name: '桩基础工程量.xlsx', checked: false },
-            { id: 4, name: '长沙涌水闸平面布置图.pdf', checked: false },
-            { id: 5, name: '堤防工程-长沙涌水闸.rvt', checked: false },
-            { id: 6, name: '水闸底板属性表.xlsx', checked: false },
-            { id: 7, name: '主模型图纸打包.zip', checked: false },
-            { id: 8, name: '水闸WBS编码.xlsx', checked: false },
-            { id: 9, name: '水闸EBS编码.xlsx', checked: false }
-        ];
-        models.value = [
-            { id: 1, name: '主模型', checked: false, relation: ['文件1', '文件2', '文件3'] },
-            { id: 2, name: '子模型1', checked: false ,relation: ['文件1', '文件2', '文件3', '文件4', '文件5'] },
-            { id: 3, name: '子模型2', checked: false, relation: ['文件1', '文件2'] },
-            { id: 4, name: '子模型3', checked: false, relation: [] },
-            { id: 5, name: '子模型4', checked: false, relation: ['文件1', '文件2', '文件3'] },
-            { id: 6, name: '子模型5', checked: false, relation: [] },
-            { id: 7, name: '子模型6', checked: false, relation: ['文件1', '文件2', '文件3', '文件4', '文件5', '文件6', '文件7', '文件8'] },
-            { id: 8, name: '子模型7', checked: false, relation: [] },
-            { id: 9, name: '子模型8', checked: false, relation: [] }
-        ]
+
+        // files.value = [
+        //     { id: 1, name: '结构.dwg', checked: false },
+        //     { id: 2, name: '长沙涌水闸.dwg', checked: false },
+        //     { id: 3, name: '桩基础工程量.xlsx', checked: false },
+        //     { id: 4, name: '长沙涌水闸平面布置图.pdf', checked: false },
+        //     { id: 5, name: '堤防工程-长沙涌水闸.rvt', checked: false },
+        //     { id: 6, name: '水闸底板属性表.xlsx', checked: false },
+        //     { id: 7, name: '主模型图纸打包.zip', checked: false },
+        //     { id: 8, name: '水闸WBS编码.xlsx', checked: false },
+        //     { id: 9, name: '水闸EBS编码.xlsx', checked: false }
+        // ];
+        // models.value = [
+        //     { id: 1, name: '主模型', checked: false, relation: ['文件1', '文件2', '文件3'] },
+        //     { id: 2, name: '子模型1', checked: false ,relation: ['文件1', '文件2', '文件3', '文件4', '文件5'] },
+        //     { id: 3, name: '子模型2', checked: false, relation: ['文件1', '文件2'] },
+        //     { id: 4, name: '子模型3', checked: false, relation: [] },
+        //     { id: 5, name: '子模型4', checked: false, relation: ['文件1', '文件2', '文件3'] },
+        //     { id: 6, name: '子模型5', checked: false, relation: [] },
+        //     { id: 7, name: '子模型6', checked: false, relation: ['文件1', '文件2', '文件3', '文件4', '文件5', '文件6', '文件7', '文件8'] },
+        //     { id: 8, name: '子模型7', checked: false, relation: [] },
+        //     { id: 9, name: '子模型8', checked: false, relation: [] }
+        // ]
     })
 </script>

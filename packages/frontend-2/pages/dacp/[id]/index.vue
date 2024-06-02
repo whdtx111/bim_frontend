@@ -375,10 +375,18 @@ const handleFilesChange = (file: any) => {
   fetchService.ajaxUpload('/sp/modelMain/uploadFiles.do', { formData, size: file.size }).then((res: any) => {
     console.log('upload res:', res);
     // console.log('json:', res.json());
-    ElMessage({
-      type: 'success',
-      message: res.msg
-    })
+    if(res.code === 200){
+      ElMessage({
+        type: 'success',
+        message: '文件上传成功'
+      })
+    }else{
+      ElMessage({
+        type: 'error',
+        message: res.msg
+      })
+    }
+  
     init();
   })
 }

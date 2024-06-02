@@ -6,10 +6,33 @@
     @mouseenter="hovered = true"
     @click="$emit('click', $event)"
   >
+    <NuxtLink :to="fileUrl">
       <div :class="`${height} flex flex-col items-center justify-center`">
-        <span class="absolute top-2 left-3 cursor-pointer hover:text-primary">
-          <i class="iconfont icon-link" style="font-size: 20px;"></i>
-        </span>
+        <div 
+            :style="{ visibility: linkModels.length ? 'visible' : 'hidden' }"
+        >
+          <el-tooltip
+            placement="top"
+            trigger="hover"
+            effect="light"
+            :style="{ visibility: linkModels.length ? 'visible' : 'hidden' }"
+            >
+            <template #content>
+                <div>
+                  <div
+                   class="w-[50px] truncate text-center"
+                   v-for="item in linkModels"
+                   :key="item.id"
+                   >
+                    {{ item.name }}
+                  </div>
+                </div>
+            </template>
+            <span class="absolute top-2 left-3 cursor-pointer hover:text-primary">
+              <i class="iconfont icon-link" style="font-size: 20px;"></i>
+            </span>
+          </el-tooltip>
+        </div>
         <div class="w-[50%] h-[50%]">
           <svg class="icon w-full h-full" aria-hidden="true">
             <use :xlink:href="icon"></use>
@@ -20,9 +43,9 @@
         <div class="flex-grow min-w-0">
           <div
             class="font-bold truncate text-foreground flex-shrink min-w-0"
-            :title="files.name"
+            :title="file.name"
           >
-            <span>{{ files.name }}</span>
+            <span>{{ file.name }}</span>
           </div>
         </div>
         <div class="flex items-center">
@@ -38,10 +61,10 @@
            placement="bottom"
            trigger="click"
            effect="light"
-           v-model:visible="tooltipVisible"
+           :visible="tooltipVisible"
            >
             <template #content>
-              <div>
+              <div @click="tooltipVisible=false">
                 <div class="hover:bg-slate-100 cursor-pointer px-5 py-1" @click="handleRelation">
                   <i class="iconfont icon-guanlian align-middle"></i>
                   <span class="pl-2">关联模型</span>
@@ -61,30 +84,30 @@
                 </div>
               </div>
             </template>
-            <div class="rotate-90 cursor-pointer">
+            <div class="rotate-90 cursor-pointer" @click.stop.prevent="tooltipVisible=true;">
               <i class="iconfont icon-more text-sky-500 text-xs" style="font-size: 14px;"></i>
             </div>
           </el-tooltip>
         </div>
       </div>
+    </NuxtLink>
   </div>
   <ProjectPageFilesCardRenameDialog 
     v-model:open="isRenameDialogOpen"
     :name="fileName"
     :suffix="suffixName"
-    :fileId="files.id"
+    :fileId="file.id"
     @updated=""
   />
   <ProjectPageFilesCardDeleteDialog 
     v-model:open="isDeleteDialogOpen"
-    :name="files.name"
-    :fileId="files.id"
+    :name="file.name"
+    :fileId="file.id"
     @updated=""
   />
   <ProjectPageRelationDialog
     v-model:open="isRelationDialogOpen"
-    :id="files.id"
-    :models="getModels"
+    :id="file.id"
   />
 </template>
 <script lang="ts" setup>
@@ -115,6 +138,7 @@ const props = withDefaults(
 )
 
 const fetchService = new FetchService()
+const route = useRoute();
 
 const showActionsMenu = ref(false)
 const hovered = ref(false)
@@ -123,22 +147,33 @@ const isRenameDialogOpen = ref(false);
 const isDeleteDialogOpen = ref(false);
 const isRelationDialogOpen = ref(false);
 
-const files = computed(() => props.file);
+const file = computed(() => props.file);
 
 const fileName = computed(() => {
-  const fileName = files.value.name.match(/(.*)?(?=\.[\s\S]*?)/g)?.[0] || '';
+  const fileName = file.value.name.match(/(.*)?(?=\.[\s\S]*?)/g)?.[0] || '';
   return fileName;
 });
 const suffixName = computed(() => {
-  const fileSuffix = files.value.name.match(/(?<=[\.]*?)(\.[^.]*?)$/g)?.[0] || '';
+  const fileSuffix = file.value.name.match(/(?<=[\.]*?)(\.[^.]*?)$/g)?.[0] || '';
   return fileSuffix;
 })
 
-const models = inject('models');
+const models = inject<any>('models');
 console.log('file models:', models);
-console.log('files:', files);
+console.log('file:', file);
 
 const getModels = computed(() => models?.value);
+
+const linkModels = computed(() => {
+  const { objectId } = file.value;
+  console.log('objectId', objectId);
+  const res = models.value.items.filter((item: any) => {
+    return objectId.includes(item.id);
+  })
+  return res;
+});
+
+console.log('linkModels:', linkModels);
 
 const handleFilesDelete = () => {
   tooltipVisible.value = false;
@@ -148,8 +183,8 @@ const handleFilesDelete = () => {
 const handleDownload = () => {
   let a = document.createElement('a'); 
   a.style.display = 'none'; // 创建一个隐藏的a标签
-  a.download = files.value.name;
-  a.href = files.value.fileUrl;
+  a.download = file.value.name;
+  a.href = file.value.fileUrl;
   document.body.appendChild(a);
   a.click(); // 触发a标签的click事件
   document.body.removeChild(a);
@@ -165,6 +200,14 @@ const handleRelation = () => {
   isRelationDialogOpen.value = true;
 }
 
+const fileUrl = computed(() => {
+  const projectId = route.params.id;
+  const link = linkModels.value.length ? linkModels.value[0]?.id : 'null';
+  const fileId = file.value.id;
+  const url = `/dacp/${projectId}/models/${link}/files/${fileId}`;
+  return url;
+})
+
 const containerClasses = computed(() => {
   const classParts = [
     'group rounded-md bg-foundation shadow transition border-2 border-transparent'
@@ -176,11 +219,12 @@ const containerClasses = computed(() => {
 })
 
 const updatedAt = computed(() => {
-  const modifyTime = files.value.modifyTime;
+  const modifyTime = file.value.modifyTime;
   return dayjs(modifyTime).from(dayjs())
 })
+
 const icon = computed(() => { 
-  const suffix = files.value.name.match(/(?<=\.)(.*?)$/g)[0];
+  const suffix = file.value.name.match(/(?<=\.)(.*?)$/g)[0];
   switch (suffix) {
     case 'xlsx': return '#icon-file-xls';
     case 'xls' : return '#icon-file-xls';

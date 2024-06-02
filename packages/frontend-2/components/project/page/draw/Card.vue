@@ -6,10 +6,29 @@
     @mouseenter="hovered = true"
     @click="$emit('click', $event)"
   >
+    <NuxtLink :to="fileUrl">
       <div :class="`${height} flex flex-col items-center justify-center`">
-        <span class="absolute top-2 left-3 cursor-pointer hover:text-primary">
-          <i class="iconfont icon-link" style="font-size: 20px;"></i>
-        </span>
+        <el-tooltip
+            placement="top"
+            trigger="hover"
+            effect="light"
+            :style="{ visibility: linkModels.length ? 'visible' : 'hidden' }"
+            >
+            <template #content>
+                <div>
+                  <div
+                   class="w-[50px] truncate text-center"
+                   v-for="item in linkModels"
+                   :key="item.id"
+                   >
+                    {{ item.name }}
+                  </div>
+                </div>
+            </template>
+            <span class="absolute top-2 left-3 cursor-pointer hover:text-primary">
+              <i class="iconfont icon-link" style="font-size: 20px;"></i>
+            </span>
+        </el-tooltip>
         <div class="w-[50%] h-[50%]">
           <svg class="icon w-full h-full" aria-hidden="true">
             <use :xlink:href="icon"></use>
@@ -38,10 +57,11 @@
            placement="bottom"
            trigger="click"
            effect="light"
-           v-model:visible="tooltipVisible"
+           :key="'tooltip'"
+           :visible="tooltipVisible"
            >
             <template #content>
-              <div>
+              <div @click="tooltipVisible=false;">
                 <div class="hover:bg-slate-100 cursor-pointer px-5 py-1" @click="handleRelation">
                   <i class="iconfont icon-guanlian align-middle"></i>
                   <span class="pl-2">关联模型</span>
@@ -64,12 +84,14 @@
                 </div>
               </div>
             </template>
-            <div class="rotate-90 cursor-pointer">
+            <div class="rotate-90 cursor-pointer" @click.stop.prevent="tooltipVisible = true;">
               <i class="iconfont icon-more text-sky-500 text-xs" style="font-size: 14px;"></i>
             </div>
           </el-tooltip>
         </div>
       </div>
+    </NuxtLink>
+      
   </div>
   <ProjectPageDrawCardRenameDialog 
     v-model:open="isRenameDialogOpen"
@@ -118,6 +140,7 @@ const props = withDefaults(
 )
 
 const fetchService = new FetchService()
+const route = useRoute();
 
 const showActionsMenu = ref(false)
 const isRenameDialogOpen = ref(false);
@@ -125,12 +148,24 @@ const isDeleteDialogOpen = ref(false);
 const isRelationDialogOpen = ref(false);
 const hovered = ref(false)
 const tooltipVisible = ref(false);
+const nameVisible = ref(false);
 
 const models = inject('models');
 console.log('draw models:', models);
 
 const getModels = computed(() => models?.value);
+
 const drawing = computed(() => props.draw);
+
+const linkModels = computed(() => {
+  const { objectId } = drawing.value;
+  console.log('objectId', objectId);
+  const res = models.value.items.filter((item: any) => {
+    return objectId.includes(item.id);
+  })
+  return res;
+});
+
 const drawName = computed(() => {
   const fileName = drawing.value.name.match(/(.*)?(?=\.[\s\S]*?)/g)?.[0] || '';
   return fileName;
@@ -144,29 +179,34 @@ const suffixName = computed(() => {
 console.log('drawing:', drawing);
 
 const handleDrawDelete = () => {
-  tooltipVisible.value = false;
   isDeleteDialogOpen.value = true;
 }
 
 const handleDownload = () => {
-      let a = document.createElement('a'); 
-      a.style.display = 'none'; // 创建一个隐藏的a标签
-      a.download = drawing.value.name;
-      a.href = drawing.value.fileUrl;
-      document.body.appendChild(a);
-      a.click(); // 触发a标签的click事件
-      document.body.removeChild(a);
+  let a = document.createElement('a'); 
+  a.style.display = 'none'; // 创建一个隐藏的a标签
+  a.download = drawing.value.name;
+  a.href = drawing.value.fileUrl;
+  document.body.appendChild(a);
+  a.click(); // 触发a标签的click事件
+  document.body.removeChild(a);
 }
 
 const handleRelation = () => {
-  tooltipVisible.value = false;
   isRelationDialogOpen.value = true;
 }
 
 const handleRename = () => {
-  tooltipVisible.value = false;
   isRenameDialogOpen.value = true;
 }
+
+const fileUrl = computed(() => {
+  const projectId = route.params.id;
+  const link = linkModels.value.length ? linkModels.value[0]?.id : 'null';
+  const fileId = drawing.value.id;
+  const url = `/dacp/${projectId}/models/${link}/files/${fileId}`;
+  return url;
+})
 
 const containerClasses = computed(() => {
   const classParts = [
