@@ -5,7 +5,7 @@
     :style="{ height: tableHeight + 'px' }"
   >
     <div class="resizer" @mousedown="startResize"></div>
-    <div class="h-6 flex p-2 bg-white">
+    <div class="h-6 flex p-2 bg-white" style="width: 100%">
       <div class="pr-5 flex items-center">
         <ElIcon>
           <Tickets />
@@ -29,6 +29,7 @@
         :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
           showScreen ? 'text-primary' : ''
         }`"
+        style="justify-content: flex-end"
         @click="clickScreen"
       >
         <ElIcon>
@@ -70,6 +71,12 @@
         </ElIcon>
         <span class="text-xs" @click="exportExcelButtonClick">导出Excel</span>
       </div>
+      <div
+        class="flex justify-end mr-10 items-center cursor-pointer hover:text-primary"
+        style="margin-left: auto; justify-content: flex-end;"
+      >
+        <span class="text-xs" @click="cleanTable">清空列表</span>
+      </div>
     </div>
     <ElAutoResizer
       :style="{ height: tableHeight - 38 + 'px' }"
@@ -77,7 +84,7 @@
     >
       <template #default="{ height, width }">
         <ElTable
-          v-if="!buttonClass"
+          v-if="!buttonClass && data.length > 0"
           ref="multipleTable"
           :data="data"
           style="width: 100%"
@@ -658,6 +665,14 @@ const clickClass = () => {
     showClass.value = true
   }
   // 重置勾选
+  rightButtonIds.value = []
+}
+//清空列表
+const cleanTable = () => {
+  data.value = []
+  showClass.value = false
+  buttonClass.value = false
+  shrinkList.value = []
   rightButtonIds.value = []
 }
 //导出Excel按钮

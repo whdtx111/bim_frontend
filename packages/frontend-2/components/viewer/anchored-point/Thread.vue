@@ -276,20 +276,30 @@ const { x, y, isDragging, position } = useDraggable(threadContainer, {
 })
 const iconStyle = computed(() => {
   const scale = tourStage.value.isShowDWG ? 0.51 : 1
-
   const originalTransform = props.modelValue.style.transform
-  // 使用正则表达式提取x和y坐标
-  const [fullMatch, xValue, yValue] = originalTransform.match(
-    /translate\((\d+)px,(\d+)px\)/
-  )
-  // 计算新的x坐标
-  const newX = parseInt(xValue) * scale
-  // 构造新的transform字符串
-  const newTransform = `translate(${newX}px,${yValue}px)`
+  if (originalTransform !== null && originalTransform !== undefined) {
+    // 使用正则表达式提取x和y坐标
+    // 使用更新后的正则表达式
+    const match = originalTransform.match(/translate\((-?\d+)px,(-?\d+)px\)/)
+
+    if (match) {
+      const [fullMatch, xValue, yValue] = match
+      // 计算新的x坐标
+      const newX = parseInt(xValue) * scale
+      // 构造新的transform字符串
+      const newTransform = `translate(${newX}px,${yValue}px)`
+      return {
+        ...props.modelValue.style,
+        opacity: 1,
+        transform: newTransform
+      }
+    } else {
+      console.log('No match found')
+    }
+  }
   return {
     ...props.modelValue.style,
-    opacity: 1,
-    transform: newTransform
+    opacity: 1
   }
 })
 
