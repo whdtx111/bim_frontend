@@ -4,17 +4,29 @@
             <ClientOnly>
                 <!-- Sidebar sketches -->
                 <Transition
-                enter-from-class="opacity-0"
-                enter-active-class="transition duration-1000"
+                    enter-from-class="opacity-0"
+                    enter-active-class="transition duration-1000"
                 >
                     <ViewerBar
-                    class="z-20"
-                    :name="projects?.name" 
+                        class="z-20"
+                        :name="projects?.name" 
                     />
                 </Transition>
                 <div class="flex flex-row justify-between items-center w-full h-full">
                     <div class="w-[50%] h-full special-gradient relative ">
                         <ViewerBase />
+                        <!-- 左侧按钮 -->
+                        <div
+                            class="absolute z-40 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[7.2rem]"
+                        >
+                            <ViewerControlsButtonToggle
+                                v-tippy="modelsShortcut"
+                                :active="activeControl === 'models'"
+                                @click="toggleActiveControl('models')"
+                            >
+                                <i class="iconfont icon-tuzhiziliao" style="font-size: 16px;"></i>
+                            </ViewerControlsButtonToggle>
+                        </div>
                         <Transition
                             enter-from-class="opacity-0"
                             enter-active-class="transition duration-1000"
@@ -40,6 +52,22 @@
     import { projectPageQuery, latestModelsPaginationQuery, latestModelsQuery } from '~~/lib/projects/graphql/queries'
     import { useSetupViewer } from '~~/lib/viewer/composables/setup'
     import { Optional } from '@speckle/shared'
+    import {
+        onKeyboardShortcut,
+        ModifierKeys,
+        getKeyboardShortcutTitle
+    } from '@speckle/ui-components'
+
+    type ActiveControl =
+    | 'none'
+    | 'models'
+    | 'explorer'
+    | 'filters'
+    | 'discussions'
+    | 'tree'
+    | 'isStructure'
+    | 'showTable'
+    | 'coloer'
 
     const navActive = useState('navActive');
     const tourState = useTourStageState()
@@ -58,12 +86,6 @@
     const state = useSetupViewer({
         projectId
     })
-
-    const {
-        resources: {
-            response: { project }
-        }
-    } = state
 
     graphql(`
         fragment ModelPageProject on Project {
@@ -86,9 +108,24 @@
         })
     )
 
-    const projects = computed(() => projectPageResult?.value?.project);
+    const modelsShortcut = ref(
+        `视图 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'm'])})`
+    )
 
-    console.log('file project:', projectPageResult);
+    const activeControl = ref<ActiveControl>('models')
+
+    const toggleActiveControl = (control: ActiveControl) => {
+        let type = 'none' as ActiveControl
+        if (activeControl.value === control) {
+            type = 'none'
+        } else {
+            type = control
+        }
+        activeControl.value = type
+        // isMeasure.value = false
+    }
+
+    const projects = computed(() => projectPageResult?.value?.project);
 
     onMounted(() => {
         navActive.value = 1;

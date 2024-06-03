@@ -8,11 +8,11 @@
   >
     <NuxtLink :to="fileUrl">
       <div :class="`${height} flex flex-col items-center justify-center`">
-        <el-tooltip
+        <div :style="{ visibility: linkModels.length ? 'visible' : 'hidden' }">
+          <el-tooltip
             placement="top"
             trigger="hover"
             effect="light"
-            :style="{ visibility: linkModels.length ? 'visible' : 'hidden' }"
             >
             <template #content>
                 <div>
@@ -28,7 +28,9 @@
             <span class="absolute top-2 left-3 cursor-pointer hover:text-primary">
               <i class="iconfont icon-link" style="font-size: 20px;"></i>
             </span>
-        </el-tooltip>
+          </el-tooltip>
+        </div>
+        
         <div class="w-[50%] h-[50%]">
           <svg class="icon w-full h-full" aria-hidden="true">
             <use :xlink:href="icon"></use>

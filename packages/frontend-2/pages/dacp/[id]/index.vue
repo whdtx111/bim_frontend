@@ -421,7 +421,7 @@ const init = () => {
     }else{
       ElMessage({
         type: 'error',
-        message: res.msg || ''
+        message: res.msg || '服务器异常，请联系网站管理员'
       })
     }
   })
@@ -446,8 +446,7 @@ const project = computed(() => projectPageResult.value?.project)
 const models = computed(() => baseResult.value?.project.models);
 
 const invite = computed(() => projectPageResult.value?.projectInvite)
-console.log('project:', project);
-console.log('models:', models);
+
 watch(search, (newVal) => {
   if (newVal) showLoadingBar.value = true
   else showLoadingBar.value = false

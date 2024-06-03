@@ -15,7 +15,6 @@
             placement="top"
             trigger="hover"
             effect="light"
-            :style="{ visibility: linkModels.length ? 'visible' : 'hidden' }"
             >
             <template #content>
                 <div>

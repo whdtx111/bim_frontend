@@ -5,6 +5,7 @@
             append-to-body
             align-center
             @close="closeDialog"
+            @open="openDialog"
             v-loading="loading"
             :show-close="false"
             class="page-dialog-relation"
@@ -54,7 +55,7 @@
                     </el-scrollbar>
                 </div>
                 <div class="mx-8">
-                    <el-button type="primary" size="default" class="mb-5">关联</el-button>
+                    <el-button type="primary" size="default" class="mb-5" @click="handleRelation">关联</el-button>
                     <br/>
                     <el-button type="danger" size="default">解除</el-button>
                 </div>
@@ -76,7 +77,7 @@
                     <el-scrollbar>
                         <div class="grow p-3">
                             <div v-if="models.length">
-                                <div v-for="model in models" :key="model.id" class="flex justify-between items-center">
+                                <div v-for="(model, modelIndex) in models" :key="model.id" class="flex justify-between items-center">
                                     <div>
                                         <el-checkbox
                                             v-model="model.checked"
@@ -95,9 +96,16 @@
                                             trigger="click"
                                         >
                                             <template #content>
-                                                <div v-for="item in model.relation" :key="item" class="bg-slate-200 px-3 py-1 my-1 rounded flex items-center">
+                                                <div
+                                                 v-for="(item, index) in model.relation"
+                                                 :key="item.fileId"
+                                                 class="bg-slate-200 px-3 py-1 my-1 rounded flex items-center"
+                                                >
                                                     <span>{{ item.name }}</span>
-                                                    <i class="iconfont icon-guanbi pl-1 cursor-pointer"></i>
+                                                    <i
+                                                     class="iconfont icon-guanbi pl-1 cursor-pointer hover:text-primary"
+                                                     @click="handleRemoveBinding(item, modelIndex, index)"
+                                                     ></i>
                                                 </div>
                                             </template>
                                             <span class="inline-block rounded-full bg-slate-200 w-5 h-5 text-center hover:bg-blue-500 hover:text-white cursor-pointer">
@@ -118,7 +126,7 @@
     </client-only>
 </template>
 <script setup lang="ts">
-    import { createObjectOffset } from 'vjmap'
+    import { ElStep } from 'element-plus'
 import '~~/assets/css/dialog/relation.scss'
     import { FetchService } from '~~/lib/server/fetch/service'
 
@@ -126,7 +134,7 @@ import '~~/assets/css/dialog/relation.scss'
         id: string | number
         name: string
         checked: boolean
-        relation?: number[] | string[]
+        relation?: { fileId: string, name: string }[]
     }
 
     const emit = defineEmits<{
@@ -138,6 +146,7 @@ import '~~/assets/css/dialog/relation.scss'
         model: any
     }>();
 
+    const { $eventBus } = useNuxtApp();
     const fetchService = new FetchService();
     const route = useRoute();
     
@@ -150,18 +159,61 @@ import '~~/assets/css/dialog/relation.scss'
     const checkAllFile = ref<boolean>(false);
     const isFileIndeterminate = ref<boolean>(false);
     const checkAllModel = ref<boolean>(false);
+    const loading = ref<boolean>(false);
     const isModelIndeterminate = ref<boolean>(false);
 
     let modelCheckedCount = ref(0), fileCheckedCount = ref(0);
 
+    const init = () => {
+        const modelsId = props.model?.items.map((item: any) => {
+            return item.id
+        })
+
+        fetchService.get('/sp/modelMain/getAllStreamFiles.do', {
+            streamId: projectId.value || ''
+        }).then((res: any) => {
+            console.log('res:', res);
+            if (res.code === 200){
+                files.value = [];
+                models.value = props.model?.items.map((item: any) => {
+                    const data = { ...item };
+                    data.checked = false;
+                    data.relation = [];
+                    res.data.forEach((file: any) => {
+                        const obj = { ...file };
+                        obj.checked = false;
+                        file.objectId?.map((item: any) => {
+                            if(modelsId.includes(item)){
+                                data.checked = true;
+                                data.relation.push({ fileId: file.id, name: file.name });
+                                obj.checked = true;
+                            }
+                        })
+                        files.value.push(obj);
+                    })
+                    return data;
+                }) || [];
+                handleCheckModelChange(true);
+                handleCheckFileChange(true);
+            }else{
+                ElMessage({
+                    type: 'error',
+                    message: res.msg || '服务器异常，请联系网站管理员'
+                })
+            }
+        })
+    }
+
     const handleCheckModelChange = (val: boolean) => {
         const len = models.value.length;
+        let sum = 0;
         modelCheckedCount.value = 0;
         models.value.map(item => {
             if(item.checked){
-                ++modelCheckedCount.value;
+                ++sum;
             }
         })
+        modelCheckedCount.value = sum;
         if(modelCheckedCount.value === 0){
             checkAllModel.value = false;
             isModelIndeterminate.value = false;
@@ -177,12 +229,14 @@ import '~~/assets/css/dialog/relation.scss'
 
     const handleCheckFileChange = (val: boolean) => {
         const len = files.value.length;
+        let sum = 0;
         fileCheckedCount.value = 0;
         files.value.map(item => {
             if(item.checked){
-                ++fileCheckedCount.value;
+                ++sum;
             }
         })
+        fileCheckedCount.value = sum;
         if(fileCheckedCount.value === 0){
             checkAllFile.value = false;
             isFileIndeterminate.value = false;
@@ -196,13 +250,62 @@ import '~~/assets/css/dialog/relation.scss'
         }
     }
 
-    const loading = ref<boolean>(false);
+    const handleRelation = () => {
+        console.log('models:', models, 'files:', files);
+    }
+
+    const handleRemoveBinding = (item: any, modelIndex: number, index: number) => {
+        console.log('item:', item, 'model:', models.value[modelIndex]);
+        const model = models.value[modelIndex] || {};
+        const fileId = item.fileId;
+        const file = files.value.filter((item: any) => {
+            return item.id === fileId;
+        })?.[0] || {}
+
+        console.log('file:', file);
+        const objectId = file?.objectId?.filter((item: any) => {
+            return item !== model.id;
+        })
+        console.log('objectId:', objectId);
+        // fetchService
+        //     .urlPost('/sp/modelMain/linkObjects.do', { id: fileId, objectId })
+        //     .then((res: any) => {
+        //         console.log('link res:', res);
+        //         if(res.code === 200){
+        //             init();
+        //             ($eventBus as any).emit('update');
+        //         }else{
+        //             ElMessage({
+        //                 type: 'error',
+        //                 message: res.msg || '服务器异常，请联系网站管理员'
+        //             })
+        //         }
+        //     })
+        fetchService
+            .bodyPost('/sp/modelMain/linkObjects.do', { id: fileId, objectId })
+            .then((res: any) => {
+                console.log('link res:', res);
+                if(res.code === 200){
+                    init();
+                    ($eventBus as any).emit('update');
+                }else{
+                    ElMessage({
+                        type: 'error',
+                        message: res.msg || '服务器异常，请联系网站管理员'
+                    })
+                }
+            })
+    }
 
     const closeDialog = () => {
         emit('update:relationVisible', false);
         loading.value = false;
         checkAllFile.value = false;
         checkAllModel.value = false;
+    }
+
+    const openDialog = () => {
+        
     }
 
     watch(checkAllFile, (newVal) => {
@@ -237,51 +340,7 @@ import '~~/assets/css/dialog/relation.scss'
 
     onMounted(() => {
 
-        const modelsId = props.model?.items.map((item: any) => {
-            return item.id
-        })
-        console.log('modelsId:', modelsId);
-
-        fetchService.get('/sp/modelMain/getAllStreamFiles.do', {
-            streamId: projectId.value || ''
-        }).then((res: any) => {
-            console.log('res:', res);
-            if (res.code === 200){
-                files.value = res.data;
-                models.value = props.model?.items.map((item: any) => {
-                    const data = { ...item };
-                    data.checked = false;
-                    data.relation = [];
-                    res.data.forEach((file: any) => {
-                        file.objectId?.map((item: any) => {
-                            if(modelsId.includes(item)){
-                                data.relation.push({ fileId: file.id, name: file.name });
-                            }
-                        })
-                    })
-                    return data;
-                })
-                // models.value = res.data.map((item: any) => {
-                //     const data = { ...item };
-                //     data.checked = false;
-                //     data.relation = [];
-                //     item.objectId?.map((item: any) => {
-                //         if(modelsId.includes(item)){
-                //             data.relation.push(item);
-                //         }
-                //     })
-                //     return data;
-                // })
-                console.log('models:', models.value);
-            }else{
-                ElMessage({
-                    type: 'error',
-                    message: res.msg || ''
-                })
-            }
-        })
-
-
+        init();
         // files.value = [
         //     { id: 1, name: '结构.dwg', checked: false },
         //     { id: 2, name: '长沙涌水闸.dwg', checked: false },

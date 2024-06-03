@@ -79,8 +79,18 @@ export class FetchService {
     // 将参数添加到 URL 查询字符串中
     const queryString = Object.keys(currentParams)
       .map(
-        (key) =>
-          `${encodeURIComponent(key)}=${encodeURIComponent(currentParams[key])}`
+        (key) => {
+          if(Array.isArray(currentParams[key])){
+            if(currentParams[key].length){
+              return currentParams[key].map((item: any) => {
+                return `${encodeURIComponent(key)}=${encodeURIComponent(item)}`;
+              }).join('&');              
+            }else{
+              return `${encodeURIComponent(key)}=[]`;
+            }
+          }
+          return `${encodeURIComponent(key)}=${encodeURIComponent(currentParams[key])}`
+        }
       )
       .join('&')
     url = url + '?' + queryString
@@ -88,6 +98,40 @@ export class FetchService {
       method: 'POST',
       headers: {
         ...getHeaders()
+      },
+      body: queryString
+    })
+    const data: T = await response.json();
+    return data;
+  }
+
+  async bodyPost<T>(url: string, params: any): Promise<T> {
+    url = getUrl(url);
+        const currentParams: Record<string, string> = {
+      ...params
+    }
+    // 将参数添加到 URL 查询字符串中
+    const queryString = Object.keys(currentParams)
+      .map(
+        (key) => {
+          if(Array.isArray(currentParams[key])){
+            if(currentParams[key].length){
+              return currentParams[key].map((item: any) => {
+                return `${encodeURIComponent(key)}=${encodeURIComponent(item)}`;
+              }).join('&');              
+            }else{
+              return `${encodeURIComponent(key)}=[]`;
+            }
+          }
+          return `${encodeURIComponent(key)}=${encodeURIComponent(currentParams[key])}`
+        }
+      )
+      .join('&')
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        ...getHeaders(),
+        'Content-Type': 'application/x-www-form-urlencoded'
       },
       body: queryString
     })
