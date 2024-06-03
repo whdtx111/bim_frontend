@@ -35,9 +35,9 @@
               <span class="pl-1">模型</span>
               <span class="pl-2">{{ project.models.totalCount }}</span>
               <span class="pl-3">图纸</span>
-              <span class="pl-2">0</span>
+              <span class="pl-2">{{ drawingCount }}</span>
               <span class="pl-3">文档</span>
-              <span class="pl-2">0</span>
+              <span class="pl-2">{{ fileCount }}</span>
             </div>
           </div>
           <UserAvatarGroup :users="teamUsers" :max-count="2" class="ml-2 self-end" />
@@ -55,6 +55,7 @@ import { projectRoute } from '~~/lib/common/helpers/route'
 import { useGeneralProjectPageUpdateTracking } from '~~/lib/projects/composables/projectPages'
 import { roleCNName } from '~~/lib/common/helpers/chinesization'
 import { isPendingModelFragment } from '~~/lib/projects/helpers/models'
+import { FetchService } from '~~/lib/server/fetch/service'
 
 type FileStatus = "noFile" | ""
 
@@ -64,7 +65,12 @@ const props = defineProps<{
 
 console.log('project:', props.project);
 
+const fetchService = new FetchService();
+
 const projectId = computed(() => props.project.id)
+
+const drawingCount = ref<number>(0);
+const fileCount = ref<number>(0);
 
 // Tracking updates to project, its models and versions
 useGeneralProjectPageUpdateTracking(
@@ -87,6 +93,31 @@ const updatedAt = computed(() => dayjs(props.project.updatedAt).format('YYYY/MM/
 const previewUrl = computed(() =>
   model.value ? model.value.previewUrl : null
 )
+
+onMounted(() => {
+  fetchService
+    .get('/sp/modelMain/getAllStreamFiles.do', { streamId: projectId.value })
+    .then((res: any) => {
+      console.log('id:', projectId.value, 'data:', res.data);
+      let count1 = 0, count2 = 0;
+      if(res.code === 200){
+        res.data.map((item: any) => {
+          if(item.type === 'drawing'){
+            ++count1;
+          }else if(item.type === 'file'){
+            ++count2;
+          }
+        })
+      }else{
+        ElMessage({
+          type: 'error',
+          message: res.msg
+        })
+      }
+      drawingCount.value = count1;
+      fileCount.value = count2;
+    })
+})
 </script>
 <style scoped>
   .dashBoardCard{
