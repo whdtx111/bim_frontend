@@ -16,6 +16,7 @@
       />
     </ElSelect>
     <div class="color-btn">
+      <span class="color-label">背景改色</span>
       <ElColorPicker v-model="backgroundColor" @change="switchBackgroundColor" />
     </div>
 
@@ -345,8 +346,19 @@ const getRevitElementId = (jsonString) => {
 
 .color-btn {
   position: absolute;
+  background-color: white; /* 设置白色背景 */
+  border-radius: 4px; /* 圆角边框 */
+  padding-bottom: 1px;
   top: 120px;
   left: 61vw;
   z-index: 999;
+}
+
+.color-label {
+  line-height: 1;
+  font-size: 13px;
+  color: #606266;
+  padding: 3px 2px;
+  margin: 0 1px 2px 4px; /* 根据需要调整内边距 */
 }
 </style>
