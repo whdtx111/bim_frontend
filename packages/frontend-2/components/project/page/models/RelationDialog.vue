@@ -126,8 +126,7 @@
     </client-only>
 </template>
 <script setup lang="ts">
-    import { ElStep } from 'element-plus'
-import '~~/assets/css/dialog/relation.scss'
+    import '~~/assets/css/dialog/relation.scss'
     import { FetchService } from '~~/lib/server/fetch/service'
 
     interface Option{
