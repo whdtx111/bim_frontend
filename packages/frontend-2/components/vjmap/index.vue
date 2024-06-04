@@ -15,7 +15,15 @@
         :value="item.value"
       />
     </ElSelect>
-    <div id="map-container" class="vjmapgis-map" />
+    <div class="color-btn">
+      <ElColorPicker v-model="backgroundColor" @change="switchBackgroundColor" />
+    </div>
+
+    <div
+      id="map-container"
+      class="vjmapgis-map"
+      :style="{ background: backgroundColor }"
+    />
     <div v-if="isMapReady" style="z-index: 2" class="mapui">
       <SideBar v-if="curAction == 'free'"></SideBar>
       <AnnoBar v-if="curAction == 'annotataion'"></AnnoBar>
@@ -57,6 +65,7 @@ const selectedOption = ref('')
 const drawTool = ref(null)
 const isMapReady = ref(false)
 const curAction = ref('free')
+const backgroundColor = ref('#111E3B')
 
 provide('getMap', () => map.value)
 
@@ -82,6 +91,10 @@ const switchMap = async (one) => {
   } catch (error) {
     showError('联动数据获取失败!', error)
   }
+}
+
+const switchBackgroundColor = (color) => {
+  console.log(backgroundColor.value)
 }
 
 const LinkageData = async (svc) => {
@@ -325,8 +338,15 @@ const getRevitElementId = (jsonString) => {
 
 .switch-btn {
   position: absolute;
-  top: 13vh;
-  right: 41vw;
+  top: 120px;
+  left: 51vw;
+  z-index: 999;
+}
+
+.color-btn {
+  position: absolute;
+  top: 120px;
+  left: 61vw;
   z-index: 999;
 }
 </style>
