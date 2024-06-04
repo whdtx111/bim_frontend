@@ -37,7 +37,7 @@
                     <div 
                         class="w-[50%] h-full special-gradient"
                     >
-                        <ViewerFile />
+                        <ViewerFile :fileId="fileId" />
                     </div>
                 </div>
                 <ViewerLoadingBar class="z-20" />
@@ -82,6 +82,7 @@
 
     const route = useRoute()
     const projectId = computed(() => route.params.id as string)
+    const fileId = computed(() => route.params.fileId);
 
     const state = useSetupViewer({
         projectId
