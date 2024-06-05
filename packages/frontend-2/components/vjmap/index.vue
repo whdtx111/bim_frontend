@@ -1,6 +1,7 @@
 <template>
   <div>
     <ElSelect
+      v-if="!props.mapId"
       v-model="selectedOption"
       placeholder="Select"
       size="small"
@@ -70,6 +71,13 @@ const backgroundColor = ref('#111E3B')
 
 provide('getMap', () => map.value)
 
+const props = defineProps({
+  mapId: {
+    type: String,
+    required: true
+  }
+})
+
 function extractValueFromCurrentUrl() {
   const url = window.location.href // 获取当前页面的URL
   const regex = /\/dacp\/([^\/]+)\/models/ // 匹配 /dacp/ 和 /models/ 之间的任意字符但不包含斜杠
@@ -122,25 +130,37 @@ const LinkageData = async (svc) => {
 }
 
 onMounted(async () => {
-  //pinia的本地存储有问题  先每次拉取吧
+  let env = {}
   const projectId = extractValueFromCurrentUrl()
-  const list = await dwgList({ projectId })
-  app.projectDwgList = list.data.map((item) => {
-    return {
-      label: item.name,
-      value: item.mapId,
-      detail: item.detail
+
+  if (props.mapId) {
+    env = {
+      serviceUrl: app.serviceUrl,
+      accessToken: app.accessToken,
+      exampleMapId: props.mapId
     }
-  })
-  if (app.projectDwgList.length === 0) {
-    return
+  } else {
+    //pinia的本地存储有问题  先每次拉取吧
+    const list = await dwgList({ projectId })
+    app.projectDwgList = list.data.map((item) => {
+      return {
+        label: item.name,
+        value: item.mapId,
+        detail: item.detail
+      }
+    })
+
+    if (app.projectDwgList.length === 0) {
+      return
+    }
+    selectedOption.value = app.projectDwgList[0].value
+    env = {
+      serviceUrl: app.serviceUrl,
+      accessToken: app.accessToken,
+      exampleMapId: app.projectDwgList[0].value
+    }
   }
-  selectedOption.value = app.projectDwgList[0].value
-  const env = {
-    serviceUrl: app.serviceUrl,
-    accessToken: app.accessToken,
-    exampleMapId: app.projectDwgList[0].value
-  }
+
   app.curProjectId = projectId
   app.setCurMapIdVer(env.exampleMapId)
 
@@ -290,6 +310,10 @@ onMounted(async () => {
     })
   })
   await LinkageData()
+
+  emitter.on('refreshVjmap', () => {
+    newMap.resize()
+  })
 })
 
 onUnmounted(() => {
