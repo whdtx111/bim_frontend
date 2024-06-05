@@ -12,21 +12,15 @@
                         :name="projects?.name" 
                     />
                 </Transition>
-                <div class="flex flex-row justify-between items-center w-full h-full">
-                    <div class="w-[50%] h-full special-gradient relative ">
+                <div class="w-full h-full" @mouseup="handleBoxUp">
+                    <div
+                        class="inline-block h-full special-gradient relative"
+                        :style="{ width: `calc(${leftWidth}%)` }"
+                        v-if="isSplit"
+                    >
                         <ViewerBase />
                         <!-- 左侧按钮 -->
-                        <div
-                            class="absolute z-40 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[7.2rem]"
-                        >
-                            <ViewerControlsButtonToggle
-                                v-tippy="modelsShortcut"
-                                :active="activeControl === 'models'"
-                                @click="toggleActiveControl('models')"
-                            >
-                                <i class="iconfont icon-tuzhiziliao" style="font-size: 16px;"></i>
-                            </ViewerControlsButtonToggle>
-                        </div>
+                        
                         <Transition
                             enter-from-class="opacity-0"
                             enter-active-class="transition duration-1000"
@@ -34,10 +28,35 @@
                             <ViewerAnchoredPoints />
                         </Transition>
                     </div>
-                    <div 
-                        class="w-[50%] h-full special-gradient"
-                    >
-                        <ViewerFile :fileId="fileId" />
+                    <div
+                        class="h-full relative inline-flex flex-row"
+                        :style="{ width: `calc(${100 - leftWidth}%)` }"
+                        >
+                        <div
+                            class="absolute z-40 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[7.2rem]"
+                            style="left: 40px;"
+                            >
+                            <ViewerControlsButtonToggle
+                                v-for="(item, index) in activeControl"
+                                v-tippy="item.tippy"
+                                :active="item.isActive"
+                                @click="toggleActiveControl(index)"
+                            >
+                                <i :class="['iconfont', item.icon]" style="font-size: 16px;"></i>
+                            </ViewerControlsButtonToggle>
+                        </div>
+                        <div
+                            class="resizer"
+                            @mousedown="handleDown"
+                            @mousemove="handleMove"
+                            @mouseup="handleUp"
+                        ></div>
+                        <div 
+                            class="inline-block w-full h-full special-gradient"
+                            :style="{ width: `calc(100% - 7px)` }"
+                        >
+                            <ViewerFile :fileId="fileId" />
+                        </div>
                     </div>
                 </div>
                 <ViewerLoadingBar class="z-20" />
@@ -52,22 +71,27 @@
     import { projectPageQuery, latestModelsPaginationQuery, latestModelsQuery } from '~~/lib/projects/graphql/queries'
     import { useSetupViewer } from '~~/lib/viewer/composables/setup'
     import { Optional } from '@speckle/shared'
+    import { useMixpanel } from '~~/lib/core/composables/mp'
     import {
         onKeyboardShortcut,
         ModifierKeys,
         getKeyboardShortcutTitle
     } from '@speckle/ui-components'
 
-    type ActiveControl =
-    | 'none'
-    | 'models'
-    | 'explorer'
-    | 'filters'
-    | 'discussions'
-    | 'tree'
-    | 'isStructure'
-    | 'showTable'
-    | 'coloer'
+    // type ActiveControl =
+    // | 'none'
+    // | 'draw'
+    // | 'split'
+
+    interface ActiveControl{
+        id: number
+        name: string
+        isActive: boolean
+        tippy: string
+        icon: string
+        cb?: () => void
+    }
+
 
     const navActive = useState('navActive');
     const tourState = useTourStageState()
@@ -81,6 +105,10 @@
     })
 
     const route = useRoute()
+
+    const leftWidth = ref<number>(50);
+    const isSplit = ref<boolean>(false);
+
     const projectId = computed(() => route.params.id as string)
     const fileId = computed(() => route.params.fileId);
 
@@ -109,29 +137,115 @@
         })
     )
 
-    const modelsShortcut = ref(
-        `视图 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'm'])})`
+    const activeControl = ref<ActiveControl[]>([
+        { id: 1, name: 'draw', isActive: true, tippy: '图纸', icon: 'icon-tuzhiziliao' },
+        { id: 2, name: 'split', isActive: false, tippy: '分屏', icon: 'icon-split-screen', cb(){
+            console.log('screen split...');
+            isSplit.value = !isSplit.value;
+        } }
+    ])
+
+    const toggleActiveControl = (index: number) => {
+        activeControl.value[index].isActive = !activeControl.value[index].isActive;
+        if(typeof activeControl.value[index]?.cb === 'function'){
+            activeControl.value[index]?.cb();
+        }
+    }
+
+    let isResize = false;
+    let clientWidth: number;
+    let clientHeight: number;
+
+    const handleBoxUp = () => {
+        isResize = false;
+    }
+
+    const handleDown = (ev: MouseEvent) => {
+        console.log('down ev:', ev);
+        isResize = true;
+    }
+
+    const handleMove = (ev: MouseEvent) => {
+        if(!isResize){
+            return;
+        }
+        const { clientX } = ev;
+        console.log('clientX:', clientX);
+        let width = Math.max(((clientX - 7) / clientWidth) * 100, clientX / clientWidth * 100);
+        // leftWidth.value = width;
+    }
+
+    const handleUp = (ev: MouseEvent) => {
+        console.log('up ev:', ev);
+        isResize = false;
+    }
+
+    const handleResize = (ev: Event) => {
+        console.log('resize:', ev);
+        clientWidth = document.body.clientWidth;
+        clientHeight = document.body.clientHeight;
+    }
+
+    const zoomExtentsShortcut = ref(
+        `缩放 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'Space'])})`
     )
 
-    const activeControl = ref<ActiveControl>('models')
+    // Viewer actions kbd shortcuts
+    onKeyboardShortcut([ModifierKeys.AltOrOpt], ' ', () => {
+        trackAndzoomExtentsOrSelection()
+    })
 
-    const toggleActiveControl = (control: ActiveControl) => {
-        let type = 'none' as ActiveControl
-        if (activeControl.value === control) {
-            type = 'none'
-        } else {
-            type = control
-        }
-        activeControl.value = type
-        // isMeasure.value = false
+    const mp = useMixpanel()
+
+    const trackAndzoomExtentsOrSelection = () => {
+        // zoomExtentsOrSelection()
+        mp.track('Viewer Action', { type: 'action', name: 'zoom', source: 'button' })
     }
+
 
     const projects = computed(() => projectPageResult?.value?.project);
 
+    watch(isSplit, (newVal) => {
+        if(newVal === false){
+            // tourState.value.isShowDWG = true;
+            leftWidth.value = 0;
+        }else{
+            leftWidth.value = 50;
+            // tourState.value.isShowDWG = false;            
+        }
+    }, { immediate: true })
+
     onMounted(() => {
         navActive.value = 1;
+        clientWidth = document.body.clientWidth;
+        clientHeight = document.body.clientHeight;
+        console.log('width:', clientWidth, 'height:', clientHeight);
+        window.addEventListener('resize', handleResize);
     })
+
+    onUnmounted(() => {
+        window.removeEventListener('resize', handleResize);
+    })
+
 </script>
 <style lang="scss" scoped>
+    .resizer {
+        width: 7px; /* Width of the resizer */
+        height: 100%;
 
+        /* background-color: darkgray; */
+        cursor: col-resize; /* Cursor changes to indicate resizing */
+         /* Place the resizer on the left side */
+        z-index: 999;
+    }
+
+    .fade-enter-active,
+    .fade-leave-active {
+        transition: all 0.5s ease;
+    }
+
+    .fade-enter-from,.fade-leave-to{
+        opacity: 0;
+        width: 0;
+    }
 </style>
