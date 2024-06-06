@@ -52,7 +52,7 @@
               class="inline-block w-full h-full special-gradient"
               :style="{ width: `calc(100% - 7px)` }"
             >
-              <VjmapPreview :map-id="mapId" />
+              <VjmapPreview :map-id="mapId" :width="vjWidth" />
             </div>
           </div>
         </div>
@@ -117,6 +117,22 @@ const fileId = computed(() => route.params.fileId)
 const state = useSetupViewer({
   projectId
 })
+const vjWidth = ref('49vw')
+
+watch(
+  leftWidth,
+  (newVal) => {
+    if (newVal === 0) {
+      vjWidth.value = '99vw'
+    } else {
+      vjWidth.value = '49vw'
+    }
+    setTimeout(() => {
+      emitter.emit('refreshVjmap')
+    }, 300)
+  },
+  { immediate: true }
+)
 
 graphql(`
   fragment ModelPageProject on Project {
@@ -219,7 +235,6 @@ const projects = computed(() => projectPageResult?.value?.project)
 watch(
   isSplit,
   (newVal) => {
-    emitter.emit('refreshVjmap')
     if (newVal === false) {
       // tourState.value.isShowDWG = true;
       leftWidth.value = 0

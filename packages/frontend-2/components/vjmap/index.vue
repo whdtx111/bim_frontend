@@ -1,30 +1,31 @@
 <template>
   <div>
-    <ElSelect
-      v-if="!props.mapId"
-      v-model="selectedOption"
-      placeholder="Select"
-      size="small"
-      style="width: 140px"
-      class="switch-btn"
-      @change="switchMap"
-    >
-      <ElOption
-        v-for="item in app.projectDwgList"
-        :key="item.value"
-        :label="item.label"
-        :value="item.value"
-      />
-    </ElSelect>
-    <div class="color-btn">
-      <span class="color-label">背景改色</span>
-      <ElColorPicker v-model="backgroundColor" @change="switchBackgroundColor" />
+    <div v-if="!props.mapId">
+      <ElSelect
+        v-model="selectedOption"
+        placeholder="Select"
+        size="small"
+        style="width: 140px"
+        class="switch-btn"
+        @change="switchMap"
+      >
+        <ElOption
+          v-for="item in app.projectDwgList"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value"
+        />
+      </ElSelect>
+      <div class="color-btn">
+        <span class="color-label">背景改色</span>
+        <ElColorPicker v-model="backgroundColor" @change="switchBackgroundColor" />
+      </div>
     </div>
-
     <div
       id="map-container"
+      ref="mapContainer"
       class="vjmapgis-map"
-      :style="{ background: backgroundColor }"
+      :style="{ background: backgroundColor, width: props.width }"
     />
     <div v-if="isMapReady" style="z-index: 2" class="mapui">
       <SideBar v-if="curAction == 'free'"></SideBar>
@@ -75,8 +76,13 @@ const props = defineProps({
   mapId: {
     type: String,
     required: true
+  },
+  width: {
+    type: String,
+    default: '49vw'
   }
 })
+const mapContainer = ref(null)
 
 function extractValueFromCurrentUrl() {
   const url = window.location.href // 获取当前页面的URL
@@ -353,7 +359,6 @@ const getRevitElementId = (jsonString) => {
 
 <style scoped>
 #map-container {
-  width: 49vw;
   height: 88vh;
   margin-top: 110px;
   margin-right: 10px;

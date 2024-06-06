@@ -1,6 +1,6 @@
 //专门为预览页面 不知道为什么要在这里潜逃一个 ClientOnly 才有用
 <template>
-  <ClientOnly><Vjmap :map-id="mapId" /></ClientOnly>
+  <ClientOnly><Vjmap :map-id="mapId" :width="width" /></ClientOnly>
 </template>
 
 <script>
@@ -9,6 +9,10 @@ export default {
     mapId: {
       type: String, // 确保类型与父组件传递的类型匹配
       required: true
+    },
+    width: {
+      type: String,
+      default: '49vw' // 提供一个默认值
     }
   }
 }
