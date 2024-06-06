@@ -138,7 +138,7 @@
     )
 
     const activeControl = ref<ActiveControl[]>([
-        { id: 1, name: 'draw', isActive: true, tippy: '图纸', icon: 'icon-tuzhiziliao' },
+        { id: 1, name: 'draw', isActive: true, tippy: '图纸', icon: 'icon-documentation-files' },
         { id: 2, name: 'split', isActive: false, tippy: '分屏', icon: 'icon-split-screen', cb(){
             console.log('screen split...');
             isSplit.value = !isSplit.value;

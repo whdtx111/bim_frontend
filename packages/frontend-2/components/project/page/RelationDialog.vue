@@ -65,7 +65,7 @@ const handleLink = () => {
                     message: '文件关联成功'
                 });
                 isOpen.value = false;
-                ($eventBus as any).emit('update');
+                ($eventBus as any).emit('dacp-update');
             }else{
                 ElMessage({
                     type: 'error',

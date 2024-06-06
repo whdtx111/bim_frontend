@@ -64,7 +64,7 @@ const onSubmit = handleSubmit(async (vals) => {
             message: '文件名修改成功',
             type: 'success'
         });
-        ($eventBus as any).emit('update');
+        ($eventBus as any).emit('dacp-update');
     }
   })
 })

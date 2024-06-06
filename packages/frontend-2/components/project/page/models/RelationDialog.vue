@@ -56,8 +56,6 @@
                 </div>
                 <div class="mx-8">
                     <el-button type="primary" size="default" class="mb-5" @click="handleRelation">关联</el-button>
-                    <br/>
-                    <el-button type="danger" size="default">解除</el-button>
                 </div>
                 <div class="w-[250px] h-[320px] border rounded-md flex flex-col">
                     <div class="w-full bg-slate-100 rounded-t-md border-b px-3 flex justify-between items-center">
@@ -249,8 +247,46 @@
         }
     }
 
+    const fetchPromise = (obj: { id: string, objectId: string[] }): Promise<Object> => {
+        return new Promise((resolve, reject) => {
+            fetchService
+                .bodyPost('/sp/modelMain/linkObjects.do', { id: obj.id, objectId: obj.objectId })
+                .then((res: any) => {
+                    if(res.code === 200){
+                        resolve(res.data);
+                    }else{
+                        ElMessage({
+                            type: 'error',
+                            message: res.msg || "服务错误，请联系网站管理员"
+                        });
+                    }
+                })
+                .catch((err: any) => {
+                    reject(err);
+                })
+        })
+    }
+
     const handleRelation = () => {
         console.log('models:', models, 'files:', files);
+        const checkedModels = models.value.map((item: any) => {
+            if(item.checked === true){
+                return item.id
+            }
+        });
+        console.log('checkedModels:', checkedModels);
+        const linkRequest: { id: string, objectId: string[] }[] = [];
+        files.value.map((item: any) => {
+            const objectId = item.objectId;
+            const set = new Set([...objectId, ...checkedModels]);
+            linkRequest.push({ id: item.id, objectId: [...set] });
+            return item;
+        });
+        Promise.all(linkRequest.map((item: any) => fetchPromise(item)))
+                .then((res: any) => {
+                    console.log('res:', res);
+                    ($eventBus as any).emit('dacp-update');
+                });
     }
 
     const handleRemoveBinding = (item: any, modelIndex: number, index: number) => {
@@ -272,7 +308,7 @@
         //         console.log('link res:', res);
         //         if(res.code === 200){
         //             init();
-        //             ($eventBus as any).emit('update');
+        //             ($eventBus as any).emit('dacp-update');
         //         }else{
         //             ElMessage({
         //                 type: 'error',
@@ -286,7 +322,7 @@
                 console.log('link res:', res);
                 if(res.code === 200){
                     init();
-                    ($eventBus as any).emit('update');
+                    ($eventBus as any).emit('dacp-update');
                 }else{
                     ElMessage({
                         type: 'error',

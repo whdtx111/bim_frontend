@@ -51,7 +51,7 @@ const onDelete = async () => {
                 type: 'success',
                 message: '文件删除成功'
             });
-            ($eventBus as any).emit('update');
+            ($eventBus as any).emit('dacp-update');
         }
     })
 }

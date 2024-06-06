@@ -458,7 +458,7 @@ onMounted(() => {
   active.value = 1;
   uploadList.value && uploadList.value.changeStatus('success', fileList);
   init();
-  ($eventBus as any).on('update', () => {
+  ($eventBus as any).on('dacp-update', () => {
     init();
   })
 })
