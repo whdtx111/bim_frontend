@@ -17,6 +17,7 @@ import {
 } from '~~/lib/viewer/composables/setup'
 import { ViewerEvent } from '@speckle/viewer'
 import { isNonNullable } from '~~/lib/common/helpers/utils'
+import { emitter } from '#vjmap/utils/ui'
 
 const rendererparent = ref<HTMLElement>()
 const rightButton = ref()
@@ -67,10 +68,11 @@ watch(
     vjShow.value = newValue
     halfStyle.value = newValue ? { width: '51%' } : { width: '100%' }
     nextTick(() => {
-      if (vjData.value.map) {
-        // console.log('bounds', vjData.value.map.getBounds())
-        vjData.value.map.resize()
-      }
+      // if (vjData.value.map) {
+      //   // console.log('bounds', vjData.value.map.getBounds())
+      //   vjData.value.map.resize()
+      // }
+      emitter.emit('refreshVjmap')
       viewer.resize()
       //每次进来三维切到俯视图
       viewer.cameraController.setViewCanonical('top', true)
