@@ -98,7 +98,6 @@ onMounted(() => {
   fetchService
     .get('/sp/modelMain/getAllStreamFiles.do', { streamId: projectId.value })
     .then((res: any) => {
-      console.log('id:', projectId.value, 'data:', res.data);
       let count1 = 0, count2 = 0;
       if(res.code === 200){
         res.data.map((item: any) => {

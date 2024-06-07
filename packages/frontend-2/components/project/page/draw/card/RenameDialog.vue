@@ -22,6 +22,7 @@
 </template>
 <script setup lang="ts">
 import { useForm } from 'vee-validate'
+import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables/toast';
 import { FetchService } from '~~/lib/server/fetch/service'
 
 const emit = defineEmits<{
@@ -39,6 +40,7 @@ const props = defineProps<{
 console.log('rename props:', props);
 
 const { $eventBus } = useNuxtApp();
+const { triggerNotification } = useGlobalToast()
 const { handleSubmit } = useForm<{ name: string }>()
 const fetchService = new FetchService()
 
@@ -60,11 +62,16 @@ const onSubmit = handleSubmit(async (vals) => {
   fetchService.urlPost('/sp/modelMain/rename.do', { id: id.value, name: entityName.value }).then((res: any) => {
     loading.value = false;
     if(res.code === 200){
-        ElMessage({
-            message: '文件名修改成功',
-            type: 'success'
+        triggerNotification({
+            type: ToastNotificationType.Success,
+            title: '文件名修改成功'
         });
         ($eventBus as any).emit('dacp-update');
+    }else{
+        triggerNotification({
+            type: ToastNotificationType.Danger,
+            title: '文件名修改失败'
+        });
     }
   })
 })

@@ -16,6 +16,7 @@
   </LayoutDialog>
 </template>
 <script setup lang="ts">
+import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables/toast';
 import { FetchService } from '~~/lib/server/fetch/service'
 const emit = defineEmits<{
   (e: 'update:open', v: boolean): void
@@ -29,6 +30,7 @@ const props = defineProps<{
 }>()
 
 const fetchService = new FetchService()
+const { triggerNotification } = useGlobalToast()
 const { $eventBus } = useNuxtApp();
 
 const loading = ref(false)
@@ -47,11 +49,16 @@ const onDelete = async () => {
         console.log('res:', res);
         isOpen.value = false;
         if(res.code === 200){
-            ElMessage({
-                type: 'success',
-                message: '文件删除成功'
+            triggerNotification({
+                type: ToastNotificationType.Success,
+                title: '文件删除成功'
             });
             ($eventBus as any).emit('dacp-update');
+        }else{
+            triggerNotification({
+                type: ToastNotificationType.Danger,
+                title: '文件删除失败'
+            });
         }
     })
 }

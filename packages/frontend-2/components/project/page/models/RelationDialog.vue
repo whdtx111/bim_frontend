@@ -162,34 +162,33 @@
     let modelCheckedCount = ref(0), fileCheckedCount = ref(0);
 
     const init = () => {
-        const modelsId = props.model?.items.map((item: any) => {
-            return item.id
-        })
-
         fetchService.get('/sp/modelMain/getAllStreamFiles.do', {
             streamId: projectId.value || ''
         }).then((res: any) => {
             console.log('res:', res);
             if (res.code === 200){
-                files.value = [];
                 models.value = props.model?.items.map((item: any) => {
-                    const data = { ...item };
-                    data.checked = false;
-                    data.relation = [];
+                    const model = { ...item };
+                    model.checked = false;
+                    model.relation = [];
                     res.data.forEach((file: any) => {
-                        const obj = { ...file };
-                        obj.checked = false;
-                        file.objectId?.map((item: any) => {
-                            if(modelsId.includes(item)){
-                                data.checked = true;
-                                data.relation.push({ fileId: file.id, name: file.name });
-                                obj.checked = true;
+                        file.objectId?.map((id: any) => {
+                            if(model.id === id){
+                                // model.checked = true;
+                                model.relation.push({ fileId: file.id, name: file.name });
                             }
                         })
-                        files.value.push(obj);
                     })
-                    return data;
+                    return model;
                 }) || [];
+                files.value = res.data.map((item: any) => {
+                    const data = { ...item };
+                    // if(item.objectId.length){
+                    //     data.checked = true;
+                    // }
+                    data.checked = false;
+                    return data;
+                });
                 handleCheckModelChange(true);
                 handleCheckFileChange(true);
             }else{
@@ -268,24 +267,31 @@
     }
 
     const handleRelation = () => {
-        console.log('models:', models, 'files:', files);
-        const checkedModels = models.value.map((item: any) => {
-            if(item.checked === true){
+        // console.log('models:', models, 'files:', files);
+        const checkedModels = models.value
+            .filter((item: any) => {
+                return item.checked === true;
+            })
+            .map((item: any) => {
                 return item.id
-            }
-        });
-        console.log('checkedModels:', checkedModels);
+            });
+        // console.log('checkedModels:', checkedModels);
         const linkRequest: { id: string, objectId: string[] }[] = [];
         files.value.map((item: any) => {
             const objectId = item.objectId;
             const set = new Set([...objectId, ...checkedModels]);
-            linkRequest.push({ id: item.id, objectId: [...set] });
+            if(item.checked === true){
+                linkRequest.push({ id: item.id, objectId: [...set] });
+            }
             return item;
         });
+        console.log('linkRequest:', linkRequest);
+
         Promise.all(linkRequest.map((item: any) => fetchPromise(item)))
                 .then((res: any) => {
                     console.log('res:', res);
                     ($eventBus as any).emit('dacp-update');
+                    init();
                 });
     }
 
@@ -301,21 +307,6 @@
         const objectId = file?.objectId?.filter((item: any) => {
             return item !== model.id;
         })
-        console.log('objectId:', objectId);
-        // fetchService
-        //     .urlPost('/sp/modelMain/linkObjects.do', { id: fileId, objectId })
-        //     .then((res: any) => {
-        //         console.log('link res:', res);
-        //         if(res.code === 200){
-        //             init();
-        //             ($eventBus as any).emit('dacp-update');
-        //         }else{
-        //             ElMessage({
-        //                 type: 'error',
-        //                 message: res.msg || '服务器异常，请联系网站管理员'
-        //             })
-        //         }
-        //     })
         fetchService
             .bodyPost('/sp/modelMain/linkObjects.do', { id: fileId, objectId })
             .then((res: any) => {
@@ -340,7 +331,7 @@
     }
 
     const openDialog = () => {
-        
+        init();
     }
 
     watch(checkAllFile, (newVal) => {

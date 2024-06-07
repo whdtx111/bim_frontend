@@ -110,6 +110,7 @@
   />
 </template>
 <script lang="ts" setup>
+import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables/toast'
 import { FetchService } from '~~/lib/server/fetch/service'
 import dayjs from 'dayjs'
 // 导入本地化插件

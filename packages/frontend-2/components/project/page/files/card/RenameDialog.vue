@@ -24,6 +24,7 @@
 import { useForm } from 'vee-validate'
 import { CommonModelSelect } from '~~/.nuxt/components'
 import { FetchService } from '~~/lib/server/fetch/service'
+import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables/toast';
 
 const emit = defineEmits<{
   (e: 'update:open', v: boolean): void
@@ -39,6 +40,7 @@ const props = defineProps<{
 
 const { $eventBus } = useNuxtApp();
 const { handleSubmit } = useForm<{ name: string }>()
+const { triggerNotification } = useGlobalToast()
 
 const fetchService = new FetchService()
 
@@ -59,11 +61,16 @@ const onSubmit = handleSubmit(async (vals) => {
   fetchService.urlPost('/sp/modelMain/rename.do', { id: id.value, name: entityName.value }).then((res: any) => {
     if(res.code === 200){
         isOpen.value = false;
-        ElMessage({
-            message: '文件名修改成功',
-            type: 'success'
+        triggerNotification({
+          type: ToastNotificationType.Success,
+          title: '文件名修改成功'
         });
         ($eventBus as any).emit('dacp-update');
+    }else{
+        triggerNotification({
+          type: ToastNotificationType.Danger,
+          title: '文件名修改失败'
+        });
     }
   })
 })

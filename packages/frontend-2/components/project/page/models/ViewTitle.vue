@@ -9,9 +9,10 @@
                 <h2 
                     class="h5 transition flex items-center" 
                 >
-                    <svg class="icon inline-block align-middle pr-1" style="font-size: 30px;" aria-hidden="true">
+                    <!-- <svg class="icon inline-block align-middle pr-1" style="font-size: 30px;" aria-hidden="true">
                         <use :xlink:href="icon"></use>
-                    </svg>
+                    </svg> -->
+                    <i :class="['iconfont', icon]" style="font-size: 24px;margin-right: 5px;"></i>
                     <span style="font-family: 'PingFang Semibold';">{{ title }}</span>
                 </h2>
                 <slot name="addModel" />

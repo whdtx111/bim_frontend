@@ -33,7 +33,7 @@
       </div>
       <div class="flex items-center flex-wrap">
         <div class="flex items-center mr-2 sm:mr-0">
-          <div class="flex items-center space-x-1 sm:space-x-1.5 mr-7">
+          <!-- <div class="flex items-center space-x-1 sm:space-x-1.5 mr-7">
             <img
               src="~~/assets/images/model/edition.svg"
               class="h-4"
@@ -54,13 +54,50 @@
             <span class="font-semibold text-slate-400">
               {{ project.modelCount.totalCount || 0 }}
             </span>
+          </div> -->
+          <div class="flex items-center space-x-1 sm:space-x-1.5 mr-7">
+            <!-- <img
+              src="~~/assets/images/model/commentThreadCount.svg"
+              class="h-4"
+              alt="模型"
+            /> -->
+            <i class="iconfont icon-moxingchakan text-slate-400" style="font-size: 24px;"></i>
+            <span class="text-slate-400">模型</span>
+            <span class="font-semibold text-slate-400">
+              {{ modelCount || 0 }}
+            </span>
+          </div>
+          <div class="flex items-center space-x-1 sm:space-x-1.5 mr-7">
+            <!-- <img
+              src="~~/assets/images/model/commentThreadCount.svg"
+              class="h-4"
+              alt="图纸"
+            /> -->
+            <i class="iconfont icon-tuzhiziliao text-slate-400" style="font-size: 20px;"></i>
+            <span class="text-slate-400">图纸</span>
+            <span class="font-semibold text-slate-400">
+              {{ drawCount || 0 }}
+            </span>
+          </div>
+          <div class="flex items-center space-x-1 sm:space-x-1.5 mr-7">
+            <!-- <img
+              src="~~/assets/images/model/commentThreadCount.svg"
+              class="h-4"
+              alt="文档"
+            /> -->
+            <i class="iconfont icon-documentation-files text-slate-400" style="font-size: 20px;"></i>
+            <span class="text-slate-400">文档</span>
+            <span class="font-semibold text-slate-400">
+              {{ documentCount || 0 }}
+            </span>
           </div>
           <div class="flex items-center space-x-1 sm:space-x-1.5">
-            <img
+            <!-- <img
               src="~~/assets/images/model/commentThreadCount.svg"
               class="h-4"
               alt="讨论"
-            />
+            /> -->
+            <i class="iconfont icon-taolun text-slate-400" style="font-size: 20px;"></i>
             <span class="text-slate-400">讨论</span>
             <span class="font-semibold text-slate-400">
               {{ project.commentThreadCount.totalCount || 0 }}
@@ -84,6 +121,12 @@
   </div>
 </template>
 <script setup lang="ts">
+import {
+  projectPageQuery,
+  latestModelsPaginationQuery,
+  latestModelsQuery
+} from '~~/lib/projects/graphql/queries'
+import { useQuery, useQueryLoading } from '@vue/apollo-composable'
 import { graphql } from '~~/lib/common/generated/gql'
 import { PencilIcon } from '@heroicons/vue/20/solid'
 import { UsersIcon } from '@heroicons/vue/24/outline'
@@ -94,6 +137,7 @@ import { useMixpanel } from '~~/lib/core/composables/mp'
 import { useMutationLoading } from '@vue/apollo-composable'
 import { useUpdateProject } from '~~/lib/projects/composables/projectManagement'
 import { canEditProject } from '~~/lib/projects/helpers/permissions'
+import { FetchService } from '~~/lib/server/fetch/service'
 
 graphql(`
   fragment ProjectPageProjectHeader on Project {
@@ -113,6 +157,8 @@ const props = defineProps<{
 const mp = useMixpanel()
 const anyMutationsLoading = useMutationLoading()
 const updateProject = useUpdateProject()
+const route = useRoute();
+const fetchService = new FetchService();
 
 const titleInput = ref(null as Nullable<HTMLTextAreaElement>)
 const descriptionInput = ref(null as Nullable<HTMLTextAreaElement>)
@@ -120,7 +166,19 @@ const descriptionState = ref('')
 const titleState = ref('')
 const dialogOpen = ref(false)
 
+const modelCount = ref(0);
+const drawCount = ref(0);
+const documentCount = ref(0);
+
+const { result: baseResult, variables: latestModelsVariables } = useQuery(
+  latestModelsQuery,
+  () => {
+    return { projectId: route.params.id + '' }
+  }
+)
+
 const canEdit = computed(() => canEditProject(props.project))
+const projectId = computed(() => route.params.id);
 
 const inputResetClasses = computed(() => [
   'p-0 bg-transparent border-transparent focus:outline-none focus:ring-0'
@@ -217,6 +275,19 @@ const teamUsers = computed(() => props.project.team.map((t: any) => t.user))
 const onInputChange = debounce(() => {
   save()
 }, 2000)
+
+onMounted(() => {
+  fetchService
+    .get('/sp/modelMain/getAllStreamFiles.do', { streamId: projectId.value })
+    .then((res: any) => {
+      if(res.code === 200){
+        modelCount.value = baseResult.value?.project.models.totalCount || 0;
+        drawCount.value = res.data.filter((item: any) => item.type === 'drawing')?.length || 0;
+        documentCount.value = res.data.filter((item: any) => item.type === 'file')?.length || 0;
+        console.log('baseResult:', baseResult);
+      }
+    })
+})
 </script>
 <style scoped>
 /** more info: https://css-tricks.com/the-cleanest-trick-for-autogrowing-textareas/ */

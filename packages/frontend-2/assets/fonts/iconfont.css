@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 4468658 */
-  src: url('iconfont.woff2?t=1716537213062') format('woff2'),
-       url('iconfont.woff?t=1716537213062') format('woff'),
-       url('iconfont.ttf?t=1716537213062') format('truetype');
+  src: url('iconfont.woff2?t=1717750777000') format('woff2'),
+       url('iconfont.woff?t=1717750777000') format('woff'),
+       url('iconfont.ttf?t=1717750777000') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,10 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-taolun:before {
+  content: "\e606";
 }
 
 .icon-zhongmingming:before {
@@ -65,12 +69,20 @@
   content: "\e6b0";
 }
 
+.icon-model-color-copy:before {
+  content: "\eabf";
+}
+
 .icon-file-ppt:before {
   content: "\e6a5";
 }
 
 .icon-file-rvt:before {
   content: "\e6a6";
+}
+
+.icon-drawing-color-copy:before {
+  content: "\eac0";
 }
 
 .icon-drawing-color:before {
@@ -87,6 +99,10 @@
 
 .icon-refresh:before {
   content: "\e6aa";
+}
+
+.icon-document-color-copy:before {
+  content: "\eac1";
 }
 
 .icon-split-screen:before {

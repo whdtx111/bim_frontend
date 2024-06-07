@@ -72,6 +72,7 @@
     import { useSetupViewer } from '~~/lib/viewer/composables/setup'
     import { Optional } from '@speckle/shared'
     import { useMixpanel } from '~~/lib/core/composables/mp'
+    import { FetchService } from '~~/lib/server/fetch/service'
     import {
         onKeyboardShortcut,
         ModifierKeys,
@@ -105,6 +106,7 @@
     })
 
     const route = useRoute()
+    const fetchService = new FetchService();
 
     const leftWidth = ref<number>(50);
     const isSplit = ref<boolean>(false);
@@ -138,11 +140,10 @@
     )
 
     const activeControl = ref<ActiveControl[]>([
-        { id: 1, name: 'draw', isActive: true, tippy: '图纸', icon: 'icon-documentation-files' },
+        { id: 1, name: 'draw', isActive: true, tippy: '文档', icon: 'icon-documentation-files' },
         { id: 2, name: 'split', isActive: false, tippy: '分屏', icon: 'icon-split-screen', cb(){
-            console.log('screen split...');
             isSplit.value = !isSplit.value;
-        } }
+        }}
     ])
 
     const toggleActiveControl = (index: number) => {
@@ -221,6 +222,17 @@
         clientHeight = document.body.clientHeight;
         console.log('width:', clientWidth, 'height:', clientHeight);
         window.addEventListener('resize', handleResize);
+        fetchService
+            .get('/sp/modelMain/getFileById.do', { id: fileId.value })
+            .then((res: any) => {
+                console.log('res:', res);
+                if(res.code === 200){
+                    if(/\.dwg$/i.test(res.data.name)){
+                        activeControl.value[0].icon = 'icon-tuzhiziliao';
+                        activeControl.value[0].tippy = '图纸'
+                    }
+                }
+            })
     })
 
     onUnmounted(() => {

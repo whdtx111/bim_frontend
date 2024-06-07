@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "40644752",
+      "name": "讨论",
+      "font_class": "taolun",
+      "unicode": "e606",
+      "unicode_decimal": 58886
+    },
+    {
       "icon_id": "40363654",
       "name": "重命名",
       "font_class": "zhongmingming",
@@ -97,6 +104,13 @@
       "unicode_decimal": 59056
     },
     {
+      "icon_id": "40601875",
+      "name": "model-color-copy",
+      "font_class": "model-color-copy",
+      "unicode": "eabf",
+      "unicode_decimal": 60095
+    },
+    {
       "icon_id": "40307641",
       "name": "file-ppt",
       "font_class": "file-ppt",
@@ -109,6 +123,13 @@
       "font_class": "file-rvt",
       "unicode": "e6a6",
       "unicode_decimal": 59046
+    },
+    {
+      "icon_id": "40601903",
+      "name": "drawing-color-copy",
+      "font_class": "drawing-color-copy",
+      "unicode": "eac0",
+      "unicode_decimal": 60096
     },
     {
       "icon_id": "40307638",
@@ -137,6 +158,13 @@
       "font_class": "refresh",
       "unicode": "e6aa",
       "unicode_decimal": 59050
+    },
+    {
+      "icon_id": "40601908",
+      "name": "document-color-copy",
+      "font_class": "document-color-copy",
+      "unicode": "eac1",
+      "unicode_decimal": 60097
     },
     {
       "icon_id": "40307634",
