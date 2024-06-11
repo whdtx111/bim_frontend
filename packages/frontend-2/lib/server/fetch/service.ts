@@ -183,7 +183,6 @@ export class FetchService {
   async ajaxUpload<T>(url: string, body: any): Promise<string> {
     url = getUrl(url);
     const { formData, size } = body;
-    console.log('size:', size);
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
 
