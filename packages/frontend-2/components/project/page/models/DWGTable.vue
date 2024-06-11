@@ -188,35 +188,6 @@ const openUpdateMap = async () => {
       notReplaceLineType: undefined,
       /* 字符替换规则. openMap返回的字段findFonts为系统查找的字体替换规则。如需修改默认的话，请传入替换的字体规则，如fontReplaceRule: {"tssdeng.shx_1": "_default_.ttc"} */
       fontReplaceRule: ''
-      // 如果有密码保护的图，要求输入密码回调，如果不传回调函数的话，将用系统的prompt提示输入
-      // cbInputPassword: (param: {
-      //   mapid: string
-      //   isPasswordError: boolean
-      //   tryPasswordCount: number
-      //   result: any
-      // }): Promise<string> => {
-      //   return new Promise((resolve) => {
-      //     if (param.tryPasswordCount > 3) {
-      //       resolve('') // 如果密码重试次数超过三次
-      //     } else {
-      //       ElMessageBox.prompt(
-      //         '请输入密码或AccessKey',
-      //         `打开图 ${param.mapid} 需要密码`,
-      //         {
-      //           confirmButtonText: '确定',
-      //           cancelButtonText: '取消',
-      //           inputType: 'password'
-      //         }
-      //       )
-      //         .then(({ value }) => {
-      //           resolve(value)
-      //         })
-      //         .catch(() => {
-      //           resolve('')
-      //         })
-      //     }
-      //   })
-      // }
     }
     const data = await svc.openMap(res)
     opening.value = false

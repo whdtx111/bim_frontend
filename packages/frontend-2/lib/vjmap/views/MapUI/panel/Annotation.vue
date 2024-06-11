@@ -71,7 +71,6 @@ const map = vjData.value.map
 const svc = map.getService()
 
 const getMapAnnotataions = computed(() => {
-  const key = `${app.curMapId}_${app.curVersion}`
   const Annotataions = app.getAnnotataion() as any
   if (!Annotataions) return []
   return [...(Annotataions as AnnotataionInfo[])].reverse()

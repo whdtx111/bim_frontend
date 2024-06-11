@@ -139,32 +139,28 @@ onMounted(async () => {
   let env = {}
   const projectId = extractValueFromCurrentUrl()
 
-  if (props.mapId) {
-    env = {
-      serviceUrl: app.serviceUrl,
-      accessToken: app.accessToken,
-      exampleMapId: props.mapId
+  //pinia的本地存储有问题  先每次拉取吧
+  const list = await dwgList({ projectId })
+  app.projectDwgList = list.data.map((item) => {
+    return {
+      label: item.name,
+      value: item.mapId,
+      detail: item.detail
     }
-  } else {
-    //pinia的本地存储有问题  先每次拉取吧
-    const list = await dwgList({ projectId })
-    app.projectDwgList = list.data.map((item) => {
-      return {
-        label: item.name,
-        value: item.mapId,
-        detail: item.detail
-      }
-    })
+  })
 
-    if (app.projectDwgList.length === 0) {
-      return
-    }
+  if (app.projectDwgList.length === 0) {
+    return
+  }
+  if (props.mapId) {
+    selectedOption.value = props.mapId
+  } else {
     selectedOption.value = app.projectDwgList[0].value
-    env = {
-      serviceUrl: app.serviceUrl,
-      accessToken: app.accessToken,
-      exampleMapId: app.projectDwgList[0].value
-    }
+  }
+  env = {
+    serviceUrl: app.serviceUrl,
+    accessToken: app.accessToken,
+    exampleMapId: app.projectDwgList[0].value
   }
 
   app.curProjectId = projectId
@@ -335,24 +331,26 @@ onUnmounted(() => {
 })
 
 const getRevitElementId = (jsonString) => {
-  const jsonArray = JSON.parse(jsonString)
-  let index1070 = -1
-  // 遍历数组寻找 {"1070": 1}
-  for (let i = 0; i < jsonArray.length; i++) {
-    if (jsonArray[i]['1070'] === 1) {
-      index1070 = i
-      break // 找到后立即停止循环
-    }
-  }
-  const valueOf1000 = ''
-  if (index1070 !== -1) {
-    // 确保已找到索引
-    for (let j = index1070 + 1; j < jsonArray.length; j++) {
-      if ('1000' in jsonArray[j]) {
-        return jsonArray[j]['1000']
+  try {
+    const jsonArray = JSON.parse(jsonString)
+    let index1070 = -1
+    // 遍历数组寻找 {"1070": 1}
+    for (let i = 0; i < jsonArray.length; i++) {
+      if (jsonArray[i]['1070'] === 1) {
+        index1070 = i
+        break // 找到后立即停止循环
       }
     }
-  }
+    const valueOf1000 = ''
+    if (index1070 !== -1) {
+      // 确保已找到索引
+      for (let j = index1070 + 1; j < jsonArray.length; j++) {
+        if ('1000' in jsonArray[j]) {
+          return jsonArray[j]['1000']
+        }
+      }
+    }
+  } catch (error) {}
   return -1
 }
 </script>
