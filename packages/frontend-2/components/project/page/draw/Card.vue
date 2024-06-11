@@ -9,13 +9,13 @@
     <NuxtLink :to="fileUrl">
       <div :class="`${height} flex flex-col items-center justify-center`">
         <div :style="{ visibility: linkModels.length ? 'visible' : 'hidden' }">
-          <el-tooltip placement="top" trigger="hover" effect="light">
+          <ElTooltip placement="top" trigger="hover" effect="light">
             <template #content>
               <div>
                 <div
-                  class="w-[50px] truncate text-center"
                   v-for="item in linkModels"
                   :key="item.id"
+                  class="w-[50px] truncate text-center"
                 >
                   {{ item.name }}
                 </div>
@@ -24,7 +24,7 @@
             <span class="absolute top-2 left-3 cursor-pointer hover:text-primary">
               <i class="iconfont icon-link" style="font-size: 20px"></i>
             </span>
-          </el-tooltip>
+          </ElTooltip>
         </div>
 
         <div class="w-[50%] h-[50%]">
@@ -51,11 +51,11 @@
             更新自
             <b>{{ updatedAt }}</b>
           </div>
-          <el-tooltip
+          <ElTooltip
+            :key="'tooltip'"
             placement="bottom"
             trigger="click"
             effect="light"
-            :key="'tooltip'"
             :visible="tooltipVisible"
           >
             <template #content>
@@ -74,7 +74,7 @@
                   <i class="iconfont icon-zhongmingming align-middle"></i>
                   <span class="pl-2">重命名</span>
                 </div>
-                <el-divider></el-divider>
+                <ElDivider></ElDivider>
                 <div
                   class="hover:bg-slate-100 cursor-pointer px-5 py-1"
                   @click="handleDownload"
@@ -100,7 +100,7 @@
                 style="font-size: 14px"
               ></i>
             </div>
-          </el-tooltip>
+          </ElTooltip>
         </div>
       </div>
     </NuxtLink>
@@ -109,18 +109,19 @@
     v-model:open="isRenameDialogOpen"
     :name="drawName"
     :suffix="suffixName"
-    :drawId="drawing.id"
+    :draw-id="drawing.id"
     @updated=""
   />
   <ProjectPageDrawCardDeleteDialog
     v-model:open="isDeleteDialogOpen"
     :name="drawing.name"
-    :drawId="drawing.id"
+    :draw-id="drawing.id"
     @updated=""
   />
   <ProjectPageRelationDialog
-    v-model:open="isRelationDialogOpen"
     :id="drawing.id"
+    v-model:open="isRelationDialogOpen"
+    :is-dwg="true"
     :models="getModels"
   />
 </template>
@@ -189,14 +190,12 @@ const suffixName = computed(() => {
   return fileSuffix
 })
 
-console.log('drawing:', drawing)
-
 const handleDrawDelete = () => {
   isDeleteDialogOpen.value = true
 }
 
 const handleDownload = () => {
-  let a = document.createElement('a')
+  const a = document.createElement('a')
   a.style.display = 'none' // 创建一个隐藏的a标签
   a.download = drawing.value.name
   a.href = drawing.value.fileUrl

@@ -8,29 +8,23 @@
   >
     <NuxtLink :to="fileUrl">
       <div :class="`${height} flex flex-col items-center justify-center`">
-        <div 
-            :style="{ visibility: linkModels.length ? 'visible' : 'hidden' }"
-        >
-          <el-tooltip
-            placement="top"
-            trigger="hover"
-            effect="light"
-            >
+        <div :style="{ visibility: linkModels.length ? 'visible' : 'hidden' }">
+          <ElTooltip placement="top" trigger="hover" effect="light">
             <template #content>
-                <div>
-                  <div
-                   class="w-[50px] truncate text-center"
-                   v-for="item in linkModels"
-                   :key="item.id"
-                   >
-                    {{ item.name }}
-                  </div>
+              <div>
+                <div
+                  v-for="item in linkModels"
+                  :key="item.id"
+                  class="w-[50px] truncate text-center"
+                >
+                  {{ item.name }}
                 </div>
+              </div>
             </template>
             <span class="absolute top-2 left-3 cursor-pointer hover:text-primary">
-              <i class="iconfont icon-link" style="font-size: 20px;"></i>
+              <i class="iconfont icon-link" style="font-size: 20px"></i>
             </span>
-          </el-tooltip>
+          </ElTooltip>
         </div>
         <div class="w-[50%] h-[50%]">
           <svg class="icon w-full h-full" aria-hidden="true">
@@ -56,57 +50,76 @@
             更新自
             <b>{{ updatedAt }}</b>
           </div>
-          <el-tooltip
-           placement="bottom"
-           trigger="click"
-           effect="light"
-           :visible="tooltipVisible"
-           >
+          <ElTooltip
+            placement="bottom"
+            trigger="click"
+            effect="light"
+            :visible="tooltipVisible"
+          >
             <template #content>
-              <div @click="tooltipVisible=false">
-                <div class="hover:bg-slate-100 cursor-pointer px-5 py-1" @click="handleRelation">
+              <div @click="tooltipVisible = false">
+                <div
+                  class="hover:bg-slate-100 cursor-pointer px-5 py-1"
+                  @click="handleRelation"
+                >
                   <i class="iconfont icon-guanlian align-middle"></i>
                   <span class="pl-2">关联模型</span>
                 </div>
-                <div class="hover:bg-slate-100 cursor-pointer px-5 py-1" @click="handleRename">
+                <div
+                  class="hover:bg-slate-100 cursor-pointer px-5 py-1"
+                  @click="handleRename"
+                >
                   <i class="iconfont icon-zhongmingming align-middle"></i>
                   <span class="pl-2">重命名</span>
                 </div>
-                <el-divider></el-divider>
-                <div class="hover:bg-slate-100 cursor-pointer px-5 py-1" @click="handleDownload">
+                <ElDivider></ElDivider>
+                <div
+                  class="hover:bg-slate-100 cursor-pointer px-5 py-1"
+                  @click="handleDownload"
+                >
                   <i class="iconfont icon-xiazai align-middle"></i>
                   <span class="pl-2">下载</span>
                 </div>
-                <div class="hover:bg-slate-100 cursor-pointer px-5 py-1" @click="handleFilesDelete">
+                <div
+                  class="hover:bg-slate-100 cursor-pointer px-5 py-1"
+                  @click="handleFilesDelete"
+                >
                   <i class="iconfont icon-shanchu align-middle"></i>
                   <span class="pl-2">删除</span>
                 </div>
               </div>
             </template>
-            <div class="rotate-90 cursor-pointer" @click.stop.prevent="tooltipVisible=true;">
-              <i class="iconfont icon-more text-sky-500 text-xs" style="font-size: 14px;"></i>
+            <div
+              class="rotate-90 cursor-pointer"
+              @click.stop.prevent="tooltipVisible = true"
+            >
+              <i
+                class="iconfont icon-more text-sky-500 text-xs"
+                style="font-size: 14px"
+              ></i>
             </div>
-          </el-tooltip>
+          </ElTooltip>
         </div>
       </div>
     </NuxtLink>
   </div>
-  <ProjectPageFilesCardRenameDialog 
+  <ProjectPageFilesCardRenameDialog
     v-model:open="isRenameDialogOpen"
     :name="fileName"
     :suffix="suffixName"
-    :fileId="file.id"
+    :file-id="file.id"
     @updated=""
   />
-  <ProjectPageFilesCardDeleteDialog 
+  <ProjectPageFilesCardDeleteDialog
     v-model:open="isDeleteDialogOpen"
     :name="file.name"
-    :fileId="file.id"
+    :file-id="file.id"
     @updated=""
   />
   <ProjectPageRelationDialog
-    v-model:open="isRelationDialogOpen"
     :id="file.id"
+    v-model:open="isRelationDialogOpen"
+    :is-dwg="false"
   />
 </template>
 <script lang="ts" setup>
@@ -138,74 +151,74 @@ const props = withDefaults(
 )
 
 const fetchService = new FetchService()
-const route = useRoute();
+const route = useRoute()
 
 const showActionsMenu = ref(false)
 const hovered = ref(false)
-const tooltipVisible = ref(false);
-const isRenameDialogOpen = ref(false);
-const isDeleteDialogOpen = ref(false);
-const isRelationDialogOpen = ref(false);
+const tooltipVisible = ref(false)
+const isRenameDialogOpen = ref(false)
+const isDeleteDialogOpen = ref(false)
+const isRelationDialogOpen = ref(false)
 
-const file = computed(() => props.file);
+const file = computed(() => props.file)
 
 const fileName = computed(() => {
-  const fileName = file.value.name.match(/(.*)?(?=\.[\s\S]*?)/g)?.[0] || '';
-  return fileName;
-});
+  const fileName = file.value.name.match(/(.*)?(?=\.[\s\S]*?)/g)?.[0] || ''
+  return fileName
+})
 const suffixName = computed(() => {
-  const fileSuffix = file.value.name.match(/(?<=[\.]*?)(\.[^.]*?)$/g)?.[0] || '';
-  return fileSuffix;
+  const fileSuffix = file.value.name.match(/(?<=[\.]*?)(\.[^.]*?)$/g)?.[0] || ''
+  return fileSuffix
 })
 
-const models = inject<any>('models');
-console.log('file models:', models);
-console.log('file:', file);
+const models = inject<any>('models')
+console.log('file models:', models)
+console.log('file:', file)
 
-const getModels = computed(() => models?.value);
+const getModels = computed(() => models?.value)
 
 const linkModels = computed(() => {
-  const { objectId } = file.value;
-  console.log('objectId', objectId);
+  const { objectId } = file.value
+  console.log('objectId', objectId)
   const res = models.value.items.filter((item: any) => {
-    return objectId.includes(item.id);
+    return objectId.includes(item.id)
   })
-  return res;
-});
+  return res
+})
 
-console.log('linkModels:', linkModels);
+console.log('linkModels:', linkModels)
 
 const handleFilesDelete = () => {
-  tooltipVisible.value = false;
-  isDeleteDialogOpen.value = true;
+  tooltipVisible.value = false
+  isDeleteDialogOpen.value = true
 }
 
 const handleDownload = () => {
-  let a = document.createElement('a'); 
-  a.style.display = 'none'; // 创建一个隐藏的a标签
-  a.download = file.value.name;
-  a.href = file.value.fileUrl;
-  document.body.appendChild(a);
-  a.click(); // 触发a标签的click事件
-  document.body.removeChild(a);
+  const a = document.createElement('a')
+  a.style.display = 'none' // 创建一个隐藏的a标签
+  a.download = file.value.name
+  a.href = file.value.fileUrl
+  document.body.appendChild(a)
+  a.click() // 触发a标签的click事件
+  document.body.removeChild(a)
 }
 
 const handleRename = () => {
-  tooltipVisible.value = false;
-  isRenameDialogOpen.value = true;
+  tooltipVisible.value = false
+  isRenameDialogOpen.value = true
 }
 
 const handleRelation = () => {
-  tooltipVisible.value = false;
-  isRelationDialogOpen.value = true;
+  tooltipVisible.value = false
+  isRelationDialogOpen.value = true
 }
 
 const fileUrl = computed(() => {
-  const projectId = route.params.id;
-  const link = linkModels.value.length ? linkModels.value[0]?.id : 'null';
-  const fileId = file.value.id;
-  const url = `/dacp/${projectId}/models/${link}/files/${fileId}`;
-  return url;
+  const projectId = route.params.id
+  const link = linkModels.value.length ? linkModels.value[0]?.id : 'null'
+  const fileId = file.value.id
+  const url = `/dacp/${projectId}/models/${link}/files/${fileId}`
+  return url
 })
 
 const containerClasses = computed(() => {
@@ -219,32 +232,38 @@ const containerClasses = computed(() => {
 })
 
 const updatedAt = computed(() => {
-  const modifyTime = file.value.modifyTime;
+  const modifyTime = file.value.modifyTime
   return dayjs(modifyTime).from(dayjs())
 })
 
-const icon = computed(() => { 
-  const suffix = file.value.name.match(/(?<=\.)(.*?)$/g)[0];
+const icon = computed(() => {
+  const suffix = file.value.name.match(/(?<=\.)(.*?)$/g)[0]
   switch (suffix) {
-    case 'xlsx': return '#icon-file-xls';
-    case 'xls' : return '#icon-file-xls';
-    case 'doc' : return '#icon-file-doc';
-    case 'docx' : return '#icon-file-doc';
-    case 'ppt': return '#icon-file-ppt';
-    case 'pptx': return '#icon-file-ppt';
-    default: return '#wenjianjia1'
+    case 'xlsx':
+      return '#icon-file-xls'
+    case 'xls':
+      return '#icon-file-xls'
+    case 'doc':
+      return '#icon-file-doc'
+    case 'docx':
+      return '#icon-file-doc'
+    case 'ppt':
+      return '#icon-file-ppt'
+    case 'pptx':
+      return '#icon-file-ppt'
+    default:
+      return '#wenjianjia1'
   }
- })
-
+})
 </script>
 
 <style lang="scss" scoped>
-  :deep(){
-    .el-divider--horizontal{
-      margin: 5px 0;
-    }
-    .is-light{
-      box-shadow: 0px 10px 30px -12px;
-    }
+:deep() {
+  .el-divider--horizontal {
+    margin: 5px 0;
   }
+  .is-light {
+    box-shadow: 0px 10px 30px -12px;
+  }
+}
 </style>
