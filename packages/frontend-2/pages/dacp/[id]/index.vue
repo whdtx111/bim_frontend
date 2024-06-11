@@ -440,6 +440,7 @@ const handleFilesChange = (file: any) => {
   formData.append('files', file.raw)
   formData.append('streamId', projectId.value || '')
   formData.append('modifyUser', 'admin')
+  formData.append('size', file?.size || 0)
 
   fetchService
     .ajaxUpload('/sp/modelMain/uploadFiles.do', { formData, size: file.size })
