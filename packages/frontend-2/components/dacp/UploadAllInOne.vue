@@ -70,13 +70,20 @@ const handleFilesChange = async (file: any) => {
     }
     //第二部上传自己后端 同时扔到 vjmap 的 server 处理
     //这里插入己方后端逻辑
-    await addDwg({
+    const res = await addDwg({
       name: form.uploadname,
       mapId: form.mapId,
       projectId: projectId.value,
       detail: {},
       modifyUser: ''
     })
+    if (res.code !== 200) {
+      triggerNotification({
+        type: ToastNotificationType.Danger,
+        title: res.msg
+      })
+      return
+    }
     try {
       //写死矢量打开
       const mapopenway = vjmap.MapOpenWay.GeomRender
