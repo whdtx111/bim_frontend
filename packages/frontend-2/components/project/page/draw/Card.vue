@@ -110,18 +110,20 @@
     :name="drawName"
     :suffix="suffixName"
     :draw-id="drawing.id"
+    :map-id="drawing.mapId"
     @updated=""
   />
   <ProjectPageDrawCardDeleteDialog
     v-model:open="isDeleteDialogOpen"
     :name="drawing.name"
     :draw-id="drawing.id"
+    :map-id="drawing.mapId"
     @updated=""
   />
   <ProjectPageRelationDialog
     :id="drawing.id"
     v-model:open="isRelationDialogOpen"
-    :is-dwg="true"
+    :is-dwg="drawing.mapId != null"
     :models="getModels"
   />
 </template>
@@ -240,12 +242,15 @@ const updatedAt = computed(() => {
 })
 // const models = computed(() => props.models);
 const icon = computed(() => {
-  const suffix = drawing.value.name.match(/(?<=\.)(.*?)$/g)[0]
-  const iconHref: { [prop: string]: string } = {
-    pdf: '#icon-file-pdf',
-    dwg: '#icon-file-dwg'
-  }
-  return iconHref[suffix]
+  try {
+    const suffix = drawing.value.name.match(/(?<=\.)(.*?)$/g)[0]
+    const iconHref: { [prop: string]: string } = {
+      pdf: '#icon-file-pdf',
+      dwg: '#icon-file-dwg'
+    }
+    return iconHref[suffix]
+  } catch (error) {}
+  return '#icon-file-dwg'
 })
 </script>
 

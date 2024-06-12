@@ -16,7 +16,9 @@
   </LayoutDialog>
 </template>
 <script setup lang="ts">
-import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables/toast';
+import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables/toast'
+import { deleteDwg } from '~~/lib/auth/services/model'
+
 import { FetchService } from '~~/lib/server/fetch/service'
 const emit = defineEmits<{
   (e: 'update:open', v: boolean): void
@@ -27,43 +29,58 @@ const props = defineProps<{
   open: boolean
   name: string
   drawId: string
+  mapId: string
 }>()
 
-const { $eventBus } = useNuxtApp();
+const { $eventBus } = useNuxtApp()
 const { triggerNotification } = useGlobalToast()
 const fetchService = new FetchService()
 
 const loading = ref(false)
-const id = computed(() => props.drawId);
-
+const id = computed(() => props.drawId)
+const route = useRoute()
+const projectId = route.params.id
 const isOpen = computed({
   get: () => props.open,
   set: (newVal) => emit('update:open', newVal)
 })
 
 const onDelete = async () => {
-  loading.value = true;
-  fetchService
-    .urlPost('/sp/modelMain/deleteStreamFiles.do', { id: id.value })
-    .then((res: any) => {
-        console.log('res:', res);
-        isOpen.value = false;
-        if(res.code === 200){
-            // ElMessage({
-            //     type: 'success',
-            //     message: '文件删除成功'
-            // });
-            triggerNotification({
-                type: ToastNotificationType.Success,
-                title: '文件删除成功'
-            });
-            ($eventBus as any).emit('dacp-update');
-        }else{
-            triggerNotification({
-                type: ToastNotificationType.Danger,
-                title: '文件删除失败'
-            });
+  loading.value = true
+  if (props.mapId) {
+    const res = await deleteDwg({ mapId: props.mapId, projectId })
+    if (res.code === 200) {
+      triggerNotification({
+        type: ToastNotificationType.Success,
+        title: '文件删除成功'
+      })
+      ;($eventBus as any).emit('dacp-update')
+    } else {
+      triggerNotification({
+        type: ToastNotificationType.Danger,
+        title: '文件删除失败'
+      })
+    }
+    isOpen.value = false
+  } else {
+    fetchService
+      .urlPost('/sp/modelMain/deleteStreamFiles.do', { id: id.value })
+      .then((res: any) => {
+        console.log('res:', res)
+        isOpen.value = false
+        if (res.code === 200) {
+          triggerNotification({
+            type: ToastNotificationType.Success,
+            title: '文件删除成功'
+          })
+          ;($eventBus as any).emit('dacp-update')
+        } else {
+          triggerNotification({
+            type: ToastNotificationType.Danger,
+            title: '文件删除失败'
+          })
         }
-    })
+      })
+  }
 }
 </script>

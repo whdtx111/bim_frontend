@@ -22,8 +22,9 @@
 </template>
 <script setup lang="ts">
 import { useForm } from 'vee-validate'
-import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables/toast';
+import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables/toast'
 import { FetchService } from '~~/lib/server/fetch/service'
+import { editDwg } from '~~/lib/auth/services/model'
 
 const emit = defineEmits<{
   (e: 'update:open', v: boolean): void
@@ -35,55 +36,76 @@ const props = defineProps<{
   name: string
   suffix: string
   drawId: string
+  mapId: string
 }>()
 
-console.log('rename props:', props);
+console.log('rename props:', props)
 
-const { $eventBus } = useNuxtApp();
+const { $eventBus } = useNuxtApp()
 const { triggerNotification } = useGlobalToast()
 const { handleSubmit } = useForm<{ name: string }>()
 const fetchService = new FetchService()
 
 const loading = ref(false)
 
-const fileName = ref('');
-
+const fileName = ref('')
+const route = useRoute()
+const projectId = route.params.id
 const isOpen = computed({
   get: () => props.open,
   set: (newVal) => emit('update:open', newVal)
 })
 
-const entityName = computed(() => fileName.value + props.suffix);
-const id = computed(() => props.drawId);
+const entityName = computed(() => fileName.value + props.suffix)
+const id = computed(() => props.drawId)
 
 const onSubmit = handleSubmit(async (vals) => {
   loading.value = true
-  isOpen.value = false;
-  fetchService.urlPost('/sp/modelMain/rename.do', { id: id.value, name: entityName.value }).then((res: any) => {
-    loading.value = false;
-    if(res.code === 200){
-        triggerNotification({
+  isOpen.value = false
+  if (props.mapId) {
+    const res = await editDwg({ mapId: props.mapId, name: entityName.value, projectId })
+    loading.value = false
+    if (res.code === 200) {
+      triggerNotification({
+        type: ToastNotificationType.Success,
+        title: '文件名修改成功'
+      })
+      ;($eventBus as any).emit('dacp-update')
+    } else {
+      triggerNotification({
+        type: ToastNotificationType.Danger,
+        title: '文件名修改失败'
+      })
+    }
+  } else {
+    fetchService
+      .urlPost('/sp/modelMain/rename.do', { id: id.value, name: entityName.value })
+      .then((res: any) => {
+        loading.value = false
+        if (res.code === 200) {
+          triggerNotification({
             type: ToastNotificationType.Success,
             title: '文件名修改成功'
-        });
-        ($eventBus as any).emit('dacp-update');
-    }else{
-        triggerNotification({
+          })
+          ;($eventBus as any).emit('dacp-update')
+        } else {
+          triggerNotification({
             type: ToastNotificationType.Danger,
             title: '文件名修改失败'
-        });
-    }
-  })
+          })
+        }
+      })
+  }
 })
 
 watch(
   () => [props.open, props.name],
   (newVal) => {
-    console.log('newVal:', newVal);
+    console.log('newVal:', newVal)
   }
 )
 
 onMounted(() => {
-    fileName.value = props.name;
+  fileName.value = props.name
 })
 </script>

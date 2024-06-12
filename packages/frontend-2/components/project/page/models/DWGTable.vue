@@ -1,8 +1,8 @@
 <template>
   <div class="page-tabpane">
-    <ElButton type="success" plain style="margin-left: 10px" @click="handleNew()">
+    <!-- <ElButton type="success" plain style="margin-left: 10px" @click="handleNew()">
       上传
-    </ElButton>
+    </ElButton> -->
     <ElTable :data="tableData" style="width: 100%; max-height: 360px">
       <ElTableColumn prop="name" label="名称" />
       <ElTableColumn prop="mapId" label="id" width="150" />
