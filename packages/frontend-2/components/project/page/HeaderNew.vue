@@ -61,7 +61,10 @@
               class="h-4"
               alt="模型"
             /> -->
-            <i class="iconfont icon-moxingchakan text-slate-400" style="font-size: 24px;"></i>
+            <i
+              class="iconfont icon-moxingchakan text-slate-400"
+              style="font-size: 24px"
+            ></i>
             <span class="text-slate-400">模型</span>
             <span class="font-semibold text-slate-400">
               {{ modelCount || 0 }}
@@ -73,7 +76,10 @@
               class="h-4"
               alt="图纸"
             /> -->
-            <i class="iconfont icon-tuzhiziliao text-slate-400" style="font-size: 20px;"></i>
+            <i
+              class="iconfont icon-tuzhiziliao text-slate-400"
+              style="font-size: 20px"
+            ></i>
             <span class="text-slate-400">图纸</span>
             <span class="font-semibold text-slate-400">
               {{ drawCount || 0 }}
@@ -85,7 +91,10 @@
               class="h-4"
               alt="文档"
             /> -->
-            <i class="iconfont icon-documentation-files text-slate-400" style="font-size: 20px;"></i>
+            <i
+              class="iconfont icon-documentation-files text-slate-400"
+              style="font-size: 20px"
+            ></i>
             <span class="text-slate-400">文档</span>
             <span class="font-semibold text-slate-400">
               {{ documentCount || 0 }}
@@ -97,7 +106,7 @@
               class="h-4"
               alt="讨论"
             /> -->
-            <i class="iconfont icon-taolun text-slate-400" style="font-size: 20px;"></i>
+            <i class="iconfont icon-taolun text-slate-400" style="font-size: 20px"></i>
             <span class="text-slate-400">讨论</span>
             <span class="font-semibold text-slate-400">
               {{ project.commentThreadCount.totalCount || 0 }}
@@ -108,8 +117,8 @@
           <FormButton
             class="mr-8 rounded-br-[0.8rem]"
             :icon-left="UsersIcon"
+            style="font-size: 14px"
             @click="dialogOpen = true"
-            style="font-size: 14px;"
           >
             {{ project.role === 'stream:owner' ? '管理团队' : '查看团队' }}
           </FormButton>
@@ -138,6 +147,7 @@ import { useMutationLoading } from '@vue/apollo-composable'
 import { useUpdateProject } from '~~/lib/projects/composables/projectManagement'
 import { canEditProject } from '~~/lib/projects/helpers/permissions'
 import { FetchService } from '~~/lib/server/fetch/service'
+import { dwgList } from '~~/lib/auth/services/model'
 
 graphql(`
   fragment ProjectPageProjectHeader on Project {
@@ -157,8 +167,8 @@ const props = defineProps<{
 const mp = useMixpanel()
 const anyMutationsLoading = useMutationLoading()
 const updateProject = useUpdateProject()
-const route = useRoute();
-const fetchService = new FetchService();
+const route = useRoute()
+const fetchService = new FetchService()
 
 const titleInput = ref(null as Nullable<HTMLTextAreaElement>)
 const descriptionInput = ref(null as Nullable<HTMLTextAreaElement>)
@@ -166,9 +176,9 @@ const descriptionState = ref('')
 const titleState = ref('')
 const dialogOpen = ref(false)
 
-const modelCount = ref(0);
-const drawCount = ref(0);
-const documentCount = ref(0);
+const modelCount = ref(0)
+const drawCount = ref(0)
+const documentCount = ref(0)
 
 const { result: baseResult, variables: latestModelsVariables } = useQuery(
   latestModelsQuery,
@@ -178,7 +188,7 @@ const { result: baseResult, variables: latestModelsVariables } = useQuery(
 )
 
 const canEdit = computed(() => canEditProject(props.project))
-const projectId = computed(() => route.params.id);
+const projectId = computed(() => route.params.id)
 
 const inputResetClasses = computed(() => [
   'p-0 bg-transparent border-transparent focus:outline-none focus:ring-0'
@@ -276,15 +286,20 @@ const onInputChange = debounce(() => {
   save()
 }, 2000)
 
-onMounted(() => {
+onMounted(async () => {
+  const dwgs = await dwgList({ projectId: projectId.value })
+  const dwgsCount = dwgs.code === 200 ? dwgs.data.length : 0
   fetchService
     .get('/sp/modelMain/getAllStreamFiles.do', { streamId: projectId.value })
     .then((res: any) => {
-      if(res.code === 200){
-        modelCount.value = baseResult.value?.project.models.totalCount || 0;
-        drawCount.value = res.data.filter((item: any) => item.type === 'drawing')?.length || 0;
-        documentCount.value = res.data.filter((item: any) => item.type === 'file')?.length || 0;
-        console.log('baseResult:', baseResult);
+      if (res.code === 200) {
+        modelCount.value = baseResult.value?.project.models.totalCount || 0
+        drawCount.value =
+          res.data.filter((item: any) => item.type === 'drawing')?.length + dwgsCount ||
+          dwgsCount
+        documentCount.value =
+          res.data.filter((item: any) => item.type === 'file')?.length || 0
+        console.log('baseResult:', baseResult)
       }
     })
 })
