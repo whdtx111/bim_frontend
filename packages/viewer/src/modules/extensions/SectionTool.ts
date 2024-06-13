@@ -264,7 +264,6 @@ export class SectionTool extends Extension implements ISectionProvider {
     let intersectedObjects = []
     if (this.display.visible) {
       intersectedObjects = this.raycaster.intersectObject(this.boxMesh)
-      console.log(intersectedObjects)
     }
 
     if (intersectedObjects.length === 0 && !this.dragging) {
@@ -280,6 +279,7 @@ export class SectionTool extends Extension implements ISectionProvider {
       this.sidesSimple[
         `${intersectedObjects[0].face.a}${intersectedObjects[0].face.b}${intersectedObjects[0].face.c}`
       ]
+
     this.controls.showX = side.axis === 'x'
     this.controls.showY = side.axis === 'y'
     this.controls.showZ = side.axis === 'z'

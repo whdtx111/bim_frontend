@@ -139,6 +139,7 @@ export class MeasurementsExtension extends Extension {
     if (this._frameLock) {
       return
     }
+    console.log(data)
 
     let result =
       (this.renderer.intersections.intersect(
@@ -156,7 +157,7 @@ export class MeasurementsExtension extends Extension {
       )
       return !(material instanceof SpeckleGhostMaterial) && material.visible
     })
-    console.log(result)
+    // console.log(result)
 
     if (!result.length) {
       this._sceneHit = false

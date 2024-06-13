@@ -13,19 +13,55 @@ import {
   BufferAttribute,
   Raycaster,
   DoubleSide,
-  SphereGeometry
+  SphereGeometry,
+  CircleGeometry,
+  MeshBasicMaterial,
+  Line3
 } from 'three'
+import SpeckleBasicMaterial from '../materials/SpeckleBasicMaterial'
+import SpeckleRenderer from '../SpeckleRenderer'
+import { ExtendedIntersection } from '../objects/SpeckleRaycaster'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls'
 import { IViewer, ObjectLayers } from '../../IViewer'
 import { Extension } from './core-extensions/Extension'
 import { CameraControllerEvent, ICameraProvider } from './core-extensions/Providers'
 import { ISectionProvider } from './core-extensions/Providers'
+import { InputEvent } from '../input/Input'
 export type ClipDirection = 'front' | 'back' | 'top' | 'bottom' | 'right' | 'left'
 
 export enum SectionToolEvent {
   DragStart = 'section-box-drag-start',
   DragEnd = 'section-box-drag-end',
   Updated = 'section-box-changed'
+}
+
+const DefaultMeasurementPointGizmoStyle = {
+  fixedSize: true,
+  dashedLine: false,
+  discColor: 0x047efb,
+  discOpacity: 1,
+  lineColor: 0x047efb,
+  lineOpacity: 1,
+  pointColor: 0x047efb,
+  pointOpacity: 1,
+  textColor: 0xffffff,
+  textOpacity: 1,
+  textPixelHeight: 17,
+  pointPixelHeight: 5
+}
+export interface MeasurementPointGizmoStyle {
+  fixedSize?: number | boolean
+  dashedLine?: boolean
+  discColor?: number
+  discOpacity?: number
+  lineColor?: number
+  lineOpacity?: number
+  pointColor?: number
+  pointOpacity?: number
+  textColor?: number
+  textOpacity?: number
+  textPixelHeight?: number
+  pointPixelHeight?: number
 }
 
 export class DiagramModelLinkage extends Extension implements ISectionProvider {
@@ -36,6 +72,11 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   public get provide(): string {
     return ISectionProvider.Symbol
   }
+
+  private _style: MeasurementPointGizmoStyle = Object.assign(
+    {},
+    DefaultMeasurementPointGizmoStyle
+  )
 
   protected dragging = false
   protected display: Group
@@ -52,6 +93,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   protected currentRange: number[]
   protected planes: Plane[]
   protected selectPlane: Plane
+  protected selectPlaneObject: Mesh
 
   protected prevPosition: Vector3
   protected attachedToBox: boolean
@@ -60,7 +102,13 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   protected allowSelection: boolean
 
   protected raycaster: Raycaster
-  protected selectRaycaster: Raycaster
+  protected renderer: SpeckleRenderer
+
+  public selectPoint: Mesh
+  public point1: Mesh
+  public point2: Mesh
+  public step: number
+  public beforeCentre: Vector3
 
   private _enabled = false
   public get enabled() {
@@ -69,6 +117,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
 
   public set enabled(value: boolean) {
     this._enabled = value
+    // this.viewer.enableSelection(!value)
     this.display.visible = value
     this.viewer.getRenderer().renderer.localClippingEnabled = value
     this.emit(SectionToolEvent.Updated, this.planes)
@@ -78,15 +127,18 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   constructor(viewer: IViewer, protected cameraProvider: ICameraProvider) {
     super(viewer)
     this.viewer = viewer
+    this.renderer = viewer.getRenderer()
 
     this.viewer.getRenderer().renderer.localClippingEnabled = true
+
+    this.step = 0
 
     this.dragging = false
     this.display = new Group()
     this.display.name = 'SectionBox'
     this.display.layers.set(ObjectLayers.PROPS)
     this.viewer.getRenderer().scene.add(this.display)
-
+    this.beforeCentre = new Vector3()
     // box
     this.boxGeometry = this._generateSimpleCube(0.1, 0.1, 0.1)
     this.boxMaterial = new MeshStandardMaterial({
@@ -108,6 +160,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     })
 
     this.boxMeshHelper.layers.set(ObjectLayers.PROPS)
+    this.boxMeshHelper.visible = false
     this.display.add(this.boxMeshHelper)
 
     // we're attaching the gizmo mover to this sphere in the box centre
@@ -131,7 +184,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
         roughness: 0.75
       })
     )
-    this.hoverPlane.visible = false
+    // this.hoverPlane.visible = false
     this.hoverPlane.layers.set(ObjectLayers.PROPS)
     this.display.add(this.hoverPlane)
 
@@ -212,26 +265,26 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     this.boxMeshHelper.box.copy(this.boxGeometry.boundingBox)
 
     // Dragging a side / plane
-    if (this.dragging && this.currentRange) {
-      this._generateOrUpdatePlanes()
-      if (this.prevPosition === null)
-        this.prevPosition = this.hoverPlane.position.clone()
-      this.prevPosition.sub(this.hoverPlane.position)
-      this.prevPosition.negate()
-      const boxArr = this.boxGeometry.attributes.position.array as number[]
-      for (let i = 0; i < this.currentRange.length; i++) {
-        const index = this.currentRange[i]
-        boxArr[3 * index] += this.prevPosition.x
-        boxArr[3 * index + 1] += this.prevPosition.y
-        boxArr[3 * index + 2] += this.prevPosition.z
-      }
+    // if (this.dragging && this.currentRange) {
+    //   this._generateOrUpdatePlanes()
+    //   if (this.prevPosition === null)
+    //     this.prevPosition = this.hoverPlane.position.clone()
+    //   this.prevPosition.sub(this.hoverPlane.position)
+    //   this.prevPosition.negate()
+    //   const boxArr = this.boxGeometry.attributes.position.array as number[]
+    //   for (let i = 0; i < this.currentRange.length; i++) {
+    //     const index = this.currentRange[i]
+    //     boxArr[3 * index] += this.prevPosition.x
+    //     boxArr[3 * index + 1] += this.prevPosition.y
+    //     boxArr[3 * index + 2] += this.prevPosition.z
+    //   }
 
-      this.prevPosition = this.hoverPlane.position.clone()
-      this.boxGeometry.attributes.position.needsUpdate = true
-      this.boxGeometry.computeVertexNormals()
-      this.boxGeometry.computeBoundingBox()
-      this.boxGeometry.computeBoundingSphere()
-    }
+    //   this.prevPosition = this.hoverPlane.position.clone()
+    //   this.boxGeometry.attributes.position.needsUpdate = true
+    //   this.boxGeometry.computeVertexNormals()
+    //   this.boxGeometry.computeBoundingBox()
+    //   this.boxGeometry.computeBoundingSphere()
+    // }
 
     // Dragging the whole section box
     if (this.dragging && !this.currentRange) {
@@ -251,10 +304,11 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       this.boxGeometry.computeBoundingSphere()
 
       this.prevPosition = this.sphere.position.clone()
+      this.hoverPlane.position.copy(this.prevPosition)
     }
 
-    this.viewer.getRenderer().clippingPlanes = this.planes
-    // this.viewer.getRenderer().clippingPlanes = [this.selectPlane]
+    // this.viewer.getRenderer().clippingPlanes = this.planes
+    this.viewer.getRenderer().clippingPlanes = [this.selectPlane]
 
     this.viewer.getRenderer().clippingVolume = this.getCurrentBox()
     this.emit(SectionToolEvent.Updated, this.planes)
@@ -339,6 +393,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       centre.add(new Vector3(boxArr[i], boxArr[i + 1], boxArr[i + 2]))
     }
     centre.multiplyScalar(1 / 8)
+    this.beforeCentre.copy(centre)
     this.sphere.position.copy(centre)
 
     this.boxMesh.geometry.computeBoundingSphere()
@@ -346,7 +401,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     this.controls?.attach(this.sphere)
     this.currentRange = null
     this.prevPosition = null
-    this.hoverPlane.visible = false
+    // this.hoverPlane.visible = false
     this.controls.showX = true
     this.controls.showY = true
     this.controls.showZ = true
@@ -441,44 +496,213 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   }
 
   public setDirection(direction: ClipDirection) {
-    this.controls.showX = true
-    this.controls.showY = true
-    this.controls.showZ = true
+    const size = new Vector3()
+    this.boxGeometry.boundingBox.getSize(size)
+    let _frontIndex
+    this.sphere.position.copy(this.beforeCentre)
+    let _offsetX = 0
+    let _offsetY = 0
+    let _offsetZ = 0
+    this.setBox(this.viewer.getRenderer().boxFromObjects([]))
+    this.controls.showX = false
+    this.controls.showY = false
+    this.controls.showZ = false
     switch (direction) {
       case 'top':
         this.selectPlane = this.planes[2]
         this.controls.showZ = true
-
+        _frontIndex = '647'
+        _offsetZ = size.z
         break
       case 'bottom':
         this.selectPlane = this.planes[0]
         this.controls.showZ = true
-
+        _frontIndex = '312'
+        _offsetZ = -size.z
         break
       case 'front':
         this.selectPlane = this.planes[1]
         this.controls.showX = true
-
+        _frontIndex = '256'
+        _offsetX = size.x
         break
       case 'back':
         this.selectPlane = this.planes[3]
         this.controls.showX = true
-
+        _frontIndex = '703'
+        _offsetX = -size.x
         break
       case 'right':
         this.selectPlane = this.planes[4]
         this.controls.showY = true
-
+        _frontIndex = '327'
+        _offsetY = size.y
         break
       case 'left':
         this.selectPlane = this.planes[5]
         this.controls.showY = true
+        _frontIndex = '450'
+        _offsetY = -size.y
+        break
+      default:
+        break
+    }
 
+    this.sphere.position.copy(
+      new Vector3(
+        this.sphere.position.x + _offsetX / 2,
+        this.sphere.position.y + _offsetY / 2,
+        this.sphere.position.z + _offsetZ / 2
+      )
+    )
+
+    const side = this.sidesSimple[_frontIndex]
+
+    this.currentRange = side.verts
+
+    const boxArr = this.boxGeometry.attributes.position
+    let index = 0
+    const planeArr = this.plane.attributes.position.array as number[]
+    const centre = new Vector3()
+    const tempArr = []
+    for (let i = 0; i < planeArr.length; i++) {
+      if (i % 3 === 0) {
+        tempArr.push(boxArr.getX(this.currentRange[index]))
+      } else if (i % 3 === 1) {
+        tempArr.push(boxArr.getY(this.currentRange[index]))
+      } else if (i % 3 === 2) {
+        tempArr.push(boxArr.getZ(this.currentRange[index]))
+        centre.add(new Vector3(tempArr[i - 2], tempArr[i - 1], tempArr[i]))
+        index++
+      }
+    }
+
+    centre.multiplyScalar(0.25)
+    this.hoverPlane.position.copy(centre.applyMatrix4(this.boxMesh.matrixWorld))
+    // this.prevPosition = this.hoverPlane.position.clone()
+    index = 0
+    for (let i = 0; i < planeArr.length; i++) {
+      if (i % 3 === 0) {
+        planeArr[i] = boxArr.getX(this.currentRange[index]) - centre.x
+      } else if (i % 3 === 1) {
+        planeArr[i] = boxArr.getY(this.currentRange[index]) - centre.y
+      } else if (i % 3 === 2) {
+        planeArr[i] = boxArr.getZ(this.currentRange[index]) - centre.z
+        index++
+      }
+    }
+    this.currentRange = null
+    this.plane.applyMatrix4(this.boxMesh.matrixWorld)
+    this.plane.attributes.position.needsUpdate = true
+    this.plane.computeBoundingSphere()
+    this.plane.computeBoundingBox()
+    // this.controls?.detach()
+    // this.controls?.attach(this.hoverPlane)
+    // this.controls?.updateMatrixWorld()
+  }
+
+  public initSelectPoint() {
+    this.controls.showX = false
+    this.controls.showY = false
+    this.controls.showZ = false
+    this.createSelectPoint()
+    this.viewer
+      .getRenderer()
+      .input.on(InputEvent.PointerMove, this._mouseMove.bind(this))
+
+    this.viewer.getRenderer().input.on(InputEvent.Click, this._mouseClick.bind(this))
+  }
+
+  protected _mouseMove(args) {
+    this.raycaster.setFromCamera(args, this.cameraProvider.renderingCamera)
+
+    let intersectedObjects = []
+    if (this.display.visible)
+      intersectedObjects = this.raycaster.intersectObject(this.boxMesh)
+    const result =
+      (this.renderer.intersections.intersect(
+        this.renderer.scene,
+        this.renderer.renderingCamera,
+        args,
+        true,
+        this.renderer.clippingVolume,
+        [ObjectLayers.STREAM_CONTENT_MESH]
+      ) as ExtendedIntersection[]) || []
+
+    if (intersectedObjects.length > 0 && result.length > 0)
+      this.updatePoint(intersectedObjects, result)
+  }
+
+  protected _mouseClick() {
+    const sphereGeometry = new CircleGeometry(1, 16)
+    switch (this.step) {
+      case 0:
+        this.point1 = new Mesh(sphereGeometry, this.getPointMaterial(0xffffff))
+        this.point1.position.copy(this.selectPoint.position)
+        ;(
+          this.point1.material as SpeckleBasicMaterial
+        ).userData.billboardPos.value.copy(this.selectPoint.position)
+        this.display.add(this.point1)
+        this.point1.layers.set(ObjectLayers.PROPS)
+        this.point1.renderOrder = 1
+        this.step += 1
+        break
+      case 1:
+        this.point2 = new Mesh(sphereGeometry, this.getPointMaterial(0xffffff))
+        this.point2.position.copy(this.selectPoint.position)
+        ;(
+          this.point2.material as SpeckleBasicMaterial
+        ).userData.billboardPos.value.copy(this.selectPoint.position)
+        this.display.add(this.point2)
+        this.point2.layers.set(ObjectLayers.PROPS)
+        this.point2.renderOrder = 1
+        this.step += 1
+        this.display.remove(this.selectPoint)
         break
       default:
         break
     }
   }
 
-  //   initSelectPoint() {}
+  protected createSelectPoint() {
+    if (!this.selectPoint) {
+      const sphereGeometry = new CircleGeometry(1, 16)
+      this.selectPoint = new Mesh(sphereGeometry, this.getPointMaterial(0xffffff))
+      this.selectPoint.layers.set(ObjectLayers.PROPS)
+      this.selectPoint.renderOrder = 1
+      this.display.add(this.selectPoint)
+      this.selectPoint.visible = true
+    }
+  }
+
+  private updatePoint(intersectedObjects: any, batchObjects: any) {
+    if (this.selectPoint) {
+      const _v3Plane = intersectedObjects[0].point
+      const _v3Batch = batchObjects[0].point
+      const distance = _v3Plane.distanceTo(_v3Batch)
+      if (distance < 0.2) {
+        this.selectPoint.position.copy(_v3Plane)
+        ;(
+          this.selectPoint.material as SpeckleBasicMaterial
+        ).userData.billboardPos.value.copy(this.selectPoint.position)
+      }
+      this.viewer.requestRender()
+    }
+  }
+
+  private getPointMaterial(color?: number) {
+    const material = new SpeckleBasicMaterial(
+      { color: color ? color : this._style.pointColor },
+      ['BILLBOARD_FIXED']
+    )
+    material.opacity = this._style.pointOpacity
+    material.transparent = material.opacity < 1
+    material.color.convertSRGBToLinear()
+    material.toneMapped = false
+    material.depthTest = false
+    material.billboardPixelHeight =
+      this._style.pointPixelHeight * window.devicePixelRatio
+    // material.userData.billboardPos.value.copy(this.point.position)
+    return material
+  }
 }

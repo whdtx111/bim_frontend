@@ -412,6 +412,10 @@ export class LegacyViewer extends Viewer {
     this.selection.enabled = !value
   }
 
+  public enableSelection(value: boolean) {
+    this.selection.enabled = value
+  }
+
   public setMeasurementOptions(options: MeasurementOptions) {
     this.measurements.options = options
   }
@@ -422,10 +426,6 @@ export class LegacyViewer extends Viewer {
 
   public removeMeasurement() {
     this.measurements.removeMeasurement()
-  }
-
-  public setBundingBox(box: Box3) {
-    // this.diagramModelLinkage.setBoundingBox(box)
   }
 
   public dispose() {
