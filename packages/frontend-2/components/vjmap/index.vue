@@ -160,7 +160,7 @@ onMounted(async () => {
   env = {
     serviceUrl: app.serviceUrl,
     accessToken: app.accessToken,
-    exampleMapId: app.projectDwgList[0].value
+    exampleMapId: selectedOption.value
   }
 
   app.curProjectId = projectId
