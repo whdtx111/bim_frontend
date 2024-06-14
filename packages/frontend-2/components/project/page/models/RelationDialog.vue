@@ -210,7 +210,11 @@ const init = async () => {
               file.objectId?.map((id: any) => {
                 if (model.id === id) {
                   // model.checked = true;
-                  model.relation.push({ fileId: file.id, name: file.name })
+                  model.relation.push({
+                    fileId: file.id,
+                    name: file.name,
+                    mapId: file.mapId
+                  })
                 }
               })
             })
@@ -362,9 +366,7 @@ const handleRemoveBinding = (item: any, modelIndex: number, index: number) => {
   const objectId = file?.objectId?.filter((item: any) => {
     return item !== model.id
   })
-  debugger
   const linkUrl = item.mapId ? '/sp/dwg/linkObjects.do' : '/sp/modelMain/linkObjects.do'
-
   fetchService.bodyPost(linkUrl, { id: fileId, objectId }).then(async (res: any) => {
     console.log('link res:', res)
     if (res.code === 200) {
