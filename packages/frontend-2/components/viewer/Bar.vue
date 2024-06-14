@@ -1,10 +1,10 @@
 <template>
     <div
-    :class="`w-full absolute z-20 flex flex-row items-center bg-white px-2 top-16 left-0 h-10 rounded-md justify-between`"
+    :class="`w-full absolute z-40 flex flex-row items-center bg-white px-2 top-16 left-0 h-10 rounded-md justify-between`"
     >
         <div class="flex flex-row items-center">
             <NuxtLink
-                :to="'/'"
+                :to="home"
                 class="flex items-center text-sm ml-2.5"
                 active-class="text-primary font-bold"
             >
@@ -80,7 +80,7 @@
     const { toggleSectionBox, isSectionBoxEnabled } = useSectionBoxUtilities()
 
     const link = computed(() => `/dacp/${route.params.id}`)
-
+    const home = computed(() => '/');
 </script>
 <style scoped>
 

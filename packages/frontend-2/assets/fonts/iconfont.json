@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "40728125",
+      "name": "folder-open-color",
+      "font_class": "folder-open-color",
+      "unicode": "e60a",
+      "unicode_decimal": 58890
+    },
+    {
+      "icon_id": "40728118",
+      "name": "folder-open-color",
+      "font_class": "folder-open-color1",
+      "unicode": "e609",
+      "unicode_decimal": 58889
+    },
+    {
       "icon_id": "40710968",
       "name": "同步",
       "font_class": "tongbu",

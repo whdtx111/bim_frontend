@@ -1,23 +1,26 @@
 <!-- eslint-disable vuejs-accessibility/mouse-events-have-key-events -->
 <template>
   <div
-    :class="containerClasses"
+    class="group rounded-md bg-foundation shadow transition border-2 border-transparent hover:scale-[1.02] hover:border-outline-2 hover:shadow-xl relative"
     @mouseleave=";(showActionsMenu = false), (hovered = false)"
     @mouseenter="hovered = true"
     @click="$emit('click', $event)"
   >
     <NuxtLink :to="fileUrl">
       <div :class="`${height} flex flex-col items-center justify-center`">
-        <div :style="{ visibility: linkModels.length ? 'visible' : 'hidden' }">
+        <div v-if="linkModels.length">
           <ElTooltip placement="top" trigger="hover" effect="light">
             <template #content>
               <div>
+                <div>
+                  关联模型：
+                </div>
                 <div
                   v-for="item in linkModels"
                   :key="item.id"
-                  class="w-[50px] truncate text-center"
+                  class="w-[50px] truncate"
                 >
-                  {{ item.name }}
+                  <span>{{ item.name }}</span>
                 </div>
               </div>
             </template>
@@ -51,56 +54,56 @@
             更新自
             <b>{{ updatedAt }}</b>
           </div>
-          <ElTooltip
-            :key="'tooltip'"
-            placement="bottom"
-            trigger="click"
-            effect="light"
-            :visible="tooltipVisible"
-          >
-            <template #content>
-              <div @click="tooltipVisible = false">
-                <div
-                  class="hover:bg-slate-100 cursor-pointer px-5 py-1"
-                  @click="handleRelation"
-                >
-                  <i class="iconfont icon-guanlian align-middle"></i>
-                  <span class="pl-2">关联模型</span>
-                </div>
-                <div
-                  class="hover:bg-slate-100 cursor-pointer px-5 py-1"
-                  @click="handleRename"
-                >
-                  <i class="iconfont icon-zhongmingming align-middle"></i>
-                  <span class="pl-2">重命名</span>
-                </div>
-                <ElDivider></ElDivider>
-                <div
-                  class="hover:bg-slate-100 cursor-pointer px-5 py-1"
-                  @click="handleDownload"
-                >
-                  <i class="iconfont icon-xiazai align-middle"></i>
-                  <span class="pl-2">下载</span>
-                </div>
-                <div
-                  class="hover:bg-slate-100 cursor-pointer px-5 py-1"
-                  @click="handleDrawDelete"
-                >
-                  <i class="iconfont icon-shanchu align-middle"></i>
-                  <span class="pl-2">删除</span>
-                </div>
-              </div>
-            </template>
-            <div
-              class="rotate-90 cursor-pointer"
-              @click.stop.prevent="tooltipVisible = true"
+            <ElTooltip
+              :key="'tooltip'"
+              placement="bottom"
+              trigger="click"
+              effect="light"
+              ref="toolTip"
             >
-              <i
-                class="iconfont icon-more text-sky-500 text-xs"
-                style="font-size: 14px"
-              ></i>
-            </div>
-          </ElTooltip>
+              <template #content>
+                <div @click="handleTipClose">
+                  <div
+                    class="hover:bg-slate-100 cursor-pointer px-5 py-1"
+                    @click="handleRelation"
+                  >
+                    <i class="iconfont icon-guanlian align-middle"></i>
+                    <span class="pl-2">关联模型</span>
+                  </div>
+                  <div
+                    class="hover:bg-slate-100 cursor-pointer px-5 py-1"
+                    @click="handleRename"
+                  >
+                    <i class="iconfont icon-zhongmingming align-middle"></i>
+                    <span class="pl-2">重命名</span>
+                  </div>
+                  <ElDivider></ElDivider>
+                  <div
+                    class="hover:bg-slate-100 cursor-pointer px-5 py-1"
+                    @click="handleDownload"
+                  >
+                    <i class="iconfont icon-xiazai align-middle"></i>
+                    <span class="pl-2">下载</span>
+                  </div>
+                  <div
+                    class="hover:bg-slate-100 cursor-pointer px-5 py-1"
+                    @click="handleDrawDelete"
+                  >
+                    <i class="iconfont icon-shanchu align-middle"></i>
+                    <span class="pl-2">删除</span>
+                  </div>
+                </div>
+              </template>
+              <div
+                class="rotate-90 cursor-pointer"
+                @click.stop.prevent=""
+              >
+                <i
+                  class="iconfont icon-more text-sky-500 text-xs"
+                  style="font-size: 14px"
+                ></i>
+              </div>
+            </ElTooltip>
         </div>
       </div>
     </NuxtLink>
@@ -165,6 +168,7 @@ const isRelationDialogOpen = ref(false)
 const hovered = ref(false)
 const tooltipVisible = ref(false)
 const nameVisible = ref(false)
+const toolTip = ref();
 
 const models = inject('models')
 console.log('draw models:', models)
@@ -192,11 +196,17 @@ const suffixName = computed(() => {
   return fileSuffix
 })
 
+const handleTipClose = () => {
+  toolTip.value?.hide()
+}
+
 const handleDrawDelete = () => {
-  isDeleteDialogOpen.value = true
+  tooltipVisible.value = false;
+  isDeleteDialogOpen.value = true;
 }
 
 const handleDownload = () => {
+  tooltipVisible.value = false;
   const a = document.createElement('a')
   a.style.display = 'none' // 创建一个隐藏的a标签
   a.download = drawing.value.name
@@ -207,11 +217,13 @@ const handleDownload = () => {
 }
 
 const handleRelation = () => {
-  isRelationDialogOpen.value = true
+  tooltipVisible.value = false;
+  isRelationDialogOpen.value = true;
 }
 
 const handleRename = () => {
-  isRenameDialogOpen.value = true
+  tooltipVisible.value = false;
+  isRenameDialogOpen.value = true;
 }
 
 const fileUrl = computed(() => {
@@ -224,16 +236,6 @@ const fileUrl = computed(() => {
     url = `/dacp/${projectId}/models/${link}/dwg/${mapId}`
   }
   return url
-})
-
-const containerClasses = computed(() => {
-  const classParts = [
-    'group rounded-md bg-foundation shadow transition border-2 border-transparent'
-  ]
-
-  classParts.push('hover:scale-[1.02] hover:border-outline-2 hover:shadow-xl relative')
-
-  return classParts.join(' ')
 })
 
 const updatedAt = computed(() => {

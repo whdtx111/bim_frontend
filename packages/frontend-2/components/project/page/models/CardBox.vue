@@ -44,10 +44,12 @@
         </ElTabPane>
 
         <ElTabPane label="图纸管理" name="second">
-          <ProjectPageModelsDWGTable :model="model" :project="project" />
+          <ProjectPageModelsTabPane :model="model" :project="project" :type="'drawing'" />
         </ElTabPane>
 
-        <ElTabPane label="属性表管理" name="third">属性表管理</ElTabPane>
+        <ElTabPane label="文档管理" name="third">
+          <ProjectPageModelsTabPane :model="model" :project="project" :type="'file'" />
+        </ElTabPane>
       </ElTabs>
     </ClientOnly>
   </div>

@@ -1,23 +1,26 @@
 <!-- eslint-disable vuejs-accessibility/mouse-events-have-key-events -->
 <template>
   <div
-    :class="containerClasses"
+    class="group rounded-md bg-foundation shadow transition border-2 border-transparent hover:scale-[1.02] hover:border-outline-2 hover:shadow-xl relative"
     @mouseleave=";(showActionsMenu = false), (hovered = false)"
     @mouseenter="hovered = true"
     @click="$emit('click', $event)"
   >
     <NuxtLink :to="fileUrl">
       <div :class="`${height} flex flex-col items-center justify-center`">
-        <div :style="{ visibility: linkModels.length ? 'visible' : 'hidden' }">
-          <ElTooltip placement="top" trigger="hover" effect="light">
+        <div v-if="linkModels.length">
+          <ElTooltip placement="top" trigger="hover" effect="light" >
             <template #content>
               <div>
+                <div>
+                  关联模型：
+                </div>
                 <div
                   v-for="item in linkModels"
                   :key="item.id"
-                  class="w-[50px] truncate text-center"
+                  class="w-[50px] truncate"
                 >
-                  {{ item.name }}
+                  <span>{{ item.name }}</span>
                 </div>
               </div>
             </template>
@@ -54,10 +57,10 @@
             placement="bottom"
             trigger="click"
             effect="light"
-            :visible="tooltipVisible"
+            ref="toolTip"
           >
             <template #content>
-              <div @click="tooltipVisible = false">
+              <div @click="handleTipClose">
                 <div
                   class="hover:bg-slate-100 cursor-pointer px-5 py-1"
                   @click="handleRelation"
@@ -91,7 +94,7 @@
             </template>
             <div
               class="rotate-90 cursor-pointer"
-              @click.stop.prevent="tooltipVisible = true"
+              @click.prevent.stop=""
             >
               <i
                 class="iconfont icon-more text-sky-500 text-xs"
@@ -159,6 +162,7 @@ const tooltipVisible = ref(false)
 const isRenameDialogOpen = ref(false)
 const isDeleteDialogOpen = ref(false)
 const isRelationDialogOpen = ref(false)
+const toolTip = ref();
 
 const file = computed(() => props.file)
 
@@ -187,6 +191,10 @@ const linkModels = computed(() => {
 })
 
 console.log('linkModels:', linkModels)
+
+const handleTipClose = () => {
+  toolTip.value?.hide()
+}
 
 const handleFilesDelete = () => {
   tooltipVisible.value = false
@@ -219,16 +227,6 @@ const fileUrl = computed(() => {
   const fileId = file.value.id
   const url = `/dacp/${projectId}/models/${link}/files/${fileId}`
   return url
-})
-
-const containerClasses = computed(() => {
-  const classParts = [
-    'group rounded-md bg-foundation shadow transition border-2 border-transparent'
-  ]
-
-  classParts.push('hover:scale-[1.02] hover:border-outline-2 hover:shadow-xl relative')
-
-  return classParts.join(' ')
 })
 
 const updatedAt = computed(() => {

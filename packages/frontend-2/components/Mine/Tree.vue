@@ -10,14 +10,46 @@
         >
             <template #default="scope">
                 <div
-                    :class="['page-mine-tree-text', scope.node.isLeaf ? 'pl-4' : '']"
+                    :class="['text-black', scope.node.isLeaf ? 'pl-4' : '']"
                     @click="handleNodeClick(scope)"
                 >
-                    <i :class="['iconfont', icons[0]]" v-if="scope.node.level === 1 && scope.node.expanded"></i>
+                    <!-- <i :class="['iconfont', icons[0]]" v-if="scope.node.level === 1 && scope.node.expanded"></i>
                     <i :class="['iconfont', icons[1]]" v-if="scope.node.level === 1 && !scope.node.expanded"></i>
                     <i :class="['iconfont', icons[2]]" v-if="scope.node.level === 2 && scope.node.expanded"></i>
-                    <i :class="['iconfont', icons[3]]" v-if="scope.node.level === 2 && !scope.node.expanded"></i>
-                    {{ scope.node.label }}
+                    <i :class="['iconfont', icons[3]]" v-if="scope.node.level === 2 && !scope.node.expanded"></i> -->
+                    <svg
+                        class="icon inline-block"
+                        aria-hidden="true"
+                        style="font-size: 18px;"
+                        v-if="scope.node.level === 1 && !scope.node.expanded"
+                        >
+                        <use :xlink:href="icons[0]"></use>
+                    </svg>
+                    <svg
+                        class="icon inline-block"
+                        aria-hidden="true"
+                        style="font-size: 18px;"
+                        v-if="scope.node.level === 1 && scope.node.expanded"
+                        >
+                        <use :xlink:href="icons[1]"></use>
+                    </svg>
+                    <svg
+                        class="icon inline-block"
+                        aria-hidden="true"
+                        style="font-size: 18px;"
+                        v-if="scope.node.level === 2 && scope.node.expanded"
+                        >
+                        <use :xlink:href="icons[2]"></use>
+                    </svg>
+                    <svg
+                        class="icon inline-block"
+                        aria-hidden="true"
+                        style="font-size: 18px;"
+                        v-if="scope.node.level === 2 && !scope.node.expanded"
+                        >
+                        <use :xlink:href="icons[3]"></use>
+                    </svg>
+                    <span class="pl-1">{{ scope.node.label }}</span>
                 </div>
             </template>
         </el-tree>
@@ -325,8 +357,8 @@
     })
 
     onMounted(() => {
-        // treeData.value = initTree(props.data);
-        // originData = props.data;
+        treeData.value = initTree(props.data);
+        originData = props.data;
     })
     
     defineExpose({
@@ -335,14 +367,5 @@
     })
 </script>
 <style scoped>
-    .page-mine{
-        &-tree{
-            /* height: 450px; */
-            /* max-height: calc(100% - 34px); */
-            &-text{
-                color: #000;
-                font-family: 'PingFang Regular';
-            }
-        }
-    }
+
 </style>

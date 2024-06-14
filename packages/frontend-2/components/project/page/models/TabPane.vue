@@ -43,6 +43,7 @@
     const props = defineProps<{
         model:any
         project:any
+        type?:string
     }>();
 
     const templateRoute = (
@@ -62,6 +63,8 @@
         downloadUrl: string
     }
 
+    type FileType = "drawing" | "file" | "";
+
     const route = useRoute();
     const router = useRouter();
     const fetchService = new FetchService();
@@ -71,6 +74,8 @@
     const project = computed(() => props.project);
     const modelId = computed(() => props.model.id as string);
     const projectId = computed(() => route.params.id as string);
+    const type = computed(() => props.type as FileType || '');
+    console.log('type:', type);
 
     const icons: { [propName: string]: string } = {
         'Excel': '#icon-file-xls',
@@ -82,8 +87,13 @@
     }
 
     const init = () => {
+        const url = type.value === "" ? '/sp/modelMain/getAllStreamFiles.do' : '/sp/modelMain/getStreamFiles.do';
+        const params: any = { streamId: projectId.value };
+        if(type.value){
+            params.type = type.value;
+        }
         fetchService
-            .get('/sp/modelMain/getAllStreamFiles.do', { streamId: projectId.value })
+            .get(url, params)
             .then((res: any) => {
                 console.log('table res:', res);
                 if(res.code === 200){

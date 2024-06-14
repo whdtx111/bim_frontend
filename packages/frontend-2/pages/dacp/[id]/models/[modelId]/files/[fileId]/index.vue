@@ -18,6 +18,7 @@
                         :style="{ width: `calc(${leftWidth}%)` }"
                         v-if="isSplit"
                     >
+                        <!-- 模型查看器 -->
                         <template v-if="isBind">
                             <ViewerBase />
                             <!-- 左侧按钮 -->
@@ -50,7 +51,7 @@
                         :style="{ width: `calc(${100 - leftWidth}%)` }"
                         >
                         <div
-                            class="absolute z-40 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[7.2rem]"
+                            class="absolute z-40 flex flex-col space-y-2 bg-green-300/0 px-2 mt-[7.2rem]"
                             style="left: 40px;"
                             >
                             <ViewerControlsButtonToggle
@@ -77,6 +78,7 @@
                     </div>
                 </div>
                 <ViewerLoadingBar class="z-20" />
+                <!-- 关联弹窗 -->
                 <DialogRelationDialog
                  v-model:open="isOpen"
                  @bind="handleBind"

@@ -63,7 +63,7 @@
                 </span>
             </div>
         </div>
-        <div class="w-full flex-1 page-template relative" style="margin-top: 2px;">
+        <div class="w-full flex-1 page-template relative flex flex-row flex-nowrap" style="margin-top: 2px;">
             <!-- <el-tabs v-model="activeName" class="w-[20%] h-full bg-white">
                 <el-tab-pane label="数据交换模板" name="first">数据交换模板</el-tab-pane>
                 <el-tab-pane label="工程分解结构" name="second">工程分解结构</el-tab-pane>
@@ -79,6 +79,7 @@
                     bbb
                 </div>
             </MineTab>
+            <div class="flex-1"></div>
         </div>
         <!-- <el-tabs
             v-model="activeName"
