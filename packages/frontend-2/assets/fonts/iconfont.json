@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "40710968",
+      "name": "同步",
+      "font_class": "tongbu",
+      "unicode": "e608",
+      "unicode_decimal": 58888
+    },
+    {
+      "icon_id": "40705954",
+      "name": "左箭头",
+      "font_class": "arrow-narrow-left",
+      "unicode": "e607",
+      "unicode_decimal": 58887
+    },
+    {
       "icon_id": "40644752",
       "name": "讨论",
       "font_class": "taolun",
@@ -413,14 +427,14 @@
     },
     {
       "icon_id": "37429332",
-      "name": "长箭头-copy",
+      "name": "下箭头",
       "font_class": "arrup",
       "unicode": "e6fc",
       "unicode_decimal": 59132
     },
     {
       "icon_id": "38666903",
-      "name": "长箭头-copy",
+      "name": "上箭头",
       "font_class": "arrdown",
       "unicode": "e6b7",
       "unicode_decimal": 59063
@@ -431,13 +445,6 @@
       "font_class": "jia",
       "unicode": "e66f",
       "unicode_decimal": 58991
-    },
-    {
-      "icon_id": "7594806",
-      "name": "24gl-folderOpen",
-      "font_class": "24gl-folderOpen",
-      "unicode": "eabe",
-      "unicode_decimal": 60094
     },
     {
       "icon_id": "34180727",
@@ -545,25 +552,11 @@
       "unicode_decimal": 58896
     },
     {
-      "icon_id": "7594798",
-      "name": "24gl-folder",
-      "font_class": "24gl-folder",
-      "unicode": "eabd",
-      "unicode_decimal": 60093
-    },
-    {
       "icon_id": "7872841",
       "name": "解除绑定",
       "font_class": "jiechubangding",
       "unicode": "e642",
       "unicode_decimal": 58946
-    },
-    {
-      "icon_id": "8298481",
-      "name": "题目模板",
-      "font_class": "subject-template",
-      "unicode": "e608",
-      "unicode_decimal": 58888
     },
     {
       "icon_id": "9430490",

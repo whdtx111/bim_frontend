@@ -96,7 +96,6 @@ export class Excel {
   }
   public async extractExcelToList(): Promise<ExcelInfo> {
     const workbook = await this.getWorkBook();
-    console.log('workbook:', workbook)
     const worksheet = workbook.getWorksheet(1);
     console.log('worksheet:', worksheet);
     const excelList: ExcelInfo = {

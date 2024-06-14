@@ -18,15 +18,32 @@
                         :style="{ width: `calc(${leftWidth}%)` }"
                         v-if="isSplit"
                     >
-                        <ViewerBase />
-                        <!-- 左侧按钮 -->
-                        
-                        <Transition
-                            enter-from-class="opacity-0"
-                            enter-active-class="transition duration-1000"
-                        >
-                            <ViewerAnchoredPoints />
-                        </Transition>
+                        <template v-if="isBind">
+                            <ViewerBase />
+                            <!-- 左侧按钮 -->
+                            
+                            <Transition
+                                enter-from-class="opacity-0"
+                                enter-active-class="transition duration-1000"
+                            >
+                                <ViewerAnchoredPoints />
+                            </Transition>
+                        </template>
+                        <template v-else>
+                            <div class="w-full h-full absolute flex items-center justify-center">
+                                <div>
+                                    <el-empty>
+                                        <template #image>
+                                            <img src="~~/assets/images/empty-model.png" alt="">
+                                        </template>
+                                        <template #description>
+                                            <span class="text-slate-400 text-sm">文件还没有关联模型</span>
+                                        </template>
+                                        <el-button type="primary" size="default" @click="handleRelation">关联模型</el-button>
+                                    </el-empty>
+                                </div>
+                            </div>
+                        </template>
                     </div>
                     <div
                         class="h-full relative inline-flex flex-row"
@@ -60,6 +77,10 @@
                     </div>
                 </div>
                 <ViewerLoadingBar class="z-20" />
+                <DialogRelationDialog
+                 v-model:open="isOpen"
+                 @bind="handleBind"
+                 />
             </ClientOnly>
         </div>
     </ViewerPostSetupWrapper>
@@ -110,6 +131,8 @@
 
     const leftWidth = ref<number>(50);
     const isSplit = ref<boolean>(false);
+    const isBind = ref<boolean>(false);
+    const isOpen = ref<boolean>(false);
 
     const projectId = computed(() => route.params.id as string)
     const fileId = computed(() => route.params.fileId);
@@ -187,6 +210,14 @@
         clientHeight = document.body.clientHeight;
     }
 
+    const handleRelation = () => {
+        isOpen.value = true;
+    }
+
+    const handleBind = (val: boolean = false) => {
+        isBind.value = val;
+    }
+
     const zoomExtentsShortcut = ref(
         `缩放 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'Space'])})`
     )
@@ -220,7 +251,7 @@
         navActive.value = 1;
         clientWidth = document.body.clientWidth;
         clientHeight = document.body.clientHeight;
-        console.log('width:', clientWidth, 'height:', clientHeight);
+        // console.log('width:', clientWidth, 'height:', clientHeight);
         window.addEventListener('resize', handleResize);
         fetchService
             .get('/sp/modelMain/getFileById.do', { id: fileId.value })
@@ -231,6 +262,15 @@
                         activeControl.value[0].icon = 'icon-tuzhiziliao';
                         activeControl.value[0].tippy = '图纸'
                     }
+                    if(res.data.objectId?.length){
+                        isBind.value = true;
+                    }
+                }else{
+                    ElMessage({
+                        type: 'error',
+                        message: res.msg || '服务器异常，请联系网站管理员'
+                    });
+                    return;
                 }
             })
     })

@@ -39,8 +39,10 @@ console.log('relation models:', models)
 
 const loading = ref(false)
 const modelId = ref('')
+const objectId = ref([]);
 
 const id = computed(() => props.id)
+const url = computed(() => props.isDwg ? '/sp/dwg/linkObjects.do' : '/sp/modelMain/linkObjects.do');
 
 const handleLink = () => {
   if (modelId.value.trim() === '') {
@@ -50,9 +52,10 @@ const handleLink = () => {
     })
     return
   }
-  const url = props.isDwg ? '/sp/dwg/linkObjects.do' : '/sp/modelMain/linkObjects.do'
+  const params = [...new Set([ modelId.value, ...objectId.value ])];
+
   fetchService
-    .urlPost(url, { id: id.value, objectId: modelId.value })
+    .bodyPost(url.value, { id: id.value, objectId: params })
     .then((res: any) => {
       if (res.code === 200) {
         ElMessage({
@@ -70,8 +73,22 @@ const handleLink = () => {
     })
 }
 
+const init = () => {
+  fetchService
+    .get('/sp/modelMain/getFileById.do', { id: id.value })
+    .then((res: any) => {
+      if(res.code === 200){
+        objectId.value = res.data.objectId;
+      }
+    })
+}
+
 const isOpen = computed({
   get: () => props.open,
   set: (newVal) => emit('update:open', newVal)
+})
+
+onMounted(() => {
+  init();
 })
 </script>
