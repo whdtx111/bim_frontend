@@ -32,6 +32,20 @@ export async function getObjParameterList(params: TObjParameterList) {
     return { headerVOList: [], parameterData: [] }
   }
 }
+
+// 获取一个 dwg One 文件
+export async function oneDwg(params: { id: string }) {
+  const url = `/sp/dwg/getById.do`
+  const res = await fetchService.get<TData>(url, params)
+  return res
+}
+// 获取一个 dwg One 文件
+export async function oneDwgByMap(params: { mapId: string; projectId: string }) {
+  const url = `/sp/dwg/getById.do`
+  const res = await fetchService.get<TData>(url, params)
+  return res
+}
+
 // 拉取dwg文件列表
 export async function dwgList(params: { projectId: string }) {
   const url = `/sp/dwg/getAllDwg.do`

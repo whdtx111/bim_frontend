@@ -20,6 +20,8 @@
 </template>
 <script setup lang="ts">
 import { FetchService } from '~~/lib/server/fetch/service'
+import { oneDwg } from '~~/lib/auth/services/model'
+
 const emit = defineEmits<{
   (e: 'update:open', v: boolean): void
   (e: 'deleted'): void
@@ -39,10 +41,12 @@ console.log('relation models:', models)
 
 const loading = ref(false)
 const modelId = ref('')
-const objectId = ref([]);
+const objectId = ref([])
 
 const id = computed(() => props.id)
-const url = computed(() => props.isDwg ? '/sp/dwg/linkObjects.do' : '/sp/modelMain/linkObjects.do');
+const url = computed(() =>
+  props.isDwg ? '/sp/dwg/linkObjects.do' : '/sp/modelMain/linkObjects.do'
+)
 
 const handleLink = () => {
   if (modelId.value.trim() === '') {
@@ -52,7 +56,7 @@ const handleLink = () => {
     })
     return
   }
-  const params = [...new Set([ modelId.value, ...objectId.value ])];
+  const params = [...new Set([modelId.value, ...objectId.value])]
 
   fetchService
     .bodyPost(url.value, { id: id.value, objectId: params })
@@ -73,14 +77,21 @@ const handleLink = () => {
     })
 }
 
-const init = () => {
-  fetchService
-    .get('/sp/modelMain/getFileById.do', { id: id.value })
-    .then((res: any) => {
-      if(res.code === 200){
-        objectId.value = res.data.objectId;
-      }
-    })
+const init = async () => {
+  if (props.isDwg) {
+    const res = await oneDwg({ id: id.value })
+    if (res.code === 200) {
+      objectId.value = res.data.objectId
+    }
+  } else {
+    fetchService
+      .get('/sp/modelMain/getFileById.do', { id: id.value })
+      .then((res: any) => {
+        if (res.code === 200) {
+          objectId.value = res.data.objectId
+        }
+      })
+  }
 }
 
 const isOpen = computed({
@@ -89,6 +100,6 @@ const isOpen = computed({
 })
 
 onMounted(() => {
-  init();
+  init()
 })
 </script>
