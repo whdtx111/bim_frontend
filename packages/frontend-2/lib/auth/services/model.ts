@@ -41,7 +41,7 @@ export async function oneDwg(params: { id: string }) {
 }
 // 获取一个 dwg One 文件
 export async function oneDwgByMap(params: { mapId: string; projectId: string }) {
-  const url = `/sp/dwg/getById.do`
+  const url = `/sp/dwg/getByMapId.do`
   const res = await fetchService.get<TData>(url, params)
   return res
 }

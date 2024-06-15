@@ -15,15 +15,34 @@
             class="inline-block h-full special-gradient relative"
             :style="{ width: `calc(${leftWidth}%)` }"
           >
-            <ViewerBase />
-            <!-- 左侧按钮 -->
+            <template v-if="isBind">
+              <ViewerBase />
+              <!-- 左侧按钮 -->
 
-            <Transition
-              enter-from-class="opacity-0"
-              enter-active-class="transition duration-1000"
-            >
-              <ViewerAnchoredPoints />
-            </Transition>
+              <Transition
+                enter-from-class="opacity-0"
+                enter-active-class="transition duration-1000"
+              >
+                <ViewerAnchoredPoints />
+              </Transition>
+            </template>
+            <template v-else>
+              <div class="w-full h-full absolute flex items-center justify-center">
+                <div>
+                  <ElEmpty>
+                    <template #image>
+                      <img src="~~/assets/images/empty-model.png" alt="" />
+                    </template>
+                    <template #description>
+                      <span class="text-slate-400 text-sm">文件还没有关联模型</span>
+                    </template>
+                    <ElButton type="primary" size="default" @click="handleRelation">
+                      关联模型
+                    </ElButton>
+                  </ElEmpty>
+                </div>
+              </div>
+            </template>
           </div>
           <div
             class="h-full relative inline-flex flex-row"
@@ -57,6 +76,7 @@
           </div>
         </div>
         <ViewerLoadingBar class="z-20" />
+        <DialogRelationDialog v-model:open="isOpen" @bind="handleBind" />
       </ClientOnly>
     </div>
   </ViewerPostSetupWrapper>
@@ -94,7 +114,6 @@ interface ActiveControl {
   icon: string
   cb?: () => void
 }
-
 const navActive = useState('navActive')
 const tourState = useTourStageState()
 
@@ -110,6 +129,10 @@ const route = useRoute()
 
 const leftWidth = ref<number>(50)
 const isSplit = ref<boolean>(false)
+const isBind = computed(() => {
+  return route.params.modelId !== 'null'
+})
+const isOpen = ref<boolean>(false)
 
 const projectId = computed(() => route.params.id as string)
 const fileId = computed(() => route.params.fileId)
@@ -169,6 +192,10 @@ const activeControl = ref<ActiveControl[]>([
     }
   }
 ])
+
+const handleRelation = () => {
+  isOpen.value = true
+}
 
 const toggleActiveControl = (index: number) => {
   activeControl.value[index].isActive = !activeControl.value[index].isActive
