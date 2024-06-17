@@ -126,10 +126,7 @@
         useInjectedViewerState,
         useInjectedViewer
     } from '~~/lib/viewer/composables/setup'
-    import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
-
-    const { objects, clearSelection, setSelectionFromObjectIds } = useSelectionUtilities()
-
+  
     const props = withDefaults(
         defineProps<{
             projectVisible: boolean
@@ -327,15 +324,6 @@
         })
     })
 
-    watch(objects, (newVal) => {
-            console.log('objects:', newVal);
-        },
-        {
-            immediate: true,
-            flush: 'sync'
-        }
-    )
-
     const getVisible = computed(() => props.projectVisible)
 
     const getList = async () => {
@@ -353,9 +341,9 @@
         getTreeList('90050e472a').then(res => {
             leftTreeData.value = res as any;
         })
-        setTimeout(() => {
-            setSelectionFromObjectIds(ref<any>(['36b12a4c4e30d89bed1e3aa58fe44157', '55a02019a071b377844cf5ace77b4312', '201d42cd1a4723be580cb067cd1d7a32']))
-        }, 0)
+        // setTimeout(() => {
+        //     setSelectionFromObjectIds(ref<any>(['36b12a4c4e30d89bed1e3aa58fe44157', '55a02019a071b377844cf5ace77b4312', '201d42cd1a4723be580cb067cd1d7a32']))
+        // }, 0)
     })
 
     defineExpose({

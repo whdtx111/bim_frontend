@@ -1,5 +1,5 @@
 <template>
-    <div class="page-minetab w-[20%] h-full bg-white flex flex-col min-w-[320px]">
+    <div class="page-minetab w-[20%] bg-white min-w-[320px]">
         <div class="page-minetab-nav">
             <div class="inline-flex flex-row">
                 <div 
@@ -13,12 +13,20 @@
                     </div>
                 </div>
             </div>
-            <div class="inline-block float-right text-primary cursor-pointer py-3 pr-5">
+            <div
+                class="inline-block float-right text-primary cursor-pointer py-3 pr-5"
+                @click="handleTemplateDialog"
+                >
                 + 新建
             </div>
         </div>
         <slot />
     </div>
+    <DialogTemplateDialog
+      ref="templateDialog"
+      v-model:templateVisible="showTemplateDialog"
+      @add-item="handleAddItem"
+    />
 </template>
 
 <script setup lang="ts">
@@ -31,6 +39,13 @@
         (e: 'tab-change', val: string): void
     }>();
 
+    const showTemplateDialog = ref<boolean>(false);
+    const templateDialog = ref();
+
+    const handleTemplateDialog = () => {
+        showTemplateDialog.value = true;
+    }
+
     const handleTabClick = (val: string = '') => {
         emits('tab-change', val);
     }
@@ -40,6 +55,7 @@
 </script>
 <style scoped lang="scss">
     .page-minetab{
+        height: calc(100% - 420px);
         .active{
             color: #157dec;
             border-bottom: 3px solid #157dec;

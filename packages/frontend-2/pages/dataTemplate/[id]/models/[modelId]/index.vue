@@ -1,29 +1,7 @@
 <template>
     <div class="h-full">
         <div style="height: 56px;"></div>
-        <div class="flex flex-col" style="height: calc(100% - 56px);">
-        <!-- <div class="page-template pd-1 flex items-center">
-            <h3>数据模板</h3>
-            <el-select v-model="tableSpecies" style="width: 160px;margin-right: 12px;">
-                <el-option
-                    v-for="item in options"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
-                />
-            </el-select>
-            <div class="page-template-icons">
-                <span class="page-template-icon">
-                    <i class="iconfont icon-wenjian-daoru"></i>
-                </span>
-                <span class="page-template-icon">
-                    <i class="iconfont icon-quanxian"></i>
-                </span>
-                <span class="page-template-icon" @click="copyUrl">
-                    <i class="iconfont icon-fenxiang-m"></i>
-                </span>
-            </div>
-        </div> -->
+        <div style="height: calc(100% - 56px);">
             <div class="p-3 mt-1 flex flex-row flex-nowrap justify-between items-center bg-white text-black">
                 <div class="flex items-center">
                     <i 
@@ -65,22 +43,23 @@
                     </span>
                 </div>
             </div>
-            <div class="w-full flex-1 page-template relative flex flex-row flex-nowrap" style="margin-top: 2px;">
-                <!-- <el-tabs v-model="activeName" class="w-[20%] h-full bg-white">
-                    <el-tab-pane label="数据交换模板" name="first">数据交换模板</el-tab-pane>
-                    <el-tab-pane label="工程分解结构" name="second">工程分解结构</el-tab-pane>
-                </el-tabs> -->
-                <MineTab
-                    :tabs="tabs"
-                    :active="activeName"
-                    @tab-change="handleTabChange">
-                    <div v-show="activeName === 'first'" class="h-full">
-                        <TemplateMenu />
-                    </div>
-                    <div v-show="activeName === 'second'">
-                        bbb
-                    </div>
-                </MineTab>
+            <div class="w-full page-template relative flex flex-row flex-nowrap" style="margin-top: 2px;">
+                <div class="flex flex-col flex-nowrap h-full">
+                    <MineTab
+                        :tabs="tabs"
+                        :active="activeName"
+                        @tab-change="handleTabChange"
+                        class="h-[350px]"
+                        >
+                        <div v-show="activeName === 'first'" style="height: calc(100% - 52px);">
+                            <TemplateMenu />
+                        </div>
+                        <div v-show="activeName === 'second'">
+                            bbb
+                        </div>
+                    </MineTab>
+                    <TemplatePropNew />
+                </div>
                 <div class="flex-1"></div>
             </div>
         <!-- <el-tabs
@@ -119,6 +98,7 @@
     } from '~~/lib/projects/graphql/queries'
     import { Optional } from '@speckle/shared'
     import { FetchService } from '~~/lib/server/fetch/service'
+import { TemplateProp } from '~~/.nuxt/components'
 
     definePageMeta({
         layout: 'fullscreen'
@@ -215,6 +195,7 @@
 </script>
 <style scoped>
     .page-template{
+        height: calc(100% - 68px);
         :deep(){
             .el-tabs__nav{
                 margin-left: 10px;
