@@ -1,5 +1,7 @@
 <template>
-    <div style="padding-top: 56px;" class="h-full flex flex-col">
+    <div class="h-full">
+        <div style="height: 56px;"></div>
+        <div class="flex flex-col" style="height: calc(100% - 56px);">
         <!-- <div class="page-template pd-1 flex items-center">
             <h3>数据模板</h3>
             <el-select v-model="tableSpecies" style="width: 160px;margin-right: 12px;">
@@ -22,65 +24,65 @@
                 </span>
             </div>
         </div> -->
-        <div class="p-3 mt-1 flex flex-row flex-nowrap justify-between items-center bg-white text-black">
-            <div class="flex items-center">
-                <i 
-                    class="iconfont icon-arrow-narrow-left cursor-pointer"
-                    style="font-size: 28px;"
-                    @click="handleRoute"
-                >
-                </i>
-                <span
-                    class="text-lg tracking-widest ml-2 "
-                    style="font-size: 28px;"
-                >
-                    模板元数据表
-                </span>
-                <span
-                    class="inline-block px-2 py-1 bg-slate-100 rounded ml-3"
-                    v-if="model"
-                >
-                    <i class="iconfont icon-moxingchakan" style="font-size: 18px;"></i>
-                    <span class="pl-1 truncate">{{ model?.name }}</span>
-                </span>
-            </div>
-            <div>
-                <span class="pr-3 hover:text-primary cursor-pointer">
-                    <i class="iconfont icon-tongbu"></i>
-                    <span class="pl-1">同步数据</span>
-                </span>
-                <span class="pr-3 hover:text-primary cursor-pointer">
-                    <i class="iconfont icon-wenjian-daoru"></i>
-                    <span class="pl-1">导入</span>
-                </span>
-                <span class="pr-3 hover:text-primary cursor-pointer">
-                    <i class="iconfont icon-download-cloud"></i>
-                    <span class="pl-1">下载</span>
-                </span>
-                <span class="pr-3 hover:text-primary cursor-pointer" @click="copyUrl">
-                    <i class="iconfont icon-fenxiang-m"></i>
-                    <span class="pl-1">分享</span>
-                </span>
-            </div>
-        </div>
-        <div class="w-full flex-1 page-template relative flex flex-row flex-nowrap" style="margin-top: 2px;">
-            <!-- <el-tabs v-model="activeName" class="w-[20%] h-full bg-white">
-                <el-tab-pane label="数据交换模板" name="first">数据交换模板</el-tab-pane>
-                <el-tab-pane label="工程分解结构" name="second">工程分解结构</el-tab-pane>
-            </el-tabs> -->
-            <MineTab
-                :tabs="tabs"
-                :active="activeName"
-                @tab-change="handleTabChange">
-                <div v-show="activeName === 'first'" class="h-full">
-                    <TemplateMenu />
+            <div class="p-3 mt-1 flex flex-row flex-nowrap justify-between items-center bg-white text-black">
+                <div class="flex items-center">
+                    <i 
+                        class="iconfont icon-arrow-narrow-left cursor-pointer"
+                        style="font-size: 28px;"
+                        @click="handleRoute"
+                    >
+                    </i>
+                    <span
+                        class="text-lg tracking-widest ml-2 "
+                        style="font-size: 28px;"
+                    >
+                        模板元数据表
+                    </span>
+                    <span
+                        class="inline-block px-2 py-1 bg-slate-100 rounded ml-3"
+                        v-if="model"
+                    >
+                        <i class="iconfont icon-moxingchakan" style="font-size: 18px;"></i>
+                        <span class="pl-1 truncate">{{ model?.name }}</span>
+                    </span>
                 </div>
-                <div v-show="activeName === 'second'">
-                    bbb
+                <div>
+                    <span class="pr-3 hover:text-primary cursor-pointer">
+                        <i class="iconfont icon-tongbu"></i>
+                        <span class="pl-1">同步数据</span>
+                    </span>
+                    <span class="pr-3 hover:text-primary cursor-pointer">
+                        <i class="iconfont icon-wenjian-daoru"></i>
+                        <span class="pl-1">导入</span>
+                    </span>
+                    <span class="pr-3 hover:text-primary cursor-pointer">
+                        <i class="iconfont icon-download-cloud"></i>
+                        <span class="pl-1">下载</span>
+                    </span>
+                    <span class="pr-3 hover:text-primary cursor-pointer" @click="copyUrl">
+                        <i class="iconfont icon-fenxiang-m"></i>
+                        <span class="pl-1">分享</span>
+                    </span>
                 </div>
-            </MineTab>
-            <div class="flex-1"></div>
-        </div>
+            </div>
+            <div class="w-full flex-1 page-template relative flex flex-row flex-nowrap" style="margin-top: 2px;">
+                <!-- <el-tabs v-model="activeName" class="w-[20%] h-full bg-white">
+                    <el-tab-pane label="数据交换模板" name="first">数据交换模板</el-tab-pane>
+                    <el-tab-pane label="工程分解结构" name="second">工程分解结构</el-tab-pane>
+                </el-tabs> -->
+                <MineTab
+                    :tabs="tabs"
+                    :active="activeName"
+                    @tab-change="handleTabChange">
+                    <div v-show="activeName === 'first'" class="h-full">
+                        <TemplateMenu />
+                    </div>
+                    <div v-show="activeName === 'second'">
+                        bbb
+                    </div>
+                </MineTab>
+                <div class="flex-1"></div>
+            </div>
         <!-- <el-tabs
             v-model="activeName"
             type="card"
@@ -101,6 +103,7 @@
                 </div>
             </el-tab-pane>
         </el-tabs> -->
+        </div>
     </div>
 </template>
 <script setup lang="ts">
@@ -207,7 +210,7 @@
     const model = computed(() => baseResult.value?.project.models.items.filter((item: any) => item.id === route.params.modelId)?.[0] || null)
     console.log('projectPageResult:', projectPageResult, 'baseResult:', baseResult);
     onMounted(() => {
-        navActive.value = 3;
+        navActive.value = 1;
     });
 </script>
 <style scoped>
