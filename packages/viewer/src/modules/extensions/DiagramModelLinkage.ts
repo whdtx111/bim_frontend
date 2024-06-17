@@ -16,7 +16,8 @@ import {
   SphereGeometry,
   CircleGeometry,
   MeshBasicMaterial,
-  Line3
+  Line3,
+  Vector2
 } from 'three'
 import SpeckleBasicMaterial from '../materials/SpeckleBasicMaterial'
 import SpeckleRenderer from '../SpeckleRenderer'
@@ -104,11 +105,13 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   protected raycaster: Raycaster
   protected renderer: SpeckleRenderer
 
+  public clipDirection: ClipDirection
   public selectPoint: Mesh
   public point1: Mesh
   public point2: Mesh
   public step: number
   public beforeCentre: Vector3
+  public recordPointV3
 
   private _enabled = false
   public get enabled() {
@@ -496,6 +499,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   }
 
   public setDirection(direction: ClipDirection) {
+    if (direction) this.clipDirection = direction
     const size = new Vector3()
     this.boxGeometry.boundingBox.getSize(size)
     let _frontIndex
@@ -658,6 +662,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
         this.point2.renderOrder = 1
         this.step += 1
         this.display.remove(this.selectPoint)
+        this.recordPointV3 = this.getTwoSelectPointV3()
         break
       default:
         break
@@ -704,5 +709,63 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       this._style.pointPixelHeight * window.devicePixelRatio
     // material.userData.billboardPos.value.copy(this.point.position)
     return material
+  }
+
+  public clearPoint() {
+    this.display.remove(this.point1)
+    this.display.remove(this.point2)
+    this.display.remove(this.selectPoint)
+    this.point1 = null
+    this.point2 = null
+    this.selectPoint = null
+    this.step = 0
+    this.viewer.requestRender()
+  }
+
+  public getTwoSelectPointV3() {
+    const result = {
+      point1: this.point1?.position,
+      point2: this.point2?.position
+    }
+    if (result.point1 && result.point2) return result
+    //TODO:debug点位
+    else
+      return {
+        point1: { x: 98.15106318313029, y: 39.37971433038426, z: -3.360488176345825 },
+        point2: { x: 44.263498540374194, y: 75.1334514385721, z: -3.360488176345818 }
+      }
+  }
+
+  public reveiveV2FromVjmap(point1, point2) {
+    this.recordPointV3 = this.getTwoSelectPointV3()
+    if (!point1 && !point2) {
+      point1 = new Vector2(10, 10)
+      point2 = new Vector2(10, -10)
+    }
+    const modelPoint1 = new Vector2()
+    const modelPoint2 = new Vector2()
+    const modelPoint1V3 = this.recordPointV3.point1
+    const modelPoint2V3 = this.recordPointV3.point2
+    let modelθ = 0
+    switch (this.clipDirection) {
+      case 'top' || 'bottom':
+        new Vector2(modelPoint1V3.x, modelPoint1V3.y).copy(modelPoint1)
+        new Vector2(modelPoint2V3.x, modelPoint2V3.y).copy(modelPoint2)
+        break
+      case 'front' || 'back':
+        new Vector2(modelPoint1V3.x, modelPoint1V3.z).copy(modelPoint1)
+        new Vector2(modelPoint2V3.x, modelPoint2V3.z).copy(modelPoint2)
+        break
+      case 'right' || 'left':
+        new Vector2(modelPoint1V3.y, modelPoint1V3.z).copy(modelPoint1)
+        new Vector2(modelPoint2V3.y, modelPoint2V3.z).copy(modelPoint2)
+        break
+    }
+
+    modelθ =
+      Math.atan2(modelPoint1V3.y - modelPoint2V3.y, modelPoint1V3.x - modelPoint2V3.x) *
+      (180 / Math.PI)
+
+    console.log(modelθ)
   }
 }
