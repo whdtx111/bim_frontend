@@ -226,7 +226,7 @@ export class Viewer extends EventEmitter implements IViewer {
       this.stats = Stats()
       this.container.prepend(_div)
       this.stats.dom.style.position = 'relative' // Mad CSS skills
-      _div.append(this.stats.dom)
+      //   _div.append(this.stats.dom)
     }
     this.loaders = {}
     this.startupParams = params
