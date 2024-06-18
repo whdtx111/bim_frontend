@@ -73,7 +73,7 @@
       </div>
       <div
         class="flex justify-end mr-10 items-center cursor-pointer hover:text-primary"
-        style="margin-left: auto; justify-content: flex-end;"
+        style="margin-left: auto; justify-content: flex-end"
       >
         <span class="text-xs" @click="cleanTable">清空列表</span>
       </div>
@@ -1135,7 +1135,7 @@ img {
   width: 100%;
   /* Width of the resizer */
   height: 7px;
-
+  position: relative;
   /* background-color: darkgray; */
   cursor: row-resize;
   /* Cursor changes to indicate resizing */

@@ -67,19 +67,20 @@
         <ElButton type="info" :icon="Share" /> -->
       </div>
     </div>
-    <!-- 左侧按钮 -->
-    <div
-      class="absolute z-20 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[7.2rem]"
-    >
-      <!-- 视图 -->
-      <ViewerControlsButtonToggle
-        v-tippy="modelsShortcut"
-        :active="activeControl === 'models'"
-        @click="toggleActiveControl('models')"
+    <div v-if="!props.split">
+      <!-- 左侧按钮 -->
+      <div
+        class="absolute z-20 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[7.2rem]"
       >
-        <CubeIcon class="h-5 w-5" />
-      </ViewerControlsButtonToggle>
-      <!-- <ViewerControlsButtonToggle
+        <!-- 视图 -->
+        <ViewerControlsButtonToggle
+          v-tippy="modelsShortcut"
+          :active="activeControl === 'models'"
+          @click="toggleActiveControl('models')"
+        >
+          <CubeIcon class="h-5 w-5" />
+        </ViewerControlsButtonToggle>
+        <!-- <ViewerControlsButtonToggle
         v-tippy="explorerShortcut"
         :active="activeControl === 'explorer'"
         @click="toggleActiveControl('explorer')"
@@ -87,245 +88,246 @@
         <IconFileExplorer class="h-5 w-5" />
       </ViewerControlsButtonToggle> -->
 
-      <!-- TODO -->
-      <!-- <ViewerControlsButtonToggle
+        <!-- TODO -->
+        <!-- <ViewerControlsButtonToggle
         :active="activeControl === 'filters'"
         @click="toggleActiveControl('filters')"
       >
         <FunnelIcon class="w-5 h-5" />
       </ViewerControlsButtonToggle> -->
 
-      <!-- Comment threads -->
-      <ViewerControlsButtonToggle
-        v-tippy="discussionsShortcut"
-        :active="activeControl === 'discussions'"
-        @click="toggleActiveControl('discussions')"
-      >
-        <ChatBubbleLeftRightIcon class="h-5 w-5" />
-      </ViewerControlsButtonToggle>
-      <!-- 点击右边树收缩 -->
-      <ViewerControlsButtonToggle
-        v-tippy="structureShortcut"
-        :active="tourStage.isStructure"
-        @click="clickIsStructure()"
-      >
-        <img
-          v-if="tourStage.isStructure"
-          src="~~/assets/images/model/structure1.svg"
-          class="h-6 w-6"
-          alt="unfold"
-        />
-        <img
-          v-else
-          src="~~/assets/images/model/structure2.svg"
-          class="h-6 w-6"
-          alt="unfold"
-        />
-      </ViewerControlsButtonToggle>
-      <!-- 点击下方表格收缩 -->
-      <ViewerControlsButtonToggle
-        v-if="!IsMobileDevice"
-        v-tippy="tableShortcut"
-        :active="tourStage.isShowTable"
-        @click="clickIsTable()"
-      >
-        <ElIcon :size="20"><Tickets /></ElIcon>
-      </ViewerControlsButtonToggle>
-
-      <ViewerControlsButtonToggle
-        v-tippy="'模型快照配置'"
-        :active="activeControl === 'coloer'"
-        @click="toggleActiveControl('coloer')"
-      >
-        <ElIcon :size="20"><BrushFilled /></ElIcon>
-      </ViewerControlsButtonToggle>
-      <!-- TODO: direct add comment -->
-      <!-- <ViewerCommentsDirectAddComment v-show="activeControl === 'comments'" /> -->
-      <ViewerControlsButtonToggle
-        v-if="!IsMobileDevice"
-        v-tippy="'显示 / 隐藏图纸'"
-        :active="tourStage.isShowDWG"
-        @click="clickIsShowDWG()"
-      >
-        <ElIcon :size="20">
-          <i class="iconfont icon-tuzhiziliao"></i>
-        </ElIcon>
-      </ViewerControlsButtonToggle>
-    </div>
-    <!-- 底部按钮组 -->
-    <div :class="`absolute -translate-x-1/2 z-20`" :style="[styleBottom]">
-      <!-- Standard viewer controls -->
-      <ViewerControlsButtonGroup>
-        <!-- Zoom extents -->
+        <!-- Comment threads -->
         <ViewerControlsButtonToggle
-          v-tippy="zoomExtentsShortcut"
-          flat
-          secondary
-          @click="trackAndzoomExtentsOrSelection()"
+          v-tippy="discussionsShortcut"
+          :active="activeControl === 'discussions'"
+          @click="toggleActiveControl('discussions')"
         >
-          <ArrowsPointingOutIcon class="h-4 w-4 mt-2" />
+          <ChatBubbleLeftRightIcon class="h-5 w-5" />
         </ViewerControlsButtonToggle>
-
-        <!-- Projection type -->
-        <!-- TODO (Question for fabs): How to persist state between page navigation? e.g., swap to iso mode, move out, move back, iso mode is still on in viewer but not in ui -->
+        <!-- 点击右边树收缩 -->
         <ViewerControlsButtonToggle
-          v-tippy="projectionShortcut"
-          flat
-          secondary
-          :active="!isOrthoProjection"
-          @click="trackAndtoggleProjection()"
+          v-tippy="structureShortcut"
+          :active="tourStage.isStructure"
+          @click="clickIsStructure()"
         >
-          <!-- <IconPerspective v-if="isOrthoProjection" class="h-4 w-4" /> -->
-          <!-- <IconPerspectiveMore class="h-4 w-4" /> -->
           <img
-            v-if="!isOrthoProjection"
-            src="~~/assets/images/model/Projection1.svg"
-            class="h-4"
-            alt="Projection"
+            v-if="tourStage.isStructure"
+            src="~~/assets/images/model/structure1.svg"
+            class="h-6 w-6"
+            alt="unfold"
           />
           <img
             v-else
-            src="~~/assets/images/model/Projection2.svg"
-            class="h-4"
-            alt="Projection"
+            src="~~/assets/images/model/structure2.svg"
+            class="h-6 w-6"
+            alt="unfold"
           />
         </ViewerControlsButtonToggle>
-
-        <!-- Section Box -->
+        <!-- 点击下方表格收缩 -->
         <ViewerControlsButtonToggle
-          v-tippy="sectionBoxShortcut"
-          flat
-          secondary
-          :active="isSectionBoxEnabled"
-          @click="sectionBoxClick()"
+          v-if="!IsMobileDevice"
+          v-tippy="tableShortcut"
+          :active="tourStage.isShowTable"
+          @click="clickIsTable()"
         >
-          <ScissorsIcon class="h-5 w-5" />
+          <ElIcon :size="20"><Tickets /></ElIcon>
         </ViewerControlsButtonToggle>
 
-        <!-- Sun and lights -->
-        <ViewerSunMenu v-tippy="'光照'" />
-
-        <!-- Explosion -->
-        <ViewerExplodeMenu v-tippy="'爆炸'" />
-
-        <!-- 移动 -->
         <ViewerControlsButtonToggle
-          v-tippy="movingBoxShortcut"
-          flat
-          secondary
-          :active="isMoveEnabled"
-          @click="toggleMove()"
+          v-tippy="'模型快照配置'"
+          :active="activeControl === 'coloer'"
+          @click="toggleActiveControl('coloer')"
         >
-          <img
-            v-show="!isMoveEnabled"
-            src="~~/assets/images/model/moving1.svg"
-            class="h-4"
-            alt="Projection"
-          />
-          <img
-            v-show="isMoveEnabled"
-            src="~~/assets/images/model/moving2.svg"
-            class="h-4"
-            alt="Projection"
-          />
+          <ElIcon :size="20"><BrushFilled /></ElIcon>
         </ViewerControlsButtonToggle>
-
-        <!-- 测量 -->
-        <ViewerMeasureMenu v-tippy="'测量'" />
-
-        <!-- 装箱 -->
+        <!-- TODO: direct add comment -->
+        <!-- <ViewerCommentsDirectAddComment v-show="activeControl === 'comments'" /> -->
         <ViewerControlsButtonToggle
-          v-tippy="rectPackShortcut"
-          flat
-          secondary
-          :active="isPackEnabled"
-          @click="togglePack()"
+          v-if="!IsMobileDevice"
+          v-tippy="'显示 / 隐藏图纸'"
+          :active="tourStage.isShowDWG"
+          @click="clickIsShowDWG()"
         >
-          <img
-            v-show="!isPackEnabled"
-            src="~~/assets/images/model/pack1.svg"
-            alt="Projection"
-          />
-          <img
-            v-show="isPackEnabled"
-            src="~~/assets/images/model/pack2.svg"
-            alt="Projection"
-          />
+          <ElIcon :size="20">
+            <i class="iconfont icon-tuzhiziliao"></i>
+          </ElIcon>
         </ViewerControlsButtonToggle>
-
-        <!-- Views -->
-        <ViewerViewsMenu v-tippy="'摄像机'" />
-
-        <!-- Settings -->
-        <ViewerSettingsMenu v-tippy="'设置'" />
-        <!-- 开启/关闭评论 -->
-        <div
-          class="w-10 h-10 flex items-center justify-center rounded-full mr-2 cursor-pointer bg-blue-500"
-          @click="setReview"
-        >
-          <ElIcon v-show="!tourStage.isReview" color="#ffffff"><Comment /></ElIcon>
-          <ElIcon v-show="tourStage.isReview" color="#ffffff"><CloseBold /></ElIcon>
-        </div>
-      </ViewerControlsButtonGroup>
-    </div>
-    <div
-      ref="scrollableControlsContainer"
-      :class="`simple-scrollbar absolute z-10 mx-14 mt-[4rem] mb-4 w-72 overflow-y-auto px-[2px] py-[2px] top-12 transition ${
-        activeControl !== 'none'
-          ? 'translate-x-0 opacity-100'
-          : '-translate-x-[100%] opacity-0'
-      }`"
-      :style="{
-        maxHeight: maxHeight
-      }"
-    >
-      <div v-show="resourceItems.length !== 0 && activeControl === 'models'">
-        <KeepAlive>
-          <div :class="`ax-h-80 `">
-            <ViewerResourcesList
-              v-if="!enabled"
-              class="pointer-events-auto"
-              @loaded-more="scrollControlsToBottom"
-              @close="activeControl = 'none'"
-            />
-            <ViewerCompareChangesPanel v-else @close="activeControl = 'none'" />
-          </div>
-        </KeepAlive>
       </div>
-      <!-- <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
+      <!-- 底部按钮组 -->
+      <div :class="`absolute -translate-x-1/2 z-20`" :style="[styleBottom]">
+        <!-- Standard viewer controls -->
+        <ViewerControlsButtonGroup>
+          <!-- Zoom extents -->
+          <ViewerControlsButtonToggle
+            v-tippy="zoomExtentsShortcut"
+            flat
+            secondary
+            @click="trackAndzoomExtentsOrSelection()"
+          >
+            <ArrowsPointingOutIcon class="h-4 w-4 mt-2" />
+          </ViewerControlsButtonToggle>
+
+          <!-- Projection type -->
+          <!-- TODO (Question for fabs): How to persist state between page navigation? e.g., swap to iso mode, move out, move back, iso mode is still on in viewer but not in ui -->
+          <ViewerControlsButtonToggle
+            v-tippy="projectionShortcut"
+            flat
+            secondary
+            :active="!isOrthoProjection"
+            @click="trackAndtoggleProjection()"
+          >
+            <!-- <IconPerspective v-if="isOrthoProjection" class="h-4 w-4" /> -->
+            <!-- <IconPerspectiveMore class="h-4 w-4" /> -->
+            <img
+              v-if="!isOrthoProjection"
+              src="~~/assets/images/model/Projection1.svg"
+              class="h-4"
+              alt="Projection"
+            />
+            <img
+              v-else
+              src="~~/assets/images/model/Projection2.svg"
+              class="h-4"
+              alt="Projection"
+            />
+          </ViewerControlsButtonToggle>
+
+          <!-- Section Box -->
+          <ViewerControlsButtonToggle
+            v-tippy="sectionBoxShortcut"
+            flat
+            secondary
+            :active="isSectionBoxEnabled"
+            @click="sectionBoxClick()"
+          >
+            <ScissorsIcon class="h-5 w-5" />
+          </ViewerControlsButtonToggle>
+
+          <!-- Sun and lights -->
+          <ViewerSunMenu v-tippy="'光照'" />
+
+          <!-- Explosion -->
+          <ViewerExplodeMenu v-tippy="'爆炸'" />
+
+          <!-- 移动 -->
+          <ViewerControlsButtonToggle
+            v-tippy="movingBoxShortcut"
+            flat
+            secondary
+            :active="isMoveEnabled"
+            @click="toggleMove()"
+          >
+            <img
+              v-show="!isMoveEnabled"
+              src="~~/assets/images/model/moving1.svg"
+              class="h-4"
+              alt="Projection"
+            />
+            <img
+              v-show="isMoveEnabled"
+              src="~~/assets/images/model/moving2.svg"
+              class="h-4"
+              alt="Projection"
+            />
+          </ViewerControlsButtonToggle>
+
+          <!-- 测量 -->
+          <ViewerMeasureMenu v-tippy="'测量'" />
+
+          <!-- 装箱 -->
+          <ViewerControlsButtonToggle
+            v-tippy="rectPackShortcut"
+            flat
+            secondary
+            :active="isPackEnabled"
+            @click="togglePack()"
+          >
+            <img
+              v-show="!isPackEnabled"
+              src="~~/assets/images/model/pack1.svg"
+              alt="Projection"
+            />
+            <img
+              v-show="isPackEnabled"
+              src="~~/assets/images/model/pack2.svg"
+              alt="Projection"
+            />
+          </ViewerControlsButtonToggle>
+
+          <!-- Views -->
+          <ViewerViewsMenu v-tippy="'摄像机'" />
+
+          <!-- Settings -->
+          <ViewerSettingsMenu v-tippy="'设置'" />
+          <!-- 开启/关闭评论 -->
+          <div
+            class="w-10 h-10 flex items-center justify-center rounded-full mr-2 cursor-pointer bg-blue-500"
+            @click="setReview"
+          >
+            <ElIcon v-show="!tourStage.isReview" color="#ffffff"><Comment /></ElIcon>
+            <ElIcon v-show="tourStage.isReview" color="#ffffff"><CloseBold /></ElIcon>
+          </div>
+        </ViewerControlsButtonGroup>
+      </div>
+      <div
+        ref="scrollableControlsContainer"
+        :class="`simple-scrollbar absolute z-20 mx-14 mt-[4rem] mb-4 w-72 overflow-y-auto px-[2px] py-[2px] top-12 transition ${
+          activeControl !== 'none'
+            ? 'translate-x-0 opacity-100'
+            : '-translate-x-[100%] opacity-0'
+        }`"
+        :style="{
+          maxHeight: maxHeight
+        }"
+      >
+        <div v-show="resourceItems.length !== 0 && activeControl === 'models'">
+          <KeepAlive>
+            <div :class="`ax-h-80 `">
+              <ViewerResourcesList
+                v-if="!enabled"
+                class="pointer-events-auto"
+                @loaded-more="scrollControlsToBottom"
+                @close="activeControl = 'none'"
+              />
+              <ViewerCompareChangesPanel v-else @close="activeControl = 'none'" />
+            </div>
+          </KeepAlive>
+        </div>
+        <!-- <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
         <KeepAlive>
           <ViewerExplorer class="pointer-events-auto" @close="activeControl = 'none'" />
         </KeepAlive>
       </div> -->
-      <ViewerComments
-        v-if="resourceItems.length !== 0 && activeControl === 'discussions'"
-        class="pointer-events-auto"
-        @close="activeControl = 'none'"
-      />
-      <ViewerFilters
-        v-if="resourceItems.length !== 0 && activeControl === 'filters'"
-        class="pointer-events-auto"
-      />
-      <!-- 着色配置列表 -->
-      <ViewerColoerList
-        v-if="resourceItems.length !== 0 && activeControl === 'coloer'"
-        class="pointer-events-auto"
-        @close="activeControl = 'none'"
-      />
-      <!-- Empty state -->
-      <div v-if="resourceItems.length === 0">
-        <div class="flex items-center py-3 px-2">
-          <div class="text-sm text-foreground-2">没有加载的模型</div>
-          <div>
-            <FormButton
-              size="xs"
-              text
-              :icon-left="PlusIcon"
-              @click="openAddModel = true"
-            >
-              添加
-            </FormButton>
-            <ViewerResourcesAddModelDialog v-model:open="openAddModel" />
+        <ViewerComments
+          v-if="resourceItems.length !== 0 && activeControl === 'discussions'"
+          class="pointer-events-auto"
+          @close="activeControl = 'none'"
+        />
+        <ViewerFilters
+          v-if="resourceItems.length !== 0 && activeControl === 'filters'"
+          class="pointer-events-auto"
+        />
+        <!-- 着色配置列表 -->
+        <ViewerColoerList
+          v-if="resourceItems.length !== 0 && activeControl === 'coloer'"
+          class="pointer-events-auto"
+          @close="activeControl = 'none'"
+        />
+        <!-- Empty state -->
+        <div v-if="resourceItems.length === 0">
+          <div class="flex items-center py-3 px-2">
+            <div class="text-sm text-foreground-2">没有加载的模型</div>
+            <div>
+              <FormButton
+                size="xs"
+                text
+                :icon-left="PlusIcon"
+                @click="openAddModel = true"
+              >
+                添加
+              </FormButton>
+              <ViewerResourcesAddModelDialog v-model:open="openAddModel" />
+            </div>
           </div>
         </div>
       </div>
@@ -368,6 +370,27 @@ import {
   latestModelsPaginationQuery,
   latestModelsQuery
 } from '~~/lib/projects/graphql/queries'
+import mitt from 'mitt'
+
+const emitter = mitt()
+const route = useRoute()
+const props = withDefaults(
+  defineProps<{
+    split: boolean
+  }>(),
+  {
+    split: false
+  }
+)
+
+watch(
+  () => props.split,
+  (newVal, oldVal) => {
+    if (newVal === false) {
+      emitter.emit('REFRESH_CATEGORY_TREE')
+    }
+  }
+)
 
 const IsMobileDevice = isMobileDevice()
 const {
@@ -389,7 +412,6 @@ const {
 // import { Share, Star, User } from '@element-plus/icons-vue'
 let lastCategoryTreeWidth = 0
 const tourStage = useTourStageState()
-const route = useRoute();
 const {
   zoomExtentsOrSelection,
   toggleProjection,
@@ -428,8 +450,6 @@ const { result: projectPageResult } = useQuery(
     token: (route.query.token as Optional<string>) || null
   }),
   () => ({
-    // Custom error policy so that a failing invitedTeam resolver (due to access rights)
-    // doesn't kill the entire query
     errorPolicy: 'all'
   })
 )

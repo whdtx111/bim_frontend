@@ -7,8 +7,14 @@
           enter-from-class="opacity-0"
           enter-active-class="transition duration-1000"
         >
-          <ViewerBar class="z-20" :name="projects?.name" />
+          <ViewerControls class="z-20" :split="!isSplit" />
         </Transition>
+        <!-- <Transition
+          enter-from-class="opacity-0"
+          enter-active-class="transition duration-1000"
+        >
+          <ViewerBar class="z-20" :name="projects?.name" />
+        </Transition> -->
         <div class="w-full h-full" @mouseup="handleBoxUp">
           <div
             v-if="isSplit"
@@ -16,7 +22,7 @@
             :style="{ width: `calc(${leftWidth}%)` }"
           >
             <template v-if="isBind">
-              <ViewerBase />
+              <ViewerPreviewBase />
               <!-- 左侧按钮 -->
 
               <Transition
@@ -25,6 +31,27 @@
               >
                 <ViewerAnchoredPoints />
               </Transition>
+
+              <!-- Global loading bar -->
+              <ViewerLoadingBar class="z-20" />
+
+              <!-- Sidebar sketches -->
+              <!-- <Transition
+                enter-from-class="opacity-0"
+                enter-active-class="transition duration-1000"
+              >
+                <ViewerControls class="z-20" />
+              </Transition> -->
+              <!-- Viewer Object Selection Info Display -->
+              <!-- 右边弹窗 -->
+              <Transition
+                enter-from-class="opacity-0"
+                enter-active-class="transition duration-500"
+              >
+                <ViewerSelectionSidebar class="z-20 pt-1" />
+              </Transition>
+              <!-- Shows up when filters are applied for an easy return to normality -->
+              <ViewerGlobalFilterReset class="z-20" />
             </template>
             <template v-else>
               <div class="w-full h-full absolute flex items-center justify-center">
@@ -44,6 +71,13 @@
               </div>
             </template>
           </div>
+          <Transition
+            v-if="isSplit"
+            enter-from-class="opacity-0"
+            enter-active-class="transition duration-500"
+          >
+            <DacpTable class="z-20" />
+          </Transition>
           <div
             class="h-full relative inline-flex flex-row"
             :style="{ width: `calc(${100 - leftWidth}%)` }"
@@ -61,12 +95,7 @@
                 <i :class="['iconfont', item.icon]" style="font-size: 16px"></i>
               </ViewerControlsButtonToggle>
             </div>
-            <div
-              class="resizer"
-              @mousedown="handleDown"
-              @mousemove="handleMove"
-              @mouseup="handleUp"
-            ></div>
+
             <div
               class="inline-block w-full h-full special-gradient"
               :style="{ width: `calc(100% - 7px)` }"
@@ -209,29 +238,6 @@ let clientWidth: number
 let clientHeight: number
 
 const handleBoxUp = () => {
-  isResize = false
-}
-
-const handleDown = (ev: MouseEvent) => {
-  console.log('down ev:', ev)
-  isResize = true
-}
-
-const handleMove = (ev: MouseEvent) => {
-  if (!isResize) {
-    return
-  }
-  const { clientX } = ev
-  console.log('clientX:', clientX)
-  const width = Math.max(
-    ((clientX - 7) / clientWidth) * 100,
-    (clientX / clientWidth) * 100
-  )
-  // leftWidth.value = width;
-}
-
-const handleUp = (ev: MouseEvent) => {
-  console.log('up ev:', ev)
   isResize = false
 }
 

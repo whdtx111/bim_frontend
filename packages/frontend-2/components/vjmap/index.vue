@@ -368,7 +368,7 @@ const getRevitElementId = (jsonString) => {
   position: absolute;
   top: 120px;
   left: 51vw;
-  z-index: 999;
+  z-index: 990;
 }
 
 .color-btn {
@@ -378,7 +378,7 @@ const getRevitElementId = (jsonString) => {
   padding-bottom: 1px;
   top: 120px;
   left: 61vw;
-  z-index: 999;
+  z-index: 990;
 }
 
 .color-label {

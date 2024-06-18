@@ -98,6 +98,8 @@ import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composa
 import { getCategoryTreeList } from '~~/lib/auth/services/model'
 import { getNodeAllObjId } from '~~/lib/viewer/helpers/comments'
 import { isNonNullable } from '~~/lib/common/helpers/utils'
+import mitt from 'mitt'
+const emitter = mitt()
 
 const {
   public: { NUXT_PUBLIC_API_WBE }
@@ -120,7 +122,7 @@ const {
   }
 } = useInjectedViewerState()
 const { setSelectionFromObjectIds } = useSelectionUtilities()
-console.log('resourceItems:', resourceItems);
+console.log('resourceItems:', resourceItems)
 const {
   filters: { isolatedObjectIds, hiddenObjectIds }
 } = useFilterUtilities()
@@ -149,76 +151,80 @@ const CATEGORY_BLACK_LIST = ['RVT 链接']
 
 watch(resourceItems, async () => {
   if (resourceItems.value && resourceItems.value.length > 0) {
-    const list = resourceItems.value.map((x) => x.versionId as string)
-    if (!isEqual(currentResourceIDs, list)) {
-      currentResourceIDs = [...list]
-      const trees = <TreeNode[]>[]
-      for (let index = 0; index < resourceItems.value.length; index++) {
-        const resouceID = resourceItems.value[index].versionId as string
-        const temp = await getTreeList(resouceID)
-        const modelId = resourceItems.value[index].modelId as string
-        let label = modelId
-        //如果modelNames数组中能取出resouceID对应的值,则 label为 modelNames[resouceID] 反之则为resouceID
-        if (modelNames.value && modelNames.value[modelId]) {
-          label = modelNames.value[modelId]
-        }
-        trees.push({
-          id: modelId,
-          label,
-          name: label,
-          level: 'model',
-          children: [...temp]
-        })
+    await refresh()
+  }
+})
+
+const refresh = async () => {
+  const list = resourceItems.value.map((x) => x.versionId as string)
+  if (!isEqual(currentResourceIDs, list)) {
+    currentResourceIDs = [...list]
+    const trees = <TreeNode[]>[]
+    for (let index = 0; index < resourceItems.value.length; index++) {
+      const resouceID = resourceItems.value[index].versionId as string
+      const temp = await getTreeList(resouceID)
+      const modelId = resourceItems.value[index].modelId as string
+      let label = modelId
+      //如果modelNames数组中能取出resouceID对应的值,则 label为 modelNames[resouceID] 反之则为resouceID
+      if (modelNames.value && modelNames.value[modelId]) {
+        label = modelNames.value[modelId]
       }
+      trees.push({
+        id: modelId,
+        label,
+        name: label,
+        level: 'model',
+        children: [...temp]
+      })
+    }
 
-      // 设置全选
-      setDefaultCheckedKeys.value = getAllIds(trees, 'id') || []
-      setAllobjId.value = getAllIds(trees, 'objId')
-      treeData.value = trees
-      flagSet = calculateFlagSet(treeData.value)
+    // 设置全选
+    setDefaultCheckedKeys.value = getAllIds(trees, 'id') || []
+    setAllobjId.value = getAllIds(trees, 'objId')
+    treeData.value = trees
+    flagSet = calculateFlagSet(treeData.value)
 
-      decomposeObjectIds.value['all'] = []
-      decomposeObjectIds.value['family'] = []
-      revitData.value = {
-        id2RevitId: {},
-        revitId2Id: {}
-      }
+    decomposeObjectIds.value['all'] = []
+    decomposeObjectIds.value['family'] = []
+    revitData.value = {
+      id2RevitId: {},
+      revitId2Id: {}
+    }
 
-      treeNodeDict.value = {} as { [key: string]: { category: string } }
-      // 计算一下, 从trees中获取每一个type下的第一个元素的id, 放到数组decomposeList中
-      for (const model of trees) {
-        // model层
-        if (model.children && model.children.length > 0) {
-          for (const category of model.children) {
-            //"category"层
-            const categoryName = category.name
-            if (category.children && category.children.length > 0) {
-              for (const family of category.children) {
-                // "family"层
-                let flag = false
-                if (family.children && family.children.length > 0) {
-                  for (const type of family.children) {
-                    // "type"层
-                    if (type.children && type.children.length > 0) {
-                      for (const element of type.children) {
-                        decomposeObjectIds.value['all'].push({
+    treeNodeDict.value = {} as { [key: string]: { category: string } }
+    // 计算一下, 从trees中获取每一个type下的第一个元素的id, 放到数组decomposeList中
+    for (const model of trees) {
+      // model层
+      if (model.children && model.children.length > 0) {
+        for (const category of model.children) {
+          //"category"层
+          const categoryName = category.name
+          if (category.children && category.children.length > 0) {
+            for (const family of category.children) {
+              // "family"层
+              let flag = false
+              if (family.children && family.children.length > 0) {
+                for (const type of family.children) {
+                  // "type"层
+                  if (type.children && type.children.length > 0) {
+                    for (const element of type.children) {
+                      decomposeObjectIds.value['all'].push({
+                        id: element.objId,
+                        category: categoryName
+                      })
+                      Object.assign(treeNodeDict.value, {
+                        [element.objId as string]: {
+                          category: categoryName
+                        }
+                      })
+                      revitData.value.id2RevitId[element.objId] = element.name
+                      revitData.value.revitId2Id[element.name] = element.objId
+                      if (!flag) {
+                        decomposeObjectIds.value['family'].push({
                           id: element.objId,
                           category: categoryName
                         })
-                        Object.assign(treeNodeDict.value, {
-                          [element.objId as string]: {
-                            category: categoryName
-                          }
-                        })
-                        revitData.value.id2RevitId[element.objId] = element.name
-                        revitData.value.revitId2Id[element.name] = element.objId
-                        if (!flag) {
-                          decomposeObjectIds.value['family'].push({
-                            id: element.objId,
-                            category: categoryName
-                          })
-                          flag = true
-                        }
+                        flag = true
                       }
                     }
                   }
@@ -229,14 +235,14 @@ watch(resourceItems, async () => {
         }
       }
     }
-    //如果treeData.value list只有一个对象 则默认展开
-    if (treeData.value.length === 1) {
-      defaultExpandedKeys.value = [treeData.value[0].id]
-    } else {
-      defaultExpandedKeys.value = []
-    }
   }
-})
+  //如果treeData.value list只有一个对象 则默认展开
+  if (treeData.value.length === 1) {
+    defaultExpandedKeys.value = [treeData.value[0].id]
+  } else {
+    defaultExpandedKeys.value = []
+  }
+}
 
 const modelNames = computed(() => {
   if (project && project.value?.models && project.value?.models.items) {
@@ -334,7 +340,6 @@ async function getTreeList(resourceId: string) {
     resourceId,
     streamId: projectId.value
   }
-  console.log('params:', params);
   elemntList = {}
   const body = await getCategoryTreeList(params)
   const data: TreeNode[] = body.data
@@ -369,6 +374,20 @@ async function getTreeList(resourceId: string) {
   }
   return items
 }
+
+onMounted(async () => {
+  await refresh()
+
+  // 在组件挂载时监听事件
+  emitter.on('REFRESH_CATEGORY_TREE', async () => {
+    await refresh()
+  })
+})
+
+onUnmounted(() => {
+  // 在组件销毁时移除事件监听
+  emitter.off('REFRESH_CATEGORY_TREE')
+})
 
 function calculateFlagSet(data: TreeNode[]): { [key: string]: string } {
   const nodeFlagSet: { [key: string]: string } = {}
@@ -450,7 +469,7 @@ const handleNodeClick = (node: TreeNode, _TreeNode: any, _a: any, _b: any) => {
   }
   setSaveCheck = node
   selectedIds.value = getNodeAllObjId(node)
-  console.log('selectIds:', selectedIds.value);
+  console.log('selectIds:', selectedIds.value)
   setSelectionFromObjectIds(selectedIds.value)
 }
 

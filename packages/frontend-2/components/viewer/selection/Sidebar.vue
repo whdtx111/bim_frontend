@@ -209,7 +209,6 @@ const doResize = (event: MouseEvent) => {
     SIDEBAR_MAX_WIDTH,
     startWidth.value - event.pageX + startX.value
   )
-  // console.log(categoryTreeWidth)
 }
 
 const stopResize = () => {
