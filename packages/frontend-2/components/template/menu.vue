@@ -34,9 +34,6 @@
 <style scoped lang="scss">
     .page-template{
         :deep(){
-            .el-tree{
-                overflow: auto;
-            }
             .el-divider--horizontal{
                 margin: 0;
             }
