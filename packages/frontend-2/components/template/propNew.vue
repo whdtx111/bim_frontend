@@ -10,12 +10,12 @@
             </div>
             <div class="flex flex-row flex-nowrap justify-between my-2">
                 <span>模板名称</span>
-                <el-input v-model="templateInfo.content" style="width: 120px" />
+                <el-input v-model="templateInfo.name" style="width: 120px" />
             </div>
             <el-divider />
             <div class="flex flex-row flex-nowrap justify-between my-2">
                 <span>模板位置</span>
-                <el-select v-model="templateInfo.template" style="width: 120px" placeholder=" ">
+                <el-select v-model="templateInfo.position" style="width: 120px" placeholder=" ">
                     <el-option
                         v-for="item in options"
                         :key="item.value"
@@ -27,12 +27,12 @@
             <el-divider />
             <div class="flex flex-row flex-nowrap justify-between my-2">
                 <span>描述</span>
-                <el-input v-model="templateInfo.content" style="width: 120px" />
+                <el-input v-model="templateInfo.content" style="width: 120px" placeholder="描述内容" />
             </div>
             <el-divider />
             <div class="flex flex-row flex-nowrap justify-between my-2">
                 <span>创建人</span>
-                <span>-</span>
+                <span>{{ templateInfo.creator }}</span>
             </div>
             <div class="py-1 px-2 rounded bg-slate-100 text-slate-500 my-3">
                 其他编辑
@@ -72,6 +72,8 @@
     />
 </template>
 <script setup lang="ts">
+    const { $eventBus } = useNuxtApp();
+
     const showMetaDialog = ref<boolean>(false);
     const showPropDialog = ref<boolean>(false);
     const showProjectDialog = ref<boolean>(false);
@@ -85,11 +87,10 @@
     const paramDialog = ref();
 
     const templateInfo = ref({
-        position: '-',
+        position: '',
         content: '',
-        template: '',
-        name: '-',
-        editor: '-'
+        name: '',
+        creator: '-'
     })
 
 
@@ -108,6 +109,13 @@
     const handleMenuDialog = () => {
 
     }
+
+    onMounted(() => {
+        ($eventBus as any).on('changeInfo', (val: any) => {
+            console.log('changeInfo val:', val);
+            templateInfo.value = val;
+        })
+    })
 </script>
 <style lang="scss" scoped>
     .page-template-attr{

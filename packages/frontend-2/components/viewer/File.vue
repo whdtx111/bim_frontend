@@ -5,7 +5,7 @@
       :src="fileUrlComputed"
       frameborder="0"
       class="w-full h-[93%]"
-      style="position: absolute; top: 70px"
+      style="position: absolute; top: 60px"
     ></iframe>
   </div>
 </template>

@@ -43,7 +43,7 @@ const loading = ref(false)
 const modelId = ref('')
 const objectId = ref([])
 
-const id = computed(() => props.id)
+const id = computed(() => props.id as string)
 const url = computed(() =>
   props.isDwg ? '/sp/dwg/linkObjects.do' : '/sp/modelMain/linkObjects.do'
 )

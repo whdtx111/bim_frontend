@@ -11,7 +11,6 @@
             <template #default="scope">
                 <div
                     :class="['text-black', scope.node.isLeaf ? 'pl-4' : '']"
-                    @click="handleNodeClick(scope)"
                 >
                     <!-- <i :class="['iconfont', icons[0]]" v-if="scope.node.level === 1 && scope.node.expanded"></i>
                     <i :class="['iconfont', icons[1]]" v-if="scope.node.level === 1 && !scope.node.expanded"></i>
@@ -20,7 +19,7 @@
                     <svg
                         class="icon inline-block"
                         aria-hidden="true"
-                        style="font-size: 18px;"
+                        style="font-size: 24px;"
                         v-if="scope.node.level === 1 && !scope.node.expanded"
                         >
                         <use :xlink:href="icons[0]"></use>
@@ -28,7 +27,7 @@
                     <svg
                         class="icon inline-block"
                         aria-hidden="true"
-                        style="font-size: 18px;"
+                        style="font-size: 24px;"
                         v-if="scope.node.level === 1 && scope.node.expanded"
                         >
                         <use :xlink:href="icons[1]"></use>
@@ -36,7 +35,7 @@
                     <svg
                         class="icon inline-block"
                         aria-hidden="true"
-                        style="font-size: 18px;"
+                        style="font-size: 16px;"
                         v-if="scope.node.level === 2 && scope.node.expanded"
                         >
                         <use :xlink:href="icons[2]"></use>
@@ -44,7 +43,7 @@
                     <svg
                         class="icon inline-block"
                         aria-hidden="true"
-                        style="font-size: 18px;"
+                        style="font-size: 16px;"
                         v-if="scope.node.level === 2 && !scope.node.expanded"
                         >
                         <use :xlink:href="icons[3]"></use>

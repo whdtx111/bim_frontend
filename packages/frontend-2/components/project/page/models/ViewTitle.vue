@@ -43,7 +43,6 @@
 
     const handleCollapse = () => {
         isCollapse.value = !isCollapse.value;
-        console.log('type:', type.value);
         if(type.value === 'model'){
             collapseContext.model = isCollapse.value;
         }else if(type.value === 'drawing'){
@@ -51,6 +50,5 @@
         }else if(type.value === 'document'){
             collapseContext.document = isCollapse.value;
         }
-        console.log('collapseContext:', collapseContext);
     }
 </script>

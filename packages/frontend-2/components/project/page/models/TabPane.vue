@@ -6,6 +6,7 @@
                 style="width: 100%;"
                 class="pb-3"
                 :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+                empty-text="暂无文件上传"
             >
                 <el-table-column prop="name" width="180">
                     <template #header>

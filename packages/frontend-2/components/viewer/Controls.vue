@@ -3,7 +3,7 @@
     <!-- 面包屑导航条 -->
     <div
       :style="[styleComputed]"
-      :class="`absolute z-20 flex flex-row items-center bg-white px-2 top-16 left-0 h-10 rounded-md justify-between`"
+      :class="`absolute z-20 flex flex-row items-center bg-white px-2 top-14 left-0 h-10 rounded-b-md justify-between`"
     >
       <div class="flex flex-row items-center">
         <NuxtLink
@@ -18,13 +18,13 @@
           <ElIcon class="mt-0.5"><ArrowRight /></ElIcon>
         </NuxtLink>
         <NuxtLink
-          :to="'/dacp/1804212612'"
+          :to="link"
           class="flex items-center text-sm ml-2.5"
           active-class="text-primary font-bold"
         >
           <ElIcon class="mt-0.5"><Folder /></ElIcon>
           <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
-            <div>子项目</div>
+            <div>{{ projectPageResult?.project?.name }}</div>
           </div>
           <ElIcon class="mt-0.5"><ArrowRight /></ElIcon>
         </NuxtLink>
@@ -362,6 +362,12 @@ import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { isMobileDevice } from '~~/lib/common/helpers/utils'
 import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
 import { getAllIds } from '~~/lib/viewer/helpers/comments'
+import { useQuery, useQueryLoading } from '@vue/apollo-composable'
+import {
+  projectPageQuery,
+  latestModelsPaginationQuery,
+  latestModelsQuery
+} from '~~/lib/projects/graphql/queries'
 
 const IsMobileDevice = isMobileDevice()
 const {
@@ -383,6 +389,7 @@ const {
 // import { Share, Star, User } from '@element-plus/icons-vue'
 let lastCategoryTreeWidth = 0
 const tourStage = useTourStageState()
+const route = useRoute();
 const {
   zoomExtentsOrSelection,
   toggleProjection,
@@ -411,6 +418,21 @@ const {
 } = useInjectedViewerInterfaceState()
 
 const showTintDialog = ref(false)
+
+const projectId = computed(() => route.params.id as string)
+const link = computed(() => `/dacp/${route.params.id}`)
+const { result: projectPageResult } = useQuery(
+  projectPageQuery,
+  () => ({
+    id: projectId.value,
+    token: (route.query.token as Optional<string>) || null
+  }),
+  () => ({
+    // Custom error policy so that a failing invitedTeam resolver (due to access rights)
+    // doesn't kill the entire query
+    errorPolicy: 'all'
+  })
+)
 
 const toggleMove = () => {
   isMoveEnabled.value = !isMoveEnabled.value

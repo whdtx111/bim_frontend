@@ -16,12 +16,12 @@
                 </div>
             </template>
             <el-steps
-             :active="active"
-             align-center
-             style="width: 100%;"
-             class="page-dialog-template-step"
-             process-status="process"
-             finish-status="success">
+                style="max-width: 600px"
+                :active="active"
+                align-center
+                class="page-dialog-template-step"
+                finish-status="success"
+                >
                 <el-step title="模板信息" description="创建你的模板信息" />
                 <el-step title="定义元数据" description="创建你的模板元数据" />
                 <el-step title="搭建数据模板" description="开始搭建数据模板吧！" />
@@ -52,7 +52,7 @@
                     <el-input v-model="formValue.desc" type="textarea" placeholder="Enter" style="width: 300px;" />
                 </el-form-item>
                 <el-form-item label="创建模板人" prop="creator">
-                   <el-input v-model="formValue.creator" size="default" placeholder="Enter" style="width: 300px;"/>
+                    <el-input v-model="formValue.creator" size="default" placeholder="Enter" style="width: 300px;"/>
                 </el-form-item>
             </el-form>
             <el-table
@@ -441,7 +441,7 @@
             return { label: name, prop: name, value: name }
         });
         console.log('origin cols:', cols);
-        const info = { position: formValue.name, content: formValue.location, template: '', name: formValue.name, editor: formValue.creator };
+        const info = { position: formValue.location, content: formValue.desc, template: '', name: formValue.name, creator: formValue.creator };
         ($eventBus as any).emit('changeColumn', [{ label: '名称', prop: '名称', value: '名称' }, { label: '类别', prop: '类别', value: '类别' }, ...cols]);
         ($eventBus as any).emit('changeInfo', info);
         closeDialog();

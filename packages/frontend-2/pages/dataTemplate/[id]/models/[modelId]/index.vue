@@ -6,13 +6,13 @@
                 <div class="flex items-center">
                     <i 
                         class="iconfont icon-arrow-narrow-left cursor-pointer"
-                        style="font-size: 28px;"
+                        style="font-size: 24px;"
                         @click="handleRoute"
                     >
                     </i>
                     <span
                         class="text-lg tracking-widest ml-2 "
-                        style="font-size: 28px;"
+                        style="font-size: 24px;"
                     >
                         模板元数据表
                     </span>
@@ -26,20 +26,20 @@
                 </div>
                 <div>
                     <span class="pr-3 hover:text-primary cursor-pointer">
-                        <i class="iconfont icon-tongbu"></i>
-                        <span class="pl-1">同步数据</span>
+                        <i class="iconfont icon-tongbu align-middle" style="font-size: 24px;"></i>
+                        <span class="pl-1" style="font-size: 16px;">同步数据</span>
                     </span>
                     <span class="pr-3 hover:text-primary cursor-pointer">
-                        <i class="iconfont icon-wenjian-daoru"></i>
-                        <span class="pl-1">导入</span>
+                        <i class="iconfont icon-wenjian-daoru align-middle" style="font-size: 24px;"></i>
+                        <span class="pl-1" style="font-size: 16px;">导入</span>
                     </span>
                     <span class="pr-3 hover:text-primary cursor-pointer">
-                        <i class="iconfont icon-download-cloud"></i>
-                        <span class="pl-1">下载</span>
+                        <i class="iconfont icon-download-cloud align-middle" style="font-size: 24px;"></i>
+                        <span class="pl-1" style="font-size: 16px;">下载</span>
                     </span>
                     <span class="pr-3 hover:text-primary cursor-pointer" @click="copyUrl">
-                        <i class="iconfont icon-fenxiang-m"></i>
-                        <span class="pl-1">分享</span>
+                        <i class="iconfont icon-fenxiang-m align-middle" style="font-size: 24px;"></i>
+                        <span class="pl-1" style="font-size: 16px;">分享</span>
                     </span>
                 </div>
             </div>
@@ -49,13 +49,12 @@
                         :tabs="tabs"
                         :active="activeName"
                         @tab-change="handleTabChange"
-                        class="h-[350px]"
                         >
                         <div v-show="activeName === 'first'" style="height: calc(100% - 52px);">
                             <TemplateMenu />
                         </div>
-                        <div v-show="activeName === 'second'">
-                            bbb
+                        <div v-show="activeName === 'second'" style="height: calc(100% - 52px);">
+                            <TemplateResolve />
                         </div>
                     </MineTab>
                     <TemplatePropNew />

@@ -12,7 +12,7 @@
             :show-versions="showVersions"
             :disable-default-link="disableDefaultLinks"
             :style="`z-index: ${items.length - i};`"
-            @click="($event) => { openBox(project, item, $event) }"
+            @click="($event) =>  $emit('model-clicked', { id: item.id, e: $event })"
           />
         </div>
         <CommonEmptySearchState
@@ -28,13 +28,6 @@
           @infinite="infiniteLoad"
         />
     </div>
-    <Transition name="fade">
-      <ProjectPageModelsCardBox
-       v-if="isShowBox"
-       @close="closeBox"
-       :model="boxParams.model"
-       :project="boxParams.project"/>
-    </Transition>
   </div>
 </template>
 <script setup lang="ts">
@@ -157,7 +150,7 @@ const moreToLoad = computed(
       baseResult.value.project.models.totalCount
 )
 
-const cardClass = computed(() => isShowBox.value ? ['page-cardview-grid', 'pt-2', 'pb-20', 'px-5', 'grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-3', 'gap-3'] : ['page-cardview-grid', 'pt-2', 'pb-20', 'px-5', 'grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-4', 'gap-3'])
+const cardClass = computed(() => ['page-cardview-grid', 'pt-2', 'pb-20', 'px-5', 'grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-4', 'gap-3'])
 
 const infiniteLoad = async (state: InfiniteLoaderState) => {
   const cursor =
@@ -188,30 +181,6 @@ const calculateLoaderId = () => {
   const vars = latestModelsQueryVariables.value
   const id = JSON.stringify(vars.filter)
   infiniteLoaderId.value = id
-}
-
-const openBox = (project: any, model: any, ev: any) => {
-  if(!project || !model){
-    return;
-  }
-  if(!model.previewUrl){
-    return;
-  }
-  isShowBox.value = true;
-  boxParams.value = {
-    project,
-    model
-  }
-  emit('model-clicked', { id: model.id, e: ev })
-  console.log('model:', model, 'project:', project);
-}
-
-const closeBox = () => {
-  isShowBox.value = false;
-  boxParams.value = {
-    project: null,
-    model: null
-  }
 }
 
 watch(areQueriesLoading, (newVal) => {

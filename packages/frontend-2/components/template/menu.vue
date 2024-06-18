@@ -13,36 +13,13 @@
     </el-scrollbar>
 </template>
 <script setup lang="ts">
-    import { FetchService } from '~~/lib/server/fetch/service';
+    // import { FetchService } from '~~/lib/server/fetch/service'
     import { data } from './config.ts';
 
-    const fetchService = new FetchService();
+    // const fetchService = new FetchService();
 
-    const treeData = ref();
-
-    const templateInfo = ref({
-        position: '-',
-        content: '',
-        template: '',
-        name: '-',
-        editor: '-'
-    })
+    const treeData = ref()
 
     treeData.value = data;
     
 </script>
-<style scoped lang="scss">
-    .page-template{
-        :deep(){
-            .el-divider--horizontal{
-                margin: 0;
-            }
-            .el-scrollbar{
-                // height: initial;
-            }
-        }
-        &-attr{
-            border-top: 1px solid #eaecf0;
-        }
-    }
-</style>

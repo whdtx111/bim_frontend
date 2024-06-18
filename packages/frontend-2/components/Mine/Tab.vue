@@ -17,7 +17,7 @@
                 class="inline-block float-right text-primary cursor-pointer py-3 pr-5"
                 @click="handleTemplateDialog"
                 >
-                + 新建
+                <i class="iconfont icon-jiahao"></i> 新建
             </div>
         </div>
         <slot />
@@ -52,6 +52,7 @@
 
     const tabs = computed(() => props.tabs);
     console.log('tabs:', tabs);
+
 </script>
 <style scoped lang="scss">
     .page-minetab{

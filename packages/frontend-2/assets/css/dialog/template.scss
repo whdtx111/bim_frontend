@@ -3,7 +3,40 @@
     max-width: 80%;
     min-width: 600px;
     &-step{
-        font-family: 'PingFang Regular';
+        .is-success, .is-process{
+            .is-text{
+                border: none;
+            }    
+        }
+        .is-success{
+            .is-text{
+                background-color: rgb(240, 249, 235);
+            }
+        }
+        .is-wait{
+            .is-text{
+                background-color: rgb(244, 244, 245);
+                border-color: rgb(233, 233, 235);
+                border-width: 1px;
+            }
+        }
+        .is-process{
+            .is-text{
+                background: rgb(64, 158, 255);
+                color: #fff;
+            }
+        }
+        .el-step__line{
+            width: 80%;
+            height: 1px!important;
+            left: 60%!important;
+            right: -50%;
+        }
+        .el-step__main{
+            .is-success{
+                color: #000;
+            }
+        }
     }
     .left{
         width: 250px;

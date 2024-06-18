@@ -1,6 +1,6 @@
 <template>
     <div
-    :class="`w-full absolute z-40 flex flex-row items-center bg-white px-2 top-16 left-0 h-10 rounded-md justify-between`"
+    :class="`w-full absolute z-40 flex flex-row items-center bg-white px-2 top-14 left-0 h-10 rounded-b-md justify-between`"
     >
         <div class="flex flex-row items-center">
             <NuxtLink
@@ -28,7 +28,7 @@
                 active-class="text-primary font-bold"
             >
                 <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
-                    <div class="text-slate-500">文件在线预览</div>
+                    <div>文件在线预览</div>
                 </div>
             </NuxtLink>
         </div>

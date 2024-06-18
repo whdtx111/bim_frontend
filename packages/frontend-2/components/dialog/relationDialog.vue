@@ -26,6 +26,9 @@
           @click="(ev: Event) => handleFileRelation(ev, item)"
         />
       </div>
+      <div v-else>
+        <el-empty description="没有找到合适的模型" />
+      </div>
     </ElScrollbar>
   </LayoutDialog>
 </template>

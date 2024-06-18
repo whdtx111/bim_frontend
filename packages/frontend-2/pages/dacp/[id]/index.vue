@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="page-dacp">
     <div v-if="project">
       <ProjectsInviteBanner v-if="invite" :invite="invite" :show-stream-name="false" />
       <!-- Heading text w/ actions -->
@@ -11,7 +11,7 @@
           class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:space-x-4 flex-[3_3_0%]"
         >
           <FormButton
-            v-tippy="'交换网格/卡片视图'"
+            v-tippy="'列表视图/卡片视图'"
             color="card"
             :icon-left="
               gridOrList === GridListToggleValue.List ? Squares2X2Icon : Bars3Icon
@@ -19,7 +19,7 @@
             style="font-size: 14px"
             @click="switchView"
           >
-            切换列表视图
+            {{ gridOrList === GridListToggleValue.List ? '卡片视图' : '列表视图' }}
           </FormButton>
           <FormButton
             color="card"
@@ -27,7 +27,7 @@
             :to="allModelsRoute"
             style="font-size: 14px"
           >
-            3D视图快速查看
+            合模查看
           </FormButton>
         </div>
         <div
@@ -514,22 +514,26 @@ onMounted(() => {
 })
 </script>
 <style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: all 0.5s ease;
-}
+  .page-dacp{
+    
+    .fade-enter-active,
+    .fade-leave-active {
+      transition: all 0.5s ease;
+    }
 
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-  width: 0;
-}
-:deep() {
-  .el-divider--horizontal {
-    margin-bottom: 0px;
+    .fade-enter-from,
+    .fade-leave-to {
+      opacity: 0;
+      width: 0;
+    }
+    :deep() {
+      .el-divider--horizontal {
+        margin-bottom: 0px;
+      }
+      .el-scrollbar__wrap {
+        padding: 10px 0;
+      }
+    }
   }
-  .el-scrollbar__wrap {
-    padding: 10px 0;
-  }
-}
+
 </style>

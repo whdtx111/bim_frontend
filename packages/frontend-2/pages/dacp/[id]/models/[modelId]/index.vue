@@ -54,7 +54,7 @@
           enter-from-class="opacity-0"
           enter-active-class="transition duration-500"
         >
-          <ViewerSelectionSidebar class="z-20 pt-1" />
+          <ViewerSelectionSidebar class="z-20" />
         </Transition>
         <!-- Shows up when filters are applied for an easy return to normality -->
         <ViewerGlobalFilterReset class="z-20" />
