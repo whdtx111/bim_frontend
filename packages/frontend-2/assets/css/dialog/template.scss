@@ -16,7 +16,6 @@
         .is-wait{
             .is-text{
                 background-color: rgb(244, 244, 245);
-                border-color: rgb(233, 233, 235);
                 border-width: 1px;
             }
         }
@@ -31,6 +30,7 @@
             height: 1px!important;
             left: 60%!important;
             right: -50%;
+            border-color: rgb(233, 233, 235);
         }
         .el-step__main{
             .is-success{
@@ -39,7 +39,7 @@
         }
     }
     .left{
-        width: 250px;
+        width: 300px;
         height: 500px;
         border-radius: 10px;
         border: 1px solid #b1b3b8;

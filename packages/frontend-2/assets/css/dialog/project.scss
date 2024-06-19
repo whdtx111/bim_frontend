@@ -1,20 +1,16 @@
 .page-dialog-project{
-    width: 960px;
-    font-family: 'PingFang Regular';
+    width: auto;
     .el-dialog__header{
         padding: 15px 20px;
         margin: 0;
-        background-color: #0093FE;
-        color: #fff;
-    }
-    .el-dialog__body{
-        padding: 15px 12px 10px;
     }
     &-body{
         .page-dialog-project-left, .page-dialog-project-right{
-            height: 400px;
-            border: 1px solid rgb(217, 217, 217);
+            width: 340px;
+            height: 480px;
             margin: 0 2px;
+            border-radius: 4px;
+            background-color: #F2F4F7;
         }
         .page-dialog-project-center{
             height: 400px;
@@ -29,14 +25,13 @@
             }
         }
     }
-    &-header{
-        color: #000;
-        font-family: 'PingFang Semibold';
-    }
     &-relation{
-       width: 5em;
-       display: inline-block;
-       text-align: left; 
+       border-radius: 4px;
+       border: 1px solid #E1F3D8;
+       background-color:#F0F9EB;
+       color: #67C23A;
+       padding: 5px;
+       font-size: 10px;
     }
     &-unlocked{
         color: rgb(167, 168, 175);
@@ -59,13 +54,6 @@
             width: 8px;
             height: 8px;
             background-color: rgb(48, 147, 252);
-        }
-    }
-    &-tree{
-        .page-dialog-project-tree-item{
-            color: #000;
-            font-family: 'PingFang Regular';
-            border-bottom: 1px solid rgb(217, 217, 217);
         }
     }
 

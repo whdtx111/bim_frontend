@@ -34,15 +34,15 @@
              class="text-black flex flex-col justify-center mt-3 px-20"
              v-if="active === 0"
              >
-                <el-form-item label="模板名称" prop="name">
+                <el-form-item label="模板名称" prop="name" required>
                     <el-input v-model="formValue.name" size="default" placeholder="Enter" style="width: 300px;"/>
                 </el-form-item>
-                <el-form-item label="模板位置" prop="location">
+                <el-form-item label="模板位置" prop="location" required>
                     <el-select v-model="formValue.location" placeholder="Select" size="default" style="width: 300px;">
                         <el-option v-for="item in locations" :key="item.label" :label="item.label" :value="item.value" />
                     </el-select>
                 </el-form-item>
-                <el-form-item label="权限设置">
+                <el-form-item label="权限设置" required>
                     <el-radio-group v-model="formValue.setting">
                         <el-radio label="公开" value="public" />
                         <el-radio label="私有" value="privite" />
@@ -51,7 +51,7 @@
                 <el-form-item label="添加描述" prop="desc">
                     <el-input v-model="formValue.desc" type="textarea" placeholder="Enter" style="width: 300px;" />
                 </el-form-item>
-                <el-form-item label="创建模板人" prop="creator">
+                <el-form-item label="创建模板人" prop="creator" required>
                     <el-input v-model="formValue.creator" size="default" placeholder="Enter" style="width: 300px;"/>
                 </el-form-item>
             </el-form>
@@ -105,14 +105,14 @@
                 </el-table-column>
             </el-table>
             <div v-if="active === 2" class="flex flex-row flex-nowrap justify-between mt-2">
-                <div class="left px-2 py-3">
+                <div class="left px-2 py-3 overflow-hidden">
                     <div class="text-right">
                         <el-select
-                         v-model="wbs"
-                         placeholder="选择WBS结构"
-                         size="default"
-                         style="width: 180px;font-size: 12px;"
-                         filterable
+                            v-model="wbs"
+                            placeholder="选择WBS结构"
+                            size="default"
+                            style="width: 180px;font-size: 12px;"
+                            filterable
                          >
                             <el-option v-for="item in options" :key="item.label" :label="item.label" :value="item.value"/>
                         </el-select>    
@@ -123,9 +123,13 @@
                         node-key="id"
                         empty-text="请选择工程"
                         :default-expanded-keys="[1, 5]"
-                        style="padding: 0 10px;max-height: calc(100% - 40px);margin-top: 5px;font-family: 'PingFang Regular';"
+                        style="padding: 0 10px;max-height: calc(100% - 40px);margin-top: 5px;"
                         class="overflow-y-scroll"
-                    ></el-tree>
+                    >
+                        <template #default="scope">
+                            <div class="w-[200px] truncate" :title="scope.node.label">{{ scope.node.label }}</div>
+                        </template>
+                    </el-tree>
                 </div>
                 <div class="right py-5 relative w-full">
                     <div class="px-3 flex flex-row justify-between">
@@ -187,6 +191,8 @@
     import type { FormInstance, FormRules, ElTable } from 'element-plus'
     import "~/assets/css/dialog/template.scss";
     import { data, Tree } from "~/components/exchange/config";
+    import { list } from '~~/components/resolve/config.js';
+
 
     const props = withDefaults(
         defineProps<{
@@ -444,6 +450,7 @@
         const info = { position: formValue.location, content: formValue.desc, template: '', name: formValue.name, creator: formValue.creator };
         ($eventBus as any).emit('changeColumn', [{ label: '名称', prop: '名称', value: '名称' }, { label: '类别', prop: '类别', value: '类别' }, ...cols]);
         ($eventBus as any).emit('changeInfo', info);
+        ($eventBus as any).emit('wbs-bind', list);
         closeDialog();
     }
 

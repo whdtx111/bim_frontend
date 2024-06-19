@@ -11,7 +11,7 @@
         >
             <template #header>
                 <div class="page-dialog-prop-title">
-                    属性字段对应
+                    <p class="h5 font-semibold">属性字段对应</p>
                     <el-icon class="float-right cursor-pointer" @click="closeDialog"><Close /></el-icon>
                 </div>
             </template>
@@ -34,7 +34,7 @@
                       style="margin-left: 5px;"
                       @click="handleAddParam"></i>
                     <i
-                      class="iconfont icon-bianji page-dialog-prop-icon" 
+                      class="iconfont icon-zhongmingming page-dialog-prop-icon" 
                       style="margin-left: 1em;"
                       @click="handleUpdateParam"
                      ></i>
@@ -111,7 +111,7 @@
     const data = ref<Option[]>([]);
 
     const showParamDialog = useState('showParamDialog');
-    const paramDialogId = useState('paramDialogId');
+    const showParamPutDialog = useState('showParamPutDialog');
 
     const handleTransfer = (scope: any) => {
         console.log('scope:', scope);
@@ -129,12 +129,10 @@
 
     const handleAddParam = () => {
         showParamDialog.value = true;
-        paramDialogId.value = '';
     }
 
     const handleUpdateParam = () => {
-        showParamDialog.value = true;
-        paramDialogId.value = 'aaa';
+        showParamPutDialog.value = true;
     }
 
     // 关闭回调
@@ -161,9 +159,9 @@
         data.value = transferItem.map((item, index) => {
             return { key: index, label: item, initial: item };
         })
-        data.value = tableData.value.header.map((item: { prop: string, label: string }, index: number) => {
-            return { key: index, label: item.prop, initial: item.label }
-        })
+        // data.value = tableData.value.header.map((item: { prop: string, label: string }, index: number) => {
+        //     return { key: index, label: item.prop, initial: item.label }
+        // })
         transValue.value = tableData.value.headerChecked;
     })
 

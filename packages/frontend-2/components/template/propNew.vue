@@ -68,7 +68,10 @@
     <DialogParamDialog
       ref="paramDialog"
       v-model:paramVisible="showParamDialog"
-      :id="paramDialogId"
+    />
+    <DialogParamPutDialog
+      ref="paramPutDialog"
+      v-model:paramPutVisible="showParamPutDialog"
     />
 </template>
 <script setup lang="ts">
@@ -79,12 +82,13 @@
     const showProjectDialog = ref<boolean>(false);
 
     const showParamDialog = useState('showParamDialog', () => false);
-    const paramDialogId = useState('paramDialogId', () => '');
+    const showParamPutDialog = useState('showParamPutDialog', () => false);
 
     const metaDialog = ref();
     const propDialog = ref();
     const projectDialog = ref();
     const paramDialog = ref();
+    const paramPutDialog = ref();
 
     const templateInfo = ref({
         position: '',

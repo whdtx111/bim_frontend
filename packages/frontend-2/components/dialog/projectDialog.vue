@@ -11,49 +11,59 @@
             class="page-dialog-project"
         >
             <template #header>
-                <div class="page-dialog-project-title">
-                    工程分解结构关联
+                <div class="flex flex-row justify-between items-center">
+                    <p class="h5 font-semibold">工程分解结构关联</p>
                     <el-icon class="float-right cursor-pointer" @click="closeDialog"><Close /></el-icon>
                 </div>
             </template>
-            <div class="page-dialog-project-body flex justify-center align-center">
-                <div class="page-dialog-project-left flex-1">
+            <div class="page-dialog-project-body flex justify-between align-center">
+                <div class="page-dialog-project-left p-3">
                     <div class="page-dialog-project-item flex flex-col">
-                        <h3 style="padding: 10px 0;color: #000;">模型结构名称</h3>
+                        <div class="flex justify-between items-center">
+                            <h3 style="padding: 10px 0;color: #000;">模型结构</h3>
+                            <span>已选{{ leftCheckedCount }}个构件</span>
+                        </div>
                         <div class="flex items-center justify-between">
                             <el-input
                                 v-model="subitemName"
-                                style="width: 300px;"
+                                style="width: 100%;"
                                 placeholder="搜索名称"
+                                size="default"
                                 >
                                 <template #prefix>
                                     <el-icon class="el-input__icon"><search /></el-icon>
                                 </template>
                             </el-input>
-                            <span style="color: #000;" class="inline-block select-none cursor-pointer">
-                                <div>
+                            <!-- <span style="color: #000;" class="inline-block select-none cursor-pointer" @click="handleLeftRotate">
+                                <div :class="{ 'page-dialog-project-rotate180': isLeftCollapse, 'page-dialog-project-rotate0': !isLeftCollapse, 'inline-block': true }">
                                     <i class="iconfont icon-zhedie" style="font-size: 16px;"></i>
-                                    <span class="align-text-bottom pl-1">全部折叠</span>
                                 </div>
-                            </span>
+                                <span class="align-text-bottom pl-1">{{ isLeftCollapse ? '全部折叠' : '全部展开' }}</span>
+                            </span> -->
                         </div>
-                        <div class="flex-1 overflow-y-scroll" style="margin-top: 10px;">
-                            <h3 class="text-black">模型结构名称</h3>
-                            <div class="page-dialog-project-left-content">
-                                <el-tree
-                                    :data="leftTreeData"
-                                    node-key="id"
-                                    class="pl-3 mt-3 text-black"
-                                    show-checkbox
-                                    @check-change="handleCheckChange"
-                                    ref="leftTree"
-                                    >
-                                </el-tree>
-                            </div>
-                        </div>
+                        <el-scrollbar>
+                            <el-tree
+                                :data="leftTreeData"
+                                node-key="id"
+                                class="pl-3 py-3"
+                                style="background-color: transparent;"
+                                show-checkbox
+                                ref="leftTree"
+                                :filter-node-method="filterLeftNode"
+                                :empty-text="'未搜索到匹配结果'"
+                                @check-change="handleLeftCheck"
+                                >
+                                <template #default="scope">
+                                    <div class="flex flex-row justify-between items-center">
+                                        <div class="w-[140px] truncate" :title="scope.node.label">{{ scope.node.label }}</div>
+                                        <span class="page-dialog-project-relation" v-if="scope.node.isRelation && scope.node.isLeaf">已关联</span>
+                                    </div>
+                                </template>
+                            </el-tree>
+                        </el-scrollbar>
                     </div>
                 </div>
-                <div class="page-dialog-project-center flex flex-col justify-center items-center px-1">
+                <div class="page-dialog-project-center flex flex-col justify-center items-center px-8">
                     <div>
                         <el-button size="default" type="primary" @click="handleRelation">关联</el-button>                    
                     </div>
@@ -61,53 +71,46 @@
                         <el-button size="default" type="danger">解除</el-button>                        
                     </div>
                 </div>
-                <div class="page-dialog-project-right flex-1">
+                <div class="page-dialog-project-right p-3">
                     <div class="page-dialog-project-item flex flex-col">
-                        <h3 style="padding: 10px 0;color: #000;">工程实体分解</h3>
+                        <h3 style="padding: 10px 0;color: #000;">工程实体分解结构</h3>
                         <div class="flex items-center justify-between">
                             <el-input
                                 v-model="entityName"
-                                style="width: 300px;"
-                                placeholder="搜索名称" 
+                                style="width: 100%;"
+                                placeholder="搜索名称"
+                                size="default"
                                 >
                                 <template #prefix>
                                     <el-icon class="el-input__icon"><search /></el-icon>
                                 </template>
                             </el-input>
-                            <span style="color: #000;" class="inline-block select-none cursor-pointer" @click="handleRotate">
-                                <div :class="{ 'page-dialog-project-rotate180': isCollapse, 'page-dialog-project-rotate0': !isCollapse, 'inline-block': true }">
+                            <!-- <span style="color: #000;" class="inline-block select-none cursor-pointer" @click="handleRightRotate">
+                                <div :class="{ 'page-dialog-project-rotate180': isRightCollapse, 'page-dialog-project-rotate0': !isRightCollapse, 'inline-block': true }">
                                     <i class="iconfont icon-zhedie" style="font-size: 16px;"></i>
                                 </div>
-                                <span class="align-text-bottom pl-1">{{ isCollapse ? '全部折叠' : '全部展开' }}</span>
-                            </span>
+                                <span class="align-text-bottom pl-1">{{ isRightCollapse ? '全部折叠' : '全部展开' }}</span>
+                            </span> -->
                         </div>
-                        <div class="flex-1 overflow-y-scroll">
-                            <div class="page-dialog-project-header flex justify-between mt-2 px-8">
-                                <p>名称</p>
-                                <p>操作</p>
-                            </div>
-                            <div class="page-dialog-project-tree">
+                        <el-scrollbar>
+                            <div class="page-dialog-project-tree py-3">
                                 <el-tree
                                     :data="rightTreeData"
                                     ref="rightTree"
                                     node-key="id"
+                                    show-checkbox
+                                    style="background-color: transparent;"
+                                    :filter-node-method="filterRightNode"
+                                    :empty-text="'未搜索到匹配结果'"
                                 >
                                     <template #default="scope">
-                                        <div class="page-dialog-project-tree-item w-full flex justify-between items-center pr-8 my-1">
+                                        <div class="w-[140px] truncate">
                                             {{ scope.data.label }}
-                                            <div
-                                             class="page-dialog-project-radio mr-1 flex justify-center items-center"
-                                             @click.stop="handleRadioClick(scope)"
-                                            >
-                                                <div 
-                                                    :class="{ 'page-dialog-project-radio-checked': scope.data.checked, 'hover:cursor-pointer': true }"
-                                                ></div>
-                                            </div>
                                         </div>
                                     </template>
                                 </el-tree>
                             </div>
-                        </div>
+                        </el-scrollbar>
                     </div>
                 </div>
             </div>
@@ -126,6 +129,7 @@
         useInjectedViewerState,
         useInjectedViewer
     } from '~~/lib/viewer/composables/setup'
+import { DragRotateHandler } from "vjmap";
   
     const props = withDefaults(
         defineProps<{
@@ -160,7 +164,9 @@
     const entityName = ref<string>("");
     const activeNumber = ref<number>(-1);
     const activeTxt = ref<string>("");
-    const isCollapse = ref<boolean>(false);
+    const isLeftCollapse = ref<boolean>(false);
+    const isRightCollapse = ref<boolean>(false);
+    const leftCheckedCount = ref<number>(0);
 
     const subItem = ref<SubItem[]>(subData);
     const leftTreeData = ref<Tree[]>();
@@ -170,19 +176,6 @@
 
     const leftTree = ref();
     const rightTree = ref();
-
-    const chooseItem = (index: number) => {
-        activeNumber.value = index;
-    }
-
-    const handleItemRelation = () => {
-        if(activeNumber.value < 0){
-            return;
-        }
-        const index = activeNumber.value;
-        subItem.value[index].isRelated = false;
-        activeNumber.value = -1;
-    }
 
     // 实现单选功能
     const treeWalk = ( arr: Tree[] | any, id: string = '') => {
@@ -196,73 +189,89 @@
         }
     }
 
-    const handleRadioClick = (scope: any) => {
-        console.log('scope:', scope);
-        const treeId = scope.data.$treeNodeId;
-        treeWalk(rightTreeData.value, treeId);
-        scope.data.checked = !scope.data.checked;
-
-        const index = activeNumber.value;
-        const label = scope.data.label;
-
-        if(scope.data.checked === true){
-            subItem.value[index].isRelated = true;
-            subItem.value[index].relation = label;
-            activeTxt.value = label;
+    const parseTree = (arr: any) => {
+        const res: any = []
+        if(Array.isArray(arr)){
+            for(const item of arr){
+                const data = { ...item };
+                data.isRelation = false;
+                data.children = parseTree(data.chilren);
+                res.push(data);
+            }
         }
+        return res;
     }
 
-    const handleCheckChange = (...data: any) => {
-        // console.log('checked data:', data);
+
+    const handleLeftCheck = (...data: any) => {
+        console.log('checked data:', data);
         const node = data[0];
-        const typeNode = leftTree.value.getCheckedNodes().filter((item: any) => item.level === 'type');
+        const typeNode = leftTree.value.getCheckedNodes().filter((item: any) => item.level === 'elementId');
+        leftCheckedCount.value = typeNode?.length || 0;
         const typeGroup: any = [];
 
         console.log('typeNode:', typeNode);
-        try{
-            typeNode.map((item: any) => {
-                const [ family = '', type = '' ] = item.id?.split('|').slice(1);
-                typeGroup.push([ family, type ]);
-            })
-        }catch(e){
-            console.error('Error:', e);
-        }
+        // try{
+        //     typeNode.map((item: any) => {
+        //         const [ family = '', type = '' ] = item.id?.split('|').slice(1);
+        //         typeGroup.push([ family, type ]);
+        //     })
+        // }catch(e){
+        //     console.error('Error:', e);
+        // }
         tableCol.value = typeGroup;
     }
 
-    const handleRotate = () => {
-        isCollapse.value = !isCollapse.value;
+    const handleRightCheck = (...data: any) => {
+        const typeNode = rightTree.value.getCheckedNodes().filter((item: any) => !item.children || !item.children.length);
+        console.log('right typeNode:', typeNode);
+    }
+
+    const handleLeftRotate = () => {
+        isLeftCollapse.value = !isLeftCollapse.value;
+    }
+     
+    const handleRightRotate = () => {
+        isRightCollapse.value = !isRightCollapse.value;
     }
 
     // 将模型属性和实体关联
     const handleRelation = () => {
-        console.log('changeRow...');
-        const ft = tableCol.value;
-        const data = [];
+        const leftCheckedNode = leftTree.value.getCheckedNodes().filter((item: any) => item.level === 'elementId')
+        const rightCheckedNode = rightTree.value.getCheckedNodes().filter((item: any) => !item.children || !item.children.length);
 
-        for(const [ family, type ] of ft){
-            const pi = 3.1415;
-            const deep = Math.random() * 10 + 5
-            const r = Math.random() * 10;
-            const angle = Math.random();
-
-            data.push({ 
-                '名称': family,
-                '类别': type,
-                '桩深度': deep.toFixed(2),
-                '半径': r.toFixed(2),
-                '垂直角度': angle.toFixed(2),
-                '面积': (2 * pi * r * r + deep * pi * r * 2).toFixed(2),
-                '体积': (pi * r * r * deep).toFixed(2)
-             });
+        if(!leftCheckedNode.length || !rightCheckedNode.length){
+            return;
         }
-        ($eventBus as any).emit('changeRow', data);
+
+        rightCheckedNode.map((item: any) => {
+            item.relations = leftCheckedNode.map((item: any) => {
+                const data = item.value;
+                return data;
+            })
+        })
+
+        leftCheckedNode.map((item: any) => {
+            item.isRelation = true;
+        })
+        // console.log('leftTreeData:', leftTreeData.value, 'rightTreeData:', rightTreeData.value);
+        // ($eventBus as any).emit('changeRow', data);
     }
 
     // 关闭回调
     const closeDialog = () => {
         emit('update:projectVisible', false);
         loading.value = false;
+    }
+
+    const filterLeftNode = (val: string, data: any) => {
+        if(!val) return true;
+        return data.label.includes(val);
+    }
+
+    const filterRightNode = (val: string, data: any) => {
+        if(!val) return true;
+        return data.label.includes(val);
     }
 
     let elemntList: { [key: string]: TreeNode } = {}
@@ -310,20 +319,27 @@
     }
 
     watch(subitemName, (newVal) => {
-        if(!newVal.length || newVal.replace(/\s/g, '').length === 0){
-            subItem.value = subData;
-            return;
-        }
-        subItem.value = subData.filter(item => item.value.includes(newVal));
+        leftTree.value.filter(newVal);
     })
 
-    watch(isCollapse, (newVal) => {
-        const nodes = rightTree.value.store._getAllNodes();
+    watch(entityName, (newVal) => {
+        rightTree.value.filter(newVal);
+    })
+
+    watch(isLeftCollapse, (newVal) => {
+        const nodes = leftTree.value.store._getAllNodes();
         nodes.map((item: any) => {
             item.expanded = newVal;
         })
     })
 
+    watch(isRightCollapse, (newVal) => {
+        const nodes = rightTree.value.store._getAllNodes();
+        nodes.map((item: any) => {
+            item.expanded = newVal;
+        })
+    })
+    
     const getVisible = computed(() => props.projectVisible)
 
     const getList = async () => {
@@ -339,6 +355,7 @@
             }
         ] as any;
         getTreeList('90050e472a').then(res => {
+            console.log('Tree parse:', parseTree(res));
             leftTreeData.value = res as any;
         })
         // setTimeout(() => {

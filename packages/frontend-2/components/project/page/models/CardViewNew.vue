@@ -159,6 +159,8 @@ const items = computed(() => {
     )
 })
 
+console.log('items:', items);
+
 const itemsCount = computed(() => items.value.length)
 const moreToLoad = computed(
   () =>

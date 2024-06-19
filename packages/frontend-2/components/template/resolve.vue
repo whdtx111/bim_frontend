@@ -1,29 +1,38 @@
 <template>
-    <el-scrollbar class="w-full h-full py-2">
-        <el-tree
-            :data="treeData"
-            class="px-3 text-black tree-line"
-        >
-            <template #default="scope">
-                <div
-                    :class="['text-black']"
-                >
-                    <span>{{ scope.node.label }}</span>
-                </div>
-            </template>
-        </el-tree>
-    </el-scrollbar>
+    <div class="w-full h-full">
+        <div v-if="!treeData.length" class="w-full h-full">
+            <el-empty description="还没有关联WBS" class="mt-40"/>
+        </div>
+        <el-scrollbar class="w-full h-full py-2" v-else>
+            <el-tree
+                :data="treeData"
+                class="px-3 text-black tree-line"
+            >
+                <template #default="scope">
+                    <div
+                        :class="['text-black']"
+                    >
+                        <span>{{ scope.node.label }}</span>
+                    </div>
+                </template>
+            </el-tree>
+        </el-scrollbar>
+    </div>
+ 
 </template>
 <script setup lang="ts">
     import { FetchService } from '~~/lib/server/fetch/service';
-    import { data } from './config.ts';
-    import { list } from '~~/components/resolve/config.js';
 
     const fetchService = new FetchService();
+    const { $eventBus } = useNuxtApp();
 
-    const treeData = ref()
+    const treeData = ref([])
 
-    treeData.value = list;
+    onMounted(() => {
+        ($eventBus as any).on('wbs-bind', (data: any) => {
+            treeData.value = data;
+        })
+    });
     
 </script>
 <style lang="scss" scoped>

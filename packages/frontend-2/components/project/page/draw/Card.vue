@@ -171,11 +171,11 @@ const nameVisible = ref(false)
 const toolTip = ref();
 
 const models = inject('models')
-console.log('draw models:', models)
 
 const getModels = computed(() => models?.value)
 
 const drawing = computed(() => props.draw)
+console.log('card drawing:', drawing)
 
 const linkModels = computed(() => {
   const { objectId } = drawing.value

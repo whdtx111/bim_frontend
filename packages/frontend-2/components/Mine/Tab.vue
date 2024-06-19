@@ -1,5 +1,5 @@
 <template>
-    <div class="page-minetab w-[20%] bg-white min-w-[320px]">
+    <div class="page-minetab w-[20%] bg-white min-w-[320px] h-full">
         <div class="page-minetab-nav">
             <div class="inline-flex flex-row">
                 <div 
@@ -56,7 +56,7 @@
 </script>
 <style scoped lang="scss">
     .page-minetab{
-        height: calc(100% - 420px);
+        // height: calc(100% - 420px);
         .active{
             color: #157dec;
             border-bottom: 3px solid #157dec;

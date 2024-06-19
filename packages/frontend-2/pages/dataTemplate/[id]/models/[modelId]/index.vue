@@ -57,7 +57,6 @@
                             <TemplateResolve />
                         </div>
                     </MineTab>
-                    <TemplatePropNew />
                 </div>
                 <div class="flex-1"></div>
             </div>
