@@ -69,6 +69,7 @@ const drawTool = ref(null)
 const isMapReady = ref(false)
 const curAction = ref('free')
 const backgroundColor = ref('#111E3B')
+const route = useRoute()
 
 provide('getMap', () => map.value)
 
@@ -84,12 +85,6 @@ const props = defineProps({
 })
 const mapContainer = ref(null)
 
-function extractValueFromCurrentUrl() {
-  const url = window.location.href // 获取当前页面的URL
-  const regex = /\/dacp\/([^\/]+)\/models/ // 匹配 /dacp/ 和 /models/ 之间的任意字符但不包含斜杠
-  const match = url.match(regex)
-  return match ? match[1] : null // 如果匹配成功，返回捕获组
-}
 const switchMap = async (one) => {
   await map.value.switchMap(
     {
@@ -135,21 +130,55 @@ const LinkageData = async (svc) => {
   }
 }
 
-onMounted(async () => {
-  let env = {}
-  const projectId = extractValueFromCurrentUrl()
+watch(
+  () => route.params.modelId,
+  async (newModelId, oldModelId) => {
+    if (newModelId !== oldModelId) {
+      await reFreshDwgList()
 
+      if (!map.value) {
+        await initVj()
+      }
+      await switchMap(selectedOption.value)
+    }
+  }
+)
+
+const reFreshDwgList = async () => {
+  const projectId = route.params.id
+  const modelString = route.params.modelId
+  const modelIds = modelString.split(',')
   //pinia的本地存储有问题  先每次拉取吧
   const list = await dwgList({ projectId })
-  app.projectDwgList = list.data.map((item) => {
-    return {
-      label: item.name,
-      value: item.mapId,
-      detail: item.detail
-    }
-  })
 
+  app.projectDwgList = list.data
+    .filter((x) => {
+      if (x.objectId && x.objectId.length > 0) {
+        for (const modelId of modelIds) {
+          if (x.objectId.includes(modelId)) {
+            return true
+          }
+        }
+      }
+      return false
+    })
+    .map((item) => {
+      return {
+        label: item.name,
+        value: item.mapId,
+        detail: item.detail
+      }
+    })
   if (app.projectDwgList.length === 0) {
+    selectedOption.value = null
+    if (map.value) {
+      map.value.remove()
+    }
+    if (mapService.value) {
+      mapService.value = null
+    }
+    vjData.value.map = null
+    isMapReady.value = false
     return
   }
   if (props.mapId) {
@@ -157,6 +186,11 @@ onMounted(async () => {
   } else {
     selectedOption.value = app.projectDwgList[0].value
   }
+}
+
+const initVj = async () => {
+  const projectId = route.params.id
+  let env = {}
   env = {
     serviceUrl: app.serviceUrl,
     accessToken: app.accessToken,
@@ -181,7 +215,6 @@ onMounted(async () => {
     console.error(res.error)
     return
   }
-
   const mapExtent = vjmap.GeoBounds.fromString(res.bounds)
   const prj = new vjmap.GeoProjection(mapExtent)
 
@@ -222,7 +255,6 @@ onMounted(async () => {
     toolTipInstance.mount(toolTipElement)
     popup.setLngLat(e.lngLat).setDOMContent(toolTipElement).addTo(newMap)
   })
-
   drawTool.value = useDrawTool(newMap)
   newMap.setMenu((event) => {
     console.log('indexEvent', event.originalEvent)
@@ -312,10 +344,14 @@ onMounted(async () => {
     })
   })
   await LinkageData()
-
   emitter.on('refreshVjmap', () => {
     newMap.resize()
   })
+}
+
+onMounted(async () => {
+  await reFreshDwgList()
+  await initVj()
 })
 
 onUnmounted(() => {
