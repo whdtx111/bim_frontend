@@ -27,8 +27,8 @@ const DefaultSelectionExtensionOptions = {
     roughness: 1,
     metalness: 0,
     vertexColors: false,
-    lineWeight: 1,
-    stencilOutlines: true,
+    lineWeight: 0,
+    stencilOutlines: false,
     pointSize: 4
   },
   testMaterialData: {
@@ -38,8 +38,8 @@ const DefaultSelectionExtensionOptions = {
     roughness: 1,
     metalness: 0,
     vertexColors: false,
-    lineWeight: 1,
-    stencilOutlines: true,
+    lineWeight: 0,
+    stencilOutlines: false,
     pointSize: 4
   },
   hideMaterialData: {

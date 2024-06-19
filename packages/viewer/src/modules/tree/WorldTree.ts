@@ -43,8 +43,6 @@ export class WorldTree {
       console.error(`WorldTree not initialised`)
       return null
     }
-    console.log(subtreeId)
-
     const renderTreeRoot = subtreeId ? this.findSubtree(subtreeId) : this.root
 
     const subtreeRootId = renderTreeRoot.model.id

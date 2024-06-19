@@ -112,6 +112,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   public step: number
   public beforeCentre: Vector3
   public recordPointV3
+  public recordTransfrom
 
   private _enabled = false
   public get enabled() {
@@ -731,41 +732,150 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     //TODO:debug点位
     else
       return {
-        point1: { x: 98.15106318313029, y: 39.37971433038426, z: -3.360488176345825 },
-        point2: { x: 44.263498540374194, y: 75.1334514385721, z: -3.360488176345818 }
+        point1: { x: 137.9322833470345, y: 9.232085108107526, z: -1.5129094123840474 },
+        point2: { x: 10.164872512633224, y: 96.28264954592831, z: -1.512909412384019 }
       }
   }
 
-  public reveiveV2FromVjmap(point1, point2) {
+  public receiveV2FromVjmap(point1, point2) {
     this.recordPointV3 = this.getTwoSelectPointV3()
     if (!point1 && !point2) {
-      point1 = new Vector2(10, 10)
+      point1 = new Vector2(-10, 10)
       point2 = new Vector2(10, -10)
+    } else {
+      point1 = new Vector2(point1.x, point1.y)
+      point2 = new Vector2(point2.x, point2.y)
     }
+    let verticalNumber = 0
     const modelPoint1 = new Vector2()
     const modelPoint2 = new Vector2()
     const modelPoint1V3 = this.recordPointV3.point1
     const modelPoint2V3 = this.recordPointV3.point2
-    let modelθ = 0
     switch (this.clipDirection) {
       case 'top' || 'bottom':
-        new Vector2(modelPoint1V3.x, modelPoint1V3.y).copy(modelPoint1)
-        new Vector2(modelPoint2V3.x, modelPoint2V3.y).copy(modelPoint2)
+        modelPoint1.copy(new Vector2(modelPoint1V3.x, modelPoint1V3.y))
+        modelPoint2.copy(new Vector2(modelPoint2V3.x, modelPoint2V3.y))
+        verticalNumber = modelPoint1V3.z
         break
       case 'front' || 'back':
-        new Vector2(modelPoint1V3.x, modelPoint1V3.z).copy(modelPoint1)
-        new Vector2(modelPoint2V3.x, modelPoint2V3.z).copy(modelPoint2)
+        modelPoint1.copy(new Vector2(modelPoint2V3.x, modelPoint2V3.z))
+        modelPoint2.copy(new Vector2(modelPoint2V3.x, modelPoint2V3.z))
+        verticalNumber = modelPoint1V3.y
         break
       case 'right' || 'left':
-        new Vector2(modelPoint1V3.y, modelPoint1V3.z).copy(modelPoint1)
-        new Vector2(modelPoint2V3.y, modelPoint2V3.z).copy(modelPoint2)
+        modelPoint1.copy(new Vector2(modelPoint2V3.y, modelPoint2V3.z))
+        modelPoint2.copy(new Vector2(modelPoint2V3.y, modelPoint2V3.z))
+        verticalNumber = modelPoint1V3.x
         break
     }
 
-    modelθ =
-      Math.atan2(modelPoint1V3.y - modelPoint2V3.y, modelPoint1V3.x - modelPoint2V3.x) *
+    const vjmapDistance = point1.distanceTo(point2)
+    const modelDistance = modelPoint1.distanceTo(modelPoint2)
+    const _scale = modelDistance / vjmapDistance
+
+    point1.copy(new Vector2(point1.x * _scale, point1.y * _scale))
+    point2.copy(new Vector2(point2.x * _scale, point2.y * _scale))
+
+    const modelθ =
+      Math.atan2(modelPoint1.y - modelPoint2.y, modelPoint1.x - modelPoint2.x) *
       (180 / Math.PI)
 
-    console.log(modelθ)
+    const vjmapθ =
+      Math.atan2(point1.y - point2.y, point1.x - point2.x) * (180 / Math.PI)
+    const midpoint = this.getMidpoint(point1, point2)
+    const newPoint1 = this.rotatePointAroundCenter(point1, midpoint, modelθ - vjmapθ)
+    const newPoint2 = this.rotatePointAroundCenter(point2, midpoint, modelθ - vjmapθ)
+
+    const newPointTheta =
+      Math.atan2(newPoint1.y - newPoint2.y, newPoint1.x - newPoint2.x) * (180 / Math.PI)
+
+    const offsetX = modelPoint1.x - newPoint1.x
+    const offsetY = modelPoint1.y - newPoint1.y
+    newPoint1.add(new Vector2(offsetX, offsetY))
+    newPoint2.add(new Vector2(offsetX, offsetY))
+
+    this.recordTransfrom = {
+      scale: _scale,
+      theta: modelθ - vjmapθ,
+      offsetX,
+      offsetY,
+      midpoint,
+      clipDirection: this.clipDirection,
+      verticalNumber
+    }
+
+    console.log(newPoint1, newPoint2, newPointTheta)
+    console.log(modelθ, vjmapθ)
+    console.log(modelPoint1, modelPoint2)
+    console.log(this.recordTransfrom)
+  }
+
+  recevieV2ToZoom(receivePoint) {
+    const point = new Vector2(receivePoint.x, receivePoint.y)
+    point.copy(
+      new Vector2(
+        point.x * this.recordTransfrom.scale,
+        point.y * this.recordTransfrom.scale
+      )
+    )
+    const newPoint = this.rotatePointAroundCenter(
+      point,
+      this.recordTransfrom.midpoint,
+      this.recordTransfrom.theta
+    )
+    newPoint.add(
+      new Vector2(this.recordTransfrom.offsetX, this.recordTransfrom.offsetY)
+    )
+
+    const newPointV3 = new Vector3()
+    switch (this.clipDirection) {
+      case 'top' || 'bottom':
+        newPointV3.copy(
+          new Vector3(newPoint.x, newPoint.y, this.recordTransfrom.verticalNumber)
+        )
+        break
+      case 'front' || 'back':
+        newPointV3.copy(
+          new Vector3(newPoint.x, this.recordTransfrom.verticalNumber, newPoint.y)
+        )
+        break
+      case 'right' || 'left':
+        newPointV3.copy(
+          new Vector3(this.recordTransfrom.verticalNumber, newPoint.x, newPoint.y)
+        )
+        break
+    }
+    console.log(newPointV3)
+    this.cameraProvider.controls.setLookAt(
+      newPointV3.x + 3,
+      newPointV3.y + 3,
+      newPointV3.z + 3,
+      newPointV3.x,
+      newPointV3.y,
+      newPointV3.z,
+      true
+    )
+  }
+
+  rotatePointAroundCenter(point, center, thetaDegrees) {
+    // 将角度转换为弧度
+    const thetaRadians = thetaDegrees * (Math.PI / 180)
+
+    // 计算相对于中心点的坐标
+    const dx = point.x - center.x
+    const dy = point.y - center.y
+
+    // 使用旋转矩阵计算新的相对于中心点的坐标
+    const newDx = dx * Math.cos(thetaRadians) - dy * Math.sin(thetaRadians)
+    const newDy = dx * Math.sin(thetaRadians) + dy * Math.cos(thetaRadians)
+
+    // 返回旋转后相对于原坐标系的坐标
+    return new Vector2(newDx + center.x, newDy + center.y)
+  }
+  getMidpoint(pointA, pointB) {
+    return {
+      x: (pointA.x + pointB.x) / 2,
+      y: (pointA.y + pointB.y) / 2
+    }
   }
 }
