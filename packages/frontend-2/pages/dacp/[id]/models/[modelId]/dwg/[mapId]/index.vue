@@ -7,7 +7,7 @@
           enter-from-class="opacity-0"
           enter-active-class="transition duration-1000"
         >
-          <ViewerControls class="z-20" :split="!isSplit" />
+          <ViewerControls class="z-20" :split="!isSplit" :preview="true" />
         </Transition>
         <!-- <Transition
           enter-from-class="opacity-0"

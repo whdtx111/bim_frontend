@@ -34,7 +34,8 @@
         >
           <ElIcon class="mt-0.5"><View /></ElIcon>
           <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
-            <div>模型查看器</div>
+            <div v-if="props.preview">文件预览</div>
+            <div v-else>模型查看器</div>
           </div>
         </NuxtLink>
       </div>
@@ -143,7 +144,7 @@
         <!-- TODO: direct add comment -->
         <!-- <ViewerCommentsDirectAddComment v-show="activeControl === 'comments'" /> -->
         <ViewerControlsButtonToggle
-          v-if="!IsMobileDevice"
+          v-if="!IsMobileDevice && !preview"
           v-tippy="'显示 / 隐藏图纸'"
           :active="tourStage.isShowDWG"
           @click="clickIsShowDWG()"
@@ -377,9 +378,11 @@ const route = useRoute()
 const props = withDefaults(
   defineProps<{
     split: boolean
+    preview: boolean
   }>(),
   {
-    split: false
+    split: false,
+    preview: false
   }
 )
 
