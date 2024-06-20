@@ -244,6 +244,8 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     this.controls?.setSize(0.75)
     this.display.add(this.controls)
     this.setDirection('top')
+    console.log(1111)
+
     this.controls?.addEventListener('change', this._draggingChangeHandler.bind(this))
     this.controls?.addEventListener('dragging-changed', (event) => {
       if (!this.display.visible) return
@@ -487,7 +489,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
 
   public toggle() {
     this.setBox(this.viewer.getRenderer().boxFromObjects([]))
-    this.setDirection('top')
+    this.setDirection('left')
     this.enabled = !this._enabled
   }
 
@@ -732,8 +734,8 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     //TODO:debug点位
     else
       return {
-        point1: { x: 137.9322833470345, y: 9.232085108107526, z: -1.5129094123840474 },
-        point2: { x: 10.164872512633224, y: 96.28264954592831, z: -1.512909412384019 }
+        point1: { x: -5.82901619456418, y: 6.50105094909668, z: -0.07977993918848547 },
+        point2: { x: 9.944105317778137, y: 6.501050949096683, z: 8.433361327975586 }
       }
   }
 
@@ -751,22 +753,19 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     const modelPoint2 = new Vector2()
     const modelPoint1V3 = this.recordPointV3.point1
     const modelPoint2V3 = this.recordPointV3.point2
-    switch (this.clipDirection) {
-      case 'top' || 'bottom':
-        modelPoint1.copy(new Vector2(modelPoint1V3.x, modelPoint1V3.y))
-        modelPoint2.copy(new Vector2(modelPoint2V3.x, modelPoint2V3.y))
-        verticalNumber = modelPoint1V3.z
-        break
-      case 'front' || 'back':
-        modelPoint1.copy(new Vector2(modelPoint2V3.x, modelPoint2V3.z))
-        modelPoint2.copy(new Vector2(modelPoint2V3.x, modelPoint2V3.z))
-        verticalNumber = modelPoint1V3.y
-        break
-      case 'right' || 'left':
-        modelPoint1.copy(new Vector2(modelPoint2V3.y, modelPoint2V3.z))
-        modelPoint2.copy(new Vector2(modelPoint2V3.y, modelPoint2V3.z))
-        verticalNumber = modelPoint1V3.x
-        break
+
+    if (this.clipDirection === 'top' || this.clipDirection === 'bottom') {
+      modelPoint1.copy(new Vector2(modelPoint1V3.x, modelPoint1V3.y))
+      modelPoint2.copy(new Vector2(modelPoint2V3.x, modelPoint2V3.y))
+      verticalNumber = modelPoint1V3.z
+    } else if (this.clipDirection === 'front' || this.clipDirection === 'back') {
+      modelPoint1.copy(new Vector2(modelPoint1V3.y, modelPoint1V3.z))
+      modelPoint2.copy(new Vector2(modelPoint2V3.y, modelPoint2V3.z))
+      verticalNumber = modelPoint1V3.x
+    } else if (this.clipDirection === 'right' || this.clipDirection === 'left') {
+      modelPoint1.copy(new Vector2(modelPoint1V3.x, modelPoint1V3.z))
+      modelPoint2.copy(new Vector2(modelPoint2V3.x, modelPoint2V3.z))
+      verticalNumber = modelPoint1V3.y
     }
 
     const vjmapDistance = point1.distanceTo(point2)
@@ -786,9 +785,6 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     const newPoint1 = this.rotatePointAroundCenter(point1, midpoint, modelθ - vjmapθ)
     const newPoint2 = this.rotatePointAroundCenter(point2, midpoint, modelθ - vjmapθ)
 
-    const newPointTheta =
-      Math.atan2(newPoint1.y - newPoint2.y, newPoint1.x - newPoint2.x) * (180 / Math.PI)
-
     const offsetX = modelPoint1.x - newPoint1.x
     const offsetY = modelPoint1.y - newPoint1.y
     newPoint1.add(new Vector2(offsetX, offsetY))
@@ -803,14 +799,9 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       clipDirection: this.clipDirection,
       verticalNumber
     }
-
-    console.log(newPoint1, newPoint2, newPointTheta)
-    console.log(modelθ, vjmapθ)
-    console.log(modelPoint1, modelPoint2)
-    console.log(this.recordTransfrom)
   }
 
-  recevieV2ToZoom(receivePoint) {
+  public recevieV2ToZoom(receivePoint) {
     const point = new Vector2(receivePoint.x, receivePoint.y)
     point.copy(
       new Vector2(
@@ -828,24 +819,21 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     )
 
     const newPointV3 = new Vector3()
-    switch (this.clipDirection) {
-      case 'top' || 'bottom':
-        newPointV3.copy(
-          new Vector3(newPoint.x, newPoint.y, this.recordTransfrom.verticalNumber)
-        )
-        break
-      case 'front' || 'back':
-        newPointV3.copy(
-          new Vector3(newPoint.x, this.recordTransfrom.verticalNumber, newPoint.y)
-        )
-        break
-      case 'right' || 'left':
-        newPointV3.copy(
-          new Vector3(this.recordTransfrom.verticalNumber, newPoint.x, newPoint.y)
-        )
-        break
+
+    if (this.clipDirection === 'top' || this.clipDirection === 'bottom') {
+      newPointV3.copy(
+        new Vector3(newPoint.x, newPoint.y, this.recordTransfrom.verticalNumber)
+      )
+    } else if (this.clipDirection === 'front' || this.clipDirection === 'back') {
+      newPointV3.copy(
+        new Vector3(this.recordTransfrom.verticalNumber, newPoint.x, newPoint.y)
+      )
+    } else if (this.clipDirection === 'right' || this.clipDirection === 'left') {
+      newPointV3.copy(
+        new Vector3(newPoint.x, this.recordTransfrom.verticalNumber, newPoint.y)
+      )
     }
-    console.log(newPointV3)
+
     this.cameraProvider.controls.setLookAt(
       newPointV3.x + 3,
       newPointV3.y + 3,
