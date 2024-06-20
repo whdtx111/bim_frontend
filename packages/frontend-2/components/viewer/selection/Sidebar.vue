@@ -5,7 +5,7 @@
     :style="{
       width: categoryTreeWidth + 'px',
       bottom: tourStage.isShowTable
-        ? tableHeight + 0 + 'px'
+        ? tableHeight + 20 + 'px'
         : IsMobileDevice
         ? '280px'
         : '0px',
@@ -148,6 +148,7 @@ import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composa
 import { uniqWith } from 'lodash-es'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { isMobileDevice } from '~~/lib/common/helpers/utils'
+import { emitter } from '#vjmap/utils/ui'
 
 const tourState = useTourStageState()
 const IsMobileDevice = isMobileDevice()
@@ -214,6 +215,7 @@ const doResize = (event: MouseEvent) => {
 const stopResize = () => {
   document.documentElement.removeEventListener('mousemove', doResize)
   document.documentElement.removeEventListener('mouseup', stopResize)
+  emitter.emit('refreshVjmap')
 }
 
 const objectsUniqueByAppId = computed(() => {

@@ -270,6 +270,7 @@ export type InjectableViewerState = Readonly<{
     viewerBusy: WritableComputedRef<boolean>
     selection: Ref<Nullable<Vector3>>
     categoryTreeWidth: Ref<number>
+    vjWidth: Ref<number>
     revitData: Ref<{
       id2RevitId: { [key: string]: number }
       revitId2Id: { [key: number]: { envelop: string; id: string } }
@@ -869,6 +870,7 @@ function setupInterfaceState(
   const explodeFactor = ref(0)
   const selection = ref(null as Nullable<Vector3>)
   const categoryTreeWidth = ref(220)
+  const vjWidth = ref(50)
   const minattributeHeight = ref(48)
   const attributeHeight = ref(248)
   const tableHeight = ref(240)
@@ -924,6 +926,7 @@ function setupInterfaceState(
       decomposeObjectIds,
       revitData,
       categoryTreeWidth,
+      vjWidth,
       attributeHeight,
       minattributeHeight,
       tableHeight,

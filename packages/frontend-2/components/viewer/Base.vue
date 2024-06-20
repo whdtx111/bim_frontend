@@ -15,6 +15,9 @@ import {
   useInjectedViewer,
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
+const {
+  ui: { vjWidth }
+} = useInjectedViewerState()
 import { ViewerEvent } from '@speckle/viewer'
 import { isNonNullable } from '~~/lib/common/helpers/utils'
 import { emitter } from '#vjmap/utils/ui'
@@ -62,11 +65,20 @@ const onRightClick = () => {
 }
 const halfStyle = ref({ width: '100%' })
 
+emitter.on('refresh3DView', () => {
+  halfStyle.value = { width: String(100 - vjWidth.value) + 'vw' }
+  nextTick(() => {
+    viewer.resize()
+  })
+})
+
 watch(
   () => tourStage.value.isShowDWG,
   (newValue) => {
     vjShow.value = newValue
-    halfStyle.value = newValue ? { width: '51%' } : { width: '100%' }
+    halfStyle.value = newValue
+      ? { width: String(100 - vjWidth.value) + 'vw' }
+      : { width: '100vw' }
     nextTick(() => {
       // if (vjData.value.map) {
       //   // console.log('bounds', vjData.value.map.getBounds())

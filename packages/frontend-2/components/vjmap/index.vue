@@ -1,32 +1,38 @@
 <template>
   <div>
-    <div v-if="!props.mapId">
-      <ElSelect
-        v-model="selectedOption"
-        placeholder="Select"
-        size="small"
-        style="width: 140px"
-        class="switch-btn"
-        @change="switchMap"
-      >
-        <ElOption
-          v-for="item in app.projectDwgList"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
-        />
-      </ElSelect>
-      <div class="color-btn">
-        <span class="color-label">背景改色</span>
-        <ElColorPicker v-model="backgroundColor" @change="switchBackgroundColor" />
-      </div>
-    </div>
     <div
       id="map-container"
       ref="mapContainer"
       class="vjmapgis-map"
-      :style="{ background: backgroundColor, width: props.width }"
-    />
+      :style="{
+        background: backgroundColor,
+        width: `calc(${vjWidth}vw - ${categoryTreeWidth}px)`,
+        right: categoryTreeWidth + 'px'
+      }"
+    >
+      <div v-if="!props.mapId">
+        <ElSelect
+          v-model="selectedOption"
+          placeholder="Select"
+          size="small"
+          style="width: 140px"
+          class="switch-btn"
+          @change="switchMap"
+        >
+          <ElOption
+            v-for="item in app.projectDwgList"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </ElSelect>
+        <div class="color-btn">
+          <span class="color-label">背景改色</span>
+          <ElColorPicker v-model="backgroundColor" @change="switchBackgroundColor" />
+        </div>
+      </div>
+      <div id="xxxxxx" class="dwg-resizer" @mousedown="startResize"></div>
+    </div>
     <div v-if="isMapReady" style="z-index: 2" class="mapui">
       <SideBar v-if="curAction == 'free'"></SideBar>
       <AnnoBar v-if="curAction == 'annotataion'"></AnnoBar>
@@ -47,9 +53,6 @@ import SideBar from '#vjmap/views/MapUI/SideBar.vue'
 import AnnoBar from '#vjmap/views/MapUI/AnnoBar.vue'
 import { useAppStore } from '#vjmap/store/app'
 import { dwgList } from '~~/lib/auth/services/model'
-
-const app = useAppStore()
-
 import {
   useInjectedViewer,
   useInjectedViewerState
@@ -58,8 +61,10 @@ import { useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 const { setSelectionFromObjectIds } = useSelectionUtilities()
 
 const {
-  ui: { vjData, revitData }
+  ui: { vjData, revitData, categoryTreeWidth, vjWidth }
 } = useInjectedViewerState()
+const app = useAppStore()
+
 const { instance: viewer } = useInjectedViewer()
 const map = ref(null)
 const mapService = ref(null)
@@ -261,7 +266,6 @@ const initVj = async () => {
     return new vjmap.ContextMenu({
       event: event.originalEvent,
       theme: 'light', //light
-      width: '250px',
       items: [
         {
           label: '联动',
@@ -389,21 +393,63 @@ const getRevitElementId = (jsonString) => {
   } catch (error) {}
   return -1
 }
+
+const startWidth = ref(0)
+const startX = ref(0)
+const MAX_VJ_WIDTH = 60
+const MIN_VJ_WIDTH = 20
+
+const startResize = (event) => {
+  const viewportWidth = window.innerWidth // 获取视口宽度
+  startX.value = (event.pageX / viewportWidth) * 100 // 转换初始X为vw
+  startWidth.value = vjWidth.value // startWidth使用vw，直接赋值
+  document.documentElement.addEventListener('mousemove', doResize)
+  document.documentElement.addEventListener('mouseup', stopResize)
+}
+
+const doResize = (event) => {
+  window.getSelection()?.removeAllRanges()
+
+  const viewportWidth = window.innerWidth // 获取视口宽度
+  const currentX = (event.pageX / viewportWidth) * 100 // 当前鼠标位置转换为vw
+  const diffVw = currentX - startX.value // 计算vw单位下的差值
+
+  let newWidthVw = startWidth.value - diffVw // 使用vw单位计算新宽度
+  const realMax = MAX_VJ_WIDTH + (categoryTreeWidth.value / viewportWidth) * 100
+  //实际宽度要减去右侧的 right
+  const realMin = MIN_VJ_WIDTH + (categoryTreeWidth.value / viewportWidth) * 100
+  //实际宽度要减去右侧的 right
+
+  // 应用最大宽度限制
+  if (newWidthVw > realMax) {
+    newWidthVw = realMax
+  } else if (newWidthVw < realMin) {
+    newWidthVw = realMin // 添加最小宽度限制
+  }
+
+  vjWidth.value = newWidthVw // 直接更新vjWidth为新的vw值
+}
+
+const stopResize = () => {
+  document.documentElement.removeEventListener('mousemove', doResize)
+  document.documentElement.removeEventListener('mouseup', stopResize)
+  emitter.emit('refreshVjmap') // 触发更新视图或数据的事件
+  emitter.emit('refresh3DView')
+}
 </script>
 
 <style scoped>
 #map-container {
-  height: 88vh;
-  margin-top: 110px;
-  margin-right: 10px;
+  height: 89.6vh;
+  margin-top: 98px;
   float: right;
   background: #022b4f;
 }
 
 .switch-btn {
   position: absolute;
-  top: 120px;
-  left: 51vw;
+  top: 10px;
+  left: 20px;
   z-index: 990;
 }
 
@@ -412,8 +458,8 @@ const getRevitElementId = (jsonString) => {
   background-color: white; /* 设置白色背景 */
   border-radius: 4px; /* 圆角边框 */
   padding-bottom: 1px;
-  top: 120px;
-  left: 61vw;
+  top: 9px;
+  left: 170px;
   z-index: 990;
 }
 
@@ -423,5 +469,15 @@ const getRevitElementId = (jsonString) => {
   color: #606266;
   padding: 3px 2px;
   margin: 0 1px 2px 4px; /* 根据需要调整内边距 */
+}
+
+.dwg-resizer {
+  width: 7px; /* Width of the resizer */
+  height: 100%;
+  background-color: darkgray;
+  cursor: col-resize; /* Cursor changes to indicate resizing */
+  order: 1; /* Place the resizer on the left side */
+  z-index: 999;
+  position: absolute;
 }
 </style>
