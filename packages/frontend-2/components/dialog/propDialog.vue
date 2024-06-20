@@ -10,9 +10,9 @@
             class="page-dialog-prop"
         >
             <template #header>
-                <div class="page-dialog-prop-title">
+                <div class="page-dialog-prop-title flex flex-row flex-nowrap justify-between items-center">
                     <p class="h5 font-semibold">属性字段对应</p>
-                    <el-icon class="float-right cursor-pointer" @click="closeDialog"><Close /></el-icon>
+                    <el-icon class="cursor-pointer" @click="closeDialog"><Close /></el-icon>
                 </div>
             </template>
             <div class="page-dialog-prop-container">
@@ -30,14 +30,21 @@
                 </div>
                 <div>
                     <i 
-                      class="iconfont icon-tianjiawenjianjia page-dialog-prop-icon"
+                      class="iconfont icon-tianjiawenjianjia cursor-pointer hover:text-primary"
                       style="margin-left: 5px;"
+                      title="新增属性"
                       @click="handleAddParam"></i>
                     <i
-                      class="iconfont icon-zhongmingming page-dialog-prop-icon" 
+                      :class="['iconfont', 'icon-zhongmingming', checkedCount === 1 ? 'cursor-pointer' : 'cursor-not-allowed', checkedCount === 1 ? 'hover:text-primary' : '']" 
                       style="margin-left: 1em;"
+                      title="修改属性"
                       @click="handleUpdateParam"
                      ></i>
+                    <i 
+                      :class="['iconfont', 'icon-FolderRemove', checkedCount >= 1 ? 'cursor-pointer' : 'cursor-not-allowed', checkedCount === 1 ? 'hover:text-primary' : '']"
+                      style="margin-left: 1em;"
+                      title="删除属性"
+                      @click="handleDelParam"></i>
                 </div>
                 <div style="margin-top: 5px;">
                     <el-transfer
@@ -48,6 +55,8 @@
                         class="page-dialog-prop-transfer"
                         :titles="['所有属性', '预选字段']"
                         @change="handleChange"
+                        @left-check-change="handleLeftCheck"
+                        @right-check-change="handleRightCheck"
                     >
                         <template #default="scope">
                             <div class="page-dialog-prop-transferItem">
@@ -89,6 +98,8 @@
 
     let rightOptions: string[] | number[] = [];
 
+    let leftChecked = ref([]), rightChecked = ref([]);
+
     const transferItem = [
         'Absoptance',
         'Assembly Code', 
@@ -127,12 +138,39 @@
         console.log(value, direction, movedKeys)
     }
 
+    const handleLeftCheck = (...data: any) => {
+        leftChecked.value = toRaw(data[0]) || [];
+        console.log('leftChecked:', leftChecked);
+    }
+
+    const handleRightCheck = (...data: any) => {
+        rightChecked.value = toRaw(data[0]) || [];
+        console.log('rightChecked:', rightChecked);
+    }
+
+    const checkedCount = computed(() => leftChecked.value.length + rightChecked.value.length);
+
     const handleAddParam = () => {
         showParamDialog.value = true;
     }
 
     const handleUpdateParam = () => {
+        if(checkedCount.value !== 1){
+            return;
+        }
         showParamPutDialog.value = true;
+    }
+
+    const handleDelParam = () => {
+        if(checkedCount.value < 1){
+            return;
+        }        
+        const delIndex: number[] = [ ...leftChecked.value, ...rightChecked.value ].sort((a, b) => b - a);
+        data.value = data.value.filter((item: any, index: number) => {
+            return !delIndex.includes(index);
+        })
+        leftChecked.value = [];
+        rightChecked.value = [];
     }
 
     // 关闭回调

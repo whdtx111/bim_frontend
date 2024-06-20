@@ -3,46 +3,138 @@ export const useWbsContext = () => useState('wbsContext', () => ({
         {
             id: 0,
             label: '地基',
+            classify: 'category',
             children: [
                 {
                     label: '地基',
-                    name: 'child-1'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '地基',
+                            classify: 'type',
+                            children: [
+                                {
+                                    label: '0#台-1桩基',
+                                    classify: 'element'
+                                },
+                                {
+                                    label: '0#台-2桩基',
+                                    classify: 'element'
+                                },
+                                {
+                                    label: '0#台-3桩基',
+                                    classify: 'element'
+                                },
+                                {
+                                    label: '0#台-4桩基',
+                                    classify: 'element'
+                                },
+                                {
+                                    label: '0#台-5桩基',
+                                    classify: 'element'
+                                },                                                                                                
+                            ]
+                        }
+                    ]
                 }
             ]
         },
         {
             id: 1,
             label: '基坑',
+            classify: 'category',
             children: [
                 {
                     label: '基坑',
-                    name: 'child-2'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '基坑',
+                            classify: 'type',
+                            children: [
+
+                            ]
+                        }
+                    ]
                 }
             ]
         },
         {
             id: 2,
             label: '交通桥段',
+            classify: 'category',
             children: [
                 {
                     label: '底板桩基',
-                    name: 'child-3'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '灌注桩',
+                            classify: 'type',
+                            children: [
+
+                            ]
+                        },
+                        {
+                            label: '水泥搅拌桩',
+                            classify: 'type',
+                            children: [
+
+                            ]
+                        }
+                    ]
                 },
                 {
                     label: '基坑',
-                    name: 'child-4'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '基坑',
+                            classify: 'type',
+                            children: [
+
+                            ]
+                        }
+                    ]
                 },
                 {
                     label: '闸桥下部结构',
-                    name: 'child-5'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '闸桥下部结构',
+                            classify: 'type',
+                            children: [
+
+                            ]
+                        }
+                    ]
                 },
                 {
                     label: '闸桥空心板',
-                    name: 'child-6'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '闸桥空心板',
+                            classify: 'type',
+                            children: [
+
+                            ]
+                        }
+                    ]
                 },
                 {
                     label: '闸桥桥面附属',
-                    name: 'child-7'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '闸桥桥面附属',
+                            classify: 'type',
+                            children: [
+
+                            ]
+                        }
+                    ]
                 }
             ]
         },
@@ -52,23 +144,69 @@ export const useWbsContext = () => useState('wbsContext', () => ({
             children: [
                 {
                     label: '桩基础',
-                    name: 'child-8'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '灌注桩',
+                            classify: 'type',
+                            children: [
+
+                            ]
+                        },
+                        {
+                            label: '水泥搅拌桩',
+                            classify: 'type',
+                            children: [
+
+                            ]
+                        }
+                    ]
                 },
                 {
                     label: '基坑',
-                    name: 'child-9'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '基坑',
+                            classify: 'type',
+                            children: [
+
+                            ]
+                        }
+                    ]
                 },
                 {
                     label: '闸室下部结构（主体结构）',
-                    name: 'child-10'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '闸室下部结构（主体结构）',
+                            classify: 'type',
+                            children: []
+                        }
+                    ]
                 },
                 {
                     label: '闸室下部结构（金属结构、机电）',
-                    name: 'child-11'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '闸室下部结构（金属结构、机电）',
+                            classify: 'type',
+                            children: []
+                        }
+                    ]
                 },
                 {
                     label: '闸桥上部结构',
-                    name: 'child-12'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '闸桥上部结构',
+                            classify: 'type',
+                            children: []
+                        }
+                    ]
                 }
             ]
         },
@@ -78,15 +216,41 @@ export const useWbsContext = () => useState('wbsContext', () => ({
             children: [
                 {
                     label: '桩基础',
-                    name: 'child-13'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: 'PHC',
+                            classify: 'type',
+                            children: []
+                        },
+                        {
+                            label: '水泥搅拌桩',
+                            classify: 'type',
+                            children: []
+                        }
+                    ]
                 },
                 {
                     label: '基坑',
-                    name: 'child-14'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '基坑',
+                            classify: 'type',
+                            children: []
+                        }
+                    ]
                 },
                 {
                     label: '混凝土底板及挡墙结构',
-                    name: 'child-15'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '混凝土底板及挡墙结构',
+                            classify: 'type',
+                            children: []
+                        }
+                    ]
                 }
             ]
         },
@@ -96,15 +260,41 @@ export const useWbsContext = () => useState('wbsContext', () => ({
             children: [
                 {
                     label: '桩基础',
-                    name: 'child-16'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '灌注桩',
+                            classify: 'type',
+                            children: []
+                        },
+                        {
+                            label: '联体搅拌桩',
+                            classify: 'type',
+                            children: []
+                        }
+                    ]
                 },
                 {
                     label: '基坑',
-                    name: 'child-17'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '基坑',
+                            classify: 'type',
+                            children: []
+                        }
+                    ]
                 },
                 {
                     label: '翼墙底板及翼墙结构',
-                    name: 'child-18'
+                    classify: 'family',
+                    children: [
+                        {
+                            label: '翼墙底板及翼墙结构',
+                            classify: 'type',
+                            children: []
+                        }
+                    ]
                 }
             ]
         }

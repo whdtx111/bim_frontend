@@ -35,7 +35,7 @@
                     </div>
                 </div>
                 <el-table
-                 :data="originAddAttr"
+                 :data="tableData"
                  style="width: 100%;margin-top: 10px;"
                  ref="multipleTableRef"
                  @selection-change="handleSelectionChange"
@@ -64,8 +64,10 @@
 
 <script setup lang="ts">
     import type { FormInstance, FormRules, ElTable } from 'element-plus'
+    import _ from 'lodash-es';
     import "~/assets/css/dialog/template.scss";
     import { data, Tree } from "~/components/exchange/config";
+import { CommonModelSelectorModelFragmentDoc } from '~~/lib/common/generated/gql/graphql';
 
     const props = withDefaults(
         defineProps<{
@@ -84,8 +86,10 @@
 
     const loading = ref<boolean>(false);
     const dictVisible = ref<boolean>(false);
-    const category = ref('');
+    const category = ref<string>('');
+    const search = ref<string>('');
     const multipleSelection = reactive<any>([])
+    const tableData = ref<any>([]);
 
     const multipleTableRef = ref()
 
@@ -227,6 +231,10 @@
         closeDialog();
     }
 
+    watch(search, (newVal) => {
+        tableData.value = originAddAttr.filter((item: any) => item.name.includes(newVal));
+    })
+
     const openDialog = () => {
         toggleSelection([ originAddAttr[0], originAddAttr[1], originAddAttr[2], originAddAttr[3], originAddAttr[5] ])
     }
@@ -234,6 +242,6 @@
     const getVisible = computed(() => props.dictVisible)
 
     onMounted(() => {
-
+        tableData.value = originAddAttr;
     })
 </script>

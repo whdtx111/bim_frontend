@@ -11,6 +11,9 @@
                 <template #default="scope">
                     <div
                         :class="['text-black']"
+                        :title="scope.node.label"
+                        v-if="scope.node.data.classify !== 'element'"
+                        @click="handleNode(scope)"
                     >
                         <span>{{ scope.node.label }}</span>
                     </div>
@@ -27,6 +30,10 @@
     const { $eventBus } = useNuxtApp();
 
     const treeData = ref([])
+
+    const handleNode = (scope: any) => {
+        console.log('scope:', scope);
+    }
 
     onMounted(() => {
         ($eventBus as any).on('wbs-bind', (data: any) => {

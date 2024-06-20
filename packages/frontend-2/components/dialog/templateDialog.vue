@@ -10,9 +10,9 @@
             class="page-dialog-template"
         >
             <template #header>
-                <div class="page-dialog-template-title">
-                    <span style="font-family: 'PingFang PC';">新建模板表</span>
-                    <el-icon class="float-right cursor-pointer" @click="closeDialog"><Close /></el-icon>
+                <div class="page-dialog-template-title flex flex-row flex-wrap justify-between items-center">
+                    <span>新建模板表</span>
+                    <el-icon class="cursor-pointer" @click="closeDialog"><Close /></el-icon>
                 </div>
             </template>
             <el-steps
@@ -117,19 +117,20 @@
                             <el-option v-for="item in options" :key="item.label" :label="item.label" :value="item.value"/>
                         </el-select>    
                     </div>
-                    <el-tree
-                        :data="treeData"
-                        ref="tree"
-                        node-key="id"
-                        empty-text="请选择工程"
-                        :default-expanded-keys="[1, 5]"
-                        style="padding: 0 10px;max-height: calc(100% - 40px);margin-top: 5px;"
-                        class="overflow-y-scroll"
-                    >
-                        <template #default="scope">
-                            <div class="w-[200px] truncate" :title="scope.node.label">{{ scope.node.label }}</div>
-                        </template>
-                    </el-tree>
+                    <el-scrollbar>
+                        <el-tree
+                            :data="treeData"
+                            ref="tree"
+                            node-key="id"
+                            empty-text="请选择工程"
+                            :default-expanded-keys="[1, 5]"
+                            style="padding: 0 10px;max-height: calc(100% - 40px);margin-top: 5px;"
+                        >
+                            <template #default="scope">
+                                <div class="w-[200px] truncate" :title="scope.node.label">{{ scope.node.label }}</div>
+                            </template>
+                        </el-tree>
+                    </el-scrollbar>
                 </div>
                 <div class="right py-5 relative w-full">
                     <div class="px-3 flex flex-row justify-between">
@@ -435,7 +436,6 @@
     }
 
     const handleFinish = () => {
-        active.value = 0;
         ElMessage({
             type: 'success',
             message: '数据模板创建成功！'
@@ -450,8 +450,11 @@
         const info = { position: formValue.location, content: formValue.desc, template: '', name: formValue.name, creator: formValue.creator };
         ($eventBus as any).emit('changeColumn', [{ label: '名称', prop: '名称', value: '名称' }, { label: '类别', prop: '类别', value: '类别' }, ...cols]);
         ($eventBus as any).emit('changeInfo', info);
-        ($eventBus as any).emit('wbs-bind', list);
+        ($eventBus as any).emit('wbs-bind', treeData.value);
         closeDialog();
+        setTimeout(() => {
+            active.value = 0;
+        }, 0.5 * 1000)
     }
 
     const handleEdit = (scope: any) => {

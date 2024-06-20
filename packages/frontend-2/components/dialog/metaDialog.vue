@@ -11,9 +11,9 @@
             class="page-dialog-meta"
         >
             <template #header>
-                <div class="page-dialog-meta-title">
-                    模板元数据定义
-                    <el-icon class="float-right cursor-pointer" @click="closeDialog"><Close /></el-icon>
+                <div class="page-dialog-meta-title flex flex-row flex-nowrap justify-between items-center">
+                    <p class="h5 font-semibold">模板元数据定义</p>
+                    <el-icon class="cursor-pointer" @click="closeDialog"><Close /></el-icon>
                 </div>
             </template>
             <div class="page-dialog-meta-table">

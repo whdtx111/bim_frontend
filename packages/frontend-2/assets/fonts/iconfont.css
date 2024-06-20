@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 4468658 */
-  src: url('iconfont.woff2?t=1718353518622') format('woff2'),
-       url('iconfont.woff?t=1718353518622') format('woff'),
-       url('iconfont.ttf?t=1718353518622') format('truetype');
+  src: url('iconfont.woff2?t=1718867204740') format('woff2'),
+       url('iconfont.woff?t=1718867204740') format('woff'),
+       url('iconfont.ttf?t=1718867204740') format('truetype');
 }
 
 .iconfont {
@@ -13,12 +13,20 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-.icon-folder-open-color:before {
-  content: "\e60a";
+.icon-FolderRemove:before {
+  content: "\e60f";
 }
 
-.icon-folder-open-color1:before {
-  content: "\e609";
+.icon-FolderAdd:before {
+  content: "\e60d";
+}
+
+.icon-edit:before {
+  content: "\e60c";
+}
+
+.icon-folder-open-color:before {
+  content: "\e60a";
 }
 
 .icon-tongbu:before {

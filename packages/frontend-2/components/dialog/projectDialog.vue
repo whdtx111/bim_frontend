@@ -13,7 +13,7 @@
             <template #header>
                 <div class="flex flex-row justify-between items-center">
                     <p class="h5 font-semibold">工程分解结构关联</p>
-                    <el-icon class="float-right cursor-pointer" @click="closeDialog"><Close /></el-icon>
+                    <el-icon class="cursor-pointer" @click="closeDialog"><Close /></el-icon>
                 </div>
             </template>
             <div class="page-dialog-project-body flex justify-between align-center">

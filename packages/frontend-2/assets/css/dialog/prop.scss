@@ -28,12 +28,6 @@
         align-items: center;
         margin: 5px 0px 10px;
     }
-    &-icon{
-        cursor: pointer;
-        &:hover{
-            color: #0093FE;
-        }
-    }
     &-transfer{
         label.el-checkbox.el-checkbox--small{
                 height: 40px;
@@ -46,7 +40,6 @@
         }
         .page-dialog-prop-transferItem{
             color: #000;
-            font-family: 'PingFang Regular';
             font-size: 16px;
         }
     }
