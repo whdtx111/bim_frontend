@@ -6,6 +6,7 @@
     <ClientOnly>
       <Vjmap v-show="vjShow"></Vjmap>
       <ViewerRightButton ref="rightButton" />
+      <ViewerRelatedDrawing ref = "relatedDrawRef"/>
     </ClientOnly>
   </div>
 </template>
@@ -20,10 +21,11 @@ const {
 } = useInjectedViewerState()
 import { ViewerEvent } from '@speckle/viewer'
 import { isNonNullable } from '~~/lib/common/helpers/utils'
-import { emitter } from '#vjmap/utils/ui'
+import { emitter ,showConfirm} from '#vjmap/utils/ui'
 
 const rendererparent = ref<HTMLElement>()
 const rightButton = ref()
+const relatedDrawRef = ref()
 const tourStage = useTourStageState()
 
 const {
@@ -72,9 +74,14 @@ emitter.on('refresh3DView', () => {
   })
 })
 
+const handleUnRelatedPop = async () => {
+  await showConfirm('请先手动完成图模定位',`未关联图纸和模型`,'去关联')
+  relatedDrawRef.value.handleOpen()
+}
 watch(
   () => tourStage.value.isShowDWG,
   (newValue) => {
+    handleUnRelatedPop()
     vjShow.value = newValue
     halfStyle.value = newValue
       ? { width: String(100 - vjWidth.value) + 'vw' }

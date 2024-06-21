@@ -239,6 +239,12 @@ const initVj = async () => {
   newMap.attach(svc, prj)
   await newMap.onLoad()
 
+  //地图点击监听
+  handleMapClick(newMap)
+
+  //鼠标移动显示位置
+  //handleMapMoveShowPoint(newMap)
+
   const popup = new vjmap.Popup({ offset: 15 })
 
   newMap.enableVectorLayerHoverHighlight(async (eventName, feature, layer, e) => {
@@ -351,6 +357,36 @@ const initVj = async () => {
   emitter.on('refreshVjmap', () => {
     newMap.resize()
   })
+}
+
+const handleMapClick = (newMap) => {
+  newMap.on('click', (mapMouseEvent) => {
+    //鼠标单击点坐标
+    const { lngLat, point } = mapMouseEvent
+    if (newMap.getMarkers().length < 2) {
+      const marker = new vjmap.Marker()
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      marker.setLngLat(lngLat).addTo(newMap)
+    }
+    console.log('map.getMarkers()', newMap.getMarkers())
+    //viewer.diagramModelLinkage.selection.enabled = false
+    viewer.diagramModelLinkage.toggle()
+    viewer.diagramModelLinkage.setDirection('top');
+    viewer.diagramModelLinkage.initSelectPoint()
+
+    if (newMap.getMarkers().length === 2) {
+      const [point1, point2] = newMap.getMarkers()
+
+      debugger
+      viewer.diagramModelLinkage.reveiveV2FromVjmap(newMap.fromLngLat(point1._lngLat), newMap.fromLngLat(point2._lngLat))
+    }
+
+  })
+}
+
+const handleMapMoveShowPoint = (newMap) => {
+// 鼠标移动显示坐标位置控件
+  newMap.addControl(new vjmap.MousePositionControl({ showZoom: true }))
 }
 
 onMounted(async () => {
