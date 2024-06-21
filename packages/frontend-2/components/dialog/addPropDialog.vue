@@ -23,59 +23,60 @@
                 :model="formValue"
                 class="mt-5 w-full px-3"
                 label-width="auto" 
+                size="default"
                 >
                 <el-row :gutter="24">
                     <el-col :span="12">
                         <el-form-item label="属性名称" required>
-                            <el-input style="width: 100%;" size="default" v-model="formValue.name" placeholder="输入名称"/>
+                            <el-input style="width: 100%;" v-model="formValue.name" placeholder="输入名称"/>
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="版本">
-                            <el-input style="width: 100%;" size="default" v-model="formValue.version" placeholder="输入版本" />
+                            <el-input style="width: 100%;" v-model="formValue.version" placeholder="输入版本" />
                         </el-form-item>
                     </el-col>
                 </el-row>
                 <el-row :gutter="24">
                     <el-col :span="12">
                         <el-form-item label="属性描述" required>
-                            <el-input style="width: 100%;" size="default" v-model="formValue.name" placeholder="添加一段描述"/>
+                            <el-input style="width: 100%;" v-model="formValue.desc" placeholder="添加一段描述"/>
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="属性分类" required>
-                            <el-input style="width: 100%;" size="default" v-model="formValue.version" placeholder="选择属性分类" />
+                            <el-input style="width: 100%;" v-model="formValue.category" placeholder="选择属性分类" />
                         </el-form-item>
                     </el-col>
                 </el-row>
                 <el-row :gutter="24">
                     <el-col :span="12">
                         <el-form-item label="单位" required>
-                            <el-input style="width: 100%;" size="default" v-model="formValue.name" placeholder="添加一段描述"/>
+                            <el-input style="width: 100%;" v-model="formValue.unit" placeholder="添加一段描述"/>
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="数据类型" required>
-                            <el-input style="width: 100%;" size="default" v-model="formValue.version" placeholder="选择数据类型" />
+                            <el-input style="width: 100%;" v-model="formValue.version" placeholder="选择数据类型" />
                         </el-form-item>
                     </el-col>
                 </el-row>
                 <el-row :gutter="24">
                     <el-col :span="12">
                         <el-form-item label="BIM软件数据" required>
-                            <el-input style="width: 100%;" size="default" v-model="formValue.name" placeholder="添加一段描述"/>
+                            <el-input style="width: 100%;" v-model="formValue.bim" placeholder="添加一段描述"/>
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="参数类型" required>
-                            <el-input style="width: 100%;" size="default" v-model="formValue.version" placeholder="选择参数类型" />
+                            <el-input style="width: 100%;" v-model="formValue.version" placeholder="选择参数类型" />
                         </el-form-item>
                     </el-col>
                 </el-row>
                 <el-row :gutter="24">
                     <el-col :span="12">
                         <el-form-item label="参数组" required>
-                            <el-input style="width: 100%;" size="default" v-model="formValue.name" placeholder="添加一段描述"/>
+                            <el-input style="width: 100%;" v-model="formValue.name" placeholder="添加一段描述"/>
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -83,7 +84,7 @@
                 <el-row :gutter="24" style="margin-top: 18px;">
                     <el-col :span="12">
                         <el-form-item label="属性值" required>
-                            <el-input style="width: 100%;" size="default" v-model="formValue.name" placeholder="输入属性值"/>
+                            <el-input style="width: 100%;" v-model="formValue.value" placeholder="输入属性值"/>
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -117,6 +118,10 @@
     const formValue = reactive({
         name: '',
         version: '',
+        desc: '',
+        category: '',
+        unit: '',
+        bim: '',
         level: ''
     });
 
