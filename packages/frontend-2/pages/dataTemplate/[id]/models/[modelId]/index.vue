@@ -58,6 +58,11 @@
                         </div>
                     </MineTab>
                 </div>
+                <TemplatePart
+                    class="w-[20%] max-w-[320px] bg-white h-full"
+                    @part-show="handlePartShow"
+                    @prop-show="handlePropShow"
+                    />
                 <div class="flex-1"></div>
             </div>
         <!-- <el-tabs
@@ -82,6 +87,14 @@
         </el-tabs> -->
         </div>
     </div>
+    <DialogPartDialog
+        ref="partDialog"
+        v-model:part-visible="partVisible"
+    />
+    <DialogAddPropDialog
+        ref="addPropDialog"
+        v-model:addProp-visible="addPropVisible"
+    />
 </template>
 <script setup lang="ts">
     import { useClipboard } from '@vueuse/core'
@@ -96,7 +109,6 @@
     } from '~~/lib/projects/graphql/queries'
     import { Optional } from '@speckle/shared'
     import { FetchService } from '~~/lib/server/fetch/service'
-import { TemplateProp } from '~~/.nuxt/components'
 
     definePageMeta({
         layout: 'fullscreen'
@@ -139,8 +151,12 @@ import { TemplateProp } from '~~/.nuxt/components'
         }
     )
 
+    const partDialog = ref();
+    const addPropDialog = ref();
     
     const tableSpecies = ref('梁统计表');
+    const partVisible = ref<boolean>(false);
+    const addPropVisible = ref<boolean>(false);
 
     const activeName = ref('first');
     const tabs = ref<TabItem[]>([
@@ -161,6 +177,14 @@ import { TemplateProp } from '~~/.nuxt/components'
             message: '分享链接已复制，即可一键粘贴分享',
             type: 'success'
         })
+    }
+
+    const handlePartShow = () => {
+        partVisible.value = true;
+    }
+
+    const handlePropShow = () => {
+        addPropVisible.value = true;
     }
 
     const handleTabChange = (val: string) => {

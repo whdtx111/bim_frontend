@@ -1,5 +1,5 @@
 <template>
-    <div class="w-full h-full">
+    <div class="w-full h-full overflow-hidden">
         <div v-if="!treeData.length" class="w-full h-full">
             <el-empty description="还没有关联WBS" class="mt-40"/>
         </div>
@@ -7,13 +7,14 @@
             <el-tree
                 :data="treeData"
                 class="px-3 text-black tree-line"
+                node-key="id"
+                @node-click="handleNodeClick"
+                :default-expanded-keys="[0]"
             >
                 <template #default="scope">
                     <div
-                        :class="['text-black']"
+                        :class="['text-black', 'w-[160px]', 'truncate']"
                         :title="scope.node.label"
-                        v-if="scope.node.data.classify !== 'element'"
-                        @click="handleNode(scope)"
                     >
                         <span>{{ scope.node.label }}</span>
                     </div>
@@ -21,7 +22,6 @@
             </el-tree>
         </el-scrollbar>
     </div>
- 
 </template>
 <script setup lang="ts">
     import { FetchService } from '~~/lib/server/fetch/service';
@@ -31,8 +31,24 @@
 
     const treeData = ref([])
 
-    const handleNode = (scope: any) => {
-        console.log('scope:', scope);
+    let allFamilyNodes: any = [];
+    
+    const getAllTypeNodes = (arr: any = []) => {
+        if(Array.isArray(arr)){
+            for(const item of arr){
+                if(item.classify === 'family'){
+                    allFamilyNodes.push(item);
+                }
+                getAllTypeNodes(item.children);
+            }
+        }
+    }
+
+    const handleNodeClick = (...data: any) => {
+        getAllTypeNodes([toRaw(data[0])]);
+        console.log('allFamilyNodes:', allFamilyNodes);
+        ($eventBus as any).emit('partTree-change', allFamilyNodes)
+        allFamilyNodes = [];
     }
 
     onMounted(() => {
@@ -54,6 +70,12 @@
         }
         .el-tree-node__content{
             padding-left: 0!important;
+        }
+        .is-current > .el-tree-node__content{
+            background-color: #ecf5ff;
+            span{
+                color: #157dec;
+            }
         }
         // 竖线
         .el-tree-node::before {
