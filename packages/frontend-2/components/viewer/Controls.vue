@@ -371,6 +371,7 @@ import {
   latestModelsPaginationQuery,
   latestModelsQuery
 } from '~~/lib/projects/graphql/queries'
+
 import mitt from 'mitt'
 
 const emitter = mitt()
@@ -399,6 +400,7 @@ const IsMobileDevice = isMobileDevice()
 const {
   ui: {
     categoryTreeWidth,
+    vjWidth,
     tableHeight,
     treeData,
     isMeasure,
@@ -657,7 +659,7 @@ const styleComputed = computed(() => {
 
 const styleBottom = computed(() => {
   return {
-    left: tourStage.value.isShowDWG ? '25%' : '50%',
+    left: tourStage.value.isShowDWG ? String((100 - vjWidth.value) / 2) + 'vw' : '50vw',
     bottom: tourStage.value.isShowTable ? tableHeight.value + 10 + 'px' : '60px'
   }
 })

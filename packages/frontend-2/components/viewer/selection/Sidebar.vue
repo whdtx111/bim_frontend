@@ -5,7 +5,7 @@
     :style="{
       width: categoryTreeWidth + 'px',
       bottom: tourStage.isShowTable
-        ? tableHeight + 20 + 'px'
+        ? tableHeight + 0 + 'px'
         : IsMobileDevice
         ? '280px'
         : '0px',

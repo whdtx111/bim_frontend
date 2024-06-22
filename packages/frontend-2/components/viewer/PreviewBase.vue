@@ -3,6 +3,9 @@
     <div @contextmenu="onContextMenu($event)">
       <div ref="rendererparent" class="absolute w-full h-full" :style="halfStyle"></div>
     </div>
+    <ClientOnly>
+      <ViewerRightButton ref="rightButton" />
+    </ClientOnly>
   </div>
 </template>
 
@@ -12,7 +15,7 @@ import {
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
 import { ViewerEvent } from '@speckle/viewer'
-import { isNonNullable } from '~~/lib/common/helpers/utils'
+import { emitter } from '#vjmap/utils/ui'
 
 const rendererparent = ref<HTMLElement>()
 const rightButton = ref()
@@ -27,7 +30,7 @@ const {
 const {
   ui: {
     filters: { selectedObjects },
-    vjData
+    vjWidth
   }
 } = useInjectedViewerState()
 const selectIds = computed(() => selectedObjects.value.map((obj) => String(obj.id)))
@@ -54,24 +57,14 @@ const onRightClick = () => {
       ids
     })
 }
-const halfStyle = ref({ width: '100%' })
+const halfStyle = ref({ width: '100vw' })
 
-watch(
-  () => tourStage.value.isShowDWG,
-  (newValue) => {
-    halfStyle.value = newValue ? { width: '51%' } : { width: '100%' }
-    nextTick(() => {
-      if (vjData.value.map) {
-        // console.log('bounds', vjData.value.map.getBounds())
-        vjData.value.map.resize()
-      }
-      viewer.resize()
-      //每次进来三维切到俯视图
-      viewer.cameraController.setViewCanonical('top', true)
-    })
-  },
-  { immediate: false }
-)
+emitter.on('refresh3DView', () => {
+  halfStyle.value = { width: String(100 - vjWidth.value) + 'vw' }
+  nextTick(() => {
+    viewer.resize()
+  })
+})
 
 onMounted(async () => {
   if (!process.client) return
