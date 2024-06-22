@@ -19,10 +19,10 @@
           <div
             v-if="isSplit"
             class="inline-block h-full special-gradient relative"
-            :style="{ width: `calc(${leftWidth}%)` }"
+            :style="{ width: `calc(${100 - rightWidth}%)` }"
           >
             <template v-if="isBind">
-              <ViewerPreviewBase />
+              <ViewerPreviewBase :right-width="rightWidth" />
               <!-- 左侧按钮 -->
 
               <Transition
@@ -79,11 +79,13 @@
           </Transition>
           <div
             class="h-full relative inline-flex flex-row"
-            :style="{ width: `calc(${100 - leftWidth}%)` }"
+            :style="{ width: `calc(${rightWidth}%)` }"
           >
+            <div v-if="isSplit" class="dwg-resizer" @mousedown="startResize"></div>
+
             <div
               class="absolute z-40 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[7.2rem]"
-              style="left: 40px"
+              style="left: 15px"
             >
               <ViewerControlsButtonToggle
                 v-for="(item, index) in activeControl"
@@ -98,7 +100,7 @@
               class="inline-block w-full h-full special-gradient"
               :style="{ width: `calc(100% - 7px)` }"
             >
-              <ViewerFile :file-id="fileId" />
+              <ViewerFile :file-id="fileId" :right-width="rightWidth" />
             </div>
           </div>
         </div>
@@ -109,13 +111,11 @@
   </ViewerPostSetupWrapper>
 </template>
 <script setup lang="ts">
+import { emitter } from '#vjmap/utils/ui'
+
 import { graphql } from '~~/lib/common/generated/gql'
-import { useQuery, useQueryLoading } from '@vue/apollo-composable'
-import {
-  projectPageQuery,
-  latestModelsPaginationQuery,
-  latestModelsQuery
-} from '~~/lib/projects/graphql/queries'
+import { useQuery } from '@vue/apollo-composable'
+import { projectPageQuery } from '~~/lib/projects/graphql/queries'
 import { useSetupViewer } from '~~/lib/viewer/composables/setup'
 import { Optional } from '@speckle/shared'
 import { useMixpanel } from '~~/lib/core/composables/mp'
@@ -141,7 +141,12 @@ interface ActiveControl {
 }
 
 const navActive = useState('navActive')
-const tourState = useTourStageState()
+
+const startWidth = ref(0)
+const startX = ref(0)
+const MAX_VJ_WIDTH = 80
+const MIN_VJ_WIDTH = 40
+const rightWidth = ref(100)
 
 definePageMeta({
   layout: 'viewer',
@@ -154,7 +159,6 @@ definePageMeta({
 const route = useRoute()
 const fetchService = new FetchService()
 
-const leftWidth = ref<number>(50)
 const isSplit = ref<boolean>(false)
 const isBind = ref<boolean>(false)
 const isOpen = ref<boolean>(false)
@@ -188,13 +192,13 @@ const { result: projectPageResult } = useQuery(
 )
 
 const activeControl = ref<ActiveControl[]>([
-  {
-    id: 1,
-    name: 'draw',
-    isActive: true,
-    tippy: '文档',
-    icon: 'icon-documentation-files'
-  },
+  // {
+  //   id: 1,
+  //   name: 'draw',
+  //   isActive: true,
+  //   tippy: '文档',
+  //   icon: 'icon-documentation-files'
+  // },
   {
     id: 2,
     name: 'split',
@@ -203,6 +207,9 @@ const activeControl = ref<ActiveControl[]>([
     icon: 'icon-split-screen',
     cb() {
       isSplit.value = !isSplit.value
+      nextTick(() => {
+        emitter.emit('refresh3DView')
+      })
     }
   }
 ])
@@ -258,11 +265,9 @@ watch(
   isSplit,
   (newVal) => {
     if (newVal === false) {
-      // tourState.value.isShowDWG = true;
-      leftWidth.value = 0
+      rightWidth.value = 100
     } else {
-      leftWidth.value = 50
-      // tourState.value.isShowDWG = false;
+      rightWidth.value = 50
     }
   },
   { immediate: true }
@@ -299,6 +304,39 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
 })
+
+const startResize = (event) => {
+  const viewportWidth = window.innerWidth // 获取视口宽度
+  startX.value = (event.pageX / viewportWidth) * 100 // 转换初始X为vw
+  startWidth.value = rightWidth.value // startWidth使用vw，直接赋值
+  document.documentElement.addEventListener('mousemove', doResize)
+  document.documentElement.addEventListener('mouseup', stopResize)
+}
+
+const doResize = (event) => {
+  window.getSelection()?.removeAllRanges()
+
+  const viewportWidth = window.innerWidth // 获取视口宽度
+  const currentX = (event.pageX / viewportWidth) * 100 // 当前鼠标位置转换为vw
+  const diffVw = currentX - startX.value // 计算vw单位下的差值
+
+  let newWidthVw = startWidth.value - diffVw // 使用vw单位计算新宽度
+
+  // 应用最大宽度限制
+  if (newWidthVw > MAX_VJ_WIDTH) {
+    newWidthVw = MAX_VJ_WIDTH
+  } else if (newWidthVw < MIN_VJ_WIDTH) {
+    newWidthVw = MIN_VJ_WIDTH // 添加最小宽度限制
+  }
+  rightWidth.value = newWidthVw // 直接更新vjWidth为新的vw值
+}
+
+const stopResize = () => {
+  document.documentElement.removeEventListener('mousemove', doResize)
+  document.documentElement.removeEventListener('mouseup', stopResize)
+  emitter.emit('refresh3DView')
+  emitter.emit('refreshOnlyOffice')
+}
 </script>
 <style lang="scss" scoped>
 .resizer {
@@ -320,5 +358,16 @@ onUnmounted(() => {
 .fade-leave-to {
   opacity: 0;
   width: 0;
+}
+
+.dwg-resizer {
+  width: 6px; /* Width of the resizer */
+  height: 100%;
+  margin-left: -5px;
+  background-color: darkgray;
+  cursor: col-resize; /* Cursor changes to indicate resizing */
+  order: 1; /* Place the resizer on the left side */
+  z-index: 1;
+  position: absolute;
 }
 </style>

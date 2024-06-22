@@ -656,10 +656,21 @@ const styleComputed = computed(() => {
     right: right < 0 ? 0 : right + 'px'
   }
 })
+watch(
+  () => vjWidth.value,
+  (newWidth, oldWidth) => {
+    console.log(tourStage.value.isShowDWG)
+    console.log('vjWidth:', newWidth)
+  },
+  { immediate: true }
+)
 
 const styleBottom = computed(() => {
   return {
-    left: tourStage.value.isShowDWG ? String((100 - vjWidth.value) / 2) + 'vw' : '50vw',
+    left:
+      tourStage.value.isShowDWG || props.preview
+        ? String((100 - vjWidth.value) / 2) + 'vw'
+        : '50vw',
     bottom: tourStage.value.isShowTable ? tableHeight.value + 10 + 'px' : '60px'
   }
 })

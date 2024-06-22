@@ -35,6 +35,13 @@ const {
 } = useInjectedViewerState()
 const selectIds = computed(() => selectedObjects.value.map((obj) => String(obj.id)))
 
+const props = defineProps({
+  rightWidth: {
+    type: Number,
+    default: 50
+  }
+})
+
 let currentRightClick = {
   x: 0,
   y: 0
@@ -60,7 +67,7 @@ const onRightClick = () => {
 const halfStyle = ref({ width: '100vw' })
 
 emitter.on('refresh3DView', () => {
-  halfStyle.value = { width: String(100 - vjWidth.value) + 'vw' }
+  halfStyle.value = { width: String(100 - props.rightWidth) + 'vw' }
   nextTick(() => {
     viewer.resize()
   })

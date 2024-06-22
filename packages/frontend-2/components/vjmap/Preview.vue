@@ -11,8 +11,8 @@ export default {
       required: true
     },
     width: {
-      type: String,
-      default: '49vw' // 提供一个默认值
+      type: Number,
+      default: null // 提供一个默认值
     }
   }
 }
