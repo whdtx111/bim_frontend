@@ -4,6 +4,7 @@
             v-model="getVisible"
             append-to-body
             align-center
+            @open="openDialog"
             @close="closeDialog"
             v-loading="loading"
             :show-close="false"
@@ -57,7 +58,7 @@
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="数据类型" required>
-                            <el-input style="width: 100%;" v-model="formValue.version" placeholder="选择数据类型" />
+                            <el-input style="width: 100%;" v-model="formValue.type" placeholder="选择数据类型" />
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -69,14 +70,14 @@
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="参数类型" required>
-                            <el-input style="width: 100%;" v-model="formValue.version" placeholder="选择参数类型" />
+                            <el-input style="width: 100%;" v-model="formValue.param" placeholder="选择参数类型" />
                         </el-form-item>
                     </el-col>
                 </el-row>
                 <el-row :gutter="24">
                     <el-col :span="12">
                         <el-form-item label="参数组" required>
-                            <el-input style="width: 100%;" v-model="formValue.name" placeholder="添加一段描述"/>
+                            <el-input style="width: 100%;" v-model="formValue.group" placeholder="添加一段描述"/>
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -92,7 +93,7 @@
             <template #footer>
                 <div>
                     <el-button size="default" plain @click="closeDialog">取消</el-button>
-                    <el-button size="default" type="primary">创建</el-button>
+                    <el-button size="default" type="primary" @click="handleAddProp">创建</el-button>
                 </div>
             </template>
         </el-dialog>
@@ -113,22 +114,46 @@
         (e: 'update:addPropVisible', val: boolean): void
     }>();
 
+    const { $eventBus } = useNuxtApp();
+
     const loading = ref<boolean>(false);
 
-    const formValue = reactive({
+    const formValue = ref({
         name: '',
         version: '',
         desc: '',
         category: '',
         unit: '',
+        type: '',
         bim: '',
-        level: ''
+        param: '',
+        group: '',
+        value: ''
     });
+
+    const openDialog = () => {
+        formValue.value = {
+            name: '',
+            version: '',
+            desc: '',
+            category: '',
+            unit: '',
+            type: '',
+            bim: '',
+            param: '',
+            group: '',
+            value: ''
+        }
+    }
 
     // 关闭回调
     const closeDialog = () => {
         emit('update:addPropVisible', false);
         loading.value = false;
+    }
+
+    const handleAddProp = () => {
+        ($eventBus as any).emit('table-add', formValue.value);
     }
 
     const getVisible = computed(() => props.addPropVisible)

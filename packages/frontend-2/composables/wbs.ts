@@ -1,4 +1,4 @@
-export const useWbsContext = () => useState('wbsContext', () => ({
+export const useWbsContext = () => useState<any>('wbsContext', () => ({
     menu: [
         {
             id: 1,
@@ -336,5 +336,8 @@ export const useWbsContext = () => useState('wbsContext', () => ({
                 }
             ]
         }
-    ]
+    ],
+    wbsId: null,
+    wbsCol: [],
+    wbsBind: false
 }))

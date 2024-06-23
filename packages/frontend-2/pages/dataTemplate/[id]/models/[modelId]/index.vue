@@ -62,8 +62,9 @@
                     class="w-[20%] max-w-[320px] bg-white h-full"
                     @part-show="handlePartShow"
                     @prop-show="handlePropShow"
+                    @put-prop-show="handlePutPropShow"
                     />
-                <div class="flex-1"></div>
+                <MineTableNew/>
             </div>
         <!-- <el-tabs
             v-model="activeName"
@@ -95,6 +96,11 @@
         ref="addPropDialog"
         v-model:addProp-visible="addPropVisible"
     />
+    <DialogPutPropDialog
+        ref="putPropDialog"
+        v-model:putProp-visible="putPropVisible"
+        :id="propId"
+    />
 </template>
 <script setup lang="ts">
     import { useClipboard } from '@vueuse/core'
@@ -124,6 +130,7 @@
     const router = useRouter();
     const fetchService = new FetchService();
     const projectId = computed(() => route.params.id as string)
+    const propId = ref<string>('');
 
     const state = useSetupViewer({
         projectId
@@ -153,10 +160,12 @@
 
     const partDialog = ref();
     const addPropDialog = ref();
+    const putPropDialog = ref();
     
     const tableSpecies = ref('梁统计表');
     const partVisible = ref<boolean>(false);
     const addPropVisible = ref<boolean>(false);
+    const putPropVisible = ref<boolean>(false);
 
     const activeName = ref('first');
     const tabs = ref<TabItem[]>([
@@ -185,6 +194,11 @@
 
     const handlePropShow = () => {
         addPropVisible.value = true;
+    }
+
+    const handlePutPropShow = (id: string) => {
+        propId.value = id;
+        putPropVisible.value = true;
     }
 
     const handleTabChange = (val: string) => {

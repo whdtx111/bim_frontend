@@ -58,7 +58,6 @@
                   <el-table-column label="属性名" prop="name" width="58">
                     <template #default="scope">
                         <div class="w-full truncate" :title="scope.row.name">{{ scope.row.name }}</div>
-                        
                     </template>
                   </el-table-column>
                   <el-table-column label="属性值" prop="value" width="55">
@@ -76,16 +75,9 @@
                         <i 
                             class="iconfont icon-bianji1 cursor-pointer hover:text-primary"
                             @click="handleEdit(scope)"
-                            v-if="!isDelete && scope.$index !== editIndex"
+                            v-if="!isDelete"
                             >
                         </i>
-                        <span
-                            class="inline-block text-white rounded cursor-pointer bg-sky-400 hover:bg-sky-500 w-[40px]"
-                            v-else-if="isEdit && scope.$index === editIndex"
-                            @click="handleUpdate"
-                        >
-                            完成
-                        </span>
                         <i
                             class="iconfont icon-shanchu cursor-pointer hover:text-primary"
                             @click="handleDelete(scope)"
@@ -102,6 +94,7 @@
     const emits = defineEmits<{
         (e: 'part-show'): void
         (e: 'prop-show'): void
+        (e: 'putProp-show', id: string): void
     }>();
 
     const { $eventBus } = useNuxtApp();
@@ -151,12 +144,17 @@
         console.log('scope:', scope);
         editIndex.value = scope.$index;
         isEdit.value = true;
+        emits('putProp-show', scope.$index);
         console.log('editIndex:', editIndex.value, 'isEdit:', isEdit.value);
     }
 
     const handleUpdate = () => {
         isEdit.value = false;
         editIndex.value = -1;
+    }
+
+    const handleDelete = (scope: any) => {
+        tableData.value.splice(scope.$index, 1);
     }
 
     onMounted(() => {
@@ -174,6 +172,15 @@
             })
             treeData.value = res;
             console.log('part res:', res);
+        });
+        ($eventBus as any).on('table-add', (data: any) => {
+            console.log('add data:', data, toRaw(data));
+            const line = toRaw(data);
+            tableData.value.push(line);
+        });
+        ($eventBus as any).on('table-put', (data: any) => {
+            const id = data.id, value = data.value;
+            console.log('put data:', value, 'put id:', id, 'data:', data);
         })
     })
 </script>
