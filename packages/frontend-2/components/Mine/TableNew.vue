@@ -64,10 +64,11 @@
             </el-space>
         </div>
         <div class="page-table-content" v-if="wbsContext.wbsId">
-            <div v-if="!buttonClass">
+            <div v-if="!buttonClass" class="h-full">
                 <el-table 
                     :data="tableData?.tableList" 
                     class="page-table-body"
+                    style="height: 100%;"
                     :row-style="tableRowStyle"
                     :cell-style="{ padding: '0'}"
                     ref="table"
@@ -185,10 +186,23 @@
                                 <span class="editable-row-span">{{ scope.row[item.prop] }}</span>
                             </div>
                         </template>
-                        <template #empty>
-                            <div class="w-full h-full bg-white"></div>
-                        </template>
                     </el-table-column>
+                    <template #empty>
+                        <el-empty class="translate-y-[200px]">
+                            <template #image>
+                                <img src="~~/assets/images/model-empty.png" alt="">
+                            </template>
+                            <template #description>
+                                <div>
+                                    <p>还没有构建数据</p>
+                                    <div>
+                                        <el-button @click="handle" size="default">一键同步</el-button>
+                                        <el-button type="primary" size="default">关联模型构件</el-button>
+                                    </div>
+                                </div>
+                            </template>
+                        </el-empty>
+                    </template>
                </el-table>
             </div>
             <!-- 分组列表 -->
@@ -257,7 +271,7 @@
         </div>
         <el-empty class="top-[20%] relative">
             <template #image>
-                <img src="~~/assets/images/no-template.png" alt="">
+                <img src="~~/assets/images/template-empty.png" alt="">
             </template>
             <template #description>
                 <p><span class="inline-block rounded-full border border-slate-300" style="width: 20px;height: 20px;line-height: 20px;">1</span> 选择数据交换模版或创建模版 </p>
@@ -797,8 +811,7 @@
             })
             originData.columnName = columns as any;
             tableData.filterHeader = columns;
-        })
-        console.log('eventBus:', $eventBus);
+        });
         ($eventBus as any).on('changeRow', (rows = []) => {
             const data = toRaw(rows);
             showTable.value = true;
@@ -806,7 +819,7 @@
             originData.rowData = data as any;
             tableData.tableList = data;
             rowCount.value = rows?.length;
-        })
+        });
     });
 </script>
 <style scoped>
@@ -856,6 +869,14 @@
                 .cell{
                     color: #000;
                 }
+            }
+        }
+        :deep(){
+            .el-empty__description{
+                margin-top: 0;
+            }
+            .el-table__empty-text{
+                line-height: 30px;
             }
         }
     }

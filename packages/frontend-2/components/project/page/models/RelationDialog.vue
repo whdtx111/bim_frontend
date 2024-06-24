@@ -417,7 +417,7 @@ watch(checkAllModel, (newVal) => {
 })
 
 const getVisible = computed(() => props.relationVisible)
-const projectId = computed(() => route.params.id)
+const projectId = computed(() => route.params.id as string)
 
 const modelCount = computed(() => `${modelCheckedCount.value}/${models.value.length}`)
 const fileCount = computed(() => `${fileCheckedCount.value}/${files.value.length}`)

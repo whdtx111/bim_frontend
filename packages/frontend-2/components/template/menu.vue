@@ -8,7 +8,7 @@
                 :icons="['#icon-a-wenjianjia1', '#icon-folder-open-color', '#icon-biaoqian101', '#icon-biaoqian101']"
                 @node-contextmenu="handleContextMenu"
                 ref="tree"
-                @selectNode="handleNodeSelect"
+                @node-click="handleNodeSelect"
                 class="px-3"
                 empty-text="暂无数据"
             />
@@ -22,6 +22,7 @@
     import { data } from './config.ts';
 
     // const fetchService = new FetchService();
+    const { $eventBus } = useNuxtApp();
 
     const treeData = ref();
 
@@ -41,7 +42,7 @@
     }
 
     const handleNodeSelect = (node: any) => {
-        console.log('node:', node);
+        const label = node.label || '';
+        ($eventBus as any).emit('template-change', { label })
     }
-    
 </script>
