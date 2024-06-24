@@ -98,8 +98,7 @@ import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composa
 import { getCategoryTreeList } from '~~/lib/auth/services/model'
 import { getNodeAllObjId } from '~~/lib/viewer/helpers/comments'
 import { isNonNullable } from '~~/lib/common/helpers/utils'
-import mitt from 'mitt'
-const emitter = mitt()
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 
 const {
   public: { NUXT_PUBLIC_API_WBE }
@@ -379,14 +378,14 @@ onMounted(async () => {
   await refresh()
 
   // 在组件挂载时监听事件
-  emitter.on('REFRESH_CATEGORY_TREE', async () => {
+  emit.on(MessageType.REFRESH_CATEGORY_TREE, async () => {
     await refresh()
   })
 })
 
 onUnmounted(() => {
   // 在组件销毁时移除事件监听
-  emitter.off('REFRESH_CATEGORY_TREE')
+  emit.off(MessageType.REFRESH_CATEGORY_TREE)
 })
 
 function calculateFlagSet(data: TreeNode[]): { [key: string]: string } {

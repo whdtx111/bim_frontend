@@ -17,7 +17,7 @@
 </template>
 
 <script setup lang="ts">
-import { emitter } from '#vjmap/utils/ui'
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { FetchService } from '~~/lib/server/fetch/service'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 const {
@@ -46,7 +46,7 @@ const fileUrlComputed = computed(() => {
   return res
 })
 
-emitter.on('refreshOnlyOffice', () => {
+emit.on(MessageType.REFRESH_ONLY_OFFICE, () => {
   const iframe = document.getElementById('onlyOfficeIframe')
   iframe.contentWindow.location.reload()
 })

@@ -17,7 +17,8 @@ import {
 } from '~~/lib/viewer/composables/setup'
 import { ViewerEvent } from '@speckle/viewer'
 import { isNonNullable } from '~~/lib/common/helpers/utils'
-import { emitter } from '#vjmap/utils/ui'
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
+import { messageTypes } from 'element-plus'
 
 const rendererparent = ref<HTMLElement>()
 const rightButton = ref()
@@ -62,7 +63,7 @@ const onRightClick = () => {
 }
 const halfStyle = ref({ width: '100%' })
 
-emitter.on('refresh3DView', () => {
+emit.on(MessageType.REFRESH_3DView, () => {
   halfStyle.value = { width: String(100 - vjWidth.value) + 'vw' }
   nextTick(() => {
     viewer.resize()
@@ -77,11 +78,7 @@ watch(
       ? { width: String(100 - vjWidth.value) + 'vw' }
       : { width: '100vw' }
     nextTick(() => {
-      // if (vjData.value.map) {
-      //   // console.log('bounds', vjData.value.map.getBounds())
-      //   vjData.value.map.resize()
-      // }
-      emitter.emit('refreshVjmap')
+      emit.emit(MessageType.REFRESH_VJ)
       viewer.resize()
       //每次进来三维切到俯视图
       viewer.cameraController.setViewCanonical('top', true)

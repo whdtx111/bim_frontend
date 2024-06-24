@@ -15,7 +15,7 @@ import {
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
 import { ViewerEvent } from '@speckle/viewer'
-import { emitter } from '#vjmap/utils/ui'
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 
 const rendererparent = ref<HTMLElement>()
 const rightButton = ref()
@@ -66,7 +66,7 @@ const onRightClick = () => {
 }
 const halfStyle = ref({ width: '100vw' })
 
-emitter.on('refresh3DView', () => {
+emit.on(MessageType.REFRESH_3DView, () => {
   halfStyle.value = { width: String(100 - props.rightWidth) + 'vw' }
   nextTick(() => {
     viewer.resize()
