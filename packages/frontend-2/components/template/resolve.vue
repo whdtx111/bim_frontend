@@ -10,6 +10,7 @@
                 node-key="id"
                 @node-click="handleNodeClick"
                 :default-expanded-keys="[0]"
+                empty-text="暂无数据"
             >
                 <template #default="scope">
                     <div

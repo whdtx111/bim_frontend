@@ -185,6 +185,9 @@
                                 <span class="editable-row-span">{{ scope.row[item.prop] }}</span>
                             </div>
                         </template>
+                        <template #empty>
+                            <div class="w-full h-full bg-white"></div>
+                        </template>
                     </el-table-column>
                </el-table>
             </div>
@@ -253,6 +256,9 @@
             <slot name="body"></slot>
         </div>
         <el-empty class="top-[20%] relative">
+            <template #image>
+                <img src="~~/assets/images/no-template.png" alt="">
+            </template>
             <template #description>
                 <p><span class="inline-block rounded-full border border-slate-300" style="width: 20px;height: 20px;line-height: 20px;">1</span> 选择数据交换模版或创建模版 </p>
                 <p><span class="inline-block rounded-full border border-slate-300 mt-1" style="width: 20px;height: 20px;line-height: 20px;">2</span> 同步模型数据或关联模型数据</p>

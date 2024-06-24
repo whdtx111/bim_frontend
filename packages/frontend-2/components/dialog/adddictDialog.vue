@@ -66,8 +66,6 @@
     import type { FormInstance, FormRules, ElTable } from 'element-plus'
     import _ from 'lodash-es';
     import "~/assets/css/dialog/template.scss";
-    import { data, Tree } from "~/components/exchange/config";
-import { CommonModelSelectorModelFragmentDoc } from '~~/lib/common/generated/gql/graphql';
 
     const props = withDefaults(
         defineProps<{
@@ -99,7 +97,7 @@ import { CommonModelSelectorModelFragmentDoc } from '~~/lib/common/generated/gql
         { label: '其他', value: '其他' }
     ]
 
-    let originAddAttr = [
+    const originAddAttr = [
         {
             name: '桩深度',
             category: '尺寸',

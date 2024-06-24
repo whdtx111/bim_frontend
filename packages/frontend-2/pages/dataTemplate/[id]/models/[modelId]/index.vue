@@ -25,7 +25,7 @@
                     </span>
                 </div>
                 <div>
-                    <span class="pr-3 hover:text-primary cursor-pointer">
+                    <span class="pr-3 hover:text-primary cursor-pointer" @click="handleRequest">
                         <i class="iconfont icon-tongbu align-middle" style="font-size: 24px;"></i>
                         <span class="pl-1" style="font-size: 16px;">同步数据</span>
                     </span>
@@ -186,6 +186,10 @@
             message: '分享链接已复制，即可一键粘贴分享',
             type: 'success'
         })
+    }
+
+    const handleRequest = () => {
+        console.log('handleRequest...');
     }
 
     const handlePartShow = () => {

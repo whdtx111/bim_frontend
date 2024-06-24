@@ -94,7 +94,7 @@
                       size="default"
                       @change="handleCheckModelChange"
                     >
-                      <div class="w-[160px] truncate">
+                      <div class="w-[160px] truncate" :title="model.name">
                         <span style="font-size: 14px">{{ model.name }}</span>
                       </div>
                     </ElCheckbox>

@@ -18,7 +18,8 @@
                 <div
                   v-for="item in linkModels"
                   :key="item.id"
-                  class="w-[50px] truncate"
+                  class="w-[150px] truncate"
+                  :title="item.name"
                 >
                   <span>{{ item.name }}</span>
                 </div>

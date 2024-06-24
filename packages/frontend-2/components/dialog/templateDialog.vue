@@ -207,8 +207,7 @@
         (e: 'add-item', val: any): void
     }>();
 
-    const menuWbs = useWbsContext().value;
-    console.log('menuWbs:', menuWbs);
+    const wbsContext = useWbsContext().value;
 
     const { $eventBus } = useNuxtApp();
     console.log('eventBus:', $eventBus);
@@ -446,12 +445,16 @@
             const name = toRaw(item).name; 
             return { label: name, prop: name, value: name }
         });
+        
         console.log('origin cols:', cols);
         const info = { position: formValue.location, content: formValue.desc, template: '', name: formValue.name, creator: formValue.creator };
         ($eventBus as any).emit('changeColumn', [{ label: '名称', prop: '名称', value: '名称' }, { label: '类别', prop: '类别', value: '类别' }, ...cols]);
         ($eventBus as any).emit('changeInfo', info);
         ($eventBus as any).emit('wbs-bind', treeData.value);
+        
+        wbsContext.wbsId = wbs.value;
         closeDialog();
+
         setTimeout(() => {
             active.value = 0;
         }, 0.5 * 1000)
@@ -498,7 +501,7 @@
                     id: 0,
                     classify: '',
                     label: '长沙涌水闸工程',
-                    children: menuWbs.menu
+                    children: wbsContext.menu
                 }
             ]
         }
