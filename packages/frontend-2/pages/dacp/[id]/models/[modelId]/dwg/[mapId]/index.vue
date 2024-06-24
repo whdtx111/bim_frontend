@@ -19,10 +19,10 @@
           <div
             v-if="isSplit"
             class="inline-block h-full special-gradient relative"
-            :style="{ width: `calc(${leftWidth}%)` }"
+            :style="{ width: `calc(${100 - rightWidth}%)` }"
           >
             <template v-if="isBind">
-              <ViewerPreviewBase />
+              <ViewerPreviewBase :right-width="rightWidth" />
               <!-- 左侧按钮 -->
 
               <Transition
@@ -80,11 +80,12 @@
           </Transition>
           <div
             class="h-full relative inline-flex flex-row"
-            :style="{ width: `calc(${100 - leftWidth}%)` }"
+            :style="{ width: `calc(${rightWidth}%)` }"
           >
+            <div v-if="isSplit" class="dwg-resizer" @mousedown="startResize"></div>
             <div
               class="absolute z-40 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[7.2rem]"
-              style="left: 40px"
+              style="left: 15px"
             >
               <ViewerControlsButtonToggle
                 v-for="(item, index) in activeControl"
@@ -96,11 +97,8 @@
               </ViewerControlsButtonToggle>
             </div>
 
-            <div
-              class="inline-block w-full h-full special-gradient"
-              :style="{ width: `calc(100% - 7px)` }"
-            >
-              <VjmapPreview :map-id="mapId" :width="vjWidth" />
+            <div class="inline-block w-full h-full special-gradient">
+              <VjmapPreview :map-id="mapId" :width="rightWidth" />
             </div>
           </div>
         </div>
@@ -113,12 +111,8 @@
 <script setup lang="ts">
 import { emitter } from '#vjmap/utils/ui'
 import { graphql } from '~~/lib/common/generated/gql'
-import { useQuery, useQueryLoading } from '@vue/apollo-composable'
-import {
-  projectPageQuery,
-  latestModelsPaginationQuery,
-  latestModelsQuery
-} from '~~/lib/projects/graphql/queries'
+import { useQuery } from '@vue/apollo-composable'
+import { projectPageQuery } from '~~/lib/projects/graphql/queries'
 import { useSetupViewer } from '~~/lib/viewer/composables/setup'
 import { Optional } from '@speckle/shared'
 import { useMixpanel } from '~~/lib/core/composables/mp'
@@ -144,7 +138,7 @@ interface ActiveControl {
   cb?: () => void
 }
 const navActive = useState('navActive')
-const tourState = useTourStageState()
+const tourStage = useTourStageState()
 
 definePageMeta({
   layout: 'viewer',
@@ -156,7 +150,12 @@ definePageMeta({
 
 const route = useRoute()
 
-const leftWidth = ref<number>(50)
+const startWidth = ref(0)
+const startX = ref(0)
+const MAX_VJ_WIDTH = 80
+const MIN_VJ_WIDTH = 40
+const rightWidth = ref(100)
+
 const isSplit = ref<boolean>(false)
 const isBind = computed(() => {
   return route.params.modelId !== 'null'
@@ -170,21 +169,6 @@ const state = useSetupViewer({
   projectId
 })
 const vjWidth = ref('49vw')
-
-watch(
-  leftWidth,
-  (newVal) => {
-    if (newVal === 0) {
-      vjWidth.value = '99vw'
-    } else {
-      vjWidth.value = '49vw'
-    }
-    setTimeout(() => {
-      emitter.emit('refreshVjmap')
-    }, 300)
-  },
-  { immediate: true }
-)
 
 graphql(`
   fragment ModelPageProject on Project {
@@ -208,7 +192,7 @@ const { result: projectPageResult } = useQuery(
 )
 
 const activeControl = ref<ActiveControl[]>([
-  { id: 1, name: 'draw', isActive: true, tippy: '图纸', icon: 'icon-tuzhiziliao' },
+  // { id: 1, name: 'draw', isActive: true, tippy: '图纸', icon: 'icon-tuzhiziliao' },
   {
     id: 2,
     name: 'split',
@@ -216,8 +200,10 @@ const activeControl = ref<ActiveControl[]>([
     tippy: '分屏',
     icon: 'icon-split-screen',
     cb() {
-      console.log('screen split...')
       isSplit.value = !isSplit.value
+      nextTick(() => {
+        emitter.emit('refresh3DView')
+      })
     }
   }
 ])
@@ -239,12 +225,6 @@ let clientHeight: number
 
 const handleBoxUp = () => {
   isResize = false
-}
-
-const handleResize = (ev: Event) => {
-  console.log('resize:', ev)
-  clientWidth = document.body.clientWidth
-  clientHeight = document.body.clientHeight
 }
 
 const zoomExtentsShortcut = ref(
@@ -269,11 +249,9 @@ watch(
   isSplit,
   (newVal) => {
     if (newVal === false) {
-      // tourState.value.isShowDWG = true;
-      leftWidth.value = 0
+      rightWidth.value = 100
     } else {
-      leftWidth.value = 50
-      // tourState.value.isShowDWG = false;
+      rightWidth.value = 50
     }
   },
   { immediate: true }
@@ -283,13 +261,44 @@ onMounted(() => {
   navActive.value = 1
   clientWidth = document.body.clientWidth
   clientHeight = document.body.clientHeight
-  console.log('width:', clientWidth, 'height:', clientHeight)
-  window.addEventListener('resize', handleResize)
 })
 
 onUnmounted(() => {
-  window.removeEventListener('resize', handleResize)
+  stopResize()
 })
+
+const startResize = (event) => {
+  const viewportWidth = window.innerWidth // 获取视口宽度
+  startX.value = (event.pageX / viewportWidth) * 100 // 转换初始X为vw
+  startWidth.value = rightWidth.value // startWidth使用vw，直接赋值
+  document.documentElement.addEventListener('mousemove', doResize)
+  document.documentElement.addEventListener('mouseup', stopResize)
+}
+
+const doResize = (event) => {
+  window.getSelection()?.removeAllRanges()
+
+  const viewportWidth = window.innerWidth // 获取视口宽度
+  const currentX = (event.pageX / viewportWidth) * 100 // 当前鼠标位置转换为vw
+  const diffVw = currentX - startX.value // 计算vw单位下的差值
+
+  let newWidthVw = startWidth.value - diffVw // 使用vw单位计算新宽度
+
+  // 应用最大宽度限制
+  if (newWidthVw > MAX_VJ_WIDTH) {
+    newWidthVw = MAX_VJ_WIDTH
+  } else if (newWidthVw < MIN_VJ_WIDTH) {
+    newWidthVw = MIN_VJ_WIDTH // 添加最小宽度限制
+  }
+  rightWidth.value = newWidthVw // 直接更新vjWidth为新的vw值
+}
+
+const stopResize = () => {
+  document.documentElement.removeEventListener('mousemove', doResize)
+  document.documentElement.removeEventListener('mouseup', stopResize)
+  emitter.emit('refreshVjmap')
+  emitter.emit('refresh3DView')
+}
 </script>
 <style lang="scss" scoped>
 .resizer {
@@ -311,5 +320,16 @@ onUnmounted(() => {
 .fade-leave-to {
   opacity: 0;
   width: 0;
+}
+
+.dwg-resizer {
+  width: 6px; /* Width of the resizer */
+  height: 100%;
+  margin-top: 5px;
+  background-color: darkgray;
+  cursor: col-resize; /* Cursor changes to indicate resizing */
+  order: 1; /* Place the resizer on the left side */
+  z-index: 1;
+  position: absolute;
 }
 </style>

@@ -4,7 +4,7 @@
     :class="`absolute left-0 w-screen p-2 bg-pink-300/0 flex justify-center pointer-events-none`"
     :style="{
       bottom: tourStage.isShowTable ? tableHeight + 60 + 'px' : '110px',
-      left: tourStage.isShowDWG ? '-25%' : '0%'
+      left: tourStage.isShowDWG ? '-' + String(vjWidth / 2) + 'vw' : '0%'
     }"
   >
     <Transition
@@ -34,7 +34,7 @@ const {
   filters: { hasAnyFiltersApplied, hiddenObjectIds }
 } = useFilterUtilities()
 const {
-  ui: { tableHeight, columnColor, isMeasure, isMoveEnabled, isPackEnabled }
+  ui: { tableHeight, columnColor, isMeasure, isMoveEnabled, isPackEnabled, vjWidth }
 } = useInjectedViewerState()
 const { instance } = useInjectedViewer()
 const tourStage = useTourStageState()

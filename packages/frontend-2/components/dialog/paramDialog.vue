@@ -16,30 +16,30 @@
                     <el-icon class="cursor-pointer" @click="closeDialog"><Close /></el-icon>
                 </div>
             </template>
-            <el-form :model="form" label-width="auto" class="mt-3 px-5">
+            <el-form :model="form" label-width="auto" class="mt-3 px-5" size="default">
                 <el-row :gutter="24">
                     <el-col :span="12">
                         <el-form-item label="属性名称">
-                            <el-input v-model="form.name" style="width: 240px;" size="default" placeholder="输入一个名称"/>
+                            <el-input v-model="form.name" style="width: 240px;" placeholder="输入一个名称"/>
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="属性描述">
-                            <el-input v-model="form.desc" style="width: 240px;" size="default" placeholder="添加一个描述"/>
+                            <el-input v-model="form.desc" style="width: 240px;" placeholder="添加一个描述"/>
                         </el-form-item>
                     </el-col>
                 </el-row>
                 <el-row :gutter="24">
                     <el-col :span="12">
                         <el-form-item label="专业分类">
-                            <el-select v-model="form.classify" placeholder="选择专业分类" size="default" style="width: 240px;">
+                            <el-select v-model="form.classify" placeholder="选择专业分类" style="width: 240px;">
                                 <el-option v-for="item in classify" :label="item.label" :value="item.value" :key="item.value"/>
                             </el-select>                        
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="单位">
-                             <el-select v-model="form.unit" placeholder="选择一个单位" size="default" style="width: 240px;">
+                             <el-select v-model="form.unit" placeholder="选择一个单位" style="width: 240px;">
                                 <el-option v-for="item in unit" :label="item.label" :value="item.value" :key="item.value"/>
                             </el-select>  
                         </el-form-item>
@@ -48,14 +48,14 @@
                 <el-row :gutter="24">
                     <el-col :span="12">
                         <el-form-item label="数据类型">
-                            <el-select v-model="form.type" placeholder="选择数据类型" size="default" style="width: 240px;">
+                            <el-select v-model="form.type" placeholder="选择数据类型" style="width: 240px;">
                                 <el-option v-for="item in type" :label="item.label" :value="item.value" :key="item.value"/>
                             </el-select>                        
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="参数组">
-                             <el-select v-model="form.group" placeholder="选择参数组" size="default" style="width: 240px;">
+                             <el-select v-model="form.group" placeholder="选择参数组" style="width: 240px;">
                                 <el-option v-for="item in paramsGroup" :label="item.label" :value="item.value" :key="item.value"/>
                             </el-select>  
                         </el-form-item>
@@ -64,7 +64,7 @@
                 <el-row :gutter="24">
                     <el-col :span="12">
                         <el-form-item label="参数类型">
-                            <el-select v-model="form.params" placeholder="选择参数类型" size="default" style="width: 240px;">
+                            <el-select v-model="form.params" placeholder="选择参数类型" style="width: 240px;">
                                 <el-option v-for="item in params" :label="item.label" :value="item.value" :key="item.value"/>
                             </el-select>                        
                         </el-form-item>

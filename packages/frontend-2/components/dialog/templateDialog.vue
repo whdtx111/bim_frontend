@@ -495,6 +495,8 @@
         if(newVal === '1'){
             treeData.value = [
                 {
+                    id: 0,
+                    classify: '',
                     label: '长沙涌水闸工程',
                     children: menuWbs.menu
                 }

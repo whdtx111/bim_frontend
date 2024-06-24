@@ -20,13 +20,14 @@
              label-width="auto"
              :rules="rules"
              ref="form"
+             size="default"
              class="text-black flex flex-col justify-center items-center"
              >
                 <el-form-item label="名称" prop="name">
-                    <el-input v-model="formValue.name" size="default" placeholder="输入名称" style="width: 300px;"/>
+                    <el-input v-model="formValue.name" placeholder="输入名称" style="width: 300px;"/>
                 </el-form-item>
                 <el-form-item label="所属层级" prop="level">
-                    <el-select v-model="formValue.level" placeholder="选择" size="default" style="width: 300px;">
+                    <el-select v-model="formValue.level" placeholder="选择" style="width: 300px;">
                         <el-option v-for="item in levels" :key="item.value" :label="item.label" :value="item.value" />
                     </el-select>
                 </el-form-item>

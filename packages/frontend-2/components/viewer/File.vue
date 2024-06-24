@@ -2,19 +2,30 @@
   <div class="w-full h-full relative">
     <iframe
       v-if="fileUrlComputed"
+      id="onlyOfficeIframe"
       :src="fileUrlComputed"
       frameborder="0"
       class="w-full h-[93%]"
-      style="position: absolute; top: 60px"
+      :style="{
+        position: 'absolute',
+        top: '60px',
+        width: `calc(${rightWidth}vw - ${categoryTreeWidth}px)`,
+        right: categoryTreeWidth + 'px'
+      }"
     ></iframe>
   </div>
 </template>
 
 <script setup lang="ts">
+import { emitter } from '#vjmap/utils/ui'
 import { FetchService } from '~~/lib/server/fetch/service'
-
+import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
+const {
+  ui: { categoryTreeWidth }
+} = useInjectedViewerState()
 const props = defineProps<{
-    fileId: string
+  fileId: string
+  rightWidth: number
 }>()
 
 const fetchService = new FetchService()
@@ -33,6 +44,11 @@ const fileUrlComputed = computed(() => {
   const key = (Math.floor(Math.random() * 100000) + '').padEnd(5, '0')
   const res = `${NUXT_PUBLIC_API_DOCUMENT}/view/mav?viewParam=common/viewOffice__userId=-1__userName=%E4%B9%8C%E9%B8%A6__url=${filePath.value}__title=${title}__key=${key}__mode=view`
   return res
+})
+
+emitter.on('refreshOnlyOffice', () => {
+  const iframe = document.getElementById('onlyOfficeIframe')
+  iframe.contentWindow.location.reload()
 })
 
 watch(

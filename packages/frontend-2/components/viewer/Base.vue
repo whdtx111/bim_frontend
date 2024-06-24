@@ -16,9 +16,6 @@ import {
   useInjectedViewer,
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
-const {
-  ui: { vjWidth }
-} = useInjectedViewerState()
 import { ViewerEvent } from '@speckle/viewer'
 import { isNonNullable } from '~~/lib/common/helpers/utils'
 import { emitter ,showConfirm} from '#vjmap/utils/ui'
@@ -37,7 +34,7 @@ const {
 const {
   ui: {
     filters: { selectedObjects },
-    vjData
+    vjWidth
   }
 } = useInjectedViewerState()
 const selectIds = computed(() => selectedObjects.value.map((obj) => String(obj.id)))

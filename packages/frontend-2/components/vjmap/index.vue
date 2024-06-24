@@ -31,7 +31,7 @@
           <ElColorPicker v-model="backgroundColor" @change="switchBackgroundColor" />
         </div>
       </div>
-      <div id="xxxxxx" class="dwg-resizer" @mousedown="startResize"></div>
+      <div v-if="!props.mapId" class="dwg-resizer" @mousedown="startResize"></div>
     </div>
     <div v-if="isMapReady" style="z-index: 2" class="mapui">
       <SideBar v-if="curAction == 'free'"></SideBar>
@@ -84,8 +84,8 @@ const props = defineProps({
     required: true
   },
   width: {
-    type: String,
-    default: '49vw'
+    type: Number,
+    default: null
   }
 })
 const mapContainer = ref(null)
@@ -147,6 +147,18 @@ watch(
       await switchMap(selectedOption.value)
     }
   }
+)
+
+watch(
+  () => props.width,
+  (newWidth, oldWidth) => {
+    if (newWidth !== null) {
+      vjWidth.value = newWidth
+    } else {
+      vjWidth.value = 50
+    }
+  },
+  { immediate: true }
 )
 
 const reFreshDwgList = async () => {
@@ -477,7 +489,7 @@ const stopResize = () => {
 <style scoped>
 #map-container {
   height: 89.6vh;
-  margin-top: 98px;
+  margin-top: 96px;
   float: right;
   background: #022b4f;
 }
@@ -508,7 +520,7 @@ const stopResize = () => {
 }
 
 .dwg-resizer {
-  width: 7px; /* Width of the resizer */
+  width: 6px; /* Width of the resizer */
   height: 100%;
   background-color: darkgray;
   cursor: col-resize; /* Cursor changes to indicate resizing */
