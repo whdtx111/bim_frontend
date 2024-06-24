@@ -369,6 +369,9 @@ const initVj = async () => {
   emitter.on('refreshVjmap', () => {
     newMap.resize()
   })
+  emitter.on('resetVjMapMark', () => {
+    newMap.removeMarkers()
+  })
 }
 
 const handleMapClick = (newMap) => {
@@ -381,18 +384,13 @@ const handleMapClick = (newMap) => {
       marker.setLngLat(lngLat).addTo(newMap)
     }
     console.log('map.getMarkers()', newMap.getMarkers())
-    //viewer.diagramModelLinkage.selection.enabled = false
-    viewer.diagramModelLinkage.toggle()
-    viewer.diagramModelLinkage.setDirection('top');
-    viewer.diagramModelLinkage.initSelectPoint()
 
     if (newMap.getMarkers().length === 2) {
       const [point1, point2] = newMap.getMarkers()
 
       debugger
-      viewer.diagramModelLinkage.reveiveV2FromVjmap(newMap.fromLngLat(point1._lngLat), newMap.fromLngLat(point2._lngLat))
+      viewer.diagramModelLinkage.receiveV2FromVjmap(newMap.fromLngLat(point1._lngLat), newMap.fromLngLat(point2._lngLat))
     }
-
   })
 }
 
