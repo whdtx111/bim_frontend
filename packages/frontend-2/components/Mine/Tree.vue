@@ -1,370 +1,515 @@
 <template>
-    <div
-     class="select-none page-mine-tree"
-     >
-        <slot name="header"></slot>
-        <el-tree
-            :data="treeData"
-            ref="tree"
-            v-bind="$attrs"
+  <div class="select-none page-mine-tree">
+    <slot name="header"></slot>
+    <ElTree
+      ref="tree"
+      v-bind="$attrs"
+      :data="treeData"
+      draggable
+      default-expand-all
+      node-key="id"
+      @node-drag-end="handleDrop"
+    >
+      <template #default="scope">
+        <div :class="['text-black']">
+          <svg
+            v-if="scope.node.level === 1 && !scope.node.expanded"
+            class="icon inline-block"
+            aria-hidden="true"
+            style="font-size: 24px"
+          >
+            <use :xlink:href="icons[0]"></use>
+          </svg>
+          <svg
+            v-if="scope.node.level === 1 && scope.node.expanded"
+            class="icon inline-block"
+            aria-hidden="true"
+            style="font-size: 24px"
+          >
+            <use :xlink:href="icons[1]"></use>
+          </svg>
+          <svg
+            v-if="scope.node.level === 2 && scope.node.expanded"
+            class="icon inline-block"
+            aria-hidden="true"
+            style="font-size: 16px"
+          >
+            <use :xlink:href="icons[2]"></use>
+          </svg>
+          <svg
+            v-if="scope.node.level === 2 && !scope.node.expanded"
+            class="icon inline-block"
+            aria-hidden="true"
+            style="font-size: 16px"
+          >
+            <use :xlink:href="icons[3]"></use>
+          </svg>
+          <span class="pl-1">{{ scope.node.label }}</span>
+        </div>
+      </template>
+    </ElTree>
+    <ClientOnly>
+      <ContextMenu v-model:show="settingShow" :options="optionsComponent">
+        <ContextMenuItem
+          v-for="(item, index) in treeList"
+          v-if="isRightClickNode"
+          class="hover:opacity-90"
+          @click="item.cb"
         >
-            <template #default="scope">
-                <div
-                    :class="['text-black', scope.node.isLeaf ? 'pl-4' : '']"
-                >
-                    <!-- <i :class="['iconfont', icons[0]]" v-if="scope.node.level === 1 && scope.node.expanded"></i>
-                    <i :class="['iconfont', icons[1]]" v-if="scope.node.level === 1 && !scope.node.expanded"></i>
-                    <i :class="['iconfont', icons[2]]" v-if="scope.node.level === 2 && scope.node.expanded"></i>
-                    <i :class="['iconfont', icons[3]]" v-if="scope.node.level === 2 && !scope.node.expanded"></i> -->
-                    <svg
-                        class="icon inline-block"
-                        aria-hidden="true"
-                        style="font-size: 24px;"
-                        v-if="scope.node.level === 1 && !scope.node.expanded"
-                        >
-                        <use :xlink:href="icons[0]"></use>
-                    </svg>
-                    <svg
-                        class="icon inline-block"
-                        aria-hidden="true"
-                        style="font-size: 24px;"
-                        v-if="scope.node.level === 1 && scope.node.expanded"
-                        >
-                        <use :xlink:href="icons[1]"></use>
-                    </svg>
-                    <svg
-                        class="icon inline-block"
-                        aria-hidden="true"
-                        style="font-size: 16px;"
-                        v-if="scope.node.level === 2 && scope.node.expanded"
-                        >
-                        <use :xlink:href="icons[2]"></use>
-                    </svg>
-                    <svg
-                        class="icon inline-block"
-                        aria-hidden="true"
-                        style="font-size: 16px;"
-                        v-if="scope.node.level === 2 && !scope.node.expanded"
-                        >
-                        <use :xlink:href="icons[3]"></use>
-                    </svg>
-                    <span class="pl-1">{{ scope.node.label }}</span>
-                </div>
-            </template>
-        </el-tree>
-        <client-only>
-            <ContextMenu
-                v-model:show="settingShow"
-                :options="optionsComponent"
-            >
-                <ContextMenuItem v-for="(item, index) in treeList" class="hover:opacity-90"  @click="item.cb">
-                    <div :key="index" class="text-center">
-                        {{ item.title }}
-                    </div>
-                </ContextMenuItem>
-            </ContextMenu>
-            <el-dialog
-                v-model="visible"
-                :title="actionTitle[action]"
-                @close="handleDialogClose"
-            >
-                <div v-if="action === 'rename'">
-                    <el-form
-                     :model="ruleForm"
-                     label-width="auto"
-                     style="max-width: 600px"
-                     ref="form"
-                     :rules="rules"
-                     >
-                         <el-form-item label="节点名称" prop="name">
-                            <el-input
-                                v-model="ruleForm.name"
-                                style="width: 240px"
-                                placeholder="请输入新的名称"
-                            />
-                         </el-form-item>
-                    </el-form>
-                </div>
-                <div v-if="action === 'move'">
-                    <div class="m-4">
-                        <p>请选择要移动的位置</p>
-                        <el-select
-                            v-model="parentNode"
-                            placeholder=""
-                            style="width: 240px"
-                        >
-                            <el-option
-                                v-for="item in parentNodes"
-                                :key="item.key"
-                                :label="item.label"
-                                :value="item.label"
-                            />
-                        </el-select>
-                    </div>
-                </div>
-                <div v-if="action === 'delete'">
-                    是否删除节点【{{ checkedNode?.label }}】
-                </div>
-                <template #footer>
-                    <div class="dialog-footer">
-                        <el-button @click="visible = false">取消</el-button>
-                        <el-button type="primary" @click="handleConfirm[action]">
-                            确定
-                        </el-button>
-                    </div>
-                </template>
-            </el-dialog>
-        </client-only>
-    </div>    
+          <div :key="index" class="text-center">
+            {{ item.title }}
+          </div>
+        </ContextMenuItem>
+        <ContextMenuItem
+          v-for="(item, index) in noNodeTreeList"
+          v-if="!isRightClickNode"
+          class="hover:opacity-90"
+          @click="item.cb"
+        >
+          <div :key="index" class="text-center">
+            {{ item.title }}
+          </div>
+        </ContextMenuItem>
+      </ContextMenu>
+      <ElDialog
+        v-model="visible"
+        :title="actionTitle[action]"
+        @close="handleDialogClose"
+      >
+        <div v-if="action === 'add'">
+          <ElForm
+            ref="form"
+            :model="ruleForm"
+            label-width="auto"
+            style="max-width: 600px"
+            :rules="rules"
+          >
+            <ElFormItem label="节点名称" prop="name">
+              <ElInput
+                v-model="ruleForm.name"
+                style="width: 240px"
+                placeholder="请输入新建节点名称"
+              />
+            </ElFormItem>
+          </ElForm>
+        </div>
+        <div v-if="action === 'rename'">
+          <ElForm
+            ref="form"
+            :model="ruleForm"
+            label-width="auto"
+            style="max-width: 600px"
+            :rules="rules"
+          >
+            <ElFormItem label="节点名称" prop="name">
+              <ElInput
+                v-model="ruleForm.name"
+                style="width: 240px"
+                placeholder="请输入新的名称"
+              />
+            </ElFormItem>
+          </ElForm>
+        </div>
+        <div v-if="action === 'move'">
+          <div class="m-4">
+            <p>请选择要移动的位置</p>
+            <ElSelect v-model="parentNode" placeholder="" style="width: 240px">
+              <ElOption
+                v-for="item in parentNodes"
+                :key="item.key"
+                :label="item.label"
+                :value="item.label"
+              />
+            </ElSelect>
+          </div>
+        </div>
+        <div v-if="action === 'delete'">
+          是否删除节点【{{ checkedNode?.label }}】以及它的所有子节点
+        </div>
+        <template #footer>
+          <div class="dialog-footer">
+            <ElButton @click="visible = false">取消</ElButton>
+            <ElButton type="primary" @click="handleConfirm[action]">确定</ElButton>
+          </div>
+        </template>
+      </ElDialog>
+    </ClientOnly>
+  </div>
 </template>
-<script setup lang='ts'>
-    import type { FormInstance, FormRules, valueEquals } from 'element-plus'
+<script setup lang="ts">
+import type { FormInstance, FormRules, valueEquals } from 'element-plus'
+import {
+  addTemplate,
+  editTemplate,
+  getTemplateList,
+  delTemplate
+} from '~~/lib/auth/services/template'
+import type { DragEvents } from 'element-plus/es/components/tree/src/model/useDragNode'
+import type { NodeDropType } from 'element-plus/es/components/tree/src/tree.type'
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
+import { isSelectionNode } from 'graphql'
+const route = useRoute()
 
+const isRightClickNode = ref(true)
+const props = defineProps<{ data: Tree[]; icons: string[] }>()
+const emits = defineEmits<{
+  (e: 'selectNode', val: any): void
+}>()
+const { $eventBus } = useNuxtApp()
 
-    const props = defineProps<{ data: Tree[], icons: string[] }>();
-    const emits = defineEmits<{
-        (e: 'selectNode', val: any): void
-    }>()
-    const { $eventBus } = useNuxtApp();
+interface Tree {
+  label: string
+  children: Tree[]
+  id: number
+}
 
-    interface Tree {
-        label: string
-        children?: Tree[]
-        id?: number
+type Action = 'add' | 'rename' | 'move' | 'delete'
+
+const treeData = ref<Tree[]>([])
+const form = ref<FormInstance>()
+const tree = ref()
+
+const actionTitle = {
+  add: '新增',
+  rename: '重命名',
+  move: '移动到',
+  delete: '删除'
+}
+
+const action = ref<Action>('rename')
+const settingShow = ref<boolean>(false)
+const visible = ref<boolean>(false)
+const optionsComponent = ref({
+  iconFontClass: 'iconfont',
+  customClass: 'mx-context-menu-opacity',
+  zIndex: 13,
+  minWidth: 230,
+  x: 500,
+  y: 200
+})
+
+const ruleForm = ref({
+  name: ''
+})
+
+const parentNode = ref<string>('')
+
+// 树形节点的id
+let node_id = 0
+// 鼠标右键单击某个树节点时，需要将树节点保存
+let checkedNode: any = null
+// 存放所有非叶子节点
+const parentNodes = ref<any>([])
+// 存放初始化数据
+let originData: Tree[] = []
+
+// 初始化树组件的数据
+const initTree = (tree: Tree[]) => {
+  const res: Tree[] = []
+  if (Array.isArray(tree)) {
+    for (const node of tree) {
+      ++node_id
+      const data = { ...node }
+      data.id = node_id
+      data.children = initTree(node.children || ([] as Tree[]))
+      res.push(data)
     }
+  }
+  return res
+}
 
-    type Action = "add" | "rename" | "move" | "delete";
-
-    const treeData = ref<Tree[]>([]);
-    const form = ref<FormInstance>();
-    const tree = ref();
-
-    const actionTitle = {
-        add: '新增',
-        rename: '重命名',
-        move: '移动到',
-        delete: '删除'
+// 将某一个节点移动到某个父节点中
+const moveTreeNode = (tree: Tree[] = [], child: Tree, parent = '') => {
+  const res: Tree[] = []
+  if (Array.isArray(tree)) {
+    for (const node of tree) {
+      if (node.label === child.label) {
+        continue
+      }
+      ++node_id
+      let data: Tree = { label: '' }
+      data = { ...node }
+      data.id = node_id
+      //  如果找到父节点直接把需要移动的节点放到父节点的children中，并跳过本次遍历
+      if (node.label === parent) {
+        const children = [...toRaw(node.children || []), toRaw(child)]
+        child.id = ++node_id
+        data.children = children
+        res.push(data)
+        continue
+      }
+      data.children = moveTreeNode(node.children || [], child, parent)
+      res.push(data)
     }
+  }
+  return res
+}
 
-    const action = ref<Action>("rename");
-    const settingShow = ref<boolean>(false);
-    const visible = ref<boolean>(false);
-    const optionsComponent = ref({
-        iconFontClass: 'iconfont',
-        customClass: 'mx-context-menu-opacity',
-        zIndex: 13,
-        minWidth: 230,
-        x: 500,
-        y: 200
-    })
+// 将节点从父元素中删除
+const deleteTreeNode = (tree: Tree[] = [], child: Tree) => {
+  const res: Tree[] = []
+  if (Array.isArray(tree)) {
+    for (const node of tree) {
+      if (node.label === child.label) {
+        continue
+      }
+      ++node_id
+      const data = { ...node }
+      data.id = node_id
+      data.children = deleteTreeNode(node.children || ([] as Tree[]), child)
+      res.push(data)
+    }
+  }
+  return res
+}
 
-    const ruleForm = ref({
-        name: ''
-    });
+const checkNewName = (rule: any, value: any, callback: any) => {
+  if (value.replace(/\s/g, '').length === 0) {
+    callback(new Error('新名称不能为空'))
+  } else {
+    callback()
+  }
+}
 
-    const parentNode = ref<string>('');
+const rules = reactive<FormRules<typeof ruleForm>>({
+  name: [{ validator: checkNewName, trigger: 'blur' }]
+})
 
-    // 树形节点的id
-    let node_id = 0;
-    // 鼠标右键单击某个树节点时，需要将树节点保存
-    let checkedNode:any = null;
-    // 存放所有非叶子节点
-    const parentNodes = ref<any>([]);
-    // 存放初始化数据
-    let originData: Tree[] = [];
+// 显示右键菜单
+const showContextMenu = (obj: any) => {
+  const { showMenu, ev, object } = obj
 
-    // 初始化树组件的数据
-    const initTree = (tree: Tree[]) => {
-        const res:Tree[] = [];
-        if(Array.isArray(tree)){
-            for(const node of tree){
-                ++node_id;
-                const data = { ...node };
-                data.id = node_id;
-                data.children = initTree(node.children || [] as Tree[]);
-                res.push(data);
-            }
+  isRightClickNode.value = !!object
+  settingShow.value = showMenu
+  optionsComponent.value.x = ev.x
+  optionsComponent.value.y = ev.y
+  checkedNode = object
+}
+
+const handleDrop = async (
+  draggingNode: Node,
+  dropNode: Node,
+  dropType: NodeDropType,
+  ev: DragEvents
+) => {
+  let pid = '0'
+  let ranknum = 0
+  const parentNode = findParentNodeById(treeData.value, draggingNode.data.id, 0)
+  console.log('parentNode', parentNode)
+  if (parentNode === 0) {
+    ranknum = processNode(treeData.value, draggingNode.data)
+  } else {
+    ranknum = processNode(parentNode.children, draggingNode.data)
+  }
+
+  switch (dropType) {
+    case 'after':
+    case 'before':
+      pid = String(dropNode.data.pid)
+      break
+    case 'inner':
+      pid = String(dropNode.data.id)
+      break
+    default:
+      break
+  }
+  await editTemplate({ id: draggingNode.data.id, ranknum, pid, modifyUser: 'admin' })
+  await refreshTree()
+}
+
+const handleAction = {
+  // 添加树节点
+  add() {
+    action.value = 'add'
+    visible.value = true
+  },
+  // 重命名树节点
+  rename() {
+    action.value = 'rename'
+    ruleForm.value.name = checkedNode.name
+    visible.value = true
+  },
+  // 移动树节点
+  move() {
+    action.value = 'move'
+    visible.value = true
+  },
+  // 删除树节点
+  delete() {
+    action.value = 'delete'
+    visible.value = true
+  }
+}
+
+const handleConfirm = {
+  async add() {
+    if (isRightClickNode.value) {
+      const name = ruleForm.value.name
+      const pid = checkedNode.id
+      const branchId = route.params.modelId
+      //ranknum 数值应该为 当前节点 children 最末尾值 +10
+      const ranknum =
+        checkedNode.children.length > 0
+          ? checkedNode.children[checkedNode.children.length - 1].ranknum + 10
+          : 10
+      await addTemplate({
+        name,
+        pid,
+        ranknum,
+        type: 'folder',
+        detail: '',
+        modifyUser: 'admin',
+        branchId
+      })
+    } else {
+      const name = ruleForm.value.name
+      const branchId = route.params.modelId
+      //ranknum 应该为 treeData 最末尾值 +10
+      const ranknum =
+        treeData.value.length > 0
+          ? treeData.value[treeData.value.length - 1].ranknum + 10
+          : 10
+      await addTemplate({
+        name,
+        pid: '0',
+        type: 'folder',
+        detail: '',
+        ranknum,
+        modifyUser: 'admin',
+        branchId
+      })
+    }
+    await refreshTree()
+    visible.value = false
+  },
+  async rename() {
+    const name = ruleForm.value.name
+    const id = checkedNode.id
+    await editTemplate({ name, id, modifyUser: 'admin' })
+    await refreshTree()
+    visible.value = false
+  },
+  move() {},
+  async delete() {
+    const ids = getChildrenIds(checkedNode.id)
+    for (const id of ids) {
+      await delTemplate({ id })
+    }
+    await refreshTree()
+    visible.value = false
+  }
+}
+
+const handleDialogClose = () => {
+  parentNode.value = ''
+}
+
+const treeList = [
+  { title: '新增', cb: handleAction.add },
+  { title: '重命名', cb: handleAction.rename },
+  { title: '移动', cb: handleAction.move },
+  { title: '删除', cb: handleAction.delete }
+]
+
+const noNodeTreeList = [{ title: '新增根节点', cb: handleAction.add }]
+
+const buildTree = (data, parentId = '0') => {
+  return data
+    .filter((item) => item.pid === parentId)
+    .map((item) => ({
+      ...item,
+      id: item.id,
+      label: item.name,
+      children: buildTree(data, item.id)
+    }))
+}
+const refreshTree = async () => {
+  const res = await getTemplateList({ branchId: route.params.modelId })
+  if (res.code === 200) {
+    originData = res.data
+    const tree = buildTree(res.data)
+    sortTreeByRanknum(tree)
+    treeData.value = tree
+  }
+}
+
+onMounted(async () => {
+  await refreshTree()
+})
+
+/*
+1. 如果 队列中只有 node 一个元素 输出 10
+2. 如果 node 在队列最后一位 输出 node 前一个元素的 ranknum+10
+3. 如果 node 在队列中第一位 输出 node 后一个元素的 ranknum-10
+4. 这种情况 node 在前后都有元素 输出 前后元素 ranknum 之和除以二
+*/
+const processNode = (nodeList, node) => {
+  const index = nodeList.findIndex((x) => x.id === node.id)
+  if (index === -1) {
+    return 0
+  }
+  if (nodeList.length === 1) {
+    return 10
+  }
+  if (index === nodeList.length - 1) {
+    return nodeList[index - 1].ranknum + 10
+  }
+  if (index === 0) {
+    return nodeList[index + 1].ranknum - 10
+  }
+  return (nodeList[index - 1].ranknum + nodeList[index + 1].ranknum) / 2
+}
+
+//入参 一个 nodeid  计算 treeData.value中这个 node 自己和所有递归children元素的 id
+const getChildrenIds = (nodeId) => {
+  const ids = []
+  const findNode = (node) => {
+    ids.push(node.id)
+    if (node.children && node.children.length > 0) {
+      node.children.forEach((child) => {
+        findNode(child)
+      })
+    }
+  }
+  const node = treeData.value.find((node) => node.id === nodeId)
+  findNode(node)
+  return ids
+}
+
+const findParentNodeById = (tree, childId, parent = null) => {
+  for (const node of tree) {
+    // 查看当前节点是否有子节点
+    if (node.children && node.children.length > 0) {
+      // 遍历子节点
+      for (const child of node.children) {
+        if (child.id === childId) {
+          return node // 如果找到目标子节点，返回其父节点
         }
-        return res;
+      }
+      // 如果当前子节点不是目标，递归调用，在子节点的子树中查找
+      const foundParent = findParentNodeById(node.children, childId, node)
+      if (foundParent) {
+        return foundParent
+      }
     }
+  }
+  return parent
+}
 
-    // 获取所有非叶子节点的数据
-    const getAllParentNodes = () => {
-        const nodes = tree.value.store.nodesMap;
-        console.log('treeData:', treeData.value);
-        const res = [];
-        for(const key of Object.keys(nodes)){
-            if(!nodes[key].isLeaf){
-                res.push(nodes[key]);
-            }
-        }
-        return res;
+function sortTreeByRanknum(tree) {
+  // 对树的每个节点的 children 进行排序
+  tree.forEach((node) => {
+    if (node.children && node.children.length > 0) {
+      // 递归排序子节点
+      sortTreeByRanknum(node.children)
+      // 对当前节点的 children 按 ranknum 排序
+      node.children.sort((a, b) => parseFloat(a.ranknum) - parseFloat(b.ranknum))
     }
+  })
+}
 
-    // 将某一个节点移动到某个父节点中
-    const moveTreeNode = (tree: Tree[] = [], child: Tree, parent = '') => {
-        const res:Tree[] = [];
-        if(Array.isArray(tree)){
-            for(const node of tree){
-                 if(node.label === child.label){
-                    continue;
-                 }
-                 ++node_id;
-                 let data: Tree = { label: '' };
-                 data = { ...node };
-                 data.id = node_id;
-                //  如果找到父节点直接把需要移动的节点放到父节点的children中，并跳过本次遍历
-                 if(node.label === parent){
-                    const children = [ ...toRaw(node.children || []), toRaw(child) ];
-                    child.id = ++node_id;
-                    data.children = children;
-                    res.push(data);
-                    continue;
-                 }
-                 data.children = moveTreeNode(node.children || [], child, parent);
-                 res.push(data);
-            }
-        }
-        return res;
-    }
-
-    // 将节点从父元素中删除
-    const deleteTreeNode = (tree: Tree[] = [], child: Tree) => {
-        const res: Tree[] = [];
-        if(Array.isArray(tree)){
-            for(const node of tree){
-                if(node.label === child.label){
-                    continue;
-                }
-                ++node_id;
-                const data = { ...node };
-                data.id = node_id;
-                data.children = deleteTreeNode(node.children || [] as Tree[], child);
-                res.push(data);
-            }
-        }
-        return res;
-    }
-
-    const checkNewName = (rule: any, value: any, callback: any) => {
-        if(value.replace(/\s/g, '').length === 0){
-            callback(new Error('新名称不能为空'));
-        }else{
-            callback();
-        }
-    }
-
-    const rules = reactive<FormRules<typeof ruleForm>>({
-        name: [{ validator: checkNewName, trigger: 'blur' }]
-    })
-
-    const submitForm = (formEl: FormInstance | any) => {
-        if (!formEl) return
-        formEl.validate((valid: boolean) => {
-            if (valid) {
-                checkedNode.label = ruleForm.value.name;
-                formEl.resetFields();
-                visible.value = false;
-            } else {
-                console.log('error submit!')
-                return false
-            }
-        })
-    }
-
-    const handleNodeClick = (scope: any) => {
-        emits('selectNode', scope);
-    }
-
-    // 显示右键菜单
-    const showContextMenu = (obj: any) => {
-        const { showMenu, ev, object } = obj;
-        settingShow.value = showMenu;
-        optionsComponent.value.x = ev.x;
-        optionsComponent.value.y = ev.y;
-        checkedNode = object;
-    }
-
-    // 搜索节点名称
-    const treeSearch = () => {
-
-    }
-
-    const handleAction = {
-        // 添加树节点
-        add(){
-            
-        },
-        // 重命名树节点
-        rename(){
-            action.value = 'rename';
-            visible.value = true;
-        },
-        // 移动树节点
-        move(){
-            action.value = 'move';
-            visible.value = true;
-            parentNodes.value = getAllParentNodes();
-        },
-        // 删除树节点
-        delete(){
-            action.value = 'delete';
-            visible.value = true;
-        }
-    }
-
-    const handleConfirm = {
-        add(){
-
-        },
-        rename(){
-            node_id = 0;
-            submitForm(form.value);
-        },
-        move(){
-            node_id = 0;
-            const newTree = moveTreeNode(originData, checkedNode, parentNode.value);
-            originData = newTree;
-            console.log('newTree:', newTree);
-            treeData.value = originData;
-            visible.value = false;
-        },
-        delete(){
-            node_id = 0;
-            const newTree = deleteTreeNode(originData, checkedNode);
-            originData = newTree;
-            treeData.value = originData;
-            visible.value = false;
-        }
-    }
-
-    const handleDialogClose = () => {
-        parentNode.value = '';
-    }
-
-    const treeList = [
-        { title: '新增', cb: handleAction.add },
-        { title: '重命名', cb: handleAction.rename },
-        { title: '移动', cb: handleAction.move },
-        { title: '删除', cb: handleAction.delete }
-    ]
-
-    watch(() => props.data, (newVal) => {
-        // treeData.value = initTree(newVal);
-        treeData.value = newVal;
-        originData = newVal;
-    })
-
-    onMounted(() => {
-        treeData.value = initTree(props.data);
-        originData = props.data;
-    })
-    
-    defineExpose({
-        showContextMenu,
-        getAllParentNodes
-    })
+defineExpose({
+  showContextMenu
+})
 </script>
-<style scoped>
-
-</style>
+<style scoped></style>
