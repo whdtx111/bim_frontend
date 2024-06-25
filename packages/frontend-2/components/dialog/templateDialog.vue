@@ -220,7 +220,6 @@
     const wbsContext = useWbsContext().value;
 
     const { $eventBus } = useNuxtApp();
-    console.log('eventBus:', $eventBus);
 
     const loading = ref<boolean>(false);
     const showAddDictDialog = ref<boolean>(false);
@@ -276,7 +275,7 @@
         {
             notion: '模板元数据',
             name: '模板名称',
-            value: '长沙涌水闸_桩基础',
+            value: '',
             range: '/',
             type: '字符串',
             unit: '/'
@@ -284,7 +283,7 @@
         {
             notion: '模板元数据',
             name: '模板类型',
-            value: '数据交换模板',
+            value: '',
             range: '数据交换模板',
             type: '枚举',
             unit: '/'
@@ -481,8 +480,7 @@
 
     const handleDelete = (scope: any) => {
         console.log('scope:', scope);
-        originData = originData.filter((item, index) => scope.$index !== index);
-        tableData.value = originData;
+        tableData.value.splice(scope.$index, 1);
     }
 
     const handleAddItem = (props = []) => {
@@ -552,8 +550,8 @@
 
     onMounted(() => {
         console.log('data:', data);
-        tableData.value = originData.slice((currentPage.value - 1) * pageSize.value, currentPage.value * pageSize.value);
-        pageTotal.value = originData.length;
+        tableData.value = originData;
+        pageTotal.value = originAttribute.length;
         attribute.value = [];
     })
 

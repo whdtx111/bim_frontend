@@ -11,7 +11,7 @@
                     >
                     </i>
                     <span
-                        class="text-lg tracking-widest ml-2 "
+                        class="text-lg font-semibold ml-2 "
                         style="font-size: 24px;"
                     >
                         模板元数据表
@@ -59,7 +59,7 @@
                     </MineTab>
                 </div>
                 <Transition name="fade">
-                    <div class="w-[20%] max-w-[320px] h-full" v-if="isPartShow">
+                    <div class="w-[20%] max-w-[320px] shrink-0 h-full" v-if="isPartShow">
                         <TemplatePart
                             class="w-full bg-white h-full"
                             @part-show="handlePartShow"
@@ -68,7 +68,7 @@
                             />
                     </div>
                 </Transition>
-                <MineTableNew :style="{ 'width': '100%', 'max-width': isPartShow ? 'calc(100% - 640px)' : 'calc(100% - 320px)' }"/>
+                <MineTableNew :style="{ 'width': '100%', 'max-width': isPartShow ? 'calc(100% - 640px)' : 'calc(100% - 320px)', 'min-width': '800px' }"/>
             </div>
             <!-- <el-tabs
                 v-model="activeName"
