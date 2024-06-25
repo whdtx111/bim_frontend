@@ -21,7 +21,7 @@
                     <div>
                         <span class="pr-2">选择一个分类</span>
                         <el-select v-model="category" placeholder="Select" size="default">
-                            <el-option v-for="item in categories" :label="item.label" :key="item.value" :value="item.value"/>
+                            <el-option v-for="item in paramsGroup" :label="item.label" :key="item.value" :value="item.value"/>
                         </el-select>
                     </div>
                     <div>
@@ -44,7 +44,6 @@
                 >
                     <el-table-column type="selection" width="55"/>
                     <el-table-column prop="name" label="属性名称" />
-                    <el-table-column prop="category" label="类别" />
                     <el-table-column prop="version" label="版本" />
                     <el-table-column prop="units" label="单位" />
                     <el-table-column prop="dataType" label="数据类型" />
@@ -66,6 +65,7 @@
     import type { FormInstance, FormRules, ElTable } from 'element-plus'
     import _ from 'lodash-es';
     import "~/assets/css/dialog/template.scss";
+    import { paramsGroup } from "~/lib/common/helpers/dict";
 
     const props = withDefaults(
         defineProps<{
@@ -90,12 +90,6 @@
     const tableData = ref<any>([]);
 
     const multipleTableRef = ref()
-
-    const categories = [
-        { label: '尺寸', value: '尺寸' },
-        { label: '声音', value: '声音' },
-        { label: '其他', value: '其他' }
-    ]
 
     const originAddAttr = [
         {

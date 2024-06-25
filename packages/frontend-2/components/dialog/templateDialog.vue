@@ -134,12 +134,12 @@
                 </div>
                 <div class="right py-5 relative w-full">
                     <div class="px-3 flex flex-row justify-between">
-                        <div class="flex flex-row flex-nowrap">
-                            <span class="text-black" style="font-size: 20px;">属性选择</span>
-                            <el-input v-model="search" placeholder="请输入属性名称" size="default" />
+                        <div class="flex flex-row flex-nowrap items-center">
+                            <span class="text-black pr-3" style="font-size: 20px;">属性选择</span>
+                            <el-input v-model="search" placeholder="请输入属性名称" size="default" style="width: 180px;" />
                         </div>
                         <div class="flex flex-row items-center">
-                            <span class="text-primary cursor-pointer pr-5">+ 新增属性</span>
+                            <span class="text-primary cursor-pointer pr-5" @click="handleCreateDialogShow">+ 新增属性</span>
                             <el-button type="primary" size="large" plain style="font-size: 16px;" @click="handleDialog">+ 导入字典属性</el-button>
                         </div>
                     </div>
@@ -154,7 +154,6 @@
                                 </template>
                             </el-table-column>
                             <el-table-column prop="name" label="属性名称" />
-                            <el-table-column prop="category" label="类别" />
                             <el-table-column prop="version" label="版本" />
                             <el-table-column prop="units" label="单位" />
                             <el-table-column prop="dataType" label="数据类型" />
@@ -167,7 +166,6 @@
                                 </template>
                             </el-table-column>
                         </el-table>
-                        <el-button type="primary" class="mt-5 mr-3 float-right" size="large" plain style="font-size: 16px;">+ 增加属性</el-button>
                     </div>
                     <div class="absolute bottom-3 right-3">
                         <el-pagination
@@ -193,6 +191,11 @@
       ref="addDictDialog"
       v-model:dictVisible="showAddDictDialog"
       @add-item="handleAddItem"
+    />
+    <DialogCreatePropDialog
+      ref="createDictDialog"
+      v-model:createPropVisible="showCreateDictDialog"
+      @add-item="handlePropAdd"
     />
 </template>
 <script setup lang="ts">
@@ -221,6 +224,7 @@
 
     const loading = ref<boolean>(false);
     const showAddDictDialog = ref<boolean>(false);
+    const showCreateDictDialog = ref<boolean>(false);
 
     const active = ref<number>(2);
 
@@ -243,6 +247,7 @@
     const form = ref();
     const tree = ref();
     const addDictDialog = ref();
+    const createDictDialog = ref();
 
     const locations = ref([
         { label: '构建分类编码表', value: '构建分类编码表' },
@@ -265,6 +270,7 @@
     const pageTotal = ref<number>(0);
     const currentPage = ref<number>(1);
     const pageSize = ref<number>(8);
+    const search = ref<string>('');
 
     let originData = [
         {
@@ -485,9 +491,19 @@
         pageTotal.value = originAttribute.length;
     }
 
+    const handlePropAdd = (val: any) => {
+        originAttribute.push(val.data);
+        attribute.value = originAttribute.slice((currentPage.value - 1) * pageSize.value, currentPage.value * pageSize.value);
+        pageTotal.value = originAttribute.length;
+    }
+
     const handleDialog = () => {
         console.log('handleDialog...');
         showAddDictDialog.value = true;
+    }
+
+    const handleCreateDialogShow = () => {
+        showCreateDictDialog.value = true;
     }
 
     // 关闭回调
@@ -519,6 +535,19 @@
 
     watch(currentPage, (newVal) => {
         attribute.value = originAttribute.slice((newVal - 1) * pageSize.value, newVal * pageSize.value);
+    })
+
+    watch(search, (newVal) => {
+        if(newVal === ''){
+            attribute.value = originAttribute;
+            pageTotal.value = originAttribute.length;
+            return;
+        }
+        const filter = originAttribute.filter((item: any) => {
+            return item.name.includes(newVal);
+        })
+        attribute.value = filter;
+        pageTotal.value = filter.length;
     })
 
     onMounted(() => {
