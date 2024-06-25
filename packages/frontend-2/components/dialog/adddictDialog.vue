@@ -37,19 +37,19 @@
                 <el-table
                  :data="tableData"
                  style="width: 100%;margin-top: 10px;"
+                 height="300"
                  ref="multipleTableRef"
                  @selection-change="handleSelectionChange"
+                 empty-text="暂无数据"
                 >
                     <el-table-column type="selection" width="55"/>
                     <el-table-column prop="name" label="属性名称" />
-                    <el-table-column prop="category" label="分类" />
+                    <el-table-column prop="category" label="类别" />
                     <el-table-column prop="version" label="版本" />
-                    <el-table-column prop="unit" label="单位" />
-                    <el-table-column prop="type" label="数据类型" />
-                    <el-table-column prop="params" label="参数类型" />
-                    <el-table-column prop="group" label="参数组" />
-                    <el-table-column prop="class" label="类别" />
-                    <el-table-column prop="ebs" label="EBS编码" />
+                    <el-table-column prop="units" label="单位" />
+                    <el-table-column prop="dataType" label="数据类型" />
+                    <el-table-column prop="parameterType" label="参数类型" />
+                    <el-table-column prop="parameters" label="参数组" />
                 </el-table>
             </div>
             <template #footer>
@@ -66,8 +66,6 @@
     import type { FormInstance, FormRules, ElTable } from 'element-plus'
     import _ from 'lodash-es';
     import "~/assets/css/dialog/template.scss";
-    import { data, Tree } from "~/components/exchange/config";
-import { CommonModelSelectorModelFragmentDoc } from '~~/lib/common/generated/gql/graphql';
 
     const props = withDefaults(
         defineProps<{
@@ -99,15 +97,15 @@ import { CommonModelSelectorModelFragmentDoc } from '~~/lib/common/generated/gql
         { label: '其他', value: '其他' }
     ]
 
-    let originAddAttr = [
+    const originAddAttr = [
         {
             name: '桩深度',
             category: '尺寸',
             version: 'V1.0',
-            unit: 'm',
-            type: '数值',
-            params: '专业（系统）',
-            group: '施工信息',
+            units: 'm',
+            dataType: '数值',
+            parameterType: '专业（系统）',
+            parameters: '施工信息',
             class: '',
             ebs: ''
         },
@@ -115,10 +113,10 @@ import { CommonModelSelectorModelFragmentDoc } from '~~/lib/common/generated/gql
             name: '半径',
             category: '尺寸',
             version: 'V1.0',
-            unit: 'm',
-            type: '数值',
-            params: '专业（系统）',
-            group: '施工信息',
+            units: 'm',
+            dataType: '数值',
+            parameterType: '专业（系统）',
+            parameters: '施工信息',
             class: '',
             ebs: 'A0403'
         },
@@ -126,10 +124,10 @@ import { CommonModelSelectorModelFragmentDoc } from '~~/lib/common/generated/gql
             name: '垂直角度',
             category: '尺寸',
             version: 'V1.0',
-            unit: '/',
-            type: '数值',
-            params: '专业（系统）',
-            group: '施工信息',
+            units: '/',
+            dataType: '数值',
+            parameterType: '专业（系统）',
+            parameters: '施工信息',
             class: '',
             ebs: ''
         },
@@ -137,10 +135,10 @@ import { CommonModelSelectorModelFragmentDoc } from '~~/lib/common/generated/gql
             name: '面积',
             category: '尺寸',
             version: 'V1.0',
-            unit: '/',
-            type: '枚举',
-            params: '专业（系统）',
-            group: '施工信息',
+            units: '/',
+            dataType: '枚举',
+            parameterType: '专业（系统）',
+            parameters: '施工信息',
             class: '',
             ebs: ''
         },
@@ -148,10 +146,10 @@ import { CommonModelSelectorModelFragmentDoc } from '~~/lib/common/generated/gql
             name: '检测管布置',
             category: '尺寸',
             version: 'V1.0',
-            unit: '/',
-            type: '文本',
-            params: '专业（系统）',
-            group: '施工信息',
+            units: '/',
+            dataType: '文本',
+            parameterType: '专业（系统）',
+            parameters: '施工信息',
             class: '',
             ebs: ''
         },
@@ -159,10 +157,10 @@ import { CommonModelSelectorModelFragmentDoc } from '~~/lib/common/generated/gql
             name: '体积',
             category: '尺寸',
             version: 'V1.0',
-            unit: 'm3',
-            type: '数值',
-            params: '专业（系统）',
-            group: '施工信息',
+            units: 'm3',
+            dataType: '数值',
+            parameterType: '专业（系统）',
+            parameters: '施工信息',
             class: '',
             ebs: ''
         },
@@ -170,10 +168,10 @@ import { CommonModelSelectorModelFragmentDoc } from '~~/lib/common/generated/gql
             name: '厚度',
             category: '尺寸',
             version: 'V1.0',
-            unit: 'm',
-            type: '数值',
-            params: '专业（系统）',
-            group: '产品-物理特征',
+            units: 'm',
+            dataType: '数值',
+            parameterType: '专业（系统）',
+            parameters: '产品-物理特征',
             class: '',
             ebs: ''
         },
@@ -181,10 +179,10 @@ import { CommonModelSelectorModelFragmentDoc } from '~~/lib/common/generated/gql
             name: '降噪',
             category: '声音',
             version: 'V1.0',
-            unit: 'Un',
-            type: '数值',
-            params: '全局项目参数',
-            group: '产品-物理特征',
+            units: 'Un',
+            dataType: '数值',
+            parameterType: '全局项目参数',
+            parameters: '产品-物理特征',
             class: '',
             ebs: ''
         },
@@ -192,10 +190,10 @@ import { CommonModelSelectorModelFragmentDoc } from '~~/lib/common/generated/gql
             name: '颜色',
             category: '其他',
             version: 'V1.0',
-            unit: 'N/A',
-            type: '文本',
-            params: '全局项目参数',
-            group: '产品-物理特征',
+            units: 'N/A',
+            dataType: '文本',
+            parameterType: '全局项目参数',
+            parameters: '产品-物理特征',
             class: '',
             ebs: ''
         }
@@ -242,6 +240,6 @@ import { CommonModelSelectorModelFragmentDoc } from '~~/lib/common/generated/gql
     const getVisible = computed(() => props.dictVisible)
 
     onMounted(() => {
-        tableData.value = originAddAttr;
+        tableData.value = [ ...originAddAttr ];
     })
 </script>

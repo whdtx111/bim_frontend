@@ -37,7 +37,7 @@
                 <el-form-item label="模板名称" prop="name" required>
                     <el-input v-model="formValue.name" size="default" placeholder="Enter" style="width: 300px;"/>
                 </el-form-item>
-                <el-form-item label="模板位置" prop="location" required>
+                <!-- <el-form-item label="模板位置" prop="location" required>
                     <el-select v-model="formValue.location" placeholder="Select" size="default" style="width: 300px;">
                         <el-option v-for="item in locations" :key="item.label" :label="item.label" :value="item.value" />
                     </el-select>
@@ -47,7 +47,7 @@
                         <el-radio label="公开" value="public" />
                         <el-radio label="私有" value="privite" />
                     </el-radio-group>
-                </el-form-item>
+                </el-form-item> -->
                 <el-form-item label="添加描述" prop="desc">
                     <el-input v-model="formValue.desc" type="textarea" placeholder="Enter" style="width: 300px;" />
                 </el-form-item>
@@ -79,7 +79,7 @@
                 </el-table-column>
                 <el-table-column prop="value" label="值" width="140">
                     <template #default="scope">
-                        <el-input v-model="tableData[scope.$index].value" />
+                        <el-input v-model="tableData[scope.$index].value" placeholder="输入信息" />
                     </template>                    
                 </el-table-column>
                 <el-table-column prop="range" label="值范围" width="120">
@@ -134,13 +134,18 @@
                 </div>
                 <div class="right py-5 relative w-full">
                     <div class="px-3 flex flex-row justify-between">
-                        <h3 class="text-black" style="font-size: 20px;">属性选择</h3>
-                        <el-button type="primary" size="large" plain style="font-size: 16px;" @click="handleDialog">+ 导入字典属性</el-button>
+                        <div class="flex flex-row flex-nowrap">
+                            <span class="text-black" style="font-size: 20px;">属性选择</span>
+                            <el-input v-model="search" placeholder="请输入属性名称" size="default" />
+                        </div>
+                        <div class="flex flex-row items-center">
+                            <span class="text-primary cursor-pointer pr-5">+ 新增属性</span>
+                            <el-button type="primary" size="large" plain style="font-size: 16px;" @click="handleDialog">+ 导入字典属性</el-button>
+                        </div>
                     </div>
                     <div class="page-dialog-template-table">
                         <el-table
                          :data="attribute"
-                         max-height="300"
                          empty-text="暂无数据，请导入字典属性"
                          >
                             <el-table-column label="序号">
@@ -149,14 +154,12 @@
                                 </template>
                             </el-table-column>
                             <el-table-column prop="name" label="属性名称" />
-                            <el-table-column prop="category" label="分类" />
+                            <el-table-column prop="category" label="类别" />
                             <el-table-column prop="version" label="版本" />
-                            <el-table-column prop="unit" label="单位" />
-                            <el-table-column prop="type" label="数据类型" />
-                            <el-table-column prop="params" label="参数类型" />
-                            <el-table-column prop="group" label="参数组"/>
-                            <el-table-column prop="class" label="类别" />
-                            <el-table-column prop="ebs" label="EBS编码" />
+                            <el-table-column prop="units" label="单位" />
+                            <el-table-column prop="dataType" label="数据类型" />
+                            <el-table-column prop="parameterType" label="参数类型" />
+                            <el-table-column prop="parameters" label="参数组" />
                             <el-table-column label="操作">
                                 <template #default="scope">
                                     <span class="cursor-pointer text-primary">编辑</span>
@@ -167,7 +170,12 @@
                         <el-button type="primary" class="mt-5 mr-3 float-right" size="large" plain style="font-size: 16px;">+ 增加属性</el-button>
                     </div>
                     <div class="absolute bottom-3 right-3">
-                        <el-pagination layout="prev, pager, next" :total="pageTotal" />
+                        <el-pagination
+                         layout="prev, pager, next"
+                         :total="pageTotal"
+                         :page-size="8"
+                         v-model:current-page="currentPage"
+                         />
                     </div>
                 </div>
             </div>
@@ -182,7 +190,6 @@
         </el-dialog>
     </client-only>
     <DialogAdddictDialog 
-      v-if="showAddDictDialog"
       ref="addDictDialog"
       v-model:dictVisible="showAddDictDialog"
       @add-item="handleAddItem"
@@ -207,8 +214,7 @@
         (e: 'add-item', val: any): void
     }>();
 
-    const menuWbs = useWbsContext().value;
-    console.log('menuWbs:', menuWbs);
+    const wbsContext = useWbsContext().value;
 
     const { $eventBus } = useNuxtApp();
     console.log('eventBus:', $eventBus);
@@ -216,7 +222,7 @@
     const loading = ref<boolean>(false);
     const showAddDictDialog = ref<boolean>(false);
 
-    const active = ref<number>(0);
+    const active = ref<number>(2);
 
     const formValue = reactive({
         name: '',
@@ -257,6 +263,8 @@
     const treeData = ref<any>([]);
     const attribute = ref<any>([]);
     const pageTotal = ref<number>(0);
+    const currentPage = ref<number>(1);
+    const pageSize = ref<number>(8);
 
     let originData = [
         {
@@ -371,9 +379,9 @@
             type: '字符串',
             unit: '/'
         },
-    ]
+    ];
 
-    let originAttribute = []
+    let originAttribute: any = [];
 
     const rules = ref<FormRules<typeof formValue>>({
         name: [
@@ -446,12 +454,16 @@
             const name = toRaw(item).name; 
             return { label: name, prop: name, value: name }
         });
+        
         console.log('origin cols:', cols);
         const info = { position: formValue.location, content: formValue.desc, template: '', name: formValue.name, creator: formValue.creator };
         ($eventBus as any).emit('changeColumn', [{ label: '名称', prop: '名称', value: '名称' }, { label: '类别', prop: '类别', value: '类别' }, ...cols]);
         ($eventBus as any).emit('changeInfo', info);
         ($eventBus as any).emit('wbs-bind', treeData.value);
+        
+        wbsContext.wbsId = wbs.value;
         closeDialog();
+
         setTimeout(() => {
             active.value = 0;
         }, 0.5 * 1000)
@@ -468,8 +480,9 @@
     }
 
     const handleAddItem = (props = []) => {
-        console.log('props:', props);
-        attribute.value = props;
+        originAttribute = props || [];
+        attribute.value = originAttribute.slice((currentPage.value - 1) * pageSize.value, currentPage.value * pageSize.value);
+        pageTotal.value = originAttribute.length;
     }
 
     const handleDialog = () => {
@@ -498,15 +511,20 @@
                     id: 0,
                     classify: '',
                     label: '长沙涌水闸工程',
-                    children: menuWbs.menu
+                    children: wbsContext.menu
                 }
             ]
         }
     })
 
+    watch(currentPage, (newVal) => {
+        attribute.value = originAttribute.slice((newVal - 1) * pageSize.value, newVal * pageSize.value);
+    })
+
     onMounted(() => {
         console.log('data:', data);
-        tableData.value = originData;
+        tableData.value = originData.slice((currentPage.value - 1) * pageSize.value, currentPage.value * pageSize.value);
+        pageTotal.value = originData.length;
         attribute.value = [];
     })
 

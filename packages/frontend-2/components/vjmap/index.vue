@@ -46,6 +46,7 @@ import vjmap from 'vjmap'
 import ToolTip from '~~/components/vjmap/ToolTip'
 import 'vjmap/dist/vjmap.min.css'
 import { emitter, showError } from '#vjmap/utils/ui'
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { createApp } from 'vue'
 import { useDrawTool } from '#vjmap/lib/drawtool'
 import { runMeasureCmd } from '#vjmap/lib/mapMeasure'
@@ -366,7 +367,7 @@ const initVj = async () => {
     })
   })
   await LinkageData()
-  emitter.on('refreshVjmap', () => {
+  emit.on(MessageType.REFRESH_VJ, () => {
     newMap.resize()
   })
   emitter.on('resetVjMapMark', () => {
@@ -479,8 +480,8 @@ const doResize = (event) => {
 const stopResize = () => {
   document.documentElement.removeEventListener('mousemove', doResize)
   document.documentElement.removeEventListener('mouseup', stopResize)
-  emitter.emit('refreshVjmap') // 触发更新视图或数据的事件
-  emitter.emit('refresh3DView')
+  emit.emit(MessageType.REFRESH_VJ) // 触发更新视图或数据的事件
+  emit.emit(MessageType.REFRESH_3DView)
 }
 </script>
 

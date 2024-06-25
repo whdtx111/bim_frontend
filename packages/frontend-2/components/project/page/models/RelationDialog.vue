@@ -94,7 +94,7 @@
                       size="default"
                       @change="handleCheckModelChange"
                     >
-                      <div class="w-[160px] truncate">
+                      <div class="w-[160px] truncate" :title="model.name">
                         <span style="font-size: 14px">{{ model.name }}</span>
                       </div>
                     </ElCheckbox>
@@ -417,7 +417,7 @@ watch(checkAllModel, (newVal) => {
 })
 
 const getVisible = computed(() => props.relationVisible)
-const projectId = computed(() => route.params.id)
+const projectId = computed(() => route.params.id as string)
 
 const modelCount = computed(() => `${modelCheckedCount.value}/${models.value.length}`)
 const fileCount = computed(() => `${fileCheckedCount.value}/${files.value.length}`)

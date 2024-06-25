@@ -371,10 +371,8 @@ import {
   latestModelsPaginationQuery,
   latestModelsQuery
 } from '~~/lib/projects/graphql/queries'
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 
-import mitt from 'mitt'
-
-const emitter = mitt()
 const route = useRoute()
 const props = withDefaults(
   defineProps<{
@@ -391,7 +389,7 @@ watch(
   () => props.split,
   (newVal, oldVal) => {
     if (newVal === false) {
-      emitter.emit('REFRESH_CATEGORY_TREE')
+      emit.emit(MessageType.REFRESH_CATEGORY_TREE)
     }
   }
 )
@@ -656,14 +654,6 @@ const styleComputed = computed(() => {
     right: right < 0 ? 0 : right + 'px'
   }
 })
-watch(
-  () => vjWidth.value,
-  (newWidth, oldWidth) => {
-    console.log(tourStage.value.isShowDWG)
-    console.log('vjWidth:', newWidth)
-  },
-  { immediate: true }
-)
 
 const styleBottom = computed(() => {
   return {

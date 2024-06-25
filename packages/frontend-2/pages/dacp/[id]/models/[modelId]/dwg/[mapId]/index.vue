@@ -109,7 +109,6 @@
   </ViewerPostSetupWrapper>
 </template>
 <script setup lang="ts">
-import { emitter } from '#vjmap/utils/ui'
 import { graphql } from '~~/lib/common/generated/gql'
 import { useQuery } from '@vue/apollo-composable'
 import { projectPageQuery } from '~~/lib/projects/graphql/queries'
@@ -121,6 +120,8 @@ import {
   ModifierKeys,
   getKeyboardShortcutTitle
 } from '@speckle/ui-components'
+
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 
 const mapId = computed(() => route.params.mapId as string)
 
@@ -202,7 +203,7 @@ const activeControl = ref<ActiveControl[]>([
     cb() {
       isSplit.value = !isSplit.value
       nextTick(() => {
-        emitter.emit('refresh3DView')
+        emit.emit(MessageType.REFRESH_3DView)
       })
     }
   }
@@ -296,8 +297,8 @@ const doResize = (event) => {
 const stopResize = () => {
   document.documentElement.removeEventListener('mousemove', doResize)
   document.documentElement.removeEventListener('mouseup', stopResize)
-  emitter.emit('refreshVjmap')
-  emitter.emit('refresh3DView')
+  emit.emit(MessageType.REFRESH_3DView)
+  emit.emit(MessageType.REFRESH_VJ)
 }
 </script>
 <style lang="scss" scoped>

@@ -1,7 +1,11 @@
 <template>
     <div class="w-full h-full overflow-hidden">
         <div v-if="!treeData.length" class="w-full h-full">
-            <el-empty description="还没有关联WBS" class="mt-40"/>
+            <el-empty description="还没有关联WBS" class="mt-40">
+                <template #image>
+                    <img src="~~/assets/images/empty-box.png" alt="">
+                </template>
+            </el-empty>
         </div>
         <el-scrollbar class="w-full h-full py-2" v-else>
             <el-tree
@@ -10,6 +14,7 @@
                 node-key="id"
                 @node-click="handleNodeClick"
                 :default-expanded-keys="[0]"
+                empty-text="暂无数据"
             >
                 <template #default="scope">
                     <div

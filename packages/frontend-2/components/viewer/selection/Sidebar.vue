@@ -148,7 +148,7 @@ import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composa
 import { uniqWith } from 'lodash-es'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { isMobileDevice } from '~~/lib/common/helpers/utils'
-import { emitter } from '#vjmap/utils/ui'
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 
 const tourState = useTourStageState()
 const IsMobileDevice = isMobileDevice()
@@ -215,7 +215,8 @@ const doResize = (event: MouseEvent) => {
 const stopResize = () => {
   document.documentElement.removeEventListener('mousemove', doResize)
   document.documentElement.removeEventListener('mouseup', stopResize)
-  emitter.emit('refreshVjmap')
+  emit.emit(MessageType.REFRESH_VJ)
+  emit.emit(MessageType.REFRESH_3DView)
 }
 
 const objectsUniqueByAppId = computed(() => {

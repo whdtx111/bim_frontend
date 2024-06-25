@@ -111,7 +111,7 @@
   </ViewerPostSetupWrapper>
 </template>
 <script setup lang="ts">
-import { emitter } from '#vjmap/utils/ui'
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 
 import { graphql } from '~~/lib/common/generated/gql'
 import { useQuery } from '@vue/apollo-composable'
@@ -208,7 +208,7 @@ const activeControl = ref<ActiveControl[]>([
     cb() {
       isSplit.value = !isSplit.value
       nextTick(() => {
-        emitter.emit('refresh3DView')
+        emit.emit(MessageType.REFRESH_3DView)
       })
     }
   }
@@ -334,8 +334,8 @@ const doResize = (event) => {
 const stopResize = () => {
   document.documentElement.removeEventListener('mousemove', doResize)
   document.documentElement.removeEventListener('mouseup', stopResize)
-  emitter.emit('refresh3DView')
-  emitter.emit('refreshOnlyOffice')
+  emit.emit(MessageType.REFRESH_3DView)
+  emit.emit(MessageType.REFRESH_ONLY_OFFICE)
 }
 </script>
 <style lang="scss" scoped>

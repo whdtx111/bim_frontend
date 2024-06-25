@@ -10,24 +10,17 @@
             </div>
             <div class="flex flex-row flex-nowrap justify-between my-2">
                 <span>模板名称</span>
-                <el-input v-model="templateInfo.name" style="width: 120px" />
+                <span>{{ templateInfo.name }}</span>
             </div>
             <el-divider />
             <div class="flex flex-row flex-nowrap justify-between my-2">
                 <span>模板位置</span>
-                <el-select v-model="templateInfo.position" style="width: 120px" placeholder=" ">
-                    <el-option
-                        v-for="item in options"
-                        :key="item.value"
-                        :label="item.label"
-                        :value="item.value"
-                    />
-                </el-select>
+                <span>{{ templateInfo.position }}</span>
             </div>
             <el-divider />
             <div class="flex flex-row flex-nowrap justify-between my-2">
                 <span>描述</span>
-                <el-input v-model="templateInfo.content" style="width: 120px" placeholder="描述内容" />
+                <span>{{ templateInfo.content }}</span>
             </div>
             <el-divider />
             <div class="flex flex-row flex-nowrap justify-between my-2">
@@ -75,6 +68,8 @@
     />
 </template>
 <script setup lang="ts">
+import { template } from 'lodash-es';
+
     const { $eventBus } = useNuxtApp();
 
     const showMetaDialog = ref<boolean>(false);
@@ -95,7 +90,7 @@
         content: '',
         name: '',
         creator: '-'
-    })
+    });
 
 
     const handleMetaDialogShow = () => {
@@ -118,7 +113,11 @@
         ($eventBus as any).on('changeInfo', (val: any) => {
             console.log('changeInfo val:', val);
             templateInfo.value = val;
-        })
+        });
+        ($eventBus as any).on('template-change', ({ label }: { label: string }) => {
+            console.log('template change:', label);
+            templateInfo.value.position = label;
+        });
     })
 </script>
 <style lang="scss" scoped>
