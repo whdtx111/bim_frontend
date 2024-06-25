@@ -226,7 +226,7 @@
     const showAddDictDialog = ref<boolean>(false);
     const showCreateDictDialog = ref<boolean>(false);
 
-    const active = ref<number>(2);
+    const active = ref<number>(0);
 
     const formValue = reactive({
         name: '',
