@@ -32,7 +32,7 @@
                   </ElSelect>
                 </div>
               </div>
-              <div class="sub-title mt-2 mb-3">{{ item.subTitle }}</div>
+              <div class="sub-title mt-1 mb-1">{{ item.subTitle }}</div>
             </div>
           </div>
         </template>
@@ -48,10 +48,17 @@
 </template>
 
 <script lang="ts" setup>
-import { useInjectedViewer } from '~/lib/viewer/composables/setup'
+import { useInjectedViewer, useInjectedViewerState } from '~/lib/viewer/composables/setup'
 import { emitter } from '#vjmap/utils/ui'
+import { ClipDirection } from '@speckle/viewer/dist/modules/extensions/DiagramModelLinkage'
 
 const { instance: viewer } = useInjectedViewer()
+const {
+  ui: { vjData }
+} = useInjectedViewerState()
+
+const map = vjData.value.map
+const svc = map.getService()
 
 const dialog = ref({
   visible: false,
@@ -113,9 +120,9 @@ const nextBtnText = computed(() => {
 })
 
 const handleSelectCutDirection = () => {
-  const {cutDirection} = unref(steps)
+  const {cutDirection}  = unref(steps)
   viewer.diagramModelLinkage.toggle()
-  viewer.diagramModelLinkage.setDirection(cutDirection);
+  viewer.diagramModelLinkage.setDirection(cutDirection as ClipDirection);
 }
 
 const handlePrev = () => {
@@ -146,6 +153,9 @@ const handleNext = () => {
   if(current === 1){
     viewer.selection.enabled = false   //此操作是避免选点操作跟构件选择的事件冲突
     viewer.diagramModelLinkage.initSelectPoint()
+  }
+  if(current === 4){
+    emitter.emit('exportVjMapToPdf',{map,svc})
   }
   steps.value = {
     ...unref(steps),
@@ -199,7 +209,7 @@ defineExpose({
     .title {
       //styleName: regular/medium;
       font-family: Inter;
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 400;
       line-height: 24px;
       text-align: left;
@@ -209,7 +219,7 @@ defineExpose({
     .sub-title {
       //styleName: regular/base;
       font-family: Inter;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 400;
       line-height: 22px;
       text-align: left;

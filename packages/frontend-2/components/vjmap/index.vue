@@ -43,6 +43,7 @@
 <script setup>
 import { onMounted, onUnmounted, ref, provide } from 'vue'
 import vjmap from 'vjmap'
+import vjcommon from 'vjcommon'
 import ToolTip from '~~/components/vjmap/ToolTip'
 import 'vjmap/dist/vjmap.min.css'
 import { emitter, showError } from '#vjmap/utils/ui'
@@ -373,6 +374,10 @@ const initVj = async () => {
   emitter.on('resetVjMapMark', () => {
     newMap.removeMarkers()
   })
+  emitter.on('exportVjMapToPdf', (data) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    handleExportPdf(data)
+  })
 }
 
 const handleMapClick = (newMap) => {
@@ -388,12 +393,18 @@ const handleMapClick = (newMap) => {
 
     if (newMap.getMarkers().length === 2) {
       const [point1, point2] = newMap.getMarkers()
-
       debugger
-      viewer.diagramModelLinkage.receiveV2FromVjmap(newMap.fromLngLat(point1._lngLat), newMap.fromLngLat(point2._lngLat))
+      viewer.diagramModelLinkage.receiveV2FromVjmap(newMap.fromLngLat(point1.getLngLat()), newMap.fromLngLat(point2.getLngLat()))
     }
   })
 }
+
+/*const handleExportPdf =async ({map,svc}) => {
+  debugger;
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  const res = await vjcommon.exportDwg(map, map.getDrawLayer());
+  const result = await svc.execCommand("exportPdf", param, res.mapid, res.version, true);
+}*/
 
 const handleMapMoveShowPoint = (newMap) => {
 // 鼠标移动显示坐标位置控件
