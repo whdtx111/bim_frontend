@@ -54,38 +54,42 @@
                             <TemplateMenu />
                         </div>
                         <div v-show="activeName === 'second'" style="height: calc(100% - 52px);">
-                            <TemplateResolve />
+                            <TemplateResolve @part-collapse="handlePartCollapse" />
                         </div>
                     </MineTab>
                 </div>
-                <TemplatePart
-                    class="w-[20%] max-w-[320px] bg-white h-full"
-                    @part-show="handlePartShow"
-                    @prop-show="handlePropShow"
-                    @put-prop-show="handlePutPropShow"
-                    />
-                <MineTableNew/>
+                <Transition name="fade">
+                    <div class="w-[20%] max-w-[320px] h-full" v-if="isPartShow">
+                        <TemplatePart
+                            class="w-full bg-white h-full"
+                            @part-show="handlePartShow"
+                            @prop-show="handlePropShow"
+                            @put-prop-show="handlePutPropShow"
+                            />
+                    </div>
+                </Transition>
+                <MineTableNew :style="{ 'width': '100%', 'max-width': isPartShow ? 'calc(100% - 640px)' : 'calc(100% - 320px)' }"/>
             </div>
-        <!-- <el-tabs
-            v-model="activeName"
-            type="card"
-            class="page-template-tabs"
-            :tab-position="'bottom'"
-        >
-            <el-tab-pane label="工程分解结构" name="first">
-                <div class="page-template-resolve flex flex-row flex-nowrap">
-                    <ResolveMenu />
-                    <ResolveList />
-                    <ResolveTable />
-                </div>
-            </el-tab-pane>
-            <el-tab-pane label="数据交换模板" name="second" :style="{ marginLeft: '5px' }">
-                <div class="page-template-exchange flex flex-row flex-nowrap">
-                    <ExchangeMenu />
-                    <MineTable :key="'exchange'" :width="'calc(100vw - 390px)'" :maxHeight="'calc(100vh - 222px)'" />
-                </div>
-            </el-tab-pane>
-        </el-tabs> -->
+            <!-- <el-tabs
+                v-model="activeName"
+                type="card"
+                class="page-template-tabs"
+                :tab-position="'bottom'"
+            >
+                <el-tab-pane label="工程分解结构" name="first">
+                    <div class="page-template-resolve flex flex-row flex-nowrap">
+                        <ResolveMenu />
+                        <ResolveList />
+                        <ResolveTable />
+                    </div>
+                </el-tab-pane>
+                <el-tab-pane label="数据交换模板" name="second" :style="{ marginLeft: '5px' }">
+                    <div class="page-template-exchange flex flex-row flex-nowrap">
+                        <ExchangeMenu />
+                        <MineTable :key="'exchange'" :width="'calc(100vw - 390px)'" :maxHeight="'calc(100vh - 222px)'" />
+                    </div>
+                </el-tab-pane>
+            </el-tabs> -->
         </div>
     </div>
     <DialogPartDialog
@@ -166,6 +170,7 @@
     const partVisible = ref<boolean>(false);
     const addPropVisible = ref<boolean>(false);
     const putPropVisible = ref<boolean>(false);
+    const isPartShow = ref<boolean>(false);
 
     const activeName = ref('first');
     const tabs = ref<TabItem[]>([
@@ -198,6 +203,10 @@
 
     const handlePropShow = () => {
         addPropVisible.value = true;
+    }
+
+    const handlePartCollapse = () => {
+        isPartShow.value = true;
     }
 
     const handlePutPropShow = (id: string) => {
@@ -240,6 +249,16 @@
             .el-tabs__nav{
                 margin-left: 10px;
             }
+        }
+        .fade-enter-active,
+        .fade-leave-active {
+            transition: all 0.5s ease;
+        }
+
+        .fade-enter-from,
+        .fade-leave-to {
+            opacity: 0;
+            width: 0;
         }
     }
 </style>

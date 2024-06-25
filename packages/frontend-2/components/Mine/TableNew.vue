@@ -1,5 +1,5 @@
 <template>
-    <div class="page-table w-full h-full">
+    <div class="page-table h-full px-3">
         <div class="page-table-setting">
             <el-space :size="size" spacer="|">
                 <span class="icon-text cursor-pointer opacity-50">编辑工具</span>
