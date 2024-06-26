@@ -3,7 +3,7 @@
     <ElDialog
       v-model="dialog.visible"
       v-loading="dialog.loading"
-      width="480"
+      width="360"
       title="关联图纸"
       draggable
       modal-class="related-drawing"
@@ -15,17 +15,14 @@
       <div class="steps">
         <template v-for="(item,index) in steps.list" :key="index">
           <div class="steps-item" :class="{active : index === steps.current}">
-            <div class="circle rounded-full">{{ index + 1 }}</div>
-            <div class="ml-3 flex-1">
+            <div class="circle rounded-full" :class = "{finish : index < steps.current}">{{ index + 1 }}</div>
+            <div class="text ml-3 flex-1">
               <div class="flex items-center justify-between relative">
                 <div>
                   <span class="title">{{ item.title }}</span>
-                  <span v-show="index < steps.current" class="tag ml-4">
-                        <ElTag type="success">完成</ElTag>
-                      </span>
                 </div>
-                <div v-show="index === 0" class="absolute right-0">
-                  <ElSelect v-model="steps.cutDirection" placeholder="请选择剖切方位" size="default" class="w-[160px]" @change = "handleSelectCutDirection">
+                <div v-show="index === 0" class="absolute ml-4 left-16">
+                  <ElSelect v-model="steps.cutDirection" placeholder="请选择剖切方位" class="w-[100px]" @change = "handleSelectCutDirection">
                     <ElOption
                       v-for="{label,value} in steps.curDirectionList" :key="value" :value="value"
                       :label="label"></ElOption>
@@ -51,14 +48,14 @@
 import { useInjectedViewer, useInjectedViewerState } from '~/lib/viewer/composables/setup'
 import { emitter } from '#vjmap/utils/ui'
 import { ClipDirection } from '@speckle/viewer/dist/modules/extensions/DiagramModelLinkage'
+import { a } from 'vite-node/types-e288fc62'
+import { ElMessage } from 'element-plus'
 
 const { instance: viewer } = useInjectedViewer()
 const {
   ui: { vjData }
 } = useInjectedViewerState()
 
-const map = vjData.value.map
-const svc = map.getService()
 
 const dialog = ref({
   visible: false,
@@ -92,10 +89,10 @@ const steps  = ref({
       title: '选择图纸基准点',
       subTitle: '请在图纸上选择两个对其基准点'
     },
-    {
+   /* {
       title: '确认关联',
       subTitle: '请检查确认模型与图纸关联位置'
-    }
+    }*/
   ]
 })
 
@@ -111,8 +108,8 @@ const prevBtnText = computed(() => {
 const nextBtnText = computed(() => {
   const stepNextBtnTextMap: any = {
     2: '确认选点',
-    3: '确认选点',
-    4: '完成关联'
+    3: '完成关联',
+    //4: '完成关联'
   }
   const current = unref(steps).current
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
@@ -127,19 +124,23 @@ const handleSelectCutDirection = () => {
 
 const handlePrev = () => {
   const { current } = unref(steps)
-  debugger;
   if (current === 0) {
     handleClose()
   }
   if (current === 2) {
-    viewer.selection.enabled = true     //允许选点
+    //viewer.selection.enabled = true     //允许选点
+    viewer.diagramModelLinkage.clearPoint()
+    viewer.diagramModelLinkage.toggle()
+    handleSelectCutDirection()
   }
   if(current === 3){
+    handleRemovePoint()
     viewer.diagramModelLinkage.clearPoint()
     viewer.diagramModelLinkage.initSelectPoint()
   }
   if(current === 4){
-    emitter.emit('resetVjMapMark')
+    handleRemovePoint()
+    //emitter.emit('resetVjMapMark')
   }
   if(current > 0){
     steps.value = {
@@ -154,7 +155,17 @@ const handleNext = () => {
     viewer.selection.enabled = false   //此操作是避免选点操作跟构件选择的事件冲突
     viewer.diagramModelLinkage.initSelectPoint()
   }
+  if(current === 2){
+    const map = vjData.value.map
+    emitter.emit('drawPoint',{map})
+  }
+  if(current === 3){
+    handleGetTwoPointPosition()
+    handleComplete()
+  }
   if(current === 4){
+    const map = vjData.value.map
+    const svc = map.getService()
     emitter.emit('exportVjMapToPdf',{map,svc})
   }
   steps.value = {
@@ -162,6 +173,54 @@ const handleNext = () => {
     current: current + 1
   }
 }
+//清除图纸选点
+const handleRemovePoint = () => {
+  const map = vjData.value.map
+  const draw = map.getDrawLayer();
+  draw.deleteAll()
+}
+//清除模型选点
+const handleRemovePointModel = () => {
+  if(viewer.diagramModelLinkage.enabled){
+    viewer.diagramModelLinkage.toggle()
+    viewer.diagramModelLinkage.clearPoint()
+  }
+}
+
+//获取图纸2个选点位置和模型对应
+const handleGetTwoPointPosition = () => {
+  const pointExChange = (point) => {
+    // eslint-disable-next-line no-unsafe-optional-chaining
+    const [x,y] = point?.geometry.coordinates
+    return {
+      x,y
+    }
+  }
+  const map = vjData.value.map
+  const draw = map.getDrawLayer();
+  let data = draw.getAll();
+  if (draw.getSelectedIds().length) {
+    // 如果有选择的，则看选择的数据
+    data = draw.getSelected()
+  }
+  const {features} = map.fromLngLat(data)
+  const [point1,point2] = features
+  viewer.diagramModelLinkage.receiveV2FromVjmap(pointExChange(point1),pointExChange(point2))
+}
+
+const handleComplete = () => {
+  handleClose()
+  steps.value = {
+    ...unref(steps),
+    current: 0,
+    cutDirection: '',
+  }
+  ElMessage({
+    message:'操作成功',
+    type: 'success'
+  })
+}
+
 const handleClose = () => {
   dialog.value = {
     ...unref(dialog),
@@ -173,15 +232,17 @@ const handleOpen = () => {
     ...unref(dialog),
     visible: true
   }
+  handleInit()
+}
+
+const handleInit = () => {
   steps.value = {
     ...unref(steps),
     current: 0,
     cutDirection: '',
   }
-  if(viewer.diagramModelLinkage.enabled){
-    viewer.diagramModelLinkage.toggle()
-    viewer.diagramModelLinkage.clearPoint()
-  }
+  handleRemovePoint()
+  handleRemovePointModel()
 }
 
 defineExpose({
@@ -192,38 +253,53 @@ defineExpose({
 .steps {
   &-item {
     &.active {
-      background: #A3D9FF26;
+      .circle{
+        opacity: 1;
+      }
+      .text{
+        opacity: 1;
+        .title{
+          color : #000000
+        }
+      }
     }
-
     display: flex;
-    padding: 16px 12px 6px 12px;
+    padding: 6px 12px 6px 12px;
 
     .circle {
+      &.finish{
+        background: #F0F9EB;
+        color : #67C23A;
+        opacity: 1;
+      }
+      opacity: 0.4;
       background: #D9ECFF;
+      color : #165DFF;
       width: 26px;
       height: 26px;
       text-align: center;
       line-height: 24px;
     }
 
-    .title {
-      //styleName: regular/medium;
-      font-family: Inter;
-      font-size: 14px;
-      font-weight: 400;
-      line-height: 24px;
-      text-align: left;
-      color: #000000;
-    }
+    .text{
+      opacity: 0.4;
+      .title {
+        //styleName: regular/medium;
+        font-family: Inter;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 22px;
+        color: #909399;
+      }
 
-    .sub-title {
-      //styleName: regular/base;
-      font-family: Inter;
-      font-size: 12px;
-      font-weight: 400;
-      line-height: 22px;
-      text-align: left;
-      color: #86909C
+      .sub-title {
+        //styleName: regular/extra-small;
+        font-family: Inter;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 20px;
+        color: #86909C
+      }
     }
   }
 }

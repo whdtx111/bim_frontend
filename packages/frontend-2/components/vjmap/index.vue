@@ -254,10 +254,8 @@ const initVj = async () => {
   await newMap.onLoad()
 
   //地图点击监听
-  handleMapClick(newMap)
+ // handleMapClick(newMap)
 
-  //鼠标移动显示位置
-  //handleMapMoveShowPoint(newMap)
 
   const popup = new vjmap.Popup({ offset: 15 })
 
@@ -378,6 +376,10 @@ const initVj = async () => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     handleExportPdf(data)
   })
+  emitter.on('drawPoint', (data) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    handleDrawPoint(data)
+  })
 }
 
 const handleMapClick = (newMap) => {
@@ -393,23 +395,65 @@ const handleMapClick = (newMap) => {
 
     if (newMap.getMarkers().length === 2) {
       const [point1, point2] = newMap.getMarkers()
-      debugger
       viewer.diagramModelLinkage.receiveV2FromVjmap(newMap.fromLngLat(point1.getLngLat()), newMap.fromLngLat(point2.getLngLat()))
     }
   })
 }
 
-/*const handleExportPdf =async ({map,svc}) => {
-  debugger;
+const handleExportPdf =async ({map,svc}) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const res = await vjcommon.exportDwg(map, map.getDrawLayer());
-  const result = await svc.execCommand("exportPdf", param, res.mapid, res.version, true);
-}*/
-
-const handleMapMoveShowPoint = (newMap) => {
-// 鼠标移动显示坐标位置控件
-  newMap.addControl(new vjmap.MousePositionControl({ showZoom: true }))
+  const result = await svc.execCommand("exportPdf",{}, res.mapid, res.version, true);
+  // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
+  const pdfUrl = svc.baseUrl() + result.path + "?token=" + svc.accessToken;
+  window.open(pdfUrl)
 }
+
+const handleDrawPoint = async ({map}) => {
+  const opts = vjmap.cloneDeep(vjmap.Draw.defaultOptions());
+  const snapObj = {};
+  // 如果是为cad为底图，则可以捕捉dwg图上的点
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  await vjcommon.getMapSnapPoints(map, snapObj);
+  const draw = map.getDrawLayer();
+  const getDrawOptions = () => {
+    const mapSnapFeatures = snapObj.features;
+    let drawFeatures = [];
+    if (typeof draw !== 'undefined') {
+      drawFeatures = draw.getAll().features;
+    }
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return {
+      ...opts,
+      snap: true, // 是否启用捕捉节点
+      guides: true,// 是否启用捕捉网格
+      api: {
+        getSnapFeatures: {
+          ...snapObj,
+          features: [
+            ...mapSnapFeatures,
+            ...drawFeatures
+          ]
+        } //捕捉地图上的数据点 要捕捉的数据项在后面，通过属性features赋值
+      }
+    }
+  }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  await vjcommon.drawPoint(map, draw, {...getDrawOptions()},{
+      "color_inactive": "#00ffff",// 编辑模式活动状态下点的颜色
+      "color_static": '#00ffff',// 预览模式活动状态下点的颜色
+      "radius_inactive": 5,// 编辑模式活动状态下点的半径
+      "radius_static": 5 // 预览模式活动状态下点的半径
+  });
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  await vjcommon.drawPoint(map, draw, {...getDrawOptions()},{
+    "color_inactive": "#00ffff",// 编辑模式活动状态下点的颜色
+    "color_static": '#00ffff',// 预览模式活动状态下点的颜色
+    "radius_inactive": 5,// 编辑模式活动状态下点的半径
+    "radius_static": 5 // 预览模式活动状态下点的半径
+  });
+}
+
 
 onMounted(async () => {
   await reFreshDwgList()
