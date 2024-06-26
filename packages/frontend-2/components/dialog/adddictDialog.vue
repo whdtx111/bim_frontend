@@ -62,8 +62,9 @@
 </template>
 
 <script setup lang="ts">
-    import type { FormInstance, FormRules, ElTable } from 'element-plus'
+    import type { FormInstance, FormRules, ElTable } from 'element-plus';
     import _ from 'lodash-es';
+    import { FetchService } from '~~/lib/server/fetch/service';
     import "~/assets/css/dialog/template.scss";
     import { paramsGroup } from "~/lib/common/helpers/dict";
 
@@ -78,6 +79,8 @@
         (e: 'update:dictVisible', val: boolean): void
         (e: 'add-item', val: any): void
     }>();
+
+    const fetchService = new FetchService();
 
     const menuWbs = useWbsContext().value;
     console.log('menuWbs:', menuWbs);
@@ -199,27 +202,13 @@
         loading.value = false;
     }
 
-    const toggleSelection = (rows?: any) => {
-        if (rows) {
-            rows.forEach((row: any) => {
-            // TODO: improvement typing when refactor table
-            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-                multipleTableRef.value.toggleRowSelection(row, undefined)
-            })
-        }
-    }
-
     const handleSelectionChange = (val: any) => {
         multipleSelection.value = val
     }
 
     const handleAddItem = () => {
-        const values = toRaw(multipleSelection.value).map((item: any) => toRaw(item));
-        ElMessage({
-            type: 'success',
-            message: '属性添加成功'
-        });
-        emit('add-item', values);
+        const columns = toRaw(multipleSelection.value).map((item: any) => toRaw(item));
+        emit('add-item', columns);
         closeDialog();
     }
 
@@ -228,12 +217,23 @@
     })
 
     const openDialog = () => {
-        toggleSelection([ originAddAttr[0], originAddAttr[1], originAddAttr[2], originAddAttr[3], originAddAttr[5] ])
+
     }
 
     const getVisible = computed(() => props.dictVisible)
 
     onMounted(() => {
         tableData.value = [ ...originAddAttr ];
+        fetchService.get('/sp/library/getAllLibrary.do').then((res: any) => {
+            console.log('library res:', res);
+            if(res.code === 200){
+                tableData.value = res.data;
+            }else{
+                ElMessage({
+                    type: 'warning',
+                    message: res.msg || "服务器异常，请联系网站管理员"
+                })
+            }
+        })
     })
 </script>

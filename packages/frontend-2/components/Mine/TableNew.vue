@@ -76,7 +76,7 @@
                     border
                 >
                     <el-table-column
-                        v-for="item in tableData.filterHeader"
+                        v-for="(item, index) in tableData.filterHeader"
                         :key="item.prop"
                         :label="item.label"
                         :prop="item.prop"
@@ -196,8 +196,8 @@
                                 <div>
                                     <p>还没有构建数据</p>
                                     <div>
-                                        <el-button @click="handle" size="default">一键同步</el-button>
-                                        <el-button type="primary" size="default">关联模型构件</el-button>
+                                        <el-button @click="handleDataSynchron" size="default">一键同步</el-button>
+                                        <el-button @click="handleRelation" type="primary" size="default">关联模型构件</el-button>
                                     </div>
                                 </div>
                             </template>
@@ -284,6 +284,10 @@
             v-model:visible="showClass"
             @classSubmit="classSubmit"
             />
+        <DialogProjectDialog
+            ref="projectDialog"
+            v-model:projectVisible="showProjectDialog"
+        />
     </div>
 </template>
 <script setup lang="ts">
@@ -335,6 +339,7 @@
 
     const form = ref<any>({});
     const dialogClass = ref();
+    const projectDialog = ref();
 
     const checkAll = ref<{
         [prop:string]: boolean
@@ -347,6 +352,7 @@
     const groupList = ref<any>({})
 
     const showScreen = ref<boolean>(false);
+    const showProjectDialog = ref<boolean>(false);
 
     // const tableData = ref<ExcelInfo>({
     //     sheetName: '',
@@ -431,6 +437,14 @@
             row: -1,
             column: -1
         }
+    }
+
+    const handleDataSynchron = () => {
+
+    }
+
+    const handleRelation = () => {
+        showProjectDialog.value = true;
     }
 
     // 关闭搜索弹窗
@@ -811,6 +825,7 @@
             })
             originData.columnName = columns as any;
             tableData.filterHeader = columns;
+            console.log('table columns:', columns);
         });
         ($eventBus as any).on('changeRow', (rows = []) => {
             const data = toRaw(rows);

@@ -44,13 +44,13 @@
 
     let allFamilyNodes: any = [];
     
-    const getAllTypeNodes = (arr: any = []) => {
+    const getAllFamilyNodes = (arr: any = []) => {
         if(Array.isArray(arr)){
             for(const item of arr){
                 if(item.classify === 'family'){
                     allFamilyNodes.push(item);
                 }
-                getAllTypeNodes(item.children);
+                getAllFamilyNodes(item.children);
             }
         }
     }
@@ -61,7 +61,8 @@
             emit('part-collapse');
         }
         nextTick(() => {
-            getAllTypeNodes([toRaw(data[0])]);
+            getAllFamilyNodes([toRaw(data[0])]);
+            console.log('allFamilyNodes:', allFamilyNodes);
             ($eventBus as any).emit('partTree-change', allFamilyNodes)
             allFamilyNodes = [];
         })

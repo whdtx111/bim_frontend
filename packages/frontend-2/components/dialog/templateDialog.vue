@@ -431,10 +431,6 @@
         if (!formEl) return
         formEl.validate((valid) => {
             if (valid) {
-                ElMessage({
-                    type: 'success',
-                    message: '部位新增成功！'
-                });
                 active.value++;
                 emit('add-item', toRaw(formValue))
             } else {
@@ -455,12 +451,12 @@
         });
         console.log('formValue:', formValue);
         console.log('attribute:', attribute);
-        const cols = attribute.value.map((item: any) => { 
-            const name = toRaw(item).name; 
+        console.log('originAttribute:', originAttribute);
+        const cols = originAttribute.map((item: any) => { 
+            const name = item.name; 
             return { label: name, prop: name, value: name }
         });
         
-        console.log('origin cols:', cols);
         const info = { position: formValue.location, content: formValue.desc, template: '', name: formValue.name, creator: formValue.creator };
         ($eventBus as any).emit('changeColumn', [{ label: '名称', prop: '名称', value: '名称' }, { label: '类别', prop: '类别', value: '类别' }, ...cols]);
         ($eventBus as any).emit('changeInfo', info);

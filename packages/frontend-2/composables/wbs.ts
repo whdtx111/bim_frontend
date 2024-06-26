@@ -15,10 +15,7 @@ export const useWbsContext = () => useState<any>('wbsContext', () => ({
                             elements: [
                                 {
                                     label: '0#台-1桩基',
-                                    classify: 'element',
-                                    property: [
-                                        
-                                    ]
+                                    classify: 'element'
                                 },
                                 {
                                     label: '0#台-2桩基',
@@ -75,9 +72,12 @@ export const useWbsContext = () => useState<any>('wbsContext', () => ({
                             label: '灌注桩',
                             classify: 'type',
                             elements: [
-                               {
+                                {
                                     label: '0#台-1桩基',
-                                    classify: 'element'
+                                    classify: 'element',
+                                    data: [
+                                        
+                                    ]
                                 },
                                 {
                                     label: '0#台-2桩基',
