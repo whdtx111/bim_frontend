@@ -74,6 +74,7 @@
       <ElDialog
         v-model="visible"
         :title="actionTitle[action]"
+        width="500px"
         @close="handleDialogClose"
       >
         <div v-if="action === 'add'">
@@ -493,17 +494,18 @@ const findParentNodeById = (tree, childId, parent = null) => {
       }
     }
   }
-  return parent
+  return 0
 }
 
 function sortTreeByRanknum(tree) {
+  if (tree.length > 0) {
+    tree.sort((a, b) => parseFloat(a.ranknum) - parseFloat(b.ranknum))
+  }
   // 对树的每个节点的 children 进行排序
   tree.forEach((node) => {
     if (node.children && node.children.length > 0) {
       // 递归排序子节点
       sortTreeByRanknum(node.children)
-      // 对当前节点的 children 按 ranknum 排序
-      node.children.sort((a, b) => parseFloat(a.ranknum) - parseFloat(b.ranknum))
     }
   })
 }
@@ -512,4 +514,12 @@ defineExpose({
   showContextMenu
 })
 </script>
-<style scoped></style>
+<style scoped>
+.custom-dialog .el-dialog {
+  width: 300px; /* 调整宽度 */
+  left: 0; /* 放置在左侧 */
+  transform: translateX(
+    0%
+  ); /* 通常 Element UI 使用 transform 来居中对话框, 这里将其设置为 0% */
+}
+</style>
