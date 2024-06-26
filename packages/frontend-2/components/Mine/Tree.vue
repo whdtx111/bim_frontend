@@ -147,8 +147,9 @@ import {
 } from '~~/lib/auth/services/template'
 import type { DragEvents } from 'element-plus/es/components/tree/src/model/useDragNode'
 import type { NodeDropType } from 'element-plus/es/components/tree/src/tree.type'
-import { emit, MessageType } from '~~/lib/common/helpers/emitter'
-import { isSelectionNode } from 'graphql'
+import { useActiveUser } from '~~/lib/auth/composables/activeUser'
+const { activeUser } = useActiveUser()
+
 const route = useRoute()
 
 const isRightClickNode = ref(true)
@@ -314,7 +315,12 @@ const handleDrop = async (
     default:
       break
   }
-  await editTemplate({ id: draggingNode.data.id, ranknum, pid, modifyUser: 'admin' })
+  await editTemplate({
+    id: draggingNode.data.id,
+    ranknum,
+    pid,
+    modifyUser: activeUser.value.name
+  })
   await refreshTree()
 }
 
@@ -359,7 +365,7 @@ const handleConfirm = {
         ranknum,
         type: 'folder',
         detail: '',
-        modifyUser: 'admin',
+        modifyUser: activeUser.value.name,
         branchId
       })
     } else {
@@ -376,7 +382,7 @@ const handleConfirm = {
         type: 'folder',
         detail: '',
         ranknum,
-        modifyUser: 'admin',
+        modifyUser: activeUser.value.name,
         branchId
       })
     }
@@ -386,7 +392,7 @@ const handleConfirm = {
   async rename() {
     const name = ruleForm.value.name
     const id = checkedNode.id
-    await editTemplate({ name, id, modifyUser: 'admin' })
+    await editTemplate({ name, id, modifyUser: activeUser.value.name })
     await refreshTree()
     visible.value = false
   },

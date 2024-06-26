@@ -4,7 +4,7 @@
       <UserProfileEditDialogBio :user="user" />
       <UserProfileEditDialogNotificationPreferences :user="user" />
       <UserProfileEditDialogApiToken />
-      <UserProfileEditDialogChangePassword :user="user" />
+      <!-- <UserProfileEditDialogChangePassword :user="user" /> -->
       <UserProfileEditDialogDeleteAccount :user="user" @deleted="isOpen = false" />
     </div>
   </LayoutDialog>
