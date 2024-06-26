@@ -18,7 +18,6 @@
             </template>
             <div class="page-dialog-meta-table">
                 <div class="page-meta-table-title">
-                    <span>混凝土工程质量管理数据交换模板用例</span>
                     <el-button type="primary" class="page-meta-table-btn" @click="handleEditHide">保存</el-button>
                 </div>
                 <el-table
@@ -155,8 +154,8 @@
     const input = ref();
 
     let data = [
-        {  id: 1, instruction: '模板元数据', name: '模板名称', value: '混凝土质量管理交换数据模板', range: '/', type: '字符串', unit: '/', source: '' },
-        {  id: 2, instruction: '模板元数据', name: '模板类型', value: '数据交换模板', range: '/', type: '字符串', unit: '/', source: '' },
+        {  id: 1, instruction: '模板元数据', name: '模板名称', value: '', range: '/', type: '字符串', unit: '/', source: '' },
+        {  id: 2, instruction: '模板元数据', name: '模板类型', value: '', range: '/', type: '字符串', unit: '/', source: '' },
         {  id: 3, instruction: '模板元数据', name: '模板版本', value: '', range: '/', type: '字符串', unit: '/', source: '' },
         {  id: 4, instruction: '模板元数据', name: '批准单位', value: '', range: '/', type: '字符串', unit: '/', source: '' },
         {  id: 5, instruction: '模板元数据', name: '发布时间', value: '', range: '/', type: '字符串', unit: '/', source: '' },

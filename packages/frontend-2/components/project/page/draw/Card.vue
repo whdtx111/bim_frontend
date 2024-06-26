@@ -30,7 +30,6 @@
             </span>
           </ElTooltip>
         </div>
-
         <div class="w-[50%] h-[50%]">
           <svg class="icon w-full h-full" aria-hidden="true">
             <use :xlink:href="icon"></use>

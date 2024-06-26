@@ -105,6 +105,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   protected raycaster: Raycaster
   protected renderer: SpeckleRenderer
 
+  public selectPointEnable: boolean
   public clipDirection: ClipDirection
   public selectPoint: Mesh
   public point1: Mesh
@@ -182,10 +183,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
         transparent: true,
         side: DoubleSide,
         opacity: 0.1,
-        wireframe: false,
-        color: 0x0a66ff,
-        metalness: 0.1,
-        roughness: 0.75
+        color: 0x0a66ff
       })
     )
     // this.hoverPlane.visible = false
@@ -226,6 +224,13 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       this.allowSelection = !data
     })
     this.enabled = false
+    this.selectPointEnable = false
+
+    this.viewer
+      .getRenderer()
+      .input.on(InputEvent.PointerMove, this._mouseMove.bind(this))
+
+    this.viewer.getRenderer().input.on(InputEvent.Click, this._mouseClick.bind(this))
   }
 
   private _setupControls() {
@@ -244,7 +249,6 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     this.controls?.setSize(0.75)
     this.display.add(this.controls)
     this.setDirection('top')
-    console.log(1111)
 
     this.controls?.addEventListener('change', this._draggingChangeHandler.bind(this))
     this.controls?.addEventListener('dragging-changed', (event) => {
@@ -269,28 +273,6 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     if (!this.display.visible) return
     this.boxGeometry.computeBoundingBox()
     this.boxMeshHelper.box.copy(this.boxGeometry.boundingBox)
-
-    // Dragging a side / plane
-    // if (this.dragging && this.currentRange) {
-    //   this._generateOrUpdatePlanes()
-    //   if (this.prevPosition === null)
-    //     this.prevPosition = this.hoverPlane.position.clone()
-    //   this.prevPosition.sub(this.hoverPlane.position)
-    //   this.prevPosition.negate()
-    //   const boxArr = this.boxGeometry.attributes.position.array as number[]
-    //   for (let i = 0; i < this.currentRange.length; i++) {
-    //     const index = this.currentRange[i]
-    //     boxArr[3 * index] += this.prevPosition.x
-    //     boxArr[3 * index + 1] += this.prevPosition.y
-    //     boxArr[3 * index + 2] += this.prevPosition.z
-    //   }
-
-    //   this.prevPosition = this.hoverPlane.position.clone()
-    //   this.boxGeometry.attributes.position.needsUpdate = true
-    //   this.boxGeometry.computeVertexNormals()
-    //   this.boxGeometry.computeBoundingBox()
-    //   this.boxGeometry.computeBoundingSphere()
-    // }
 
     // Dragging the whole section box
     if (this.dragging && !this.currentRange) {
@@ -489,7 +471,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
 
   public toggle() {
     this.setBox(this.viewer.getRenderer().boxFromObjects([]))
-    this.setDirection('left')
+    this.setDirection('top')
     this.enabled = !this._enabled
   }
 
@@ -612,15 +594,12 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     this.controls.showX = false
     this.controls.showY = false
     this.controls.showZ = false
+    this.selectPointEnable = true
     this.createSelectPoint()
-    this.viewer
-      .getRenderer()
-      .input.on(InputEvent.PointerMove, this._mouseMove.bind(this))
-
-    this.viewer.getRenderer().input.on(InputEvent.Click, this._mouseClick.bind(this))
   }
 
   protected _mouseMove(args) {
+    if (!this.selectPointEnable) return
     this.raycaster.setFromCamera(args, this.cameraProvider.renderingCamera)
 
     let intersectedObjects = []
@@ -641,6 +620,9 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   }
 
   protected _mouseClick() {
+    if (!this.selectPointEnable) return
+    if (!this.selectPoint) return
+
     const sphereGeometry = new CircleGeometry(1, 16)
     switch (this.step) {
       case 0:
@@ -679,12 +661,13 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       this.selectPoint.layers.set(ObjectLayers.PROPS)
       this.selectPoint.renderOrder = 1
       this.display.add(this.selectPoint)
-      this.selectPoint.visible = true
+      this.selectPoint.visible = false
     }
   }
 
   private updatePoint(intersectedObjects: any, batchObjects: any) {
     if (this.selectPoint) {
+      this.selectPoint.visible = true
       const _v3Plane = intersectedObjects[0].point
       const _v3Batch = batchObjects[0].point
       const distance = _v3Plane.distanceTo(_v3Batch)
@@ -703,7 +686,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       { color: color ? color : this._style.pointColor },
       ['BILLBOARD_FIXED']
     )
-    material.opacity = this._style.pointOpacity
+    material.opacity = 1
     material.transparent = material.opacity < 1
     material.color.convertSRGBToLinear()
     material.toneMapped = false
@@ -717,11 +700,12 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   public clearPoint() {
     this.display.remove(this.point1)
     this.display.remove(this.point2)
-    this.display.remove(this.selectPoint)
+    if (this.selectPoint) this.display.remove(this.selectPoint)
     this.point1 = null
     this.point2 = null
     this.selectPoint = null
     this.step = 0
+    this.selectPointEnable = false
     this.viewer.requestRender()
   }
 
@@ -834,10 +818,14 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       )
     }
 
+    const _cameraPosition = this.cameraProvider.renderingCamera.position
+    const t = 0.1
+    const _origin = new Vector3()
+    _origin.copy(newPointV3).lerp(_cameraPosition, t)
     this.cameraProvider.controls.setLookAt(
-      newPointV3.x + 3,
-      newPointV3.y + 3,
-      newPointV3.z + 3,
+      _origin.x,
+      _origin.y,
+      _origin.z,
       newPointV3.x,
       newPointV3.y,
       newPointV3.z,
@@ -860,10 +848,15 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     // 返回旋转后相对于原坐标系的坐标
     return new Vector2(newDx + center.x, newDy + center.y)
   }
+
   getMidpoint(pointA, pointB) {
     return {
       x: (pointA.x + pointB.x) / 2,
       y: (pointA.y + pointB.y) / 2
     }
   }
+
+  //   createDrawing(width,height){
+
+  //   }
 }

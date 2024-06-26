@@ -122,7 +122,8 @@ export class SectionOutlines extends Extension {
   }
 
   public sectionUpdated(planes: Plane[]) {
-    if (!this.sectionProvider.enabled) this.enable(false)
+    if (!this.sectionProvider.enabled && !this.linkageProvider.enabled)
+      this.enable(false)
     for (const plane in this.planeOutlines) {
       const clippingPlanes = planes.filter(
         (value) => this.getPlaneId(value ?? new Plane()) !== plane
@@ -319,6 +320,8 @@ export class SectionOutlines extends Extension {
     material.worldUnits = false
     material.resolution = new Vector2(1513, 1306)
 
+    console.log(lineGeometry)
+
     const clipOutline = new LineSegments2(lineGeometry, material)
     clipOutline.name = `${planeId}-outline`
     clipOutline.frustumCulled = true
@@ -339,6 +342,8 @@ export class SectionOutlines extends Extension {
       this.setSectionPlaneChanged(this.viewer.getRenderer().clippingPlanes)
       this.updateOutlines(this.sectionPlanesChanged)
       this.sectionProvider.removeListener(SectionToolEvent.Updated, generate)
+      this.linkageProvider.removeListener(SectionToolEvent.Updated, generate)
+      this.enable(true)
     }
     this.sectionProvider.on(SectionToolEvent.Updated, generate)
     this.linkageProvider.on(SectionToolEvent.Updated, generate)
@@ -363,7 +368,7 @@ export class SectionOutlines extends Extension {
         planes[k]
       )
     }
-    this.enable(this.sectionProvider.enabled)
+    this.enable(this.sectionProvider.enabled || this.linkageProvider.enabled)
     Logger.warn('Outline time: ', performance.now() - start)
   }
 

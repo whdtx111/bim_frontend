@@ -489,6 +489,8 @@ export class SectionTool extends Extension implements ISectionProvider {
   }
 
   public toggle() {
+    const box = this.viewer.getRenderer().boxFromObjects([])
+    this.setBox(box)
     this.enabled = !this._enabled
   }
 

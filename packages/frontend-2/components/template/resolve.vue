@@ -31,6 +31,12 @@
 <script setup lang="ts">
     import { FetchService } from '~~/lib/server/fetch/service';
 
+    const emit = defineEmits<{
+        (e: 'part-collapse'): void
+    }>();
+
+    let isNodeClick = false;
+
     const fetchService = new FetchService();
     const { $eventBus } = useNuxtApp();
 
@@ -50,10 +56,15 @@
     }
 
     const handleNodeClick = (...data: any) => {
-        getAllTypeNodes([toRaw(data[0])]);
-        console.log('allFamilyNodes:', allFamilyNodes);
-        ($eventBus as any).emit('partTree-change', allFamilyNodes)
-        allFamilyNodes = [];
+        if(!isNodeClick){
+            isNodeClick = true;
+            emit('part-collapse');
+        }
+        nextTick(() => {
+            getAllTypeNodes([toRaw(data[0])]);
+            ($eventBus as any).emit('partTree-change', allFamilyNodes)
+            allFamilyNodes = [];
+        })
     }
 
     onMounted(() => {

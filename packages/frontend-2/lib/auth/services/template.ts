@@ -39,14 +39,19 @@ export async function addTemplate(params: {
   name: string
   pid: string
   type: string
-  branchId: object
+  branchId: string
+  ranknum: string
+  detail: string
 }) {
   const url = `/sp/template/addTemplateNode.do`
   const res = await fetchService.post<TData>(url, params)
   return res
 }
 export async function editTemplate(params: {
-  name: string
+  name?: string
+  pid?: string
+  detail?: string
+  ranknum?: string
   id: string
   modifyUser: string
 }) {
