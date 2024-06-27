@@ -292,6 +292,8 @@ const initVj = async () => {
             if (sp_objId) {
               viewer.zoom([sp_objId])
               setSelectionFromObjectIds([sp_objId])
+            }else{
+              emitter.emit('unRelatedPop')
             }
           }
         },

@@ -73,16 +73,19 @@ emit.on(MessageType.REFRESH_3DView, () => {
   })
 })
 
-const handleUnRelatedPop = async () => {
-  await showConfirm('请先手动完成图模定位',`未关联图纸和模型`,'去关联')
-  relatedDrawRef.value.handleOpen()
+emitter.on('unRelatedPop',()=>{
+  handleUnRelatedPop()
+})
+
+const handleUnRelatedPop = () => {
+  showConfirm('请先手动完成图模定位',`未关联图纸和模型`,'去关联').then(()=>{
+    relatedDrawRef.value.handleOpen()
+  })
+
 }
 watch(
   () => tourStage.value.isShowDWG,
   (newValue) => {
-    if(newValue){
-      handleUnRelatedPop()
-    }
     vjShow.value = newValue
     halfStyle.value = newValue
       ? { width: String(100 - vjWidth.value) + 'vw' }

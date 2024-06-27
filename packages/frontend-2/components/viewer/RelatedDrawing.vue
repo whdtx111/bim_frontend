@@ -162,6 +162,7 @@ const handleNext = () => {
   if(current === 3){
     handleGetTwoPointPosition()
     handleComplete()
+    viewer.cameraController.setViewCanonical('top', true)
   }
   if(current === 4){
     const map = vjData.value.map
