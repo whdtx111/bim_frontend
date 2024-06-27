@@ -45,6 +45,7 @@ import { onMounted, onUnmounted, ref, provide } from 'vue'
 import vjmap from 'vjmap'
 import ToolTip from '~~/components/vjmap/ToolTip'
 import 'vjmap/dist/vjmap.min.css'
+import './style/custom.css'
 import { emitter, showError } from '#vjmap/utils/ui'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { createApp } from 'vue'
@@ -362,7 +363,9 @@ const initVj = async () => {
   })
   await LinkageData()
   emit.on(MessageType.REFRESH_VJ, () => {
-    newMap.resize()
+    nextTick(() => {
+      newMap.resize()
+    })
   })
 }
 

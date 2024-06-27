@@ -619,6 +619,8 @@ const clickIsStructure = () => {
       categoryTreeWidth.value = lastCategoryTreeWidth
       // tourStage.value.isShowDWG = false
     }
+    console.log(categoryTreeWidth.value)
+    emit.emit(MessageType.REFRESH_VJ)
   }
   tourStage.value.isStructure = !tourStage.value.isStructure
 }

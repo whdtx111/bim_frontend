@@ -48,11 +48,6 @@ const onContextMenu = (e: MouseEvent) => {
 const vjShow = ref(false)
 const onRightClick = () => {
   const ids = selectIds.value
-  // 没有选择数据时弹窗提示
-  // if (!ids || ids.length <= 0) {
-  //   return
-  // }
-  // 打开弹窗
   rightButton.value &&
     rightButton.value.setState({
       optionsComponentX: currentRightClick.x,
