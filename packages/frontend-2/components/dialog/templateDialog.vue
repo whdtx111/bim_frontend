@@ -238,9 +238,7 @@
     const wbs = ref('');
 
     const options = [
-        { label: '长沙涌水闸WBS结构', value: '1' },
-        { label: '波哥大地铁WBS结构', value: '2' },
-        { label: '海口国兴大厦WBS结构', value: '3' }
+        { label: '长沙涌水闸WBS结构', value: '1' }
     ]
 
     const form = ref();

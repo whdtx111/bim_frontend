@@ -94,21 +94,28 @@
                         </div>
                         <el-scrollbar>
                             <div class="page-dialog-project-tree py-3">
-                                <el-tree
-                                    :data="rightTreeData"
-                                    ref="rightTree"
-                                    node-key="id"
-                                    show-checkbox
-                                    style="background-color: transparent;"
-                                    :filter-node-method="filterRightNode"
-                                    :empty-text="'未搜索到匹配结果'"
-                                >
-                                    <template #default="scope">
-                                        <div class="w-[140px] truncate">
-                                            {{ scope.data.label }}
-                                        </div>
-                                    </template>
-                                </el-tree>
+                                <el-radio-group v-model="checkedLeaf">
+                                    <el-tree
+                                        :data="rightTreeData"
+                                        ref="rightTree"
+                                        node-key="id"
+                                        style="background-color: transparent;"
+                                        :filter-node-method="filterRightNode"
+                                        :default-expanded-keys="[0]"
+                                        :empty-text="'未搜索到匹配结果'"
+                                    >
+                                        <template #default="scope">
+                                            <div class="flex justify-between items-center" @click="handleNode(scope)">
+                                                <template v-if="scope.node.isLeaf">
+                                                    <el-radio :label="scope.data.wbsName" :value="scope.data.id" />
+                                                </template>
+                                                <div class="w-[140px] truncate" v-else>
+                                                    {{ scope.data.wbsName }}
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </el-tree>
+                                </el-radio-group>
                             </div>
                         </el-scrollbar>
                     </div>
@@ -124,12 +131,7 @@
     import { getAllIds } from '~~/lib/viewer/helpers/comments'
     import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
     import { getCategoryTreeList } from '~~/lib/auth/services/model'
-    import { isEqual } from 'lodash-es'
-    import {
-        useInjectedViewerState,
-        useInjectedViewer
-    } from '~~/lib/viewer/composables/setup'
-import { DragRotateHandler } from "vjmap";
+    import { FetchService } from "~~/lib/server/fetch/service";
   
     const props = withDefaults(
         defineProps<{
@@ -156,6 +158,7 @@ import { DragRotateHandler } from "vjmap";
 
     const wbsContext = useWbsContext().value;
     const { $eventBus } = useNuxtApp();
+    const fetchService = new FetchService();
 
     let allIds: string[] = [];
 
@@ -167,6 +170,7 @@ import { DragRotateHandler } from "vjmap";
     const isLeftCollapse = ref<boolean>(false);
     const isRightCollapse = ref<boolean>(false);
     const leftCheckedCount = ref<number>(0);
+    const checkedLeaf = ref<string>("");
 
     const subItem = ref<SubItem[]>(subData);
     const leftTreeData = ref<Tree[]>();
@@ -201,7 +205,6 @@ import { DragRotateHandler } from "vjmap";
         }
         return res;
     }
-
 
     const handleLeftCheck = (...data: any) => {
         console.log('checked data:', data);
@@ -258,6 +261,10 @@ import { DragRotateHandler } from "vjmap";
         // ($eventBus as any).emit('changeRow', data);
     }
 
+    const handleNode = (scope: any) => {
+        console.log('scope:', scope);
+    }
+
     // 关闭回调
     const closeDialog = () => {
         emit('update:projectVisible', false);
@@ -272,6 +279,84 @@ import { DragRotateHandler } from "vjmap";
     const filterRightNode = (val: string, data: any) => {
         if(!val) return true;
         return data.label.includes(val);
+    }
+
+    const extractData = (data: any) => {
+        const res: any = [];
+        let wbsLvOne = [], wbsLvTwo = [], wbsLvThree = [], wbsLvFour = [];
+        wbsLvOne = data.filter((item: any) => item.wbsLv === 1);
+        wbsLvTwo = data.filter((item: any) => item.wbsLv === 2);
+        wbsLvThree = data.filter((item: any) => item.wbsLv === 3);
+        wbsLvFour = data.filter((item: any) => item.wbsLv === 4);
+
+        let fourFlag = false;
+
+        for(let i = 0; i < wbsLvFour.length; ++i){
+            const four = wbsLvFour[i];
+            for(let j = 0; j < wbsLvThree.length; ++j){
+                const three = wbsLvThree[j];
+                if(four.wbsCode.includes(three.wbsCode)){
+                    if(three.children){
+                        wbsLvThree[j].children.push(four);
+                    }else{
+                        wbsLvThree[j].children = [four];
+                    }
+                    fourFlag = true;
+                    break;
+                }
+            }
+            if(fourFlag){
+                fourFlag = false;
+                continue;
+            }
+        }
+
+        let threeFlag = false;
+
+        for(let i = 0; i < wbsLvThree.length; ++i){
+            const three = wbsLvThree[i];
+            for(let j = 0; j < wbsLvTwo.length; ++j){
+                const two = wbsLvTwo[j];
+                if(three.wbsCode.includes(two.wbsCode)){
+                    if(two.children){
+                        wbsLvTwo[j].children.push(three);
+                    }else{
+                        wbsLvTwo[j].children = [three];
+                    }
+                    threeFlag = true;
+                    break;
+                }
+            }
+            if(threeFlag){
+                threeFlag = false;
+                continue;
+            }
+        }
+
+        let twoFlag = false;
+
+        for(let i = 0; i < wbsLvTwo.length; ++i){
+            const two = wbsLvTwo[i];
+            for(let j = 0; j < wbsLvOne.length; ++j){
+                const one = wbsLvOne[j];
+                if(two.wbsCode.includes(one.wbsCode)){
+                    if(one.children){
+                        wbsLvOne[j].children.push(two);
+                    }else{
+                        wbsLvOne[j].children = [two];
+                    }
+                    twoFlag = true;
+                    break;
+                }
+            }
+            if(twoFlag){
+                twoFlag = false;
+                continue;
+            }
+        }
+
+        res.push({ wbsName: '长沙涌北闸', id: 0, children: wbsLvOne });
+        return res;
     }
 
     let elemntList: { [key: string]: TreeNode } = {}
@@ -339,17 +424,37 @@ import { DragRotateHandler } from "vjmap";
             item.expanded = newVal;
         })
     })
-    
+
+    watch(checkedLeaf, (newVal) => {
+        console.log('checkedLeaf:', newVal);
+    })
+
     const getVisible = computed(() => props.projectVisible)
 
     const getList = async () => {
-
+        console.log('open project dialog...');
+        fetchService
+            .get('/sp/library/getAllWbs.do')
+            .then((res: any) => {
+                if(res.code === 200){
+                    console.log('all wbs:', res);
+                    const treeData = extractData(res.data);
+                    rightTreeData.value = treeData;
+                    console.log('treeData:', treeData);
+                }else{
+                    ElMessage({
+                        type: 'error',
+                        message: res.msg || "服务端错误，请联系网站管理员"
+                    })
+                }
+            })
     }
 
     onMounted(() => {
         // rightTreeData.value = treeBasicData;
         rightTreeData.value = [
             {
+                id: 0,
                 label: '长沙涌水闸项目',
                 children: wbsContext.menu
             }
@@ -358,9 +463,6 @@ import { DragRotateHandler } from "vjmap";
             console.log('Tree parse:', parseTree(res));
             leftTreeData.value = res as any;
         })
-        // setTimeout(() => {
-        //     setSelectionFromObjectIds(ref<any>(['36b12a4c4e30d89bed1e3aa58fe44157', '55a02019a071b377844cf5ace77b4312', '201d42cd1a4723be580cb067cd1d7a32']))
-        // }, 0)
     })
 
     defineExpose({
