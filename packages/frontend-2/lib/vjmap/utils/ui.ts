@@ -34,9 +34,9 @@ export const getInput = async (
   })
 }
 
-export const showConfirm = async (content: string, title?: string) => {
+export const showConfirm = async (content: string, title?: string,confirmButtonText?:string) => {
   return await ElMessageBox.confirm(content, title ?? '提示', {
-    confirmButtonText: '确定',
+    confirmButtonText: confirmButtonText ?? '确定',
     cancelButtonText: '取消',
     type: 'warning',
     draggable: true

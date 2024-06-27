@@ -6,6 +6,7 @@
     <ClientOnly>
       <Vjmap v-show="vjShow"></Vjmap>
       <ViewerRightButton ref="rightButton" />
+      <ViewerRelatedDrawing ref = "relatedDrawRef"/>
     </ClientOnly>
   </div>
 </template>
@@ -19,9 +20,11 @@ import { ViewerEvent } from '@speckle/viewer'
 import { isNonNullable } from '~~/lib/common/helpers/utils'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { messageTypes } from 'element-plus'
+import { emitter ,showConfirm} from '#vjmap/utils/ui'
 
 const rendererparent = ref<HTMLElement>()
 const rightButton = ref()
+const relatedDrawRef = ref()
 const tourStage = useTourStageState()
 
 const {
@@ -65,6 +68,16 @@ emit.on(MessageType.REFRESH_3DView, () => {
   })
 })
 
+emitter.on('unRelatedPop',()=>{
+  handleUnRelatedPop()
+})
+
+const handleUnRelatedPop = () => {
+  showConfirm('请先手动完成图模定位',`未关联图纸和模型`,'去关联').then(()=>{
+    relatedDrawRef.value.handleOpen()
+  })
+
+}
 watch(
   () => tourStage.value.isShowDWG,
   (newValue) => {
