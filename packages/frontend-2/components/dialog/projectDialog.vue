@@ -105,14 +105,14 @@
                                         :empty-text="'未搜索到匹配结果'"
                                     >
                                         <template #default="scope">
-                                            <div class="flex justify-between items-center" @click="handleNode(scope)">
-                                                <template v-if="scope.node.isLeaf">
-                                                    <el-radio :label="scope.data.wbsName" :value="scope.data.id" />
-                                                </template>
-                                                <div class="w-[140px] truncate" v-else>
+                                            <template v-if="scope.node.isLeaf">
+                                                <el-radio :label="scope.data.wbsName" :value="scope.data.id" />
+                                            </template>
+                                            <template v-else>
+                                                <div class="w-[140px] truncate">
                                                     {{ scope.data.wbsName }}
                                                 </div>
-                                            </div>
+                                            </template>
                                         </template>
                                     </el-tree>
                                 </el-radio-group>
@@ -278,7 +278,7 @@
 
     const filterRightNode = (val: string, data: any) => {
         if(!val) return true;
-        return data.label.includes(val);
+        return data.wbsName.includes(val);
     }
 
     const extractData = (data: any) => {
@@ -289,7 +289,7 @@
         wbsLvThree = data.filter((item: any) => item.wbsLv === 3);
         wbsLvFour = data.filter((item: any) => item.wbsLv === 4);
 
-        let fourFlag = false;
+        let flag = false;
 
         for(let i = 0; i < wbsLvFour.length; ++i){
             const four = wbsLvFour[i];
@@ -301,17 +301,17 @@
                     }else{
                         wbsLvThree[j].children = [four];
                     }
-                    fourFlag = true;
+                    flag = true;
                     break;
                 }
             }
-            if(fourFlag){
-                fourFlag = false;
+            if(flag){
+                flag = false;
                 continue;
             }
         }
 
-        let threeFlag = false;
+        flag = false;
 
         for(let i = 0; i < wbsLvThree.length; ++i){
             const three = wbsLvThree[i];
@@ -323,17 +323,17 @@
                     }else{
                         wbsLvTwo[j].children = [three];
                     }
-                    threeFlag = true;
+                    flag = true;
                     break;
                 }
             }
-            if(threeFlag){
-                threeFlag = false;
+            if(flag){
+                flag = false;
                 continue;
             }
         }
 
-        let twoFlag = false;
+        flag = false;
 
         for(let i = 0; i < wbsLvTwo.length; ++i){
             const two = wbsLvTwo[i];
@@ -345,12 +345,12 @@
                     }else{
                         wbsLvOne[j].children = [two];
                     }
-                    twoFlag = true;
+                    flag = true;
                     break;
                 }
             }
-            if(twoFlag){
-                twoFlag = false;
+            if(flag){
+                flag = false;
                 continue;
             }
         }
