@@ -22,7 +22,7 @@
                   <span class="title">{{ item.title }}</span>
                 </div>
                 <div v-show="index === 0" class="absolute ml-4 left-16">
-                  <ElSelect v-model="steps.cutDirection" placeholder="请选择剖切方位" class="w-[100px]" @change = "handleSelectCutDirection">
+                  <ElSelect v-model="steps.cutDirection" placeholder="请选择剖切方位" class="w-[120px]" clearable @change = "handleSelectCutDirection">
                     <ElOption
                       v-for="{label,value} in steps.curDirectionList" :key="value" :value="value"
                       :label="label"></ElOption>
@@ -48,7 +48,6 @@
 import { useInjectedViewer, useInjectedViewerState } from '~/lib/viewer/composables/setup'
 import { emitter } from '#vjmap/utils/ui'
 import { ClipDirection } from '@speckle/viewer/dist/modules/extensions/DiagramModelLinkage'
-import { a } from 'vite-node/types-e288fc62'
 import { ElMessage } from 'element-plus'
 
 const { instance: viewer } = useInjectedViewer()
@@ -118,7 +117,9 @@ const nextBtnText = computed(() => {
 
 const handleSelectCutDirection = () => {
   const {cutDirection}  = unref(steps)
-  viewer.diagramModelLinkage.toggle()
+  if(!viewer.diagramModelLinkage.enabled){
+    viewer.diagramModelLinkage.toggle()
+  }
   viewer.diagramModelLinkage.setDirection(cutDirection as ClipDirection);
 }
 
@@ -150,7 +151,13 @@ const handlePrev = () => {
   }
 }
 const handleNext = () => {
-  const { current } = unref(steps)
+  const { current ,cutDirection} = unref(steps)
+  if(current === 0){
+    if(!cutDirection){
+      ElMessage.warning('请选择剖切方位')
+      return false
+    }
+  }
   if(current === 1){
     viewer.selection.enabled = false   //此操作是避免选点操作跟构件选择的事件冲突
     viewer.diagramModelLinkage.initSelectPoint()
@@ -247,7 +254,8 @@ const handleInit = () => {
 }
 
 defineExpose({
-  handleOpen
+  handleOpen,
+  handleInit
 })
 </script>
 <style scoped lang="scss">
