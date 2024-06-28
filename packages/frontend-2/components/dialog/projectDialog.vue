@@ -54,9 +54,9 @@
                                 @check-change="handleLeftCheck"
                                 >
                                 <template #default="scope">
-                                    <div class="flex flex-row justify-between items-center">
+                                    <div class="flex flex-row justify-between items-center" @click="handleNodeClick(scope)">
                                         <div class="w-[140px] truncate" :title="scope.node.label">{{ scope.node.label }}</div>
-                                        <span class="page-dialog-project-relation" v-if="scope.node.isRelation && scope.node.isLeaf">已关联</span>
+                                        <span class="page-dialog-project-relation" v-if="scope.data.isRelation && scope.node.isLeaf">已关联</span>
                                     </div>
                                 </template>
                             </el-tree>
@@ -107,6 +107,28 @@
                                         <template #default="scope">
                                             <template v-if="scope.node.isLeaf">
                                                 <el-radio :label="scope.data.wbsName" :value="scope.data.id" />
+                                                <div v-if="scope.data.elementId?.length">
+                                                    <ElTooltip placement="right" effect="light" trigger="click">
+                                                    <template #content>
+                                                        <div
+                                                        v-for="(item, index) in scope.data.elementId?.length"
+                                                        :key="item.id"
+                                                        class="bg-slate-200 px-3 py-1 my-1 rounded flex items-center"
+                                                        >
+                                                        <span>{{ item.name }}</span>
+                                                        <i
+                                                            class="iconfont icon-guanbi pl-1 cursor-pointer hover:text-primary"
+                                                            @click="handleRemoveBinding(item, modelIndex, index)"
+                                                        ></i>
+                                                        </div>
+                                                    </template>
+                                                    <span
+                                                        class="inline-block rounded-full bg-slate-200 w-5 h-5 text-center hover:bg-blue-500 hover:text-white cursor-pointer"
+                                                    >
+                                                        {{ scope.data.elementId?.length }}
+                                                    </span>
+                                                    </ElTooltip>
+                                                </div>
                                             </template>
                                             <template v-else>
                                                 <div class="w-[140px] truncate">
@@ -175,6 +197,7 @@
     const subItem = ref<SubItem[]>(subData);
     const leftTreeData = ref<Tree[]>();
     const rightTreeData = ref<Tree[]>();
+    const allElementNode = ref<any>();
 
     const tableCol = ref<any>([]);
 
@@ -211,23 +234,15 @@
         const node = data[0];
         const typeNode = leftTree.value.getCheckedNodes().filter((item: any) => item.level === 'elementId');
         leftCheckedCount.value = typeNode?.length || 0;
-        const typeGroup: any = [];
-
-        console.log('typeNode:', typeNode);
-        // try{
-        //     typeNode.map((item: any) => {
-        //         const [ family = '', type = '' ] = item.id?.split('|').slice(1);
-        //         typeGroup.push([ family, type ]);
-        //     })
-        // }catch(e){
-        //     console.error('Error:', e);
-        // }
-        tableCol.value = typeGroup;
     }
 
     const handleRightCheck = (...data: any) => {
         const typeNode = rightTree.value.getCheckedNodes().filter((item: any) => !item.children || !item.children.length);
         console.log('right typeNode:', typeNode);
+    }
+
+    const handleNodeClick = (scope: any) => {
+        console.log('scope:', scope)
     }
 
     const handleLeftRotate = () => {
@@ -241,23 +256,15 @@
     // 将模型属性和实体关联
     const handleRelation = () => {
         const leftCheckedNode = leftTree.value.getCheckedNodes().filter((item: any) => item.level === 'elementId')
-        const rightCheckedNode = rightTree.value.getCheckedNodes().filter((item: any) => !item.children || !item.children.length);
-
-        if(!leftCheckedNode.length || !rightCheckedNode.length){
+       
+        if(!leftCheckedNode.length){
             return;
         }
-
-        rightCheckedNode.map((item: any) => {
-            item.relations = leftCheckedNode.map((item: any) => {
-                const data = item.value;
-                return data;
-            })
-        })
 
         leftCheckedNode.map((item: any) => {
             item.isRelation = true;
         })
-        // console.log('leftTreeData:', leftTreeData.value, 'rightTreeData:', rightTreeData.value);
+        console.log('leftTreeData:', leftTreeData.value, 'rightTreeData:', rightTreeData.value);
         // ($eventBus as any).emit('changeRow', data);
     }
 
@@ -289,8 +296,6 @@
         wbsLvThree = data.filter((item: any) => item.wbsLv === 3);
         wbsLvFour = data.filter((item: any) => item.wbsLv === 4);
 
-        let flag = false;
-
         for(let i = 0; i < wbsLvFour.length; ++i){
             const four = wbsLvFour[i];
             for(let j = 0; j < wbsLvThree.length; ++j){
@@ -301,17 +306,10 @@
                     }else{
                         wbsLvThree[j].children = [four];
                     }
-                    flag = true;
                     break;
                 }
             }
-            if(flag){
-                flag = false;
-                continue;
-            }
         }
-
-        flag = false;
 
         for(let i = 0; i < wbsLvThree.length; ++i){
             const three = wbsLvThree[i];
@@ -323,17 +321,10 @@
                     }else{
                         wbsLvTwo[j].children = [three];
                     }
-                    flag = true;
                     break;
                 }
             }
-            if(flag){
-                flag = false;
-                continue;
-            }
         }
-
-        flag = false;
 
         for(let i = 0; i < wbsLvTwo.length; ++i){
             const two = wbsLvTwo[i];
@@ -345,13 +336,8 @@
                     }else{
                         wbsLvOne[j].children = [two];
                     }
-                    flag = true;
                     break;
                 }
-            }
-            if(flag){
-                flag = false;
-                continue;
             }
         }
 
@@ -426,7 +412,7 @@
     })
 
     watch(checkedLeaf, (newVal) => {
-        console.log('checkedLeaf:', newVal);
+        
     })
 
     const getVisible = computed(() => props.projectVisible)
@@ -452,16 +438,18 @@
 
     onMounted(() => {
         // rightTreeData.value = treeBasicData;
-        rightTreeData.value = [
-            {
-                id: 0,
-                label: '长沙涌水闸项目',
-                children: wbsContext.menu
-            }
-        ] as any;
+        // rightTreeData.value = [
+        //     {
+        //         id: 0,
+        //         label: '长沙涌水闸项目',
+        //         children: wbsContext.menu
+        //     }
+        // ] as any;
         getTreeList('90050e472a').then(res => {
-            console.log('Tree parse:', parseTree(res));
+            const data = parseTree(res);
+            console.log('data:', data, 'res:', res);
             leftTreeData.value = res as any;
+            
         })
     })
 
