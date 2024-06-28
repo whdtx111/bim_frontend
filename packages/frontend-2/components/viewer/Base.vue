@@ -81,6 +81,9 @@ const handleUnRelatedPop = () => {
 watch(
   () => tourStage.value.isShowDWG,
   (newValue) => {
+    if(newValue){
+      relatedDrawRef.value.handleInit()
+    }
     vjShow.value = newValue
     halfStyle.value = newValue
       ? { width: String(100 - vjWidth.value) + 'vw' }
