@@ -106,27 +106,27 @@
                                     >
                                         <template #default="scope">
                                             <template v-if="scope.node.isLeaf">
-                                                <el-radio :label="scope.data.wbsName" :value="scope.data.id" />
+                                                <el-radio :label="scope.data.wbsName" :value="scope.data.wbsCode" />
                                                 <div v-if="scope.data.elementId?.length">
                                                     <ElTooltip placement="right" effect="light" trigger="click">
-                                                    <template #content>
-                                                        <div
-                                                        v-for="(item, index) in scope.data.elementId?.length"
-                                                        :key="item.id"
-                                                        class="bg-slate-200 px-3 py-1 my-1 rounded flex items-center"
+                                                        <template #content>
+                                                            <div
+                                                            v-for="(item, index) in scope.data.elementId"
+                                                            :key="item.id"
+                                                            class="bg-slate-200 px-3 py-1 my-1 rounded flex items-center"
+                                                            >
+                                                            <span>{{ item.name }}</span>
+                                                            <i
+                                                                class="iconfont icon-guanbi pl-1 cursor-pointer hover:text-primary"
+                                                                @click="handleRemoveBinding(scope.data, index)"
+                                                            ></i>
+                                                            </div>
+                                                        </template>
+                                                        <span
+                                                            class="inline-block rounded-full bg-slate-200 w-5 h-5 text-center hover:bg-blue-500 hover:text-white cursor-pointer"
                                                         >
-                                                        <span>{{ item.name }}</span>
-                                                        <i
-                                                            class="iconfont icon-guanbi pl-1 cursor-pointer hover:text-primary"
-                                                            @click="handleRemoveBinding(item, modelIndex, index)"
-                                                        ></i>
-                                                        </div>
-                                                    </template>
-                                                    <span
-                                                        class="inline-block rounded-full bg-slate-200 w-5 h-5 text-center hover:bg-blue-500 hover:text-white cursor-pointer"
-                                                    >
-                                                        {{ scope.data.elementId?.length }}
-                                                    </span>
+                                                            {{ scope.data.elementId?.length }}
+                                                        </span>
                                                     </ElTooltip>
                                                 </div>
                                             </template>
@@ -154,6 +154,7 @@
     import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
     import { getCategoryTreeList } from '~~/lib/auth/services/model'
     import { FetchService } from "~~/lib/server/fetch/service";
+import { resolveDirective } from "vue-demi";
   
     const props = withDefaults(
         defineProps<{
@@ -181,6 +182,7 @@
     const wbsContext = useWbsContext().value;
     const { $eventBus } = useNuxtApp();
     const fetchService = new FetchService();
+    const route = useRoute();
 
     let allIds: string[] = [];
 
@@ -195,8 +197,8 @@
     const checkedLeaf = ref<string>("");
 
     const subItem = ref<SubItem[]>(subData);
-    const leftTreeData = ref<Tree[]>();
-    const rightTreeData = ref<Tree[]>();
+    const leftTreeData = ref<Tree[]>([]);
+    const rightTreeData = ref<Tree[]>([]);
     const allElementNode = ref<any>();
 
     const tableCol = ref<any>([]);
@@ -256,20 +258,62 @@
     // 将模型属性和实体关联
     const handleRelation = () => {
         const leftCheckedNode = leftTree.value.getCheckedNodes().filter((item: any) => item.level === 'elementId')
-       
-        if(!leftCheckedNode.length){
+        
+        if(!leftCheckedNode.length || !checkedLeaf.value){
+            ElMessage({
+                type: 'warning',
+                message: '请选择模型结构及WBS结构'
+            });
             return;
         }
 
-        leftCheckedNode.map((item: any) => {
-            item.isRelation = true;
-        })
+        const elementId = leftCheckedNode.map((item: any) => item.objId);
+        const data = { 
+            branchId: projectId.value,
+            elementId: elementId,
+            wbsCode: checkedLeaf.value,
+            tempId: '123456'
+        };
+        console.log('data:', data);
+
+        fetchService
+            .bodyPost('/sp/library/linkElementWbs.do', data)
+            .then((res: any) => {
+                console.log('res:', res);
+                leftCheckedNode.map((item: any) => {
+                    item.isRelation = true;
+                })
+            })
+
         console.log('leftTreeData:', leftTreeData.value, 'rightTreeData:', rightTreeData.value);
         // ($eventBus as any).emit('changeRow', data);
     }
 
     const handleNode = (scope: any) => {
         console.log('scope:', scope);
+    }
+
+    const handleRemoveBinding = (item: any, index: any) => {
+        let elementId = [...item.elementId];
+        elementId.splice(index, 1);
+        elementId = elementId.map((item: any) => {
+            return toRaw(item).id;
+        })
+
+        const data = {
+            wbsCode: item.wbsCode,
+            branchId: projectId.value,
+            tempId: '123456',
+            elementId
+        };
+
+        fetchService
+            .bodyPost('/sp/library/linkElementWbs.do', data)
+            .then((res: any) => {
+                if(res.code === 200){
+                    item.elementId.splice(index, 1);
+                }
+            })
     }
 
     // 关闭回调
@@ -347,10 +391,10 @@
 
     let elemntList: { [key: string]: TreeNode } = {}
     const elemntIdList: { [key: string]: string } = {}
-    const route = useRoute()
-    const projectId = computed(() => route.params.id as string)
 
-    async function getTreeList(resourceId: string) {
+    const projectId = computed(() => (route.params.id || '') as string)
+
+    async function getTreeList(resourceId: string, allElementId: any = []) {
         //TODO: 这里可能有取出几个resourceID的情况, 之后考虑
         const params = {
             resourceId,
@@ -364,9 +408,17 @@
         const items: TreeNode[] = []
         const nodeList: { [key: string]: TreeNode } = {}
 
+        const res: any = {};
+        const elementId = [];
+
         for (const one of data) {
             nodeList[one.id] = one
-            one.resourceId = resourceId
+            one.resourceId = resourceId;
+            const isBind = allElementId.includes(one.objId);
+            if(isBind){
+                elementId.push({ id: one.objId, name: one.label });
+            }
+            one.isRelation = isBind;
             const parent = data.find((x) => x.id === one.parentId)
             if (parent) {
                 if (!parent.children) {
@@ -386,7 +438,9 @@
             root.name = root.label
             items.push(root)
         }
-        return items
+        res.items = items;
+        res.elementId = elementId;
+        return res;
     }
 
     watch(subitemName, (newVal) => {
@@ -419,21 +473,50 @@
 
     const getList = async () => {
         console.log('open project dialog...');
-        fetchService
-            .get('/sp/library/getAllWbs.do')
-            .then((res: any) => {
-                if(res.code === 200){
-                    console.log('all wbs:', res);
-                    const treeData = extractData(res.data);
-                    rightTreeData.value = treeData;
-                    console.log('treeData:', treeData);
-                }else{
-                    ElMessage({
-                        type: 'error',
-                        message: res.msg || "服务端错误，请联系网站管理员"
-                    })
+        const allWbs: any = await fetchService.get('/sp/library/getAllWbs.do');
+        
+        let allWbsElement: any = await fetchService.get('/sp/library/getAllElementWbs.do', { branchId: projectId.value, tempId: '123456' });
+        allWbsElement = allWbsElement.data;
+
+        let allElementId: string[] = [];
+        let allWbsId: string[] = [];
+        allWbsElement.map((item: any) => {
+            allElementId.push(...item.elementId);
+        })
+        allElementId = [ ...new Set(allElementId) ];
+        allWbsId = allWbsElement.map((item: any) => item.id);
+
+        const allElement = await getTreeList('90050e472a', allElementId);
+        leftTreeData.value = allElement.items as any;
+
+        const elementId = allElement.elementId;
+
+        const filterWbs = allWbsElement.map((item: any) => {
+            const element = item.elementId;
+            const data = { ...item };
+            data.elementId = [];
+            for(const e of element){
+                const index = elementId.findIndex((item: any) => e === item.id);
+                if(index != -1){
+                    data.elementId.push(elementId[index]);
                 }
-            })
+            }
+            return data;
+        })
+
+
+        const rightData = allWbs.data.map((item: any) => {
+            let data = { ...item };
+            for(const i of filterWbs){
+                if(item.wbsCode === i.wbsCode){
+                    data = { ...item, ...i };
+                }
+            }
+            return data;
+        })
+
+        const wbsTree = extractData(rightData);
+        rightTreeData.value = wbsTree;
     }
 
     onMounted(() => {
@@ -445,12 +528,6 @@
         //         children: wbsContext.menu
         //     }
         // ] as any;
-        getTreeList('90050e472a').then(res => {
-            const data = parseTree(res);
-            console.log('data:', data, 'res:', res);
-            leftTreeData.value = res as any;
-            
-        })
     })
 
     defineExpose({
