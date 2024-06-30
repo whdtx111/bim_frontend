@@ -175,9 +175,7 @@ const props = withDefaults(
 )
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
-
 const { activeUser } = useActiveUser()
-
 const store = useAppStore()
 
 const emitter = defineEmits<{
@@ -283,7 +281,6 @@ const submitForm = (formEl: FormInstance | undefined) => {
         await addLibrarysByWbs(addOption)
       }
     } else {
-      console.log('error submit!')
     }
     closeDialog()
   })
