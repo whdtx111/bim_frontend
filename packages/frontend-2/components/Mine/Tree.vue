@@ -9,6 +9,7 @@
       default-expand-all
       node-key="id"
       @node-drag-end="handleDrop"
+      @node-click="handleClick"
     >
       <template #default="scope">
         <div :class="['text-black']">
@@ -149,7 +150,8 @@ import type { DragEvents } from 'element-plus/es/components/tree/src/model/useDr
 import type { NodeDropType } from 'element-plus/es/components/tree/src/tree.type'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 const { activeUser } = useActiveUser()
-
+import { useAppStore } from '~~/lib/core/helpers/pinia'
+const store = useAppStore()
 const route = useRoute()
 
 const isRightClickNode = ref(true)
@@ -205,6 +207,13 @@ const parentNodes = ref<any>([])
 // 存放初始化数据
 let originData: Tree[] = []
 
+const handleClick = (node: any) => {
+  store.templateSelect = node
+  //如果 node 的 type 是 template 则赋值 store.templateId
+  if (node.type === 'template') {
+    store.templateId = node.id
+  }
+}
 // 初始化树组件的数据
 const initTree = (tree: Tree[]) => {
   const res: Tree[] = []

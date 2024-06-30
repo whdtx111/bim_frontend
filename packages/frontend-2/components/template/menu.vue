@@ -25,37 +25,37 @@
   </div>
 </template>
 <script setup lang="ts">
-    // import { FetchService } from '~~/lib/server/fetch/service'
-    import { data } from './config.ts'
+// import { FetchService } from '~~/lib/server/fetch/service'
+import { data } from './config.ts'
 
-    // const fetchService = new FetchService();
-    const { $eventBus } = useNuxtApp()
+// const fetchService = new FetchService();
+const { $eventBus } = useNuxtApp()
 
-    const tree = ref()
+const tree = ref()
 
-    const onContextMenu = (e: MouseEvent) => {
-        //prevent the browser's default menu
-        e.preventDefault()
-        tree.value &&
-            tree.value.showContextMenu({
-            showMenu: true,
-            ev: e
-            })
-        }
+const onContextMenu = (e: MouseEvent) => {
+  //prevent the browser's default menu
+  e.preventDefault()
+  tree.value &&
+    tree.value.showContextMenu({
+      showMenu: true,
+      ev: e
+    })
+}
 
-        const handleContextMenu = (...args: any) => {
-        const [ev, object, node] = args
+const handleContextMenu = (...args: any) => {
+  const [ev, object, node] = args
 
-        tree.value &&
-            tree.value.showContextMenu({
-            showMenu: true,
-            ev,
-            object
-            })
-        }
+  tree.value &&
+    tree.value.showContextMenu({
+      showMenu: true,
+      ev,
+      object
+    })
+}
 
-        const handleNodeSelect = (node: any) => {
-        const label = node.label || ''
-        ;($eventBus as any).emit('template-change', { label })
-    }
+const handleNodeSelect = (node: any) => {
+  const label = node.label || ''
+  ;($eventBus as any).emit('template-change', { label })
+}
 </script>

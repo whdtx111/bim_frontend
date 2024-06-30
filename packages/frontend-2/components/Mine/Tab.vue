@@ -1,68 +1,83 @@
 <template>
-    <div class="page-minetab w-[20%] bg-white min-w-[320px] h-full">
-        <div class="page-minetab-nav">
-            <div class="inline-flex flex-row">
-                <div 
-                    v-for="item in tabs"
-                    :key="item.id"
-                    :class="['ml-5', 'py-3', 'cursor-pointer', item.value === active ? 'active' : '']"
-                    @click="handleTabClick(item.value)"
-                    >
-                    <div>
-                        {{ item.label }}
-                    </div>
-                </div>
-            </div>
-            <div
-                class="inline-block float-right text-primary cursor-pointer py-3 pr-5"
-                @click="handleTemplateDialog"
-                >
-                <i class="iconfont icon-jiahao"></i> 新建
-            </div>
+  <div class="page-minetab w-[20%] bg-white min-w-[320px] h-full">
+    <div class="page-minetab-nav">
+      <div class="inline-flex flex-row">
+        <div
+          v-for="item in tabs"
+          :key="item.id"
+          :class="[
+            'ml-5',
+            'py-3',
+            'cursor-pointer',
+            item.value === active ? 'active' : ''
+          ]"
+          @click="handleTabClick(item.value)"
+        >
+          <div>
+            {{ item.label }}
+          </div>
         </div>
-        <slot />
+      </div>
+      <div
+        class="inline-block float-right text-primary cursor-pointer py-3 pr-5"
+        @click="handleTemplateDialog"
+      >
+        <i class="iconfont icon-jiahao"></i>
+        新建
+      </div>
     </div>
-    <DialogTemplateDialog
-      ref="templateDialog"
-      v-model:templateVisible="showTemplateDialog"
-      @add-item="handleAddItem"
-    />
+    <slot />
+  </div>
+  <DialogTemplateDialog
+    ref="templateDialog"
+    v-model:templateVisible="showTemplateDialog"
+    :template-root="templateRoot"
+    @add-item="handleAddItem"
+  />
 </template>
 
 <script setup lang="ts">
-    const props = defineProps<{
-        tabs: any,
-        active: string
-    }>();
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
+import { useAppStore } from '~~/lib/core/helpers/pinia'
+const store = useAppStore()
 
-    const emits = defineEmits<{
-        (e: 'tab-change', val: string): void
-    }>();
+emit.on(MessageType.SHOW_TEMPLATE_DIALOG, () => {
+  if (store.templateSelect && store.templateSelect.type === 'template') {
+    showTemplateDialog.value = true
+  }
+})
+const props = defineProps<{
+  tabs: any
+  active: string
+}>()
+const templateRoot = ref(0)
+const emits = defineEmits<{
+  (e: 'tab-change', val: string): void
+}>()
 
-    const showTemplateDialog = ref<boolean>(false);
-    const templateDialog = ref();
+const showTemplateDialog = ref<boolean>(false)
+const templateDialog = ref()
 
-    const handleTemplateDialog = () => {
-        showTemplateDialog.value = true;
-    }
+const handleTemplateDialog = () => {
+  showTemplateDialog.value = true
+}
 
-    const handleTabClick = (val: string = '') => {
-        emits('tab-change', val);
-    }
+const handleTabClick = (val = '') => {
+  emits('tab-change', val)
+}
 
-    const tabs = computed(() => props.tabs);
-    console.log('tabs:', tabs);
-
+const tabs = computed(() => props.tabs)
+console.log('tabs:', tabs)
 </script>
 <style scoped lang="scss">
-    .page-minetab{
-        // height: calc(100% - 420px);
-        .active{
-            color: #157dec;
-            border-bottom: 3px solid #157dec;
-        }
-        &-nav{
-            border-bottom: 1px solid #eaecf0;
-        }
-    }
+.page-minetab {
+  // height: calc(100% - 420px);
+  .active {
+    color: #157dec;
+    border-bottom: 3px solid #157dec;
+  }
+  &-nav {
+    border-bottom: 1px solid #eaecf0;
+  }
+}
 </style>

@@ -59,3 +59,53 @@ export async function editTemplate(params: {
   const res = await fetchService.post<TData>(url, params)
   return res
 }
+
+//WBS属性字典 模板第三方绑定
+export async function addLibrarysByWbs(params: {
+  library: {
+    name: string
+    units: string
+    version: string
+    category: string
+    parameterType: string
+    dataType: string
+    parameters: string
+    detail: string
+    modifyUser: string
+    bimType: string
+  }
+  wbsCode: string
+  tempId: string
+}) {
+  const url = `/sp/library/addLibrarysByWbs.do`
+  const res = await fetchService.post<TData>(url, params)
+  return res
+}
+export async function updateLibrary(params: {
+  id: string
+  name: string
+  units: string
+  version: string
+  category: string
+  parameterType: string
+  dataType: string
+  parameters: string
+  detail: string
+  modifyUser: string
+  bimType: string
+}) {
+  const url = `/sp/library/updateLibrary.do`
+  const res = await fetchService.post<TData>(url, params)
+  return res
+}
+export async function getLibrarysByWbs(params: { wbsCode: string; tempId: string }) {
+  const url = `/sp/library/getLibrarysByWbs.do`
+  const res = await fetchService.get<TData>(url, params)
+  return res
+}
+
+export async function deleteLibrary(params: { libId: string }) {
+  const url = `/sp/library/deleteLibrarysByWbs.do?libId=${params.libId}`
+  const res = await fetchService.post<TData>(url, params)
+  return res
+}
