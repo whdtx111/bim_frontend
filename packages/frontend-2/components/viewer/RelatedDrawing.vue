@@ -184,8 +184,8 @@ const handleNext = () => {
 //清除图纸选点
 const handleRemovePoint = () => {
   const map = vjData.value.map
-  const draw = map.getDrawLayer();
-  draw.deleteAll()
+  const draw = map?.getDrawLayer();
+  draw?.deleteAll()
 }
 //清除模型选点
 const handleRemovePointModel = () => {
