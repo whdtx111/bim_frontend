@@ -1,7 +1,8 @@
 import type { CodegenConfig } from '@graphql-codegen/cli'
+const { NUXT_PUBLIC_API_ORIGIN } = process.env
 
 const config: CodegenConfig = {
-  schema: 'http://10.5.58.132:30071/graphql',
+  schema: NUXT_PUBLIC_API_ORIGIN,
   documents: ['{lib,components,layouts,pages,middleware}/**/*.{vue,js,ts}'],
   ignoreNoDocuments: true, // for better experience with the watcher
   generates: {
