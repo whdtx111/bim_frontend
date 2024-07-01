@@ -82,7 +82,9 @@ watch(
   () => tourStage.value.isShowDWG,
   (newValue) => {
     if(newValue){
-      relatedDrawRef.value.handleInit()
+      nextTick(()=>{
+        relatedDrawRef.value.handleInit()
+      })
     }
     vjShow.value = newValue
     halfStyle.value = newValue
