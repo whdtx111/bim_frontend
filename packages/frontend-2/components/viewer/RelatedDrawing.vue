@@ -21,7 +21,7 @@
                 <div>
                   <span class="title">{{ item.title }}</span>
                 </div>
-                <div v-show="index === 0" class="absolute ml-4 left-16">
+                <div v-show="index === 0" class="absolute ml-4 right-0">
                   <ElSelect v-model="steps.cutDirection" placeholder="请选择剖切方位" class="w-[120px]" clearable @change = "handleSelectCutDirection">
                     <ElOption
                       v-for="{label,value} in steps.curDirectionList" :key="value" :value="value"
@@ -73,12 +73,8 @@ const steps  = ref({
   ],
   list: [
     {
-      title: '选择剖切面',
-      subTitle: '请从六个面中选择一个需要剖切的面'
-    },
-    {
-      title: '剖切工具完成面剖切',
-      subTitle: '使用面剖切工具完成需要定位的剖切面'
+      title: '选择剖切面并完成剖切',
+      subTitle: '请选择需要剖切的面并在模型上完成剖切'
     },
     {
       title: '选择模型基准点',
@@ -128,18 +124,18 @@ const handlePrev = () => {
   if (current === 0) {
     handleClose()
   }
-  if (current === 2) {
+  if (current === 1) {
     //viewer.selection.enabled = true     //允许选点
     viewer.diagramModelLinkage.clearPoint()
     viewer.diagramModelLinkage.toggle()
     handleSelectCutDirection()
   }
-  if(current === 3){
+  if(current === 2){
     handleRemovePoint()
     viewer.diagramModelLinkage.clearPoint()
     viewer.diagramModelLinkage.initSelectPoint()
   }
-  if(current === 4){
+  if(current === 3){
     handleRemovePoint()
     //emitter.emit('resetVjMapMark')
   }
@@ -156,22 +152,21 @@ const handleNext = () => {
     if(!cutDirection){
       ElMessage.warning('请选择剖切方位')
       return false
+    }else{
+      viewer.selection.enabled = false   //此操作是避免选点操作跟构件选择的事件冲突
+      viewer.diagramModelLinkage.initSelectPoint()
     }
   }
   if(current === 1){
-    viewer.selection.enabled = false   //此操作是避免选点操作跟构件选择的事件冲突
-    viewer.diagramModelLinkage.initSelectPoint()
-  }
-  if(current === 2){
     const map = vjData.value.map
     emitter.emit('drawPoint',{map})
   }
-  if(current === 3){
+  if(current === 2){
     handleGetTwoPointPosition()
     handleComplete()
     viewer.cameraController.setViewCanonical('top', true)
   }
-  if(current === 4){
+  if(current === 3){
     const map = vjData.value.map
     const svc = map.getService()
     emitter.emit('exportVjMapToPdf',{map,svc})
