@@ -859,4 +859,43 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   //   createDrawing(width,height){
 
   //   }
+
+  _transformCameraPositionToV2() {
+    if (!this.recordTransfrom) return
+    const _cameraPosition = this.cameraProvider.renderingCamera.position
+    const _cameraLookAt = new Vector3(0, 0, -1)
+      .applyQuaternion(this.cameraProvider.renderingCamera.quaternion)
+      .normalize()
+    const _cameraPositionV2 = new Vector2()
+    const _cameraLookAtV2 = new Vector2()
+    if (this.clipDirection === 'top' || this.clipDirection === 'bottom') {
+      _cameraPositionV2.copy(new Vector2(_cameraPosition.x, _cameraPosition.y))
+      _cameraLookAtV2.copy(new Vector2(_cameraLookAt.x, _cameraLookAt.y))
+    } else if (this.clipDirection === 'front' || this.clipDirection === 'back') {
+      _cameraPositionV2.copy(new Vector2(_cameraPosition.y, _cameraPosition.z))
+      _cameraLookAtV2.copy(new Vector2(_cameraLookAt.y, _cameraLookAt.z))
+    } else if (this.clipDirection === 'right' || this.clipDirection === 'left') {
+      _cameraPositionV2.copy(new Vector2(_cameraPosition.x, _cameraPosition.z))
+      _cameraLookAtV2.copy(new Vector2(_cameraLookAt.x, _cameraLookAt.z))
+    }
+    const newPointV2 = this.rotatePointAroundCenter(
+      _cameraPositionV2,
+      new Vector2(),
+      -this.recordTransfrom.theta
+    )
+    newPointV2.copy(
+      new Vector2(
+        newPointV2.x / this.recordTransfrom.scale,
+        newPointV2.y / this.recordTransfrom.scale
+      )
+    )
+    newPointV2.add(
+      new Vector2(-this.recordTransfrom.offsetX, -this.recordTransfrom.offsetY)
+    )
+
+    return {
+      position: newPointV2,
+      target: _cameraLookAtV2
+    }
+  }
 }
