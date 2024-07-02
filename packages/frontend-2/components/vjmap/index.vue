@@ -297,10 +297,10 @@ const initVj = async () => {
               viewer.zoom([sp_objId])
               setSelectionFromObjectIds([sp_objId])
             }else{
+              debugger;
               if(!unref(isMapModelRelated)){
                 emitter.emit('unRelatedPop')
               }else{
-                debugger;
                 viewer.diagramModelLinkage.recevieV2ToZoom(event.point)
               }
             }
