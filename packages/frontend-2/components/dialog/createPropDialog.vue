@@ -280,7 +280,6 @@ const submitForm = (formEl: FormInstance | undefined) => {
         }
         await addLibrarysByWbs(addOption)
       }
-    } else {
     }
     closeDialog()
   })

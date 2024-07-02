@@ -14,7 +14,11 @@
       <template #default="scope">
         <div :class="['text-black']">
           <svg
-            v-if="scope.node.level === 1 && !scope.node.expanded"
+            v-if="
+              scope.data.type === 'folder' &&
+              scope.node.level === 1 &&
+              !scope.node.expanded
+            "
             class="icon inline-block"
             aria-hidden="true"
             style="font-size: 24px"
@@ -22,7 +26,11 @@
             <use :xlink:href="icons[0]"></use>
           </svg>
           <svg
-            v-if="scope.node.level === 1 && scope.node.expanded"
+            v-if="
+              scope.data.type === 'folder' &&
+              scope.node.level === 1 &&
+              scope.node.expanded
+            "
             class="icon inline-block"
             aria-hidden="true"
             style="font-size: 24px"
@@ -30,7 +38,11 @@
             <use :xlink:href="icons[1]"></use>
           </svg>
           <svg
-            v-if="scope.node.level === 2 && scope.node.expanded"
+            v-if="
+              scope.data.type === 'folder' &&
+              scope.node.level >= 2 &&
+              scope.node.expanded
+            "
             class="icon inline-block"
             aria-hidden="true"
             style="font-size: 16px"
@@ -38,12 +50,24 @@
             <use :xlink:href="icons[2]"></use>
           </svg>
           <svg
-            v-if="scope.node.level === 2 && !scope.node.expanded"
+            v-if="
+              scope.data.type === 'folder' &&
+              scope.node.level >= 2 &&
+              !scope.node.expanded
+            "
             class="icon inline-block"
             aria-hidden="true"
             style="font-size: 16px"
           >
             <use :xlink:href="icons[3]"></use>
+          </svg>
+          <svg
+            v-if="scope.data.type === 'template'"
+            class="icon inline-block"
+            aria-hidden="true"
+            style="font-size: 20px"
+          >
+            <use xlink:href="#icon-document-color-copy"></use>
           </svg>
           <span class="pl-1">{{ scope.node.label }}</span>
         </div>
@@ -151,6 +175,8 @@ import type { NodeDropType } from 'element-plus/es/components/tree/src/tree.type
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 const { activeUser } = useActiveUser()
 import { useAppStore } from '~~/lib/core/helpers/pinia'
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
+
 const store = useAppStore()
 const route = useRoute()
 
@@ -229,51 +255,9 @@ const initTree = (tree: Tree[]) => {
   return res
 }
 
-// 将某一个节点移动到某个父节点中
-const moveTreeNode = (tree: Tree[] = [], child: Tree, parent = '') => {
-  const res: Tree[] = []
-  if (Array.isArray(tree)) {
-    for (const node of tree) {
-      if (node.label === child.label) {
-        continue
-      }
-      ++node_id
-      let data: Tree = { label: '' }
-      data = { ...node }
-      data.id = node_id
-      //  如果找到父节点直接把需要移动的节点放到父节点的children中，并跳过本次遍历
-      if (node.label === parent) {
-        const children = [...toRaw(node.children || []), toRaw(child)]
-        child.id = ++node_id
-        data.children = children
-        res.push(data)
-        continue
-      }
-      data.children = moveTreeNode(node.children || [], child, parent)
-      res.push(data)
-    }
-  }
-  return res
-}
-
-// 将节点从父元素中删除
-const deleteTreeNode = (tree: Tree[] = [], child: Tree) => {
-  const res: Tree[] = []
-  if (Array.isArray(tree)) {
-    for (const node of tree) {
-      if (node.label === child.label) {
-        continue
-      }
-      ++node_id
-      const data = { ...node }
-      data.id = node_id
-      data.children = deleteTreeNode(node.children || ([] as Tree[]), child)
-      res.push(data)
-    }
-  }
-  return res
-}
-
+emit.on(MessageType.REFRESH_TEMPLATE_TREE, async () => {
+  await refreshTree()
+})
 const checkNewName = (rule: any, value: any, callback: any) => {
   if (value.replace(/\s/g, '').length === 0) {
     callback(new Error('新名称不能为空'))
@@ -405,9 +389,9 @@ const handleConfirm = {
     await refreshTree()
     visible.value = false
   },
-  move() {},
   async delete() {
     const ids = getChildrenIds(checkedNode.id)
+    debugger
     for (const id of ids) {
       await delTemplate({ id })
     }
@@ -488,7 +472,11 @@ const getChildrenIds = (nodeId) => {
     }
   }
   const node = treeData.value.find((node) => node.id === nodeId)
-  findNode(node)
+  if (node) {
+    findNode(node)
+  } else {
+    ids.push(nodeId)
+  }
   return ids
 }
 

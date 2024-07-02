@@ -99,7 +99,10 @@ const templateInfo = ref({
 })
 
 const handleMetaDialogShow = () => {
-  showMetaDialog.value = true
+  //这里修改为打开 2 阶段
+  if (store.templateId) {
+    emit.emit(MessageType.SHOW_META_DIALOG)
+  }
 }
 
 const handlePropDialogShow = () => {

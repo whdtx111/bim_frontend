@@ -7,7 +7,7 @@
       align-center
       :show-close="false"
       class="page-dialog-template"
-      @close="closeDialog"
+      @closed="handleDialogClose"
     >
       <template #header>
         <div
@@ -229,11 +229,15 @@
           <ElButton v-if="active === 0" size="default" @click="closeDialog">
             取消
           </ElButton>
-          <ElButton v-if="active === 1" size="default" @click="handlePrevious">
+          <ElButton
+            v-if="active === 1 && isCreate"
+            size="default"
+            @click="handlePrevious"
+          >
             上一步
           </ElButton>
           <ElButton
-            v-if="active === 0"
+            v-if="active === 0 && isCreate"
             size="default"
             type="primary"
             @click="handleNext"
@@ -241,12 +245,20 @@
             下一步
           </ElButton>
           <ElButton
-            v-if="active === 1"
+            v-if="active === 1 && isCreate"
             size="default"
             type="primary"
             @click="submitForm(form)"
           >
             下一步
+          </ElButton>
+          <ElButton
+            v-if="active === 1 && !isCreate"
+            size="default"
+            type="primary"
+            @click="editMeta()"
+          >
+            保存元数据
           </ElButton>
           <ElButton
             v-if="active === 2"
@@ -272,7 +284,12 @@
   />
 </template>
 <script setup lang="ts">
-import type { FormInstance, FormRules, ElTable } from 'element-plus'
+import {
+  type FormInstance,
+  type FormRules,
+  type ElTable,
+  messageTypes
+} from 'element-plus'
 import '~/assets/css/dialog/template.scss'
 import { data, Tree } from '~/components/exchange/config'
 import { list } from '~~/components/resolve/config.js'
@@ -283,7 +300,7 @@ import {
   addTemplate,
   getLibrarysByWbs,
   deleteLibrary,
-  addLibrarysByWbs
+  editTemplate
 } from '~~/lib/auth/services/template'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 const store = useAppStore()
@@ -321,6 +338,10 @@ const formValue = reactive({
 })
 
 const wbs = ref('')
+//是否是新建
+const isCreate = computed(() =>
+  store.templateSelect.type === 'template' ? false : true
+)
 
 const options = [{ label: '长沙涌水闸WBS结构', value: '1' }]
 
@@ -516,6 +537,9 @@ const handleDelAttr = async (libId: string) => {
   await deleteLibrary({ libId })
   await refreshAttList()
 }
+const handleFinish = () => {
+  emitter('update:templateVisible', false)
+}
 
 const submitForm = async (formEl: FormInstance | undefined) => {
   //元数据就扔 template 里面好了~~~
@@ -527,8 +551,8 @@ const submitForm = async (formEl: FormInstance | undefined) => {
     branchId: route.params.modelId,
     name: formValue.name,
     pid: store.templateSelect ? store.templateSelect.id : 0,
-    // detail: JSON.stringify(desc),
-    detail: '',
+    detail: JSON.stringify(desc),
+    // detail: '',
     modifyUser: activeUser.value.name,
     type: 'template'
   }
@@ -543,6 +567,17 @@ const submitForm = async (formEl: FormInstance | undefined) => {
 
 emit.on(MessageType.SHOW_TEMPLATE_DIALOG, () => {
   active.value = 2
+})
+
+emit.on(MessageType.SHOW_META_DIALOG, () => {
+  active.value = 1
+  // store.templateSelect 回写到 formValue 里面
+  if (store.templateSelect.detail && store.templateSelect.detail !== '') {
+    const detailObj = JSON.parse(store.templateSelect.detail)
+    for (const key of Object.keys(detailObj)) {
+      formValue[key] = detailObj[key]
+    }
+  }
 })
 
 const handleNext = () => {
@@ -600,10 +635,35 @@ const handleCreateDialogShow = () => {
   }
 }
 
+const editMeta = async () => {
+  const desc = { desc: store.templateSelect.desc }
+  for (const one of originData) {
+    desc[one.value] = formValue[one.value] ? formValue[one.value] : ''
+  }
+  const editOptions = {
+    id: store.templateSelect.id,
+    branchId: route.params.modelId,
+    name: store.templateSelect.name,
+    pid: store.templateSelect.pid,
+    detail: JSON.stringify(desc),
+    modifyUser: activeUser.value.name,
+    type: 'template'
+  }
+  const res = await editTemplate(editOptions)
+
+  if (res.code === 200) {
+    closeDialog()
+  }
+}
+
 // 关闭回调
 const closeDialog = () => {
   emitter('update:templateVisible', false)
   loading.value = false
+}
+const handleDialogClose = () => {
+  active.value = 0
+  emit.emit(MessageType.REFRESH_TEMPLATE_TREE)
 }
 
 const getVisible = computed(() => props.templateVisible)
