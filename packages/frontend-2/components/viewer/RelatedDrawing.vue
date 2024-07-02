@@ -49,12 +49,14 @@ import { useInjectedViewer, useInjectedViewerState } from '~/lib/viewer/composab
 import { emitter } from '#vjmap/utils/ui'
 import { ClipDirection } from '@speckle/viewer/dist/modules/extensions/DiagramModelLinkage'
 import { ElMessage } from 'element-plus'
+import { onUnmounted } from 'vue'
 
 const { instance: viewer } = useInjectedViewer()
 const {
   ui: { vjData }
 } = useInjectedViewerState()
 
+const emit = defineEmits(['drawPoint'])
 
 const dialog = ref({
   visible: false,
@@ -159,7 +161,7 @@ const handleNext = () => {
   }
   if(current === 1){
     const map = vjData.value.map
-    emitter.emit('drawPoint',{map})
+    emit('drawPoint',{map})
   }
   if(current === 2){
     handleGetTwoPointPosition()
@@ -248,6 +250,10 @@ const handleInit = () => {
   handleRemovePoint()
   handleRemovePointModel()
 }
+
+onUnmounted(()=>{
+  handleInit()
+})
 
 defineExpose({
   handleOpen,

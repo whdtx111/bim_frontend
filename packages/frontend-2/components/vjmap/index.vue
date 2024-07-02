@@ -84,6 +84,7 @@ const route = useRoute()
 
 provide('getMap', () => map.value)
 
+const emits = defineEmits(['unRelatedPop'])
 const props = defineProps({
   mapId: {
     type: String,
@@ -297,9 +298,8 @@ const initVj = async () => {
               viewer.zoom([sp_objId])
               setSelectionFromObjectIds([sp_objId])
             }else{
-              debugger;
               if(!unref(isMapModelRelated)){
-                emitter.emit('unRelatedPop')
+                emits('unRelatedPop')
               }else{
                 viewer.diagramModelLinkage.recevieV2ToZoom(event.point)
               }
@@ -388,10 +388,6 @@ const initVj = async () => {
   emitter.on('exportVjMapToPdf', (data) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     handleExportPdf(data)
-  })
-  emitter.on('drawPoint', (data) => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    handleDrawPoint(data)
   })
   emitter.on('related', (isRelated) => {
     isMapModelRelated.value = isRelated
@@ -601,6 +597,10 @@ const stopResize = () => {
   emit.emit(MessageType.REFRESH_VJ) // 触发更新视图或数据的事件
   emit.emit(MessageType.REFRESH_3DView)
 }
+
+defineExpose({
+  handleDrawPoint
+})
 </script>
 
 <style scoped>
