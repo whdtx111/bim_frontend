@@ -110,17 +110,20 @@
                                                 <div v-if="scope.data.elementId?.length">
                                                     <ElTooltip placement="right" effect="light" trigger="click">
                                                         <template #content>
-                                                            <div
-                                                            v-for="(item, index) in scope.data.elementId"
-                                                            :key="item.id"
-                                                            class="bg-slate-200 px-3 py-1 my-1 rounded flex items-center"
-                                                            >
-                                                            <span>{{ item.name }}</span>
-                                                            <i
-                                                                class="iconfont icon-guanbi pl-1 cursor-pointer hover:text-primary"
-                                                                @click="handleRemoveBinding(scope.data, index)"
-                                                            ></i>
-                                                            </div>
+                                                            <el-scrollbar class="max-h-[500px]">
+                                                                <div
+                                                                    v-for="(item, index) in scope.data.elementId"
+                                                                    :key="item.id"
+                                                                    class="bg-slate-200 px-3 py-1 my-1 rounded flex items-center"
+                                                                    >
+                                                                    <span>{{ item }}</span>
+                                                                    <i
+                                                                        class="iconfont icon-guanbi pl-1 cursor-pointer hover:text-primary"
+                                                                        @click="handleRemoveBinding(scope.data, index)"
+                                                                    ></i>
+                                                                    </div>
+                                                            </el-scrollbar>
+                                                   
                                                         </template>
                                                         <span
                                                             class="inline-block rounded-full bg-slate-200 w-5 h-5 text-center hover:bg-blue-500 hover:text-white cursor-pointer"
@@ -155,6 +158,7 @@
     import { getCategoryTreeList } from '~~/lib/auth/services/model'
     import { FetchService } from "~~/lib/server/fetch/service";
 import { resolveDirective } from "vue-demi";
+import { StringLiteralLike } from "typescript";
   
     const props = withDefaults(
         defineProps<{
@@ -267,14 +271,13 @@ import { resolveDirective } from "vue-demi";
             return;
         }
 
-        const elementId = leftCheckedNode.map((item: any) => item.objId);
+        const elementId = leftCheckedNode.map((item: any) => item.label);
         const data = { 
             branchId: projectId.value,
             elementId: elementId,
             wbsCode: checkedLeaf.value,
             tempId: '123456'
         };
-        console.log('data:', data);
 
         fetchService
             .bodyPost('/sp/library/linkElementWbs.do', data)
@@ -296,9 +299,6 @@ import { resolveDirective } from "vue-demi";
     const handleRemoveBinding = (item: any, index: any) => {
         let elementId = [...item.elementId];
         elementId.splice(index, 1);
-        elementId = elementId.map((item: any) => {
-            return toRaw(item).id;
-        })
 
         const data = {
             wbsCode: item.wbsCode,
@@ -393,8 +393,9 @@ import { resolveDirective } from "vue-demi";
     const elemntIdList: { [key: string]: string } = {}
 
     const projectId = computed(() => (route.params.id || '') as string)
+    const modelId = computed(() => (route.params.modelId || '') as string)
 
-    async function getTreeList(resourceId: string, allElementId: any = []) {
+    async function getTreeList(resourceId: StringLiteralLike, elementId: any = []) {
         //TODO: 这里可能有取出几个resourceID的情况, 之后考虑
         const params = {
             resourceId,
@@ -408,17 +409,10 @@ import { resolveDirective } from "vue-demi";
         const items: TreeNode[] = []
         const nodeList: { [key: string]: TreeNode } = {}
 
-        const res: any = {};
-        const elementId = [];
-
         for (const one of data) {
             nodeList[one.id] = one
             one.resourceId = resourceId;
-            const isBind = allElementId.includes(one.objId);
-            if(isBind){
-                elementId.push({ id: one.objId, name: one.label });
-            }
-            one.isRelation = isBind;
+            one.isRelation = elementId.includes(one.label);
             const parent = data.find((x) => x.id === one.parentId)
             if (parent) {
                 if (!parent.children) {
@@ -438,9 +432,7 @@ import { resolveDirective } from "vue-demi";
             root.name = root.label
             items.push(root)
         }
-        res.items = items;
-        res.elementId = elementId;
-        return res;
+        return items;
     }
 
     watch(subitemName, (newVal) => {
@@ -478,44 +470,31 @@ import { resolveDirective } from "vue-demi";
         let allWbsElement: any = await fetchService.get('/sp/library/getAllElementWbs.do', { branchId: projectId.value, tempId: '123456' });
         allWbsElement = allWbsElement.data;
 
+        const commitId: any = await fetchService.get('/sp/library/searchResouceId.do', { branchId: modelId.value });
+
         let allElementId: string[] = [];
         let allWbsId: string[] = [];
-        allWbsElement.map((item: any) => {
+        allWbsElement.forEach((item: any) => {
             allElementId.push(...item.elementId);
         })
         allElementId = [ ...new Set(allElementId) ];
         allWbsId = allWbsElement.map((item: any) => item.id);
 
-        const allElement = await getTreeList('90050e472a', allElementId);
-        leftTreeData.value = allElement.items as any;
+        const allElement = await getTreeList(commitId.data, allElementId);
 
-        const elementId = allElement.elementId;
+        leftTreeData.value = allElement as any;
 
-        const filterWbs = allWbsElement.map((item: any) => {
-            const element = item.elementId;
+        allWbsElement = allWbs.data.map((item: any) => {
             const data = { ...item };
-            data.elementId = [];
-            for(const e of element){
-                const index = elementId.findIndex((item: any) => e === item.id);
-                if(index != -1){
-                    data.elementId.push(elementId[index]);
+            for(const wbs of allWbsElement){
+                if(item.wbsCode === wbs.wbsCode){
+                    data.elementId = wbs.elementId;
                 }
             }
             return data;
         })
 
-
-        const rightData = allWbs.data.map((item: any) => {
-            let data = { ...item };
-            for(const i of filterWbs){
-                if(item.wbsCode === i.wbsCode){
-                    data = { ...item, ...i };
-                }
-            }
-            return data;
-        })
-
-        const wbsTree = extractData(rightData);
+        const wbsTree = extractData(allWbsElement);
         rightTreeData.value = wbsTree;
     }
 

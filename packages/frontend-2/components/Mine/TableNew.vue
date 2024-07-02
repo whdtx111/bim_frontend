@@ -293,6 +293,7 @@
 <script setup lang="ts">
     import "~/assets/css/popper/table.scss";
     import type { FormInstance, TableInstance } from 'element-plus'
+import { FetchService } from "~~/lib/server/fetch/service";
 
     interface Position{
         row: number;
@@ -304,6 +305,8 @@
     const { $eventBus } = useNuxtApp();
 
     const wbsContext = useWbsContext().value;
+
+    const fetchService = new FetchService();
 
     const uploadExcelRef = ref();
     const table = ref<TableInstance>();
@@ -439,8 +442,8 @@
         }
     }
 
-    const handleDataSynchron = () => {
-
+    const handleDataSynchron = async () => {
+        
     }
 
     const handleRelation = () => {
