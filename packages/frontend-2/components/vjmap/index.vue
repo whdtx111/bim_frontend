@@ -468,7 +468,6 @@ const handleCanvasToImage = (canvas) => {
 
 
 const handleDrawPoint = async ({map}) => {
-  debugger;
   const opts = vjmap.cloneDeep(vjmap.Draw.defaultOptions());
   const snapObj = {};
   // 如果是为cad为底图，则可以捕捉dwg图上的点
