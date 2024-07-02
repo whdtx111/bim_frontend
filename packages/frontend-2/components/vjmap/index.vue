@@ -84,6 +84,7 @@ const route = useRoute()
 
 provide('getMap', () => map.value)
 
+const emits = defineEmits(['unRelatedPop'])
 const props = defineProps({
   mapId: {
     type: String,
@@ -297,9 +298,8 @@ const initVj = async () => {
               viewer.zoom([sp_objId])
               setSelectionFromObjectIds([sp_objId])
             }else{
-              debugger;
               if(!unref(isMapModelRelated)){
-                emitter.emit('unRelatedPop')
+                emits('unRelatedPop')
               }else{
                 viewer.diagramModelLinkage.recevieV2ToZoom(event.point)
               }
@@ -389,10 +389,6 @@ const initVj = async () => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     handleExportPdf(data)
   })
-  emitter.on('drawPoint', (data) => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    handleDrawPoint(data)
-  })
   emitter.on('related', (isRelated) => {
     isMapModelRelated.value = isRelated
   })
@@ -472,6 +468,7 @@ const handleCanvasToImage = (canvas) => {
 
 
 const handleDrawPoint = async ({map}) => {
+  debugger;
   const opts = vjmap.cloneDeep(vjmap.Draw.defaultOptions());
   const snapObj = {};
   // 如果是为cad为底图，则可以捕捉dwg图上的点
@@ -601,6 +598,10 @@ const stopResize = () => {
   emit.emit(MessageType.REFRESH_VJ) // 触发更新视图或数据的事件
   emit.emit(MessageType.REFRESH_3DView)
 }
+
+defineExpose({
+  handleDrawPoint
+})
 </script>
 
 <style scoped>
