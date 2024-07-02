@@ -78,6 +78,8 @@ const drawTool = ref(null)
 const isMapReady = ref(false)
 const curAction = ref('free')
 const backgroundColor = ref('#111E3B')
+
+const isMapModelRelated = ref(false)
 const route = useRoute()
 
 provide('getMap', () => map.value)
@@ -295,7 +297,12 @@ const initVj = async () => {
               viewer.zoom([sp_objId])
               setSelectionFromObjectIds([sp_objId])
             }else{
-              emitter.emit('unRelatedPop')
+              debugger;
+              if(!unref(isMapModelRelated)){
+                emitter.emit('unRelatedPop')
+              }else{
+                viewer.diagramModelLinkage.recevieV2ToZoom(event.point)
+              }
             }
           }
         },
@@ -385,6 +392,9 @@ const initVj = async () => {
   emitter.on('drawPoint', (data) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     handleDrawPoint(data)
+  })
+  emitter.on('related', (isRelated) => {
+    isMapModelRelated.value = isRelated
   })
 }
 
@@ -521,6 +531,7 @@ onUnmounted(() => {
   }
   vjData.value.map = null
   isMapReady.value = false
+  isMapModelRelated.value = false
   // emitter.off('changeUiAction', changeUiAction)
 })
 

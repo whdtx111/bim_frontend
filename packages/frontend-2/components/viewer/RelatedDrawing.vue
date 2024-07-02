@@ -222,6 +222,7 @@ const handleComplete = () => {
     message:'操作成功',
     type: 'success'
   })
+  emitter.emit('related',true)
 }
 
 const handleClose = () => {
