@@ -47,6 +47,7 @@ import vjcommon from 'vjcommon'
 import ToolTip from '~~/components/vjmap/ToolTip'
 import 'vjmap/dist/vjmap.min.css'
 import './style/custom.css'
+import * as pdfjsLib from 'pdfjs-dist/build/pdf'
 import { emitter, showError } from '#vjmap/utils/ui'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { createApp } from 'vue'
@@ -411,8 +412,54 @@ const handleExportPdf =async ({map,svc}) => {
   const result = await svc.execCommand("exportPdf",{}, res.mapid, res.version, true);
   // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
   const pdfUrl = svc.baseUrl() + result.path + "?token=" + svc.accessToken;
-  window.open(pdfUrl)
+  //handleLoadPdf(pdfUrl)
 }
+
+//加载 PDF 文件
+const handleLoadPdf = (pdfUrl) => {
+  pdfjsLib.getDocument(pdfUrl).promise.then(pdf => {
+    handleGetPdfPage(pdf)
+  }).catch(error => {
+    console.error(error);
+  });
+}
+
+//获取 PDF 页面
+const handleGetPdfPage = (pdf,pageNum = 1) => {
+  pdf.getPage(pageNum).then(page => {
+    handleRenderPdfToCanvas(page)
+  }).catch(error => {
+    console.error(error);
+  });
+}
+
+//渲染 PDF 页面到 Canvas
+const handleRenderPdfToCanvas = (page) => {
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  const viewport = page.getViewport({ scale: 1.5 }); // 缩放比例可根据需求调整
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+  const renderContext = {
+    canvasContext: context,
+    viewport
+  };
+  page.render(renderContext).promise.then(() => {
+    handleCanvasToImage(canvas)
+  }).catch(error => {
+    console.error(error);
+  });
+}
+
+//将 Canvas 转换成图片
+const handleCanvasToImage = (canvas) => {
+  const imageDataURL = canvas.toDataURL('image/png');
+  const image = new Image();
+  image.src = imageDataURL;
+  document.body.appendChild(image);
+  debugger;
+}
+
 
 const handleDrawPoint = async ({map}) => {
   const opts = vjmap.cloneDeep(vjmap.Draw.defaultOptions());

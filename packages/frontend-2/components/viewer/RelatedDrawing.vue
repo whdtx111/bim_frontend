@@ -21,8 +21,8 @@
                 <div>
                   <span class="title">{{ item.title }}</span>
                 </div>
-                <div v-show="index === 0" class="absolute ml-4 right-0">
-                  <ElSelect v-model="steps.cutDirection" placeholder="请选择剖切方位" class="w-[120px]" clearable @change = "handleSelectCutDirection">
+                <div v-show="index === 0" class="absolute ml-4 !right-0">
+                  <ElSelect v-model="steps.cutDirection" placeholder="请选择剖切方位" class="!w-[120px]" clearable @change = "handleSelectCutDirection">
                     <ElOption
                       v-for="{label,value} in steps.curDirectionList" :key="value" :value="value"
                       :label="label"></ElOption>
@@ -84,7 +84,7 @@ const steps  = ref({
       title: '选择图纸基准点',
       subTitle: '请在图纸上选择两个对其基准点'
     },
-   /* {
+    /*{
       title: '确认关联',
       subTitle: '请检查确认模型与图纸关联位置'
     }*/
@@ -316,7 +316,7 @@ defineExpose({
     pointer-events: auto;
 
     &__body {
-      padding: 12px;
+
     }
   }
 }
