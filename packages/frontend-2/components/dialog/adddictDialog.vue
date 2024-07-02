@@ -221,7 +221,10 @@ const handleSelectionChange = (val: any) => {
 }
 
 const handleAddItem = async () => {
-  const columns = toRaw(multipleSelection.value).map((item: any) => toRaw(item))
+  let columns = toRaw(multipleSelection.value).map((item: any) => toRaw(item))
+  if (columns.length > 20) {
+    columns = columns.slice(0, 20)
+  }
   for (const col of columns) {
     //TODO 这里下面差两个参数
     const addOption = {
