@@ -145,11 +145,9 @@
               @node-click="handleWBSClick"
             >
               <template #default="scope">
-                <div class="flex justify-between items-center">
-                  <div class="w-[140px] truncate">
+                  <div class="w-[120px] truncate" :title="scope.data.wbsName">
                     {{ scope.data.wbsName }}
                   </div>
-                </div>
               </template>
             </ElTree>
           </ElScrollbar>
