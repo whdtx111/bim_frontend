@@ -33,10 +33,10 @@
       enter-active-class="transition duration-1000"
     >
       <KeepAlive>
-        <HeaderNavBar class="relative z-20 mb-6" />
+        <HeaderNavBar class="relative z-20" />
       </KeepAlive>
     </Transition>
-    <main class="absolute top-0 left-0 z-10 h-screen w-screen">
+    <main class="absolute top-0 left-0 z-10 h-screen w-screen overflow-hidden">
       <slot />
     </main>
   </div>

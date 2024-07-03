@@ -30,6 +30,17 @@
           <span class="color-label">背景改色</span>
           <ElColorPicker v-model="backgroundColor" @change="switchBackgroundColor" />
         </div>
+        <div v-show = "isMapModelRelated" class = "control-btn">
+            <div class = "cut">
+              <span class="text">剖切效果</span>
+              <span>
+                <ElSwitch v-model = "isCut" @change = "handleCutChange"></ElSwitch>
+              </span>
+            </div>
+            <div class="reset-related">
+                <ElButton type = "text" @click = "handleResetRelated">重置关联</ElButton>
+            </div>
+        </div>
       </div>
       <div v-if="!props.mapId" class="dwg-resizer" @mousedown="startResize"></div>
     </div>
@@ -79,12 +90,14 @@ const isMapReady = ref(false)
 const curAction = ref('free')
 const backgroundColor = ref('#111E3B')
 
+const isCut = ref(true)
+
 const isMapModelRelated = ref(false)
 const route = useRoute()
 
 provide('getMap', () => map.value)
 
-const emits = defineEmits(['unRelatedPop'])
+const emits = defineEmits(['unRelatedPop','init'])
 const props = defineProps({
   mapId: {
     type: String,
@@ -394,6 +407,15 @@ const initVj = async () => {
   })
 }
 
+const handleCutChange = () => {
+  viewer.diagramModelLinkage.enabled = unref(isCut)
+}
+
+const handleResetRelated = () => {
+  isMapModelRelated.value = false
+  emits('init')
+}
+
 const handleMapClick = (newMap) => {
   newMap.on('click', (mapMouseEvent) => {
     //鼠标单击点坐标
@@ -468,7 +490,9 @@ const handleCanvasToImage = (canvas) => {
 
 
 const handleDrawPoint = async ({map}) => {
+  debugger;
   const opts = vjmap.cloneDeep(vjmap.Draw.defaultOptions());
+  opts.isActionDrawMode = true;   // 按钮都隐藏，界面用自己的
   const snapObj = {};
   // 如果是为cad为底图，则可以捕捉dwg图上的点
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -496,6 +520,7 @@ const handleDrawPoint = async ({map}) => {
       }
     }
   }
+  map.resize()
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   await vjcommon.drawPoint(map, draw, {...getDrawOptions()},{
       "color_inactive": "#00ffff",// 编辑模式活动状态下点的颜色
@@ -603,10 +628,10 @@ defineExpose({
 })
 </script>
 
-<style scoped>
+<style scoped lang = "scss">
 #map-container {
-  height: 89.6vh;
-  margin-top: 96px;
+  height: calc(100vh - 6rem);
+  margin-top: 6rem;
   float: right;
   background: #022b4f;
 }
@@ -626,6 +651,26 @@ defineExpose({
   top: 9px;
   left: 170px;
   z-index: 990;
+}
+
+.control-btn{
+  position: absolute;
+  background-color: white;
+  border-radius: 4px;
+  padding-bottom: 1px;
+  top: 9px;
+  left: 266px;
+  z-index: 990;
+  display: flex;
+  justify-content: center;
+  padding-left: 10px;
+  width : 176px;
+  gap : 12px;
+  .cut{
+    display: flex;
+    align-items : center;
+    gap: 4px;
+  }
 }
 
 .color-label {
