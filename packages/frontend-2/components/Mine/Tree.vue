@@ -391,8 +391,7 @@ const handleConfirm = {
     visible.value = false
   },
   async delete() {
-    const ids = getChildrenIds(checkedNode.id)
-    debugger
+    const ids = getChildrenIds(checkedNode)
     for (const id of ids) {
       await delTemplate({ id })
     }
@@ -462,21 +461,12 @@ const processNode = (nodeList, node) => {
 }
 
 //入参 一个 nodeid  计算 treeData.value中这个 node 自己和所有递归children元素的 id
-const getChildrenIds = (nodeId) => {
-  const ids = []
-  const findNode = (node) => {
-    ids.push(node.id)
-    if (node.children && node.children.length > 0) {
-      node.children.forEach((child) => {
-        findNode(child)
-      })
+const getChildrenIds = (node) => {
+  const ids = [node.id]
+  if (node.children && node.children.length > 0) {
+    for (const child of node.children) {
+      ids.push(...getChildrenIds(child))
     }
-  }
-  const node = treeData.value.find((node) => node.id === nodeId)
-  if (node) {
-    findNode(node)
-  } else {
-    ids.push(nodeId)
   }
   return ids
 }

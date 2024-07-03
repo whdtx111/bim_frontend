@@ -32,6 +32,7 @@
           type="primary"
           style="width: 120px"
           class="page-exchange-btn"
+          :disabled="store.templateSelect.type !== 'template'"
           @click="handlePropDialogShow"
         >
           编&nbsp;&nbsp;辑
@@ -44,6 +45,7 @@
           type="primary"
           style="width: 120px"
           class="page-exchange-btn"
+          :disabled="store.templateSelect.type !== 'template'"
           @click="handleMetaDialogShow"
         >
           编&nbsp;&nbsp;辑
@@ -56,6 +58,7 @@
           type="primary"
           style="width: 120px"
           class="page-exchange-btn"
+          :disabled="store.templateSelect.type !== 'template'"
           @click="handleProjectDialogShow"
         >
           编&nbsp;&nbsp;辑

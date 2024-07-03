@@ -187,7 +187,7 @@ const handleProjectDialogShow = () => {
 const handleMenuDialog = () => {}
 
 const handleTemplateDialog = () => {
-  console.log('open template dialog...');
+  console.log('open template dialog...')
   showTemplateDialog.value = true
 }
 
