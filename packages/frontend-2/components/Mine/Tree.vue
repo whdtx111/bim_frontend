@@ -235,6 +235,7 @@ let originData: Tree[] = []
 
 const handleClick = (node: any) => {
   store.templateSelect = node
+  console.log('node type:', node.type);
   //如果 node 的 type 是 template 则赋值 store.templateId
   if (node.type === 'template') {
     store.templateId = node.id

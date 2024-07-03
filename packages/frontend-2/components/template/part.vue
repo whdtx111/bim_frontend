@@ -9,16 +9,21 @@
                 </span>
             </div>
             <el-scrollbar style="height: calc(100% - 54px);" class="p-2">
-                <div>
-                    <el-tree
-                     v-for="(item, index) in treeData"
-                     :key="item.id"
-                     :data="[item]"
-                     default-expand-all
-                     >
-                    
-                    </el-tree>
-                </div>
+                <el-tree
+                    v-for="(item, index) in treeData"
+                    :key="item.id"
+                    :data="[item]"
+                    default-expand-all
+                    >
+                    <template #default="scope">
+                        <div
+                            :class="['text-black', 'w-[160px]', 'truncate']"
+                            :title="scope.data.wbsName"
+                        >
+                            <span>{{ scope.data.wbsName }}</span>
+                        </div>
+                    </template>
+                </el-tree>
             </el-scrollbar>
         </div>
         <div class="h-[420px]" style="border-top: 1px solid #eaecf0;">
@@ -148,6 +153,25 @@
         console.log('editIndex:', editIndex.value, 'isEdit:', isEdit.value);
     }
 
+    const treeWalk = (arr: any) => {
+        if(!(arr && arr.length > 0)){
+            return null;
+        }
+        const res = arr.map((item: any) => {
+            const data = { ...item };
+            if(data.elements){
+                data.children = data.elements;
+                data.children = treeWalk(data.children);
+                data.elements = null;
+                return data;
+            }
+            data.children = treeWalk(data.children);
+            return data;
+        })
+
+        return res;
+    }
+
     const handleUpdate = () => {
         isEdit.value = false;
         editIndex.value = -1;
@@ -160,18 +184,8 @@
     onMounted(() => {
         tableData.value = data;
         ($eventBus as any).on('partTree-change', (partData: any) => {
-            console.log('part data:', partData);
-            const res = partData.map((item: any, index: number) => {
-                const data = { ...item, id: index };
-                data.children = data.children.map((i: any) => {
-                    const d = { ...i };
-                    d.children = d.elements;
-                    return d;
-                })
-                return data;
-            })
-            treeData.value = res;
-            console.log('part res:', res);
+            const extractData = treeWalk(partData);
+            treeData.value = extractData;
         });
         ($eventBus as any).on('table-add', (data: any) => {
             console.log('add data:', data, toRaw(data));
@@ -184,3 +198,13 @@
         })
     })
 </script>
+<style scoped>
+    :deep(){
+        .is-current > .el-tree-node__content{
+            background-color: #ecf5ff;
+            span{
+                color: #157dec;
+            }
+        }
+    }
+</style>

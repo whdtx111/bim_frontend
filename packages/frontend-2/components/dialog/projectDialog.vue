@@ -157,8 +157,9 @@
     import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
     import { getCategoryTreeList } from '~~/lib/auth/services/model'
     import { FetchService } from "~~/lib/server/fetch/service";
-import { resolveDirective } from "vue-demi";
-import { StringLiteralLike } from "typescript";
+    import { resolveDirective } from "vue-demi";
+    import { StringLiteralLike } from "typescript";
+    import { useAppStore } from '~~/lib/core/helpers/pinia'
   
     const props = withDefaults(
         defineProps<{
@@ -184,6 +185,7 @@ import { StringLiteralLike } from "typescript";
     }
 
     const wbsContext = useWbsContext().value;
+    const store = useAppStore()
     const { $eventBus } = useNuxtApp();
     const fetchService = new FetchService();
     const route = useRoute();
@@ -276,7 +278,7 @@ import { StringLiteralLike } from "typescript";
             branchId: projectId.value,
             elementId: elementId,
             wbsCode: checkedLeaf.value,
-            tempId: '123456'
+            tempId: store.templateId || ''
         };
 
         fetchService
@@ -303,7 +305,7 @@ import { StringLiteralLike } from "typescript";
         const data = {
             wbsCode: item.wbsCode,
             branchId: projectId.value,
-            tempId: '123456',
+            tempId: store.templateId,
             elementId
         };
 

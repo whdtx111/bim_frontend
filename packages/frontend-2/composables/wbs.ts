@@ -18,7 +18,7 @@ export const useWbsContext = () => useState<any>('wbsContext', () => ({
                                     classify: 'element'
                                 },
                                 {
-                                    label: '0#台-2桩基',
+                                    label: '0#台-2 桩基',
                                     classify: 'element'
                                 },
                                 {

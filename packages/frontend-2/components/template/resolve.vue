@@ -18,10 +18,10 @@
             >
                 <template #default="scope">
                     <div
-                        :class="['text-black', 'w-[160px]', 'truncate']"
-                        :title="scope.node.label"
+                        :class="['text-black', 'w-[130px]', 'truncate']"
+                        :title="scope.data.wbsName"
                     >
-                        <span>{{ scope.node.label }}</span>
+                        <span>{{ scope.data.wbsName }}</span>
                     </div>
                 </template>
             </el-tree>
@@ -42,33 +42,96 @@
 
     const treeData = ref([])
 
-    let allFamilyNodes: any = [];
-    
-    const getAllFamilyNodes = (arr: any = []) => {
-        if(Array.isArray(arr)){
-            for(const item of arr){
-                if(item.classify === 'family'){
-                    allFamilyNodes.push(item);
-                }
-                getAllFamilyNodes(item.children);
-            }
-        }
-    }
-
     const handleNodeClick = (...data: any) => {
+        console.log('node data:', data);
+        const [ object, node ] = data;
+        console.log('level:', node.level);
+        if(node.level === 1){
+            return;
+        }
         if(!isNodeClick){
             isNodeClick = true;
             emit('part-collapse');
         }
+        // 由于part组件是通过v-if控制的，首次渲染时无法监听到事件，所以在下一个节点进行事件发送
         nextTick(() => {
-            getAllFamilyNodes([toRaw(data[0])]);
-            console.log('allFamilyNodes:', allFamilyNodes);
-            ($eventBus as any).emit('partTree-change', allFamilyNodes)
-            allFamilyNodes = [];
+            ($eventBus as any).emit('partTree-change', [toRaw(object)]);
         })
     }
 
+    const extractData = (data: any) => {
+        const res: any = [];
+        let wbsLvOne = [], wbsLvTwo = [], wbsLvThree = [], wbsLvFour = [];
+        wbsLvOne = data.filter((item: any) => item.wbsLv === 1);
+        wbsLvTwo = data.filter((item: any) => item.wbsLv === 2);
+        wbsLvThree = data.filter((item: any) => item.wbsLv === 3);
+        wbsLvFour = data.filter((item: any) => item.wbsLv === 4);
+
+        // WBS最下级的节点不需要在这个树上显示，但是需要和部位有关联。故将最下级节点全部存放到children以外的数组中，以便后续使用
+        for(let i = 0; i < wbsLvFour.length; ++i){
+            const four = wbsLvFour[i];
+            for(let j = 0; j < wbsLvThree.length; ++j){
+                const three = wbsLvThree[j];
+                if(four.wbsCode.includes(three.wbsCode)){
+                    if(three.elements){
+                        wbsLvThree[j].elements.push(four);
+                    }else{
+                        wbsLvThree[j].elements = [four];
+                    }
+                    break;
+                }
+            }
+        }
+
+        for(let i = 0; i < wbsLvThree.length; ++i){
+            const three = wbsLvThree[i];
+            for(let j = 0; j < wbsLvTwo.length; ++j){
+                const two = wbsLvTwo[j];
+                if(three.wbsCode.includes(two.wbsCode)){
+                    if(two.children){
+                        wbsLvTwo[j].children.push(three);
+                    }else{
+                        wbsLvTwo[j].children = [three];
+                    }
+                    break;
+                }
+            }
+        }
+
+        for(let i = 0; i < wbsLvTwo.length; ++i){
+            const two = wbsLvTwo[i];
+            for(let j = 0; j < wbsLvOne.length; ++j){
+                const one = wbsLvOne[j];
+                if(two.wbsCode.includes(one.wbsCode)){
+                    if(one.children){
+                        wbsLvOne[j].children.push(two);
+                    }else{
+                        wbsLvOne[j].children = [two];
+                    }
+                    break;
+                }
+            }
+        }
+
+        res.push({ wbsName: '长沙涌北闸', id: 0, children: wbsLvOne });
+        console.log('extract tree:', res);
+        return res;
+    }
+
+    const init = () => {
+        fetchService
+            .get('/sp/library/getAllWbs.do')
+            .then((res: any) => {
+                if(res.code === 200){
+                    const data = res.data;
+                    console.log('all wbs:', res);
+                    treeData.value = extractData(data);
+                }
+            })
+    }
+
     onMounted(() => {
+        init();
         ($eventBus as any).on('wbs-bind', (data: any) => {
             treeData.value = data;
         })

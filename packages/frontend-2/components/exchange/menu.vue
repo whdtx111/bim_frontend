@@ -142,6 +142,8 @@ const fetchService = new FetchService()
 
 const { $eventBus } = useNuxtApp()
 
+const route = useRoute();
+
 const templateInfo = ref({
   position: '-',
   content: '',
@@ -232,6 +234,8 @@ watch(
   }
 )
 
+const projectId = computed(() => (route.params.id || "") as string);
+
 onMounted(() => {
   treeData.value = data
   ;($eventBus as any).on('changeInfo', (info = {}) => {
@@ -239,7 +243,7 @@ onMounted(() => {
   })
   fetchService
     .get('/sp/template/getTemplateList.do', {
-      branchId: 'a92956eb43'
+      branchId: projectId.value
     })
     .then((res: any) => {
       if (res.code === 200) {
