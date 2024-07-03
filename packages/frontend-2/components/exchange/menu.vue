@@ -128,10 +128,8 @@
     v-model:paramVisible="showParamDialog"
   />
   <DialogTemplateDialog
-    v-if="showTemplateDialog"
     ref="templateDialog"
     v-model:templateVisible="showTemplateDialog"
-    :templates="templates"
     @add-item="handleAddItem"
   />
 </template>
@@ -157,7 +155,6 @@ const showPropDialog = ref<boolean>(false)
 const showProjectDialog = ref<boolean>(false)
 const showTemplateDialog = ref<boolean>(false)
 const treeData = ref<any>([])
-const templates = ref<any>([])
 // const showParamDialog = ref<boolean>(true);
 const showParamDialog = useState('showParamDialog', () => false)
 const paramDialogId = useState('paramDialogId', () => '')
@@ -188,6 +185,7 @@ const handleProjectDialogShow = () => {
 const handleMenuDialog = () => {}
 
 const handleTemplateDialog = () => {
+  console.log('open template dialog...');
   showTemplateDialog.value = true
 }
 

@@ -7,7 +7,7 @@
       align-center
       :show-close="false"
       class="page-dialog-template"
-      @closed="handleDialogClose"
+      @close="handleDialogClose"
     >
       <template #header>
         <div
@@ -593,7 +593,7 @@ const refreshAttList = async () => {
     tempId: store.templateId
   })
   if (res.code === 200) {
-    attribute.value = res.data.map((item: any) => {
+    originAttribute = res.data.map((item: any) => {
       return {
         id: item.id,
         name: item.name,
@@ -605,7 +605,9 @@ const refreshAttList = async () => {
         desc: item.detail,
         bim: item.bimType
       }
-    })
+    });
+    attribute.value = originAttribute.slice(0, 8);
+    pageTotal.value = originAttribute.length;
   }
 }
 
@@ -661,7 +663,8 @@ const closeDialog = () => {
 }
 const handleDialogClose = () => {
   active.value = 0
-  emit.emit(MessageType.REFRESH_TEMPLATE_TREE)
+  emit.emit(MessageType.REFRESH_TEMPLATE_TREE);
+  closeDialog();
 }
 
 const getVisible = computed(() => props.templateVisible)
@@ -717,83 +720,60 @@ const handleWBSSelect = (val: any) => {
 
 //从那边抄过来的 处理 wbstree 的逻辑
 const extractData = (data: any) => {
-  const res: any = []
-  let wbsLvOne = [],
-    wbsLvTwo = [],
-    wbsLvThree = [],
-    wbsLvFour = []
-  wbsLvOne = data.filter((item: any) => item.wbsLv === 1)
-  wbsLvTwo = data.filter((item: any) => item.wbsLv === 2)
-  wbsLvThree = data.filter((item: any) => item.wbsLv === 3)
-  wbsLvFour = data.filter((item: any) => item.wbsLv === 4)
+    const res: any = [];
+    let wbsLvOne = [], wbsLvTwo = [], wbsLvThree = [], wbsLvFour = [];
+    wbsLvOne = data.filter((item: any) => item.wbsLv === 1);
+    wbsLvTwo = data.filter((item: any) => item.wbsLv === 2);
+    wbsLvThree = data.filter((item: any) => item.wbsLv === 3);
+    wbsLvFour = data.filter((item: any) => item.wbsLv === 4);
 
-  let fourFlag = false
-
-  for (let i = 0; i < wbsLvFour.length; ++i) {
-    const four = wbsLvFour[i]
-    for (let j = 0; j < wbsLvThree.length; ++j) {
-      const three = wbsLvThree[j]
-      if (four.wbsCode.includes(three.wbsCode)) {
-        if (three.children) {
-          wbsLvThree[j].children.push(four)
-        } else {
-          wbsLvThree[j].children = [four]
+    for(let i = 0; i < wbsLvFour.length; ++i){
+        const four = wbsLvFour[i];
+        for(let j = 0; j < wbsLvThree.length; ++j){
+            const three = wbsLvThree[j];
+            if(four.wbsCode.includes(three.wbsCode)){
+                if(three.children){
+                    wbsLvThree[j].children.push(four);
+                }else{
+                    wbsLvThree[j].children = [four];
+                }
+                break;
+            }
         }
-        fourFlag = true
-        break
-      }
     }
-    if (fourFlag) {
-      fourFlag = false
-      continue
-    }
-  }
 
-  let threeFlag = false
-
-  for (let i = 0; i < wbsLvThree.length; ++i) {
-    const three = wbsLvThree[i]
-    for (let j = 0; j < wbsLvTwo.length; ++j) {
-      const two = wbsLvTwo[j]
-      if (three.wbsCode.includes(two.wbsCode)) {
-        if (two.children) {
-          wbsLvTwo[j].children.push(three)
-        } else {
-          wbsLvTwo[j].children = [three]
+    for(let i = 0; i < wbsLvThree.length; ++i){
+        const three = wbsLvThree[i];
+        for(let j = 0; j < wbsLvTwo.length; ++j){
+            const two = wbsLvTwo[j];
+            if(three.wbsCode.includes(two.wbsCode)){
+                if(two.children){
+                    wbsLvTwo[j].children.push(three);
+                }else{
+                    wbsLvTwo[j].children = [three];
+                }
+                break;
+            }
         }
-        threeFlag = true
-        break
-      }
     }
-    if (threeFlag) {
-      threeFlag = false
-      continue
-    }
-  }
 
-  let twoFlag = false
-
-  for (let i = 0; i < wbsLvTwo.length; ++i) {
-    const two = wbsLvTwo[i]
-    for (let j = 0; j < wbsLvOne.length; ++j) {
-      const one = wbsLvOne[j]
-      if (two.wbsCode.includes(one.wbsCode)) {
-        if (one.children) {
-          wbsLvOne[j].children.push(two)
-        } else {
-          wbsLvOne[j].children = [two]
+    for(let i = 0; i < wbsLvTwo.length; ++i){
+        const two = wbsLvTwo[i];
+        for(let j = 0; j < wbsLvOne.length; ++j){
+            const one = wbsLvOne[j];
+            if(two.wbsCode.includes(one.wbsCode)){
+                if(one.children){
+                    wbsLvOne[j].children.push(two);
+                }else{
+                    wbsLvOne[j].children = [two];
+                }
+                break;
+            }
         }
-        twoFlag = true
-        break
-      }
     }
-    if (twoFlag) {
-      twoFlag = false
-      continue
-    }
-  }
-  res.push({ wbsName: '长沙涌北闸', id: 0, children: wbsLvOne })
-  return res
+
+    res.push({ wbsName: '长沙涌北闸', id: 0, children: wbsLvOne });
+    return res;
 }
 
 defineExpose({
