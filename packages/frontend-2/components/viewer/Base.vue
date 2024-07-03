@@ -4,7 +4,7 @@
       <div ref="rendererparent" class="absolute w-full h-full" :style="halfStyle"></div>
     </div>
     <ClientOnly>
-      <Vjmap v-show="vjShow" ref = "vjMapRef" @un-related-pop = "handleUnRelatedPop"></Vjmap>
+      <Vjmap v-show="vjShow" ref = "vjMapRef" @un-related-pop = "handleUnRelatedPop" @init = "handleInit"></Vjmap>
       <ViewerRightButton ref="rightButton" />
       <ViewerRelatedDrawing ref = "relatedDrawRef" @drawPoint = "handleDrawPoint"/>
     </ClientOnly>
@@ -73,6 +73,10 @@ const handleUnRelatedPop = () => {
   showConfirm('请先手动完成图模定位',`未关联图纸和模型`,'去关联').then(()=>{
     relatedDrawRef.value.handleOpen()
   })
+}
+
+const handleInit = () => {
+  relatedDrawRef.value.handleInit()
 }
 
 const handleDrawPoint = (data : any) => {
