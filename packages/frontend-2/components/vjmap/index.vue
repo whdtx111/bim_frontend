@@ -187,8 +187,7 @@ const reFreshDwgList = async () => {
   const modelIds = modelString.split(',')
   //pinia的本地存储有问题  先每次拉取吧
   const list = await dwgList({ projectId })
-
-  app.projectDwgList = list.data
+  const projectDwgList = modelIds.includes('all') ? list.data : list.data
     .filter((x) => {
       if (x.objectId && x.objectId.length > 0) {
         for (const modelId of modelIds) {
@@ -199,6 +198,7 @@ const reFreshDwgList = async () => {
       }
       return false
     })
+  app.projectDwgList = projectDwgList
     .map((item) => {
       return {
         label: item.name,
@@ -440,7 +440,7 @@ const handleExportPdf =async ({map,svc}) => {
   const result = await svc.execCommand("exportPdf",{}, res.mapid, res.version, true);
   // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
   const pdfUrl = svc.baseUrl() + result.path + "?token=" + svc.accessToken;
-  //handleLoadPdf(pdfUrl)
+  handleLoadPdf(pdfUrl)
 }
 
 //加载 PDF 文件
@@ -490,7 +490,6 @@ const handleCanvasToImage = (canvas) => {
 
 
 const handleDrawPoint = async ({map}) => {
-  debugger;
   const opts = vjmap.cloneDeep(vjmap.Draw.defaultOptions());
   opts.isActionDrawMode = true;   // 按钮都隐藏，界面用自己的
   const snapObj = {};
@@ -520,7 +519,7 @@ const handleDrawPoint = async ({map}) => {
       }
     }
   }
-  map.resize()
+
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   await vjcommon.drawPoint(map, draw, {...getDrawOptions()},{
       "color_inactive": "#00ffff",// 编辑模式活动状态下点的颜色
