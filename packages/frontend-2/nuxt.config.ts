@@ -11,7 +11,12 @@ const buildOutputFileName = (chunkName: string) =>
     join('_nuxt/', `${sanitizeFilePath(filename(chunkName))}.[hash].js`)
   )
 
-const { SPECKLE_SERVER_VERSION, NUXT_PUBLIC_API_WBE, NUXT_PUBLIC_API_DOCUMENT } = process.env
+const {
+  SPECKLE_SERVER_VERSION,
+  NUXT_PUBLIC_API_WBE,
+  NUXT_PUBLIC_API_BFF,
+  NUXT_PUBLIC_API_DOCUMENT
+} = process.env
 
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
@@ -50,6 +55,7 @@ export default defineNuxtConfig({
       speckleServerVersion: SPECKLE_SERVER_VERSION || 'unknown',
       serverName: 'UNDEFINED',
       NUXT_PUBLIC_API_WBE: NUXT_PUBLIC_API_WBE || '/',
+      NUXT_PUBLIC_API_BFF: NUXT_PUBLIC_API_BFF || '/',
       NUXT_PUBLIC_API_DOCUMENT: NUXT_PUBLIC_API_DOCUMENT || '/'
     }
   },
@@ -58,9 +64,7 @@ export default defineNuxtConfig({
     lodash: 'lodash-es',
     '@vue/apollo-composable': '@speckle/vue-apollo-composable'
   },
-  plugins: [
-    { src: './plugins/colorpicker.ts', mode: 'client' }
-  ],
+  plugins: [{ src: './plugins/colorpicker.ts', mode: 'client' }],
   vite: {
     resolve: {
       alias: [
@@ -90,7 +94,12 @@ export default defineNuxtConfig({
           target: 'http://10.5.58.138:30031',
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/upload/, '')
+        },
+        '/bff': {
+          target: 'http://10.5.140.207:8082',
+          changeOrigin: true
         }
+
         // 可以添加更多的代理规则
       },
       fs: {
@@ -141,11 +150,12 @@ export default defineNuxtConfig({
       script: [
         // iconfont symbol样式引入方式
         // 1.将iconfont压缩包解压到public文件夹下，通过以下方式引入
-        { src: '/fonts/iconfont.js', type: 'text/javascript' },
+        { src: '/fonts/iconfont.js', type: 'text/javascript' }
         // 2.使用阿里提供的cdn服务，这种方式可能导致链接失效
         // { src: '//at.alicdn.com/t/c/font_4468658_450ion9xj9n.js', type: 'text/javascript' }
       ],
-      viewport: 'width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0'
+      viewport:
+        'width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0'
     }
   },
 

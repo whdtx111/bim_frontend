@@ -168,7 +168,8 @@ import {
   addTemplate,
   editTemplate,
   getTemplateList,
-  delTemplate
+  delTemplate,
+  elementsData
 } from '~~/lib/auth/services/template'
 import type { DragEvents } from 'element-plus/es/components/tree/src/model/useDragNode'
 import type { NodeDropType } from 'element-plus/es/components/tree/src/tree.type'
@@ -235,7 +236,7 @@ let originData: Tree[] = []
 
 const handleClick = (node: any) => {
   store.templateSelect = node
-  console.log('node type:', node.type);
+  console.log('node type:', node.type)
   //如果 node 的 type 是 template 则赋值 store.templateId
   if (node.type === 'template') {
     store.templateId = node.id
@@ -424,6 +425,7 @@ const buildTree = (data, parentId = '0') => {
     }))
 }
 const refreshTree = async () => {
+  debugger
   const res = await getTemplateList({ branchId: route.params.modelId })
   if (res.code === 200) {
     originData = res.data
@@ -431,6 +433,13 @@ const refreshTree = async () => {
     sortTreeByRanknum(tree)
     treeData.value = tree
   }
+
+  //TODO: 测试一下 bff 接口
+  await elementsData({
+    streamId: '20bfdd8d1d',
+    elementIds: ['977421', '977413', '768442'],
+    attributes: ['宽度', '体积', '族']
+  })
 }
 
 onMounted(async () => {

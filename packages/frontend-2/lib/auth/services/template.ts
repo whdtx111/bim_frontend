@@ -109,3 +109,15 @@ export async function deleteLibrary(params: { libId: string }) {
   const res = await fetchService.post<TData>(url, params)
   return res
 }
+
+//测试用代码bff
+
+export async function elementsData(params: {
+  streamId: string
+  elementIds: Array<string>
+  attributes: Array<string>
+}) {
+  const url = `/bff/psql/elements`
+  const res = await fetchService.post<TData>(url, params)
+  return res
+}
