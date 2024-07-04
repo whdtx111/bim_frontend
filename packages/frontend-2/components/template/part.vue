@@ -96,6 +96,9 @@
     </div>
 </template>
 <script setup lang="ts">
+    import { FetchService } from '~~/lib/server/fetch/service';
+    import { useAppStore } from '~~/lib/core/helpers/pinia'
+
     const emits = defineEmits<{
         (e: 'part-show'): void
         (e: 'prop-show'): void
@@ -103,6 +106,12 @@
     }>();
 
     const { $eventBus } = useNuxtApp();
+    const store = useAppStore();
+
+    const modelTable = useModelTableData().value;
+    const wbsContext = useWbsContext().value;
+
+    const fetchService = new FetchService();
 
     const treeData = ref<any>();
     const tableData = ref<any>();
@@ -181,11 +190,65 @@
         tableData.value.splice(scope.$index, 1);
     }
 
+    const getAllWbsCode = (arr: any, res = []) => {
+        if(Array.isArray(arr)){
+            for(const item of arr){
+                if((!item.children || !item.children.length) && (!item.elements || !item.elements.length)){
+                    res.push(item);
+                }
+                if(item.elements && item.elements.length){
+                    getAllWbsCode(item.elements, res);
+                }
+                if(item.children && item.children.length){
+                    getAllWbsCode(item.children, res);
+                }
+                
+            }
+        }
+        return res;
+    }
+
+    const getLibrary = (code: string = '') => {
+        const tempId = store.templateId;
+        return new Promise((resolve, reject) => {
+            fetchService
+                .get('/sp/library/getLibrarysByWbs.do', { wbsCode: code, tempId })
+                .then((res: any) => {
+                    if(res.code === 200){
+                        resolve(res.data);
+                    }else{
+                        resolve(res.msg);
+                    }
+                })
+        }).catch((err) => {
+            console.error('err:', err);
+        })
+    }
+
     onMounted(() => {
         tableData.value = data;
-        ($eventBus as any).on('partTree-change', (partData: any) => {
+        ($eventBus as any).on('partTree-change', async (partData: any) => {
             const extractData = treeWalk(partData);
             treeData.value = extractData;
+            const allWbsLeaf = getAllWbsCode(partData);
+            console.log('allWbsLeaf:', allWbsLeaf);
+            const allWbsCode = allWbsLeaf.map((item: any) => item.wbsCode || '');
+            const columns = await Promise.all(allWbsCode.map((code: string) => getLibrary(code)));
+            const headerSet = new Set();
+            columns.forEach((arr: any) => {
+                if(arr.length){
+                    for(const item of arr){
+                        headerSet.add(item.name);
+                    }
+                }
+            })
+            console.log('headerSet:', headerSet);
+            modelTable.filterHeader = [...headerSet].map((item: any) => {
+                const data = { prop: item, label: item, value: item, name: item, type: 'input', editable: false };
+                return data;
+            });
+            // TODO: 目前wbs是预置的，没有id暂时使用静态id代替
+            wbsContext.wbsId = 1;
         });
         ($eventBus as any).on('table-add', (data: any) => {
             console.log('add data:', data, toRaw(data));

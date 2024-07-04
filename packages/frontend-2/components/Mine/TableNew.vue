@@ -269,7 +269,7 @@
             </div>
             <slot name="body"></slot>
         </div>
-        <el-empty class="top-[20%] relative">
+        <el-empty class="top-[20%] relative" v-else>
             <template #image>
                 <img src="~~/assets/images/template-empty.png" alt="">
             </template>
@@ -293,7 +293,7 @@
 <script setup lang="ts">
     import "~/assets/css/popper/table.scss";
     import type { FormInstance, TableInstance } from 'element-plus'
-import { FetchService } from "~~/lib/server/fetch/service";
+    import { FetchService } from "~~/lib/server/fetch/service";
 
     interface Position{
         row: number;

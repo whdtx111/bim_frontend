@@ -275,7 +275,7 @@
 
         const elementId = leftCheckedNode.map((item: any) => item.label);
         const data = { 
-            branchId: projectId.value,
+            branchId: modelId.value,
             elementId: elementId,
             wbsCode: checkedLeaf.value,
             tempId: store.templateId || ''
@@ -304,7 +304,7 @@
 
         const data = {
             wbsCode: item.wbsCode,
-            branchId: projectId.value,
+            branchId: modelId.value,
             tempId: store.templateId,
             elementId
         };
@@ -469,7 +469,7 @@
         console.log('open project dialog...');
         const allWbs: any = await fetchService.get('/sp/library/getAllWbs.do');
         
-        let allWbsElement: any = await fetchService.get('/sp/library/getAllElementWbs.do', { branchId: projectId.value, tempId: '123456' });
+        let allWbsElement: any = await fetchService.get('/sp/library/getAllElementWbs.do', { branchId: modelId.value, tempId: store.templateId });
         allWbsElement = allWbsElement.data;
 
         const commitId: any = await fetchService.get('/sp/library/searchResouceId.do', { branchId: modelId.value });

@@ -45,7 +45,6 @@
     const handleNodeClick = (...data: any) => {
         console.log('node data:', data);
         const [ object, node ] = data;
-        console.log('level:', node.level);
         if(node.level === 1){
             return;
         }
@@ -55,6 +54,7 @@
         }
         // 由于part组件是通过v-if控制的，首次渲染时无法监听到事件，所以在下一个节点进行事件发送
         nextTick(() => {
+            console.log('object:', object);
             ($eventBus as any).emit('partTree-change', [toRaw(object)]);
         })
     }
