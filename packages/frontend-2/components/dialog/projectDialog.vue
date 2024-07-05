@@ -212,18 +212,6 @@
     const leftTree = ref();
     const rightTree = ref();
 
-    // 实现单选功能
-    const treeWalk = ( arr: Tree[] | any, id: string = '') => {
-        if(Array.isArray(arr)){
-            for(const item of arr){
-                if(item.$treeNodeId !== id){
-                    item.checked = false;
-                }
-                treeWalk(item.children, id);
-            }
-        }
-    }
-
     const parseTree = (arr: any) => {
         const res: any = []
         if(Array.isArray(arr)){
