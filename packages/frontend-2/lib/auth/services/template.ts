@@ -110,8 +110,7 @@ export async function deleteLibrary(params: { libId: string }) {
   return res
 }
 
-//测试用代码bff
-
+//获取构件属性
 export async function elementsData(params: {
   streamId: string
   elementIds: Array<string>
@@ -119,5 +118,11 @@ export async function elementsData(params: {
 }) {
   const url = `/bff/psql/elements`
   const res = await fetchService.post<TData>(url, params)
+  return res
+}
+//获取构件树
+export async function componentTree(params: { streamId: string }) {
+  const url = `/bff/psql/componentTree`
+  const res = await fetchService.get<TData>(url, params)
   return res
 }

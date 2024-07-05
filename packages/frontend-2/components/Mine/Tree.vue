@@ -425,7 +425,6 @@ const buildTree = (data, parentId = '0') => {
     }))
 }
 const refreshTree = async () => {
-  debugger
   const res = await getTemplateList({ branchId: route.params.modelId })
   if (res.code === 200) {
     originData = res.data

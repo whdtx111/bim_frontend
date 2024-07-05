@@ -94,12 +94,7 @@ export default defineNuxtConfig({
           target: 'http://10.5.58.138:30031',
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/upload/, '')
-        },
-        '/bff': {
-          target: 'http://10.5.140.207:8082',
-          changeOrigin: true
         }
-
         // 可以添加更多的代理规则
       },
       fs: {
