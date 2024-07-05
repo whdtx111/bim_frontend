@@ -182,48 +182,44 @@
             </div>
           </div>
           <div class="page-dialog-template-table">
-            <ElTable :data="attribute" empty-text="暂无数据，请导入字典属性">
-              <ElTableColumn label="序号">
-                <template #default="scope">
-                  <span>{{ scope.$index + 1 }}</span>
-                </template>
-              </ElTableColumn>
-              <ElTableColumn prop="name" label="属性名称" />
-              <ElTableColumn prop="version" label="版本" />
-              <ElTableColumn prop="unit" label="单位" />
-              <ElTableColumn prop="dataType" label="数据类型" />
-              <ElTableColumn prop="parameterType" label="参数类型" />
-              <ElTableColumn prop="parameters" label="参数组" />
-              <ElTableColumn label="操作">
-                <template #default="scope">
+            <ElAutoResizer>
+              <template #default="{ height }">
+                <ElTable :data="attribute" empty-text="暂无数据，请导入字典属性" :height = "height">
+                  <ElTableColumn label="序号">
+                    <template #default="scope">
+                      <span>{{ scope.$index + 1 }}</span>
+                    </template>
+                  </ElTableColumn>
+                  <ElTableColumn prop="name" label="属性名称" />
+                  <ElTableColumn prop="version" label="版本" />
+                  <ElTableColumn prop="unit" label="单位" />
+                  <ElTableColumn prop="dataType" label="数据类型" />
+                  <ElTableColumn prop="parameterType" label="参数类型" />
+                  <ElTableColumn prop="parameters" label="参数组" />
+                  <ElTableColumn label="操作">
+                    <template #default="scope">
                   <span
                     class="cursor-pointer text-primary"
                     @click="handleEditAttr(scope.row)"
                   >
                     编辑
                   </span>
-                  <span
-                    class="cursor-pointer text-primary pl-2"
-                    @click="handleDelAttr(scope.row.id)"
-                  >
+                      <span
+                        class="cursor-pointer text-primary pl-2"
+                        @click="handleDelAttr(scope.row.id)"
+                      >
                     删除
                   </span>
-                </template>
-              </ElTableColumn>
-            </ElTable>
-          </div>
-          <div class="absolute bottom-3 right-3">
-            <ElPagination
-              v-model:current-page="currentPage"
-              layout="prev, pager, next"
-              :total="pageTotal"
-              :page-size="8"
-            />
+                    </template>
+                  </ElTableColumn>
+                </ElTable>
+              </template>
+            </ElAutoResizer>
           </div>
         </div>
       </div>
       <template #footer>
-        <div class="float-right pb-10">
+        <div class="float-right">
           <ElButton v-if="active === 0" size="default" @click="closeDialog">
             取消
           </ElButton>
@@ -365,9 +361,6 @@ const locations = ref([
 const tableData = ref<any>([])
 const treeData = ref<any>([])
 const attribute = ref<any>([])
-const pageTotal = ref<number>(0)
-const currentPage = ref<number>(1)
-const pageSize = ref<number>(8)
 const search = ref<string>('')
 
 const originData = [
@@ -606,8 +599,7 @@ const refreshAttList = async () => {
         bim: item.bimType
       }
     })
-    attribute.value = originAttribute.slice(0, 8)
-    pageTotal.value = originAttribute.length
+    attribute.value = originAttribute
   }
 }
 
@@ -617,12 +609,7 @@ emit.on(MessageType.REFRESH_ATTR, async () => {
 })
 
 const handleAddItem = (props = []) => {
-  originAttribute = props || []
-  attribute.value = originAttribute.slice(
-    (currentPage.value - 1) * pageSize.value,
-    currentPage.value * pageSize.value
-  )
-  pageTotal.value = originAttribute.length
+
 }
 
 const handleDialog = () => {
@@ -678,30 +665,21 @@ watch(
   }
 )
 
-watch(currentPage, (newVal) => {
-  attribute.value = originAttribute.slice(
-    (newVal - 1) * pageSize.value,
-    newVal * pageSize.value
-  )
-})
 
 watch(search, (newVal) => {
   if (newVal === '') {
     attribute.value = originAttribute
-    pageTotal.value = originAttribute.length
     return
   }
   const filter = originAttribute.filter((item: any) => {
     return item.name.includes(newVal)
   })
   attribute.value = filter
-  pageTotal.value = filter.length
 })
 
 onMounted(() => {
   console.log('data:', data)
   tableData.value = originData
-  pageTotal.value = originAttribute.length
   attribute.value = []
 })
 

@@ -73,6 +73,7 @@ import {
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
 import { useSelectionUtilities } from '~~/lib/viewer/composables/ui'
+
 const { setSelectionFromObjectIds } = useSelectionUtilities()
 
 const {
@@ -108,6 +109,7 @@ const props = defineProps({
     default: null
   }
 })
+
 const mapContainer = ref(null)
 
 const switchMap = async (one) => {
@@ -445,6 +447,9 @@ const handleExportPdf =async ({map,svc}) => {
 
 //加载 PDF 文件
 const handleLoadPdf = (pdfUrl) => {
+  debugger;
+  // 初始化pdf.js
+ // pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker
   pdfjsLib.getDocument(pdfUrl).promise.then(pdf => {
     handleGetPdfPage(pdf)
   }).catch(error => {

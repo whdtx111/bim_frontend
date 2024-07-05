@@ -6,7 +6,7 @@
         .is-success, .is-process{
             .is-text{
                 border: none;
-            }    
+            }
         }
         .is-success{
             .is-text{
@@ -51,7 +51,10 @@
         margin-left: 10px;
     }
     &-table{
-        height: 100%;
+        height: calc(100% - 24px);
+      .el-table--fit .el-table__inner-wrapper:before{
+        display: none;
+      }
     }
 }
 
