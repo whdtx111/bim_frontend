@@ -2,7 +2,7 @@
     <div class="w-full h-full" style="border-left: 1px solid #eaecf0;">
         <div style="height: calc(100% - 420px);">
             <div class="w-full flex flex-row justify-between items-center p-3">
-                <span class="font-semibold">部位列表</span>
+                <span class="font-semibold">{{ treeData.length > 1 ? '子分部列表' : '部位列表' }}</span>
                 <span class="cursor-pointer hover:text-primary" @click="handlePart">
                     <i class="iconfont icon-plus-circle align-middle" style="font-size: 20px;"></i>
                     <span style="font-size: 14px;"> 新增部位</span>
@@ -107,13 +107,14 @@
 
     const { $eventBus } = useNuxtApp();
     const store = useAppStore();
+    const route = useRoute();
 
     const modelTable = useModelTableData().value;
     const wbsContext = useWbsContext().value;
 
     const fetchService = new FetchService();
 
-    const treeData = ref<any>();
+    const treeData = ref<any>([]);
     const tableData = ref<any>();
     const isDelete = ref<boolean>(false);
     const isEdit = ref<boolean>(false);
@@ -225,6 +226,28 @@
         })
     }
 
+    const getAllElementProp = (data: any) => {
+        console.log('data:', data, JSON.stringify(data));
+        return new Promise((resolve, reject) => {
+            fetchService
+                .post('/bff/psql/elements', data)
+                .then((res: any) => {
+                    if(res.code === 200){
+                        resolve(res.data);
+                    }else{
+                        ElMessage({
+                            type: 'warning',
+                            message: res.msg
+                        });
+                        reject(res.msg);
+                    }
+                })
+        })
+    }
+
+    const projectId = computed(() => (route.params.id || '') as string);
+    const modelId = computed(() => (route.params.modelId || '') as string);
+ 
     onMounted(() => {
         tableData.value = data;
         ($eventBus as any).on('partTree-change', async (partData: any) => {
@@ -234,6 +257,12 @@
             console.log('allWbsLeaf:', allWbsLeaf);
             const allWbsCode = allWbsLeaf.map((item: any) => item.wbsCode || '');
             const columns = await Promise.all(allWbsCode.map((code: string) => getLibrary(code)));
+            const allLink: any = await fetchService.get('/sp/library/getAllElementWbs.do', { branchId: modelId.value, tempId: store.templateId })
+            const elementIds = allLink.data.map((item: any) => {
+                return item.elementId;
+            })
+            console.log('columns:', columns);
+            console.log('elementIds:', elementIds);
             const headerSet = new Set();
             columns.forEach((arr: any) => {
                 if(arr.length){
@@ -247,8 +276,16 @@
                 const data = { prop: item, label: item, value: item, name: item, type: 'input', editable: false };
                 return data;
             });
+
             // TODO: 目前wbs是预置的，没有id暂时使用静态id代替
             wbsContext.wbsId = 1;
+            if(modelTable.filterHeader.length){
+                const elementProp = await Promise.all(elementIds.map((item: any) => {
+                    const data = { elementIds: item, streamId: projectId.value, attributes: [...headerSet] };
+                    return getAllElementProp(data);
+                }))
+                console.log('elementProp:', elementProp);
+            }
         });
         ($eventBus as any).on('table-add', (data: any) => {
             console.log('add data:', data, toRaw(data));

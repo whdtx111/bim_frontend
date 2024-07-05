@@ -42,6 +42,20 @@
 
     const treeData = ref([])
 
+    // 获取最后一个层级的父节点
+    const getElementParent = (arr: any = []) => {
+        const res: any = []
+        for(const item of arr){
+            if(item.elements && item.elements.length){
+                res.push(item);
+            }else{
+                const data = getElementParent(item.children || []);
+                res.push(...data);
+            }
+        }
+        return res;
+    }
+
     const handleNodeClick = (...data: any) => {
         console.log('node data:', data);
         const [ object, node ] = data;
@@ -54,8 +68,9 @@
         }
         // 由于part组件是通过v-if控制的，首次渲染时无法监听到事件，所以在下一个节点进行事件发送
         nextTick(() => {
-            console.log('object:', object);
-            ($eventBus as any).emit('partTree-change', [toRaw(object)]);
+            const obj = [toRaw(object)];
+            const elements = getElementParent(obj);
+            ($eventBus as any).emit('partTree-change', elements);
         })
     }
 
@@ -124,7 +139,6 @@
             .then((res: any) => {
                 if(res.code === 200){
                     const data = res.data;
-                    console.log('all wbs:', res);
                     treeData.value = extractData(data);
                 }
             })

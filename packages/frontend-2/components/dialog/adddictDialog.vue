@@ -7,7 +7,7 @@
       align-center
       :show-close="false"
       class="page-dialog-templateDict"
-      @opened="openDialog"
+      @open="openDialog"
       @close="closeDialog"
     >
       <template #header>
@@ -252,12 +252,7 @@ watch(search, (newVal) => {
   tableData.value = originAddAttr.filter((item: any) => item.name.includes(newVal))
 })
 
-const openDialog = () => {}
-
-const getVisible = computed(() => props.dictVisible)
-
-onMounted(() => {
-  tableData.value = [...originAddAttr]
+const init = () => {
   fetchService.get('/sp/library/getAllLibrary.do').then((res: any) => {
     console.log('library res:', res)
     if (res.code === 200) {
@@ -269,5 +264,16 @@ onMounted(() => {
       })
     }
   })
+}
+
+const openDialog = () => {
+  init();
+}
+
+const getVisible = computed(() => props.dictVisible)
+
+onMounted(() => {
+  tableData.value = [...originAddAttr]
+  init();
 })
 </script>
