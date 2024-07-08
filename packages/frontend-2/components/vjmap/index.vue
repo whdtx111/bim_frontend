@@ -58,7 +58,6 @@ import vjcommon from 'vjcommon'
 import ToolTip from '~~/components/vjmap/ToolTip'
 import 'vjmap/dist/vjmap.min.css'
 import './style/custom.css'
-import * as pdfjsLib from 'pdfjs-dist/build/pdf'
 import { emitter, showError } from '#vjmap/utils/ui'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { createApp } from 'vue'
@@ -446,11 +445,14 @@ const handleExportPdf =async ({map,svc}) => {
 }
 
 //加载 PDF 文件
-const handleLoadPdf = (pdfUrl) => {
-  debugger;
-  // 初始化pdf.js
- // pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker
-  pdfjsLib.getDocument(pdfUrl).promise.then(pdf => {
+const handleLoadPdf = async (pdfUrl) => {
+  const pdfjs = await import('pdfjs-dist')
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+    'pdfjs-dist/build/pdf.worker.js', //pdfjs-dist版本>4时，路径为pdfjs-dist/build/pdf.worker.mjs，
+    import.meta.url
+  ).href
+
+  pdfjs.getDocument(pdfUrl).promise.then(pdf => {
     handleGetPdfPage(pdf)
   }).catch(error => {
     console.error(error);
@@ -471,12 +473,22 @@ const handleRenderPdfToCanvas = (page) => {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   const viewport = page.getViewport({ scale: 1.5 }); // 缩放比例可根据需求调整
+  debugger;
   canvas.width = viewport.width;
   canvas.height = viewport.height;
+
+  // 导出图片前设置透明度
+  const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+  for (let i = 0; i < imageData.data.length; i += 4) {
+    imageData.data[i + 3] = imageData.data[i + 3] * 0.4; // 设置透明度
+  }
+  context.putImageData(imageData, 0, 0);
+
   const renderContext = {
     canvasContext: context,
     viewport
   };
+
   page.render(renderContext).promise.then(() => {
     handleCanvasToImage(canvas)
   }).catch(error => {
