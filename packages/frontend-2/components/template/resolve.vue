@@ -62,10 +62,7 @@
         if(node.level === 1){
             return;
         }
-        if(!isNodeClick){
-            isNodeClick = true;
-            emit('part-collapse');
-        }
+        emit('part-collapse');
         // 由于part组件是通过v-if控制的，首次渲染时无法监听到事件，所以在下一个节点进行事件发送
         nextTick(() => {
             const obj = [toRaw(object)];

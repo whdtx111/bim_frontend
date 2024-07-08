@@ -342,5 +342,6 @@ export const useWbsContext = () => useState<any>('wbsContext', () => ({
     ],
     wbsId: null,
     wbsCol: [],
-    wbsBind: false
+    wbsBind: false,
+    wbsCode: ''
 }))

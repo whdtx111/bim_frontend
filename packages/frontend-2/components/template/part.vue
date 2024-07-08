@@ -14,6 +14,7 @@
                     :key="item.id"
                     :data="[item]"
                     default-expand-all
+                    @node-click="handlePartClick"
                     >
                     <template #default="scope">
                         <div
@@ -77,17 +78,16 @@
                   </el-table-column>
                   <el-table-column label="操作" width="60">
                     <template #default="scope">
-                        <i 
-                            class="iconfont icon-bianji1 cursor-pointer hover:text-primary"
-                            @click="handleEdit(scope)"
-                            v-if="!isDelete"
-                            >
-                        </i>
-                        <i
-                            class="iconfont icon-shanchu cursor-pointer hover:text-primary"
-                            @click="handleDelete(scope)"
-                            v-else
-                        ></i>
+                        <template v-if="!isDelete">
+                            <i 
+                                class="iconfont icon-bianji1 cursor-pointer hover:text-primary"
+                                @click="handleEdit(scope)" />
+                        </template>
+                        <template v-else>
+                            <i
+                                class="iconfont icon-shanchu cursor-pointer hover:text-primary"
+                                @click="handleDelete(scope)" />
+                        </template>
                     </template>
                   </el-table-column>
                 </el-table>
@@ -153,6 +153,12 @@
 
     const handleProp = () => {
         emits('prop-show');
+    }
+
+    const handlePartClick = (...data: any) => {
+        console.log('data:', data);
+        const [ object, node ] = data;
+        wbsContext.wbsCode = object.wbsCode;
     }
 
     const handleEdit = (scope: any) => {
@@ -232,6 +238,7 @@
             fetchService
                 .post('/bff/psql/elements', data)
                 .then((res: any) => {
+                    // resolve(res);
                     if(res.code === 200){
                         resolve(res.data);
                     }else{
@@ -249,7 +256,7 @@
     const modelId = computed(() => (route.params.modelId || '') as string);
  
     onMounted(() => {
-        tableData.value = data;
+        tableData.value = [];
         ($eventBus as any).on('partTree-change', async (partData: any) => {
             const extractData = treeWalk(partData);
             treeData.value = extractData;
@@ -285,6 +292,12 @@
                     return getAllElementProp(data);
                 }))
                 console.log('elementProp:', elementProp);
+
+                const tableData:any = [];
+                elementProp.map((item) => {
+                    tableData.push(...item);
+                })
+                modelTable.tableList = tableData;
             }
         });
         ($eventBus as any).on('table-add', (data: any) => {
@@ -295,7 +308,7 @@
         ($eventBus as any).on('table-put', (data: any) => {
             const id = data.id, value = data.value;
             console.log('put data:', value, 'put id:', id, 'data:', data);
-        })
+        });
     })
 </script>
 <style scoped>

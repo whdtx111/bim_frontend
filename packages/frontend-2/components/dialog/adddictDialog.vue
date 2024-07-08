@@ -209,6 +209,8 @@ const originAddAttr = [
   }
 ]
 
+let originData = [];
+
 // 关闭回调
 const closeDialog = () => {
   emitter('update:dictVisible', false)
@@ -249,14 +251,15 @@ const handleAddItem = async () => {
 }
 
 watch(search, (newVal) => {
-  tableData.value = originAddAttr.filter((item: any) => item.name.includes(newVal))
+  tableData.value = originData.filter((item: any) => item.name.includes(newVal))
 })
 
 const init = () => {
   fetchService.get('/sp/library/getAllLibrary.do').then((res: any) => {
     console.log('library res:', res)
     if (res.code === 200) {
-      tableData.value = res.data
+      originData = res.data;
+      tableData.value = originData
     } else {
       ElMessage({
         type: 'warning',
