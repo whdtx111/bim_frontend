@@ -52,6 +52,10 @@ emit.on(MessageType.SHOW_META_DIALOG, () => {
   }
 })
 
+emit.on(MessageType.SHOW_TEMPLATE_DIALOG_0, () => {
+  showTemplateDialog.value = true
+})
+
 const props = defineProps<{
   tabs: any
   active: string
@@ -65,9 +69,9 @@ const showTemplateDialog = ref<boolean>(false)
 const templateDialog = ref()
 
 const handleTemplateDialog = () => {
-  if (store.templateSelect.type !== 'template') {
-    showTemplateDialog.value = true
-  }
+  // if (store.templateSelect.type !== 'template') {
+  showTemplateDialog.value = true
+  // }
 }
 
 const handleTabClick = (val = '') => {

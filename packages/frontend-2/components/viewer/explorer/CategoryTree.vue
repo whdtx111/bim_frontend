@@ -338,7 +338,7 @@ const isObjectIdsexisted = (objectIds: string[]) => {
 async function getTreeList(resourceId: string) {
   //TODO: 这里可能有取出几个resourceID的情况, 之后考虑
   const params = {
-    resourceId,
+    commitId: resourceId,
     streamId: projectId.value
   }
   elemntList = {}
@@ -364,7 +364,6 @@ async function getTreeList(resourceId: string) {
     }
   }
   //这里过滤掉所有x.id在 CATEGORY_BLACK_LIST 中的以及元素
-
   const rootList = data
     .filter((x) => x.parentId === '0')
     .filter((x) => !CATEGORY_BLACK_LIST.includes(x.label))
