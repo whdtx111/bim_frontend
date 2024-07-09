@@ -37,7 +37,8 @@ const {
 const {
   ui: {
     filters: { selectedObjects },
-    vjWidth
+    vjWidth,
+    categoryTreeWidth
   }
 } = useInjectedViewerState()
 const selectIds = computed(() => selectedObjects.value.map((obj) => String(obj.id)))
@@ -63,7 +64,11 @@ const onRightClick = () => {
 const halfStyle = ref({ width: '100%' })
 
 emit.on(MessageType.REFRESH_3DView, () => {
-  halfStyle.value = { width: String(100 - vjWidth.value) + 'vw' }
+  const {isStructure,isShowDWG} = tourStage.value
+  const vjW = isShowDWG ? vjWidth.value : 0
+  const structureW = isStructure ? Number(((categoryTreeWidth.value / document.body.clientWidth) * 100).toFixed(0)) : 0
+  const width = 100 - (isShowDWG * isStructure ? vjW : vjW + structureW)
+  halfStyle.value = { width: String(width) + 'vw' }
   nextTick(() => {
     viewer.resize()
   })
