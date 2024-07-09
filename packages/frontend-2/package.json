@@ -72,7 +72,7 @@
     "mitt": "^3.0.1",
     "mixpanel-browser": "^2.45.0",
     "nanoid": "^3.0.0",
-    "pdfjs-dist": "^4.4.168",
+    "pdfjs-dist": "2.14.305",
     "pinia": "2.0.35",
     "pinia-plugin-persist": "^1.0.0",
     "pino": "^8.14.1",

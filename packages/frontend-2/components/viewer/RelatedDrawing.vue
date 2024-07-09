@@ -125,6 +125,8 @@ const handlePrev = () => {
   const { current } = unref(steps)
   if (current === 0) {
     handleClose()
+    handleInit()
+    viewer.cameraController.setViewCanonical('top', true)
   }
   if (current === 1) {
     //viewer.selection.enabled = true     //允许选点
