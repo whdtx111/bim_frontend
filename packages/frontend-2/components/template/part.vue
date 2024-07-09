@@ -259,7 +259,9 @@
         tableData.value = [];
         ($eventBus as any).on('partTree-change', async (partData: any) => {
             const extractData = treeWalk(partData);
+            console.log('extractData:', extractData);
             treeData.value = extractData;
+            wbsContext.wbsTree = extractData;
             const allWbsLeaf = getAllWbsCode(partData);
             console.log('allWbsLeaf:', allWbsLeaf);
             const allWbsCode = allWbsLeaf.map((item: any) => item.wbsCode || '');

@@ -4,6 +4,7 @@
             v-model="getVisible"
             append-to-body
             align-center
+            @open="openDialog"
             @close="closeDialog"
             v-loading="loading"
             :show-close="false"
@@ -27,8 +28,8 @@
                     <el-input v-model="formValue.name" placeholder="输入名称" style="width: 300px;"/>
                 </el-form-item>
                 <el-form-item label="所属层级" prop="level">
-                    <el-select v-model="formValue.level" placeholder="选择" style="width: 300px;">
-                        <el-option v-for="item in levels" :key="item.value" :label="item.label" :value="item.value" />
+                    <el-select v-model="formValue.level" placeholder="选择层级" style="width: 300px;">
+                        <el-option v-for="item in levels" :key="item.id" :label="item.wbsName" :value="item.wbsCode" />
                     </el-select>
                 </el-form-item>
             </el-form>
@@ -55,8 +56,8 @@
         (e: 'add-item', val: any): void
     }>();
 
-    const menuWbs = useWbsContext().value;
-    console.log('menuWbs:', menuWbs);
+    const wbsContext = useWbsContext().value;
+    console.log('wbsContext:', wbsContext);
 
     const loading = ref<boolean>(false);
 
@@ -65,12 +66,7 @@
         level: ''
     });
 
-    const levels = [
-        { label: '1', value: '1' },
-        { label: '2', value: '2' },
-        { label: '3', value: '3' },
-        { label: '4', value: '4' }
-    ]
+    const levels: any = ref([]);
 
     const form = ref();
 
@@ -118,10 +114,15 @@
         })
     }
 
+    const openDialog = () => {
+        levels.value = toRaw(wbsContext.wbsTree) || [];
+    }
+
     // 关闭回调
     const closeDialog = () => {
         emit('update:partVisible', false);
         loading.value = false;
+        form.value.resetFields();
     }
 
     const getVisible = computed(() => props.partVisible)
