@@ -220,6 +220,9 @@
                 activeName.value = val;
             }
         })
+        if(val === 'first'){
+            isPartShow.value = false;
+        }
     }
 
     const handleRoute = () => {

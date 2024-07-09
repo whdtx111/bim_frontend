@@ -96,6 +96,8 @@ import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
 import { getAllIds } from '~~/lib/viewer/helpers/comments'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import { getCategoryTreeList } from '~~/lib/auth/services/model'
+import { componentTree } from '~~/lib/auth/services/template'
+
 import { getNodeAllObjId } from '~~/lib/viewer/helpers/comments'
 import { isNonNullable } from '~~/lib/common/helpers/utils'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
@@ -340,7 +342,7 @@ async function getTreeList(resourceId: string) {
     streamId: projectId.value
   }
   elemntList = {}
-  const body = await getCategoryTreeList(params)
+  const body = await componentTree(params)
   const data: TreeNode[] = body.data
 
   const items: TreeNode[] = []

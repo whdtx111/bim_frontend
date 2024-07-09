@@ -75,6 +75,7 @@
                     :key="tableKey"
                     border
                 >
+                    <el-table-column label="elementId" prop="elementId" />
                     <el-table-column
                         v-for="(item, index) in tableData.filterHeader"
                         :key="item.prop"

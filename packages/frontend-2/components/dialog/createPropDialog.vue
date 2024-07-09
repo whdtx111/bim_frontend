@@ -144,7 +144,7 @@
         <div>
           <ElButton size="default" plain @click="closeDialog">取消</ElButton>
           <ElButton size="default" type="primary" @click="submitForm(form)">
-            <span v-if="props.attr.id">保存</span>
+            <span v-if="props.attr && props.attr.id">保存</span>
             <span v-else>创建</span>
           </ElButton>
         </div>
@@ -247,7 +247,7 @@ const submitForm = (formEl: FormInstance | undefined) => {
   formEl.validate(async (valid) => {
     if (valid) {
       const value = formValue.value
-      if (props.attr.id) {
+      if (props.attr && props.attr.id) {
         //如果有 id 就是修改
         const editOption = {
           id: props.attr.id,
