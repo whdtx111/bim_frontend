@@ -441,7 +441,7 @@ const handleExportPdf =async ({map,svc}) => {
   const result = await svc.execCommand("exportPdf",{}, res.mapid, res.version, true);
   // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
   const pdfUrl = svc.baseUrl() + result.path + "?token=" + svc.accessToken;
-  handleLoadPdf(pdfUrl)
+  await handleLoadPdf(pdfUrl)
 }
 
 //加载 PDF 文件
@@ -473,16 +473,16 @@ const handleRenderPdfToCanvas = (page) => {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   const viewport = page.getViewport({ scale: 1.5 }); // 缩放比例可根据需求调整
-  debugger;
   canvas.width = viewport.width;
   canvas.height = viewport.height;
 
-  // 导出图片前设置透明度
+ /* // 导出图片前设置透明度
   const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
   for (let i = 0; i < imageData.data.length; i += 4) {
     imageData.data[i + 3] = imageData.data[i + 3] * 0.4; // 设置透明度
   }
-  context.putImageData(imageData, 0, 0);
+  context.putImageData(imageData, 0, 0);*/
+  context.globalAlpha = 0.4
 
   const renderContext = {
     canvasContext: context,
