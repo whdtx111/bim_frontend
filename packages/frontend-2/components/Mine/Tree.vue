@@ -8,6 +8,7 @@
       draggable
       default-expand-all
       node-key="id"
+      :highlight-current="true"
       @node-drag-end="handleDrop"
       @node-click="handleClick"
     >
@@ -180,6 +181,13 @@ import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 
 const store = useAppStore()
 const route = useRoute()
+
+const currentSelectTemplate = computed(() => {
+  if (store.templateSelect) {
+    return [store.templateSelect.id]
+  }
+  return []
+})
 
 const isRightClickNode = ref(true)
 const props = defineProps<{ data: Tree[]; icons: string[] }>()
@@ -432,13 +440,12 @@ const refreshTree = async () => {
     sortTreeByRanknum(tree)
     treeData.value = tree
   }
-
-  //TODO: 测试一下 bff 接口
-  await elementsData({
-    streamId: '20bfdd8d1d',
-    elementIds: ['977421', '977413', '768442'],
-    attributes: ['宽度', '体积', '族']
-  })
+  //如果有选中 设置为默认选中
+  if (store.templateSelect) {
+    nextTick(() => {
+      tree.setCurrentKey(store.templateSelect.id)
+    })
+  }
 }
 
 onMounted(async () => {
