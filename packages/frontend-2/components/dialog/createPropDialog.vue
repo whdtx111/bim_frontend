@@ -247,7 +247,7 @@ const submitForm = (formEl: FormInstance | undefined) => {
   formEl.validate(async (valid) => {
     if (valid) {
       const value = formValue.value
-      if (props.attr.id) {
+      if (props.attr && props.attr.id) {
         //如果有 id 就是修改
         const editOption = {
           id: props.attr.id,
