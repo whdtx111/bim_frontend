@@ -26,6 +26,7 @@ function getUrl(url: string) {
     } = useRuntimeConfig()
     if (url.startsWith('/bff')) {
       url = NUXT_PUBLIC_API_BFF + url
+      // url = 'http://localhost:8082' + url
     } else {
       url = NUXT_PUBLIC_API_WBE + url
     }
