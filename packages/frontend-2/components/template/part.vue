@@ -14,7 +14,7 @@
                     :key="item.id"
                     :data="[item]"
                     default-expand-all
-                    @node-click="handlePartClick"
+                    @node-click="(...node: any) => handlePartClick(node, index)"
                     >
                     <template #default="scope">
                         <div
@@ -71,9 +71,9 @@
                         <div class="w-full truncate" :title="scope.row.value">{{ scope.row.value }}</div>
                     </template>
                   </el-table-column>
-                  <el-table-column label="单位" prop="unit" width="55">
+                  <el-table-column label="单位" prop="units" width="55">
                     <template #default="scope">
-                        <div class="w-full truncate" :title="scope.row.unit">{{ scope.row.unit }}</div>
+                        <div class="w-full truncate" :title="scope.row.units">{{ scope.row.units }}</div>
                     </template>  
                   </el-table-column>
                   <el-table-column label="操作" width="60">
@@ -97,7 +97,7 @@
 </template>
 <script setup lang="ts">
     import { FetchService } from '~~/lib/server/fetch/service';
-    import { useAppStore } from '~~/lib/core/helpers/pinia'
+    import { useAppStore } from '~~/lib/core/helpers/pinia';
 
     const emits = defineEmits<{
         (e: 'part-show'): void
@@ -121,30 +121,30 @@
     const editIndex = ref<number>(-1);
 
     const data = [
-        { name: '桩长', value: '320', unit: 'm' },
-        { name: '半径', value: '50', unit: 'm' },
-        { name: '质量', value: '500', unit: 'kg' },
-        { name: '桩长', value: '320', unit: 'm' },
-        { name: '半径', value: '50', unit: 'm' },
-        { name: '质量', value: '500', unit: 'kg' },
-        { name: '桩长', value: '320', unit: 'm' },
-        { name: '半径', value: '50', unit: 'm' },
-        { name: '质量', value: '500', unit: 'kg' },
-        { name: '桩长', value: '320', unit: 'm' },
-        { name: '半径', value: '50', unit: 'm' },
-        { name: '质量', value: '500', unit: 'kg' },
-        { name: '桩长', value: '320', unit: 'm' },
-        { name: '半径', value: '50', unit: 'm' },
-        { name: '质量', value: '500', unit: 'kg' },
-        { name: '桩长', value: '320', unit: 'm' },
-        { name: '半径', value: '50', unit: 'm' },
-        { name: '质量', value: '500', unit: 'kg' },        
-        { name: '桩长', value: '320', unit: 'm' },
-        { name: '半径', value: '50', unit: 'm' },
-        { name: '质量', value: '500', unit: 'kg' },
-        { name: '桩长', value: '320', unit: 'm' },
-        { name: '半径', value: '50', unit: 'm' },
-        { name: '质量', value: '500', unit: 'kg' },
+        { name: '桩长', value: '320', units: 'm' },
+        { name: '半径', value: '50', units: 'm' },
+        { name: '质量', value: '500', units: 'kg' },
+        { name: '桩长', value: '320', units: 'm' },
+        { name: '半径', value: '50', units: 'm' },
+        { name: '质量', value: '500', units: 'kg' },
+        { name: '桩长', value: '320', units: 'm' },
+        { name: '半径', value: '50', units: 'm' },
+        { name: '质量', value: '500', units: 'kg' },
+        { name: '桩长', value: '320', units: 'm' },
+        { name: '半径', value: '50', units: 'm' },
+        { name: '质量', value: '500', units: 'kg' },
+        { name: '桩长', value: '320', units: 'm' },
+        { name: '半径', value: '50', units: 'm' },
+        { name: '质量', value: '500', units: 'kg' },
+        { name: '桩长', value: '320', units: 'm' },
+        { name: '半径', value: '50', units: 'm' },
+        { name: '质量', value: '500', units: 'kg' },        
+        { name: '桩长', value: '320', units: 'm' },
+        { name: '半径', value: '50', units: 'm' },
+        { name: '质量', value: '500', units: 'kg' },
+        { name: '桩长', value: '320', units: 'm' },
+        { name: '半径', value: '50', units: 'm' },
+        { name: '质量', value: '500', units: 'kg' },
     ]
 
     const handlePart = () => {
@@ -152,13 +152,27 @@
     }
 
     const handleProp = () => {
+        if(!wbsContext.partIsLeaf){
+            ElMessage({
+                type: 'warning',
+                message: '请选择部位'
+            });
+            return;
+        }
         emits('prop-show');
     }
 
     const handlePartClick = (...data: any) => {
-        console.log('data:', data);
-        const [ object, node ] = data;
+        const [ object, node ] = data[0];
+        console.log('part node:', object, node);
         wbsContext.wbsCode = object.wbsCode;
+        wbsContext.wbsIndex = data[1];
+        wbsContext.partIsLeaf = node.isLeaf;
+        wbsContext.nodeId = object.id;
+        if(node.isLeaf){
+            tableData.value = object.props || [];
+        }
+        console.log('wbsContext:', wbsContext);
     }
 
     const handleEdit = (scope: any) => {
@@ -300,12 +314,30 @@
                     tableData.push(...item);
                 })
                 modelTable.tableList = tableData;
+                ($eventBus as any).emit('init-formValue');
+            }else{
+                modelTable.tableList = [];
             }
         });
-        ($eventBus as any).on('table-add', (data: any) => {
-            console.log('add data:', data, toRaw(data));
-            const line = toRaw(data);
-            tableData.value.push(line);
+        ($eventBus as any).on('part-add', (data: any) => {
+            const { index, part } = data;
+            treeData.value[index].children.push(part);
+        });
+        ($eventBus as any).on('table-add', (prop: any) => {
+            console.log('add data:', prop);
+            const { data, index } = prop;
+            const nodeId = wbsContext.nodeId;
+            const children = treeData.value[index].children;
+            children.map((item, idx) => {
+                if(item.id === nodeId){
+                    if(item.props){
+                        treeData.value[index].children[idx].props.push(data);
+                    }else{
+                        treeData.value[index].children[idx].props = [data];
+                    }
+                }
+            })
+            tableData.value.push(data);
         });
         ($eventBus as any).on('table-put', (data: any) => {
             const id = data.id, value = data.value;

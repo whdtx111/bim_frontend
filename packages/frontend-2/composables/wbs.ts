@@ -4,5 +4,8 @@ export const useWbsContext = () => useState<any>('wbsContext', () => ({
     wbsCol: [],
     wbsBind: false,
     wbsCode: '',
-    wbsTree: []
+    wbsIndex: null,
+    nodeId: '',
+    wbsTree: [],
+    partIsLeaf: false
 }))

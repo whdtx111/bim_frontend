@@ -84,11 +84,11 @@ export const bims = [
 export interface RuleForm{
     name: string        //名称
     version: string     //版本
-    desc: string        //描述
-    unit: string        //单位
-    type: string        //数据类型
-    bim: string     //bim数据类型
-    param: string       //参数类型
-    group: string       //参数组
+    detail: string        //描述
+    units: string        //单位
+    dataType: string        //数据类型
+    bimType: string     //bim数据类型
+    parameterType: string       //参数类型
+    parameters: string       //参数组
     value?: string      //属性值
 }

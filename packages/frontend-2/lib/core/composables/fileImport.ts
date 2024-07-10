@@ -76,11 +76,13 @@ export function useFileImport(params: {
       //   userId: '647a383b64',
       //   streamId: 'd3b740c96b'
       // }
-      const blob = new Blob([file.file], { type: 'application/octet-stream' })
+      // const blob = new Blob([file.file], { type: 'application/octet-stream' })
+      const formData = new FormData();
+      formData.append('file', file.file);
       // 使用 fetch 发送文件
       fetch('/upload/uploadFile', {
         method: 'POST',
-        body: blob,
+        body: formData,
         headers
       })
         .then((response) => response.json())

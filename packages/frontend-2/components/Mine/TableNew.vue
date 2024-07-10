@@ -72,7 +72,6 @@
                     :row-style="tableRowStyle"
                     :cell-style="{ padding: '0'}"
                     ref="table"
-                    :key="tableKey"
                     border
                 >
                     <el-table-column label="elementId" prop="elementId" />
@@ -207,68 +206,67 @@
                </el-table>
             </div>
             <!-- 分组列表 -->
-            <div 
-             v-else
-             class="bg-white"
-             :style='{"min-width": tableMinWidth, "max-height": "calc(100vh - 222px)", "min-height": tableMinHeight, "overflow-y": "scroll", "width": tableWidth, "height": tableHeight}'
-             >
-                <div class="m-1">
-                    <ElText v-if="data[0] && data[0].category" size="large" tag="b">
-                        {{ data[0].category }}
-                    </ElText>
-                </div>
-                <div v-for="(single, index) in data" class="mb-1">
-                    <div class="h-7 flex justify-between bg-zinc-200 py-0.5 hover:bg-primary-muted">
-                        <div
-                            class="flex cursor-pointer hover:bg-primary-muted flex-1"
-                            @click="shrinkClick(single)"
-                        >
-                            <ElButton link>
-                            <ElIcon v-if="shrinkList[single.id]">
-                                <ArrowDown />
-                            </ElIcon>
-                            <ElIcon v-else>
-                                <ArrowUp />
-                            </ElIcon>
-                            </ElButton>
-                            <div class="text-xs mx-10 flex items-center">
-                                {{ single.titleName }}
-                            </div>
-                            <div class="text-xs flex items-center">
-                                数量: {{ single.children ? single.children.length : 0 }}
+            <el-scrollbar class="w-full h-full" v-else>
+                <div 
+                class="bg-white"
+                >
+                    <div class="m-1">
+                        <ElText v-if="data[0] && data[0].category" size="large" tag="b">
+                            {{ data[0].category }}
+                        </ElText>
+                    </div>
+                    <div v-for="(single, index) in data" class="mb-1">
+                        <div class="h-7 flex justify-between bg-zinc-200 py-0.5 hover:bg-primary-muted">
+                            <div
+                                class="flex cursor-pointer hover:bg-primary-muted flex-1"
+                                @click="shrinkClick(single)"
+                            >
+                                <ElButton link>
+                                <ElIcon v-if="shrinkList[single.id]">
+                                    <ArrowDown />
+                                </ElIcon>
+                                <ElIcon v-else>
+                                    <ArrowUp />
+                                </ElIcon>
+                                </ElButton>
+                                <div class="text-xs mx-10 flex items-center">
+                                    {{ single.titleName }}
+                                </div>
+                                <div class="text-xs flex items-center">
+                                    数量: {{ single.children ? single.children.length : 0 }}
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <ElTable
-                        v-show="single.children.length"
-                        ref="multipleTable"
-                        :data="single.children"
-                        fixed
-                        :header-height="28"
-                        cache="10"
-                        :border="true"
-                        size="small"
-                        :show-overflow-tooltip="true"
-                        class="transition delay-150"
-                        empty-text="暂无数据"
-                    >
-                        <!-- 选择行 -->
-                        <ElTableColumn type="selection" width="55" fixed="left" />
-                        <ElTableColumn
-                            v-for="(item, index) in columns"
-                            :prop="item.key"
-                            :key="item.key"
+                        <ElTable
+                            v-show="single.children.length"
+                            ref="multipleTable"
+                            :data="single.children"
+                            fixed
+                            :header-height="28"
+                            cache="10"
+                            :border="true"
+                            size="small"
+                            :show-overflow-tooltip="true"
+                            class="transition delay-150"
+                            empty-text="暂无数据"
                         >
-                            <template #header>
-                                <div class="flex items-center">
-                                    <span class="mr-1">{{ item.title }}</span>
-                                </div>
-                            </template>
-                        </ElTableColumn>
-                    </ElTable>
+                            <!-- 选择行 -->
+                            <ElTableColumn type="selection" width="55" fixed="left" />
+                            <ElTableColumn
+                                v-for="(item, index) in columns"
+                                :prop="item.key"
+                                :key="item.key"
+                            >
+                                <template #header>
+                                    <div class="flex items-center">
+                                        <span class="mr-1">{{ item.title }}</span>
+                                    </div>
+                                </template>
+                            </ElTableColumn>
+                        </ElTable>
+                    </div>
                 </div>
-            </div>
-            <slot name="body"></slot>
+            </el-scrollbar>
         </div>
         <el-empty class="top-[20%] relative" v-else>
             <template #image>
@@ -774,10 +772,6 @@
         dialogClass.value && dialogClass.value.closeDialog()
     }
 
-    const filterHeader = computed(() => {
-        return tableData.filterHeader || []
-    })
-
     // 表头
     const columns = computed(() => {
         form.value = []
@@ -789,6 +783,7 @@
                 inputType: '',
                 typeList: []
             }))
+
             groupList.value[item.value] = []
             isIndeterminate.value[item.value] = false
             checkAll.value[item.value] = false
@@ -800,13 +795,6 @@
             }
         })
     })
-
-    const tableWidth = computed(() => props.width ? props.width : '100%');
-    const tableHeight = computed(() => props.height ? props.height : "100%");
-    const tableMinWidth = computed(() => props.minWidth ? props.minWidth : '500px');
-    const tableMinHeight = computed(() => props.minHeight ? props.minHeight : '300px');
-    const tableMaxWidth = computed(() => props.maxWidth ? props.maxWidth : '100%');
-    const tableKey = computed(() => props.key ? props.key : "");
 
     onMounted(() => {
         console.log('columns:', columns);
@@ -830,14 +818,20 @@
             tableData.filterHeader = columns;
             console.log('table columns:', columns);
         });
-        ($eventBus as any).on('changeRow', (rows = []) => {
-            const data = toRaw(rows);
-            showTable.value = true;
-            console.log('data:', data);
-            originData.rowData = data as any;
-            tableData.tableList = data;
-            rowCount.value = rows?.length;
-        });
+        ($eventBus as any).on('init-formValue', () => {
+            console.log('filterHeader:', tableData.filterHeader);
+            tableData.filterHeader.map((item: string) => {
+                visible.value[item] = false;
+                checkAll.value[item] = false;
+                form.value[item] = {
+                    sortType: '',
+                    inputType: '',
+                    keyword: '',
+                    typeList: []
+                };
+                checkAll.value[item] = false;
+            })
+        })
     });
 </script>
 <style scoped>

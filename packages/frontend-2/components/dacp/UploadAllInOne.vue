@@ -45,6 +45,24 @@ const handleFilesChange = async (file: any) => {
     return
   }
 
+  // 单独处理rvt文件  
+  if (/\.rvt/i.test(file.name)) {
+    const formData = new FormData();
+    formData.append('file', file.raw);
+    fetch('/upload/uploadFile', {
+      method: 'POST',
+      body: formData
+    }).then((res: any) => {
+      if(res.code === 200){
+        ElMessage({
+          type: 'success',
+          message: '文件上传成功'
+        });
+      }
+    })
+    return;
+  }
+
   // 单独处理dwg格式
   if (/\.dwg$/i.test(file.name)) {
     //首先是验证上传文件

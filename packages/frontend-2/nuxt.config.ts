@@ -91,7 +91,7 @@ export default defineNuxtConfig({
     server: {
       proxy: {
         '/upload': {
-          target: 'http://10.5.58.138:30031',
+          target: 'http://10.5.58.138:30030',
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/upload/, '')
         }

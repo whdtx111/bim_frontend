@@ -29,7 +29,7 @@
                 </el-form-item>
                 <el-form-item label="所属层级" prop="level">
                     <el-select v-model="formValue.level" placeholder="选择层级" style="width: 300px;">
-                        <el-option v-for="item in levels" :key="item.id" :label="item.wbsName" :value="item.wbsCode" />
+                        <el-option v-for="(item, index) in levels" :key="item.id" :label="item.wbsName" :value="index" />
                     </el-select>
                 </el-form-item>
             </el-form>
@@ -42,6 +42,8 @@
 </template>
 <script setup lang="ts">
     import type { FormInstance, FormRules } from 'element-plus'
+    import { FetchService } from '~~/lib/server/fetch/service';
+    import { useActiveUser } from '~~/lib/auth/composables/activeUser'
     import "~/assets/css/dialog/part.scss";
 
     const props = withDefaults(
@@ -57,7 +59,9 @@
     }>();
 
     const wbsContext = useWbsContext().value;
-    console.log('wbsContext:', wbsContext);
+    const fetchService = new FetchService();
+    const { activeUser } = useActiveUser()
+    const { $eventBus } = useNuxtApp();  
 
     const loading = ref<boolean>(false);
 
@@ -100,21 +104,36 @@
     const submitForm = (formEl: FormInstance | undefined) => {
         if (!formEl) return
         formEl.validate((valid) => {
+            const children = levels.value[formValue.level].children.sort((a, b) => a.wbsCode > b.wbsCode ? 1 : -1);
+            const lastCode = children[children.length - 1].wbsCode || '';
+            const wbsNumber = Number(lastCode.slice(lastCode.length - 2)) + 1;
+            const wbsCode = `${lastCode.slice(0, lastCode.length - 2)}${wbsNumber < 10 ? '0' + wbsNumber : wbsNumber}`;
+            const part = { wbsCode, wbsName: formValue.name, wbsLv: 4, type: '位置', detail: '', modifyUser: activeUser.value.name };
+
             if (valid) {
-                ElMessage({
-                    type: 'success',
-                    message: '部位新增成功！'
-                });
-                emit('add-item', toRaw(formValue))
-                closeDialog();
+                fetchService
+                    .post('/sp/library/addWbs.do', part)
+                    .then((res: any) => {
+                        if(res.code === 200){
+                            ElMessage({
+                                type: 'success',
+                                message: '部位新增成功！'
+                            });
+                            ($eventBus as any).emit('part-add', { part, index: formValue.level });
+                            closeDialog();
+                        }
+                    })
+        
             } else {
                 console.log('error submit!')
-            return false
+                return false
             }
         })
     }
 
     const openDialog = () => {
+        const wbsTree = toRaw(wbsContext.wbsTree) || [];
+        console.log('wbsTree:', wbsTree);
         levels.value = toRaw(wbsContext.wbsTree) || [];
     }
 
