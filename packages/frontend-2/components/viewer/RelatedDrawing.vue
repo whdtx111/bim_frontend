@@ -126,7 +126,6 @@ const handlePrev = () => {
   if (current === 0) {
     handleClose()
     handleInit()
-    viewer.cameraController.setViewCanonical('top', true)
   }
   if (current === 1) {
     //viewer.selection.enabled = true     //允许选点
@@ -251,6 +250,7 @@ const handleInit = () => {
   }
   handleRemovePoint()
   handleRemovePointModel()
+  viewer.cameraController.setViewCanonical('top', true)
 }
 
 onUnmounted(()=>{

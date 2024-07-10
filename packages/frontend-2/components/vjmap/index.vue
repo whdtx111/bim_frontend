@@ -112,6 +112,7 @@ const props = defineProps({
 const mapContainer = ref(null)
 
 const switchMap = async (one) => {
+  emits('init')
   await map.value.switchMap(
     {
       mapid: one,
@@ -315,7 +316,7 @@ const initVj = async () => {
               if(!unref(isMapModelRelated)){
                 emits('unRelatedPop')
               }else{
-                viewer.diagramModelLinkage.recevieV2ToZoom(event.point)
+                viewer.diagramModelLinkage.recevieV2ToZoom(newMap.fromLngLat(event.lngLat))
               }
             }
           }
@@ -414,6 +415,8 @@ const handleCutChange = () => {
 
 const handleResetRelated = () => {
   isMapModelRelated.value = false
+  isCut.value = true
+  handleCutChange()
   emits('init')
 }
 
@@ -452,6 +455,7 @@ const handleLoadPdf = async (pdfUrl) => {
     import.meta.url
   ).href
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   pdfjs.getDocument(pdfUrl).promise.then(pdf => {
     handleGetPdfPage(pdf)
   }).catch(error => {
