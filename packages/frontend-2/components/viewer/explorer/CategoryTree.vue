@@ -123,7 +123,6 @@ const {
   }
 } = useInjectedViewerState()
 const { setSelectionFromObjectIds } = useSelectionUtilities()
-console.log('resourceItems:', resourceItems)
 const {
   filters: { isolatedObjectIds, hiddenObjectIds }
 } = useFilterUtilities()

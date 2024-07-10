@@ -130,7 +130,14 @@ const calibration = async (map: Map) => {
       exit: isDrawing === false // 如果还没有绘制，就取消的话，就结束测距
     } // 取消操作
   }
-  const input = await getInput('输入', '请输入实际距离(单位m)')
+  const input = await getInput('输入', '请输入实际距离(单位m)').catch(() => {
+    setPopupText('', map)
+    return {
+      cancel: true,
+      exit: isDrawing === false // 如果还没有绘制，就取消的话，就结束测距
+    }
+  })
+
   if (input) {
     const mapDis = vjmap.Math2D.lineDist(
       map.fromLngLat(line.features[0].geometry.coordinates)

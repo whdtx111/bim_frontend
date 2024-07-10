@@ -58,7 +58,7 @@ import vjcommon from 'vjcommon'
 import ToolTip from '~~/components/vjmap/ToolTip'
 import 'vjmap/dist/vjmap.min.css'
 import './style/custom.css'
-import { emitter, showError } from '#vjmap/utils/ui'
+import { emitter, showError, showConfirm } from '#vjmap/utils/ui'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { createApp } from 'vue'
 import { useDrawTool } from '#vjmap/lib/drawtool'
@@ -362,7 +362,13 @@ const initVj = async () => {
                 if (app.isScaleSet()) {
                   runMeasureCmd(newMap, 'measureDist')
                 } else {
-                  showError('请先进行单位标定再做测量')
+                  showConfirm(
+                    '请先手动标定单位再进行测量',
+                    `未标定单位`,
+                    '去标定'
+                  ).then(() => {
+                    runMeasureCmd(newMap, 'calibration')
+                  })
                 }
               }
             },
