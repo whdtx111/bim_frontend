@@ -132,10 +132,7 @@ const calibration = async (map: Map) => {
   }
   const input = await getInput('输入', '请输入实际距离(单位m)').catch(() => {
     setPopupText('', map)
-    return {
-      cancel: true,
-      exit: isDrawing === false // 如果还没有绘制，就取消的话，就结束测距
-    }
+    return false
   })
 
   if (input) {
