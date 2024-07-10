@@ -18,6 +18,7 @@
         </div>
       </template>
       <ElSteps
+        v-if="isCreate"
         style="max-width: 600px"
         :active="active"
         align-center
@@ -254,15 +255,19 @@
             v-if="active === 1 && !isCreate"
             size="default"
             type="primary"
-            @click="editMeta()"
+            @click="closeDialog()"
           >
-            保存元数据
+            取消
           </ElButton>
           <ElButton
-            v-if="active === 2"
+            v-if="active === 1 && !isCreate"
             size="default"
-            @click="handleFinish"
+            type="primary"
+            @click="editMeta()"
           >
+            保存
+          </ElButton>
+          <ElButton v-if="active === 2" size="default" @click="handleFinish">
             关闭
           </ElButton>
           <ElButton
@@ -651,7 +656,7 @@ const editMeta = async () => {
     type: 'template'
   }
   const res = await editTemplate(editOptions)
-
+  store.templateSelect.detail = JSON.stringify(desc)
   if (res.code === 200) {
     closeDialog()
   }

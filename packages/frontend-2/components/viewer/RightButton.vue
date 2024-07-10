@@ -302,6 +302,7 @@ const hideReset = () => {
 
 // 隔离重置
 const isolatedReset = () => {
+  debugger
   isolatedObjectIds.value = []
 }
 

@@ -20,6 +20,15 @@
       </div>
       <div
         class="inline-block float-right text-primary cursor-pointer py-3 pr-5"
+        :class="{
+          'inline-block': true,
+          'float-right': true,
+          'text-primary': true,
+          'cursor-pointer': true,
+          'pr-5': true,
+          ' py-3': true,
+          'disabled-icon': !isCreate
+        }"
         @click="handleTemplateDialog"
       >
         <i class="iconfont icon-jiahao"></i>
@@ -41,6 +50,10 @@ import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 const store = useAppStore()
 
+const isCreate = computed(() =>
+  store.templateSelect.type === 'template' ? false : true
+)
+
 emit.on(MessageType.SHOW_TEMPLATE_DIALOG, () => {
   if (store.templateSelect && store.templateSelect.type === 'template') {
     showTemplateDialog.value = true
@@ -53,7 +66,9 @@ emit.on(MessageType.SHOW_META_DIALOG, () => {
 })
 
 emit.on(MessageType.SHOW_TEMPLATE_DIALOG_0, () => {
-  showTemplateDialog.value = true
+  if (isCreate) {
+    showTemplateDialog.value = true
+  }
 })
 
 const props = defineProps<{
@@ -91,5 +106,10 @@ console.log('tabs:', tabs)
   &-nav {
     border-bottom: 1px solid #eaecf0;
   }
+}
+
+.disabled-icon {
+  pointer-events: none;
+  color: gray; /* 可选：改变颜色以指示不可用状态 */
 }
 </style>

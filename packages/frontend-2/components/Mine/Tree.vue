@@ -447,11 +447,11 @@ const refreshTree = async () => {
     treeData.value = tree
   }
   //如果有选中 设置为默认选中
-  if (store.templateSelect) {
-    nextTick(() => {
-      treeRef.value.setCurrentKey(store.templateSelect.id)
-    })
-  }
+  // if (store.templateSelect) {
+  //   nextTick(() => {
+  //     treeRef.value.setCurrentKey(store.templateSelect.id)
+  //   })
+  // }
 }
 
 onMounted(async () => {

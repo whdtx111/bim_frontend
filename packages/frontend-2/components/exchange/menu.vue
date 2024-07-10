@@ -142,7 +142,7 @@ const fetchService = new FetchService()
 
 const { $eventBus } = useNuxtApp()
 
-const route = useRoute();
+const route = useRoute()
 
 const templateInfo = ref({
   position: '-',
@@ -234,7 +234,7 @@ watch(
   }
 )
 
-const projectId = computed(() => (route.params.id || "") as string);
+const projectId = computed(() => (route.params.id || '') as string)
 
 onMounted(() => {
   treeData.value = data
