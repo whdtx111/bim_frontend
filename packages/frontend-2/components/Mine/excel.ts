@@ -120,3 +120,24 @@ export class Excel {
     return excelList;
   }
 }
+
+// 导出Excel
+export const exportExcel = async (header: any, data: any) => {
+  // 创建工作簿
+  const _workbook = new ExcelJS.Workbook();
+  // 添加工作表
+  const _sheet1 = _workbook.addWorksheet("sheet1");
+
+  _sheet1.columns = header;
+
+  data.map((item: any) => {
+    _sheet1.addRow(item);
+  })
+
+  console.log('_sheet1:', _sheet1);
+  const buffer = await _workbook.xlsx.writeBuffer();
+  const _file = new Blob([buffer], {
+    type: "type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8',"
+  })
+  return _file;
+};

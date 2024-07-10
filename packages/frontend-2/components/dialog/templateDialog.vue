@@ -261,10 +261,17 @@
           <ElButton
             v-if="active === 2"
             size="default"
-            type="primary"
             @click="handleFinish"
           >
             关闭
+          </ElButton>
+          <ElButton
+            v-if="active === 2"
+            size="default"
+            type="primary"
+            @click="handleFinish"
+          >
+            创建
           </ElButton>
         </div>
       </template>

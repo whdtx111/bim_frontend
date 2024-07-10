@@ -31,7 +31,7 @@
                                 &nbsp;&nbsp;
                                 <span>插入列</span>
                                 <ul class="page-table-sub-lists">
-                                    <li @click="columnInsert(0)" class="hover:text-primary">在前方插入一列</li>
+                                    <li @click="columnInsert(-1)" class="hover:text-primary">在前方插入一列</li>
                                     <li @click="columnInsert(1)" class="hover:text-primary">在后方插入一列</li>
                                 </ul>
                             </li>
@@ -74,7 +74,45 @@
                     ref="table"
                     border
                 >
-                    <el-table-column label="elementId" prop="elementId" />
+                    <!-- <el-table-column 
+                        label="elementId"
+                        prop="elementId"
+                        key="elementId"
+                        >
+                        <template #default="scope">
+                            <div
+                                :title="scope.row.elementId"
+                            >
+                                <span class="editable-row-span">{{ scope.row.elementId }}</span>
+                            </div>
+                        </template>
+                    </el-table-column>
+                    <el-table-column 
+                        label="类别"
+                        prop="category"
+                        key="category"
+                        >
+                        <template #default="scope">
+                            <div
+                                :title="scope.row.category"
+                            >
+                                <span class="editable-row-span">{{ scope.row.category }}</span>
+                            </div>
+                        </template>
+                    </el-table-column>
+                    <el-table-column 
+                        label="类型"
+                        prop="type"
+                        key="type"
+                        >
+                        <template #default="scope">
+                            <div
+                                :title="scope.row.type"
+                            >
+                                <span class="editable-row-span">{{ scope.row.type }}</span>
+                            </div>
+                        </template>
+                    </el-table-column> -->
                     <el-table-column
                         v-for="(item, index) in tableData.filterHeader"
                         :key="item.prop"
@@ -402,19 +440,27 @@
         const row = activeRow.value;
         const newRow = row + position;
         const data: { [x:string]: string } = {};
+        data.elementId = '';
+        data.category = '';
+        data.type = '';
         tableData.filterHeader.map((item: any) => {
-            data[item.label] = '';
+            data[item.prop] = '空值';
         })
-        activeRow.value++;
+        if(activeRow.value >= newRow){
+            activeRow.value++;
+        }
         tableData.tableList.splice(newRow, 0, data);
     }
 
     // 插入一列
-    const columnInsert = (position = 0) => {
+    const columnInsert = (position = 1) => {
         const column = activeColumn.value;
         const newCol = column + position;
         const data = { prop: 'new col', label: 'new col', editable: false, type: 'input' };
-        activeColumn.value++;
+        if(activeColumn.value < newCol){
+            activeColumn.value++;
+        }
+        console.log('column:', column, 'newCol:', newCol);
         tableData.filterHeader.splice(newCol, 0, data);
     }
 

@@ -33,7 +33,7 @@
                         <i class="iconfont icon-wenjian-daoru align-middle" style="font-size: 24px;"></i>
                         <span class="pl-1" style="font-size: 16px;">导入</span>
                     </span>
-                    <span class="pr-3 hover:text-primary cursor-pointer">
+                    <span class="pr-3 hover:text-primary cursor-pointer" @click="handleDownload">
                         <i class="iconfont icon-download-cloud align-middle" style="font-size: 24px;"></i>
                         <span class="pl-1" style="font-size: 16px;">下载</span>
                     </span>
@@ -119,6 +119,7 @@
     } from '~~/lib/projects/graphql/queries'
     import { Optional } from '@speckle/shared'
     import { FetchService } from '~~/lib/server/fetch/service'
+    import { Excel, ExcelInfo, exportExcel } from '~~/components/Mine/excel'
 
     definePageMeta({
         layout: 'fullscreen'
@@ -132,6 +133,8 @@
 
     const route = useRoute();
     const router = useRouter();
+    const modelTableData = useModelTableData().value;
+    const wbsContext = useWbsContext().value;
     const fetchService = new FetchService();
     const projectId = computed(() => route.params.id as string)
     const propId = ref<string>('');
@@ -223,6 +226,36 @@
         if(val === 'first'){
             isPartShow.value = false;
         }
+    }
+
+    const handleDownload = async () => {
+        const tableData = modelTableData.tableList;
+        const tableHeader = modelTableData.filterHeader;
+        if(!tableData.length || !tableHeader.length){
+            return;
+        }
+
+        const header = tableHeader.map((item: any) => {
+            const col = { header: item.prop, key: item.prop };
+            return col;
+        })
+
+        const data = tableData.map((item: any) => {
+            const row = { ...item };
+            return row; 
+        })
+
+        console.log('filename:', wbsContext.wbsName);
+        console.log('header:', header, 'data:', data);
+        const file = await exportExcel(header, data);
+        const url = URL.createObjectURL(file)
+        const aLink = document.createElement('a')
+        aLink.setAttribute('download', wbsContext.wbsName + '.xlsx');
+        aLink.setAttribute('href', url)
+        document.body.appendChild(aLink)
+        aLink.click()
+        document.body.removeChild(aLink)
+        URL.revokeObjectURL(url);
     }
 
     const handleRoute = () => {

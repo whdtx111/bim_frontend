@@ -162,17 +162,34 @@
         emits('prop-show');
     }
 
-    const handlePartClick = (...data: any) => {
+    const handlePartClick = async (...data: any) => {
         const [ object, node ] = data[0];
         console.log('part node:', object, node);
         wbsContext.wbsCode = object.wbsCode;
+        wbsContext.wbsName = object.wbsName || 'file';
         wbsContext.wbsIndex = data[1];
         wbsContext.partIsLeaf = node.isLeaf;
         wbsContext.nodeId = object.id;
         if(node.isLeaf){
             tableData.value = object.props || [];
+            const columns: any = await getLibrary(object.wbsCode);
+            const colName = columns.map((item: any) => item.name);
+            modelTable.filterHeader = [...colName].map((item: any) => {
+                return { prop: item, label: item, value: item, name: item, type: 'input', editable: false };
+            })
+            modelTable.filterHeader = [ { prop: 'elementId', label: 'elementId', value: 'elementId', name: 'elementId', type: 'input', editable: false }, { prop: 'category', label: '类别', value: 'category', name: 'category', type: 'input', editable: false }, { prop: 'type', label: '类型', value: 'type', name: 'type', type: 'input', editable: false }, ...modelTable.filterHeader ]
+
+            if(modelTable.filterHeader.length){
+                const link: any = await fetchService.get('/sp/library/getElementWbs.do', { branchId: modelId.value, tempId: store.templateId, wbsCode: object.wbsCode })
+                const elementId = link?.data?.elementId || []; 
+                const data = { elementIds: elementId, streamId: projectId.value, attributes: [ ...colName ] };
+                const tableList = await getAllElementProp(data);
+                modelTable.tableList = tableList;
+            }else{
+                modelTable.tableList = [];
+            }
+
         }
-        console.log('wbsContext:', wbsContext);
     }
 
     const handleEdit = (scope: any) => {
@@ -180,7 +197,6 @@
         editIndex.value = scope.$index;
         isEdit.value = true;
         emits('putProp-show', scope.$index);
-        console.log('editIndex:', editIndex.value, 'isEdit:', isEdit.value);
     }
 
     const treeWalk = (arr: any) => {
@@ -247,7 +263,6 @@
     }
 
     const getAllElementProp = (data: any) => {
-        console.log('data:', data, JSON.stringify(data));
         return new Promise((resolve, reject) => {
             fetchService
                 .post('/bff/psql/elements', data)
@@ -273,19 +288,18 @@
         tableData.value = [];
         ($eventBus as any).on('partTree-change', async (partData: any) => {
             const extractData = treeWalk(partData);
-            console.log('extractData:', extractData);
+
             treeData.value = extractData;
             wbsContext.wbsTree = extractData;
             const allWbsLeaf = getAllWbsCode(partData);
-            console.log('allWbsLeaf:', allWbsLeaf);
+
             const allWbsCode = allWbsLeaf.map((item: any) => item.wbsCode || '');
             const columns = await Promise.all(allWbsCode.map((code: string) => getLibrary(code)));
             const allLink: any = await fetchService.get('/sp/library/getAllElementWbs.do', { branchId: modelId.value, tempId: store.templateId })
             const elementIds = allLink.data.map((item: any) => {
                 return item.elementId;
-            })
-            console.log('columns:', columns);
-            console.log('elementIds:', elementIds);
+            });
+
             const headerSet = new Set();
             columns.forEach((arr: any) => {
                 if(arr.length){
@@ -294,11 +308,13 @@
                     }
                 }
             })
-            console.log('headerSet:', headerSet);
+
             modelTable.filterHeader = [...headerSet].map((item: any) => {
                 const data = { prop: item, label: item, value: item, name: item, type: 'input', editable: false };
                 return data;
             });
+
+            modelTable.filterHeader = [ { prop: 'elementId', label: 'elementId', value: 'elementId', name: 'elementId', type: 'input', editable: false }, { prop: 'category', label: '类别', value: 'category', name: 'category', type: 'input', editable: false }, { prop: 'type', label: '类型', value: 'type', name: 'type', type: 'input', editable: false }, ...modelTable.filterHeader ]
 
             // TODO: 目前wbs是预置的，没有id暂时使用静态id代替
             wbsContext.wbsId = 1;
@@ -307,7 +323,6 @@
                     const data = { elementIds: item, streamId: projectId.value, attributes: [...headerSet] };
                     return getAllElementProp(data);
                 }))
-                console.log('elementProp:', elementProp);
 
                 const tableData:any = [];
                 elementProp.map((item) => {
@@ -324,7 +339,6 @@
             treeData.value[index].children.push(part);
         });
         ($eventBus as any).on('table-add', (prop: any) => {
-            console.log('add data:', prop);
             const { data, index } = prop;
             const nodeId = wbsContext.nodeId;
             const children = treeData.value[index].children;
@@ -341,7 +355,6 @@
         });
         ($eventBus as any).on('table-put', (data: any) => {
             const id = data.id, value = data.value;
-            console.log('put data:', value, 'put id:', id, 'data:', data);
         });
     })
 </script>
