@@ -10,7 +10,3 @@
 .vjContextJs {
   z-index: 25 !important;
 }
-
-.el-tree {
-  --el-tree-node-hover-bg-color: #b9bfdd !important;
-}

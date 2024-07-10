@@ -184,7 +184,11 @@
           <div class="page-dialog-template-table">
             <ElAutoResizer>
               <template #default="{ height }">
-                <ElTable :data="attribute" empty-text="暂无数据，请导入字典属性" :height = "height">
+                <ElTable
+                  :data="attribute"
+                  empty-text="暂无数据，请导入字典属性"
+                  :height="height"
+                >
                   <ElTableColumn label="序号">
                     <template #default="scope">
                       <span>{{ scope.$index + 1 }}</span>
@@ -198,18 +202,18 @@
                   <ElTableColumn prop="parameters" label="参数组" />
                   <ElTableColumn label="操作">
                     <template #default="scope">
-                  <span
-                    class="cursor-pointer text-primary"
-                    @click="handleEditAttr(scope.row)"
-                  >
-                    编辑
-                  </span>
+                      <span
+                        class="cursor-pointer text-primary"
+                        @click="handleEditAttr(scope.row)"
+                      >
+                        编辑
+                      </span>
                       <span
                         class="cursor-pointer text-primary pl-2"
                         @click="handleDelAttr(scope.row.id)"
                       >
-                    删除
-                  </span>
+                        删除
+                      </span>
                     </template>
                   </ElTableColumn>
                 </ElTable>
@@ -552,12 +556,17 @@ const submitForm = async (formEl: FormInstance | undefined) => {
   if (res.code === 200) {
     const addId = res.msg.split(':')[1].trim()
     store.templateId = addId
+    store.templateSelect = { id: addId }
     active.value++
   }
 }
 
 emit.on(MessageType.SHOW_TEMPLATE_DIALOG, () => {
   active.value = 2
+})
+
+emit.on(MessageType.SHOW_TEMPLATE_DIALOG_0, () => {
+  active.value = 0
 })
 
 emit.on(MessageType.SHOW_META_DIALOG, () => {
@@ -608,9 +617,7 @@ emit.on(MessageType.REFRESH_ATTR, async () => {
   currentAttr.value = null
 })
 
-const handleAddItem = (props = []) => {
-
-}
+const handleAddItem = (props = []) => {}
 
 const handleDialog = () => {
   showAddDictDialog.value = true
@@ -664,7 +671,6 @@ watch(
     }
   }
 )
-
 
 watch(search, (newVal) => {
   if (newVal === '') {

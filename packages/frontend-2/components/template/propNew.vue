@@ -78,6 +78,7 @@
 <script setup lang="ts">
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
+
 const store = useAppStore()
 const { $eventBus } = useNuxtApp()
 
@@ -94,11 +95,29 @@ const projectDialog = ref()
 const paramDialog = ref()
 const paramPutDialog = ref()
 
-const templateInfo = ref({
-  position: '',
-  content: '',
-  name: '',
-  creator: '-'
+// const templateInfo =  ref({
+//   position: '',
+//   content: '',
+//   name: '',
+//   creator: '-'
+// })
+
+const templateInfo = computed(() => {
+  if (store.templateSelect) {
+    const detail = JSON.parse(store.templateSelect.detail || '{}')
+    return {
+      position: '',
+      content: detail.desc,
+      name: store.templateSelect.name,
+      creator: store.templateSelect.modifyUser
+    }
+  }
+  return {
+    position: '',
+    content: '',
+    name: '',
+    creator: ''
+  }
 })
 
 const handleMetaDialogShow = () => {
@@ -122,14 +141,14 @@ const handleProjectDialogShow = () => {
 const handleMenuDialog = () => {}
 
 onMounted(() => {
-  ;($eventBus as any).on('changeInfo', (val: any) => {
-    console.log('changeInfo val:', val)
-    templateInfo.value = val
-  })
-  ;($eventBus as any).on('template-change', ({ label }: { label: string }) => {
-    console.log('template change:', label)
-    templateInfo.value.position = label
-  })
+  // ;($eventBus as any).on('changeInfo', (val: any) => {
+  //   console.log('changeInfo val:', val)
+  //   templateInfo.value = val
+  // })
+  // ;($eventBus as any).on('template-change', ({ label }: { label: string }) => {
+  //   console.log('template change:', label)
+  //   templateInfo.value.position = label
+  // })
 })
 </script>
 <style lang="scss" scoped>

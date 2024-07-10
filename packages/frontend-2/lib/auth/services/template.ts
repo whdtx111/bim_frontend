@@ -126,3 +126,10 @@ export async function componentTree(params: { streamId: string }) {
   const res = await fetchService.get<TData>(url, params)
   return res
 }
+
+//根据构件id获取构件属性
+export async function parameterById(params: { id: string; streamId: string }) {
+  const url = `/bff/psql/parameterById`
+  const res = await fetchService.get<TData>(url, params)
+  return res
+}

@@ -314,6 +314,7 @@
     const input = ref();
     const multipleTable = ref();
     const formRef = ref<FormInstance>();
+
     // 记录需要修改的表格单元格的行数及列数,并将初始值设置为边界外的值
     const editPosition = ref<Position>({
         row: -1,
@@ -328,8 +329,6 @@
     const showTable = ref<boolean>(false);
     // 是否处于编辑状态
     const isEdit = ref<boolean>(false);
-    // 总行数
-    const rowCount = ref<number>(0);
     // 被选中的行数
     const activeRow = ref<number>(-1);
     // 被选中的列数
@@ -392,7 +391,7 @@
     // 单元行下移一行
     const moveBottom = () => {
         const row = activeRow.value;
-        if(row < rowCount.value - 1 && row >= 0){
+        if(row < tableData.tableList.length - 1 && row >= 0){
             const tmp = tableData.tableList[row];
             tableData.tableList[row] = tableData.tableList[row + 1];
             tableData.tableList[row + 1] = tmp;

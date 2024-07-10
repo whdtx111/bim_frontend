@@ -2,12 +2,13 @@
   <div class="select-none page-mine-tree">
     <slot name="header"></slot>
     <ElTree
-      ref="tree"
+      ref="treeRef"
       v-bind="$attrs"
       :data="treeData"
       draggable
       default-expand-all
       node-key="id"
+      :highlight-current="true"
       @node-drag-end="handleDrop"
       @node-click="handleClick"
     >
@@ -174,12 +175,20 @@ import {
 import type { DragEvents } from 'element-plus/es/components/tree/src/model/useDragNode'
 import type { NodeDropType } from 'element-plus/es/components/tree/src/tree.type'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
+import { ElTree } from 'element-plus'
 const { activeUser } = useActiveUser()
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 
 const store = useAppStore()
 const route = useRoute()
+
+const currentSelectTemplate = computed(() => {
+  if (store.templateSelect) {
+    return [store.templateSelect.id]
+  }
+  return []
+})
 
 const isRightClickNode = ref(true)
 const props = defineProps<{ data: Tree[]; icons: string[] }>()
@@ -198,7 +207,7 @@ type Action = 'add' | 'rename' | 'move' | 'delete'
 
 const treeData = ref<Tree[]>([])
 const form = ref<FormInstance>()
-const tree = ref()
+const treeRef = ref<InstanceType<typeof ElTree>>()
 
 const actionTitle = {
   add: '新增',
@@ -325,6 +334,10 @@ const handleAction = {
     action.value = 'add'
     visible.value = true
   },
+  //新建模板
+  addTemplate() {
+    emit.emit(MessageType.SHOW_TEMPLATE_DIALOG_0)
+  },
   // 重命名树节点
   rename() {
     action.value = 'rename'
@@ -406,7 +419,8 @@ const handleDialogClose = () => {
 }
 
 const treeList = [
-  { title: '新增', cb: handleAction.add },
+  { title: '新增目录', cb: handleAction.add },
+  { title: '新增模板', cb: handleAction.addTemplate },
   { title: '重命名', cb: handleAction.rename },
   { title: '移动', cb: handleAction.move },
   { title: '删除', cb: handleAction.delete }
@@ -432,13 +446,12 @@ const refreshTree = async () => {
     sortTreeByRanknum(tree)
     treeData.value = tree
   }
-
-  //TODO: 测试一下 bff 接口
-  await elementsData({
-    streamId: '20bfdd8d1d',
-    elementIds: ['977421', '977413', '768442'],
-    attributes: ['宽度', '体积', '族']
-  })
+  //如果有选中 设置为默认选中
+  if (store.templateSelect) {
+    nextTick(() => {
+      treeRef.value.setCurrentKey(store.templateSelect.id)
+    })
+  }
 }
 
 onMounted(async () => {

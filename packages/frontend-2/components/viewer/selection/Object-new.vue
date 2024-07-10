@@ -17,8 +17,8 @@
           class="w-6 dark:invert ml-1 mr-2"
         />
         <span
-          :class="headerClasses"
           v-if="(props.root || props.modifiedSibling) && isModifiedQuery.modified"
+          :class="headerClasses"
         >
           {{ isModifiedQuery.isNew ? '(新)' : '(旧)' }}
         </span>
@@ -145,6 +145,8 @@ import { ChevronDownIcon } from '@heroicons/vue/24/solid'
 import { SpeckleObject } from '~~/lib/common/helpers/sceneExplorer'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { getHeaderAndSubheaderForSpeckleObject } from '~~/lib/object-sidebar/helpers'
+import { parameterById } from '~~/lib/auth/services/template'
+const route = useRoute()
 const {
   ui: {
     diff: { result, enabled: diffEnabled }
@@ -162,6 +164,19 @@ const props = withDefaults(
   }>(),
   { debug: false, unfold: false, root: false, modifiedSibling: false }
 )
+const parameters = ref()
+
+onMounted(async () => {
+  //这里手动给objects 请求 parameters属性
+  //老子就是手动改props了怎么了 艹
+  const parametersRes = await parameterById({
+    id: props.object.id,
+    streamId: route.params.id
+  })
+  if (parametersRes.code === 200) {
+    parameters.value = parametersRes.data
+  }
+})
 
 const headerAndSubheader = computed(() => {
   return getHeaderAndSubheaderForSpeckleObject(props.object)
@@ -269,17 +284,23 @@ const keyValuePairs = computed(() => {
       })
     }
     return kvps
+  } else {
+    insertKvp(kvps, props.object)
+    insertKvp(kvps, parameters.value)
+    return kvps
   }
+})
 
-  const objectKeys = Object.keys(props.object)
+const insertKvp = (kvps, object) => {
+  const objectKeys = Object.keys(object)
   for (const key of objectKeys) {
     if (ignoredProps.includes(key)) continue
-    const type = Array.isArray(props.object[key]) ? 'array' : typeof props.object[key]
+    const type = Array.isArray(object[key]) ? 'array' : typeof object[key]
     let innerType = null
     let arrayLength = null
     let arrayPreview = null
     if (type === 'array') {
-      const arr = props.object[key] as unknown[]
+      const arr = object[key] as unknown[]
       arrayLength = arr.length
       if (arr.length > 0) {
         innerType = Array.isArray(arr[0]) ? 'array' : typeof arr[0]
@@ -293,20 +314,22 @@ const keyValuePairs = computed(() => {
       innerType,
       arrayLength,
       arrayPreview,
-      value: props.object[key]
+      value: object[key]
     })
   }
-
-  return kvps
-})
+}
 
 const categorisedValuePairs = computed(() => {
   return {
     primitives: keyValuePairs.value.filter(
-      (item) => item.type !== 'object' && item.type !== 'array' && item.value !== null && !['speckleType', 'speckle_type'].includes(item.key as string)
+      (item) =>
+        item.type !== 'object' &&
+        item.type !== 'array' &&
+        item.value !== null &&
+        !['speckleType', 'speckle_type'].includes(item.key as string)
     ),
     objects: keyValuePairs.value.filter(
-      (item) => item.type === 'object' && item.value !== null 
+      (item) => item.type === 'object' && item.value !== null
     ),
     nonPrimitiveArrays: keyValuePairs.value.filter(
       (item) =>
@@ -318,7 +341,7 @@ const categorisedValuePairs = computed(() => {
       (item) =>
         item.type === 'array' &&
         item.value !== null &&
-        !(item.innerType === 'object' || item.innerType === 'array') 
+        !(item.innerType === 'object' || item.innerType === 'array')
     ),
     nulls: keyValuePairs.value.filter((item) => item.value === null)
   }
