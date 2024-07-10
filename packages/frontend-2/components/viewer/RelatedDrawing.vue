@@ -167,7 +167,6 @@ const handleNext = () => {
   if(current === 2){
     handleGetTwoPointPosition()
     handleComplete()
-    viewer.cameraController.setViewCanonical('top', true)
   }
   if(current === 3){
     const map = vjData.value.map
@@ -187,10 +186,14 @@ const handleRemovePoint = () => {
 }
 //清除模型选点
 const handleRemovePointModel = () => {
+  viewer.diagramModelLinkage.clearPoint()
+}
+
+const handleToggleModel = () => {
   if(viewer.diagramModelLinkage.enabled){
     viewer.diagramModelLinkage.toggle()
-    viewer.diagramModelLinkage.clearPoint()
   }
+  handleRemovePointModel()
 }
 
 //获取图纸2个选点位置和模型对应
@@ -216,11 +219,9 @@ const handleGetTwoPointPosition = () => {
 
 const handleComplete = () => {
   handleClose()
-  steps.value = {
-    ...unref(steps),
-    current: 0,
-    cutDirection: '',
-  }
+  handleRemovePoint()
+  handleRemovePointModel()
+  handleInitView()
   ElMessage({
     message:'操作成功',
     type: 'success'
@@ -242,6 +243,10 @@ const handleOpen = () => {
   handleInit()
 }
 
+const handleInitView = () => {
+  viewer.cameraController.setViewCanonical('top', true)
+}
+
 const handleInit = () => {
   steps.value = {
     ...unref(steps),
@@ -249,8 +254,8 @@ const handleInit = () => {
     cutDirection: '',
   }
   handleRemovePoint()
-  handleRemovePointModel()
-  viewer.cameraController.setViewCanonical('top', true)
+  handleToggleModel()
+  handleInitView()
 }
 
 onUnmounted(()=>{
