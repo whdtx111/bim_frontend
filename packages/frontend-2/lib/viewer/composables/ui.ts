@@ -67,7 +67,6 @@ export function useCameraUtilities() {
 
   const zoomExtentsOrSelection = () => {
     const ids = selectedObjects.value.map((o) => o.id).filter(isNonNullable)
-
     if (ids.length > 0) {
       return instance.zoom(ids)
     }

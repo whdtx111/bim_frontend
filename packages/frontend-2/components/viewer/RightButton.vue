@@ -41,6 +41,8 @@ import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
 import { hexToAlpha } from '~~/lib/viewer/helpers/comments'
 import { flashPos } from '~~/lib/vjmap/utils/map'
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
+
 const tourStage = useTourStageState()
 
 // 左边对象key
@@ -49,6 +51,7 @@ const leftKey = {
   ISOLATEFOBJECT: 'ISOLATEFOBJECT',
   RESETEVERYTHING: 'RESETEVERYTHING',
   FOCUSOBJECT: 'FOCUSOBJECT',
+  FOCUSTREE: 'FOCUSTREE',
   RESETOBJECT: 'RESETOBJECT',
   SHOWCOLORPICKER: 'SHOWCOLORPICKER',
   FOCUSINDWG: 'FOCUSINDWG'
@@ -89,6 +92,12 @@ const data = [
     rigClick: ''
   },
   {
+    leftTitle: '联动到结构树',
+    leftClick: leftKey.FOCUSTREE,
+    rigTitle: '',
+    rigClick: ''
+  },
+  {
     leftTitle: '聚焦到选中物体图纸',
     leftClick: leftKey.FOCUSINDWG,
     rigTitle: '',
@@ -109,11 +118,14 @@ const data = [
 ]
 
 const filteredData = computed(() => {
-  if (tourStage.value.isShowDWG) {
-    return data // 显示所有数据
-  } else {
-    return data.filter((item) => item.leftClick !== 'FOCUSINDWG') // 过滤掉不需要显示的数据项
+  let res = data
+  if (!tourStage.value.isShowDWG) {
+    res = res.filter((item) => item.leftClick !== 'FOCUSINDWG')
   }
+  if (!tourStage.value.isStructure) {
+    res = res.filter((item) => item.leftClick !== 'FOCUSTREE')
+  }
+  return res
 })
 
 const {
@@ -198,9 +210,11 @@ const leftClick = (key: string) => {
     case leftKey.FOCUSOBJECT:
       focusObject()
       break
+    case leftKey.FOCUSTREE:
+      focusTree()
+      break
     case leftKey.FOCUSINDWG:
       focusInDwg()
-
       break
     case leftKey.RESETOBJECT:
       instance.selection.resetObject()
@@ -212,6 +226,10 @@ const leftClick = (key: string) => {
     default:
       console.log('未匹配事件')
   }
+}
+// 聚焦到结构树
+const focusTree = () => {
+  emit.emit(MessageType.FOCUS_TREE)
 }
 
 // 显示构件

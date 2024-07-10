@@ -308,8 +308,9 @@ const insertKvp = (kvps, object) => {
         if (arr.length > 10) arrayPreview += ' ...' // in case truncate doesn't hit
       }
     }
+    const keyValue = object[key] && object[key].name ? object[key].name : key
     kvps.push({
-      key,
+      key: keyValue,
       type,
       innerType,
       arrayLength,

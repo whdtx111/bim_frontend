@@ -56,7 +56,7 @@ const loading = ref(false)
 const isSelected = ref()
 
 watch(resourceItems, () => {
-  getList()
+  // getList()
 })
 
 const setSelection = (item: any) => {

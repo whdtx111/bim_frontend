@@ -30,16 +30,16 @@
           <span class="color-label">背景改色</span>
           <ElColorPicker v-model="backgroundColor" @change="switchBackgroundColor" />
         </div>
-        <div v-show = "isMapModelRelated" class = "control-btn">
-            <div class = "cut">
-              <span class="text">剖切效果</span>
-              <span>
-                <ElSwitch v-model = "isCut" @change = "handleCutChange"></ElSwitch>
-              </span>
-            </div>
-            <div class="reset-related">
-                <ElButton type = "text" @click = "handleResetRelated">重置关联</ElButton>
-            </div>
+        <div v-show="isMapModelRelated" class="control-btn">
+          <div class="cut">
+            <span class="text">剖切效果</span>
+            <span>
+              <ElSwitch v-model="isCut" @change="handleCutChange"></ElSwitch>
+            </span>
+          </div>
+          <div class="reset-related">
+            <ElButton type="text" @click="handleResetRelated">重置关联</ElButton>
+          </div>
         </div>
       </div>
       <div v-if="!props.mapId" class="dwg-resizer" @mousedown="startResize"></div>
@@ -97,7 +97,7 @@ const route = useRoute()
 
 provide('getMap', () => map.value)
 
-const emits = defineEmits(['unRelatedPop','init'])
+const emits = defineEmits(['unRelatedPop', 'init'])
 const props = defineProps({
   mapId: {
     type: String,
@@ -189,25 +189,25 @@ const reFreshDwgList = async () => {
   const modelIds = modelString.split(',')
   //pinia的本地存储有问题  先每次拉取吧
   const list = await dwgList({ projectId })
-  const projectDwgList = modelIds.includes('all') ? list.data : list.data
-    .filter((x) => {
-      if (x.objectId && x.objectId.length > 0) {
-        for (const modelId of modelIds) {
-          if (x.objectId.includes(modelId)) {
-            return true
+  const projectDwgList = modelIds.includes('all')
+    ? list.data
+    : list.data.filter((x) => {
+        if (x.objectId && x.objectId.length > 0) {
+          for (const modelId of modelIds) {
+            if (x.objectId.includes(modelId)) {
+              return true
+            }
           }
         }
-      }
-      return false
-    })
-  app.projectDwgList = projectDwgList
-    .map((item) => {
-      return {
-        label: item.name,
-        value: item.mapId,
-        detail: item.detail
-      }
-    })
+        return false
+      })
+  app.projectDwgList = projectDwgList.map((item) => {
+    return {
+      label: item.name,
+      value: item.mapId,
+      detail: item.detail
+    }
+  })
   if (app.projectDwgList.length === 0) {
     selectedOption.value = null
     if (map.value) {
@@ -235,7 +235,9 @@ const initVj = async () => {
     accessToken: app.accessToken,
     exampleMapId: selectedOption.value
   }
-
+  if (!env.exampleMapId) {
+    return
+  }
   app.curProjectId = projectId
   app.setCurMapIdVer(env.exampleMapId)
 
@@ -274,8 +276,7 @@ const initVj = async () => {
   await newMap.onLoad()
 
   //地图点击监听
- // handleMapClick(newMap)
-
+  // handleMapClick(newMap)
 
   const popup = new vjmap.Popup({ offset: 15 })
 
@@ -312,11 +313,13 @@ const initVj = async () => {
             if (sp_objId) {
               viewer.zoom([sp_objId])
               setSelectionFromObjectIds([sp_objId])
-            }else{
-              if(!unref(isMapModelRelated)){
+            } else {
+              if (!unref(isMapModelRelated)) {
                 emits('unRelatedPop')
-              }else{
-                viewer.diagramModelLinkage.recevieV2ToZoom(newMap.fromLngLat(event.lngLat))
+              } else {
+                viewer.diagramModelLinkage.recevieV2ToZoom(
+                  newMap.fromLngLat(event.lngLat)
+                )
               }
             }
           }
@@ -433,17 +436,20 @@ const handleMapClick = (newMap) => {
 
     if (newMap.getMarkers().length === 2) {
       const [point1, point2] = newMap.getMarkers()
-      viewer.diagramModelLinkage.receiveV2FromVjmap(newMap.fromLngLat(point1.getLngLat()), newMap.fromLngLat(point2.getLngLat()))
+      viewer.diagramModelLinkage.receiveV2FromVjmap(
+        newMap.fromLngLat(point1.getLngLat()),
+        newMap.fromLngLat(point2.getLngLat())
+      )
     }
   })
 }
 
-const handleExportPdf =async ({map,svc}) => {
+const handleExportPdf = async ({ map, svc }) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  const res = await vjcommon.exportDwg(map, map.getDrawLayer());
-  const result = await svc.execCommand("exportPdf",{}, res.mapid, res.version, true);
+  const res = await vjcommon.exportDwg(map, map.getDrawLayer())
+  const result = await svc.execCommand('exportPdf', {}, res.mapid, res.version, true)
   // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
-  const pdfUrl = svc.baseUrl() + result.path + "?token=" + svc.accessToken;
+  const pdfUrl = svc.baseUrl() + result.path + '?token=' + svc.accessToken
   await handleLoadPdf(pdfUrl)
 }
 
@@ -456,31 +462,37 @@ const handleLoadPdf = async (pdfUrl) => {
   ).href
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  pdfjs.getDocument(pdfUrl).promise.then(pdf => {
-    handleGetPdfPage(pdf)
-  }).catch(error => {
-    console.error(error);
-  });
+  pdfjs
+    .getDocument(pdfUrl)
+    .promise.then((pdf) => {
+      handleGetPdfPage(pdf)
+    })
+    .catch((error) => {
+      console.error(error)
+    })
 }
 
 //获取 PDF 页面
-const handleGetPdfPage = (pdf,pageNum = 1) => {
-  pdf.getPage(pageNum).then(page => {
-    handleRenderPdfToCanvas(page)
-  }).catch(error => {
-    console.error(error);
-  });
+const handleGetPdfPage = (pdf, pageNum = 1) => {
+  pdf
+    .getPage(pageNum)
+    .then((page) => {
+      handleRenderPdfToCanvas(page)
+    })
+    .catch((error) => {
+      console.error(error)
+    })
 }
 
 //渲染 PDF 页面到 Canvas
 const handleRenderPdfToCanvas = (page) => {
-  const canvas = document.createElement('canvas');
-  const context = canvas.getContext('2d');
-  const viewport = page.getViewport({ scale: 1.5 }); // 缩放比例可根据需求调整
-  canvas.width = viewport.width;
-  canvas.height = viewport.height;
+  const canvas = document.createElement('canvas')
+  const context = canvas.getContext('2d')
+  const viewport = page.getViewport({ scale: 1.5 }) // 缩放比例可根据需求调整
+  canvas.width = viewport.width
+  canvas.height = viewport.height
 
- /* // 导出图片前设置透明度
+  /* // 导出图片前设置透明度
   const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
   for (let i = 0; i < imageData.data.length; i += 4) {
     imageData.data[i + 3] = imageData.data[i + 3] * 0.4; // 设置透明度
@@ -491,72 +503,80 @@ const handleRenderPdfToCanvas = (page) => {
   const renderContext = {
     canvasContext: context,
     viewport
-  };
+  }
 
-  page.render(renderContext).promise.then(() => {
-    handleCanvasToImage(canvas)
-  }).catch(error => {
-    console.error(error);
-  });
+  page
+    .render(renderContext)
+    .promise.then(() => {
+      handleCanvasToImage(canvas)
+    })
+    .catch((error) => {
+      console.error(error)
+    })
 }
 
 //将 Canvas 转换成图片
 const handleCanvasToImage = (canvas) => {
-  const imageDataURL = canvas.toDataURL('image/png');
-  const image = new Image();
-  image.src = imageDataURL;
-  document.body.appendChild(image);
-  debugger;
+  const imageDataURL = canvas.toDataURL('image/png')
+  const image = new Image()
+  image.src = imageDataURL
+  document.body.appendChild(image)
+  // debugger
 }
 
-
-const handleDrawPoint = async ({map}) => {
-  const opts = vjmap.cloneDeep(vjmap.Draw.defaultOptions());
-  opts.isActionDrawMode = true;   // 按钮都隐藏，界面用自己的
-  const snapObj = {};
+const handleDrawPoint = async ({ map }) => {
+  const opts = vjmap.cloneDeep(vjmap.Draw.defaultOptions())
+  opts.isActionDrawMode = true // 按钮都隐藏，界面用自己的
+  const snapObj = {}
   // 如果是为cad为底图，则可以捕捉dwg图上的点
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  await vjcommon.getMapSnapPoints(map, snapObj);
-  const draw = map.getDrawLayer();
+  await vjcommon.getMapSnapPoints(map, snapObj)
+  const draw = map.getDrawLayer()
   const getDrawOptions = () => {
-    const mapSnapFeatures = snapObj.features;
-    let drawFeatures = [];
+    const mapSnapFeatures = snapObj.features
+    let drawFeatures = []
     if (typeof draw !== 'undefined') {
-      drawFeatures = draw.getAll().features;
+      drawFeatures = draw.getAll().features
     }
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return {
       ...opts,
       snap: true, // 是否启用捕捉节点
-      guides: true,// 是否启用捕捉网格
+      guides: true, // 是否启用捕捉网格
       api: {
         getSnapFeatures: {
           ...snapObj,
-          features: [
-            ...mapSnapFeatures,
-            ...drawFeatures
-          ]
+          features: [...mapSnapFeatures, ...drawFeatures]
         } //捕捉地图上的数据点 要捕捉的数据项在后面，通过属性features赋值
       }
     }
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  await vjcommon.drawPoint(map, draw, {...getDrawOptions()},{
-      "color_inactive": "#00ffff",// 编辑模式活动状态下点的颜色
-      "color_static": '#00ffff',// 预览模式活动状态下点的颜色
-      "radius_inactive": 5,// 编辑模式活动状态下点的半径
-      "radius_static": 5 // 预览模式活动状态下点的半径
-  });
+  await vjcommon.drawPoint(
+    map,
+    draw,
+    { ...getDrawOptions() },
+    {
+      color_inactive: '#00ffff', // 编辑模式活动状态下点的颜色
+      color_static: '#00ffff', // 预览模式活动状态下点的颜色
+      radius_inactive: 5, // 编辑模式活动状态下点的半径
+      radius_static: 5 // 预览模式活动状态下点的半径
+    }
+  )
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  await vjcommon.drawPoint(map, draw, {...getDrawOptions()},{
-    "color_inactive": "#00ffff",// 编辑模式活动状态下点的颜色
-    "color_static": '#00ffff',// 预览模式活动状态下点的颜色
-    "radius_inactive": 5,// 编辑模式活动状态下点的半径
-    "radius_static": 5 // 预览模式活动状态下点的半径
-  });
+  await vjcommon.drawPoint(
+    map,
+    draw,
+    { ...getDrawOptions() },
+    {
+      color_inactive: '#00ffff', // 编辑模式活动状态下点的颜色
+      color_static: '#00ffff', // 预览模式活动状态下点的颜色
+      radius_inactive: 5, // 编辑模式活动状态下点的半径
+      radius_static: 5 // 预览模式活动状态下点的半径
+    }
+  )
 }
-
 
 onMounted(async () => {
   await reFreshDwgList()
@@ -648,7 +668,7 @@ defineExpose({
 })
 </script>
 
-<style scoped lang = "scss">
+<style scoped lang="scss">
 #map-container {
   height: calc(100vh - 6rem);
   margin-top: 6rem;
@@ -673,7 +693,7 @@ defineExpose({
   z-index: 990;
 }
 
-.control-btn{
+.control-btn {
   position: absolute;
   background-color: white;
   border-radius: 4px;
@@ -684,11 +704,11 @@ defineExpose({
   display: flex;
   justify-content: center;
   padding-left: 10px;
-  width : 176px;
-  gap : 12px;
-  .cut{
+  width: 176px;
+  gap: 12px;
+  .cut {
     display: flex;
-    align-items : center;
+    align-items: center;
     gap: 4px;
   }
 }

@@ -265,42 +265,52 @@ const modelNames = computed(() => {
 })
 
 const selectedIds = ref([] as string[])
-// watch(
-//   selectedIds,
-//   () => {
-//     console.log('selectedIds watch toggle')
 
-//     setSelectionFromObjectIds(selectedIds.value)
-//   },
-//   { immediate: true }
-// )
-
-watch(
-  selectedObjects,
-  () => {
-    if (selectedObjects.value && selectedObjects.value.length > 0) {
-      const id = selectedObjects.value[selectedObjects.value.length - 1].id as string
-      const nodeId = elemntList[id] ? elemntList[id].id : null
-      if (nodeId) {
-        treeRef.value?.setCurrentKey(nodeId)
-        nextTick().then(() => {
-          setTimeout(() => {
-            const node = document.querySelector(`[data-key="${nodeId}"]`)
-            if (node) {
-              node.scrollIntoView({ block: 'center', behavior: 'smooth' }) // 通过scrollIntoView方法将对应的dom元素定位到可见区域 【block: 'center'】这个属性是在垂直方向居中显示
-            }
-          }, 500)
-        })
-        console.log('selectedObjects watch toggle')
-        selectedIds.value = selectedObjects.value.map((o) => o.id).filter(isNonNullable)
-      } else {
-        //TODO: 先保留这个debug
-        console.log('id为:  ' + id + '  的元素在结构树中不存在')
-      }
+emit.on(MessageType.FOCUS_TREE, () => {
+  if (selectedObjects.value && selectedObjects.value.length > 0) {
+    const id = selectedObjects.value[selectedObjects.value.length - 1].id as string
+    const nodeId = elemntList[id] ? elemntList[id].id : null
+    if (nodeId) {
+      treeRef.value?.setCurrentKey(nodeId)
+      nextTick().then(() => {
+        setTimeout(() => {
+          const node = document.querySelector(`[data-key="${nodeId}"]`)
+          if (node) {
+            node.scrollIntoView({ block: 'center', behavior: 'smooth' }) // 通过scrollIntoView方法将对应的dom元素定位到可见区域 【block: 'center'】这个属性是在垂直方向居中显示
+          }
+        }, 500)
+      })
+      selectedIds.value = selectedObjects.value.map((o) => o.id).filter(isNonNullable)
     }
-  },
-  { immediate: true, flush: 'sync' }
-)
+  }
+})
+
+// watch(
+//   selectedObjects,
+//   () => {
+//     if (selectedObjects.value && selectedObjects.value.length > 0) {
+//       const id = selectedObjects.value[selectedObjects.value.length - 1].id as string
+//       const nodeId = elemntList[id] ? elemntList[id].id : null
+//       if (nodeId) {
+//         treeRef.value?.setCurrentKey(nodeId)
+//         nextTick().then(() => {
+//           setTimeout(() => {
+//             const node = document.querySelector(`[data-key="${nodeId}"]`)
+//             if (node) {
+//               node.scrollIntoView({ block: 'center', behavior: 'smooth' }) // 通过scrollIntoView方法将对应的dom元素定位到可见区域 【block: 'center'】这个属性是在垂直方向居中显示
+//             }
+//           }, 500)
+//         })
+//         // console.log('selectedObjects watch toggle')
+//         selectedIds.value = selectedObjects.value.map((o) => o.id).filter(isNonNullable)
+//       } else {
+//         //TODO: 先保留这个debug
+//         // console.log('id为:  ' + id + '  的元素在结构树中不存在')
+//       }
+//     }
+//   },
+//   { immediate: true, flush: 'sync' }
+// )
 
 watch(filterText, (val) => {
   treeRef.value?.filter(val)
