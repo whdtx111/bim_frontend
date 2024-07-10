@@ -417,9 +417,13 @@ const runScaleCommand = (newMap, action) => {
   if (app.isScaleSet()) {
     runMeasureCmd(newMap, action)
   } else {
-    showConfirm('请先手动标定单位再进行测量', `未标定单位`, '去标定').then(() => {
-      runMeasureCmd(newMap, 'calibration')
-    })
+    showConfirm('请先手动标定单位再进行测量', `未标定单位`, '去标定')
+      .then(() => {
+        runMeasureCmd(newMap, 'calibration')
+      })
+      .catch(() => {
+        console.log('cancel')
+      })
   }
 }
 const handleResetRelated = () => {

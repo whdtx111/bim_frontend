@@ -286,7 +286,9 @@ const keyValuePairs = computed(() => {
     return kvps
   } else {
     insertKvp(kvps, props.object)
-    insertKvp(kvps, parameters.value)
+    if (parameters.value) {
+      insertKvp(kvps, parameters.value)
+    }
     return kvps
   }
 })
