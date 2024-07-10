@@ -130,9 +130,7 @@ const switchMap = async (one) => {
   }
 }
 
-const switchBackgroundColor = (color) => {
-  console.log(backgroundColor.value)
-}
+const switchBackgroundColor = (color) => {}
 
 const LinkageData = async (svc) => {
   //拉取所有的xdata
@@ -301,7 +299,6 @@ const initVj = async () => {
   })
   drawTool.value = useDrawTool(newMap)
   newMap.setMenu((event) => {
-    console.log('indexEvent', event.originalEvent)
     return new vjmap.ContextMenu({
       event: event.originalEvent,
       theme: 'light', //light
@@ -362,7 +359,11 @@ const initVj = async () => {
             {
               label: '测量距离',
               onClick: () => {
-                runMeasureCmd(newMap, 'measureDist')
+                if (app.isScaleSet()) {
+                  runMeasureCmd(newMap, 'measureDist')
+                } else {
+                  showError('请先进行单位标定再做测量')
+                }
               }
             },
             {
@@ -432,7 +433,6 @@ const handleMapClick = (newMap) => {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       marker.setLngLat(lngLat).addTo(newMap)
     }
-    console.log('map.getMarkers()', newMap.getMarkers())
 
     if (newMap.getMarkers().length === 2) {
       const [point1, point2] = newMap.getMarkers()

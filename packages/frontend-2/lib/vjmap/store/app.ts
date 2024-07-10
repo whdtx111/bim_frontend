@@ -142,6 +142,16 @@ export const useAppStore = defineStore(APP_ID_KEY, {
         })
       }
     },
+    //判断是否标定
+    isScaleSet() {
+      const item = this.projectDwgList.find((item) => item.value === this.curMapId)
+      if (item && item.detail) {
+        if (item.detail.hasOwnProperty('scale')) {
+          return true
+        }
+      }
+      return false
+    },
     saveViewPort(viewInfo: ViewPortInfo) {
       const key = `${viewInfo.mapId}_${viewInfo.version}`
       const viewPorts = this.myViewPorts as any
