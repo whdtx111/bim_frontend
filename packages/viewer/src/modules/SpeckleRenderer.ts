@@ -19,8 +19,14 @@ import {
   sRGBEncoding,
   Texture,
   Vector3,
-  VSMShadowMap
+  VSMShadowMap,
+  MeshBasicMaterial,
+  RingGeometry,
+  DoubleSide,
+  LineBasicMaterial
 } from 'three'
+import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry'
+import { FontLoader } from 'three/examples/jsm/loaders/FontLoader'
 import { Batch, GeometryType } from './batching/Batch'
 import Batcher from './batching/Batcher'
 import { Geometry } from './converter/Geometry'
@@ -1200,5 +1206,70 @@ export default class SpeckleRenderer {
         pass.enableLayer(layer, value)
       })
     })
+  }
+
+  public drawAxisNumber() {
+    const line = window['_app'].lineRvs
+    if (!line) return
+    const ftloader = new FontLoader()
+    const opts = {
+      size: 1,
+      height: 0.01,
+      bevelSize: 3,
+      bevelEnabled: false,
+      steps: 7,
+      font: '',
+      bevelThickness: 1
+    }
+
+    const drawBox = new Group()
+
+    line.forEach((item, index) => {
+      const point = item.renderData.geometry.attributes.POSITION
+      const point1 = new Vector3(point[0], point[1], point[2])
+      const point2 = new Vector3(point[3], point[4], point[5])
+      const lineVecter = point1.clone().sub(point2)
+      lineVecter.multiplyScalar(0.1)
+      const _resPoint1 = point1.clone().add(lineVecter)
+      const _resPoint2 = point2.clone().sub(lineVecter)
+      const display1 = new Group()
+      const display2 = new Group()
+      drawBox.add(display1)
+      drawBox.add(display2)
+      ftloader.load('/fonts/PingFang_SC_Regular.json', (font) => {
+        const txtGeo = new TextGeometry(`${index + 1}`, { ...opts, font })
+        txtGeo.center()
+        const textMesh1 = new Mesh(txtGeo, new MeshBasicMaterial({ color: '#047efb' }))
+        const textMesh2 = textMesh1.clone()
+
+        const box = new Box3()
+        box.setFromObject(textMesh1)
+        const size = new Vector3()
+        box.getSize(size)
+
+        txtGeo.computeBoundingBox()
+        txtGeo.computeBoundingSphere()
+
+        const redius = txtGeo.boundingSphere.radius
+        const ringGeometry = new RingGeometry(redius * 1.1, redius * 1.2, 32, 1)
+        const material = new MeshBasicMaterial({ color: 0x047efb, side: DoubleSide })
+        const ring1 = new Mesh(ringGeometry, material)
+        const ring2 = ring1.clone()
+        display1.position.set(_resPoint1.x, _resPoint1.y, _resPoint1.z)
+        display2.position.set(_resPoint2.x, _resPoint2.y, _resPoint2.z)
+
+        display1.add(textMesh1)
+        display2.add(textMesh2)
+        display1.add(ring1)
+        display2.add(ring2)
+        ring1.layers.set(ObjectLayers.PROPS)
+        ring2.layers.set(ObjectLayers.PROPS)
+        textMesh1.layers.set(ObjectLayers.PROPS)
+        textMesh2.layers.set(ObjectLayers.PROPS)
+      })
+    })
+
+    this.viewer.getRenderer().scene.add(drawBox)
+    this.viewer.requestRender()
   }
 }

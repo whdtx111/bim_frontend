@@ -60,6 +60,8 @@ export default class LineBatch implements Batch {
     this.id = id
     this.subtreeId = subtreeId
     this.renderViews = renderViews
+    console.log(id, subtreeId, renderViews)
+    window['_app'].lineRvs = renderViews
   }
 
   public get renderObject(): Object3D {

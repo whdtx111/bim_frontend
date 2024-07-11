@@ -292,6 +292,7 @@ export class SectionOutlines extends Extension {
     clipOutline.geometry.attributes['instanceEndLow'].needsUpdate = true
     clipOutline.geometry.computeBoundingBox()
     clipOutline.geometry.computeBoundingSphere()
+    console.log(clipOutline)
   }
 
   private createPlaneOutline(planeId: string): PlaneOutline {
@@ -319,8 +320,6 @@ export class SectionOutlines extends Extension {
     material.linewidth = 2
     material.worldUnits = false
     material.resolution = new Vector2(1513, 1306)
-
-    console.log(lineGeometry)
 
     const clipOutline = new LineSegments2(lineGeometry, material)
     clipOutline.name = `${planeId}-outline`

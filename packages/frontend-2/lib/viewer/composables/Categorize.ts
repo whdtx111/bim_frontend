@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2024-06-19 10:29:32
+ * @lastTime : 2024-07-05 17:22:57
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -25,7 +25,8 @@ import {
   Matrix4,
   BoxGeometry,
   Mesh,
-  MeshBasicMaterial
+  MeshBasicMaterial,
+  LineBasicMaterial
 } from 'three'
 import { rectpack, categoryPack } from '~~/lib/common/helpers/rectPack'
 
@@ -183,7 +184,7 @@ export class Categorize extends Extension {
         const box = new Box3().setFromObject(textMesh)
         const size = new Vector3()
         box.getSize(size)
-
+        txtGeo.computeBoundingBox()
         const scale = item.width / size.x > 1 ? 1 : item.width / size.x
         textMesh.scale.set(scale, scale, scale)
         textMesh.position.set(
@@ -193,6 +194,19 @@ export class Categorize extends Extension {
         )
         textMesh.rotation.set(0, 0, Math.PI)
         textMesh.layers.set(ObjectLayers.PROPS)
+
+        const textBox = new Box3()
+        textBox.setFromObject(textMesh)
+        const textSize = new Vector3()
+        box.getSize(textSize)
+        const boxHelper = new Box3Helper(txtGeo.boundingBox)
+        boxHelper.material = new LineBasicMaterial({
+          color: 0x0a66ff,
+          opacity: 0.4
+        })
+        boxHelper.layers.set(ObjectLayers.PROPS)
+        this.viewer.getRenderer().scene.add(boxHelper)
+
         this.viewer.getRenderer().scene.add(textMesh)
         this.frameList.push(textMesh)
       })

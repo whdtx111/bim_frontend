@@ -25,8 +25,10 @@ import {
   ViewerParams,
   SelectionEvent,
   DiagramModelLinkage,
-  Box3
+  Box3,
+  Vector3
 } from '..'
+
 import { FilteringExtension, FilteringState } from './extensions/FilteringExtension'
 import { PolarView } from './extensions/core-extensions/Providers'
 import { SpeckleType } from './loaders/GeometryConverter'
@@ -430,5 +432,9 @@ export class LegacyViewer extends Viewer {
 
   public dispose() {
     // TODO: currently it's easier to simply refresh the page :)
+  }
+
+  public drawAxisNumber() {
+    this.speckleRenderer.drawAxisNumber()
   }
 }
