@@ -182,7 +182,9 @@ import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 
 const store = useAppStore()
 const route = useRoute()
-
+const isCreate = computed(() =>
+  store.templateSelect.type === 'template' ? false : true
+)
 const currentSelectTemplate = computed(() => {
   if (store.templateSelect) {
     return [store.templateSelect.id]
@@ -242,6 +244,15 @@ let checkedNode: any = null
 const parentNodes = ref<any>([])
 // 存放初始化数据
 let originData: Tree[] = []
+
+watch(
+  () => store.templateSelect,
+  (newVal, oldVal) => {
+    if (newVal.id !== oldVal.id) {
+      emit.emit(MessageType.REFRESH_TEMPLATE_TABLE)
+    }
+  }
+)
 
 const handleClick = (node: any) => {
   store.templateSelect = node
@@ -336,7 +347,9 @@ const handleAction = {
   },
   //新建模板
   addTemplate() {
-    emit.emit(MessageType.SHOW_TEMPLATE_DIALOG_0)
+    if (isCreate.value) {
+      emit.emit(MessageType.SHOW_TEMPLATE_DIALOG_0)
+    }
   },
   // 重命名树节点
   rename() {
@@ -418,13 +431,24 @@ const handleDialogClose = () => {
   parentNode.value = ''
 }
 
-const treeList = [
-  { title: '新增目录', cb: handleAction.add },
-  { title: '新增模板', cb: handleAction.addTemplate },
-  { title: '重命名', cb: handleAction.rename },
-  { title: '移动', cb: handleAction.move },
-  { title: '删除', cb: handleAction.delete }
-]
+const treeList = computed(() => {
+  if (isCreate.value) {
+    return [
+      { title: '新增目录', cb: handleAction.add },
+      { title: '新增模板', cb: handleAction.addTemplate },
+      { title: '重命名', cb: handleAction.rename },
+      { title: '移动', cb: handleAction.move },
+      { title: '删除', cb: handleAction.delete }
+    ]
+  } else {
+    return [
+      { title: '新增目录', cb: handleAction.add },
+      { title: '重命名', cb: handleAction.rename },
+      { title: '移动', cb: handleAction.move },
+      { title: '删除', cb: handleAction.delete }
+    ]
+  }
+})
 
 const noNodeTreeList = [{ title: '新增根节点', cb: handleAction.add }]
 
