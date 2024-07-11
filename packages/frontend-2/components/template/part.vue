@@ -2,7 +2,7 @@
     <div class="w-full h-full" style="border-left: 1px solid #eaecf0;">
         <div style="height: calc(100% - 420px);">
             <div class="w-full flex flex-row justify-between items-center p-3">
-                <span class="font-semibold">{{ treeData.length > 1 ? '分部列表' : '部位列表' }}</span>
+                <span class="font-semibold" style="font-size: 16px;" >{{ treeData.length > 1 ? '分部列表' : '部位列表' }}</span>
                 <span class="cursor-pointer hover:text-primary" @click="handlePart">
                     <i class="iconfont icon-plus-circle align-middle" style="font-size: 20px;"></i>
                     <span style="font-size: 14px;"> 新增部位</span>
@@ -29,7 +29,7 @@
         </div>
         <div class="h-[420px]" style="border-top: 1px solid #eaecf0;">
             <div class="w-full p-3 flex flex-row justify-between items-center">
-                <span>{{ treeData.length > 1 ? '分部属性' : '部位属性' }}</span>
+                <span class="font-semibold" style="font-size: 16px;" >{{ treeData.length > 1 ? '分部属性' : '部位属性' }}</span>
                 <div>
                     <span class="cursor-pointer hover:text-primary mr-3" @click="handleProp">
                         <i class="iconfont icon-plus-circle align-middle" style="font-size: 20px;"></i>
