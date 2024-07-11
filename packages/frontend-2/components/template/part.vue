@@ -2,7 +2,7 @@
     <div class="w-full h-full" style="border-left: 1px solid #eaecf0;">
         <div style="height: calc(100% - 420px);">
             <div class="w-full flex flex-row justify-between items-center p-3">
-                <span class="font-semibold">{{ treeData.length > 1 ? '子分部列表' : '部位列表' }}</span>
+                <span class="font-semibold">{{ treeData.length > 1 ? '分部列表' : '部位列表' }}</span>
                 <span class="cursor-pointer hover:text-primary" @click="handlePart">
                     <i class="iconfont icon-plus-circle align-middle" style="font-size: 20px;"></i>
                     <span style="font-size: 14px;"> 新增部位</span>
@@ -29,7 +29,7 @@
         </div>
         <div class="h-[420px]" style="border-top: 1px solid #eaecf0;">
             <div class="w-full p-3 flex flex-row justify-between items-center">
-                <span>部位属性</span>
+                <span>{{ treeData.length > 1 ? '分部属性' : '部位属性' }}</span>
                 <div>
                     <span class="cursor-pointer hover:text-primary mr-3" @click="handleProp">
                         <i class="iconfont icon-plus-circle align-middle" style="font-size: 20px;"></i>
@@ -177,9 +177,9 @@
             modelTable.filterHeader = [...colName].map((item: any) => {
                 return { prop: item, label: item, value: item, name: item, type: 'input', editable: false };
             })
-            modelTable.filterHeader = [ { prop: 'elementId', label: 'elementId', value: 'elementId', name: 'elementId', type: 'input', editable: false }, { prop: 'category', label: '类别', value: 'category', name: 'category', type: 'input', editable: false }, { prop: 'type', label: '类型', value: 'type', name: 'type', type: 'input', editable: false }, ...modelTable.filterHeader ]
 
             if(modelTable.filterHeader.length){
+                modelTable.filterHeader = [ { prop: 'elementId', label: 'elementId', value: 'elementId', name: 'elementId', type: 'input', editable: false }, { prop: 'category', label: '类别', value: 'category', name: 'category', type: 'input', editable: false }, { prop: 'type', label: '类型', value: 'type', name: 'type', type: 'input', editable: false }, ...modelTable.filterHeader ]
                 const link: any = await fetchService.get('/sp/library/getElementWbs.do', { branchId: modelId.value, tempId: store.templateId, wbsCode: object.wbsCode })
                 const elementId = link?.data?.elementId || []; 
                 const data = { elementIds: elementId, streamId: projectId.value, attributes: [ ...colName ] };
@@ -314,11 +314,10 @@
                 return data;
             });
 
-            modelTable.filterHeader = [ { prop: 'elementId', label: 'elementId', value: 'elementId', name: 'elementId', type: 'input', editable: false }, { prop: 'category', label: '类别', value: 'category', name: 'category', type: 'input', editable: false }, { prop: 'type', label: '类型', value: 'type', name: 'type', type: 'input', editable: false }, ...modelTable.filterHeader ]
-
             // TODO: 目前wbs是预置的，没有id暂时使用静态id代替
             wbsContext.wbsId = 1;
             if(modelTable.filterHeader.length){
+                modelTable.filterHeader = [ { prop: 'elementId', label: 'elementId', value: 'elementId', name: 'elementId', type: 'input', editable: false }, { prop: 'category', label: '类别', value: 'category', name: 'category', type: 'input', editable: false }, { prop: 'type', label: '类型', value: 'type', name: 'type', type: 'input', editable: false }, ...modelTable.filterHeader ]
                 const elementProp = await Promise.all(elementIds.map((item: any) => {
                     const data = { elementIds: item, streamId: projectId.value, attributes: [...headerSet] };
                     return getAllElementProp(data);
@@ -342,7 +341,7 @@
             const { data, index } = prop;
             const nodeId = wbsContext.nodeId;
             const children = treeData.value[index].children;
-            children.map((item, idx) => {
+            children.map((item: any, idx: number) => {
                 if(item.id === nodeId){
                     if(item.props){
                         treeData.value[index].children[idx].props.push(data);
@@ -352,9 +351,6 @@
                 }
             })
             tableData.value.push(data);
-        });
-        ($eventBus as any).on('table-put', (data: any) => {
-            const id = data.id, value = data.value;
         });
     })
 </script>

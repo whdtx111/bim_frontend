@@ -194,8 +194,8 @@
             if (valid) {
                 const tempId = store.templateId || '';
                 const data = toRaw(formValue.value);
-
                 ($eventBus as any).emit('table-add', { data, index: wbsContext.wbsIndex });
+                closeDialog();
             } else {
                 console.log('error submit!')
             }

@@ -74,45 +74,6 @@
                     ref="table"
                     border
                 >
-                    <!-- <el-table-column 
-                        label="elementId"
-                        prop="elementId"
-                        key="elementId"
-                        >
-                        <template #default="scope">
-                            <div
-                                :title="scope.row.elementId"
-                            >
-                                <span class="editable-row-span">{{ scope.row.elementId }}</span>
-                            </div>
-                        </template>
-                    </el-table-column>
-                    <el-table-column 
-                        label="类别"
-                        prop="category"
-                        key="category"
-                        >
-                        <template #default="scope">
-                            <div
-                                :title="scope.row.category"
-                            >
-                                <span class="editable-row-span">{{ scope.row.category }}</span>
-                            </div>
-                        </template>
-                    </el-table-column>
-                    <el-table-column 
-                        label="类型"
-                        prop="type"
-                        key="type"
-                        >
-                        <template #default="scope">
-                            <div
-                                :title="scope.row.type"
-                            >
-                                <span class="editable-row-span">{{ scope.row.type }}</span>
-                            </div>
-                        </template>
-                    </el-table-column> -->
                     <el-table-column
                         v-for="(item, index) in tableData.filterHeader"
                         :key="item.prop"
@@ -407,7 +368,7 @@
     };
 
     // 设置被单击的单元行的背景色
-    const tableRowStyle = ({row, rowIndex}: {row: string, rowIndex: number}) => {
+    const tableRowStyle = ({ row, rowIndex }: { row: string, rowIndex: number }) => {
         if(rowIndex === activeRow.value){
             return { backgroundColor: '#f5f7fa' }
         }
@@ -866,16 +827,16 @@
         });
         ($eventBus as any).on('init-formValue', () => {
             console.log('filterHeader:', tableData.filterHeader);
-            tableData.filterHeader.map((item: string) => {
-                visible.value[item] = false;
-                checkAll.value[item] = false;
-                form.value[item] = {
+            tableData.filterHeader.map((item: any) => {
+                visible.value[item.prop] = false;
+                checkAll.value[item.prop] = false;
+                form.value[item.prop] = {
                     sortType: '',
                     inputType: '',
                     keyword: '',
                     typeList: []
                 };
-                checkAll.value[item] = false;
+                checkAll.value[item.prop] = false;
             })
         })
     });
