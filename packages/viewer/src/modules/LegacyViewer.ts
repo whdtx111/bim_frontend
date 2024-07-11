@@ -195,7 +195,8 @@ export class LegacyViewer extends Viewer {
     includeDescendants = false,
     ghost = true
   ): Promise<FilteringState> {
-    this.selection.removeSelection()
+    // this.selection.removeSelection()
+    this.selection.clearChangedColorObj()
     return new Promise<FilteringState>((resolve) => {
       const filteringState = this.filtering.isolateObjects(
         objectIds,

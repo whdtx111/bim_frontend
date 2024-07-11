@@ -469,7 +469,7 @@ function useViewerFiltersIntegration() {
 
       if (unisolatable.length) {
         withWatchersDisabled(() => {
-          debugger
+          //   debugger
           instance.unIsolateObjects(unisolatable, stateKey, true)
           filters.hiddenObjectIds.value = []
         })
