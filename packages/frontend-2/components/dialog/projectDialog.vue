@@ -200,7 +200,7 @@ interface Tree {
   children?: Tree[]
 }
 
-const modelTable = useModelTableData().value;
+const modelTable = useModelTableData().value
 const wbsContext = useWbsContext().value
 const store = useAppStore()
 const { $eventBus } = useNuxtApp()
@@ -270,40 +270,38 @@ const handleRightRotate = () => {
   isRightCollapse.value = !isRightCollapse.value
 }
 
-const getLibrary = (code: string = '') => {
-    const tempId = store.templateId;
-    return new Promise((resolve, reject) => {
-        fetchService
-            .get('/sp/library/getLibrarysByWbs.do', { wbsCode: code, tempId })
-            .then((res: any) => {
-                if(res.code === 200){
-                    resolve(res.data);
-                }else{
-                    resolve(res.msg);
-                }
-            })
-    }).catch((err) => {
-        console.error('err:', err);
-    })
+const getLibrary = (code = '') => {
+  const tempId = store.templateId
+  return new Promise((resolve, reject) => {
+    fetchService
+      .get('/sp/library/getLibrarysByWbs.do', { wbsCode: code, tempId })
+      .then((res: any) => {
+        if (res.code === 200) {
+          resolve(res.data)
+        } else {
+          resolve(res.msg)
+        }
+      })
+  }).catch((err) => {
+    console.error('err:', err)
+  })
 }
 
 const getAllElementProp = (data: any) => {
-    return new Promise((resolve, reject) => {
-        fetchService
-            .post('/bff/psql/elements', data)
-            .then((res: any) => {
-                // resolve(res);
-                if(res.code === 200){
-                    resolve(res.data);
-                }else{
-                    ElMessage({
-                        type: 'warning',
-                        message: res.msg
-                    });
-                    reject(res.msg);
-                }
-            })
+  return new Promise((resolve, reject) => {
+    fetchService.post('/bff/psql/elements', data).then((res: any) => {
+      // resolve(res);
+      if (res.code === 200) {
+        resolve(res.data)
+      } else {
+        ElMessage({
+          type: 'warning',
+          message: res.msg
+        })
+        reject(res.msg)
+      }
     })
+  })
 }
 
 // 将模型属性和实体关联
@@ -327,7 +325,7 @@ const handleRelation = async () => {
     tempId: store.templateId || ''
   }
 
-  console.log('request data:', data);
+  console.log('request data:', data)
 
   console.log(
     'leftTreeData:',
@@ -336,28 +334,65 @@ const handleRelation = async () => {
     rightTreeData.value
   )
 
-  const linkWbs = await fetchService.bodyPost('/sp/library/linkElementWbs.do', data);
+  const linkWbs = await fetchService.bodyPost('/sp/library/linkElementWbs.do', data)
   leftCheckedNode.map((item: any) => {
     item.isRelation = true
   })
 
-  const column: any = await getLibrary(checkedLeaf.value);
-  const colName: any = column.map((item: any) => item.name);
+  const column: any = await getLibrary(checkedLeaf.value)
+  const colName: any = column.map((item: any) => item.name)
 
   modelTable.filterHeader = column.map((item: any) => {
-      return { prop: item.name, label: item.name, value: item.name, name: item.name, type: 'input', editable: false };
+    return {
+      prop: item.name,
+      label: item.name,
+      value: item.name,
+      name: item.name,
+      type: 'input',
+      editable: false
+    }
   })
-  
-  if(modelTable.filterHeader.length){
-    modelTable.filterHeader = [ { prop: 'elementId', label: 'elementId', value: 'elementId', name: 'elementId', type: 'input', editable: false }, { prop: 'category', label: '类别', value: 'category', name: 'category', type: 'input', editable: false }, { prop: 'type', label: '类型', value: 'type', name: 'type', type: 'input', editable: false }, ...modelTable.filterHeader ]
-    const data = { elementIds: elementId, streamId: projectId.value, attributes: [ ...colName ] };
-    const tableList = await getAllElementProp(data);
-    modelTable.tableList = tableList;
-  }else{
-      modelTable.tableList = [];
+
+  if (modelTable.filterHeader.length) {
+    modelTable.filterHeader = [
+      {
+        prop: 'elementId',
+        label: 'elementId',
+        value: 'elementId',
+        name: 'elementId',
+        type: 'input',
+        editable: false
+      },
+      {
+        prop: 'category',
+        label: '类别',
+        value: 'category',
+        name: 'category',
+        type: 'input',
+        editable: false
+      },
+      {
+        prop: 'type',
+        label: '类型',
+        value: 'type',
+        name: 'type',
+        type: 'input',
+        editable: false
+      },
+      ...modelTable.filterHeader
+    ]
+    const data = {
+      elementIds: elementId,
+      streamId: projectId.value,
+      attributes: [...colName]
+    }
+    const tableList = await getAllElementProp(data)
+    modelTable.tableList = tableList
+  } else {
+    modelTable.tableList = []
   }
 
-  closeDialog();
+  // closeDialog();
   // ($eventBus as any).emit('changeRow', data);
 }
 
