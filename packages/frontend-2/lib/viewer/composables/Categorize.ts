@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2024-07-05 17:22:57
+ * @lastTime : 2024-07-11 14:02:55
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -199,13 +199,13 @@ export class Categorize extends Extension {
         textBox.setFromObject(textMesh)
         const textSize = new Vector3()
         box.getSize(textSize)
-        const boxHelper = new Box3Helper(txtGeo.boundingBox)
-        boxHelper.material = new LineBasicMaterial({
-          color: 0x0a66ff,
-          opacity: 0.4
-        })
-        boxHelper.layers.set(ObjectLayers.PROPS)
-        this.viewer.getRenderer().scene.add(boxHelper)
+        // const boxHelper = new Box3Helper(txtGeo.boundingBox)
+        // boxHelper.material = new LineBasicMaterial({
+        //   color: 0x0a66ff,
+        //   opacity: 0.4
+        // })
+        // boxHelper.layers.set(ObjectLayers.PROPS)
+        // this.viewer.getRenderer().scene.add(boxHelper)
 
         this.viewer.getRenderer().scene.add(textMesh)
         this.frameList.push(textMesh)

@@ -523,12 +523,50 @@ export class SelectionExtension extends Extension {
           .getRenderViewNodesForNode(node, node)
           .map((rvNode) => rvNode.model.renderView)
         rvsNodes.forEach((rv) => {
-          const _material = this.viewer.getRenderer().getMaterial(rv)
+          const _material = this.selectionMaterials[rv.guid]
+          const color = this.rgbFromFractionToHex((_material as any).color)
+          this.testMaterialData.color = parseInt(color.replace('#', ''), 16)
           _material.transparent = true
-          _material.opacity = alpha
+          this.testMaterialData.opacity = alpha
+          this.viewer.getRenderer().setMaterial(rvsNodes, this.testMaterialData)
           this.viewer.requestRender()
+
+          const _res = this.colorChangedObjList.find((item) => item.objectId === id)
+          if (!_res) {
+            this.colorChangedObjList.push({
+              rvs: rvsNodes,
+              objectId: id,
+              color,
+              alpha
+            })
+          } else {
+            this.colorChangedObjList = this.colorChangedObjList.map((item) => {
+              if (item.objectId === id) {
+                return {
+                  rvs: rvsNodes,
+                  objectId: id,
+                  color,
+                  alpha
+                }
+              } else {
+                return item
+              }
+            })
+          }
         })
       })
     })
+  }
+
+  public rgbFromFractionToHex(color) {
+    const r = Math.floor(color.r * 255)
+    const g = Math.floor(color.g * 255)
+    const b = Math.floor(color.b * 255)
+
+    const hexR = r.toString(16).padStart(2, '0')
+    const hexG = g.toString(16).padStart(2, '0')
+    const hexB = b.toString(16).padStart(2, '0')
+
+    return `#${hexR}${hexG}${hexB}`
   }
 }

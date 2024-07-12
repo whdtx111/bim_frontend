@@ -384,8 +384,6 @@ export class LegacyViewer extends Viewer {
     zoomToObject = true
   ) {
     const loader = new SpeckleLoader(this.tree, url, token, enableCaching)
-    console.log(loader, url)
-
     return this.loadObject(loader, zoomToObject)
   }
 
