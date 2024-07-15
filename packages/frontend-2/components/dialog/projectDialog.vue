@@ -35,11 +35,11 @@
                 </template>
               </ElInput>
               <!-- <span style="color: #000;" class="inline-block select-none cursor-pointer" @click="handleLeftRotate">
-                                <div :class="{ 'page-dialog-project-rotate180': isLeftCollapse, 'page-dialog-project-rotate0': !isLeftCollapse, 'inline-block': true }">
-                                    <i class="iconfont icon-zhedie" style="font-size: 16px;"></i>
-                                </div>
-                                <span class="align-text-bottom pl-1">{{ isLeftCollapse ? '全部折叠' : '全部展开' }}</span>
-                            </span> -->
+                      <div :class="{ 'page-dialog-project-rotate180': isLeftCollapse, 'page-dialog-project-rotate0': !isLeftCollapse, 'inline-block': true }">
+                          <i class="iconfont icon-zhedie" style="font-size: 16px;"></i>
+                      </div>
+                      <span class="align-text-bottom pl-1">{{ isLeftCollapse ? '全部折叠' : '全部展开' }}</span>
+                  </span> -->
             </div>
             <ElScrollbar>
               <ElTree
@@ -297,7 +297,7 @@ const getAllElementProp = (data: any) => {
         ElMessage({
           type: 'warning',
           message: res.msg
-        })
+        });
         reject(res.msg)
       }
     })
