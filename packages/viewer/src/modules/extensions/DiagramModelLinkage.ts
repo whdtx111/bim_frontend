@@ -17,7 +17,8 @@ import {
   CircleGeometry,
   MeshBasicMaterial,
   Line3,
-  Vector2
+  Vector2,
+  TextureLoader
 } from 'three'
 import SpeckleBasicMaterial from '../materials/SpeckleBasicMaterial'
 import SpeckleRenderer from '../SpeckleRenderer'
@@ -860,7 +861,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
 
   //   }
 
-  _transformCameraPositionToV2() {
+  public transformCameraPositionToV2() {
     if (!this.recordTransfrom) return
     const _cameraPosition = this.cameraProvider.renderingCamera.position
     const _cameraLookAt = new Vector3(0, 0, -1)
@@ -897,5 +898,16 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       position: newPointV2,
       target: _cameraLookAtV2
     }
+  }
+
+  public receiveBase64Map(sourse, width, height) {
+    if (!sourse) return
+    const loader = new TextureLoader()
+    const geometry = new PlaneGeometry(width, height)
+    const texture = loader.load(sourse, () => {
+      // 当纹理加载完成时，创建材质并应用到几何体上
+      const material = new MeshBasicMaterial({ map: texture })
+      const mesh = new Mesh(geometry, material)
+    })
   }
 }
