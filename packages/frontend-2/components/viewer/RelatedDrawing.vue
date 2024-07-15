@@ -2,7 +2,6 @@
   <ClientOnly>
     <ElDialog
       v-model="dialog.visible"
-      v-loading="dialog.loading"
       width="360"
       title="关联图纸"
       draggable
@@ -37,7 +36,7 @@
       <template #footer>
         <div class="dialog-footer">
           <ElButton size="default" @click="handlePrev">{{ prevBtnText }}</ElButton>
-          <ElButton size="default" type="primary" @click="handleNext">{{ nextBtnText }}</ElButton>
+          <ElButton :loading = "dialog.loading" size="default" type="primary" @click="handleNext">{{ nextBtnText }}</ElButton>
         </div>
       </template>
     </ElDialog>
@@ -60,7 +59,7 @@ const emit = defineEmits(['drawPoint'])
 
 const dialog = ref({
   visible: false,
-  loading: true
+  loading: false
 })
 const steps  = ref({
   current: 0,
@@ -86,18 +85,18 @@ const steps  = ref({
       title: '选择图纸基准点',
       subTitle: '请在图纸上选择两个对其基准点'
     },
-    /*{
+    {
       title: '确认关联',
       subTitle: '请检查确认模型与图纸关联位置'
-    }*/
+    }
   ]
 })
 
 const prevBtnText = computed(() => {
-  const stepPrevBtnTextMap: any = {
+  const stepPrevBtnTextMap : any = {
     0: '取消'
   }
-  const current = unref(steps).current
+  const current = unref(steps).current?.toString()
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return stepPrevBtnTextMap?.[current] ?? '上一步'
 })
@@ -105,8 +104,7 @@ const prevBtnText = computed(() => {
 const nextBtnText = computed(() => {
   const stepNextBtnTextMap: any = {
     2: '确认选点',
-    3: '完成关联',
-    //4: '完成关联'
+    3: unref(dialog).loading ? '关联中...' : '完成关联',
   }
   const current = unref(steps).current
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
@@ -164,19 +162,22 @@ const handleNext = () => {
     const map = vjData.value.map
     emit('drawPoint',{map})
   }
-  if(current === 2){
-    handleGetTwoPointPosition()
-    handleComplete()
-  }
   if(current === 3){
     const map = vjData.value.map
     const svc = map.getService()
+    dialog.value = {
+      ...unref(dialog),
+      loading: true
+    }
     emitter.emit('exportVjMapToPdf',{map,svc})
   }
-  steps.value = {
-    ...unref(steps),
-    current: current + 1
+  if(current < 3) {
+    steps.value = {
+      ...unref(steps),
+      current: current + 1
+    }
   }
+
 }
 //清除图纸选点
 const handleRemovePoint = () => {
@@ -198,7 +199,7 @@ const handleToggleModel = () => {
 
 //获取图纸2个选点位置和模型对应
 const handleGetTwoPointPosition = () => {
-  const pointExChange = (point) => {
+  const pointExChange = (point : any) => {
     // eslint-disable-next-line no-unsafe-optional-chaining
     const [x,y] = point?.geometry.coordinates
     return {
@@ -232,7 +233,8 @@ const handleComplete = () => {
 const handleClose = () => {
   dialog.value = {
     ...unref(dialog),
-    visible: false
+    visible: false,
+    loading : false
   }
 }
 const handleOpen = () => {
@@ -247,6 +249,24 @@ const handleInitView = () => {
   viewer.cameraController.setViewCanonical('top', true)
 }
 
+const handleCompleteRelate = (data : any) => {
+  const {imageDataURL,canvas} = data
+  console.log(JSON.stringify({
+    width : canvas.width,
+    height : canvas.height,
+    imageDataURL
+  }))
+  handleGetTwoPointPosition()
+  handleComplete()
+  viewer.diagramModelLinkage.receiveBase64Map(imageDataURL, canvas.width, canvas.height)
+}
+
+const handleListener = () => {
+  emitter.on('completeRelate',(data)=> {
+    handleCompleteRelate(data)
+  })
+}
+
 const handleInit = () => {
   steps.value = {
     ...unref(steps),
@@ -257,6 +277,10 @@ const handleInit = () => {
   handleToggleModel()
   handleInitView()
 }
+
+onMounted(()=>{
+  handleListener()
+})
 
 onUnmounted(()=>{
   handleInit()
