@@ -248,16 +248,31 @@ const handleGetTwoPointPosition = () => {
       y
     }
   }
+  const screenPoint = (data : any) : [any , any] => {
+    // eslint-disable-next-line no-unsafe-optional-chaining
+    const [point1,point2] = data?.features
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return [
+      map.project(point1?.geometry.coordinates),
+      map.project(point2?.geometry.coordinates)
+    ]
+  }
+
+  const cadPoint = (data : any) => {
+    const {features} = map.fromLngLat(data)
+    const [point1,point2] = features
+    return [
+      pointExChange(point1),
+      pointExChange(point2)
+    ]
+  }
   const data = handleGetTowPointPositionData()
-  // const {features} = map.fromLngLat(data)
-  //   debugger;
-  const [point1, point2] = data.features
-  console.log('vjPoint1', point1)
-  console.log('vjPoint2', point2)
-  viewer.diagramModelLinkage.receiveV2FromVjmap(
-    pointExChange(point1),
-    pointExChange(point2)
-  )
+  console.log('cad坐标点..',...cadPoint(data))
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  console.log('屏幕坐标点..',...screenPoint(data))
+
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  viewer.diagramModelLinkage.receiveV2FromVjmap(...screenPoint(data))
 }
 
 const handleComplete = () => {
