@@ -29,6 +29,7 @@ import { Extension } from './core-extensions/Extension'
 import { CameraControllerEvent, ICameraProvider } from './core-extensions/Providers'
 import { ISectionProvider } from './core-extensions/Providers'
 import { InputEvent } from '../input/Input'
+import base64 from './base64Img'
 export type ClipDirection = 'front' | 'back' | 'top' | 'bottom' | 'right' | 'left'
 
 export enum SectionToolEvent {
@@ -900,14 +901,27 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     }
   }
 
-  public receiveBase64Map(sourse, width, height) {
-    if (!sourse) return
+  public receiveBase64Map(source, width, height) {
+    if (!source) {
+      source = base64.imageDataURL
+      width = base64.width
+      height = base64.height
+    }
+
     const loader = new TextureLoader()
     const geometry = new PlaneGeometry(width, height)
-    const texture = loader.load(sourse, () => {
+    const texture = loader.load(source, () => {
       // 当纹理加载完成时，创建材质并应用到几何体上
-      const material = new MeshBasicMaterial({ map: texture })
+      const material = new MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        opacity: 0.3,
+        side: DoubleSide
+      })
       const mesh = new Mesh(geometry, material)
+      this.viewer.getRenderer().scene.add(mesh)
+      mesh.layers.set(ObjectLayers.PROPS)
+      this.viewer.requestRender()
     })
   }
 }
