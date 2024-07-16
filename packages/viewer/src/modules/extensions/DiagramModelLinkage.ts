@@ -758,6 +758,10 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     const modelDistance = modelPoint1.distanceTo(modelPoint2)
     const _scale = modelDistance / vjmapDistance
 
+    console.log('vjmapDistance', vjmapDistance)
+    console.log('modelDistance', modelDistance)
+    console.log('_scale', _scale)
+
     point1.copy(new Vector2(point1.x * _scale, point1.y * _scale))
     point2.copy(new Vector2(point2.x * _scale, point2.y * _scale))
 
@@ -902,12 +906,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   }
 
   public receiveBase64Map(source, width, height) {
-    if (!source) {
-      source = base64.imageDataURL
-      width = base64.width
-      height = base64.height
-    }
-
+    if (!source) return
     const loader = new TextureLoader()
     const geometry = new PlaneGeometry(width, height)
     const texture = loader.load(source, () => {
@@ -921,6 +920,9 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       const mesh = new Mesh(geometry, material)
       this.viewer.getRenderer().scene.add(mesh)
       mesh.layers.set(ObjectLayers.PROPS)
+
+      const _transfrom = this.recordTransfrom
+      //   mesh.scale.set(_transfrom.scale, _transfrom.scale, _transfrom.scale)
       this.viewer.requestRender()
     })
   }
