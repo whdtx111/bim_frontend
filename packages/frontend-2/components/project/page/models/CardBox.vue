@@ -1,10 +1,12 @@
 <template>
   <div class="page-cardview-card ml-3 ml-2">
     <div class="flex flex-wrap justify-between px-8 mt-5">
-        <h3 class="mb-2 font-semibold">{{ model.displayName }}</h3>
-        <div @click="($event) => $emit('close')">
-            <ElIcon class="cursor-pointer"><Close /></ElIcon>
-        </div>
+      <h3 class="mb-2 font-semibold">{{ model.displayName }}</h3>
+      <div @click="($event) => $emit('close')">
+        <ElIcon class="cursor-pointer">
+          <Close />
+        </ElIcon>
+      </div>
     </div>
     <div class="page-cardview-card-content px-8 pt-3 flex flex-row">
       <div class="page-cardview-card-info flex-1">
@@ -21,7 +23,7 @@
       <ElButton
         type="primary"
         size="default"
-        style=" font-size: 14px;"
+        style="font-size: 14px"
         @click="handleModel"
       >
         <i class="iconfont icon-moxingchakan pr-1"></i>
@@ -30,7 +32,7 @@
       <ElButton
         type="primary"
         size="default"
-        style="font-size: 14px;"
+        style="font-size: 14px"
         @click="handleEdit"
       >
         <i class="iconfont icon-shujumoban pr-1"></i>
@@ -44,7 +46,11 @@
         </ElTabPane>
 
         <ElTabPane label="图纸管理" name="second">
-          <ProjectPageModelsTabPane :model="model" :project="project" :type="'drawing'" />
+          <ProjectPageModelsTabPane
+            :model="model"
+            :project="project"
+            :type="'drawing'"
+          />
         </ElTabPane>
 
         <ElTabPane label="文档管理" name="third">
@@ -54,6 +60,7 @@
     </ClientOnly>
   </div>
 </template>
+
 <script setup lang="ts">
 import dayjs from 'dayjs'
 import {
@@ -97,6 +104,7 @@ const handleEdit = () => {
   router.push(path)
 }
 </script>
+
 <style scoped>
 .page-cardview-card {
   width: 550px;
@@ -111,6 +119,7 @@ const handleEdit = () => {
       font-size: 18px;
       font-family: 'PingFang Semibold';
     }
+
     div {
       width: 250px;
       text-overflow: ellipsis;
@@ -120,16 +129,20 @@ const handleEdit = () => {
       color: #94959c;
     }
   }
+
   :deep(&-tabs) {
     height: calc(680px - 281px);
     display: flex;
     flex-flow: column nowrap;
+
     .el-tabs__nav-scroll {
       padding: 0 30px;
     }
+
     .el-tabs__header {
       margin: 0;
     }
+
     .el-tabs__content {
       flex: 1;
     }

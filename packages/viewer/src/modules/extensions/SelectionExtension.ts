@@ -90,6 +90,8 @@ export class SelectionExtension extends Extension {
 
   public hideObjectList: string[] = []
 
+  public selectObjColor: string
+
   public get enabled() {
     return this._enabled
   }
@@ -140,7 +142,7 @@ export class SelectionExtension extends Extension {
       this.selectedNodes.push(...this.viewer.getWorldTree().findId(ids[k]))
     }
 
-    console.log(ids)
+    console.log(ids, 'idsidsids')
 
     this.applySelection()
   }
@@ -206,6 +208,16 @@ export class SelectionExtension extends Extension {
     } else {
       this.selectedNodes = [selectNode]
     }
+
+    const rvsNodes = this.viewer
+      .getWorldTree()
+      .getRenderTree()
+      .getRenderViewNodesForNode(this.selectedNodes[0], this.selectedNodes[0])
+      .map((rvNode) => rvNode.model.renderView)
+    const _material = this.viewer.getRenderer().getMaterial(rvsNodes[0])
+
+    this.selectObjColor = this.rgbFromFractionToHex((_material as any).color)
+    console.log(this.selectObjColor)
 
     this.applySelection()
   }

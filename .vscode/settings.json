@@ -23,5 +23,8 @@
     "**/dist": true,
     "**/.nuxt": true,
     "**/.output": true
+  },
+  "[vue]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
   }
 }

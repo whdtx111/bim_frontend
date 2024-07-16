@@ -12,19 +12,30 @@
       @close="handleClose"
     >
       <div class="steps">
-        <template v-for="(item,index) in steps.list" :key="index">
-          <div class="steps-item" :class="{active : index === steps.current}">
-            <div class="circle rounded-full" :class = "{finish : index < steps.current}">{{ index + 1 }}</div>
+        <template v-for="(item, index) in steps.list" :key="index">
+          <div class="steps-item" :class="{ active: index === steps.current }">
+            <div class="circle rounded-full" :class="{ finish: index < steps.current }">
+              {{ index + 1 }}
+            </div>
             <div class="text ml-3 flex-1">
               <div class="flex items-center justify-between relative">
                 <div>
                   <span class="title">{{ item.title }}</span>
                 </div>
                 <div v-show="index === 0" class="absolute ml-4 !right-0">
-                  <ElSelect v-model="steps.cutDirection" placeholder="请选择剖切方位" class="!w-[120px]" clearable @change = "handleSelectCutDirection">
+                  <ElSelect
+                    v-model="steps.cutDirection"
+                    placeholder="请选择剖切方位"
+                    class="!w-[120px]"
+                    clearable
+                    @change="handleSelectCutDirection"
+                  >
                     <ElOption
-                      v-for="{label,value} in steps.curDirectionList" :key="value" :value="value"
-                      :label="label"></ElOption>
+                      v-for="{ label, value } in steps.curDirectionList"
+                      :key="value"
+                      :value="value"
+                      :label="label"
+                    ></ElOption>
                   </ElSelect>
                 </div>
               </div>
@@ -33,10 +44,18 @@
           </div>
         </template>
       </div>
+
       <template #footer>
         <div class="dialog-footer">
           <ElButton size="default" @click="handlePrev">{{ prevBtnText }}</ElButton>
-          <ElButton :loading = "dialog.loading" size="default" type="primary" @click="handleNext">{{ nextBtnText }}</ElButton>
+          <ElButton
+            :loading="dialog.loading"
+            size="default"
+            type="primary"
+            @click="handleNext"
+          >
+            {{ nextBtnText }}
+          </ElButton>
         </div>
       </template>
     </ElDialog>
@@ -44,7 +63,10 @@
 </template>
 
 <script lang="ts" setup>
-import { useInjectedViewer, useInjectedViewerState } from '~/lib/viewer/composables/setup'
+import {
+  useInjectedViewer,
+  useInjectedViewerState
+} from '~/lib/viewer/composables/setup'
 import { emitter } from '#vjmap/utils/ui'
 import { ClipDirection } from '@speckle/viewer/dist/modules/extensions/DiagramModelLinkage'
 import { ElMessage } from 'element-plus'
@@ -61,7 +83,7 @@ const dialog = ref({
   visible: false,
   loading: false
 })
-const steps  = ref({
+const steps = ref({
   current: 0,
   cutDirection: '',
   curDirectionList: [
@@ -70,7 +92,7 @@ const steps  = ref({
     { label: '左侧', value: 'left' },
     { label: '右侧', value: 'right' },
     { label: '上面', value: 'top' },
-    { label: '下面', value: 'bottom'}
+    { label: '下面', value: 'bottom' }
   ],
   list: [
     {
@@ -93,7 +115,7 @@ const steps  = ref({
 })
 
 const prevBtnText = computed(() => {
-  const stepPrevBtnTextMap : any = {
+  const stepPrevBtnTextMap: any = {
     0: '取消'
   }
   const current = unref(steps).current?.toString()
@@ -104,7 +126,7 @@ const prevBtnText = computed(() => {
 const nextBtnText = computed(() => {
   const stepNextBtnTextMap: any = {
     2: '确认选点',
-    3: unref(dialog).loading ? '关联中...' : '完成关联',
+    3: unref(dialog).loading ? '关联中...' : '完成关联'
   }
   const current = unref(steps).current
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
@@ -112,11 +134,11 @@ const nextBtnText = computed(() => {
 })
 
 const handleSelectCutDirection = () => {
-  const {cutDirection}  = unref(steps)
-  if(!viewer.diagramModelLinkage.enabled){
+  const { cutDirection } = unref(steps)
+  if (!viewer.diagramModelLinkage.enabled) {
     viewer.diagramModelLinkage.toggle()
   }
-  viewer.diagramModelLinkage.setDirection(cutDirection as ClipDirection);
+  viewer.diagramModelLinkage.setDirection(cutDirection as ClipDirection)
 }
 
 const handlePrev = () => {
@@ -131,16 +153,16 @@ const handlePrev = () => {
     viewer.diagramModelLinkage.toggle()
     handleSelectCutDirection()
   }
-  if(current === 2){
+  if (current === 2) {
     handleRemovePoint()
     viewer.diagramModelLinkage.clearPoint()
     viewer.diagramModelLinkage.initSelectPoint()
   }
-  if(current === 3){
+  if (current === 3) {
     handleRemovePoint()
     //emitter.emit('resetVjMapMark')
   }
-  if(current > 0){
+  if (current > 0) {
     steps.value = {
       ...unref(steps),
       current: current - 1
@@ -148,49 +170,47 @@ const handlePrev = () => {
   }
 }
 const handleNext = () => {
-  const { current ,cutDirection} = unref(steps)
-  const {point1,point2} = viewer.diagramModelLinkage
-  if(current === 0){
-    if(!cutDirection){
+  const { current, cutDirection } = unref(steps)
+  const { point1, point2 } = viewer.diagramModelLinkage
+  if (current === 0) {
+    if (!cutDirection) {
       ElMessage.warning('请选择剖切方位')
       return false
-    }else{
-      viewer.selection.enabled = false   //此操作是避免选点操作跟构件选择的事件冲突
+    } else {
+      viewer.selection.enabled = false //此操作是避免选点操作跟构件选择的事件冲突
       viewer.diagramModelLinkage.initSelectPoint()
     }
   }
-  if(current === 1){
-    if(!point1 || !point2){
+  if (current === 1) {
+    if (!point1 || !point2) {
       ElMessage.warning('请选择两个模型基准点')
       return false
     }
     const map = vjData.value.map
-    emit('drawPoint',{map})
+    emit('drawPoint', { map })
   }
-  if(current === 2){
-
+  if (current === 2) {
   }
-  if(current === 3){
+  if (current === 3) {
     const map = vjData.value.map
     const svc = map.getService()
     dialog.value = {
       ...unref(dialog),
       loading: true
     }
-    emitter.emit('exportVjMapToPdf',{map,svc})
+    emitter.emit('exportVjMapToPdf', { map, svc })
   }
-  if(current < 3) {
+  if (current < 3) {
     steps.value = {
       ...unref(steps),
       current: current + 1
     }
   }
-
 }
 //清除图纸选点
 const handleRemovePoint = () => {
   const map = vjData.value.map
-  const draw = map?.getDrawLayer();
+  const draw = map?.getDrawLayer()
   draw?.deleteAll()
 }
 //清除模型选点
@@ -199,7 +219,7 @@ const handleRemovePointModel = () => {
 }
 
 const handleToggleModel = () => {
-  if(viewer.diagramModelLinkage.enabled){
+  if (viewer.diagramModelLinkage.enabled) {
     viewer.diagramModelLinkage.toggle()
   }
   handleRemovePointModel()
@@ -207,8 +227,8 @@ const handleToggleModel = () => {
 
 const handleGetTowPointPositionData = () => {
   const map = vjData.value.map
-  const draw = map.getDrawLayer();
-  let data = draw.getAll();
+  const draw = map.getDrawLayer()
+  let data = draw.getAll()
   if (draw.getSelectedIds().length) {
     // 如果有选择的，则看选择的数据
     data = draw.getSelected()
@@ -220,57 +240,43 @@ const handleGetTowPointPositionData = () => {
 //获取图纸2个选点位置和模型对应
 const handleGetTwoPointPosition = () => {
   const map = vjData.value.map
-  const pointExChange = (point : any) => {
+  const pointExChange = (point: any) => {
     // eslint-disable-next-line no-unsafe-optional-chaining
-    const [x,y] = point?.geometry.coordinates
+    const [x, y] = point?.geometry.coordinates
     return {
-      x,y
+      x,
+      y
     }
   }
-  const screenPoint = (data : any) : [any , any] => {
-    // eslint-disable-next-line no-unsafe-optional-chaining
-    const [point1,point2] = data?.features
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return [
-      map.project(point1?.geometry.coordinates),
-      map.project(point2?.geometry.coordinates)
-    ]
-  }
-
-  const cadPoint = (data : any) => {
-    const {features} = map.fromLngLat(data)
-    const [point1,point2] = features
-    return [
-      pointExChange(point1),
-      pointExChange(point2)
-    ]
-  }
   const data = handleGetTowPointPositionData()
-  console.log('cad坐标点',...cadPoint(data))
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  console.log('屏幕坐标点',...screenPoint(data))
-
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  viewer.diagramModelLinkage.receiveV2FromVjmap(...screenPoint(data))
+  // const {features} = map.fromLngLat(data)
+  //   debugger;
+  const [point1, point2] = data.features
+  console.log('vjPoint1', point1)
+  console.log('vjPoint2', point2)
+  viewer.diagramModelLinkage.receiveV2FromVjmap(
+    pointExChange(point1),
+    pointExChange(point2)
+  )
 }
 
 const handleComplete = () => {
   ElMessage({
-    message:'操作成功',
+    message: '操作成功',
     type: 'success'
   })
   handleClose()
   handleRemovePoint()
   handleRemovePointModel()
   handleInitView()
-  emitter.emit('related',true)
+  emitter.emit('related', true)
 }
 
 const handleClose = () => {
   dialog.value = {
     ...unref(dialog),
     visible: false,
-    loading : false
+    loading: false
   }
 }
 const handleOpen = () => {
@@ -285,20 +291,22 @@ const handleInitView = () => {
   viewer.cameraController.setViewCanonical('top', true)
 }
 
-const handleCompleteRelate = (data : any) => {
-  const {imageDataURL,canvas} = data
-  console.log(JSON.stringify({
-    width : canvas.width,
-    height : canvas.height,
-    imageDataURL
-  }))
+const handleCompleteRelate = (data: any) => {
+  const { imageDataURL, canvas } = data
+  console.log(
+    JSON.stringify({
+      width: canvas.width,
+      height: canvas.height,
+      imageDataURL
+    })
+  )
   handleGetTwoPointPosition()
   handleComplete()
   viewer.diagramModelLinkage.receiveBase64Map(imageDataURL, canvas.width, canvas.height)
 }
 
 const handleListener = () => {
-  emitter.on('completeRelate',(data)=> {
+  emitter.on('completeRelate', (data) => {
     handleCompleteRelate(data)
   })
 }
@@ -307,18 +315,18 @@ const handleInit = () => {
   steps.value = {
     ...unref(steps),
     current: 0,
-    cutDirection: '',
+    cutDirection: ''
   }
   handleRemovePoint()
   handleToggleModel()
   handleInitView()
 }
 
-onMounted(()=>{
+onMounted(() => {
   handleListener()
 })
 
-onUnmounted(()=>{
+onUnmounted(() => {
   handleInit()
 })
 
@@ -327,40 +335,46 @@ defineExpose({
   handleInit
 })
 </script>
+
 <style scoped lang="scss">
 .steps {
   &-item {
     &.active {
-      .circle{
+      .circle {
         opacity: 1;
       }
-      .text{
+
+      .text {
         opacity: 1;
-        .title{
-          color : #000000
+
+        .title {
+          color: #000000;
         }
       }
     }
+
     display: flex;
     padding: 6px 12px 6px 12px;
 
     .circle {
-      &.finish{
-        background: #F0F9EB;
-        color : #67C23A;
+      &.finish {
+        background: #f0f9eb;
+        color: #67c23a;
         opacity: 1;
       }
+
       opacity: 0.4;
-      background: #D9ECFF;
-      color : #165DFF;
+      background: #d9ecff;
+      color: #165dff;
       width: 26px;
       height: 26px;
       text-align: center;
       line-height: 24px;
     }
 
-    .text{
+    .text {
       opacity: 0.4;
+
       .title {
         //styleName: regular/medium;
         font-family: Inter;
@@ -376,12 +390,13 @@ defineExpose({
         font-size: 12px;
         font-weight: 400;
         line-height: 20px;
-        color: #86909C
+        color: #86909c;
       }
     }
   }
 }
 </style>
+
 <style lang="scss">
 .related-drawing {
   pointer-events: none;
@@ -390,7 +405,6 @@ defineExpose({
     pointer-events: auto;
 
     &__body {
-
     }
   }
 }
