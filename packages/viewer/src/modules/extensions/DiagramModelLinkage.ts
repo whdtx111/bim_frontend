@@ -922,7 +922,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       mesh.layers.set(ObjectLayers.PROPS)
 
       const _transfrom = this.recordTransfrom
-      //   mesh.scale.set(_transfrom.scale, _transfrom.scale, _transfrom.scale)
+      mesh.scale.set(_transfrom.scale, _transfrom.scale, _transfrom.scale)
       this.viewer.requestRender()
     })
   }
