@@ -219,14 +219,14 @@ const handleGetTwoPointPosition = () => {
 }
 
 const handleComplete = () => {
-  handleClose()
-  handleRemovePoint()
-  handleRemovePointModel()
-  handleInitView()
   ElMessage({
     message:'操作成功',
     type: 'success'
   })
+  handleClose()
+  handleRemovePoint()
+  handleRemovePointModel()
+  handleInitView()
   emitter.emit('related',true)
 }
 
