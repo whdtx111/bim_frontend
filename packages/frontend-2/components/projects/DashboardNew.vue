@@ -31,9 +31,9 @@
           color="foundation"
           wrapper-classes="grow md:grow-0 md:w-60"
           :show-clear="!!search"
+          class="text-xs"
           @change="updateSearchImmediately"
           @update:model-value="updateDebouncedSearch"
-          class="text-xs"
         ></FormTextInput>
         <div class="flex items-center space-x-2">
           <FormSelectProjectRoles
@@ -45,8 +45,8 @@
         </div>
         <FormButton
           :icon-left="PlusIcon"
-          @click="openNewProject = true"
           class="text-sm rounded-br-[0.8rem]"
+          @click="openNewProject = true"
         >
           添加项目
         </FormButton>
@@ -143,8 +143,6 @@ onProjectsResult((res) => {
 const { onResult: onUserProjectsUpdate } = useSubscription(
   onUserProjectsUpdateSubscription
 )
-
-console.log('projectsPanelResult:', projectsPanelResult);
 
 const projects = computed(() => projectsPanelResult.value?.activeUser?.projects)
 const showEmptyState = computed(() => {

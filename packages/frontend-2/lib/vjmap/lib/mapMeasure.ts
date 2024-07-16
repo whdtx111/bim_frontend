@@ -130,7 +130,7 @@ const calibration = async (map: Map) => {
       exit: isDrawing === false // 如果还没有绘制，就取消的话，就结束测距
     } // 取消操作
   }
-  const input = await getInput('输入', '请输入实际距离(单位m)').catch(() => {
+  const input = await getInput('输入', '请输入实际距离(单位cm)').catch(() => {
     setPopupText('', map)
     return false
   })
@@ -353,14 +353,15 @@ const getDist = (map: Map, coordinates: Array<[number, number]>) => {
   let result = vjmap.Math2D.lineDist(map.fromLngLat(coordinates))
   //TODO: 这里需要给距离值增加一个标定转换
   result = result * app.getScale()
-  let unit = 'm'
-  if (result >= 1000) {
-    result /= 1000
-    unit = 'km'
-  } else if (result < 0.01) {
-    result *= 100
-    unit = 'cm'
+  let unit = 'cm'
+  if (result >= 10000) {
+    result /= 100
+    unit = 'm'
   }
+  //  else if (result < 0.01) {
+  //   result *= 100
+  //   unit = 'cm'
+  // }
   return result.toFixed(2) + ' ' + unit
 }
 // 增加捕捉点

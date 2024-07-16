@@ -77,7 +77,7 @@ import { graphql } from '~~/lib/common/generated/gql'
 import { useSetupViewer } from '~~/lib/viewer/composables/setup'
 
 const tourState = useTourStageState()
-const navActive = useState('navActive');
+const navActive = useState('navActive')
 
 definePageMeta({
   layout: 'viewer',
@@ -109,7 +109,6 @@ graphql(`
 `)
 
 onMounted(() => {
-  navActive.value = 1;
-  console.log('state:', state);
+  navActive.value = 1
 })
 </script>
