@@ -90,7 +90,7 @@ export class SelectionExtension extends Extension {
 
   public hideObjectList: string[] = []
 
-  public selectObjColor: string
+  public selectObjColor: any
 
   public get enabled() {
     return this._enabled
@@ -216,8 +216,14 @@ export class SelectionExtension extends Extension {
       .map((rvNode) => rvNode.model.renderView)
     const _material = this.viewer.getRenderer().getMaterial(rvsNodes[0])
 
-    this.selectObjColor = this.rgbFromFractionToHex((_material as any).color)
-    console.log(this.selectObjColor)
+    this.selectObjColor = {
+      color: this.rgbFromFractionToHex((_material as any).color),
+      opacity: _material.opacity
+    }
+    console.log(_material)
+
+    // console.log(this.selectObjColor)
+    // console.log(rvsNodes, this.selectedNodes)
 
     this.applySelection()
   }
@@ -580,5 +586,17 @@ export class SelectionExtension extends Extension {
     const hexB = b.toString(16).padStart(2, '0')
 
     return `#${hexR}${hexG}${hexB}`
+  }
+
+  public getMaxObjectColor() {
+    const allNodes = this.selectedNodes
+    allNodes.forEach((item) => {
+      const rvsNodes = this.viewer
+        .getWorldTree()
+        .getRenderTree()
+        .getRenderViewNodesForNode(item, item)
+        .map((rvNode) => rvNode.model.renderView)
+      console.log(rvsNodes)
+    })
   }
 }

@@ -233,6 +233,20 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       .input.on(InputEvent.PointerMove, this._mouseMove.bind(this))
 
     this.viewer.getRenderer().input.on(InputEvent.Click, this._mouseClick.bind(this))
+
+    //TODO:debug坐标转换关系
+    this.recordTransfrom = {
+      scale: 0.05845036785455685,
+      theta: 179.41421549583043,
+      offsetX: -5.680481081670716,
+      offsetY: 1.5373967001047433,
+      midpoint: {
+        x: 4.594049919273305,
+        y: 15.347192517096953
+      },
+      clipDirection: 'top',
+      verticalNumber: 0.38329705595970154
+    }
   }
 
   private _setupControls() {
@@ -906,9 +920,14 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   }
 
   public receiveBase64Map(source, width, height) {
-    if (!source) return
+    if (!source) {
+      source = base64.imageDataURL
+      width = base64.width
+      height = base64.height
+    }
     const loader = new TextureLoader()
     const geometry = new PlaneGeometry(width, height)
+    // geometry.center()
     const texture = loader.load(source, () => {
       // 当纹理加载完成时，创建材质并应用到几何体上
       const material = new MeshBasicMaterial({
@@ -920,10 +939,30 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       const mesh = new Mesh(geometry, material)
       this.viewer.getRenderer().scene.add(mesh)
       mesh.layers.set(ObjectLayers.PROPS)
+      console.log(mesh)
 
       const _transfrom = this.recordTransfrom
       mesh.scale.set(_transfrom.scale, _transfrom.scale, _transfrom.scale)
+      //   const _position = new Vector2()
+      //   _position.add(
+      //     new Vector2(this.recordTransfrom.offsetX, this.recordTransfrom.offsetY)
+      //   )
+      //   mesh.position.set(_position.x, _position.y, this.recordTransfrom.verticalNumber)
+      const center = this.getModelCenter()
+      const _position = new Vector3(
+        this.recordTransfrom.offsetX,
+        this.recordTransfrom.offsetY,
+        this.recordTransfrom.verticalNumber
+      )
+      mesh.position.set(_position.x, _position.y, _position.z)
       this.viewer.requestRender()
     })
+  }
+
+  public getModelCenter() {
+    const box = this.viewer.getRenderer().boxFromObjects([])
+    const v3 = new Vector3()
+    box.getCenter(v3)
+    return v3
   }
 }
