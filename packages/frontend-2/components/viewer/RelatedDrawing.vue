@@ -246,9 +246,9 @@ const handleGetTwoPointPosition = () => {
     ]
   }
   const data = handleGetTowPointPositionData()
-  console.log('cad坐标点',...cadPoint(data))
+  console.log('cad坐标点..',...cadPoint(data))
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  console.log('屏幕坐标点',...screenPoint(data))
+  console.log('屏幕坐标点..',...screenPoint(data))
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   viewer.diagramModelLinkage.receiveV2FromVjmap(...screenPoint(data))
