@@ -149,6 +149,7 @@ const handlePrev = () => {
 }
 const handleNext = () => {
   const { current ,cutDirection} = unref(steps)
+  const {point1,point2} = viewer.diagramModelLinkage
   if(current === 0){
     if(!cutDirection){
       ElMessage.warning('请选择剖切方位')
@@ -159,8 +160,15 @@ const handleNext = () => {
     }
   }
   if(current === 1){
+    if(!point1 || !point2){
+      ElMessage.warning('请选择两个模型基准点')
+      return false
+    }
     const map = vjData.value.map
     emit('drawPoint',{map})
+  }
+  if(current === 2){
+
   }
   if(current === 3){
     const map = vjData.value.map
@@ -197,15 +205,7 @@ const handleToggleModel = () => {
   handleRemovePointModel()
 }
 
-//获取图纸2个选点位置和模型对应
-const handleGetTwoPointPosition = () => {
-  const pointExChange = (point : any) => {
-    // eslint-disable-next-line no-unsafe-optional-chaining
-    const [x,y] = point?.geometry.coordinates
-    return {
-      x,y
-    }
-  }
+const handleGetTowPointPositionData = () => {
   const map = vjData.value.map
   const draw = map.getDrawLayer();
   let data = draw.getAll();
@@ -213,8 +213,26 @@ const handleGetTwoPointPosition = () => {
     // 如果有选择的，则看选择的数据
     data = draw.getSelected()
   }
-  const {features} = map.fromLngLat(data)
-  const [point1,point2] = features
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return data
+}
+
+//获取图纸2个选点位置和模型对应
+const handleGetTwoPointPosition = () => {
+  const map = vjData.value.map
+  const pointExChange = (point : any) => {
+    // eslint-disable-next-line no-unsafe-optional-chaining
+    const [x,y] = point?.geometry.coordinates
+    return {
+      x,y
+    }
+  }
+  const data = handleGetTowPointPositionData()
+ // const {features} = map.fromLngLat(data)
+  debugger;
+  const [point1,point2] = data.features
+  console.log('vjPoint1',point1)
+  console.log('vjPoint2',point2)
   viewer.diagramModelLinkage.receiveV2FromVjmap(pointExChange(point1),pointExChange(point2))
 }
 

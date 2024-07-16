@@ -506,15 +506,13 @@ const handleRenderPdfToCanvas = (page) => {
 
 //将 Canvas 转换成图片
 const handleCanvasToImage = (canvas) => {
-    const imageDataURL = canvas.toDataURL('image/jpeg', 0.5)
-    const image = new Image()
-    image.src = imageDataURL
-    document.body.appendChild(image)
-    //    debugger
-    emitter.emit('completeRelate', {
-        imageDataURL,
-        canvas
-    })
+  const imageDataURL = canvas.toDataURL('image/jpeg',0.5)
+  const image = new Image()
+  image.src = imageDataURL
+  emitter.emit('completeRelate',{
+    imageDataURL,
+    canvas
+  })
 }
 
 const handleDrawPoint = async ({ map }) => {
