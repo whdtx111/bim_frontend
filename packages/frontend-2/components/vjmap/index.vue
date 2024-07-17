@@ -1,42 +1,54 @@
 <template>
-    <div>
-        <div
-id="map-container" ref="mapContainer" class="vjmapgis-map" :style="{
-            background: backgroundColor,
-            width: `calc(${vjWidth}vw - ${categoryTreeWidth}px)`,
-            right: categoryTreeWidth + 'px'
-        }">
-            <div v-if="!props.mapId">
-                <ElSelect
-v-model="selectedOption" placeholder="Select" size="small" style="width: 140px"
-                    class="switch-btn" @change="switchMap">
-                    <ElOption
-v-for="item in app.projectDwgList" :key="item.value" :label="item.label"
-                        :value="item.value" />
-                </ElSelect>
-                <div class="color-btn">
-                    <span class="color-label">背景改色</span>
-                    <ElColorPicker v-model="backgroundColor" @change="switchBackgroundColor" />
-                </div>
-                <div v-show="isMapModelRelated" class="control-btn">
-                    <div class="cut">
-                        <span class="text">剖切效果</span>
-                        <span>
-                            <ElSwitch v-model="isCut" @change="handleCutChange"></ElSwitch>
-                        </span>
-                    </div>
-                    <div class="reset-related">
-                        <ElButton type="text" @click="handleResetRelated">重置关联</ElButton>
-                    </div>
-                </div>
-            </div>
-            <div v-if="!props.mapId" class="dwg-resizer" @mousedown="startResize"></div>
+  <div>
+    <div
+      id="map-container"
+      ref="mapContainer"
+      class="vjmapgis-map"
+      :style="{
+        background: backgroundColor,
+        width: `calc(${vjWidth}vw - ${categoryTreeWidth}px)`,
+        right: categoryTreeWidth + 'px'
+      }"
+    >
+      <div v-if="!props.mapId">
+        <ElSelect
+          v-model="selectedOption"
+          placeholder="Select"
+          size="small"
+          style="width: 140px"
+          class="switch-btn"
+          @change="switchMap"
+        >
+          <ElOption
+            v-for="item in app.projectDwgList"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </ElSelect>
+        <div class="color-btn">
+          <span class="color-label">背景改色</span>
+          <ElColorPicker v-model="backgroundColor" @change="switchBackgroundColor" />
         </div>
-        <div v-if="isMapReady" style="z-index: 2" class="mapui">
-            <SideBar v-if="curAction == 'free'"></SideBar>
-            <AnnoBar v-if="curAction == 'annotataion'"></AnnoBar>
+        <div v-show="isMapModelRelated" class="control-btn">
+          <div class="cut">
+            <span class="text">剖切效果</span>
+            <span>
+              <ElSwitch v-model="isCut" @change="handleCutChange"></ElSwitch>
+            </span>
+          </div>
+          <div class="reset-related">
+            <ElButton type="text" @click="handleResetRelated">重置关联</ElButton>
+          </div>
         </div>
+      </div>
+      <div v-if="!props.mapId" class="dwg-resizer" @mousedown="startResize"></div>
     </div>
+    <div v-if="isMapReady" style="z-index: 2" class="mapui">
+      <SideBar v-if="curAction == 'free'"></SideBar>
+      <AnnoBar v-if="curAction == 'annotataion'"></AnnoBar>
+    </div>
+  </div>
 </template>
 
 <script setup>
@@ -56,15 +68,15 @@ import AnnoBar from '#vjmap/views/MapUI/AnnoBar.vue'
 import { useAppStore } from '#vjmap/store/app'
 import { dwgList } from '~~/lib/auth/services/model'
 import {
-    useInjectedViewer,
-    useInjectedViewerState
+  useInjectedViewer,
+  useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
 import { useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 
 const { setSelectionFromObjectIds } = useSelectionUtilities()
 
 const {
-    ui: { vjData, revitData, categoryTreeWidth, vjWidth }
+  ui: { vjData, revitData, categoryTreeWidth, vjWidth }
 } = useInjectedViewerState()
 const app = useAppStore()
 
@@ -87,531 +99,529 @@ provide('getMap', () => map.value)
 
 const emits = defineEmits(['unRelatedPop', 'init'])
 const props = defineProps({
-    mapId: {
-        type: String,
-        required: true
-    },
-    width: {
-        type: Number,
-        default: null
-    }
+  mapId: {
+    type: String,
+    required: true
+  },
+  width: {
+    type: Number,
+    default: null
+  }
 })
 
 const mapContainer = ref(null)
 
 const switchMap = async (one) => {
-    emits('init')
-    await map.value.switchMap(
-        {
-            mapid: one,
-            mapopenway: vjmap.MapOpenWay.GeomRender,
-            style: vjmap.openMapDarkStyle()
-        },
-        true,
-        true
-    )
-    app.curMapId = one
-    try {
-        await LinkageData()
-    } catch (error) {
-        showError('联动数据获取失败!', error)
-    }
+  emits('init')
+  await map.value.switchMap(
+    {
+      mapid: one,
+      mapopenway: vjmap.MapOpenWay.GeomRender,
+      style: vjmap.openMapDarkStyle()
+    },
+    true,
+    true
+  )
+  app.curMapId = one
+  try {
+    await LinkageData()
+  } catch (error) {
+    showError('联动数据获取失败!', error)
+  }
 }
 
-const switchBackgroundColor = (color) => { }
+const switchBackgroundColor = (color) => {}
 
 const LinkageData = async (svc) => {
-    //拉取所有的xdata
-    const query = await mapService.value.conditionQueryFeature({
-        condition: `1=1`,
-        fields: 'id,envelop,xdata',
-        limit: 100000
-    })
+  //拉取所有的xdata
+  const query = await mapService.value.conditionQueryFeature({
+    condition: `1=1`,
+    fields: 'id,envelop,xdata',
+    limit: 100000
+  })
 
-    vjData.value.vjId2RevitId = []
-    vjData.value.revitId2VjId = []
+  vjData.value.vjId2RevitId = []
+  vjData.value.revitId2VjId = []
 
-    for (const one of query.result) {
-        const elementId = getRevitElementId(one.xdata)
-        if (elementId > 0) {
-            vjData.value.vjId2RevitId[one.id] = elementId
-            vjData.value.revitId2VjId[elementId] = {
-                id: one.id,
-                envelop: one.envelop
-            }
-        }
+  for (const one of query.result) {
+    const elementId = getRevitElementId(one.xdata)
+    if (elementId > 0) {
+      vjData.value.vjId2RevitId[one.id] = elementId
+      vjData.value.revitId2VjId[elementId] = {
+        id: one.id,
+        envelop: one.envelop
+      }
     }
+  }
 }
 
 watch(
-    () => route.params.modelId,
-    async (newModelId, oldModelId) => {
-        if (newModelId !== oldModelId) {
-            await reFreshDwgList()
+  () => route.params.modelId,
+  async (newModelId, oldModelId) => {
+    if (newModelId !== oldModelId) {
+      await reFreshDwgList()
 
-            if (!map.value) {
-                await initVj()
-            }
-            await switchMap(selectedOption.value)
-        }
+      if (!map.value) {
+        await initVj()
+      }
+      await switchMap(selectedOption.value)
     }
+  }
 )
 
 watch(
-    () => props.width,
-    (newWidth, oldWidth) => {
-        if (newWidth !== null) {
-            vjWidth.value = newWidth
-        } else {
-            vjWidth.value = 50
-        }
-    },
-    { immediate: true }
+  () => props.width,
+  (newWidth, oldWidth) => {
+    if (newWidth !== null) {
+      vjWidth.value = newWidth
+    } else {
+      vjWidth.value = 50
+    }
+  },
+  { immediate: true }
 )
 
 const reFreshDwgList = async () => {
-    const projectId = route.params.id
-    const modelString = route.params.modelId
-    const modelIds = modelString.split(',')
-    //pinia的本地存储有问题  先每次拉取吧
-    const list = await dwgList({ projectId })
-    const projectDwgList = modelIds.includes('all')
-        ? list.data
-        : list.data.filter((x) => {
-            if (x.objectId && x.objectId.length > 0) {
-                for (const modelId of modelIds) {
-                    if (x.objectId.includes(modelId)) {
-                        return true
-                    }
-                }
+  const projectId = route.params.id
+  const modelString = route.params.modelId
+  const modelIds = modelString.split(',')
+  //pinia的本地存储有问题  先每次拉取吧
+  const list = await dwgList({ projectId })
+  const projectDwgList = modelIds.includes('all')
+    ? list.data
+    : list.data.filter((x) => {
+        if (x.objectId && x.objectId.length > 0) {
+          for (const modelId of modelIds) {
+            if (x.objectId.includes(modelId)) {
+              return true
             }
-            return false
-        })
-    app.projectDwgList = projectDwgList.map((item) => {
-        return {
-            label: item.name,
-            value: item.mapId,
-            detail: item.detail
+          }
         }
-    })
-    if (app.projectDwgList.length === 0) {
-        selectedOption.value = null
-        if (map.value) {
-            map.value.remove()
-        }
-        if (mapService.value) {
-            mapService.value = null
-        }
-        vjData.value.map = null
-        isMapReady.value = false
-        return
+        return false
+      })
+  app.projectDwgList = projectDwgList.map((item) => {
+    return {
+      label: item.name,
+      value: item.mapId,
+      detail: item.detail
     }
-    if (props.mapId) {
-        selectedOption.value = props.mapId
-    } else {
-        selectedOption.value = app.projectDwgList[0].value
+  })
+  if (app.projectDwgList.length === 0) {
+    selectedOption.value = null
+    if (map.value) {
+      map.value.remove()
     }
+    if (mapService.value) {
+      mapService.value = null
+    }
+    vjData.value.map = null
+    isMapReady.value = false
+    return
+  }
+  if (props.mapId) {
+    selectedOption.value = props.mapId
+  } else {
+    selectedOption.value = app.projectDwgList[0].value
+  }
 }
 
 const initVj = async () => {
-    const projectId = route.params.id
-    let env = {}
-    env = {
-        serviceUrl: app.serviceUrl,
-        accessToken: app.accessToken,
-        exampleMapId: selectedOption.value
+  const projectId = route.params.id
+  let env = {}
+  env = {
+    serviceUrl: app.serviceUrl,
+    accessToken: app.accessToken,
+    exampleMapId: selectedOption.value
+  }
+  if (!env.exampleMapId) {
+    return
+  }
+  app.curProjectId = projectId
+  app.setCurMapIdVer(env.exampleMapId)
+
+  emitter.on('changeUiAction', (a) => {
+    curAction.value = a
+  })
+  const svc = new vjmap.Service(env.serviceUrl, env.accessToken)
+  mapService.value = svc
+  const res = await svc.openMap({
+    mapid: env.exampleMapId,
+    mapopenway: vjmap.MapOpenWay.GeomRender,
+    style: vjmap.openMapDarkStyle(),
+    version: 'v1'
+  })
+  if (res.error) {
+    console.error(res.error)
+    return
+  }
+  const mapExtent = vjmap.GeoBounds.fromString(res.bounds)
+  const prj = new vjmap.GeoProjection(mapExtent)
+
+  const newMap = new vjmap.Map({
+    container: 'map-container',
+    style: svc.vectorStyle(),
+    center: prj.toLngLat(mapExtent.center()),
+    zoom: 1,
+    pitch: 0,
+    renderWorldCopies: false,
+    pitchWithRotate: false
+  })
+  vjData.value.map = newMap
+  map.value = newMap
+  isMapReady.value = true
+
+  newMap.attach(svc, prj)
+  await newMap.onLoad()
+
+  //地图点击监听
+  // handleMapClick(newMap)
+
+  const popup = new vjmap.Popup({ offset: 15 })
+
+  newMap.enableVectorLayerHoverHighlight(async (eventName, feature, layer, e) => {
+    if (eventName === 'mouseleave') {
+      popup.remove()
+      return
     }
-    if (!env.exampleMapId) {
-        return
-    }
-    app.curProjectId = projectId
-    app.setCurMapIdVer(env.exampleMapId)
-
-    emitter.on('changeUiAction', (a) => {
-        curAction.value = a
-    })
-    const svc = new vjmap.Service(env.serviceUrl, env.accessToken)
-    mapService.value = svc
-    const res = await svc.openMap({
-        mapid: env.exampleMapId,
-        mapopenway: vjmap.MapOpenWay.GeomRender,
-        style: vjmap.openMapDarkStyle(),
-        version: 'v1'
-    })
-    if (res.error) {
-        console.error(res.error)
-        return
-    }
-    const mapExtent = vjmap.GeoBounds.fromString(res.bounds)
-    const prj = new vjmap.GeoProjection(mapExtent)
-
-    const newMap = new vjmap.Map({
-        container: 'map-container',
-        style: svc.vectorStyle(),
-        center: prj.toLngLat(mapExtent.center()),
-        zoom: 1,
-        pitch: 0,
-        renderWorldCopies: false,
-        pitchWithRotate: false
-    })
-    vjData.value.map = newMap
-    map.value = newMap
-    isMapReady.value = true
-
-    newMap.attach(svc, prj)
-    await newMap.onLoad()
-
-    //地图点击监听
-    // handleMapClick(newMap)
-
-    const popup = new vjmap.Popup({ offset: 15 })
-
-    newMap.enableVectorLayerHoverHighlight(async (eventName, feature, layer, e) => {
-        if (eventName === 'mouseleave') {
-            popup.remove()
-            return
+    const layers = svc.getMapLayers()
+    const { entTypeIdMap } = await svc.getConstData()
+    const prop = feature.properties
+    if (!feature || !prop) return
+    prop.layerName = layers[prop.layer].name
+    prop.typeName = entTypeIdMap[prop.type]
+    prop.id = feature.id
+    vjData.value.section = prop.id
+    vjData.value.sectionElementId = vjData.value.vjId2RevitId[vjData.value.section]
+    const toolTipInstance = createApp(ToolTip, { prop })
+    const toolTipElement = document.createElement('div')
+    toolTipInstance.mount(toolTipElement)
+    popup.setLngLat(e.lngLat).setDOMContent(toolTipElement).addTo(newMap)
+  })
+  drawTool.value = useDrawTool(newMap)
+  newMap.setMenu((event) => {
+    return new vjmap.ContextMenu({
+      event: event.originalEvent,
+      theme: 'light', //light
+      items: [
+        {
+          label: '联动',
+          onClick: () => {
+            const sp_objId = revitData.value.revitId2Id[vjData.value.sectionElementId]
+            if (sp_objId) {
+              viewer.zoom([sp_objId])
+              setSelectionFromObjectIds([sp_objId])
+            } else {
+              if (!unref(isMapModelRelated)) {
+                emits('unRelatedPop')
+              } else {
+                viewer.diagramModelLinkage.recevieV2ToZoom(newMap.project(event.lngLat))
+              }
+            }
+          }
+        },
+        {
+          label: '绘图工具栏',
+          onClick: () => {
+            drawTool.value.showHideDrawTool()
+          }
+        },
+        { type: 'seperator' },
+        {
+          label: '标绘批注',
+          onClick: () => {
+            emitter.emit('activeSideBarTabs', {
+              name: 'Annotation'
+            })
+          }
+        },
+        { type: 'seperator' },
+        {
+          label: '图层',
+          onClick: () => {
+            emitter.emit('activeSideBarTabs', {
+              name: 'LayerManage'
+            })
+          }
+        },
+        { type: 'seperator' },
+        {
+          type: 'submenu',
+          label: '测量',
+          items: [
+            {
+              label: '单位标定',
+              onClick: () => {
+                runMeasureCmd(newMap, 'calibration')
+              }
+            },
+            {
+              label: '测量距离',
+              onClick: () => {
+                runScaleCommand(newMap, 'measureDist')
+              }
+            },
+            {
+              label: '测量面积',
+              onClick: () => {
+                runScaleCommand(newMap, 'measureArea')
+              }
+            },
+            {
+              label: '测量角度',
+              onClick: () => {
+                runScaleCommand(newMap, 'measureAngle')
+              }
+            },
+            {
+              label: '测量坐标',
+              onClick: () => {
+                runMeasureCmd(newMap, 'measureCoordinate')
+              }
+            }
+          ]
+        },
+        {
+          label: '取消测量',
+          onClick: () => {
+            runMeasureCmd(newMap, 'measureCancel')
+          }
         }
-        const layers = svc.getMapLayers()
-        const { entTypeIdMap } = await svc.getConstData()
-        const prop = feature.properties
-        if (!feature || !prop) return
-        prop.layerName = layers[prop.layer].name
-        prop.typeName = entTypeIdMap[prop.type]
-        prop.id = feature.id
-        vjData.value.section = prop.id
-        vjData.value.sectionElementId = vjData.value.vjId2RevitId[vjData.value.section]
-        const toolTipInstance = createApp(ToolTip, { prop })
-        const toolTipElement = document.createElement('div')
-        toolTipInstance.mount(toolTipElement)
-        popup.setLngLat(e.lngLat).setDOMContent(toolTipElement).addTo(newMap)
+      ]
     })
-    drawTool.value = useDrawTool(newMap)
-    newMap.setMenu((event) => {
-        return new vjmap.ContextMenu({
-            event: event.originalEvent,
-            theme: 'light', //light
-            items: [
-                {
-                    label: '联动',
-                    onClick: () => {
-                        const sp_objId = revitData.value.revitId2Id[vjData.value.sectionElementId]
-                        if (sp_objId) {
-                            viewer.zoom([sp_objId])
-                            setSelectionFromObjectIds([sp_objId])
-                        } else {
-                            if (!unref(isMapModelRelated)) {
-                                emits('unRelatedPop')
-                            } else {
-                                viewer.diagramModelLinkage.recevieV2ToZoom(
-                                    newMap.project(event.lngLat)
-                                )
-                            }
-                        }
-                    }
-                },
-                {
-                    label: '绘图工具栏',
-                    onClick: () => {
-                        drawTool.value.showHideDrawTool()
-                    }
-                },
-                { type: 'seperator' },
-                {
-                    label: '标绘批注',
-                    onClick: () => {
-                        emitter.emit('activeSideBarTabs', {
-                            name: 'Annotation'
-                        })
-                    }
-                },
-                { type: 'seperator' },
-                {
-                    label: '图层',
-                    onClick: () => {
-                        emitter.emit('activeSideBarTabs', {
-                            name: 'LayerManage'
-                        })
-                    }
-                },
-                { type: 'seperator' },
-                {
-                    type: 'submenu',
-                    label: '测量',
-                    items: [
-                        {
-                            label: '单位标定',
-                            onClick: () => {
-                                runMeasureCmd(newMap, 'calibration')
-                            }
-                        },
-                        {
-                            label: '测量距离',
-                            onClick: () => {
-                                runScaleCommand(newMap, 'measureDist')
-                            }
-                        },
-                        {
-                            label: '测量面积',
-                            onClick: () => {
-                                runScaleCommand(newMap, 'measureArea')
-                            }
-                        },
-                        {
-                            label: '测量角度',
-                            onClick: () => {
-                                runScaleCommand(newMap, 'measureAngle')
-                            }
-                        },
-                        {
-                            label: '测量坐标',
-                            onClick: () => {
-                                runMeasureCmd(newMap, 'measureCoordinate')
-                            }
-                        }
-                    ]
-                },
-                {
-                    label: '取消测量',
-                    onClick: () => {
-                        runMeasureCmd(newMap, 'measureCancel')
-                    }
-                }
-            ]
-        })
+  })
+  await LinkageData()
+  emit.on(MessageType.REFRESH_VJ, () => {
+    nextTick(() => {
+      newMap.resize()
     })
-    await LinkageData()
-    emit.on(MessageType.REFRESH_VJ, () => {
-        nextTick(() => {
-            newMap.resize()
-        })
-    })
-    emitter.on('resetVjMapMark', () => {
-        newMap.removeMarkers()
-    })
-    emitter.on('exportVjMapToPdf', (data) => {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-        handleExportPdf(data)
-    })
-    emitter.on('related', (isRelated) => {
-        isMapModelRelated.value = isRelated
-    })
+  })
+  emitter.on('resetVjMapMark', () => {
+    newMap.removeMarkers()
+  })
+  emitter.on('exportVjMapToPdf', (data) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    handleExportPdf(data)
+  })
+  emitter.on('related', (isRelated) => {
+    isMapModelRelated.value = isRelated
+  })
 }
 
 const handleCutChange = () => {
-    viewer.diagramModelLinkage.enabled = unref(isCut)
+  viewer.diagramModelLinkage.enabled = unref(isCut)
 }
 
 const runScaleCommand = (newMap, action) => {
-    if (app.isScaleSet()) {
-        runMeasureCmd(newMap, action)
-    } else {
-        showConfirm('请先手动标定单位再进行测量', `未标定单位`, '去标定')
-            .then(() => {
-                runMeasureCmd(newMap, 'calibration')
-            })
-            .catch(() => {
-                console.log('cancel')
-            })
-    }
+  if (app.isScaleSet()) {
+    runMeasureCmd(newMap, action)
+  } else {
+    showConfirm('请先手动标定单位再进行测量', `未标定单位`, '去标定')
+      .then(() => {
+        runMeasureCmd(newMap, 'calibration')
+      })
+      .catch(() => {
+        console.log('cancel')
+      })
+  }
 }
 const handleResetRelated = () => {
-    isMapModelRelated.value = false
-    isCut.value = true
-    handleCutChange()
-    emits('init')
+  isMapModelRelated.value = false
+  isCut.value = true
+  handleCutChange()
+  emits('init')
 }
 
 const handleMapClick = (newMap) => {
-    newMap.on('click', (mapMouseEvent) => {
-        //鼠标单击点坐标
-        const { lngLat, point } = mapMouseEvent
-        if (newMap.getMarkers().length < 2) {
-            const marker = new vjmap.Marker()
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-            marker.setLngLat(lngLat).addTo(newMap)
-        }
+  newMap.on('click', (mapMouseEvent) => {
+    //鼠标单击点坐标
+    const { lngLat, point } = mapMouseEvent
+    if (newMap.getMarkers().length < 2) {
+      const marker = new vjmap.Marker()
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      marker.setLngLat(lngLat).addTo(newMap)
+    }
 
-        if (newMap.getMarkers().length === 2) {
-            const [point1, point2] = newMap.getMarkers()
-            viewer.diagramModelLinkage.receiveV2FromVjmap(
-                newMap.fromLngLat(point1.getLngLat()),
-                newMap.fromLngLat(point2.getLngLat())
-            )
-        }
-    })
+    if (newMap.getMarkers().length === 2) {
+      const [point1, point2] = newMap.getMarkers()
+      viewer.diagramModelLinkage.receiveV2FromVjmap(
+        newMap.fromLngLat(point1.getLngLat()),
+        newMap.fromLngLat(point2.getLngLat())
+      )
+    }
+  })
 }
 
 const handleExportPdf = async ({ map, svc }) => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    const res = await vjcommon.exportDwg(map, map.getDrawLayer())
-    const result = await svc.execCommand('exportPdf', {}, res.mapid, res.version, true)
-    // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
-    const pdfUrl = svc.baseUrl() + result.path + '?token=' + svc.accessToken
-    await handleLoadPdf(pdfUrl)
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  const res = await vjcommon.exportDwg(map, map.getDrawLayer())
+  const result = await svc.execCommand('exportPdf', {}, res.mapid, res.version, true)
+  // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
+  const pdfUrl = svc.baseUrl() + result.path + '?token=' + svc.accessToken
+  await handleLoadPdf(pdfUrl)
 }
 
 //加载 PDF 文件
 const handleLoadPdf = async (pdfUrl) => {
-    const pdfjs = await import('pdfjs-dist')
-    pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-        'pdfjs-dist/build/pdf.worker.js', //pdfjs-dist版本>4时，路径为pdfjs-dist/build/pdf.worker.mjs，
-        import.meta.url
-    ).href
+  const pdfjs = await import('pdfjs-dist')
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+    'pdfjs-dist/build/pdf.worker.js', //pdfjs-dist版本>4时，路径为pdfjs-dist/build/pdf.worker.mjs，
+    import.meta.url
+  ).href
 
-
-    pdfjs
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-        .getDocument(pdfUrl)
-        .promise.then((pdf) => {
-            handleGetPdfPage(pdf)
-        })
-        .catch((error) => {
-            console.error(error)
-        })
+  pdfjs
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    .getDocument(pdfUrl)
+    .promise.then((pdf) => {
+      handleGetPdfPage(pdf)
+    })
+    .catch((error) => {
+      console.error(error)
+    })
 }
 
 //获取 PDF 页面
 const handleGetPdfPage = (pdf, pageNum = 1) => {
-    pdf
-        .getPage(pageNum)
-        .then((page) => {
-            handleRenderPdfToCanvas(page)
-        })
-        .catch((error) => {
-            console.error(error)
-        })
+  pdf
+    .getPage(pageNum)
+    .then((page) => {
+      handleRenderPdfToCanvas(page)
+    })
+    .catch((error) => {
+      console.error(error)
+    })
 }
 
 //渲染 PDF 页面到 Canvas
 const handleRenderPdfToCanvas = (page) => {
-    const canvas = document.createElement('canvas')
-    const context = canvas.getContext('2d')
-    const viewport = page.getViewport({ scale: 1 }) // 缩放比例可根据需求调整
-    canvas.width = viewport.width
-    canvas.height = viewport.height
+  const canvas = document.createElement('canvas')
+  const context = canvas.getContext('2d')
+  const viewport = page.getViewport({ scale: 1 }) // 缩放比例可根据需求调整
+  canvas.width = viewport.width
+  canvas.height = viewport.height
 
-    context.globalAlpha = 0.4
+  context.globalAlpha = 0.4
 
-    const renderContext = {
-        canvasContext: context,
-        viewport
-    }
+  const renderContext = {
+    canvasContext: context,
+    viewport
+  }
 
-    page
-        .render(renderContext)
-        .promise.then(() => {
-            handleCanvasToImage(canvas)
-        })
-        .catch((error) => {
-            console.error(error)
-        })
+  page
+    .render(renderContext)
+    .promise.then(() => {
+      handleCanvasToImage(canvas)
+    })
+    .catch((error) => {
+      console.error(error)
+    })
 }
 
 //将 Canvas 转换成图片
 const handleCanvasToImage = (canvas) => {
-  const imageDataURL = canvas.toDataURL('image/jpeg',0.5)
+  const imageDataURL = canvas.toDataURL('image/jpeg', 0.5)
   const image = new Image()
   image.src = imageDataURL
-  emitter.emit('completeRelate',{
+  emitter.emit('completeRelate', {
     imageDataURL,
-    canvas
+    canvas,
+    map: vjData.value.map
   })
 }
 
 const handleDrawPoint = async ({ map }) => {
-    const opts = vjmap.cloneDeep(vjmap.Draw.defaultOptions())
-    opts.isActionDrawMode = true // 按钮都隐藏，界面用自己的
-    const snapObj = {}
-    // 如果是为cad为底图，则可以捕捉dwg图上的点
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    await vjcommon.getMapSnapPoints(map, snapObj)
-    const draw = map.getDrawLayer()
-    const getDrawOptions = () => {
-        const mapSnapFeatures = snapObj.features
-        let drawFeatures = []
-        if (typeof draw !== 'undefined') {
-            drawFeatures = draw.getAll().features
-        }
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-        return {
-            ...opts,
-            snap: true, // 是否启用捕捉节点
-            guides: true, // 是否启用捕捉网格
-            api: {
-                getSnapFeatures: {
-                    ...snapObj,
-                    features: [...mapSnapFeatures, ...drawFeatures]
-                } //捕捉地图上的数据点 要捕捉的数据项在后面，通过属性features赋值
-            }
-        }
+  const opts = vjmap.cloneDeep(vjmap.Draw.defaultOptions())
+  opts.isActionDrawMode = true // 按钮都隐藏，界面用自己的
+  const snapObj = {}
+  // 如果是为cad为底图，则可以捕捉dwg图上的点
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  await vjcommon.getMapSnapPoints(map, snapObj)
+  const draw = map.getDrawLayer()
+  const getDrawOptions = () => {
+    const mapSnapFeatures = snapObj.features
+    let drawFeatures = []
+    if (typeof draw !== 'undefined') {
+      drawFeatures = draw.getAll().features
     }
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return {
+      ...opts,
+      snap: true, // 是否启用捕捉节点
+      guides: true, // 是否启用捕捉网格
+      api: {
+        getSnapFeatures: {
+          ...snapObj,
+          features: [...mapSnapFeatures, ...drawFeatures]
+        } //捕捉地图上的数据点 要捕捉的数据项在后面，通过属性features赋值
+      }
+    }
+  }
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    await vjcommon.drawPoint(
-        map,
-        draw,
-        { ...getDrawOptions() },
-        {
-            color_inactive: '#00ffff', // 编辑模式活动状态下点的颜色
-            color_static: '#00ffff', // 预览模式活动状态下点的颜色
-            radius_inactive: 5, // 编辑模式活动状态下点的半径
-            radius_static: 5 // 预览模式活动状态下点的半径
-        }
-    )
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    await vjcommon.drawPoint(
-        map,
-        draw,
-        { ...getDrawOptions() },
-        {
-            color_inactive: '#00ffff', // 编辑模式活动状态下点的颜色
-            color_static: '#00ffff', // 预览模式活动状态下点的颜色
-            radius_inactive: 5, // 编辑模式活动状态下点的半径
-            radius_static: 5 // 预览模式活动状态下点的半径
-        }
-    )
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  await vjcommon.drawPoint(
+    map,
+    draw,
+    { ...getDrawOptions() },
+    {
+      color_inactive: '#00ffff', // 编辑模式活动状态下点的颜色
+      color_static: '#00ffff', // 预览模式活动状态下点的颜色
+      radius_inactive: 5, // 编辑模式活动状态下点的半径
+      radius_static: 5 // 预览模式活动状态下点的半径
+    }
+  )
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  await vjcommon.drawPoint(
+    map,
+    draw,
+    { ...getDrawOptions() },
+    {
+      color_inactive: '#00ffff', // 编辑模式活动状态下点的颜色
+      color_static: '#00ffff', // 预览模式活动状态下点的颜色
+      radius_inactive: 5, // 编辑模式活动状态下点的半径
+      radius_static: 5 // 预览模式活动状态下点的半径
+    }
+  )
 }
 
 onMounted(async () => {
-    await reFreshDwgList()
-    await initVj()
+  await reFreshDwgList()
+  await initVj()
 })
 
 onUnmounted(() => {
-    if (map.value) {
-        map.value.remove()
-    }
-    if (mapService.value) {
-        mapService.value = null
-    }
-    vjData.value.map = null
-    isMapReady.value = false
-    isMapModelRelated.value = false
-    // emitter.off('changeUiAction', changeUiAction)
+  if (map.value) {
+    map.value.remove()
+  }
+  if (mapService.value) {
+    mapService.value = null
+  }
+  vjData.value.map = null
+  isMapReady.value = false
+  isMapModelRelated.value = false
+  // emitter.off('changeUiAction', changeUiAction)
 })
 
 const getRevitElementId = (jsonString) => {
-    try {
-        const jsonArray = JSON.parse(jsonString)
-        let index1070 = -1
-        // 遍历数组寻找 {"1070": 1}
-        for (let i = 0; i < jsonArray.length; i++) {
-            if (jsonArray[i]['1070'] === 1) {
-                index1070 = i
-                break // 找到后立即停止循环
-            }
+  try {
+    const jsonArray = JSON.parse(jsonString)
+    let index1070 = -1
+    // 遍历数组寻找 {"1070": 1}
+    for (let i = 0; i < jsonArray.length; i++) {
+      if (jsonArray[i]['1070'] === 1) {
+        index1070 = i
+        break // 找到后立即停止循环
+      }
+    }
+    const valueOf1000 = ''
+    if (index1070 !== -1) {
+      // 确保已找到索引
+      for (let j = index1070 + 1; j < jsonArray.length; j++) {
+        if ('1000' in jsonArray[j]) {
+          return jsonArray[j]['1000']
         }
-        const valueOf1000 = ''
-        if (index1070 !== -1) {
-            // 确保已找到索引
-            for (let j = index1070 + 1; j < jsonArray.length; j++) {
-                if ('1000' in jsonArray[j]) {
-                    return jsonArray[j]['1000']
-                }
-            }
-        }
-    } catch (error) { }
-    return -1
+      }
+    }
+  } catch (error) {}
+  return -1
 }
 
 const startWidth = ref(0)
@@ -620,115 +630,115 @@ const MAX_VJ_WIDTH = 60
 const MIN_VJ_WIDTH = 20
 
 const startResize = (event) => {
-    const viewportWidth = window.innerWidth // 获取视口宽度
-    startX.value = (event.pageX / viewportWidth) * 100 // 转换初始X为vw
-    startWidth.value = vjWidth.value // startWidth使用vw，直接赋值
-    document.documentElement.addEventListener('mousemove', doResize)
-    document.documentElement.addEventListener('mouseup', stopResize)
+  const viewportWidth = window.innerWidth // 获取视口宽度
+  startX.value = (event.pageX / viewportWidth) * 100 // 转换初始X为vw
+  startWidth.value = vjWidth.value // startWidth使用vw，直接赋值
+  document.documentElement.addEventListener('mousemove', doResize)
+  document.documentElement.addEventListener('mouseup', stopResize)
 }
 
 const doResize = (event) => {
-    window.getSelection()?.removeAllRanges()
+  window.getSelection()?.removeAllRanges()
 
-    const viewportWidth = window.innerWidth // 获取视口宽度
-    const currentX = (event.pageX / viewportWidth) * 100 // 当前鼠标位置转换为vw
-    const diffVw = currentX - startX.value // 计算vw单位下的差值
+  const viewportWidth = window.innerWidth // 获取视口宽度
+  const currentX = (event.pageX / viewportWidth) * 100 // 当前鼠标位置转换为vw
+  const diffVw = currentX - startX.value // 计算vw单位下的差值
 
-    let newWidthVw = startWidth.value - diffVw // 使用vw单位计算新宽度
-    const realMax = MAX_VJ_WIDTH + (categoryTreeWidth.value / viewportWidth) * 100
-    //实际宽度要减去右侧的 right
-    const realMin = MIN_VJ_WIDTH + (categoryTreeWidth.value / viewportWidth) * 100
-    //实际宽度要减去右侧的 right
+  let newWidthVw = startWidth.value - diffVw // 使用vw单位计算新宽度
+  const realMax = MAX_VJ_WIDTH + (categoryTreeWidth.value / viewportWidth) * 100
+  //实际宽度要减去右侧的 right
+  const realMin = MIN_VJ_WIDTH + (categoryTreeWidth.value / viewportWidth) * 100
+  //实际宽度要减去右侧的 right
 
-    // 应用最大宽度限制
-    if (newWidthVw > realMax) {
-        newWidthVw = realMax
-    } else if (newWidthVw < realMin) {
-        newWidthVw = realMin // 添加最小宽度限制
-    }
+  // 应用最大宽度限制
+  if (newWidthVw > realMax) {
+    newWidthVw = realMax
+  } else if (newWidthVw < realMin) {
+    newWidthVw = realMin // 添加最小宽度限制
+  }
 
-    vjWidth.value = newWidthVw // 直接更新vjWidth为新的vw值
+  vjWidth.value = newWidthVw // 直接更新vjWidth为新的vw值
 }
 
 const stopResize = () => {
-    document.documentElement.removeEventListener('mousemove', doResize)
-    document.documentElement.removeEventListener('mouseup', stopResize)
-    emit.emit(MessageType.REFRESH_VJ) // 触发更新视图或数据的事件
-    emit.emit(MessageType.REFRESH_3DView)
+  document.documentElement.removeEventListener('mousemove', doResize)
+  document.documentElement.removeEventListener('mouseup', stopResize)
+  emit.emit(MessageType.REFRESH_VJ) // 触发更新视图或数据的事件
+  emit.emit(MessageType.REFRESH_3DView)
 }
 
 defineExpose({
-    handleDrawPoint
+  handleDrawPoint
 })
 </script>
 
 <style scoped lang="scss">
 #map-container {
-    height: calc(100vh - 6rem);
-    margin-top: 6rem;
-    float: right;
-    background: #022b4f;
+  height: calc(100vh - 6rem);
+  margin-top: 6rem;
+  float: right;
+  background: #022b4f;
 }
 
 .switch-btn {
-    position: absolute;
-    top: 10px;
-    left: 20px;
-    z-index: 990;
+  position: absolute;
+  top: 10px;
+  left: 20px;
+  z-index: 990;
 }
 
 .color-btn {
-    position: absolute;
-    background-color: white;
-    /* 设置白色背景 */
-    border-radius: 4px;
-    /* 圆角边框 */
-    padding-bottom: 1px;
-    top: 9px;
-    left: 170px;
-    z-index: 990;
+  position: absolute;
+  background-color: white;
+  /* 设置白色背景 */
+  border-radius: 4px;
+  /* 圆角边框 */
+  padding-bottom: 1px;
+  top: 9px;
+  left: 170px;
+  z-index: 990;
 }
 
 .control-btn {
-    position: absolute;
-    background-color: white;
-    border-radius: 4px;
-    padding-bottom: 1px;
-    top: 9px;
-    left: 266px;
-    z-index: 990;
-    display: flex;
-    justify-content: center;
-    padding-left: 10px;
-    width: 176px;
-    gap: 12px;
+  position: absolute;
+  background-color: white;
+  border-radius: 4px;
+  padding-bottom: 1px;
+  top: 9px;
+  left: 266px;
+  z-index: 990;
+  display: flex;
+  justify-content: center;
+  padding-left: 10px;
+  width: 176px;
+  gap: 12px;
 
-    .cut {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-    }
+  .cut {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
 }
 
 .color-label {
-    line-height: 1;
-    font-size: 13px;
-    color: #606266;
-    padding: 3px 2px;
-    margin: 0 1px 2px 4px;
-    /* 根据需要调整内边距 */
+  line-height: 1;
+  font-size: 13px;
+  color: #606266;
+  padding: 3px 2px;
+  margin: 0 1px 2px 4px;
+  /* 根据需要调整内边距 */
 }
 
 .dwg-resizer {
-    width: 6px;
-    /* Width of the resizer */
-    height: 100%;
-    background-color: darkgray;
-    cursor: col-resize;
-    /* Cursor changes to indicate resizing */
-    order: 1;
-    /* Place the resizer on the left side */
-    z-index: 999;
-    position: absolute;
+  width: 6px;
+  /* Width of the resizer */
+  height: 100%;
+  background-color: darkgray;
+  cursor: col-resize;
+  /* Cursor changes to indicate resizing */
+  order: 1;
+  /* Place the resizer on the left side */
+  z-index: 999;
+  position: absolute;
 }
 </style>

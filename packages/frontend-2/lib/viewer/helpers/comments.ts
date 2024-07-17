@@ -64,16 +64,16 @@ export function getLinkToThread(projectId: string, thread: LinkableCommentFragme
 
 // 返回随机颜色
 export function getRandomColor() {
-  var letters = '0123456789ABCDEF'
-  var color = '#'
-  for (var i = 0; i < 6; i++) {
+  const letters = '0123456789ABCDEF'
+  let color = '#'
+  for (let i = 0; i < 6; i++) {
     color += letters[Math.floor(Math.random() * 16)]
   }
   return color
 }
 
 // 返回json 里面对呀key的数组合集
-export function getAllIds(obj: any[], keyID: string = 'id'): any[] {
+export function getAllIds(obj: any[], keyID = 'id'): any[] {
   let ids: any[] = []
 
   // 检查对象是否是数组
@@ -84,7 +84,7 @@ export function getAllIds(obj: any[], keyID: string = 'id'): any[] {
     })
   } else if (typeof obj === 'object') {
     // 对象不是数组，则遍历其属性
-    for (let key in obj) {
+    for (const key in obj) {
       // 如果属性是 "id"，则添加到数组中
       if (key === keyID) {
         ids.push(obj[key])
@@ -95,10 +95,10 @@ export function getAllIds(obj: any[], keyID: string = 'id'): any[] {
     }
   }
   // 使用 Set 去重
-  let uniqueArray = [...new Set(ids)]
+  const uniqueArray = [...new Set(ids)]
 
   // 使用 filter 去除空数据
-  let filteredArray = uniqueArray.filter(
+  const filteredArray = uniqueArray.filter(
     (item) =>
       item !== null && item !== undefined && item !== '' && item !== false && item !== 0
   )
@@ -129,11 +129,10 @@ export function hexToAlpha(hexColor: any) {
     }
   }
   // 使用正则表达式提取最后一个字符作为透明度值
-  var alpha = hexColor.slice(-2)
-  var color = hexColor.slice(0, -2)
-  console.log(alpha)
+  const alpha = hexColor.slice(-2)
+  const color = hexColor.slice(0, -2)
   // 将透明度值转换为十进制
-  var alphaDecimal = parseInt(alpha, 16)
+  const alphaDecimal = parseInt(alpha, 16)
 
   // 返回透明度值（0-1之间的小数）
   const opacity = alphaDecimal / 255
@@ -141,4 +140,20 @@ export function hexToAlpha(hexColor: any) {
     color,
     opacity
   }
+}
+
+export function alphaToHex(color, opacity) {
+  // 确保颜色是一个有效的6位或3位的16进制颜色值
+  if (!/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(color)) {
+    throw new Error('Invalid color format')
+  }
+
+  // 将透明度从0-1的小数转换为0-255之间的整数
+  const alphaDecimal = Math.round(opacity * 255)
+
+  // 将透明度转换为2位的16进制字符串
+  const alphaHex = alphaDecimal.toString(16).padStart(2, '0')
+
+  // 返回包含透明度的16进制色值
+  return color + alphaHex
 }

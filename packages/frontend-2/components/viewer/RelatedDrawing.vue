@@ -225,8 +225,7 @@ const handleToggleModel = () => {
   handleRemovePointModel()
 }
 
-const handleGetTowPointPositionData = () => {
-  const map = vjData.value.map
+const handleGetTowPointPositionData = (map: any) => {
   const draw = map.getDrawLayer()
   let data = draw.getAll()
   if (draw.getSelectedIds().length) {
@@ -238,8 +237,7 @@ const handleGetTowPointPositionData = () => {
 }
 
 //获取图纸2个选点位置和模型对应
-const handleGetTwoPointPosition = () => {
-  const map = vjData.value.map
+const handleGetTwoPointPosition = (map: any) => {
   const pointExChange = (point: any) => {
     // eslint-disable-next-line no-unsafe-optional-chaining
     const [x, y] = point?.geometry.coordinates
@@ -248,9 +246,9 @@ const handleGetTwoPointPosition = () => {
       y
     }
   }
-  const screenPoint = (data : any) : [any , any] => {
+  const screenPoint = (data: any): [any, any] => {
     // eslint-disable-next-line no-unsafe-optional-chaining
-    const [point1,point2] = data?.features
+    const [point1, point2] = data?.features
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return [
       map.project(point1?.geometry.coordinates),
@@ -258,18 +256,15 @@ const handleGetTwoPointPosition = () => {
     ]
   }
 
-  const cadPoint = (data : any) => {
-    const {features} = map.fromLngLat(data)
-    const [point1,point2] = features
-    return [
-      pointExChange(point1),
-      pointExChange(point2)
-    ]
+  const cadPoint = (data: any) => {
+    const { features } = map.fromLngLat(data)
+    const [point1, point2] = features
+    return [pointExChange(point1), pointExChange(point2)]
   }
-  const data = handleGetTowPointPositionData()
-  console.log('cad坐标点..',...cadPoint(data))
+  const data = handleGetTowPointPositionData(map)
+  console.log('cad坐标点..', ...cadPoint(data))
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  console.log('屏幕坐标点..',...screenPoint(data))
+  console.log('屏幕坐标点..', ...screenPoint(data))
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   viewer.diagramModelLinkage.receiveV2FromVjmap(...screenPoint(data))
@@ -307,7 +302,7 @@ const handleInitView = () => {
 }
 
 const handleCompleteRelate = (data: any) => {
-  const { imageDataURL, canvas } = data
+  const { imageDataURL, canvas, map } = data
   console.log(
     JSON.stringify({
       width: canvas.width,
@@ -315,7 +310,7 @@ const handleCompleteRelate = (data: any) => {
       imageDataURL
     })
   )
-  handleGetTwoPointPosition()
+  handleGetTwoPointPosition(map)
   handleComplete()
   viewer.diagramModelLinkage.receiveBase64Map(imageDataURL, canvas.width, canvas.height)
 }

@@ -954,11 +954,12 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
         this.recordTransfrom.y,
         this.recordTransfrom.verticalNumber + 0.01
       )
-      mesh.position.set(
-        _position.x,
-        _position.y,
-        this.recordTransfrom.verticalNumber + 0.01
-      )
+      //TODO:
+      // mesh.position.set(
+      //   _position.x,
+      //   _position.y,
+      //   this.recordTransfrom.verticalNumber + 0.01
+      // )
       this.viewer.requestRender()
     })
   }
