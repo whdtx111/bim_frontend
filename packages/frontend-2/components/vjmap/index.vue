@@ -1,14 +1,17 @@
 <template>
     <div>
-        <div id="map-container" ref="mapContainer" class="vjmapgis-map" :style="{
+        <div
+id="map-container" ref="mapContainer" class="vjmapgis-map" :style="{
             background: backgroundColor,
             width: `calc(${vjWidth}vw - ${categoryTreeWidth}px)`,
             right: categoryTreeWidth + 'px'
         }">
             <div v-if="!props.mapId">
-                <ElSelect v-model="selectedOption" placeholder="Select" size="small" style="width: 140px"
+                <ElSelect
+v-model="selectedOption" placeholder="Select" size="small" style="width: 140px"
                     class="switch-btn" @change="switchMap">
-                    <ElOption v-for="item in app.projectDwgList" :key="item.value" :label="item.label"
+                    <ElOption
+v-for="item in app.projectDwgList" :key="item.value" :label="item.label"
                         :value="item.value" />
                 </ElSelect>
                 <div class="color-btn">
@@ -300,7 +303,7 @@ const initVj = async () => {
                                 emits('unRelatedPop')
                             } else {
                                 viewer.diagramModelLinkage.recevieV2ToZoom(
-                                    newMap.fromLngLat(event.lngLat)
+                                    newMap.project(event.lngLat)
                                 )
                             }
                         }
