@@ -236,16 +236,16 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
 
     //TODO:debug坐标转换关系
     this.recordTransfrom = {
-      scale: 0.05845036785455685,
-      theta: 179.41421549583043,
-      offsetX: -5.680481081670716,
-      offsetY: 1.5373967001047433,
+      scale: 0.12673800962042334,
+      theta: 265.0717724559179,
+      offsetX: -16.64586620089576,
+      offsetY: -25.400534612444318,
       midpoint: {
-        x: 4.594049919273305,
-        y: 15.347192517096953
+        x: 21.10894669155395,
+        y: 39.73365656441973
       },
       clipDirection: 'top',
-      verticalNumber: 0.38329705595970154
+      verticalNumber: 1.9236419200897217
     }
   }
 
@@ -927,7 +927,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     }
     const loader = new TextureLoader()
     const geometry = new PlaneGeometry(width, height)
-    // geometry.center()
+    geometry.center()
     const texture = loader.load(source, () => {
       // 当纹理加载完成时，创建材质并应用到几何体上
       const material = new MeshBasicMaterial({
@@ -950,11 +950,15 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       //   mesh.position.set(_position.x, _position.y, this.recordTransfrom.verticalNumber)
       const center = this.getModelCenter()
       const _position = new Vector3(
-        this.recordTransfrom.offsetX,
-        this.recordTransfrom.offsetY,
-        this.recordTransfrom.verticalNumber
+        this.recordTransfrom.x,
+        this.recordTransfrom.y,
+        this.recordTransfrom.verticalNumber + 0.01
       )
-      mesh.position.set(_position.x, _position.y, _position.z)
+      mesh.position.set(
+        _position.x,
+        _position.y,
+        this.recordTransfrom.verticalNumber + 0.01
+      )
       this.viewer.requestRender()
     })
   }
