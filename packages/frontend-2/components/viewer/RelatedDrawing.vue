@@ -71,6 +71,7 @@ import { emitter } from '#vjmap/utils/ui'
 import { ClipDirection } from '@speckle/viewer/dist/modules/extensions/DiagramModelLinkage'
 import { ElMessage } from 'element-plus'
 import { onUnmounted } from 'vue'
+import { imageBase64 } from '~~/lib/auth/services/model'
 
 const { instance: viewer } = useInjectedViewer()
 const {
@@ -198,7 +199,9 @@ const handleNext = () => {
       ...unref(dialog),
       loading: true
     }
-    emitter.emit('exportVjMapToPdf', { map, svc })
+    //这里替换成直接通过wms接口生成图片
+    exportImage(map, svc)
+    //emitter.emit('exportVjMapToPdf', { map, svc })
   }
   if (current < 3) {
     steps.value = {
@@ -207,6 +210,26 @@ const handleNext = () => {
     }
   }
 }
+const exportImage = async (map: any, svc: any) => {
+  const bounds = map.getGeoBounds()
+  const pictureWidth = 1024 //图片宽度
+  const wmsUrl = svc.wmsTileUrl({
+    width: pictureWidth,
+    height: Math.round((pictureWidth * bounds.height()) / bounds.width()),
+    srs: '',
+    bbox: bounds.toString(),
+    transparent: false,
+    backgroundColor: 'rgba(0,0,0,100)'
+  })
+  //获取对应url的base64
+  const base64 = await imageBase64({ url: wmsUrl })
+  console.log('当前图片的宽高为: ', bounds.width(), bounds.height())
+
+  viewer.diagramModelLinkage.receiveBase64Map(base64, bounds.width(), bounds.height())
+  handleGetTwoPointPosition(map)
+  handleComplete()
+}
+
 //清除图纸选点
 const handleRemovePoint = () => {
   const map = vjData.value.map
@@ -246,28 +269,16 @@ const handleGetTwoPointPosition = (map: any) => {
       y
     }
   }
-  const screenPoint = (data: any): [any, any] => {
-    // eslint-disable-next-line no-unsafe-optional-chaining
-    const [point1, point2] = data?.features
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return [
-      map.project(point1?.geometry.coordinates),
-      map.project(point2?.geometry.coordinates)
-    ]
-  }
-
   const cadPoint = (data: any) => {
     const { features } = map.fromLngLat(data)
     const [point1, point2] = features
     return [pointExChange(point1), pointExChange(point2)]
   }
   const data = handleGetTowPointPositionData(map)
-  console.log('cad坐标点..', ...cadPoint(data))
+  console.log('给出的双点坐标为..', ...cadPoint(data))
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  console.log('屏幕坐标点..', ...screenPoint(data))
-
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  viewer.diagramModelLinkage.receiveV2FromVjmap(...screenPoint(data))
+  // viewer.diagramModelLinkage.receiveV2FromVjmap(...screenPoint(data))
+  viewer.diagramModelLinkage.receiveV2FromVjmap(...cadPoint(data))
 }
 
 const handleComplete = () => {
@@ -303,16 +314,13 @@ const handleInitView = () => {
 
 const handleCompleteRelate = (data: any) => {
   const { imageDataURL, canvas, map } = data
-  console.log(
-    JSON.stringify({
-      width: canvas.width,
-      height: canvas.height,
-      imageDataURL
-    })
-  )
   handleGetTwoPointPosition(map)
   handleComplete()
-  viewer.diagramModelLinkage.receiveBase64Map(imageDataURL, canvas.width, canvas.height)
+  // viewer.diagramModelLinkage.receiveBase64Map(
+  //   imageDataURL,
+  //   bounds.width(),
+  //   bounds.height()
+  // )
 }
 
 const handleListener = () => {

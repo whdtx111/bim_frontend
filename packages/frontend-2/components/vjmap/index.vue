@@ -256,6 +256,7 @@ const initVj = async () => {
   }
   const mapExtent = vjmap.GeoBounds.fromString(res.bounds)
   const prj = new vjmap.GeoProjection(mapExtent)
+  console.log('map大小', prj)
 
   const newMap = new vjmap.Map({
     container: 'map-container',
@@ -555,7 +556,7 @@ const handleDrawPoint = async ({ map }) => {
       }
     }
   }
-
+  //直接画两个点
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   await vjcommon.drawPoint(
     map,
