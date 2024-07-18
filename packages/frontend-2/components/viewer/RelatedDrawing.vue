@@ -225,7 +225,11 @@ const exportImage = async (map: any, svc: any) => {
   const base64 = await imageBase64({ url: wmsUrl })
   console.log('当前图片的宽高为: ', bounds.width(), bounds.height())
 
-  viewer.diagramModelLinkage.receiveBase64Map(base64, bounds.width(), bounds.height())
+  viewer.diagramModelLinkage.receiveBase64Map(
+    base64.data,
+    bounds.width(),
+    bounds.height()
+  )
   handleGetTwoPointPosition(map)
   handleComplete()
 }
