@@ -929,7 +929,6 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     const geometry = new PlaneGeometry(width, height)
     geometry.center()
     const texture = loader.load(source, () => {
-      // 当纹理加载完成时，创建材质并应用到几何体上
       const material = new MeshBasicMaterial({
         map: texture,
         transparent: true,
