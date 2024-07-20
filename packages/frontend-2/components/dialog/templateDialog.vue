@@ -6,134 +6,150 @@
       append-to-body
       align-center
       :show-close="false"
-      class="page-dialog-template"
-      :width="active === 0 ? '680px' : '60%'"
+      class="page-dialog-template dialog"
+      :width="active === 0 ? '680px' : '960'"
       @closed="handleDialogClose"
     >
       <template #header>
         <div
-          class="page-dialog-template-title flex flex-row flex-wrap justify-between items-center"
+          class="page-dialog-template-title el-dialog__title flex flex-row flex-wrap justify-between items-center"
         >
-          <span>新建模板表</span>
+          <span>{{isCreate ? '新建模板表' : '编辑模板表'}}</span>
           <ElIcon class="cursor-pointer" @click="closeDialog">
             <Close />
           </ElIcon>
         </div>
       </template>
-     <ELRow class="step">
-       <ElSteps
-         v-if="isCreate"
-         :active="active"
-         class="page-dialog-template-step"
-         finish-status="success"
-       >
-         <ElStep title="模板信息" />
-         <ElStep title="定义元数据" />
-         <ElStep title="挂接模型构建" />
-         <ElStep title="选择属性关联" />
-       </ElSteps>
-     </ELRow>
-      <ElForm
-        v-if="active === 0"
-        ref="formRef"
-        :model="formValue"
-        label-width="auto"
-        :rules="rules"
-        size = "default"
-        class="text-black flex flex-col justify-center mt-3 px-24"
-      >
-        <ElFormItem label="模板名称" prop="name">
-          <ElInput
-            v-model="formValue.name"
-            placeholder="请输入模板名称"
-            clearable
-          />
-        </ElFormItem>
-        <ElFormItem label="模板位置" prop="location">
-          <ElSelect v-model="formValue.location" placeholder="选择位置" clearable filterable>
-            <ElOption v-for="item in locations" :key="item.label" :label="item.label" :value="item.value" />
-          </ElSelect>
-        </ElFormItem>
-        <ElFormItem label="绑定WBS" prop="location" required>
-          <ElSelect v-model="formValue.location" placeholder="选择WBS" clearable filterable>
-            <ElOption v-for="item in locations" :key="item.label" :label="item.label" :value="item.value" />
-          </ElSelect>
-        </ElFormItem>
-        <ElFormItem label="权限设置" required>
-          <ElRadioGroup v-model="formValue.setting">
-            <ElRadio label="公开" value="public" />
-            <ElRadio label="私有" value="privite" />
-          </ElRadioGroup>
-        </ElFormItem>
-        <ElFormItem label="添加描述" prop="desc">
-          <ElInput
-            v-model="formValue.desc"
-            type="textarea"
-            placeholder="请输入描述内容"
-            size="default"
-            clearable
-            rows="3"
-          />
-        </ElFormItem>
-        <ElFormItem label="创建模板人" prop="modifyUser">
-          <ElInput
-            v-model="formValue.modifyUser"
-            placeholder="输入创建人名称"
-          />
-        </ElFormItem>
-      </ElForm>
-     <ElRow class = "table">
-       <ElTable
-         v-if="active === 1"
-         :data="tableData"
-         :header-row-style="{ 'background-color': '#f5f7fa' }"
-         max-height="400"
-       >
-         <ElTableColumn label="序号" width="60">
-           <template #default="scope">
-             <span>{{ scope.$index + 1 }}</span>
-           </template>
-         </ElTableColumn>
-         <ElTableColumn prop="notion" label="模板元数据说明书" width="150">
-           <template #default="scope">
-             <span>{{ scope.row.notion }}</span>
-           </template>
-         </ElTableColumn>
-         <ElTableColumn prop="name" label="元数据名称" width="160">
-           <template #default="scope">
-             <span>{{ scope.row.name }}</span>
-           </template>
-         </ElTableColumn>
-         <ElTableColumn prop="value" label="值" width="140">
-           <template #default="scope">
-             <ElInput v-model="formValue[scope.row.value]" placeholder="输入信息" />
-           </template>
-         </ElTableColumn>
-         <ElTableColumn prop="range" label="值范围" width="120">
-           <template #default="scope">
-             <span>{{ scope.row.range }}</span>
-           </template>
-         </ElTableColumn>
-         <ElTableColumn prop="type" label="数据类型">
-           <template #default="scope">
-             <span>{{ scope.row.type }}</span>
-           </template>
-         </ElTableColumn>
-         <ElTableColumn prop="unit" label="计量单位">
-           <template #default="scope">
-             <span>{{ scope.row.unit }}</span>
-           </template>
-         </ElTableColumn>
-         <ElTableColumn fixed="right" label="操作" width = "120">
-           <template #default = "scope">
-             <ElButton link size = "small" type="primary" @click = "handleEdit(scope)">编辑</ElButton>
-             <ElButton link size = "small" type="primary" @click = "handleDelete(scope)">删除</ElButton>
-           </template>
-         </ElTableColumn>
-       </ElTable>
-     </ElRow>
-      <div v-if="active === 2" class="flex flex-row flex-nowrap justify-between mt-2">
-        <div class="left px-2 py-3 overflow-hidden">
+      <ElRow class="step">
+        <ElSteps
+          v-if="isCreate"
+          :active="active"
+          class="page-dialog-template-step"
+          finish-status="success"
+        >
+          <ElStep title="模板信息" />
+          <ElStep title="定义元数据" />
+          <ElStep title="挂接模型构建" />
+          <ElStep title="选择属性关联" />
+        </ElSteps>
+      </ElRow>
+      <ElRow v-if="active === 0" class = "px-24">
+        <ElForm
+          ref="formRef"
+          :model="formValue"
+          label-width="auto"
+          :rules="rules"
+          size="default"
+          class="text-black flex flex-col justify-center w-full"
+        >
+          <ElFormItem label="模板名称" prop="name">
+            <ElInput
+              v-model="formValue.name"
+              placeholder="请输入模板名称"
+              clearable
+            />
+          </ElFormItem>
+          <ElFormItem label="模板位置" prop="location">
+            <ElSelect v-model="formValue.location" placeholder="选择位置" clearable filterable>
+              <ElOption v-for="item in locations" :key="item.label" :label="item.label" :value="item.value" />
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="绑定WBS" prop="location" required>
+            <ElSelect v-model="formValue.location" placeholder="选择WBS" clearable filterable>
+              <ElOption v-for="item in locations" :key="item.label" :label="item.label" :value="item.value" />
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="权限设置" required>
+            <ElRadioGroup v-model="formValue.setting">
+              <ElRadio label="公开" value="public" />
+              <ElRadio label="私有" value="privite" />
+            </ElRadioGroup>
+          </ElFormItem>
+          <ElFormItem label="添加描述" prop="desc">
+            <ElInput
+              v-model="formValue.desc"
+              type="textarea"
+              placeholder="请输入描述内容"
+              size="default"
+              clearable
+              rows="3"
+            />
+          </ElFormItem>
+          <ElFormItem label="创建模板人" prop="modifyUser">
+            <ElInput
+              v-model="formValue.modifyUser"
+              placeholder="输入创建人名称"
+            />
+          </ElFormItem>
+        </ElForm>
+      </ElRow>
+
+      <ElRow v-if="active === 1"  class="table">
+        <ElTable
+          :data="tableData"
+          :header-row-style="{ 'background-color': '#f5f7fa' }"
+          max-height="400"
+        >
+          <ElTableColumn label="序号" width="60">
+            <template #default="scope">
+              <span>{{ scope.$index + 1 }}</span>
+            </template>
+          </ElTableColumn>
+          <!--          <ElTableColumn prop="notion" label="模板元数据说明书" width="150">
+                      <template #default="scope">
+                        <span>{{ scope.row.notion }}</span>
+                      </template>
+                    </ElTableColumn>-->
+          <ElTableColumn prop="name" label="元数据名称" width="160">
+            <template #default="scope">
+              <span>{{ scope.row.name }}</span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn prop="value" label="元数据信息" width="240">
+            <template #header>
+             <span class="flex items-center">
+               <span>元数据信息</span>
+               <ElIcon size="14" class="ml-1">
+                 <Edit />
+               </ElIcon>
+             </span>
+            </template>
+            <template #default="{row}">
+              <div v-if="row.isEdit">
+                <ElInput :ref = "setRef" v-model="formValue[row.value]" placeholder="输入元数据信息" clearable @blur="row.isEdit = false" />
+              </div>
+              <div v-else class="edit-trigger" @click="row.isEdit = true">
+                <span v-if = "formValue[row.value]">{{ formValue[row.value] }}</span>
+                <span v-else class = "placeholder">请输入</span>
+              </div>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn prop="range" label="值范围" width="120">
+            <template #default="scope">
+              <span>{{ scope.row.range }}</span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn prop="type" label="数据类型">
+            <template #default="scope">
+              <span>{{ scope.row.type }}</span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn prop="unit" label="计量单位">
+            <template #default="scope">
+              <span>{{ scope.row.unit }}</span>
+            </template>
+          </ElTableColumn>
+          <!--         <ElTableColumn fixed="right" label="操作" width = "120">
+                     <template #default = "scope">
+                       <ElButton link size = "small" type="primary" @click = "handleEdit(scope)">编辑</ElButton>
+                       <ElButton link size = "small" type="primary" @click = "handleDelete(scope)">删除</ElButton>
+                     </template>
+                   </ElTableColumn>-->
+        </ElTable>
+      </ElRow>
+
+      <ElRow v-if="active === 2" class="flex flex-row flex-nowrap justify-between">
+        <div class="left px-2 py-3 overflow-hidden" v-if = "false">
           <div class="text-right">
             <ElSelect
               v-model="wbs"
@@ -169,7 +185,7 @@
             </ElTree>
           </ElScrollbar>
         </div>
-        <div class="right py-5 relative w-full">
+        <div class="right py-5 relative w-full" v-if = "false">
           <div class="px-3 flex flex-row justify-between">
             <div class="flex flex-row flex-nowrap items-center">
               <span class="text-black pr-3" style="font-size: 20px">属性选择</span>
@@ -238,65 +254,46 @@
             </ElAutoResizer>
           </div>
         </div>
-      </div>
+
+        <TemplateModelEntityTree ref = "templateModelEntityTreeRef"/>
+      </ElRow>
+      <ElRow v-if = "active ===3">
+          <PropertyRelated/>
+      </ElRow>
       <template #footer>
         <div class="float-right">
-          <ElButton v-if="active === 0" size="default" @click="closeDialog">
-            取消
-          </ElButton>
-          <ElButton
-            v-if="active === 1 && isCreate"
-            size="default"
-            @click="handlePrevious"
-          >
-            上一步
-          </ElButton>
-          <ElButton
-            v-if="active === 0 && isCreate"
-            size="default"
-            type="primary"
-            @click="handleNext"
-          >
-            下一步
-          </ElButton>
-          <ElButton
-            v-if="active === 1 && isCreate"
-            size="default"
-            type="primary"
-            @click="submitForm(formRef)"
-          >
-            下一步
-          </ElButton>
-          <ElButton
-            v-if="active === 1 && !isCreate"
-            size="default"
-            type="primary"
-            @click="closeDialog()"
-          >
-            取消
-          </ElButton>
-          <ElButton
-            v-if="active === 1 && !isCreate"
-            size="default"
-            type="primary"
-            @click="editMeta()"
-          >
-            保存
-          </ElButton>
-          <ElButton v-if="active === 2" size="default" @click="handleFinish">
-            关闭
-          </ElButton>
-          <ElButton
-            v-if="active === 2"
-            size="default"
-            type="primary"
-            @click="handleFinish"
-          >
-            创建
-          </ElButton>
+          <ElButton  size="default" @click="handleDialogClose">取消</ElButton>
+          <template v-if = "isCreate">
+            <ElButton v-if="active < 3" size="default" type="primary" @click="handleNext">下一步</ElButton>
+            <ElButton v-else size="default" type="primary" @click="handleFinish">创建</ElButton>
+          </template>
+          <template v-else>
+            <ElButton
+              v-if="active === 1"
+              size="default"
+              type="primary"
+              @click="editMeta()"
+            >
+              保存
+            </ElButton>
+          </template>
+
+
+          <!--          <ElButton v-if="active === 2" size="default" @click="handleFinish">
+                      关闭
+                    </ElButton>
+                    <ElButton
+                      v-if="active === 2"
+                      size="default"
+                      type="primary"
+                      @click="handleFinish"
+                    >
+                      创建
+                    </ElButton>-->
         </div>
       </template>
     </ElDialog>
+
   </ClientOnly>
   <DialogAdddictDialog
     ref="addDictDialog"
@@ -311,11 +308,10 @@
 </template>
 <script setup lang="ts">
 import {
-  type FormInstance,
   type FormRules,
-  type ElTable,
-  messageTypes
+  type ElTable
 } from 'element-plus'
+import { Edit } from '@element-plus/icons-vue'
 import '~/assets/css/dialog/template.scss'
 import { data, Tree } from '~/components/exchange/config'
 import { list } from '~~/components/resolve/config.js'
@@ -329,6 +325,7 @@ import {
   editTemplate
 } from '~~/lib/auth/services/template'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
+import PropertyRelated from '~/components/template/PropertyRelated.vue'
 
 const store = useAppStore()
 const route = useRoute()
@@ -356,7 +353,7 @@ const showCreateDictDialog = ref<boolean>(false)
 
 const active = ref<number>(0)
 const currentAttr = ref<any>({})
-const formValue = reactive({
+const formValue: any = reactive({
   name: '',
   location: '',
   setting: 'privite',
@@ -506,9 +503,9 @@ const originData = [
 let originAttribute: any = []
 
 const rules = ref<FormRules<typeof formValue>>({
-  name: [{ required : true, trigger: 'change',message : '必填'}],
-  location: [{ required : true, trigger: 'change',message : '必填'}],
-  modifyUser: [{ required : true, trigger: 'change',message : '必填'}]
+  name: [{ required: true, trigger: 'change', message: '必填' }],
+  location: [{ required: true, trigger: 'change', message: '必填' }],
+  modifyUser: [{ required: true, trigger: 'change', message: '必填' }]
 })
 
 const handleWBSClick = async (node: any) => {
@@ -534,25 +531,25 @@ const handleFinish = () => {
 
 const submitForm = async () => {
   //元数据就扔 template 里面好了~~~
-  debugger;
-  const desc = { desc: formValue.desc }
+  const desc : any = { desc: formValue.desc }
   for (const one of originData) {
     desc[one.value] = formValue[one.value] ? formValue[one.value] : ''
   }
-  const addOptions = {
-    ...unref(formValue),
+  const {modifyUser,name} = unref(formValue)
+  const addOptions : any = {
     branchId: route.params.modelId,
-    name: formValue.name,
     pid: store.templateSelect ? store.templateSelect.id : 0,
     detail: JSON.stringify(desc),
+    name,
     // detail: '',
-    modifyUser: activeUser.value.name,
+    modifyUser,
     type: 'template'
   }
-  const res = await addTemplate(addOptions)
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  const res : any = await addTemplate(addOptions)
 
   if (res.code === 200) {
-    const addId = res.msg.split(':')[1].trim()
+    const addId = res?.msg.split(':')[1].trim()
     store.templateId = addId
     store.templateSelect = { id: addId }
     active.value++
@@ -579,12 +576,17 @@ emit.on(MessageType.SHOW_META_DIALOG, () => {
 })
 
 const handleNext = async () => {
+  debugger;
   if (unref(active) === 0) {
     await formRef.value.validate((valid: any) => {
       if (valid) {
         active.value++
       }
     })
+  }else if(unref(active) === 1){
+    await submitForm()
+  }else{
+    active.value++
   }
 }
 
@@ -666,15 +668,6 @@ const handleDialogClose = () => {
 }
 
 const getVisible = computed(() => props.templateVisible)
-
-watch(
-  () => active.value,
-  (newVal) => {
-    if (newVal > 2) {
-      active.value = 0
-    }
-  }
-)
 
 watch(search, (newVal) => {
   if (newVal === '') {
@@ -767,6 +760,12 @@ const extractData = (data: any) => {
   return res
 }
 
+const setRef = (el : any) => {
+  if (el) {
+    el.focus?.()
+  }
+}
+
 const handleEdit = (scope) => {
 
 }
@@ -779,3 +778,7 @@ defineExpose({
   closeDialog
 })
 </script>
+
+<style lang='scss' scoped>
+
+</style>
