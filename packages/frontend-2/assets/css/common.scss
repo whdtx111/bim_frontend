@@ -106,3 +106,37 @@
     }
   }
 }
+.dialog{
+  &.el-dialog{
+    .el-dialog__header{
+      padding-bottom: var(--el-dialog-padding-primary);
+      .el-dialog__title {
+        //styleName: regular/large;
+        font-family: Inter;
+        font-size: 18px;
+        font-weight: 400;
+        line-height: 26px;
+        text-align: center;
+        color: rgba(48, 49, 51, 1);
+      }
+    }
+  }
+}
+.tab{
+  .el-tabs{
+    &__header{
+      .el-tabs__nav-wrap{
+        &:after{
+          background-color: rgba(234, 236, 240, 1);
+          height: 1px;
+        }
+
+      }
+    }
+    &__item{
+      font-family: Inter;
+      font-size: 14px;
+      font-weight: 500;
+    }
+  }
+}
