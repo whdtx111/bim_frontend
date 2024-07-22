@@ -275,7 +275,7 @@ const initVj = async () => {
   await newMap.onLoad()
 
   //地图点击监听
-  // handleMapClick(newMap)
+  //   handleMapClick(newMap)
 
   const popup = new vjmap.Popup({ offset: 15 })
 
@@ -449,6 +449,7 @@ const handleMapClick = (newMap) => {
         newMap.fromLngLat(point2.getLngLat())
       )
     }
+    console.log(point)
   })
 }
 

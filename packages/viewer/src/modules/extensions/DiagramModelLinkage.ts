@@ -236,16 +236,16 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
 
     //TODO:debug坐标转换关系
     this.recordTransfrom = {
-      scale: 0.12673800962042334,
-      theta: 265.0717724559179,
-      offsetX: -16.64586620089576,
-      offsetY: -25.400534612444318,
+      scale: 0.001000743541748275,
+      theta: 0.3435202309510572,
+      offsetX: 0.12157219848996004,
+      offsetY: -0.041711333821169205,
       midpoint: {
-        x: 21.10894669155395,
-        y: 39.73365656441973
+        x: -1.1108253313405854,
+        y: 14.460498363624927
       },
       clipDirection: 'top',
-      verticalNumber: 1.9236419200897217
+      verticalNumber: 2.7884745597839284
     }
   }
 
@@ -741,13 +741,10 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
 
   public receiveV2FromVjmap(point1, point2) {
     this.recordPointV3 = this.getTwoSelectPointV3()
-    if (!point1 && !point2) {
-      point1 = new Vector2(-10, 10)
-      point2 = new Vector2(10, -10)
-    } else {
-      point1 = new Vector2(point1.x, point1.y)
-      point2 = new Vector2(point2.x, point2.y)
-    }
+    console.log(point1, point2)
+
+    point1 = new Vector2(point1.x, point1.y)
+    point2 = new Vector2(point2.x, point2.y)
     let verticalNumber = 0
     const modelPoint1 = new Vector2()
     const modelPoint2 = new Vector2()
@@ -925,6 +922,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       width = base64.width
       height = base64.height
     }
+
     const loader = new TextureLoader()
     const geometry = new PlaneGeometry(width, height)
     geometry.center()
@@ -948,17 +946,15 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       //   )
       //   mesh.position.set(_position.x, _position.y, this.recordTransfrom.verticalNumber)
       const center = this.getModelCenter()
-      const _position = new Vector3(
-        this.recordTransfrom.x,
-        this.recordTransfrom.y,
-        this.recordTransfrom.verticalNumber + 0.01
+      center.add(
+        new Vector3(
+          this.recordTransfrom.offsetX,
+          this.recordTransfrom.offsetY,
+          this.recordTransfrom.verticalNumber + 0.02
+        )
       )
       //TODO:
-      // mesh.position.set(
-      //   _position.x,
-      //   _position.y,
-      //   this.recordTransfrom.verticalNumber + 0.01
-      // )
+      //   mesh.position.set(center.x, center.y, center.z)
       this.viewer.requestRender()
     })
   }
