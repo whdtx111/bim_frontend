@@ -268,9 +268,12 @@ const handleGetTwoPointPosition = (map: any) => {
   const pointExChange = (point: any) => {
     // eslint-disable-next-line no-unsafe-optional-chaining
     const [x, y] = point?.geometry.coordinates
+    //这里尝试减一下原点
+    const bounds = map.getGeoBounds()
+    const origin = bounds.leftBottom()
     return {
-      x,
-      y
+      x: x - origin.x,
+      y: y - origin.y
     }
   }
   const cadPoint = (data: any) => {
@@ -316,23 +319,6 @@ const handleInitView = () => {
   viewer.cameraController.setViewCanonical('top', true)
 }
 
-const handleCompleteRelate = (data: any) => {
-  const { imageDataURL, canvas, map } = data
-  handleGetTwoPointPosition(map)
-  handleComplete()
-  // viewer.diagramModelLinkage.receiveBase64Map(
-  //   imageDataURL,
-  //   bounds.width(),
-  //   bounds.height()
-  // )
-}
-
-const handleListener = () => {
-  emitter.on('completeRelate', (data) => {
-    handleCompleteRelate(data)
-  })
-}
-
 const handleInit = () => {
   steps.value = {
     ...unref(steps),
@@ -344,9 +330,7 @@ const handleInit = () => {
   handleInitView()
 }
 
-onMounted(() => {
-  handleListener()
-})
+onMounted(() => {})
 
 onUnmounted(() => {
   handleInit()
