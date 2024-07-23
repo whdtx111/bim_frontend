@@ -203,10 +203,24 @@ export class SelectionExtension extends Extension {
     }
     if (selection.multiple) {
       this.selectedNodes.push(selectNode)
+    }
+    if (selectNode.hasChildren()) {
+      // selectNode.walk((child) => {
+      //   if (child !== selectNode) {
+      //     // 确保不包括自身
+      //     this.selectedNodes.push(child)
+      //   }
+      // })
+      // selectNode.children[0].children = []
+      // selectNode.children[0].atomic = true
+      this.selectedNodes = [selectNode.children[0]]
+      // const selectNodess = this.getAllChildren(selectNode)
+      // for (const node of selectNodess) {
+      //   this.selectedNodes.push(node)
+      // }
     } else {
       this.selectedNodes = [selectNode]
     }
-
     this.applySelection()
   }
 
