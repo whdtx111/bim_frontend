@@ -1,38 +1,4 @@
 <template>
-<<<<<<< Updated upstream
-    <div
-    :class="`w-full absolute z-40 flex flex-row items-center bg-white px-2 top-14 left-0 h-10 rounded-b-md justify-between`"
-    >
-        <div class="flex flex-row items-center">
-            <NuxtLink
-                :to="home"
-                class="flex items-center text-sm ml-2.5"
-                active-class="text-primary font-bold"
-            >
-                <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
-                    <div>项目列表</div>
-                </div>
-                <ElIcon class="mt-0.5"><ArrowRight /></ElIcon>
-            </NuxtLink>
-            <NuxtLink
-                :to="link"
-                class="flex items-center text-sm ml-2.5"
-                active-class="text-primary font-bold"
-            >
-                <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
-                    <div>{{ name }}</div>
-                </div>
-                <ElIcon class="mt-0.5"><ArrowRight /></ElIcon>
-            </NuxtLink>
-            <NuxtLink
-                class="flex items-center text-sm ml-2.5"
-                active-class="text-primary font-bold"
-            >
-                <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
-                    <div>文件在线预览</div>
-                </div>
-            </NuxtLink>
-=======
   <div
     :style="[styleComputed]"
     :class="`w-full absolute z-40 flex flex-row items-center bg-white px-2 top-16 left-0 h-10 rounded-md justify-between`"
@@ -45,7 +11,6 @@
       >
         <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
           <div>项目列表</div>
->>>>>>> Stashed changes
         </div>
         <ElIcon class="mt-0.5"><ArrowRight /></ElIcon>
       </NuxtLink>
