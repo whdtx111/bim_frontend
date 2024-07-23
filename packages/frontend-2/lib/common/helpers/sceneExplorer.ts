@@ -24,6 +24,7 @@ export interface SpeckleObject {
   [key: string]: unknown
 }
 export interface TreeNode {
+  isRelation: boolean
   id: string
   parentId?: string
   level?: string

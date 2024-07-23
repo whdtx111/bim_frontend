@@ -206,9 +206,9 @@ const openBox = (project: any, model: any) => {
   if(!project || !model){
     return;
   }
-  if(!model.previewUrl){
+  /*if(!model.previewUrl){
     return;
-  }
+  }*/
   isShowBox.value = true;
   emit('model-clicked', { project, model })
   console.log('model:', model, 'project:', project);

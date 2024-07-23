@@ -1,13 +1,13 @@
 <template>
   <div class = "property-related">
     <ElRow :gutter = "16">
-      <ElCol :span="6">
+      <ElCol :span="7">
         <div class = "wbs-tree-container">
           <div class = "card-title">WBS结构</div>
           <TemplateComponentWbsTree />
         </div>
       </ElCol>
-      <ElCol :span = "18">
+      <ElCol :span = "17">
         <div class = "property-container">
             <ElRow class = "h-full">
                 <ElCol :span = "12" class = "h-full border-r">
@@ -41,6 +41,8 @@
       height : 480px;
       background: rgba(242, 244, 247, 1);
       padding: 16px;
+      display: flex;
+      flex-direction: column;
     }
     .property-container{
       height : 480px;

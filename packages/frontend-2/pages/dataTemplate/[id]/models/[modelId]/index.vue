@@ -16,11 +16,37 @@
                     >
                         模板元数据表
                     </span>
+                    <span class = "pl-2 cursor-pointer">
+                      <ElPopover title="说明-有模型情况" width = "200" v-if = "model?.previewUrl">
+                          <template #reference>
+                            <svg class="icon svg-icon text-2xl" aria-hidden="true">
+                              <use xlink:href="#icon-doubt-circle"></use>
+                            </svg>
+<!--                              <i class="iconfont icon-doubt-circle text-2xl"></i>-->
+                          </template>
+                          <div class = "flex flex-col gap-1">
+                            <div>1.创建选择数据模板</div>
+                            <div>2.关联构件与WBS部位</div>
+                            <div>3.选择属性集与WBS绑定</div>
+                          </div>
+                      </ElPopover>
+                      <ElPopover title="说明-无模型情况" width = "200" v-else>
+                          <template #reference>
+                              <i class="iconfont icon-doubt-circle text-2xl"></i>
+                          </template>
+                          <div class = "flex flex-col gap-1">
+                            <div>1.创建选择数据模板</div>
+                            <div>2.选择属性集与WBS绑定</div>
+                            <div>3.下载模板用于指导建模</div>
+                          </div>
+                      </ElPopover>
+                    </span>
                     <span
-                        class="inline-block px-2 py-1 bg-slate-100 rounded ml-3"
+                        class="inline-block px-2 py-1 rounded ml-3"
+                        :class = "model?.previewUrl ? 'with-model' : 'no-model'"
                         v-if="model"
                     >
-                        <i class="iconfont icon-moxingchakan" style="font-size: 18px;"></i>
+                        <i class="iconfont icon-moxingchakan"></i>
                         <span class="pl-1 truncate">{{ model?.name }}</span>
                     </span>
                 </div>
@@ -279,6 +305,24 @@
     });
 </script>
 <style scoped>
+    .with-model{
+      background: rgba(232, 243, 255, 1);
+      font-family: PingFang SC;
+      font-size: 12px;
+      font-weight: 400;
+      color: rgba(64, 128, 255, 1);
+      display: flex;
+      align-items: center;
+    }
+    .no-model{
+      background: rgba(242, 244, 247, 1);
+      font-family: PingFang SC;
+      color : rgba(71, 84, 103, 1);
+      font-size: 12px;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+    }
     .page-template{
         height: calc(100% - 68px);
         :deep(){

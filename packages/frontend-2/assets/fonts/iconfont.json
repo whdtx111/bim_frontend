@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "41168117",
+      "name": "doubt-circle",
+      "font_class": "doubt-circle",
+      "unicode": "e6b1",
+      "unicode_decimal": 59057
+    },
+    {
       "icon_id": "40794952",
       "name": "FolderRemove",
       "font_class": "FolderRemove",
