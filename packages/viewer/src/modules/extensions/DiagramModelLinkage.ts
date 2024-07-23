@@ -236,16 +236,16 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
 
     //TODO:debug坐标转换关系
     this.recordTransfrom = {
-      scale: 0.001000743541748275,
-      theta: 0.3435202309510572,
-      offsetX: 0.12157219848996004,
-      offsetY: -0.041711333821169205,
+      scale: 0.001000963270786479,
+      theta: -0.04423004337586178,
+      offsetX: -11.176536219394738,
+      offsetY: -13.388768817876045,
       midpoint: {
-        x: -1.1108253313405854,
-        y: 14.460498363624927
+        x: 10.06482204151223,
+        y: 30.274808800443168
       },
       clipDirection: 'top',
-      verticalNumber: 2.7884745597839284
+      verticalNumber: 3.9014742374420157
     }
   }
 
@@ -925,7 +925,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
 
     const loader = new TextureLoader()
     const geometry = new PlaneGeometry(width, height)
-    geometry.center()
+    // geometry.center()
     const texture = loader.load(source, () => {
       const material = new MeshBasicMaterial({
         map: texture,
@@ -936,25 +936,32 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       const mesh = new Mesh(geometry, material)
       this.viewer.getRenderer().scene.add(mesh)
       mesh.layers.set(ObjectLayers.PROPS)
-      console.log(mesh)
 
       const _transfrom = this.recordTransfrom
       mesh.scale.set(_transfrom.scale, _transfrom.scale, _transfrom.scale)
+      const _scale = _transfrom.scale
       //   const _position = new Vector2()
       //   _position.add(
       //     new Vector2(this.recordTransfrom.offsetX, this.recordTransfrom.offsetY)
       //   )
       //   mesh.position.set(_position.x, _position.y, this.recordTransfrom.verticalNumber)
       const center = this.getModelCenter()
-      center.add(
-        new Vector3(
-          this.recordTransfrom.offsetX,
-          this.recordTransfrom.offsetY,
-          this.recordTransfrom.verticalNumber + 0.02
-        )
-      )
+      //   center.add(
+      //     new Vector3(
+      //       this.recordTransfrom.offsetX,
+      //       this.recordTransfrom.offsetY,
+      //       this.recordTransfrom.verticalNumber + 0.02
+      //     )
+      //   )
       //TODO:
+      mesh.position.set(
+        -this.recordTransfrom.offsetX,
+        -this.recordTransfrom.offsetY,
+        this.recordTransfrom.verticalNumber + 0.02
+      )
       //   mesh.position.set(center.x, center.y, center.z)
+      console.log(mesh)
+
       this.viewer.requestRender()
     })
   }
