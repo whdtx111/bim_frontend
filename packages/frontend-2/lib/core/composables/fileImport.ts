@@ -10,13 +10,16 @@ import { useMixpanel } from '~~/lib/core/composables/mp'
 let intervalId
 let timeoutId
 const maxDuration = 30000 // 请求 状态 30秒 上限
-const interval = 800 // 0.8秒
+const interval = 2000 // 0.8秒
 
 export function useFileImport(params: {
   projectId: MaybeRef<string>
   modelName?: MaybeRef<MaybeNullOrUndefined<string>>
 }) {
   const { projectId, modelName, userId, streamId } = params
+  const {
+    public: { NUXT_PUBLIC_API_WBE }
+  } = useRuntimeConfig()
 
   // const { maxSizeInBytes } = useServerFileUploadLimit()
   const { maxSizeInBytes } = {
@@ -41,6 +44,8 @@ export function useFileImport(params: {
     files: UploadableFileItem[]
     streamId?: string
     userId?: string
+    branchId?: string
+    branchName?: string
   }) => {
     if (isUploading.value || !authToken.value) return
 
@@ -68,7 +73,9 @@ export function useFileImport(params: {
       const headers = {
         filename: file.file.name,
         userId: params.userId,
-        streamId: params.streamId
+        streamId: params.streamId,
+        branchId: params.branchId,
+        branchName: params.branchName
       }
       //db没切换 只能先写死了
       // const headers = {
@@ -77,10 +84,12 @@ export function useFileImport(params: {
       //   streamId: 'd3b740c96b'
       // }
       // const blob = new Blob([file.file], { type: 'application/octet-stream' })
-      const formData = new FormData();
-      formData.append('file', file.file);
+      const formData = new FormData()
+      formData.append('file', file.file)
+      debugger
       // 使用 fetch 发送文件
-      fetch('/upload/uploadFile', {
+      let ip = '127.0.0.1'
+      fetch(NUXT_PUBLIC_API_WBE + '/sp/revit/revitSlb.do', {
         method: 'POST',
         body: formData,
         headers
@@ -89,6 +98,7 @@ export function useFileImport(params: {
         .then((data) => {
           upload.value.progress = 20
           isUploading.value = true
+          ip = data.data.ip
         })
         .catch((error) => {
           upload.value.result = {
@@ -97,7 +107,7 @@ export function useFileImport(params: {
             formKey: 'file'
           }
         })
-      intervalId = setInterval(() => checkProgress(upload), interval)
+      intervalId = setInterval(() => checkProgress(upload, ip), interval)
       timeoutId = setTimeout(stopRequests, maxDuration)
     } else {
       try {
@@ -137,8 +147,8 @@ export function useFileImport(params: {
     }
   }
 
-  function checkProgress(upload) {
-    fetch('/upload/getProgress')
+  function checkProgress(upload, ip: string) {
+    fetch(NUXT_PUBLIC_API_WBE + '/sp/revit/getProgress.do?ip=' + ip)
       .then((response) => {
         return response.json()
       })

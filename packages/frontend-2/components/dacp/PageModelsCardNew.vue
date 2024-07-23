@@ -1,5 +1,6 @@
 <!-- eslint-disable vuejs-accessibility/mouse-events-have-key-events -->
 <template>
+  11111
   <div
     :class="['w-full xl:w-[22%] sm:w-[45%] h-48 ml-2', containerClasses]"
     @mouseleave=";(showActionsMenu = false), (hovered = false)"
@@ -36,6 +37,7 @@
             ref="importArea"
             :project-id="project.id"
             :model-name="model.name"
+            :branch-id="model.id"
             class="h-full w-full"
           />
         </div>

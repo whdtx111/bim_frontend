@@ -35,6 +35,7 @@
       >
         <ProjectCardImportFileArea
           ref="importArea"
+          :branch-id="model.id"
           :project-id="project.id"
           :model-name="model.name"
           class="h-full w-full"

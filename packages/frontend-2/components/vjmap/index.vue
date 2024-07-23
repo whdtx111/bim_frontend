@@ -256,7 +256,6 @@ const initVj = async () => {
   }
   const mapExtent = vjmap.GeoBounds.fromString(res.bounds)
   const prj = new vjmap.GeoProjection(mapExtent)
-  console.log('map大小', prj)
 
   const newMap = new vjmap.Map({
     container: 'map-container',
@@ -267,6 +266,11 @@ const initVj = async () => {
     renderWorldCopies: false,
     pitchWithRotate: false
   })
+  vjData.value.origin = {
+    x: mapExtent.center().x,
+    y: mapExtent.center().y
+  }
+  console.log('地图中点', mapExtent.center())
   vjData.value.map = newMap
   map.value = newMap
   isMapReady.value = true
@@ -450,83 +454,6 @@ const handleMapClick = (newMap) => {
       )
     }
     console.log(point)
-  })
-}
-
-const handleExportPdf = async ({ map, svc }) => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  const res = await vjcommon.exportDwg(map, map.getDrawLayer())
-  const result = await svc.execCommand('exportPdf', {}, res.mapid, res.version, true)
-  // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
-  const pdfUrl = svc.baseUrl() + result.path + '?token=' + svc.accessToken
-  await handleLoadPdf(pdfUrl)
-}
-
-//加载 PDF 文件
-const handleLoadPdf = async (pdfUrl) => {
-  const pdfjs = await import('pdfjs-dist')
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-    'pdfjs-dist/build/pdf.worker.js', //pdfjs-dist版本>4时，路径为pdfjs-dist/build/pdf.worker.mjs，
-    import.meta.url
-  ).href
-
-  pdfjs
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    .getDocument(pdfUrl)
-    .promise.then((pdf) => {
-      handleGetPdfPage(pdf)
-    })
-    .catch((error) => {
-      console.error(error)
-    })
-}
-
-//获取 PDF 页面
-const handleGetPdfPage = (pdf, pageNum = 1) => {
-  pdf
-    .getPage(pageNum)
-    .then((page) => {
-      handleRenderPdfToCanvas(page)
-    })
-    .catch((error) => {
-      console.error(error)
-    })
-}
-
-//渲染 PDF 页面到 Canvas
-const handleRenderPdfToCanvas = (page) => {
-  const canvas = document.createElement('canvas')
-  const context = canvas.getContext('2d')
-  const viewport = page.getViewport({ scale: 1 }) // 缩放比例可根据需求调整
-  canvas.width = viewport.width
-  canvas.height = viewport.height
-
-  context.globalAlpha = 0.4
-
-  const renderContext = {
-    canvasContext: context,
-    viewport
-  }
-
-  page
-    .render(renderContext)
-    .promise.then(() => {
-      handleCanvasToImage(canvas)
-    })
-    .catch((error) => {
-      console.error(error)
-    })
-}
-
-//将 Canvas 转换成图片
-const handleCanvasToImage = (canvas) => {
-  const imageDataURL = canvas.toDataURL('image/jpeg', 0.5)
-  const image = new Image()
-  image.src = imageDataURL
-  emitter.emit('completeRelate', {
-    imageDataURL,
-    canvas,
-    map: vjData.value.map
   })
 }
 
