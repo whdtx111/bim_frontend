@@ -270,7 +270,11 @@ const handleGetTwoPointPosition = (map: any) => {
     const [x, y] = point?.geometry.coordinates
     //这里尝试减一下原点
     const bounds = map.getGeoBounds()
-    const origin = bounds.leftBottom()
+    const leftBottom = bounds.leftBottom()
+    const origin = {
+      x: leftBottom.x + bounds.width() / 2,
+      y: leftBottom.y + bounds.height() / 2
+    }
     return {
       x: x - origin.x,
       y: y - origin.y
