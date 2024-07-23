@@ -94,7 +94,7 @@
                 node-key="wbsCode"
                 class = "!bg-transparent w-full"
                 :filter-node-method="filterRightNode"
-                :default-expanded-keys="[checkedLeaf ?? 0]"
+                :default-expanded-keys="[checkedLeaf || 0]"
                 :empty-text="'未搜索到匹配结果'"
               >
                 <template #default="scope">
@@ -168,9 +168,6 @@ const store = useAppStore()
 const { $eventBus } = useNuxtApp()
 const fetchService = new FetchService()
 const route = useRoute()
-
-const allIds: string[] = []
-
 
 const subitemName = ref<string>('')
 const entityName = ref<string>('')

@@ -22,7 +22,6 @@
                             <svg class="icon svg-icon text-2xl" aria-hidden="true">
                               <use xlink:href="#icon-doubt-circle"></use>
                             </svg>
-<!--                              <i class="iconfont icon-doubt-circle text-2xl"></i>-->
                           </template>
                           <div class = "flex flex-col gap-1">
                             <div>1.创建选择数据模板</div>
@@ -32,7 +31,9 @@
                       </ElPopover>
                       <ElPopover title="说明-无模型情况" width = "200" v-else>
                           <template #reference>
-                              <i class="iconfont icon-doubt-circle text-2xl"></i>
+                             <svg class="icon svg-icon text-2xl" aria-hidden="true">
+                              <use xlink:href="#icon-doubt-circle"></use>
+                            </svg>
                           </template>
                           <div class = "flex flex-col gap-1">
                             <div>1.创建选择数据模板</div>

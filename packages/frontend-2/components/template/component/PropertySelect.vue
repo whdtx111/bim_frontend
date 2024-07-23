@@ -12,7 +12,8 @@
       <ElTabs v-model="tabs.active">
         <ElTabPane v-for="{label,name} in tabs.list" :key="name" :name="name" :label="label"></ElTabPane>
       </ElTabs>
-      <ElInput v-model="tabs.search" placeholder="搜索名称" clearable :prefix-icon="Search"
+      <ElInput
+        v-model="tabs.search" placeholder="搜索名称" clearable :prefix-icon="Search"
                class="!absolute !w-[150px] right-4 top-2"></ElInput>
     </section>
     <section>
@@ -38,6 +39,25 @@
         </template>
       </ElForm>
     </section>
+    <section>
+<!--      <ElAutoResizer>
+        <template #default="{ height, width }">
+          <ElTableV2
+            :columns="table.columns"
+            :data="table.data"
+            :width="width"
+            :height="height"
+          />
+        </template>
+      </ElAutoResizer>-->
+      <ClientOnly>
+        <ElTableV2
+          :columns = "columns"
+          :data="data"
+        />
+      </ClientOnly>
+
+    </section>
   </article>
 </template>
 
@@ -58,6 +78,31 @@ const form = ref({
 const select = ref({
   category: [
     { value: '1', label: '结构基础' }
+  ]
+})
+
+const columns = ref([
+  {title : '属性名称',dataKey : 'propertyName',key : 'propertyName'},
+  {title : '单位',dataKey : 'unit',key :'unit'},
+  {title : '类别',dataKey : 'category',key : 'category'},
+])
+const data = ref([
+  {propertyName : 'Category',unit : 'N/A',category : '基础结构'},
+  {propertyName : 'Type',unit : 'm',category : '基础结构'},
+  {propertyName : '桩长L',unit : 'N/A',category : '基础结构'},
+  {propertyName : '构建编码',unit : 'm',category : '基础结构'}
+])
+const table : any = ref({
+  columns : [
+    {title : '属性名称',dataKey : 'propertyName'},
+    {title : '单位',dataKey : 'unit'},
+    {title : '类别',dataKey : 'category'},
+  ],
+  data : [
+    {propertyName : 'Category',unit : 'N/A',category : '基础结构'},
+    {propertyName : 'Type',unit : 'm',category : '基础结构'},
+    {propertyName : '桩长L',unit : 'N/A',category : '基础结构'},
+    {propertyName : '构建编码',unit : 'm',category : '基础结构'},
   ]
 })
 </script>
