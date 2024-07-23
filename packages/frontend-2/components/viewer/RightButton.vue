@@ -43,7 +43,9 @@ import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
 import { hexToAlpha } from '~~/lib/viewer/helpers/comments'
 import { flashPos } from '~~/lib/vjmap/utils/map'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
-import { Box3, MeshBasicMaterial } from 'three'
+import { MathUtils } from 'three'
+import { TreeNode } from '@speckle/viewer'
+import { NodeRenderView } from '@speckle/viewer'
 import { SpeckleType } from '@speckle/viewer'
 
 const tourStage = useTourStageState()
@@ -204,130 +206,85 @@ const isolatedObject = () => {
 const focusObject = () => {
   instance.zoom(ids.value)
 }
-// eslint-disable-next-line camelcase
-const id_Mesh = new Map()
+const getLeafNodes = (node: { walk: (arg0: (n: any) => void) => void }) => {
+  const leafNodes: any[] = []
+
+  // Traverse the tree and find leaf nodes
+  node.walk((n: { hasChildren: () => any }) => {
+    if (!n.hasChildren()) {
+      leafNodes.push(n)
+    }
+  })
+
+  return leafNodes
+}
+
+const materialData = {
+  id: MathUtils.generateUUID(),
+  color: 0xdedede,
+  opacity: 1,
+  roughness: 1,
+  metalness: 0,
+  vertexColors: false
+}
 // 碰撞检测
 const collisionDetection = () => {
-  const nodeMap = instance.tree.nodeMaps[1]
+  const id_rvs_collidee: Map<string, NodeRenderView[]> = new Map()
+  const id_rvs_target: Map<string, NodeRenderView[]> = new Map()
   const render = instance.getRenderer()
-  const meshGroup = render.allObjects
   const worldTree = instance.getWorldTree()
-  const ttttt = worldTree.findAll((node) => {
+  const renderTree = worldTree.getRenderTree()
+  const filteredNodes = worldTree.findAll((node: TreeNode) => {
     return node.model.renderView?.speckleType === SpeckleType.Mesh
   })
-  const baseTestMaterial = new MeshBasicMaterial({
-    color: 0xff0000,
-    transparent: true,
-    opacity: 0.5
-  })
-
-  // const materialData = {
-  //   color: 0xee0022,
-  //   opacity: 1,
-  //   roughness: 1,
-  //   metalness: 0,
-  //   vertexColors: false
-  // }
-
-  const nodeId = 'b6208b4a26425e3a62bec13ad7e1d10c'
-  const renderTree = worldTree.getRenderTree(nodeId)
-  // Get all render views starting from the root of the render tree
-  const nodett = worldTree.findId(nodeId)
-  const rvs = renderTree.getRenderViewsForNode(nodett)
-  // Define some material parameters
-  const materialData = {
-    color: 0xee0022,
-    opacity: 1,
-    roughness: 1,
-    metalness: 0,
-    vertexColors: false
+  for (const fNode of filteredNodes) {
+    const rvs = renderTree.getRenderViewsForNode(fNode)
+    if (rvs.length !== 0) {
+      id_rvs_collidee.set(fNode.model.id, rvs)
+      materialData.color = 0xdedede
+      materialData.opacity = 0.2
+      render.setMaterial(rvs, materialData)
+    }
   }
-  // Apply material
-  render.setMaterial(rvs, materialData)
-
-  // for (const iterator of ttttt) {
-  //   const renderTree = worldTree.getRenderTree(' 93c00cf289f72a95c3b88d821bffbec6')
-  //   const rvs = renderTree.getRenderViewsForNode(iterator)
-  //   render.setMaterial(rvs, materialData)
-  //   console.log(rvs)
-  //   // instance.selection.setUserObjectColors([
-  //   //   { objectIds: iterator.model.id, color: 0xff0000, alpha: 0.5 }
-  //   // ])
-  //   // Define some material parameters
-  //   // Apply material
-  //   // render.setMaterial(rvs, baseTestMaterial)
-  // }
-  console.log(ttttt)
-  console.log(instance.getViews())
-
-  // const node = worldTree.findId(nodeId)
-  // const rvs = renderTree.getRenderViewsForNode(node)
-  // // Define some material parameters
-  // const materialData = {
-  //   color: 0xee0022,
-  //   opacity: 1,
-  //   roughness: 1,
-  //   metalness: 0,
-  //   vertexColors: false
-  // }
-  // // Apply material
-  // viewer.setMaterial(rvs, materialData)
-  // instance.selection.setUserObjectColors([
-  //   { objectIds: nodeMap.all[0], color: '#f1627e', alpha: 0.1 }
-  // ])
-  const meshs = meshGroup.children[0].children
-  for (const speckTMesh of meshs) {
-    // console.log(speckTMesh.batchObjects)
-    // speckTMesh.bbox3 = new Box3().setFromObject(speckTMesh)
-    // const baseTestMaterial = new MeshBasicMaterial({
-    //   color: 0xff0000,
-    //   transparent: true,
-    //   opacity: 0.5
-    // })
-    // speckTMesh.material = baseTestMaterial
-    // render.render(render._scene, instance.cameraController)
-    // instance.speckleRenderer.resetPipeline()
-    id_Mesh.set(speckTMesh.uuid, speckTMesh)
-  }
-  // eslint-disable-next-line camelcase
-  const id_collisionId = new Map()
-  for (const key of id_Mesh.keys()) {
-    id_collisionId.set(key, boxCheck(key))
-  }
-  const firstEntry = id_collisionId.entries().next().value
-  const [firstKey, firstValue] = firstEntry
-
-  const p1Material = new MeshBasicMaterial({ color: 0xff0000 })
-  const p2Material = new MeshBasicMaterial({ color: 0x42a5f6 })
-
-  const p1Mesh = id_Mesh.get(firstKey)
-  p1Mesh.material = p1Material
-
-  for (const meshKey of firstValue) {
-    const p2Mesh = id_Mesh.get(meshKey)
-    p1Mesh.material = p2Material
-    render.render()
-  }
-  // //"#f1627e"
-  // instance.selection.setUserObjectColors([
-  //   { objectIds: [firstKey], color: '#f1627e', alpha: 1.0 }
-  // ])
-  // instance.selection.setUserObjectColors([
-  //   { objectIds: firstValue, color: '#42a5f6', alpha: 0.5 }
-  // ])
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  const targetRvs = renderTree.getRenderViewsForNodeId(ids.value)
+  id_rvs_target.set(ids.value, targetRvs)
+  boxCheck(id_rvs_target, id_rvs_collidee)
+  // instance.requestRender()
 }
-const boxCheck = (uuid) => {
-  const arr = []
-  const mesh = id_Mesh.get(uuid)
-  for (const [key, value] of id_Mesh) {
-    if (uuid === key) {
-      continue
-    }
-    if (mesh.bbox3.intersectsBox(value.bbox3)) {
-      arr.push(key)
+const boxCheck = (
+  target: Map<string, NodeRenderView[]>,
+  collidee: Map<string, NodeRenderView[]>
+) => {
+  const t_Collided = new Set()
+  const c_Collided = new Set()
+  for (const [t_id, t_rvs] of target) {
+    for (const t_rv of t_rvs) {
+      for (const [c_id, c_rvs] of collidee) {
+        if (t_id == c_id) {
+          break
+        }
+        for (const c_rv of c_rvs) {
+          if (
+            t_rv.aabb.intersectsBox(c_rv.aabb) &&
+            !t_rv.aabb.containsBox(c_rv.aabb) &&
+            !c_rv.aabb.containsBox(t_rv.aabb)
+          ) {
+            t_Collided.add(t_rv)
+            c_Collided.add(c_rv)
+          }
+        }
+      }
     }
   }
-  return arr
+  const render = instance.getRenderer()
+  materialData.color = 0xee0022
+  materialData.opacity = 1
+  render.setMaterial([...t_Collided], materialData)
+  materialData.color = 0x4cb050
+  materialData.opacity = 1
+  render.setMaterial([...c_Collided], materialData)
+  instance.requestRender()
 }
 // 左边按钮公共事件
 const leftClick = (key: string) => {
