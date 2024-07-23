@@ -18,7 +18,8 @@ import {
   MeshBasicMaterial,
   Line3,
   Vector2,
-  TextureLoader
+  TextureLoader,
+  Object3D
 } from 'three'
 import SpeckleBasicMaterial from '../materials/SpeckleBasicMaterial'
 import SpeckleRenderer from '../SpeckleRenderer'
@@ -116,6 +117,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   public beforeCentre: Vector3
   public recordPointV3
   public recordTransfrom
+  public mapPlane: Mesh
 
   private _enabled = false
   public get enabled() {
@@ -236,16 +238,16 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
 
     //TODO:debug坐标转换关系
     this.recordTransfrom = {
-      scale: 0.001000963270786479,
-      theta: -0.04423004337586178,
-      offsetX: -11.176536219394738,
-      offsetY: -13.388768817876045,
+      scale: 0.0010545771473212812,
+      theta: 1.2712419320197341,
+      offsetX: 16.09395189489551,
+      offsetY: 12.388382838353282,
       midpoint: {
-        x: 10.06482204151223,
-        y: 30.274808800443168
+        x: -17.122336905358015,
+        y: 4.444119998445624
       },
       clipDirection: 'top',
-      verticalNumber: 3.9014742374420157
+      verticalNumber: -0.038682058453559875
     }
   }
 
@@ -922,10 +924,8 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       width = base64.width
       height = base64.height
     }
-
     const loader = new TextureLoader()
     const geometry = new PlaneGeometry(width, height)
-    // geometry.center()
     const texture = loader.load(source, () => {
       const material = new MeshBasicMaterial({
         map: texture,
@@ -939,31 +939,48 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
 
       const _transfrom = this.recordTransfrom
       mesh.scale.set(_transfrom.scale, _transfrom.scale, _transfrom.scale)
-      const _scale = _transfrom.scale
-      //   const _position = new Vector2()
-      //   _position.add(
-      //     new Vector2(this.recordTransfrom.offsetX, this.recordTransfrom.offsetY)
-      //   )
-      //   mesh.position.set(_position.x, _position.y, this.recordTransfrom.verticalNumber)
-      const center = this.getModelCenter()
-      //   center.add(
-      //     new Vector3(
-      //       this.recordTransfrom.offsetX,
-      //       this.recordTransfrom.offsetY,
-      //       this.recordTransfrom.verticalNumber + 0.02
-      //     )
-      //   )
-      //TODO:
-      mesh.position.set(
-        -this.recordTransfrom.offsetX,
-        -this.recordTransfrom.offsetY,
-        this.recordTransfrom.verticalNumber + 0.02
-      )
-      //   mesh.position.set(center.x, center.y, center.z)
-      console.log(mesh)
+      this.mapPlane = mesh
+
+      let target
+
+      if (
+        this.recordTransfrom.clipDirection === 'top' ||
+        this.recordTransfrom.clipDirection === 'bottom'
+      ) {
+        target = new Vector3(
+          this.recordTransfrom.offsetX,
+          this.recordTransfrom.offsetY,
+          this.recordTransfrom.verticalNumber + 0.02
+        )
+      } else if (
+        this.recordTransfrom.clipDirection === 'front' ||
+        this.recordTransfrom.clipDirection === 'back'
+      ) {
+        target = new Vector3(
+          this.recordTransfrom.verticalNumber + 0.02,
+          this.recordTransfrom.offsetX,
+          this.recordTransfrom.offsetY
+        )
+      } else if (
+        this.recordTransfrom.clipDirection === 'right' ||
+        this.recordTransfrom.clipDirection === 'left'
+      ) {
+        target = new Vector3(
+          this.recordTransfrom.offsetX,
+          this.recordTransfrom.verticalNumber + 0.02,
+          this.recordTransfrom.offsetY
+        )
+      }
+
+      mesh.position.copy(target)
 
       this.viewer.requestRender()
     })
+  }
+
+  public clearMapPlane() {
+    if (this.mapPlane) this.mapPlane.visible = false
+    this.viewer.requestRender()
   }
 
   public getModelCenter() {
