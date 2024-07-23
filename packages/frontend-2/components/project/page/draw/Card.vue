@@ -12,9 +12,7 @@
           <ElTooltip placement="top" trigger="hover" effect="light">
             <template #content>
               <div>
-                <div>
-                  关联模型：
-                </div>
+                <div>关联模型：</div>
                 <div
                   v-for="item in linkModels"
                   :key="item.id"
@@ -54,56 +52,53 @@
             更新自
             <b>{{ updatedAt }}</b>
           </div>
-            <ElTooltip
-              :key="'tooltip'"
-              placement="bottom"
-              trigger="click"
-              effect="light"
-              ref="toolTip"
-            >
-              <template #content>
-                <div @click="handleTipClose">
-                  <div
-                    class="hover:bg-slate-100 cursor-pointer px-5 py-1"
-                    @click="handleRelation"
-                  >
-                    <i class="iconfont icon-guanlian align-middle"></i>
-                    <span class="pl-2">关联模型</span>
-                  </div>
-                  <div
-                    class="hover:bg-slate-100 cursor-pointer px-5 py-1"
-                    @click="handleRename"
-                  >
-                    <i class="iconfont icon-zhongmingming align-middle"></i>
-                    <span class="pl-2">重命名</span>
-                  </div>
-                  <ElDivider></ElDivider>
-                  <div
-                    class="hover:bg-slate-100 cursor-pointer px-5 py-1"
-                    @click="handleDownload"
-                  >
-                    <i class="iconfont icon-xiazai align-middle"></i>
-                    <span class="pl-2">下载</span>
-                  </div>
-                  <div
-                    class="hover:bg-slate-100 cursor-pointer px-5 py-1"
-                    @click="handleDrawDelete"
-                  >
-                    <i class="iconfont icon-shanchu align-middle"></i>
-                    <span class="pl-2">删除</span>
-                  </div>
+          <ElTooltip
+            :key="'tooltip'"
+            ref="toolTip"
+            placement="bottom"
+            trigger="click"
+            effect="light"
+          >
+            <template #content>
+              <div @click="handleTipClose">
+                <div
+                  class="hover:bg-slate-100 cursor-pointer px-5 py-1"
+                  @click="handleRelation"
+                >
+                  <i class="iconfont icon-guanlian align-middle"></i>
+                  <span class="pl-2">关联模型</span>
                 </div>
-              </template>
-              <div
-                class="rotate-90 cursor-pointer"
-                @click.stop.prevent=""
-              >
-                <i
-                  class="iconfont icon-more text-sky-500 text-xs"
-                  style="font-size: 14px"
-                ></i>
+                <div
+                  class="hover:bg-slate-100 cursor-pointer px-5 py-1"
+                  @click="handleRename"
+                >
+                  <i class="iconfont icon-zhongmingming align-middle"></i>
+                  <span class="pl-2">重命名</span>
+                </div>
+                <ElDivider></ElDivider>
+                <div
+                  class="hover:bg-slate-100 cursor-pointer px-5 py-1"
+                  @click="handleDownload"
+                >
+                  <i class="iconfont icon-xiazai align-middle"></i>
+                  <span class="pl-2">下载</span>
+                </div>
+                <div
+                  class="hover:bg-slate-100 cursor-pointer px-5 py-1"
+                  @click="handleDrawDelete"
+                >
+                  <i class="iconfont icon-shanchu align-middle"></i>
+                  <span class="pl-2">删除</span>
+                </div>
               </div>
-            </ElTooltip>
+            </template>
+            <div class="rotate-90 cursor-pointer" @click.stop.prevent="">
+              <i
+                class="iconfont icon-more text-sky-500 text-xs"
+                style="font-size: 14px"
+              ></i>
+            </div>
+          </ElTooltip>
         </div>
       </div>
     </NuxtLink>
@@ -168,7 +163,7 @@ const isRelationDialogOpen = ref(false)
 const hovered = ref(false)
 const tooltipVisible = ref(false)
 const nameVisible = ref(false)
-const toolTip = ref();
+const toolTip = ref()
 
 const models = inject('models')
 
@@ -201,12 +196,12 @@ const handleTipClose = () => {
 }
 
 const handleDrawDelete = () => {
-  tooltipVisible.value = false;
-  isDeleteDialogOpen.value = true;
+  tooltipVisible.value = false
+  isDeleteDialogOpen.value = true
 }
 
 const handleDownload = () => {
-  tooltipVisible.value = false;
+  tooltipVisible.value = false
   const a = document.createElement('a')
   a.style.display = 'none' // 创建一个隐藏的a标签
   a.download = drawing.value.name
@@ -217,13 +212,13 @@ const handleDownload = () => {
 }
 
 const handleRelation = () => {
-  tooltipVisible.value = false;
-  isRelationDialogOpen.value = true;
+  tooltipVisible.value = false
+  isRelationDialogOpen.value = true
 }
 
 const handleRename = () => {
-  tooltipVisible.value = false;
-  isRenameDialogOpen.value = true;
+  tooltipVisible.value = false
+  isRenameDialogOpen.value = true
 }
 
 const fileUrl = computed(() => {
@@ -245,7 +240,7 @@ const updatedAt = computed(() => {
 // const models = computed(() => props.models);
 const icon = computed(() => {
   try {
-    const suffix = drawing.value.name.match(/(?<=\.)(.*?)$/g)[0]
+    const suffix = drawing.value.name.match(/\.([^.]+)$/)[1]
     const iconHref: { [prop: string]: string } = {
       pdf: '#icon-file-pdf',
       dwg: '#icon-file-dwg'

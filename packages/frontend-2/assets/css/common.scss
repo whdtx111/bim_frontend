@@ -1,0 +1,142 @@
+.step{
+  .el-steps{
+    margin-bottom: 2rem;
+    padding-right: 2rem;
+    .is-success, .is-process {
+      .is-text {
+        border: none;
+      }
+    }
+
+    .is-success {
+      .is-text {
+        background-color: rgb(240, 249, 235);
+        border-width: 1px !important;
+      }
+    }
+
+    .is-wait {
+      .is-text {
+        background-color: rgba(192, 196, 204, 1);
+        color: rgba(255, 255, 255, 1);
+      }
+    }
+
+    .is-process {
+      .is-text {
+        background: rgb(64, 158, 255);
+        color: rgba(255, 255, 255, 1)
+      }
+    }
+
+    .el-step__icon.is-text{
+      border : 0;
+      .el-step__icon-inner {
+        //styleName: medium/base;
+        font-family: Inter;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 22px;
+        text-align: center;
+      }
+    }
+
+    .el-step__line {
+      width: 70%;
+      height: 1px !important;
+      left: 22% !important;
+      right: -50%;
+      border-color: rgba(228, 231, 237, 1);
+      background-color: rgba(228, 231, 237, 1);
+    }
+
+    .el-step__main {
+      .el-step__title {
+        //styleName: regular/base;
+        font-family: Inter;
+        font-size: 14px;
+        font-weight: 400;
+        color: rgba(96, 98, 102, 1);
+      }
+    }
+  }
+}
+.table{
+  .el-table{
+    &__header{
+      .el-table__cell{
+        background-color: #F5F7FA !important;
+        color: #909399;
+        font-family: Inter;
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 22px; /* 157.143% */
+        padding: 9px 0;
+        .cell {
+          padding: 0 12px;
+          line-height: 22px;
+        }
+      }
+    }
+    &__body{
+      .el-table__row{
+        .el-table__cell{
+          border-bottom: 1px solid #EBEEF5;
+          color : #606266;
+          font-family: Inter;
+          font-size: 14px;
+          font-style: normal;
+          font-weight: 500;
+          line-height: 22px; /* 157.143% */
+          padding: 9px 0;
+          .cell {
+            padding: 0 12px;
+            line-height: 22px;
+            .el-button{
+              /* medium/extra-small */
+              font-family: Inter;
+              font-size: 12px;
+              font-style: normal;
+              font-weight: 500;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+.dialog{
+  &.el-dialog{
+    .el-dialog__header{
+      padding-bottom: var(--el-dialog-padding-primary);
+      .el-dialog__title {
+        //styleName: regular/large;
+        font-family: Inter;
+        font-size: 18px;
+        font-weight: 400;
+        line-height: 26px;
+        text-align: center;
+        color: rgba(48, 49, 51, 1);
+      }
+    }
+  }
+}
+.tab{
+  .el-tabs{
+    &__header{
+      .el-tabs__nav-wrap{
+        &:after{
+          background-color: rgba(234, 236, 240, 1);
+          height: 1px;
+        }
+
+      }
+    }
+    &__item{
+      font-family: Inter;
+      font-size: 14px;
+      font-weight: 500;
+    }
+  }
+}

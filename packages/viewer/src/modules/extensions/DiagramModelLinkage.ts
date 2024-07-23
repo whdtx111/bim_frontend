@@ -17,7 +17,8 @@ import {
   CircleGeometry,
   MeshBasicMaterial,
   Line3,
-  Vector2
+  Vector2,
+  TextureLoader
 } from 'three'
 import SpeckleBasicMaterial from '../materials/SpeckleBasicMaterial'
 import SpeckleRenderer from '../SpeckleRenderer'
@@ -28,6 +29,7 @@ import { Extension } from './core-extensions/Extension'
 import { CameraControllerEvent, ICameraProvider } from './core-extensions/Providers'
 import { ISectionProvider } from './core-extensions/Providers'
 import { InputEvent } from '../input/Input'
+import base64 from './base64Img'
 export type ClipDirection = 'front' | 'back' | 'top' | 'bottom' | 'right' | 'left'
 
 export enum SectionToolEvent {
@@ -231,6 +233,20 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       .input.on(InputEvent.PointerMove, this._mouseMove.bind(this))
 
     this.viewer.getRenderer().input.on(InputEvent.Click, this._mouseClick.bind(this))
+
+    //TODO:debug坐标转换关系
+    this.recordTransfrom = {
+      scale: 0.001000743541748275,
+      theta: 0.3435202309510572,
+      offsetX: 0.12157219848996004,
+      offsetY: -0.041711333821169205,
+      midpoint: {
+        x: -1.1108253313405854,
+        y: 14.460498363624927
+      },
+      clipDirection: 'top',
+      verticalNumber: 2.7884745597839284
+    }
   }
 
   private _setupControls() {
@@ -725,13 +741,10 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
 
   public receiveV2FromVjmap(point1, point2) {
     this.recordPointV3 = this.getTwoSelectPointV3()
-    if (!point1 && !point2) {
-      point1 = new Vector2(-10, 10)
-      point2 = new Vector2(10, -10)
-    } else {
-      point1 = new Vector2(point1.x, point1.y)
-      point2 = new Vector2(point2.x, point2.y)
-    }
+    console.log(point1, point2)
+
+    point1 = new Vector2(point1.x, point1.y)
+    point2 = new Vector2(point2.x, point2.y)
     let verticalNumber = 0
     const modelPoint1 = new Vector2()
     const modelPoint2 = new Vector2()
@@ -755,6 +768,10 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     const vjmapDistance = point1.distanceTo(point2)
     const modelDistance = modelPoint1.distanceTo(modelPoint2)
     const _scale = modelDistance / vjmapDistance
+
+    console.log('vjmapDistance', vjmapDistance)
+    console.log('modelDistance', modelDistance)
+    console.log('_scale', _scale)
 
     point1.copy(new Vector2(point1.x * _scale, point1.y * _scale))
     point2.copy(new Vector2(point2.x * _scale, point2.y * _scale))
@@ -860,7 +877,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
 
   //   }
 
-  _transformCameraPositionToV2() {
+  public transformCameraPositionToV2() {
     if (!this.recordTransfrom) return
     const _cameraPosition = this.cameraProvider.renderingCamera.position
     const _cameraLookAt = new Vector3(0, 0, -1)
@@ -897,5 +914,55 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       position: newPointV2,
       target: _cameraLookAtV2
     }
+  }
+
+  public receiveBase64Map(source, width, height) {
+    if (!source) {
+      source = base64.imageDataURL
+      width = base64.width
+      height = base64.height
+    }
+
+    const loader = new TextureLoader()
+    const geometry = new PlaneGeometry(width, height)
+    geometry.center()
+    const texture = loader.load(source, () => {
+      const material = new MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        opacity: 0.3,
+        side: DoubleSide
+      })
+      const mesh = new Mesh(geometry, material)
+      this.viewer.getRenderer().scene.add(mesh)
+      mesh.layers.set(ObjectLayers.PROPS)
+      console.log(mesh)
+
+      const _transfrom = this.recordTransfrom
+      mesh.scale.set(_transfrom.scale, _transfrom.scale, _transfrom.scale)
+      //   const _position = new Vector2()
+      //   _position.add(
+      //     new Vector2(this.recordTransfrom.offsetX, this.recordTransfrom.offsetY)
+      //   )
+      //   mesh.position.set(_position.x, _position.y, this.recordTransfrom.verticalNumber)
+      const center = this.getModelCenter()
+      center.add(
+        new Vector3(
+          this.recordTransfrom.offsetX,
+          this.recordTransfrom.offsetY,
+          this.recordTransfrom.verticalNumber + 0.02
+        )
+      )
+      //TODO:
+      //   mesh.position.set(center.x, center.y, center.z)
+      this.viewer.requestRender()
+    })
+  }
+
+  public getModelCenter() {
+    const box = this.viewer.getRenderer().boxFromObjects([])
+    const v3 = new Vector3()
+    box.getCenter(v3)
+    return v3
   }
 }

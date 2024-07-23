@@ -150,3 +150,9 @@ export async function selectObjectParametersAllByStr(params: {
   }
   return []
 }
+
+export async function imageBase64(params: { url: string }) {
+  const url = `/bff/external/imageBase64`
+  const res = await fetchService.post<TData>(url, params)
+  return res
+}

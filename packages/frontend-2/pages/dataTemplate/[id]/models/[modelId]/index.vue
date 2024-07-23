@@ -4,7 +4,7 @@
         <div style="height: calc(100% - 56px);">
             <div class="p-3 mt-1 flex flex-row flex-nowrap justify-between items-center bg-white text-black">
                 <div class="flex items-center">
-                    <i 
+                    <i
                         class="iconfont icon-arrow-narrow-left cursor-pointer"
                         style="font-size: 24px;"
                         @click="handleRoute"
@@ -120,7 +120,7 @@
     import { Optional } from '@speckle/shared'
     import { FetchService } from '~~/lib/server/fetch/service'
     import { Excel, ExcelInfo, exportExcel } from '~~/components/Mine/excel'
-
+    import '~/assets/css/common.scss'
     definePageMeta({
         layout: 'fullscreen'
     })
@@ -168,7 +168,7 @@
     const partDialog = ref();
     const addPropDialog = ref();
     const putPropDialog = ref();
-    
+
     const tableSpecies = ref('梁统计表');
     const partVisible = ref<boolean>(false);
     const addPropVisible = ref<boolean>(false);
@@ -242,7 +242,7 @@
 
         const data = tableData.map((item: any) => {
             const row = { ...item };
-            return row; 
+            return row;
         })
 
         console.log('filename:', wbsContext.wbsName);

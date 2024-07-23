@@ -256,6 +256,7 @@ const initVj = async () => {
   }
   const mapExtent = vjmap.GeoBounds.fromString(res.bounds)
   const prj = new vjmap.GeoProjection(mapExtent)
+  console.log('map大小', prj)
 
   const newMap = new vjmap.Map({
     container: 'map-container',
@@ -274,7 +275,7 @@ const initVj = async () => {
   await newMap.onLoad()
 
   //地图点击监听
-  // handleMapClick(newMap)
+  //   handleMapClick(newMap)
 
   const popup = new vjmap.Popup({ offset: 15 })
 
@@ -314,9 +315,7 @@ const initVj = async () => {
               if (!unref(isMapModelRelated)) {
                 emits('unRelatedPop')
               } else {
-                viewer.diagramModelLinkage.recevieV2ToZoom(
-                  newMap.fromLngLat(event.lngLat)
-                )
+                viewer.diagramModelLinkage.recevieV2ToZoom(newMap.project(event.lngLat))
               }
             }
           }
@@ -450,6 +449,7 @@ const handleMapClick = (newMap) => {
         newMap.fromLngLat(point2.getLngLat())
       )
     }
+    console.log(point)
   })
 }
 
@@ -470,8 +470,8 @@ const handleLoadPdf = async (pdfUrl) => {
     import.meta.url
   ).href
 
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   pdfjs
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     .getDocument(pdfUrl)
     .promise.then((pdf) => {
       handleGetPdfPage(pdf)
@@ -497,16 +497,10 @@ const handleGetPdfPage = (pdf, pageNum = 1) => {
 const handleRenderPdfToCanvas = (page) => {
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('2d')
-  const viewport = page.getViewport({ scale: 1.5 }) // 缩放比例可根据需求调整
+  const viewport = page.getViewport({ scale: 1 }) // 缩放比例可根据需求调整
   canvas.width = viewport.width
   canvas.height = viewport.height
 
-  /* // 导出图片前设置透明度
-  const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
-  for (let i = 0; i < imageData.data.length; i += 4) {
-    imageData.data[i + 3] = imageData.data[i + 3] * 0.4; // 设置透明度
-  }
-  context.putImageData(imageData, 0, 0);*/
   context.globalAlpha = 0.4
 
   const renderContext = {
@@ -526,11 +520,14 @@ const handleRenderPdfToCanvas = (page) => {
 
 //将 Canvas 转换成图片
 const handleCanvasToImage = (canvas) => {
-  const imageDataURL = canvas.toDataURL('image/png')
+  const imageDataURL = canvas.toDataURL('image/jpeg', 0.5)
   const image = new Image()
   image.src = imageDataURL
-  document.body.appendChild(image)
-  // debugger
+  emitter.emit('completeRelate', {
+    imageDataURL,
+    canvas,
+    map: vjData.value.map
+  })
 }
 
 const handleDrawPoint = async ({ map }) => {
@@ -560,7 +557,7 @@ const handleDrawPoint = async ({ map }) => {
       }
     }
   }
-
+  //直接画两个点
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   await vjcommon.drawPoint(
     map,
@@ -694,8 +691,10 @@ defineExpose({
 
 .color-btn {
   position: absolute;
-  background-color: white; /* 设置白色背景 */
-  border-radius: 4px; /* 圆角边框 */
+  background-color: white;
+  /* 设置白色背景 */
+  border-radius: 4px;
+  /* 圆角边框 */
   padding-bottom: 1px;
   top: 9px;
   left: 170px;
@@ -715,6 +714,7 @@ defineExpose({
   padding-left: 10px;
   width: 176px;
   gap: 12px;
+
   .cut {
     display: flex;
     align-items: center;
@@ -727,15 +727,19 @@ defineExpose({
   font-size: 13px;
   color: #606266;
   padding: 3px 2px;
-  margin: 0 1px 2px 4px; /* 根据需要调整内边距 */
+  margin: 0 1px 2px 4px;
+  /* 根据需要调整内边距 */
 }
 
 .dwg-resizer {
-  width: 6px; /* Width of the resizer */
+  width: 6px;
+  /* Width of the resizer */
   height: 100%;
   background-color: darkgray;
-  cursor: col-resize; /* Cursor changes to indicate resizing */
-  order: 1; /* Place the resizer on the left side */
+  cursor: col-resize;
+  /* Cursor changes to indicate resizing */
+  order: 1;
+  /* Place the resizer on the left side */
   z-index: 999;
   position: absolute;
 }

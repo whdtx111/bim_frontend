@@ -160,7 +160,7 @@ const ids = ref()
 
 watch(
   () => pureColor.value,
-  (val) => {
+  (val, oldVal) => {
     //TODO: 这里要修改为, 只给选定的颜色着色
     for (const id of ids.value) {
       columnColor.value[id] = pureColor.value
@@ -169,11 +169,22 @@ watch(
     for (const key in columnColor.value) {
       groups.push({ objectIds: [key], color: columnColor.value[key] })
     }
-    const result = hexToAlpha(pureColor.value)
+    const result = hexToAlpha(val)
+    const oldResult = hexToAlpha(oldVal)
+    console.log(result)
+    console.log(oldResult)
 
-    instance.selection.setUserObjectColors([
-      { objectIds: ids.value, color: result.color, alpha: result.opacity }
-    ])
+    if (
+      result.color.toLowerCase().replace('#', '') ===
+        oldResult.color.toLowerCase().replace('#', '') &&
+      result.opacity !== 0
+    ) {
+      instance.selection.changeOpacity(ids.value, result.opacity)
+    } else {
+      instance.selection.setUserObjectColors([
+        { objectIds: ids.value, color: result.color, alpha: result.opacity }
+      ])
+    }
   }
 )
 
@@ -364,7 +375,7 @@ const showColorpicker = () => {
   if (columnColor.value) {
     const color = columnColor.value[ids.value[0]]
     if (color) {
-      pureColor.value = color1
+      pureColor.value = color
     }
   }
   dialogVisible.value = true

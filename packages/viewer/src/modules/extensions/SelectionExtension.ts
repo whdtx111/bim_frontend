@@ -90,6 +90,8 @@ export class SelectionExtension extends Extension {
 
   public hideObjectList: string[] = []
 
+  public selectObjColor: any
+
   public get enabled() {
     return this._enabled
   }
@@ -140,7 +142,7 @@ export class SelectionExtension extends Extension {
       this.selectedNodes.push(...this.viewer.getWorldTree().findId(ids[k]))
     }
 
-    console.log(ids)
+    console.log(ids, 'idsidsids')
 
     this.applySelection()
   }
@@ -221,6 +223,23 @@ export class SelectionExtension extends Extension {
     } else {
       this.selectedNodes = [selectNode]
     }
+
+    const rvsNodes = this.viewer
+      .getWorldTree()
+      .getRenderTree()
+      .getRenderViewNodesForNode(this.selectedNodes[0], this.selectedNodes[0])
+      .map((rvNode) => rvNode.model.renderView)
+    const _material = this.viewer.getRenderer().getMaterial(rvsNodes[0])
+
+    this.selectObjColor = {
+      color: this.rgbFromFractionToHex((_material as any).color),
+      opacity: _material.opacity
+    }
+    console.log(_material)
+
+    // console.log(this.selectObjColor)
+    // console.log(rvsNodes, this.selectedNodes)
+
     this.applySelection()
   }
 
@@ -537,12 +556,62 @@ export class SelectionExtension extends Extension {
           .getRenderViewNodesForNode(node, node)
           .map((rvNode) => rvNode.model.renderView)
         rvsNodes.forEach((rv) => {
-          const _material = this.viewer.getRenderer().getMaterial(rv)
+          const _material = this.selectionMaterials[rv.guid]
+          const color = this.rgbFromFractionToHex((_material as any).color)
+          this.testMaterialData.color = parseInt(color.replace('#', ''), 16)
           _material.transparent = true
-          _material.opacity = alpha
+          this.testMaterialData.opacity = alpha
+          this.viewer.getRenderer().setMaterial(rvsNodes, this.testMaterialData)
           this.viewer.requestRender()
+
+          const _res = this.colorChangedObjList.find((item) => item.objectId === id)
+          if (!_res) {
+            this.colorChangedObjList.push({
+              rvs: rvsNodes,
+              objectId: id,
+              color,
+              alpha
+            })
+          } else {
+            this.colorChangedObjList = this.colorChangedObjList.map((item) => {
+              if (item.objectId === id) {
+                return {
+                  rvs: rvsNodes,
+                  objectId: id,
+                  color,
+                  alpha
+                }
+              } else {
+                return item
+              }
+            })
+          }
         })
       })
+    })
+  }
+
+  public rgbFromFractionToHex(color) {
+    const r = Math.floor(color.r * 255)
+    const g = Math.floor(color.g * 255)
+    const b = Math.floor(color.b * 255)
+
+    const hexR = r.toString(16).padStart(2, '0')
+    const hexG = g.toString(16).padStart(2, '0')
+    const hexB = b.toString(16).padStart(2, '0')
+
+    return `#${hexR}${hexG}${hexB}`
+  }
+
+  public getMaxObjectColor() {
+    const allNodes = this.selectedNodes
+    allNodes.forEach((item) => {
+      const rvsNodes = this.viewer
+        .getWorldTree()
+        .getRenderTree()
+        .getRenderViewNodesForNode(item, item)
+        .map((rvNode) => rvNode.model.renderView)
+      console.log(rvsNodes)
     })
   }
 }

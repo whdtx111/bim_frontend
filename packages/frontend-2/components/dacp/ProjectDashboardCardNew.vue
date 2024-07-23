@@ -70,8 +70,6 @@ const props = defineProps<{
   project: ProjectDashboardItemFragment
 }>()
 
-console.log('project:', props.project)
-
 const fetchService = new FetchService()
 
 const projectId = computed(() => props.project.id)
