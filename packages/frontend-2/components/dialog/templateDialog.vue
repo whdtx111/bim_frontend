@@ -7,7 +7,7 @@
       align-center
       :show-close="false"
       class="page-dialog-template dialog"
-      :width="active === 0 ? '680px' : '960'"
+      :width="dialogWidth"
       @closed="handleDialogClose"
     >
       <template #header>
@@ -351,7 +351,7 @@ const loading = ref<boolean>(false)
 const showAddDictDialog = ref<boolean>(false)
 const showCreateDictDialog = ref<boolean>(false)
 
-const active = ref<number>(0)
+const active = ref<number>(3)
 const currentAttr = ref<any>({})
 const formValue: any = reactive({
   name: '',
@@ -371,6 +371,7 @@ const options = [{ label: '长沙涌水闸WBS结构', value: '1' }]
 
 const formRef = ref()
 const tree = ref()
+const templateModelEntityTreeRef = ref()
 const addDictDialog = ref()
 const createDictDialog = ref()
 const locations = ref([
@@ -553,6 +554,9 @@ const submitForm = async () => {
     store.templateId = addId
     store.templateSelect = { id: addId }
     active.value++
+    await nextTick(async () => {
+      await templateModelEntityTreeRef.value.getList()
+    })
   }
 }
 
@@ -585,13 +589,10 @@ const handleNext = async () => {
     })
   }else if(unref(active) === 1){
     await submitForm()
-  }else{
+  }
+  else {
     active.value++
   }
-}
-
-const handlePrevious = () => {
-  active.value--
 }
 
 const refreshAttList = async () => {
@@ -668,6 +669,16 @@ const handleDialogClose = () => {
 }
 
 const getVisible = computed(() => props.templateVisible)
+
+const dialogWidth = computed(()=>{
+  let stepWidthMap : any = {
+    0 : '680px',
+    1 : '960px',
+    2 : '960px',
+    3 : '1200px'
+  }
+   return stepWidthMap[active.value]
+})
 
 watch(search, (newVal) => {
   if (newVal === '') {

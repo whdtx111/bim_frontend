@@ -130,13 +130,29 @@
           background-color: rgba(234, 236, 240, 1);
           height: 1px;
         }
-
+        .el-tabs__nav-scroll{
+          padding-left: 16px;
+        }
       }
     }
     &__item{
       font-family: Inter;
       font-size: 14px;
       font-weight: 500;
+    }
+  }
+}
+.tree{
+  .el-tree{
+    &-node{
+      &__label{
+        //styleName: regular/base;
+        font-family: Inter;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 22px;
+        color: rgba(96, 98, 102, 1);
+      }
     }
   }
 }

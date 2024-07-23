@@ -37,7 +37,7 @@
                 class="flex flex-row justify-between items-center"
                 @click="handleNodeClick(scope)"
               >
-                <div class="w-[140px] truncate" :title="scope.node.label">
+                <div class="w-[180px] truncate" :title="scope.node.label">
                   {{ scope.node.label }}
                 </div>
                 <span
@@ -54,8 +54,8 @@
     </div>
     <div class="page-dialog-project-center flex flex-col justify-center items-center px-4 gap-2">
       <div class = "manual">
-        <ElButton class = "bind" size="default" @click="handleRelation">关联</ElButton>
-        <ElButton class = "un-bind" size="default">解除</ElButton>
+        <ElButton class = "bind" size="default" @click="handleRelation(true)">关联</ElButton>
+        <ElButton class = "un-bind" size="default" @click = "handleUnRelation">解除</ElButton>
       </div>
       <div class = "auto">
         <ElTooltip content="通过构建编码和语义匹配关联">
@@ -91,10 +91,10 @@
               <ElTree
                 ref="rightTree"
                 :data="rightTreeData"
-                node-key="id"
+                node-key="wbsCode"
                 class = "!bg-transparent w-full"
                 :filter-node-method="filterRightNode"
-                :default-expanded-keys="[0]"
+                :default-expanded-keys="[checkedLeaf ?? 0]"
                 :empty-text="'未搜索到匹配结果'"
               >
                 <template #default="scope">
@@ -174,8 +174,6 @@ const allIds: string[] = []
 
 const subitemName = ref<string>('')
 const entityName = ref<string>('')
-const activeNumber = ref<number>(-1)
-const activeTxt = ref<string>('')
 
 const leftCheckedCount = ref<number>(0)
 const checkedLeaf = ref<string>('')
@@ -257,7 +255,7 @@ const getAllElementProp = (data: any) => {
 }
 
 // 将模型属性和实体关联
-const handleRelation = async () => {
+const handleRelation = async (isRelate : boolean) => {
   const leftCheckedNode = leftTree.value
     .getCheckedNodes()
     .filter((item: any) => item.level === 'elementId')
@@ -268,7 +266,6 @@ const handleRelation = async () => {
     })
     return
   }
-
   const elementId = leftCheckedNode.map((item: any) => item.label)
   const data = {
     branchId: modelId.value,
@@ -279,9 +276,24 @@ const handleRelation = async () => {
 
   const linkWbs = await fetchService.bodyPost('/sp/library/linkElementWbs.do', data)
   leftCheckedNode.map((item: any) => {
-    item.isRelation = true
+    item.isRelation = isRelate
   })
 
+  ElMessage({
+    type: 'success',
+    message: isRelate ? '关联成功' : '解绑成功'
+  })
+
+  await getWbsTree()
+  await handleExpandCurrent()
+  await getLibraryByWbs(elementId || [])
+
+
+  // closeDialog();
+  // ($eventBus as any).emit('changeRow', data);
+}
+
+const getLibraryByWbs = async (elementIds : any) => {
   const column: any = await getLibrary(checkedLeaf.value)
   const colName: any = column.map((item: any) => item.name)
 
@@ -325,7 +337,7 @@ const handleRelation = async () => {
       ...modelTable.filterHeader
     ]
     const data = {
-      elementIds: elementId,
+      elementIds,
       streamId: projectId.value,
       attributes: [...colName]
     }
@@ -334,9 +346,17 @@ const handleRelation = async () => {
   } else {
     modelTable.tableList = []
   }
+}
 
-  // closeDialog();
-  // ($eventBus as any).emit('changeRow', data);
+const handleExpandCurrent = async () => {
+  debugger;
+  await nextTick(() => {
+    rightTree.value.setCurrentKey(checkedLeaf.value)
+  })
+}
+
+const handleUnRelation = () => {
+  handleRelation(false)
 }
 
 const handleNode = (scope: any) => {
@@ -399,13 +419,14 @@ const handleCollapseRight = (expand : boolean) => {
   })
 }
 
-const getList = async () => {
-  console.log('open project dialog...')
-
-  leftTreeData.value = await store.getElementTree() as never
-
+const getWbsTree = async () => {
   const wbsTree =  await store.getAllElementWbsHandle()
   rightTreeData.value = listToTreeWith(wbsTree)
+}
+
+const getList = async () => {
+  leftTreeData.value = await store.getElementTree() as never
+  await getWbsTree()
 }
 
 onMounted(() => {
