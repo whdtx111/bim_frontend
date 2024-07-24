@@ -220,7 +220,6 @@ const infiniteLoad = async (state: InfiniteLoaderState) => {
       }
     })
   } catch (e) {
-    logger.error(e)
     state.error()
     return
   }
