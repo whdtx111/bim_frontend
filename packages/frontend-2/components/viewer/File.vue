@@ -13,6 +13,17 @@
         right: categoryTreeWidth + 'px'
       }"
     ></iframe>
+    <div
+      :style="{
+        position: 'absolute',
+        top: '260px' /* 根据需要调整位置 */,
+        left: '1px',
+        width: '31px',
+        height: '30px',
+        backgroundColor: '#F1F1F1' /* 设置纯色块的颜色 */,
+        zIndex: 1000 /* 确保它位于 iframe 之上 */
+      }"
+    ></div>
   </div>
 </template>
 
