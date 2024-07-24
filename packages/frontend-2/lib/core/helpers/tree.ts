@@ -69,7 +69,7 @@ export const listToTreeWith = (data : any) => {
       }
     }
   }
-  res.push({ wbsName: '长沙涌北闸', id: 0, children: wbsLvOne })
+  res.push({ wbsName: '长沙涌北闸', id: 0, wbsCode : 0, children: wbsLvOne })
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return res
 }

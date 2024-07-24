@@ -94,7 +94,7 @@
                 node-key="wbsCode"
                 class = "!bg-transparent w-full"
                 :filter-node-method="filterRightNode"
-                :default-expanded-keys="[checkedLeaf ?? 0]"
+                :default-expanded-keys="[checkedLeaf || 0]"
                 :empty-text="'未搜索到匹配结果'"
               >
                 <template #default="scope">
@@ -168,9 +168,6 @@ const store = useAppStore()
 const { $eventBus } = useNuxtApp()
 const fetchService = new FetchService()
 const route = useRoute()
-
-const allIds: string[] = []
-
 
 const subitemName = ref<string>('')
 const entityName = ref<string>('')
@@ -266,6 +263,7 @@ const handleRelation = async (isRelate : boolean) => {
     })
     return
   }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   const elementId = leftCheckedNode.map((item: any) => item.label)
   const data = {
     branchId: modelId.value,
@@ -273,12 +271,13 @@ const handleRelation = async (isRelate : boolean) => {
     wbsCode: checkedLeaf.value,
     tempId: store.templateId || ''
   }
-
-  const linkWbs = await fetchService.bodyPost('/sp/library/linkElementWbs.do', data)
-  leftCheckedNode.map((item: any) => {
-    item.isRelation = isRelate
-  })
-
+  const apiUrl = isRelate ? '/sp/library/linkElementWbs.do': '/sp/library/unlinkElementWbs.do'
+  const {success} = await fetchService.bodyPost(apiUrl, data) as never
+  if(success){
+    leftCheckedNode.map((item: any) => {
+      item.isRelation = isRelate
+    })
+  }
   ElMessage({
     type: 'success',
     message: isRelate ? '关联成功' : '解绑成功'
