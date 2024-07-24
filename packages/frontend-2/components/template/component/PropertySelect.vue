@@ -4,7 +4,12 @@
       <div class="header flex justify-between p-4 pb-2">
         <div class="title">属性选择</div>
         <div class="title-append">
-          <ElButton text type="primary" :icon="Plus" :disabled="tabs.active === 'modelProperty'">添加属性</ElButton>
+          <ElButton
+            text type="primary"
+            :icon="Plus"
+            :disabled="tabs.active === 'modelProperty'"
+            @click = "handleAddAttr"
+          >添加属性</ElButton>
         </div>
       </div>
     </section>
@@ -54,6 +59,7 @@
         </ElAutoResizer>
       </div>
     </section>
+    <TemplateComponentAddPropertyDialog ref = "addPropertyDialogRef" />
   </article>
 </template>
 
@@ -71,6 +77,8 @@ const props : any = defineProps({
     }
   }
 })
+
+const addPropertyDialogRef = ref()
 
 const tabs = ref({
   active: 'modelProperty',
@@ -97,16 +105,6 @@ const table: any = ref({
       dataKey: 'operate',
       cellRenderer: ({rowData} : any) => {
         let {isRelated} = rowData
-        let style = {
-          color : 'rgba(64, 128, 255, 1)',
-          cursor : 'cursor-pointer'
-        }
-        if(isRelated){
-          style = {
-            color : 'rgba(208, 213, 221, 1)',
-            cursor : 'not-allowed'
-          }
-        }
         const handleIconClick = () => {
           if(!isRelated){
             let {propertyRelated} = props.data
@@ -130,6 +128,10 @@ const table: any = ref({
   ],
   data: props?.data.propertySelect
 })
+
+const handleAddAttr = () => {
+  addPropertyDialogRef.value.handleOpen()
+}
 
 </script>
 

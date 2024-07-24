@@ -50,6 +50,7 @@ import {
 import { Nullable, SourceAppDefinition } from '@speckle/shared'
 import { InfiniteLoaderState } from '~~/lib/global/helpers/components'
 import { modelRoute, modelVersionsRoute } from '~~/lib/common/helpers/route'
+import { useAppStore } from '~/lib/core/helpers/pinia'
 
 const emit = defineEmits<{
   (e: 'update:loading', v: boolean): void
@@ -78,6 +79,7 @@ const props = withDefaults(
   }
 )
 
+const appStore = useAppStore()
 const { $eventBus } = useNuxtApp()
 
 const collapseContext = useCollapseContext().value
@@ -244,6 +246,10 @@ const openBox = (project: any, model: any) => {
   /*if (!model.previewUrl) {
     return
   }*/
+  appStore.$patch((state)=>{
+    state.projectInfo = project
+    state.modelInfo = model
+  })
   isShowBox.value = true
   emit('model-clicked', { project, model })
   console.log('model:', model, 'project:', project)

@@ -13,7 +13,9 @@ export const useAppStore = defineStore('SMART_LINKS', {
       wbsSelect: {},
       wbsCode: '',
       elementTree : [],
-      wbsTree : []
+      wbsTree : [],
+      projectInfo : {},
+      modelInfo : {}
     }
   },
   getters: {

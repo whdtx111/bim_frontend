@@ -29,7 +29,7 @@
         >
           <ElStep title="模板信息" />
           <ElStep title="定义元数据" />
-          <ElStep title="挂接模型构建" />
+          <ElStep v-if = "hasModel" title="挂接模型构建"/>
           <ElStep title="选择属性关联" />
         </ElSteps>
       </ElRow>
@@ -149,7 +149,12 @@
       </ElRow>
 
       <ElRow v-if="active === 2" class="flex flex-row flex-nowrap justify-between">
-        <TemplateModelEntityTree ref = "templateModelEntityTreeRef"/>
+        <template v-if = "hasModel">
+          <TemplateModelEntityTree ref = "templateModelEntityTreeRef"/>
+        </template>
+        <template v-else>
+          <TemplateWbsPropertyRelated />
+        </template>
       </ElRow>
       <ElRow v-if = "active ===3">
           <TemplateWbsPropertyRelated/>
@@ -158,7 +163,7 @@
         <div class="float-right">
           <ElButton  size="default" @click="handleDialogClose">取消</ElButton>
           <template v-if = "isCreate">
-            <ElButton v-if="active < 3" size="default" type="primary" @click="handleNext">下一步</ElButton>
+            <ElButton v-if="hasModel ? active < 3 : active < 2" size="default" type="primary" @click="handleNext">下一步</ElButton>
             <ElButton v-else size="default" type="primary" @click="handleFinish">创建</ElButton>
           </template>
           <template v-else>
@@ -194,7 +199,7 @@ import {
 } from '~~/lib/auth/services/template'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 
-const store = useAppStore()
+const store : any = useAppStore()
 const route = useRoute()
 const { activeUser } = useActiveUser()
 
@@ -227,11 +232,29 @@ const formValue: any = reactive({
   modifyUser: ''
 })
 
+//是否有模型
+
+const hasModel : boolean = computed(()=>{
+  return !!store.modelInfo.previewUrl
+})
 
 //是否是新建
-const isCreate = computed(() =>
-  store.templateSelect.type !== 'template'
-)
+const isCreate = computed(() =>{
+   return store.templateSelect?.type !== 'template'
+})
+
+const getVisible = computed(() => props.templateVisible)
+
+const dialogWidth = computed(()=>{
+  const stepWidthMap : any = {
+    0 : '680px',
+    1 : '960px',
+    2 : unref(hasModel) ? '960px' : '1200px',
+    3 : '1200px'
+  }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return stepWidthMap[active.value]
+})
 
 
 const formRef = ref()
@@ -483,18 +506,6 @@ const handleDialogClose = () => {
   emit.emit(MessageType.REFRESH_TEMPLATE_TREE)
   closeDialog()
 }
-
-const getVisible = computed(() => props.templateVisible)
-
-const dialogWidth = computed(()=>{
-  let stepWidthMap : any = {
-    0 : '680px',
-    1 : '960px',
-    2 : '960px',
-    3 : '1200px'
-  }
-   return stepWidthMap[active.value]
-})
 
 watch(search, (newVal) => {
   if (newVal === '') {
