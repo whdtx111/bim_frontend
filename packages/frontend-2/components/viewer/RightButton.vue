@@ -149,7 +149,7 @@ const colorpickerArgs = ref({
 })
 // 被操作的id
 const ids = ref()
-
+const test = 1
 watch(
   () => pureColor.value,
   (val, oldVal) => {
