@@ -63,6 +63,53 @@
 }
 .table{
   .el-table{
+    &-v2{
+      &__header{
+        &-wrapper{
+          height : 40px !important;
+        }
+        height : 40px !important;
+        &-row{
+          height : 40px !important;
+          background-color: #F5F7FA !important;
+        }
+        &-cell{
+          background-color: #F5F7FA !important;
+          color: #909399;
+          font-family: Inter;
+          font-size: 14px;
+          font-style: normal;
+          font-weight: 500;
+          line-height: 22px; /* 157.143% */
+          padding: 9px 12px;
+          line-height: 22px;
+        }
+      }
+      &__body{
+        .el-table-v2__row{
+          height : 40px !important;
+          width: 100% !important;
+          &-cell{
+            border-bottom: 1px solid #EBEEF5;
+            color : #606266;
+            font-family: Inter;
+            font-size: 14px;
+            font-style: normal;
+            font-weight: 500;
+            line-height: 22px; /* 157.143% */
+            padding: 9px 12px;
+            line-height: 22px;
+            .el-button{
+              /* medium/extra-small */
+              font-family: Inter;
+              font-size: 12px;
+              font-style: normal;
+              font-weight: 500;
+            }
+          }
+        }
+      }
+    }
     &__header{
       .el-table__cell{
         background-color: #F5F7FA !important;

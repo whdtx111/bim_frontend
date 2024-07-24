@@ -5,7 +5,7 @@
           ref="rightTree"
           :data="tree.data"
           node-key="id"
-          class="pl-3 py-3 !bg-transparent max-h-full"
+          class="pl-3 py-3 !bg-transparent h-[420px]"
           :default-expanded-keys="[0]"
           :props = "tree.props"
           :empty-text="'未搜索到匹配结果'"

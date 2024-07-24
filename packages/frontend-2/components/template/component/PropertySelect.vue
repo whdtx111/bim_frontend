@@ -14,7 +14,7 @@
       </ElTabs>
       <ElInput
         v-model="tabs.search" placeholder="搜索名称" clearable :prefix-icon="Search"
-               class="!absolute !w-[150px] right-4 top-2"></ElInput>
+        class="!absolute !w-[150px] right-4 top-2"></ElInput>
     </section>
     <section>
       <ElForm :model="form" inline class="pl-4">
@@ -39,30 +39,38 @@
         </template>
       </ElForm>
     </section>
-    <section>
-<!--      <ElAutoResizer>
-        <template #default="{ height, width }">
-          <ElTableV2
-            :columns="table.columns"
-            :data="table.data"
-            :width="width"
-            :height="height"
-          />
-        </template>
-      </ElAutoResizer>-->
-      <ClientOnly>
-        <ElTableV2
-          :columns = "columns"
-          :data="data"
-        />
-      </ClientOnly>
-
+    <section class="table w-full px-3">
+      <div class="h-[330px] w-full">
+        <ElAutoResizer>
+          <template #default="{ height, width }">
+            <ElTableV2
+              :columns="table.columns"
+              :data="table.data"
+              :width="width"
+              :height="height"
+              :estimated-row-height="40"
+            />
+          </template>
+        </ElAutoResizer>
+      </div>
     </section>
   </article>
 </template>
 
-<script setup lang="ts">
-import { Plus, Search } from '@element-plus/icons-vue'
+<script setup lang="tsx">
+import { Plus, Search, CirclePlus } from '@element-plus/icons-vue'
+import { ElIcon } from 'element-plus'
+
+const props : any = defineProps({
+  data : {
+    type : Object,
+    default : () => {
+      return {
+        propertySelect : []
+      }
+    }
+  }
+})
 
 const tabs = ref({
   active: 'modelProperty',
@@ -81,30 +89,48 @@ const select = ref({
   ]
 })
 
-const columns = ref([
-  {title : '属性名称',dataKey : 'propertyName',key : 'propertyName'},
-  {title : '单位',dataKey : 'unit',key :'unit'},
-  {title : '类别',dataKey : 'category',key : 'category'},
-])
-const data = ref([
-  {propertyName : 'Category',unit : 'N/A',category : '基础结构'},
-  {propertyName : 'Type',unit : 'm',category : '基础结构'},
-  {propertyName : '桩长L',unit : 'N/A',category : '基础结构'},
-  {propertyName : '构建编码',unit : 'm',category : '基础结构'}
-])
-const table : any = ref({
-  columns : [
-    {title : '属性名称',dataKey : 'propertyName'},
-    {title : '单位',dataKey : 'unit'},
-    {title : '类别',dataKey : 'category'},
+const table: any = ref({
+  columns: [
+    {
+      key: 'operate',
+      width: 40,
+      dataKey: 'operate',
+      cellRenderer: ({rowData} : any) => {
+        let {isRelated} = rowData
+        let style = {
+          color : 'rgba(64, 128, 255, 1)',
+          cursor : 'cursor-pointer'
+        }
+        if(isRelated){
+          style = {
+            color : 'rgba(208, 213, 221, 1)',
+            cursor : 'not-allowed'
+          }
+        }
+        const handleIconClick = () => {
+          if(!isRelated){
+            let {propertyRelated} = props.data
+            rowData.isRelated = true
+            propertyRelated.push(rowData)
+          }
+        }
+        return (
+          <div onClick={handleIconClick} class = "text-lg plus">
+            <ElIcon class={isRelated ? 'plus-related' : ''}><CirclePlus /></ElIcon>
+          </div>
+        )
+      }
+    },
+    {
+      title: '属性名称', dataKey:
+        'propertyName', key: 'propertyName', width: 120
+    },
+    { title: '单位', dataKey: 'unit', key: 'unit', width: 120 },
+    { title: '类别', dataKey: 'category', key: 'category' }
   ],
-  data : [
-    {propertyName : 'Category',unit : 'N/A',category : '基础结构'},
-    {propertyName : 'Type',unit : 'm',category : '基础结构'},
-    {propertyName : '桩长L',unit : 'N/A',category : '基础结构'},
-    {propertyName : '构建编码',unit : 'm',category : '基础结构'},
-  ]
+  data: props?.data.propertySelect
 })
+
 </script>
 
 <style scoped lang="scss">
@@ -117,6 +143,16 @@ const table : any = ref({
       font-weight: 400;
       line-height: 26px;
       color: rgba(0, 0, 0, 1);
+    }
+  }
+  :deep(.table){
+    .plus{
+      cursor : pointer;
+      color : rgba(64, 128, 255, 1);
+      .plus-related{
+        color : rgba(208, 213, 221, 1);
+        cursor : not-allowed;
+      }
     }
   }
 }
