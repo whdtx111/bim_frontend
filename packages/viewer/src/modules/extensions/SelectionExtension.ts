@@ -206,20 +206,29 @@ export class SelectionExtension extends Extension {
     if (selection.multiple) {
       this.selectedNodes.push(selectNode)
     }
-    if (selectNode.hasChildren()) {
-      // selectNode.walk((child) => {
-      //   if (child !== selectNode) {
-      //     // 确保不包括自身
-      //     this.selectedNodes.push(child)
-      //   }
-      // })
-      // selectNode.children[0].children = []
-      // selectNode.children[0].atomic = true
-      this.selectedNodes = [selectNode.children[0]]
-      // const selectNodess = this.getAllChildren(selectNode)
-      // for (const node of selectNodess) {
-      //   this.selectedNodes.push(node)
-      // }
+
+    //修改父子节点关联逻辑
+    if (selectNode.hasChildren() && !selectNode.model.renderView) {
+      const nodes = []
+      for (const cnode of selectNode.children) {
+        const rv = cnode.model.renderView
+        if (rv && rv.aabb && rv.aabb.distanceToPoint(selection.hits[0].point) < 0.1) {
+          nodes.push(cnode)
+        }
+      }
+      if (nodes.length == 0) {
+        this.selectedNodes = [selectNode.children[0]]
+      } else {
+        this.selectedNodes = nodes
+      }
+
+      // // selectNode.children[0].children = []
+      // // selectNode.children[0].atomic = true
+      // this.selectedNodes = [selectNode.children[0]]
+      // // const selectNodess = this.getAllChildren(selectNode)
+      // // for (const node of selectNodess) {
+      // //   this.selectedNodes.push(node)
+      // // }
     } else {
       this.selectedNodes = [selectNode]
     }
