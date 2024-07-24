@@ -971,9 +971,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
           this.recordTransfrom.offsetY
         )
       }
-
       mesh.position.copy(target)
-
       this.viewer.requestRender()
     })
   }
