@@ -234,7 +234,7 @@ const formValue: any = reactive({
 
 //是否有模型
 
-const hasModel : boolean = computed(()=>{
+const hasModel = computed(()=>{
   return !!store.modelInfo.previewUrl
 })
 

@@ -71,7 +71,11 @@ emit.on(MessageType.SHOW_TEMPLATE_DIALOG_0, () => {
   }
 })
 
-const props = defineProps<{
+emit.on(MessageType.TEMPLATE_CREATE,()=>{
+  handleTemplateDialog()
+})
+
+const props : any = defineProps<{
   tabs: any
   active: string
 }>()

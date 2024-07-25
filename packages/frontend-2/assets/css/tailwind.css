@@ -40,4 +40,11 @@ html,
 body,
 div#__nuxt {
   height: 100%;
+  width: 100% !important;
+}
+
+@font-face {
+  font-family: 'PingFang';
+  src: url('../fonts/PingFang_Regular.ttf'); /* 替换为实际文件路径 */
+  /* 可以添加其他字体样式如font-weight和font-style */
 }

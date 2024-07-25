@@ -290,24 +290,10 @@
         <img src="~~/assets/images/template-empty.png" alt="" />
       </template>
       <template #description>
-        <p>
-          <span
-            class="inline-block rounded-full border border-slate-300"
-            style="width: 20px; height: 20px; line-height: 20px"
-          >
-            1
-          </span>
-          选择数据交换模版或创建模版
-        </p>
-        <p>
-          <span
-            class="inline-block rounded-full border border-slate-300 mt-1"
-            style="width: 20px; height: 20px; line-height: 20px"
-          >
-            2
-          </span>
-          同步模型数据或关联模型数据
-        </p>
+        <span class = "no-data">
+          <span> 选择数据交换模板或</span>
+          <ElButton text type = "primary" class = "!p-0" :disabled = "!isCreate" @click = "handleTemplateCreate">创建模板</ElButton>
+        </span>
       </template>
     </ElEmpty>
     <DialogClassDialog
@@ -327,6 +313,7 @@ import '~/assets/css/popper/table.scss'
 import type { FormInstance, TableInstance } from 'element-plus'
 import { FetchService } from '~~/lib/server/fetch/service'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
+import { useAppStore } from '~~/lib/core/helpers/pinia'
 
 interface Position {
   row: number
@@ -342,6 +329,8 @@ const props = defineProps([
   'maxHeight',
   'maxWidth'
 ])
+
+const appStore = useAppStore()
 
 const { $eventBus } = useNuxtApp()
 
@@ -834,6 +823,10 @@ const classSubmit = (val: any) => {
   dialogClass.value && dialogClass.value.closeDialog()
 }
 
+const isCreate = computed(() =>
+  appStore.templateSelect.type !== 'template'
+)
+
 // 表头
 const columns = computed(() => {
   form.value = []
@@ -859,6 +852,10 @@ const columns = computed(() => {
     }
   })
 })
+
+const handleTemplateCreate = () => {
+  emit.emit(MessageType.TEMPLATE_CREATE)
+}
 
 onMounted(() => {
   console.log('columns:', columns)
@@ -960,6 +957,17 @@ onMounted(() => {
     }
     .el-table__empty-text {
       line-height: 30px;
+    }
+  }
+  .no-data{
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    * {
+      font-family: PingFang SC;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 24px;
     }
   }
 }

@@ -151,6 +151,9 @@ import { Optional } from '@speckle/shared'
 import { FetchService } from '~~/lib/server/fetch/service'
 import { Excel, ExcelInfo, exportExcel } from '~~/components/Mine/excel'
 import '~/assets/css/common.scss'
+import { useAppStore } from '~/lib/core/helpers/pinia'
+
+const appStore = useAppStore()
 
 definePageMeta({
   layout: 'fullscreen'
@@ -305,6 +308,18 @@ graphql(`
 const project = computed(() => projectPageResult.value?.project || null)
 const model = computed(() => baseResult.value?.project.models.items.filter((item: any) => item.id === route.params.modelId)?.[0] || null)
 console.log('projectPageResult:', projectPageResult, 'baseResult:', baseResult)
+watch(()=>project,(data)=>{
+  appStore.$patch((state)=>{
+    state.projectInfo = data
+  })
+  console.log('appStore is',appStore)
+},{immediate :true})
+
+watch(()=>model,(data)=>{
+  appStore.$patch((state)=>{
+    state.modelInfo = data
+  })
+},{immediate :true})
 onMounted(() => {
   navActive.value = 1
 })

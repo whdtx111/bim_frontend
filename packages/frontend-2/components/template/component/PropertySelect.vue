@@ -8,8 +8,9 @@
             text type="primary"
             :icon="Plus"
             :disabled="tabs.active === 'modelProperty'"
-            @click = "handleAddAttr"
-          >添加属性</ElButton>
+            @click="handleAddAttr"
+          >添加属性
+          </ElButton>
         </div>
       </div>
     </section>
@@ -46,20 +47,24 @@
     </section>
     <section class="table w-full px-3">
       <div class="h-[330px] w-full">
+
         <ElAutoResizer>
           <template #default="{ height, width }">
-            <ElTableV2
-              :columns="table.columns"
-              :data="table.data"
-              :width="width"
-              :height="height"
-              :estimated-row-height="40"
-            />
+            <ClientOnly>
+              <ElTableV2
+                :columns="table.columns"
+                :data="table.data"
+                :width="width"
+                :height="height"
+                :estimated-row-height="40"
+              />
+            </ClientOnly>
           </template>
         </ElAutoResizer>
+
       </div>
     </section>
-    <TemplateComponentAddPropertyDialog ref = "addPropertyDialogRef" />
+    <TemplateComponentAddPropertyDialog ref="addPropertyDialogRef" />
   </article>
 </template>
 
@@ -67,12 +72,12 @@
 import { Plus, Search, CirclePlus } from '@element-plus/icons-vue'
 import { ElIcon } from 'element-plus'
 
-const props : any = defineProps({
-  data : {
-    type : Object,
-    default : () => {
+const props: any = defineProps({
+  data: {
+    type: Object,
+    default: () => {
       return {
-        propertySelect : []
+        propertySelect: []
       }
     }
   }
@@ -103,17 +108,17 @@ const table: any = ref({
       key: 'operate',
       width: 40,
       dataKey: 'operate',
-      cellRenderer: ({rowData} : any) => {
-        let {isRelated} = rowData
+      cellRenderer: ({ rowData }: any) => {
+        let { isRelated } = rowData
         const handleIconClick = () => {
-          if(!isRelated){
-            let {propertyRelated} = props.data
+          if (!isRelated) {
+            let { propertyRelated } = props.data
             rowData.isRelated = true
             propertyRelated.push(rowData)
           }
         }
         return (
-          <div onClick={handleIconClick} class = "text-lg plus">
+          <div onClick={handleIconClick} class="text-lg plus">
             <ElIcon class={isRelated ? 'plus-related' : ''}><CirclePlus /></ElIcon>
           </div>
         )
@@ -147,13 +152,15 @@ const handleAddAttr = () => {
       color: rgba(0, 0, 0, 1);
     }
   }
-  :deep(.table){
-    .plus{
-      cursor : pointer;
-      color : rgba(64, 128, 255, 1);
-      .plus-related{
-        color : rgba(208, 213, 221, 1);
-        cursor : not-allowed;
+
+  :deep(.table) {
+    .plus {
+      cursor: pointer;
+      color: rgba(64, 128, 255, 1);
+
+      .plus-related {
+        color: rgba(208, 213, 221, 1);
+        cursor: not-allowed;
       }
     }
   }
