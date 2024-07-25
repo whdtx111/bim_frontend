@@ -216,11 +216,11 @@ export class SelectionExtension extends Extension {
           nodes.push(cnode)
         }
       }
-      if (nodes.length == 0) {
-        this.selectedNodes = [selectNode.children[0]]
-      } else {
-        this.selectedNodes = nodes
-      }
+      // if (nodes.length == 0) {
+      //   this.selectedNodes = [selectNode.children[0]]
+      // } else {
+      //   this.selectedNodes = nodes
+      // }
 
       // // selectNode.children[0].children = []
       // // selectNode.children[0].atomic = true
