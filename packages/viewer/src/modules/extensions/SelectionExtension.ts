@@ -212,15 +212,15 @@ export class SelectionExtension extends Extension {
       const nodes = []
       for (const cnode of selectNode.children) {
         const rv = cnode.model.renderView
-        if (rv && rv.aabb && rv.aabb.distanceToPoint(selection.hits[0].point) < 0.1) {
+        if (rv && rv.aabb && rv.aabb.distanceToPoint(selection.hits[0].point) < 0.15) {
           nodes.push(cnode)
         }
       }
-      // if (nodes.length == 0) {
-      //   this.selectedNodes = [selectNode.children[0]]
-      // } else {
-      //   this.selectedNodes = nodes
-      // }
+      if (nodes.length == 0) {
+        this.selectedNodes = [selectNode.children[0]]
+      } else {
+        this.selectedNodes = nodes
+      }
 
       // // selectNode.children[0].children = []
       // // selectNode.children[0].atomic = true
