@@ -465,6 +465,7 @@ emit.on(MessageType.SHOW_TEMPLATE_DIALOG_0, () => {
 
 emit.on(MessageType.SHOW_META_DIALOG, () => {
   active.value = 1
+  console.log('store.templateSelect',store.templateSelect)
   // store.templateSelect 回写到 formValue 里面
   if (store.templateSelect?.detail) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -513,7 +514,9 @@ const handleEditMeta = async () => {
     type: 'template'
   }
   const {success} = await editTemplate(editOptions)
-  store.templateSelect.detail = JSON.stringify(desc)
+  //store.templateSelect.detail = JSON.stringify(desc)
+ // 刷新模板树
+  emit.emit('REFRESH_TEMPLATE_TREE')
   if (success) {
     ElMessage({
       message: '操作成功',

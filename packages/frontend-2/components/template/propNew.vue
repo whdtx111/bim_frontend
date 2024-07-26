@@ -30,12 +30,11 @@
         <span>属性字段对应</span>
         <ElButton
           type="primary"
-          style="width: 120px"
-          class="page-exchange-btn"
+          class="page-exchange-btn w-[120px]"
           :disabled="store.templateSelect.type !== 'template'"
           @click="handlePropDialogShow"
         >
-          编&nbsp;&nbsp;辑
+          编辑
         </ElButton>
       </div>
       <ElDivider />
@@ -43,12 +42,11 @@
         <span>模板元数据定义</span>
         <ElButton
           type="primary"
-          style="width: 120px"
-          class="page-exchange-btn"
+          class="page-exchange-btn w-[120px]"
           :disabled="store.templateSelect.type !== 'template'"
           @click="handleMetaDialogShow"
         >
-          编&nbsp;&nbsp;辑
+          编辑
         </ElButton>
       </div>
       <ElDivider />
@@ -56,12 +54,11 @@
         <span>工程分解结构关联</span>
         <ElButton
           type="primary"
-          style="width: 120px"
-          class="page-exchange-btn"
-          :disabled="store.templateSelect.type !== 'template'"
+          class="page-exchange-btn w-[120px]"
+          :disabled="isStructureRelatedBtnDisabled"
           @click="handleProjectDialogShow"
         >
-          编&nbsp;&nbsp;辑
+          编辑
         </ElButton>
       </div>
     </div>
@@ -101,6 +98,15 @@ const paramPutDialog = ref()
 //   name: '',
 //   creator: '-'
 // })
+
+const isStructureRelatedBtnDisabled = computed(()=>{
+  return hasModel.value ? store.templateSelect.type !== 'template' : true
+})
+
+//是否有模型
+const hasModel = computed(()=>{
+  return !!store.modelInfo.previewUrl
+})
 
 const templateInfo = computed(() => {
   if (store.templateSelect) {
@@ -155,13 +161,11 @@ onMounted(() => {
 .page-template-attr {
   border-top: 1px solid #eaecf0;
   height: 420px;
-  :deep() {
-    .el-divider--horizontal {
-      margin: 0;
-    }
-    .el-scrollbar {
-      // height: initial;
-    }
+  .el-divider--horizontal {
+    margin: 0;
+  }
+  .page-exchange-btn{
+    letter-spacing: 0.5rem;
   }
 }
 </style>
