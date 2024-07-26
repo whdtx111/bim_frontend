@@ -16,8 +16,8 @@
       <ElButton type="primary" round @click="confirm">应用到列表</ElButton>
     </div>
     <ElTransfer
-      v-loading="loading"
       v-model="SelectValue"
+      v-loading="loading"
       style="text-align: left; display: inline-block"
       filterable
       target-order="push"
@@ -37,14 +37,14 @@
     >
       <template #left-footer></template>
       <template #right-footer>
-        <el-button class="transfer-footer" size="small" @click="upFuc">
-          <el-icon><Top /></el-icon>
+        <ElButton class="transfer-footer" size="small" @click="upFuc">
+          <ElIcon><Top /></ElIcon>
           上移动
-        </el-button>
-        <el-button class="transfer-footer" size="small" @click="downFuc">
-          <el-icon><Bottom /></el-icon>
+        </ElButton>
+        <ElButton class="transfer-footer" size="small" @click="downFuc">
+          <ElIcon><Bottom /></ElIcon>
           下移动
-        </el-button>
+        </ElButton>
       </template>
     </ElTransfer>
   </ElDialog>
@@ -52,12 +52,17 @@
 <script setup lang="ts">
 import type { VNode, VNodeProps } from 'vue'
 import { TtreeItem } from '~~/lib/common/helpers/sceneExplorer'
-import { getObjParameterList } from '~~/lib/auth/services/model'
+import {
+  getObjParameterList,
+  getObjParameterListWithBff
+} from '~~/lib/auth/services/model'
 
+const route = useRoute()
 const tourStage = useTourStageState()
 const emit = defineEmits<{
   (e: 'update:visible', val: boolean): void
 }>()
+const projectId = computed(() => route.params.id as string)
 
 interface Option {
   key: number
@@ -68,7 +73,7 @@ const SelectValue = ref([]) as Ref<any[]>
 const selectArr = ref([])
 const headerList = ref()
 const tableData = useModelTableData().value
-let loading = ref(false)
+const loading = ref(false)
 const getRghtDefault = ref([]) as Ref<any[]>
 
 const props = withDefaults(
@@ -174,8 +179,8 @@ const confirm = () => {
   const headerVOList = tableData.tableHadel
   const selectValue = SelectValue.value
   // 过滤后的表头
-  const filterHeader = selectValue.map((item:any)=>{
-    return  headerVOList.find((item1:any) => item1.value === item);
+  const filterHeader = selectValue.map((item: any) => {
+    return headerVOList.find((item1: any) => item1.value === item)
   })
   tableData.filterHeader = filterHeader
   tourStage.value.isShowTable = true
@@ -193,9 +198,10 @@ const getList = async () => {
   SelectValue.value = []
   selectArr.value = []
   if (props.resourceID && props.category) {
-    const { headerVOList, parameterData } = await getObjParameterList({
+    const { headerVOList, parameterData } = await getObjParameterListWithBff({
       resourceId: props.resourceID,
-      category: props.category
+      category: props.category,
+      streamId: projectId.value
     })
     // const { headerVOList, parameterData } = gpcData.data
     tableData.tableHadel = headerVOList
