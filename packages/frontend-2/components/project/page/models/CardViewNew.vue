@@ -20,7 +20,16 @@
           "
         />
       </div>
-      <ElEmpty v-else-if="items.length === 0" :description="emptyDescription" />
+      <template v-else-if="items.length === 0">
+        <div class = "flex flex-col justify-center items-center">
+          <ElImage :src = "FolderEmpty" class = "w-[160px]"/>
+          <div>
+            <span>{{emptyDescription}}</span>
+          </div>
+        </div>
+      </template>
+
+<!--      <ElEmpty v-else-if="items.length === 0" :description="emptyDescription" />-->
       <!-- <CommonEmptySearchState
           v-else-if="isFiltering && items.length === 0"
           @clear-search="() => $emit('clear-search')"
@@ -50,6 +59,7 @@ import {
 import { Nullable, SourceAppDefinition } from '@speckle/shared'
 import { InfiniteLoaderState } from '~~/lib/global/helpers/components'
 import { modelRoute, modelVersionsRoute } from '~~/lib/common/helpers/route'
+import FolderEmpty from '~/assets/images/folder-empty.png'
 
 const emit = defineEmits<{
   (e: 'update:loading', v: boolean): void

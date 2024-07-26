@@ -4,6 +4,7 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn'
 // 增加的引入
 import 'element-plus/dist/index.css'
 
+
 export default defineNuxtPlugin((nuxtApp) => {
   // ElementPlus
   nuxtApp.vueApp.use(ElementPlus, { size: 'small', zIndex: 3000,locale : zhCn })

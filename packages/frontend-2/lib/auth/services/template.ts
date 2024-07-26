@@ -1,5 +1,6 @@
 //数据模板接口
 import { FetchService } from '~~/lib/server/fetch/service'
+import { RouteParamValue } from 'vue-router'
 const fetchService = new FetchService()
 
 type TData = {
@@ -25,7 +26,7 @@ type TSnapshot = {
 }
 
 // 数据模板文件🌳
-export async function getTemplateList(params: { branchId: string }) {
+export async function getTemplateList(params: { branchId: string | RouteParamValue[] }) {
   const url = `/sp/template/getTemplateList.do`
   const res = await fetchService.get<TData>(url, params)
   return res

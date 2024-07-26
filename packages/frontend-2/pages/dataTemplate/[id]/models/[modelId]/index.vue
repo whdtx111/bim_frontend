@@ -312,7 +312,6 @@ watch(()=>project,(data)=>{
   appStore.$patch((state)=>{
     state.projectInfo = data
   })
-  console.log('appStore is',appStore)
 },{immediate :true})
 
 watch(()=>model,(data)=>{

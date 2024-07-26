@@ -41,7 +41,6 @@
     ref="templateDialog"
     v-model:templateVisible="showTemplateDialog"
     :template-root="templateRoot"
-    @add-item="handleAddItem"
   />
 </template>
 

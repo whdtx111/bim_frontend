@@ -66,6 +66,13 @@ export default defineNuxtConfig({
   },
   plugins: [{ src: './plugins/colorpicker.ts', mode: 'client' }],
   vite: {
+    css: {
+      preprocessorOptions: {
+        scss: {
+          additionalData: `@import "@/assets/css/element-variables.scss";`,
+        },
+      },
+    },
     resolve: {
       alias: [
         { find: /^lodash$/, replacement: 'lodash-es' },
