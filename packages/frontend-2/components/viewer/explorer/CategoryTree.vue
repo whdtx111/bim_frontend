@@ -147,7 +147,7 @@ const elemntIdList: { [key: string]: string } = {}
 let treeItem = {}
 let setSaveCheck: TreeNode | {} = {}
 
-const CATEGORY_BLACK_LIST = ['RVT 链接']
+const CATEGORY_BLACK_LIST = ['RVT 链接', '标高']
 
 watch(resourceItems, async () => {
   if (resourceItems.value && resourceItems.value.length > 0) {
