@@ -146,6 +146,7 @@ onBeforeUnmount(() => {
   container.style.display = 'none'
   //模型退出时候, 重置装箱状态
   viewer.categorize.compose()
+  viewer.selection.toggleGizmo(false)
   document.body.appendChild(container)
 })
 </script>
