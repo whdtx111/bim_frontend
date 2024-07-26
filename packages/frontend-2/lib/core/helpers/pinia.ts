@@ -4,7 +4,7 @@ import { componentTree } from '~~/lib/auth/services/template'
 import { TreeNode } from '~/lib/common/helpers/sceneExplorer'
 
 const fetchService = new FetchService()
-const route = useRoute()
+
 export const useAppStore = defineStore('SMART_LINKS', {
   state: () => {
     return {
@@ -20,9 +20,11 @@ export const useAppStore = defineStore('SMART_LINKS', {
   },
   getters: {
     projectId(){
+      const route = useRoute()
       return (route.params.id || '') as string
     },
     modelId(){
+      const route = useRoute()
       return (route.params.modelId || '') as string
     },
   },

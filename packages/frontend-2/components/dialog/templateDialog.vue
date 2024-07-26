@@ -116,7 +116,27 @@
             </template>
             <template #default="{row}">
               <div v-if="row.isEdit">
-                <ElInput :ref = "setRef" v-model="formValue[row.value]" placeholder="输入元数据信息" clearable @blur="row.isEdit = false" />
+                <template v-if = "row.value === 'template_publishDate'">
+                  <ElDatePicker
+                    :ref = "setRef"
+                    v-model="formValue[row.value]"
+                    @blur="row.isEdit = false"
+                    value-format="YYYY-MM-DD"
+                  ></ElDatePicker>
+                </template>
+                <template v-else-if = "row.value === 'useable'">
+                  <ElSelect
+                    :ref = "setRef" v-model = "formValue[row.value]" @blur="row.isEdit = false"
+                  >
+                    <ElOption
+                      v-for="item in select.useable"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
+                    />
+                  </ElSelect>
+                </template>
+                <ElInput :ref = "setRef" v-model="formValue[row.value]" placeholder="输入元数据信息" clearable @blur="row.isEdit = false" v-else/>
               </div>
               <div v-else class="edit-trigger" @click="row.isEdit = true">
                 <span v-if = "formValue[row.value]">{{ formValue[row.value] }}</span>
@@ -184,6 +204,7 @@
 </template>
 <script setup lang="ts">
 import {
+  ElDatePicker,
   type FormRules,
   type ElTable
 } from 'element-plus'
@@ -191,7 +212,6 @@ import { Edit } from '@element-plus/icons-vue'
 import '~/assets/css/dialog/template.scss'
 
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
-
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import {
   addTemplate,
@@ -392,6 +412,13 @@ const rules = ref<FormRules<typeof formValue>>({
   name: [{ required: true, trigger: 'change', message: '必填' }],
   location: [{ required: true, trigger: 'change', message: '必填' }],
   modifyUser: [{ required: true, trigger: 'change', message: '必填' }]
+})
+
+const select = ref({
+  useable : [
+    {value : '是',label : '是'},
+    {value : '否',label : '否'},
+  ]
 })
 
 const handleFinish = () => {

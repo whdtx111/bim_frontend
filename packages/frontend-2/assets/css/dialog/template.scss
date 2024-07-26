@@ -16,12 +16,13 @@
 
   .table {
     .edit-trigger {
-      border: 1px transparent dotted;
       height: 24px;
       border-radius: 4px;
 
       &:hover {
-        border-color: var(--el-color-primary)
+        border-color: var(--el-color-primary);
+        box-shadow: 0 0 0 1px #409eff inset;
+        background-color: var(--el-input-bg-color,var(--el-fill-color-blank));
       }
       .placeholder{
         color: #C0C4CC;
