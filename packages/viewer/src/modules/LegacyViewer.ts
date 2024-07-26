@@ -25,6 +25,7 @@ import {
   ViewerParams,
   SelectionEvent,
   DiagramModelLinkage,
+  ObjLoader,
   Box3,
   Vector3
 } from '..'
@@ -384,6 +385,7 @@ export class LegacyViewer extends Viewer {
     zoomToObject = true
   ) {
     const loader = new SpeckleLoader(this.tree, url, token, enableCaching)
+    // const loader = new ObjLoader(this.tree, url)
     return this.loadObject(loader, zoomToObject)
   }
 

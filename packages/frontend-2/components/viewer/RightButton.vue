@@ -47,6 +47,8 @@ import { MathUtils } from 'three'
 import { TreeNode } from '@speckle/viewer'
 import { NodeRenderView } from '@speckle/viewer'
 import { SpeckleType } from '@speckle/viewer'
+import { ObjLoader } from '@speckle/viewer'
+import { GltfLoader } from '@speckle/viewer'
 
 const tourStage = useTourStageState()
 
@@ -58,7 +60,8 @@ const leftKey = {
   FOCUSOBJECT: 'FOCUSOBJECT',
   RESETOBJECT: 'RESETOBJECT',
   SHOWCOLORPICKER: 'SHOWCOLORPICKER',
-  COLLISIONDETECTION: 'COLLISIONDETECTION'
+  COLLISIONDETECTION: 'COLLISIONDETECTION',
+  LOADINGOBJ: 'LOADINGOBJ'
 }
 
 // 右边对象key
@@ -110,6 +113,12 @@ const data = [
   {
     leftTitle: '碰撞检测',
     leftClick: leftKey.COLLISIONDETECTION,
+    rigTitle: '',
+    rigClick: ''
+  },
+  {
+    leftTitle: '加载Obj',
+    leftClick: leftKey.LOADINGOBJ,
     rigTitle: '',
     rigClick: ''
   }
@@ -238,10 +247,10 @@ const collisionDetection = () => {
     return node.model.renderView?.speckleType === SpeckleType.Mesh
   })
 
-  const testNodes = worldTree.findAll((node: TreeNode) => {
-    return node.model.instanced
-  })
-  console.log(testNodes)
+  // const testNodes = worldTree.findAll((node: TreeNode) => {
+  //   return node.model.instanced
+  // })
+  // console.log(testNodes)
   for (const fNode of filteredNodes) {
     const rvs = renderTree.getRenderViewsForNode(fNode)
     if (rvs.length !== 0) {
@@ -291,6 +300,23 @@ const boxCheck = (
   render.setMaterial([...c_Collided], materialData)
   instance.requestRender()
 }
+
+const objModelLoading = () => {
+  // instance.getWorldTree().purge()
+  // const loader = new ObjLoader(
+  //   instance.getWorldTree(),
+  //   'http://localhost:3000/IronMan.obj',
+  //   ''
+  // )
+  const loader = new GltfLoader(
+    instance.getWorldTree(),
+    'http://localhost:3000/IronMan.obj',
+    ''
+  )
+
+  /** Load the speckle data */
+  instance.loadObject(loader, true)
+}
 // 左边按钮公共事件
 const leftClick = (key: string) => {
   switch (key) {
@@ -302,6 +328,9 @@ const leftClick = (key: string) => {
       break
     case leftKey.COLLISIONDETECTION:
       collisionDetection()
+      break
+    case leftKey.LOADINGOBJ:
+      objModelLoading()
       break
     case leftKey.SHOWCOLORPICKER:
       showColorpicker()
