@@ -69,7 +69,7 @@ export default defineNuxtConfig({
     css: {
       preprocessorOptions: {
         scss: {
-          additionalData: `@import "@/assets/css/element-variables.scss";`,
+          additionalData: `@use "./assets/css/element-variables.scss" as *;`,
         },
       },
     },

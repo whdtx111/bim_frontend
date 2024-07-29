@@ -8,6 +8,8 @@ const fetchService = new FetchService()
 export const useAppStore = defineStore('SMART_LINKS', {
   state: () => {
     return {
+      templateTree : [],
+      templateTreeList : [],
       templateSelect: {},
       templateId: '',
       wbsSelect: {},

@@ -14,7 +14,7 @@
         <div
           class="page-dialog-template-title el-dialog__title flex flex-row flex-wrap justify-between items-center"
         >
-          <span>{{isCreate ? '新建模板表' : '编辑模板表'}}</span>
+          <span>{{ isCreate ? '新建模板表' : '编辑模板表' }}</span>
           <ElIcon class="cursor-pointer" @click="closeDialog">
             <Close />
           </ElIcon>
@@ -29,11 +29,11 @@
         >
           <ElStep title="模板信息" />
           <ElStep title="定义元数据" />
-          <ElStep v-if = "hasModel" title="挂接模型构建"/>
+          <ElStep v-if="hasModel" title="挂接模型构建" />
           <ElStep title="选择属性关联" />
         </ElSteps>
       </ElRow>
-      <ElRow v-if="active === 0" class = "px-24">
+      <ElRow v-if="active === 0" class="px-24">
         <ElForm
           ref="formRef"
           :model="formValue"
@@ -50,9 +50,7 @@
             />
           </ElFormItem>
           <ElFormItem label="模板位置" prop="location">
-            <ElSelect v-model="formValue.location" placeholder="选择位置" clearable filterable>
-              <ElOption v-for="item in locations" :key="item.label" :label="item.label" :value="item.value" />
-            </ElSelect>
+            <ElTreeSelect v-model="formValue.location"  :data="select.locations" placeholder="选择位置" clearable filterable ></ElTreeSelect>
           </ElFormItem>
           <ElFormItem label="绑定WBS" prop="location" required>
             <ElSelect v-model="formValue.location" placeholder="选择WBS" clearable filterable>
@@ -84,7 +82,7 @@
         </ElForm>
       </ElRow>
 
-      <ElRow v-if="active === 1"  class="table">
+      <ElRow v-if="active === 1" class="table">
         <ElTable
           :data="tableData"
           :header-row-style="{ 'background-color': '#f5f7fa' }"
@@ -116,17 +114,17 @@
             </template>
             <template #default="{row}">
               <div v-if="row.isEdit">
-                <template v-if = "row.value === 'template_publishDate'">
+                <template v-if="row.value === 'template_publishDate'">
                   <ElDatePicker
-                    :ref = "setRef"
+                    :ref="setRef"
                     v-model="formValue[row.value]"
                     @blur="row.isEdit = false"
                     value-format="YYYY-MM-DD"
                   ></ElDatePicker>
                 </template>
-                <template v-else-if = "row.value === 'useable'">
+                <template v-else-if="row.value === 'useable'">
                   <ElSelect
-                    :ref = "setRef" v-model = "formValue[row.value]" @blur="row.isEdit = false"
+                    :ref="setRef" v-model="formValue[row.value]" @blur="row.isEdit = false"
                   >
                     <ElOption
                       v-for="item in select.useable"
@@ -136,11 +134,12 @@
                     />
                   </ElSelect>
                 </template>
-                <ElInput :ref = "setRef" v-model="formValue[row.value]" placeholder="输入元数据信息" clearable @blur="row.isEdit = false" v-else/>
+                <ElInput :ref="setRef" v-model="formValue[row.value]" placeholder="输入元数据信息" clearable
+                         @blur="row.isEdit = false" v-else />
               </div>
               <div v-else class="edit-trigger" @click="row.isEdit = true">
-                <span v-if = "formValue[row.value]">{{ formValue[row.value] }}</span>
-                <span v-else class = "placeholder">请输入</span>
+                <span v-if="formValue[row.value]">{{ formValue[row.value] }}</span>
+                <span v-else class="placeholder">请输入</span>
               </div>
             </template>
           </ElTableColumn>
@@ -169,21 +168,23 @@
       </ElRow>
 
       <ElRow v-if="active === 2" class="flex flex-row flex-nowrap justify-between">
-        <template v-if = "hasModel">
-          <TemplateModelEntityTree ref = "templateModelEntityTreeRef"/>
+        <template v-if="hasModel">
+          <TemplateModelEntityTree ref="templateModelEntityTreeRef" />
         </template>
         <template v-else>
           <TemplateWbsPropertyRelated />
         </template>
       </ElRow>
-      <ElRow v-if = "active ===3">
-          <TemplateWbsPropertyRelated/>
+      <ElRow v-if="active ===3">
+        <TemplateWbsPropertyRelated />
       </ElRow>
       <template #footer>
         <div class="float-right">
-          <ElButton  size="default" @click="handleDialogClose">取消</ElButton>
-          <template v-if = "isCreate">
-            <ElButton v-if="hasModel ? active < 3 : active < 2" size="default" type="primary" @click="handleNext">下一步</ElButton>
+          <ElButton size="default" @click="handleDialogClose">取消</ElButton>
+          <template v-if="isCreate">
+            <ElButton v-if="hasModel ? active < 3 : active < 2" size="default" type="primary" @click="handleNext">
+              下一步
+            </ElButton>
             <ElButton v-else size="default" type="primary" @click="handleFinish">创建</ElButton>
           </template>
           <template v-else>
@@ -218,8 +219,9 @@ import {
   editTemplate
 } from '~~/lib/auth/services/template'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
+import { listToTree } from '~~/lib/core/helpers/tree'
 
-const store : any = useAppStore()
+const store: any = useAppStore()
 const route = useRoute()
 const { activeUser } = useActiveUser()
 
@@ -254,23 +256,23 @@ const formValue: any = reactive({
 
 //是否有模型
 
-const hasModel = computed(()=>{
+const hasModel = computed(() => {
   return !!store.modelInfo.previewUrl
 })
 
 //是否是新建
-const isCreate = computed(() =>{
-   return store.templateSelect?.type !== 'template'
+const isCreate = computed(() => {
+  return store.templateSelect?.type !== 'template'
 })
 
 const getVisible = computed(() => props.templateVisible)
 
-const dialogWidth = computed(()=>{
-  const stepWidthMap : any = {
-    0 : '680px',
-    1 : '960px',
-    2 : unref(hasModel) ? '960px' : '1200px',
-    3 : '1200px'
+const dialogWidth = computed(() => {
+  const stepWidthMap: any = {
+    0: '680px',
+    1: '960px',
+    2: unref(hasModel) ? '960px' : '1200px',
+    3: '1200px'
   }
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return stepWidthMap[active.value]
@@ -295,7 +297,7 @@ const locations = ref([
   { label: '主材清单', value: '主材清单' }
 ])
 
-const tableData : any = ref([])
+const tableData: any = ref([])
 const attribute = ref([])
 const search = ref<string>('')
 
@@ -415,10 +417,11 @@ const rules = ref<FormRules<typeof formValue>>({
 })
 
 const select = ref({
-  useable : [
-    {value : '是',label : '是'},
-    {value : '否',label : '否'},
-  ]
+  useable: [
+    { value: '是', label: '是' },
+    { value: '否', label: '否' }
+  ],
+  locations: []
 })
 
 const handleFinish = () => {
@@ -427,12 +430,12 @@ const handleFinish = () => {
 
 const submitForm = async () => {
   //元数据就扔 template 里面好了~~~
-  const desc : any = { desc: formValue.desc }
+  const desc: any = { desc: formValue.desc }
   for (const one of originData) {
     desc[one.value] = formValue[one.value] ? formValue[one.value] : ''
   }
-  const {modifyUser,name} = unref(formValue)
-  const addOptions : any = {
+  const { modifyUser, name } = unref(formValue)
+  const addOptions: any = {
     branchId: route.params.modelId,
     pid: store.templateSelect ? store.templateSelect.id : 0,
     detail: JSON.stringify(desc),
@@ -442,7 +445,7 @@ const submitForm = async () => {
     type: 'template'
   }
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  const res : any = await addTemplate(addOptions)
+  const res: any = await addTemplate(addOptions)
 
   if (res.code === 200) {
     const addId = res?.msg.split(':')[1].trim()
@@ -465,7 +468,7 @@ emit.on(MessageType.SHOW_TEMPLATE_DIALOG_0, () => {
 
 emit.on(MessageType.SHOW_META_DIALOG, () => {
   active.value = 1
-  console.log('store.templateSelect',store.templateSelect)
+  console.log('store.templateSelect', store.templateSelect)
   // store.templateSelect 回写到 formValue 里面
   if (store.templateSelect?.detail) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -484,23 +487,22 @@ const handleNext = async () => {
         active.value++
       }
     })
-  }else if(unref(active) === 1){
+  } else if (unref(active) === 1) {
     await submitForm()
-  }
-  else {
+  } else {
     active.value++
   }
 }
 
 const handleSave = (active) => {
-  if(active === 1) {
+  if (active === 1) {
     handleEditMeta()
   }
 }
 
 const handleEditMeta = async () => {
-  const {templateSelect : {desc,id,name,pid},modelId : branchId} = store as any
-  const descObj : any = { desc }
+  const { templateSelect: { desc, id, name, pid }, modelId: branchId } = store as any
+  const descObj: any = { desc }
   for (const one of originData) {
     descObj[one.value] = formValue[one.value] ? formValue[one.value] : ''
   }
@@ -513,9 +515,9 @@ const handleEditMeta = async () => {
     modifyUser: activeUser.value.name,
     type: 'template'
   }
-  const {success} = await editTemplate(editOptions)
+  const { success } = await editTemplate(editOptions)
   //store.templateSelect.detail = JSON.stringify(desc)
- // 刷新模板树
+  // 刷新模板树
   emit.emit('REFRESH_TEMPLATE_TREE')
   if (success) {
     ElMessage({
@@ -548,12 +550,24 @@ watch(search, (newVal) => {
   attribute.value = filter
 })
 
+const handleGetTemplateLocation = () => {
+  const templateTreeList = store.templateTreeList
+  const templateTreeListFolder = templateTreeList.filter((item: any) => item.type === 'folder')
+  const locations = listToTree(templateTreeListFolder)
+  select.value = {
+    ...unref(select),
+    locations
+  }
+  debugger;
+}
+
 onMounted(() => {
   tableData.value = originData
   attribute.value = []
+  handleGetTemplateLocation()
 })
 
-const setRef = (el : any) => {
+const setRef = (el: any) => {
   if (el) {
     el.focus?.()
   }

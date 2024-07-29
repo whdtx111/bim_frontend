@@ -470,6 +470,12 @@ const refreshTree = async () => {
     const tree = buildTree(res.data)
     sortTreeByRankNum(tree)
     treeData.value = tree
+    console.log('originData',originData)
+    console.log('tree',tree)
+    store.$patch((state : any) => {
+      state.templateTreeList = originData
+      state.templateTree = tree
+    })
   }
   //如果有选中 设置为默认选中
   // if (store.templateSelect) {

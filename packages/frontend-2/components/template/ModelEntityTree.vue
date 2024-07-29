@@ -348,7 +348,6 @@ const getLibraryByWbs = async (elementIds : any) => {
 }
 
 const handleExpandCurrent = async () => {
-  debugger;
   await nextTick(() => {
     rightTree.value.setCurrentKey(checkedLeaf.value)
   })
