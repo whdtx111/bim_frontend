@@ -1,7 +1,8 @@
 import { Group } from 'three'
 import { Loader, LoaderEvent } from '../Loader'
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader'
-import { GLTF, GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader'
+import { GLTF } from 'three/examples/jsm/loaders/GLTFLoader'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader'
 import { ObjConverter } from './ObjConverter'
 import { ObjGeometryConverter } from './ObjGeometryConverter'
 import Logger from 'js-logger'
@@ -31,8 +32,8 @@ export class GltfLoader extends Loader {
             this._resource,
             async (gltf: GLTF) => {
               console.log(gltf)
-              // await this.converter.traverse(this._resource, gltf, async () => {})
-              // loadResolve()
+              await this.converter.traverse(this._resource, gltf.scene, async () => {})
+              loadResolve()
             },
             (event: ProgressEvent) => {
               this.emit(LoaderEvent.LoadProgress, {

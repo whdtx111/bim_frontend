@@ -48,7 +48,7 @@ import { TreeNode } from '@speckle/viewer'
 import { NodeRenderView } from '@speckle/viewer'
 import { SpeckleType } from '@speckle/viewer'
 import { ObjLoader } from '@speckle/viewer'
-import { GltfLoader } from '@speckle/viewer'
+import { GltfLoaderTest } from '@speckle/viewer'
 
 const tourStage = useTourStageState()
 
@@ -308,9 +308,9 @@ const objModelLoading = () => {
   //   'http://localhost:3000/IronMan.obj',
   //   ''
   // )
-  const loader = new GltfLoader(
+  const loader = new GltfLoaderTest(
     instance.getWorldTree(),
-    'http://localhost:3000/IronMan.obj',
+    'http://localhost:3000/IronMan.gltf',
     ''
   )
 
