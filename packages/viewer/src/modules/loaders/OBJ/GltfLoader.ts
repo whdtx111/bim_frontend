@@ -1,4 +1,4 @@
-import { Group } from 'three'
+import { AnimationMixer } from 'three'
 import { Loader, LoaderEvent } from '../Loader'
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader'
 import { GLTF } from 'three/examples/jsm/loaders/GLTFLoader'
@@ -12,6 +12,7 @@ export class GltfLoader extends Loader {
   private baseLoader: GLTFLoader
   private converter: ObjConverter
   private tree: WorldTree
+  private mixer: AnimationMixer | null = null // 添加混合器属性
 
   public get resource(): string {
     return this._resource
@@ -31,8 +32,16 @@ export class GltfLoader extends Loader {
           this.baseLoader.load(
             this._resource,
             async (gltf: GLTF) => {
-              console.log(gltf)
-              await this.converter.traverse(this._resource, gltf.scene, async () => {})
+              // 如果模型有动画
+              const animations = gltf.animations
+              const model = gltf.scene
+              // if (animations && animations.length) {
+              //   this.mixer = new AnimationMixer(model)
+              //   const action = this.mixer.clipAction(animations[0])
+              //   action.play()
+              // }
+
+              await this.converter.traverse(this._resource, model, async () => {})
               loadResolve()
             },
             (event: ProgressEvent) => {
