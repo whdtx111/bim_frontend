@@ -14,13 +14,6 @@ const buildOutputFileName = (chunkName: string) =>
     join('_nuxt/', `${sanitizeFilePath(filename(chunkName))}.[hash].js`)
   )
 
-const envPath = path.resolve(process.cwd(), `.env.${process.env.NODE_ENV}`)
-if (fs.existsSync(envPath)) {
-  dotenv.config({ path: ['.env', envPath], override: true })
-} else {
-  dotenv.config()
-}
-
 const {
   SPECKLE_SERVER_VERSION,
   NUXT_PUBLIC_API_WBE,
