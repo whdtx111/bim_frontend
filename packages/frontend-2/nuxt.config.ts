@@ -4,6 +4,9 @@ import { withoutLeadingSlash } from 'ufo'
 import { sanitizeFilePath } from 'mlly'
 import { filename } from 'pathe/utils'
 import legacy from '@vitejs/plugin-legacy'
+import fs from 'fs'
+import path from 'path'
+import dotenv from 'dotenv'
 
 // Copied out from nuxt vite-builder source to correctly build output chunk/entry/asset/etc file names
 const buildOutputFileName = (chunkName: string) =>
@@ -11,13 +14,22 @@ const buildOutputFileName = (chunkName: string) =>
     join('_nuxt/', `${sanitizeFilePath(filename(chunkName))}.[hash].js`)
   )
 
+const envPath = path.resolve(process.cwd(), `.env.${process.env.NODE_ENV}`)
+console.log(envPath)
+if (fs.existsSync(envPath)) {
+  console.log(envPath)
+  dotenv.config({ path: ['.env', envPath], override: true })
+} else {
+  dotenv.config()
+}
+
 const {
   SPECKLE_SERVER_VERSION,
   NUXT_PUBLIC_API_WBE,
   NUXT_PUBLIC_API_BFF,
   NUXT_PUBLIC_API_DOCUMENT
 } = process.env
-
+console.log(process.env)
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
   // ssr: false,
@@ -69,9 +81,9 @@ export default defineNuxtConfig({
     css: {
       preprocessorOptions: {
         scss: {
-          additionalData: `@import "@/assets/css/element-variables.scss";`,
-        },
-      },
+          additionalData: `@import "@/assets/css/element-variables.scss";`
+        }
+      }
     },
     resolve: {
       alias: [
