@@ -15,9 +15,7 @@ const buildOutputFileName = (chunkName: string) =>
   )
 
 const envPath = path.resolve(process.cwd(), `.env.${process.env.NODE_ENV}`)
-console.log(envPath)
 if (fs.existsSync(envPath)) {
-  console.log(envPath)
   dotenv.config({ path: ['.env', envPath], override: true })
 } else {
   dotenv.config()
@@ -29,7 +27,6 @@ const {
   NUXT_PUBLIC_API_BFF,
   NUXT_PUBLIC_API_DOCUMENT
 } = process.env
-console.log(process.env)
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
   // ssr: false,
