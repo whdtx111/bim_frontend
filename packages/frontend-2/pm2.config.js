@@ -1,13 +1,16 @@
 module.exports = {
   apps: [
     {
-      name: 'sp_front_2',
+      name: 'front_dev',
+      script: 'yarn',
+      args: 'start:dev',
+      watch: false
+    },
+    {
+      name: 'front_prod',
       script: 'yarn',
       args: 'start',
-      watch: false,
-      env: {
-        NODE_ENV: 'development'
-      }
+      watch: false
     }
   ]
 }
