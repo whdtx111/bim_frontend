@@ -321,6 +321,8 @@ watch(()=>model,(data)=>{
 },{immediate :true})
 onMounted(() => {
   navActive.value = 1
+  //拉取全部字典
+  appStore.handleGetAllDict()
 })
 </script>
 <style scoped>
