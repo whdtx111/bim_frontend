@@ -24,7 +24,7 @@
 
     .is-process {
       .is-text {
-        background: rgb(64, 158, 255);
+        background: var(--el-color-primary);
         color: rgba(255, 255, 255, 1)
       }
     }

@@ -17,7 +17,9 @@ export const useAppStore = defineStore('SMART_LINKS', {
       elementTree : [],
       wbsTree : [],
       projectInfo : {},
-      modelInfo : {}
+      modelInfo : {},
+      dict : [],
+      dictSelect : {},
     }
   },
   getters: {
@@ -117,6 +119,39 @@ export const useAppStore = defineStore('SMART_LINKS', {
         branchId: this.modelId,
         tempId: this.templateId
       })
-    }
+    },
+    async handleGetAllDict(){
+      const {success, data} = await fetchService.get('/sp/library/getAllLibrary.do') as any
+      if(success){
+        this.dict = data ?? []
+        this.handleGetDictSelect()
+      }
+    },
+    handleGetDictSelect(){
+      const selectDictMap : any = {
+        units: 'units',
+        dataType: 'dataType',
+        type: 'type',
+        parameterType: 'parameterType',
+        lod: 'lod',
+        parameters: 'parameters',
+        revitParameters: 'revitParameters',
+        category: 'category',
+      }
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      Object.keys(selectDictMap).forEach(key => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument,@typescript-eslint/no-unsafe-return
+        const targetList = [...new Set(this.dict?.map((item: any) => item[selectDictMap[key]]))]
+        const selectOption = targetList.map((item: any) => {
+          return {
+            value: item,
+            label: item
+          }
+        })
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
+        this.dictSelect[key] = selectOption
+      })
+    },
   }
 })
