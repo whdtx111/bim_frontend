@@ -4,7 +4,8 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "build": "nuxt build",
+    "build": "node set-env.js production nuxt build",
+    "build:dev": "node set-env.js development nuxt build",
     "dev:nuxt": "nuxt dev",
     "start": "node set-env.js production nuxt start",
     "start:dev": "node set-env.js development nuxt start",
