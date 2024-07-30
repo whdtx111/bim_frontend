@@ -16,12 +16,13 @@
     <div
       :style="{
         position: 'absolute',
-        top: '260px' /* 根据需要调整位置 */,
+        top: '145px' /* 根据需要调整位置 */,
         left: '1px',
         width: '31px',
-        height: '30px',
+        height: '144px',
+        // backgroundColor: 'green',
         backgroundColor: '#F1F1F1' /* 设置纯色块的颜色 */,
-        zIndex: 1000 /* 确保它位于 iframe 之上 */
+        zIndex: 2 /* 确保它位于 iframe 之上 */
       }"
     ></div>
   </div>
