@@ -303,14 +303,14 @@ const boxCheck = (
 
 const objModelLoading = () => {
   // instance.getWorldTree().purge()
-  // const loader = new ObjLoader(
-  //   instance.getWorldTree(),
-  //   'http://localhost:3000/IronMan.obj',
-  //   ''
-  // )
+  const loaderObj = new ObjLoader(
+    instance.getWorldTree(),
+    'http://localhost:3000/U11.obj',
+    ''
+  )
   const loader = new GltfLoader(
     instance.getWorldTree(),
-    'http://localhost:3000/Cesium_Air.glb',
+    'http://localhost:3000/import.gltf',
     ''
   )
 

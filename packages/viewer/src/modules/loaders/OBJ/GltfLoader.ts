@@ -1,4 +1,4 @@
-import { AnimationMixer } from 'three'
+import { AnimationMixer, Clock } from 'three'
 import { Loader, LoaderEvent } from '../Loader'
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader'
 import { GLTF } from 'three/examples/jsm/loaders/GLTFLoader'
@@ -13,6 +13,8 @@ export class GltfLoader extends Loader {
   private converter: ObjConverter
   private tree: WorldTree
   private mixer: AnimationMixer | null = null // 添加混合器属性
+  private clock: Clock
+  private animations: AnimationMixer[] | null = null
 
   public get resource(): string {
     return this._resource
@@ -35,12 +37,12 @@ export class GltfLoader extends Loader {
               // 如果模型有动画
               const animations = gltf.animations
               const model = gltf.scene
-              // if (animations && animations.length) {
-              //   this.mixer = new AnimationMixer(model)
-              //   const action = this.mixer.clipAction(animations[0])
-              //   action.play()
-              // }
-
+              if (animations && animations.length) {
+                this.mixer = new AnimationMixer(model)
+                const action = this.mixer.clipAction(animations[0])
+                action.play()
+              }
+              // this.animate()
               await this.converter.traverse(this._resource, model, async () => {})
               loadResolve()
             },
@@ -51,7 +53,7 @@ export class GltfLoader extends Loader {
               })
             },
             (event: ErrorEvent) => {
-              Logger.error(`Loading obj ${this._resource} failed with ${event.error}`)
+              Logger.error(`Loading gltf ${this._resource} failed with ${event.error}`)
               loadReject()
             }
           )
@@ -86,6 +88,15 @@ export class GltfLoader extends Loader {
     })
   }
 
+  public animate() {
+    requestAnimationFrame(this.animate)
+
+    // 更新动画
+    const deltaTime = this.clock.getDelta()
+    if (this.mixer) {
+      this.mixer.update(deltaTime)
+    }
+  }
   public cancel() {
     throw new Error('Method not implemented.')
   }

@@ -153,6 +153,14 @@
             <i class="iconfont icon-tuzhiziliao"></i>
           </ElIcon>
         </ViewerControlsButtonToggle>
+        <ViewerControlsButtonToggle
+          v-if="!IsMobileDevice && !preview"
+          v-tippy="'碰撞检测'"
+          :active="activeControl === 'collision'"
+          @click="toggleActiveControl('collision')"
+        >
+          <SunIcon class="h-5 w-5" />
+        </ViewerControlsButtonToggle>
       </div>
       <!-- 底部按钮组 -->
       <div :class="`absolute -translate-x-1/2 z-20`" :style="[styleBottom]">
@@ -342,7 +350,8 @@ import {
   ChatBubbleLeftRightIcon,
   ArrowsPointingOutIcon,
   ScissorsIcon,
-  PlusIcon
+  PlusIcon,
+  SunIcon
 } from '@heroicons/vue/24/outline'
 import { Nullable } from '@speckle/shared'
 import {
@@ -434,6 +443,7 @@ type ActiveControl =
   | 'isStructure'
   | 'showTable'
   | 'coloer'
+  | 'collision'
 const openAddModel = ref(false)
 
 const activeControl = ref<ActiveControl>('models')
@@ -634,6 +644,10 @@ const clickIsShowDWG = () => {
       // tourStage.value.isStructure = !tourStage.value.isStructure
     }
   }
+}
+
+const clickIsCollision = () => {
+  tourStage.value.isCollision = !tourStage.value.isCollision
 }
 
 const maxHeight = computed(() => {
