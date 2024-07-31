@@ -13198,6 +13198,7 @@ __metadata:
     chromatic: ^6.11.4
     concurrently: ^7.5.0
     dayjs: ^1.11.7
+    dotenv: ^16.4.5
     echarts: ^5.4.3
     element-plus: ^2.7.6
     eslint: ^8.24.0

@@ -58,9 +58,9 @@
               node-key="id"
               placeholder="选择位置" clearable filterable></ElTreeSelect>
           </ElFormItem>
-          <ElFormItem label="绑定WBS" prop="location" required>
+          <ElFormItem label="绑定WBS" prop="wbsGroup">
             <ElSelect v-model="formValue.wbsGroup" placeholder="选择WBS" clearable filterable>
-              <ElOption v-for="item in locations" :key="item.label" :label="item.label" :value="item.value" />
+              <ElOption v-for="item in select.wbsGroup" :key="item.label" :label="item.label" :value="item.value" />
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="权限设置" required>
@@ -186,7 +186,7 @@
       </ElRow>
       <template #footer>
         <div class="float-right">
-          <ElButton size="default" @click="handleDialogClose">取消</ElButton>
+          <ElButton size="default" @click="closeDialog">取消</ElButton>
           <template v-if="isCreate">
             <ElButton v-if="hasModel ? active < 3 : active < 2" size="default" type="primary" @click="handleNext">
               下一步
@@ -226,10 +226,12 @@ import {
 } from '~~/lib/auth/services/template'
 import {useAppStore} from '~~/lib/core/helpers/pinia'
 import {listToTree, listToTreeWith} from '~~/lib/core/helpers/tree'
+import {FetchService} from "~/lib/server/fetch/service";
 
 const store: any = useAppStore()
 const route = useRoute()
 const {activeUser} = useActiveUser()
+const fetchService = new FetchService()
 
 const props = withDefaults(
   defineProps<{
@@ -261,6 +263,22 @@ const formValue: any = reactive({
   modifyUser: ''
 })
 
+const rules = ref<FormRules<typeof formValue>>({
+  name: [{required: true, trigger: 'change', message: '必填'}],
+  location: [{required: true, trigger: 'change', message: '必填'}],
+  wbsGroup: [{required: true, trigger: 'change', message: '必填'}],
+  modifyUser: [{required: true, trigger: 'change', message: '必填'}]
+})
+
+const select: any = ref({
+  useable: [
+    {value: '是', label: '是'},
+    {value: '否', label: '否'}
+  ],
+  locations: [],
+  wbsGroup: []
+})
+
 //是否有模型
 
 const hasModel = computed(() => {
@@ -290,8 +308,6 @@ const formRef = ref()
 const templateModelEntityTreeRef = ref()
 
 const tableData: any = ref([])
-const attribute = ref([])
-const search = ref<string>('')
 
 const originData = [
   {
@@ -400,23 +416,6 @@ const originData = [
   }
 ]
 
-let originAttribute: any = []
-
-const rules = ref<FormRules<typeof formValue>>({
-  name: [{required: true, trigger: 'change', message: '必填'}],
-  location: [{required: true, trigger: 'change', message: '必填'}],
-  modifyUser: [{required: true, trigger: 'change', message: '必填'}]
-})
-
-const select: any = ref({
-  useable: [
-    {value: '是', label: '是'},
-    {value: '否', label: '否'}
-  ],
-  locations: [],
-  wbsCode: []
-})
-
 const handleFinish = () => {
   emitter('update:templateVisible', false)
 }
@@ -429,23 +428,23 @@ const submitForm = async () => {
     detail[one.value] = formValue[one.value] ? formValue[one.value] : ''
   }
   const addOptions: any = {
-    branchId: route.params.modelId,
-    pid: store.templateSelect ? store.templateSelect.id : 0,
+    branchId: store.modelId,
+    pid : location || store.templateSelect?.id || 0,
+    type: 'template',
     detail: JSON.stringify(detail),
     name,
-    location,
     wbsGroup,
-    // detail: '',
-    modifyUser,
-    type: 'template'
+    modifyUser
   }
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const res: any = await addTemplate(addOptions)
-
   if (res.code === 200) {
-    const addId = res?.msg.split(':')[1].trim()
-    store.templateId = addId
-    store.templateSelect = {id: addId}
+    const id = res?.msg.split(':')[1].trim()
+    store.templateId = id
+    store.templateSelect = {
+      ...store.templateSelect,
+      id
+    }
     active.value++
     await nextTick(async () => {
       await templateModelEntityTreeRef.value.getList()
@@ -463,7 +462,6 @@ emit.on(MessageType.SHOW_TEMPLATE_DIALOG_0, () => {
 
 emit.on(MessageType.SHOW_META_DIALOG, () => {
   active.value = 1
-  console.log('store.templateSelect', store.templateSelect)
   // store.templateSelect 回写到 formValue 里面
   if (store.templateSelect?.detail) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -489,31 +487,37 @@ const handleNext = async () => {
   }
 }
 
-const handleSave = (active) => {
+const handleSave = (active : any) => {
   if (active === 1) {
     handleEditMeta()
   }
 }
 
+const handleResetForm = () => {
+  formRef.value?.resetFields()
+}
+
+const handleResetStep = () => {
+  nextTick(()=>{
+    active.value = 0
+  })
+}
+
 const handleEditMeta = async () => {
-  const {templateSelect: {desc, id, name, pid}, modelId: branchId} = store as any
-  const descObj: any = {desc}
+  const {templateSelect: {id,modifyUser}, modelId: branchId} = store as any
+  const descObj: any = {}
   for (const one of originData) {
     descObj[one.value] = formValue[one.value] ? formValue[one.value] : ''
   }
-  const editOptions = {
+  const editOptions : any = {
     id,
     branchId,
-    name,
-    pid,
     detail: JSON.stringify(descObj),
-    modifyUser: activeUser.value.name,
-    type: 'template'
+    type: 'template',
+    modifyUser
   }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const {success} = await editTemplate(editOptions)
-  //store.templateSelect.detail = JSON.stringify(desc)
-  // 刷新模板树
-  emit.emit('REFRESH_TEMPLATE_TREE')
   if (success) {
     ElMessage({
       message: '操作成功',
@@ -527,23 +531,13 @@ const handleEditMeta = async () => {
 const closeDialog = () => {
   emitter('update:templateVisible', false)
   loading.value = false
+  handleResetForm()
+  handleResetStep()
 }
 const handleDialogClose = () => {
-  active.value = 0
-  emit.emit(MessageType.REFRESH_TEMPLATE_TREE)
   closeDialog()
+  emit.emit(MessageType.REFRESH_TEMPLATE_TREE)
 }
-
-watch(search, (newVal) => {
-  if (newVal === '') {
-    attribute.value = originAttribute
-    return
-  }
-  const filter = originAttribute.filter((item: any) => {
-    return item.name.includes(newVal)
-  })
-  attribute.value = filter
-})
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
 watch(() => store.templateTreeList, () => {
@@ -570,10 +564,26 @@ const getWbsTree = async () => {
   }
 }
 
+const getWbsGroup = async () => {
+  const {success,data} = await fetchService.get('/sp/library/getAllWbsGroups.do') as any
+  if(success) {
+    select.value = {
+      ...unref(select),
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      wbsGroup : [...new Set((data ?? [])?.filter(Boolean))]?.map((wbsGroupName : any) => {
+        return {
+          value : wbsGroupName,
+          label : wbsGroupName
+        }
+      })
+    }
+  }
+}
+
 onMounted(() => {
   tableData.value = originData
-  attribute.value = []
   getWbsTree()
+  getWbsGroup()
 })
 
 const setRef = (el: any) => {

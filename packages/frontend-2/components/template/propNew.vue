@@ -63,8 +63,6 @@
       </div>
     </div>
   </div>
-  <DialogMetaDialog ref="metaDialog" v-model:metaVisible="showMetaDialog" />
-  <DialogPropDialog ref="propDialog" v-model:propVisible="showPropDialog" />
   <DialogProjectDialog ref="projectDialog" v-model:projectVisible="showProjectDialog" />
   <DialogParamDialog ref="paramDialog" v-model:paramVisible="showParamDialog" />
   <DialogParamPutDialog
@@ -75,29 +73,24 @@
 <script setup lang="ts">
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
-
-const store = useAppStore()
+const store : any = useAppStore()
 const { $eventBus } = useNuxtApp()
 
-const showMetaDialog = ref<boolean>(false)
-const showPropDialog = ref<boolean>(false)
 const showProjectDialog = ref<boolean>(false)
 
 const showParamDialog = useState('showParamDialog', () => false)
 const showParamPutDialog = useState('showParamPutDialog', () => false)
 
-const metaDialog = ref()
-const propDialog = ref()
 const projectDialog = ref()
 const paramDialog = ref()
 const paramPutDialog = ref()
 
-// const templateInfo =  ref({
-//   position: '',
-//   content: '',
-//   name: '',
-//   creator: '-'
-// })
+const templateInfo : any = ref({
+  position: '',
+  content: '',
+  name: '',
+  creator: ''
+})
 
 const isStructureRelatedBtnDisabled = computed(()=>{
   return hasModel.value ? store.templateSelect.type !== 'template' : true
@@ -108,23 +101,25 @@ const hasModel = computed(()=>{
   return !!store.modelInfo.previewUrl
 })
 
-const templateInfo = computed(() => {
-  if (store.templateSelect) {
-    const detail = JSON.parse(store.templateSelect.detail || '{}')
-    return {
-      position: '',
-      content: detail.desc,
-      name: store.templateSelect.name,
-      creator: store.templateSelect.modifyUser
-    }
-  }
-  return {
-    position: '',
-    content: '',
-    name: '',
-    creator: ''
+// eslint-disable-next-line @typescript-eslint/no-unsafe-return
+watch(()=>store.templateSelect?.id,()=>{
+  const {templateSelect : {name,modifyUser,detail,pid}} = store
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  const {desc} = JSON.parse(detail || '{}')
+  templateInfo.value = {
+    ...unref(templateInfo),
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    position: handleGetPosition(pid),
+    content: desc,
+    name,
+    creator: modifyUser
   }
 })
+
+const handleGetPosition = (pid : string) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+ return store.templateTreeList?.find((item : any) => item.id === pid)?.name
+}
 
 const handleMetaDialogShow = () => {
   //这里修改为打开 2 阶段
@@ -144,17 +139,9 @@ const handleProjectDialogShow = () => {
   showProjectDialog.value = true
 }
 
-const handleMenuDialog = () => {}
 
 onMounted(() => {
-  // ;($eventBus as any).on('changeInfo', (val: any) => {
-  //   console.log('changeInfo val:', val)
-  //   templateInfo.value = val
-  // })
-  // ;($eventBus as any).on('template-change', ({ label }: { label: string }) => {
-  //   console.log('template change:', label)
-  //   templateInfo.value.position = label
-  // })
+
 })
 </script>
 <style lang="scss" scoped>

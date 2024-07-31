@@ -108,40 +108,36 @@
             <section class="mt-4 flex">
               <span class="search-title">筛选</span>
               <span class="search-category flex-1 pl-4">
-                <ElSelect
-                  v-model="form.category" placeholder="显示所有类别" clearable filterable>
-                  <ElOption
-                    v-for="{value,label} in select.category"
-                    :key="value"
-                    :label="label"
-                    :value="value"
-                  />
-                </ElSelect>
+                <ElInput
+                  v-model="form.categorySearch" placeholder="搜索名称" clearable :prefix-icon="Search" @input = "handleCategorySearch"/>
             </span>
             </section>
 
             <section>
               <ElScrollbar>
                 <section class="h-[337px] pt-2">
-                  <ElCheckbox
-                    v-model="checkbox.checkAll"
-                    :indeterminate="checkbox.isIndeterminate"
-                    size="default"
-                    @change="handleCheckAllChange"
-                  >
-                    全选
-                  </ElCheckbox>
-                  <ElCheckboxGroup
-                    v-model="checkbox.checked"
-                    @change="handleCheckedChange"
-                  >
-                    <div v-for="({label,value}) in checkbox.list" :key="value">
-                      <ElCheckbox :label="label" :value="value" size="default">
-                        {{ label }}
-                      </ElCheckbox>
-                    </div>
+                  <template v-if = "checkbox.list.length">
+                    <ElCheckbox
+                      v-model="checkbox.checkAll"
+                      :indeterminate="checkbox.isIndeterminate"
+                      size="default"
+                      @change="handleCheckAllChange"
+                    >
+                      全选
+                    </ElCheckbox>
+                    <ElCheckboxGroup
+                      v-model="checkbox.checked"
+                      @change="handleCheckedChange"
+                    >
+                      <div v-for="({label,value}) in checkbox.list" :key="value">
+                        <ElCheckbox :label="label" :value="value" size="default">
+                          {{ label }}
+                        </ElCheckbox>
+                      </div>
 
-                  </ElCheckboxGroup>
+                    </ElCheckboxGroup>
+                  </template>
+                  <ElEmpty description="暂无数据" v-else/>
                 </section>
               </ElScrollbar>
             </section>
@@ -161,11 +157,13 @@
 <script lang="ts" setup>
 import {FetchService} from "~/lib/server/fetch/service";
 import {useAppStore} from "~/lib/core/helpers/pinia";
+import {Search} from "@element-plus/icons-vue";
+import {cloneDeep} from 'lodash-es'
 
 const fetchService = new FetchService()
 const appStore = useAppStore()
 
-const select : any = appStore.dictSelect
+const select: any = appStore.dictSelect
 
 const formRef = ref()
 const dialog = ref({
@@ -183,7 +181,8 @@ const form = ref({
   lod: '',
   parameters: '',
   revitParameters: '',
-  category: ''
+  category: '',
+  categorySearch : '',
 })
 const rules = ref({
   name: [
@@ -198,17 +197,8 @@ const checkbox: any = ref({
   checkAll: false,
   isIndeterminate: false,
   checked: [],
-  list: [
-    {label: '风管系统', value: '风管系统'},
-    {label: '阵列', value: '阵列'},
-    {label: '结构钢筋', value: '结构钢筋'},
-    {label: '结构柱', value: '结构柱'},
-    {label: '结构载荷工况', value: '结构载荷工况'},
-    {label: '管道系统', value: '管道系统'},
-    {label: '分析节点', value: '分析节点'},
-    {label: '分析面板', value: '分析面板'},
-    {label: '结构区域钢筋', value: '结构区域钢筋'},
-  ],
+  list: [],
+  listClone : [],
 })
 
 const handleClose = () => {
@@ -231,11 +221,12 @@ const handleConfirm = () => {
   }
 }
 
-const handleCheckAllChange = (val: boolean): void => {
+const handleCheckAllChange = (val: boolean) => {
   const {list} = unref(checkbox)
   checkbox.value = {
     ...unref(checkbox),
     isIndeterminate: false,
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     checked: val ? list.map((item: any) => item.value) : []
   }
 }
@@ -250,37 +241,41 @@ const handleCheckedChange = (value: string[]) => {
   }
 }
 
-/*const handleGetAllDict = async () => {
+const handleCategorySearch = (value : string) => {
+  const {listClone} = unref(checkbox)
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  const list = listClone.filter((item : string) =>item?.label.toUpperCase()?.includes(value.toUpperCase()))
+  checkbox.value = {
+    ...unref(checkbox),
+    list : value ? list : listClone
+  }
+}
+
+const handleGetAllCategory = async () => {
   const {success, data} = await fetchService.get('/sp/library/getAllLibrary.do') as any
-  const selectDictMap: any = {
-    units: 'units',
-    dataType: 'dataType',
-    type: 'type',
-    parameterType: 'parameterType',
-    lod: 'lod',
-    parameters: 'parameters',
-    revitParameters: 'revitParameters',
-    category: 'category',
-  }
+  const list = [
+    {label: '风管系统', value: '风管系统'},
+    {label: '阵列', value: '阵列'},
+    {label: '结构钢筋', value: '结构钢筋'},
+    {label: '结构柱', value: '结构柱'},
+    {label: '结构载荷工况', value: '结构载荷工况'},
+    {label: '管道系统', value: '管道系统'},
+    {label: '分析节点', value: '分析节点'},
+    {label: '分析面板', value: '分析面板'},
+    {label: '结构区域钢筋', value: '结构区域钢筋'},
+  ]
   if (success) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    Object.keys(unref(select)).forEach(key => {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument,@typescript-eslint/no-unsafe-return
-      const targetList = [...new Set(data?.map((item: any) => item[selectDictMap[key]]))]
-      const selectOption = targetList.map((item: any) => {
-        return {
-          value: item,
-          label: item
-        }
-      })
-      console.log(key , selectOption)
-      select.value = {
-        ...unref(select),
-        [key]: selectOption
-      }
-    })
+    checkbox.value = {
+      ...unref(checkbox),
+      list,
+      listClone : cloneDeep(list)
+    }
   }
-}*/
+}
+
+onMounted(()=>{
+  handleGetAllCategory()
+})
 
 defineExpose({
   handleOpen

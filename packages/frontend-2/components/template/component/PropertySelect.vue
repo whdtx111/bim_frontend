@@ -33,13 +33,13 @@
         </template>
         <template v-if="tabs.active === 'userProperty'">
           <ElFormItem label="参数组">
-            <ElSelect v-model="form.category" clearable filterable class="!w-[110px]" placeholder="请选择参数组">
-              <ElOption v-for="{value,label} in select.category" :key="value" :value="value" :label="label"></ElOption>
+            <ElSelect v-model="form.parameters" clearable filterable class="!w-[110px]" placeholder="请选择参数组">
+              <ElOption v-for="{value,label} in select.parameters" :key="value" :value="value" :label="label"></ElOption>
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="属性集">
-            <ElSelect v-model="form.category" clearable filterable class="!w-[110px]" placeholder="请选择属性集">
-              <ElOption v-for="{value,label} in select.category" :key="value" :value="value" :label="label"></ElOption>
+            <ElSelect v-model="form.tag" clearable filterable class="!w-[110px]" placeholder="请选择属性集">
+              <ElOption v-for="{value,label} in select.tag" :key="value" :value="value" :label="label"></ElOption>
             </ElSelect>
           </ElFormItem>
         </template>
@@ -71,6 +71,7 @@
 <script setup lang="tsx">
 import { Plus, Search, CirclePlus } from '@element-plus/icons-vue'
 import { ElIcon } from 'element-plus'
+import {useAppStore} from "~/lib/core/helpers/pinia";
 
 const props: any = defineProps({
   data: {
@@ -83,6 +84,10 @@ const props: any = defineProps({
   }
 })
 
+const appStore = useAppStore()
+
+const select : any = appStore.dictSelect
+
 const addPropertyDialogRef = ref()
 
 const tabs = ref({
@@ -94,12 +99,9 @@ const tabs = ref({
   search: ''
 })
 const form = ref({
-  category: ''
-})
-const select = ref({
-  category: [
-    { value: '1', label: '结构基础' }
-  ]
+  category: '',
+  parameters : '',
+  tag : '',
 })
 
 const table: any = ref({

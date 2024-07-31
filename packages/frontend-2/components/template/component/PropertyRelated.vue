@@ -67,7 +67,14 @@ const table: any = ref({
     },
     { title: '单位', dataKey: 'unit', key: 'unit' }
   ],
-  data: props?.data?.propertyRelated
+  data: []
+})
+
+watch(()=>props?.data?.propertyRelated,data => {
+  table.value = {
+    ...unref(table),
+    data
+  }
 })
 </script>
 

@@ -1,45 +1,56 @@
 <template>
-    <div class = "tree">
-      <ElScrollbar>
-        <ElTree
-          ref="rightTree"
-          :data="tree.data"
-          node-key="id"
-          class="pl-3 py-3 !bg-transparent h-[420px]"
-          :default-expanded-keys="[0]"
-          :props = "tree.props"
-          :empty-text="'未搜索到匹配结果'"
-          highlight-current
-        />
-      </ElScrollbar>
-    </div>
+  <div class="tree">
+    <ElScrollbar>
+      <ElTree
+        ref="rightTree"
+        :data="tree.data"
+        node-key="id"
+        class="pl-3 py-3 !bg-transparent h-[420px]"
+        :default-expanded-keys="[0]"
+        :props="tree.props"
+        :empty-text="'未搜索到匹配结果'"
+        highlight-current
+        @current-change="handleNodeCurrentChange"
+      />
+    </ElScrollbar>
+  </div>
 </template>
 <script lang="ts" setup>
-  import { listToTreeWith } from '~/lib/core/helpers/tree'
-  import { useAppStore } from '~/lib/core/helpers/pinia'
-  const store = useAppStore()
-  const tree = ref({
-    data : [],
-    props : {
-      label : 'wbsName'
-    }
-  })
-  const handleGetWbsTree = async () => {
-    const wbsTree =  await store.getAllElementWbsHandle()
-    tree.value = {
-      ...unref(tree),
-      data : listToTreeWith(wbsTree)
-    }
+import {listToTreeWith} from '~/lib/core/helpers/tree'
+import {useAppStore} from '~/lib/core/helpers/pinia'
+
+const store = useAppStore()
+const emit = defineEmits(['current-change'])
+const tree = ref({
+  data: [],
+  props: {
+    label: 'wbsName'
   }
-  onMounted(()=>{
-    handleGetWbsTree()
-  })
+})
+const handleGetWbsTree = async () => {
+  const wbsTree = await store.getAllElementWbsHandle()
+  tree.value = {
+    ...unref(tree),
+    data: listToTreeWith(wbsTree)
+  }
+}
+const handleNodeCurrentChange = (data : any, node : any) => {
+  if (node.isLeaf) {
+    emit('current-change', {
+      wbsCode: data.wbsCode,
+      templateId: store.templateId
+    })
+  }
+}
+onMounted(() => {
+  handleGetWbsTree()
+})
 </script>
 
-<style lang = "scss">
-  .tree{
-    .el-tree--highlight-current .el-tree-node.is-current>.el-tree-node__content{
-      background-color: rgba(255, 255, 255, 1);
-    }
+<style lang="scss">
+.tree {
+  .el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content {
+    background-color: rgba(255, 255, 255, 1);
   }
+}
 </style>

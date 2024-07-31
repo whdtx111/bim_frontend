@@ -97,9 +97,46 @@ export function treeToList<T = any>(tree: any, config: Partial<TreeHelperConfig>
   const { children } = config;
   const result: any = [...tree];
   for (let i = 0; i < result.length; i++) {
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     if (!result[i][children!]) continue;
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     result.splice(i + 1, 0, ...result[i][children!]);
   }
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return result;
+}
+
+export function findNode<T = any>(
+  tree: any,
+  func: (arg: any) => any,
+  config: Partial<TreeHelperConfig> = {},
+): T | null {
+  config = getConfig(config);
+  const { children } = config;
+  const list = [...tree];
+  for (const node of list) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    if (func(node)) return node;
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion,@typescript-eslint/no-unsafe-argument
+    node[children!] && list.push(...node[children!]);
+  }
+  return null;
+}
+
+export function findNodeAll<T = any>(
+  tree: any,
+  func: (arg: any) => any,
+  config: Partial<TreeHelperConfig> = {},
+): T[] {
+  config = getConfig(config);
+  const { children } = config;
+  const list = [...tree];
+  const result: T[] = [];
+  for (const node of list) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    func(node) && result.push(node);
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion,@typescript-eslint/no-unsafe-argument
+    node[children!] && list.push(...node[children!]);
+  }
   return result;
 }

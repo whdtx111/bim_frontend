@@ -9,6 +9,7 @@
       default-expand-all
       node-key="id"
       highlight-current
+      :expand-on-click-node = "false"
       @node-drag-end="handleDrop"
       @node-click="handleClick"
     >
@@ -454,12 +455,14 @@ const treeList = computed(() => {
 const noNodeTreeList = [{ title: '新增根节点', cb: handleAction.add }]
 
 const buildTree = (data : any, parentId = '0') => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return data
     .filter((item : any) => item.pid === parentId)
     .map((item : any) => ({
       ...item,
       id: item.id,
       label: item.name,
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       children: buildTree(data, item.id)
     }))
 }
@@ -470,17 +473,26 @@ const refreshTree = async () => {
     const tree = buildTree(res.data)
     sortTreeByRankNum(tree)
     treeData.value = tree
+    handleSetTemplateState(originData,tree)
+  }
+}
+
+const handleSetTemplateState = (originData : any,tree : any) => {
+  const {templateSelect : {id}} = store as any
+  store.$patch((state : any) => {
+    state.templateTreeList = originData
+    state.templateTree = tree
+  })
+  if(id){
     store.$patch((state : any) => {
-      state.templateTreeList = originData
-      state.templateTree = tree
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      state.templateSelect = originData.find((item : any)=>item.id === id)
+    })
+    nextTick(()=>{
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      treeRef.value?.setCurrentKey(id)
     })
   }
-  //如果有选中 设置为默认选中
-  // if (store.templateSelect) {
-  //   nextTick(() => {
-  //     treeRef.value.setCurrentKey(store.templateSelect.id)
-  //   })
-  // }
 }
 
 onMounted(async () => {

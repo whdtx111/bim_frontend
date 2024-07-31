@@ -137,6 +137,7 @@ export const useAppStore = defineStore('SMART_LINKS', {
         parameters: 'parameters',
         revitParameters: 'revitParameters',
         category: 'category',
+        tag : 'tag'
       }
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       Object.keys(selectDictMap).forEach(key => {

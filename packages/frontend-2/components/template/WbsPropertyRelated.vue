@@ -4,7 +4,7 @@
       <ElCol :span="7">
         <div class="wbs-tree-container">
           <div class="card-title">WBS结构</div>
-          <TemplateComponentWbsTree />
+          <TemplateComponentWbsTree @current-change = "handleCurrentChange"/>
         </div>
       </ElCol>
       <ElCol :span="17">
@@ -26,9 +26,9 @@
 </template>
 
 <script setup lang="ts">
-const data = ref({
+const data : any = ref({
   propertySelect: [
-    { id: 1, propertyName: 'Category', unit: 'N/A', category: '基础结构' },
+    { id: 1, propertyName: 'Category', unit: 'N/A', category: '基础结构' ,isRelated : true},
     { id: 2, propertyName: 'Type', unit: 'm', category: '基础结构' },
     { id: 3, propertyName: '桩长L', unit: 'N/A', category: '基础结构' },
     { id: 4, propertyName: '构建编码', unit: 'm', category: '基础结构' },
@@ -38,20 +38,26 @@ const data = ref({
     { id: 8, propertyName: '构建编码', unit: 'm', category: '基础结构' },
     { id: 9, propertyName: '构建编码', unit: 'm', category: '基础结构' }
   ],
-  propertyRelated: [
-    {
-      id: 1, propertyName: 'Category', unit: 'N/A', category: '基础结构'
-    }
-  ]
+  propertyRelated: []
 })
 
 const handlePropertyRelated = () => {
-  const { propertySelect, propertyRelated } = unref(data)
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  const { propertySelect } = unref(data)
+  /*// eslint-disable-next-line @typescript-eslint/no-unsafe-return
   toRaw(propertyRelated).map((item: any) => item.id).forEach((id: any) => {
     const findItem: any = propertySelect.find(item => item.id === id)
     findItem.isRelated = true
-  })
+  })*/
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  const propertyRelated = propertySelect.filter((item : any) => item.isRelated)
+  data.value = {
+    ...unref(data),
+    propertyRelated
+  }
+}
+
+const handleCurrentChange = ({wbsCode,templateId}) => {
+  debugger;
 }
 onMounted(() => {
   handlePropertyRelated()

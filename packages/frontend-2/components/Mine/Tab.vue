@@ -50,7 +50,7 @@ import { useAppStore } from '~~/lib/core/helpers/pinia'
 const store = useAppStore()
 
 const isCreate = computed(() =>
-  store.templateSelect.type !== 'template'
+  store.templateSelect?.type !== 'template'
 )
 
 emit.on(MessageType.SHOW_TEMPLATE_DIALOG, () => {
