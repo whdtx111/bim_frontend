@@ -264,6 +264,7 @@ const collisionDetection = () => {
   const targetRvs = renderTree.getRenderViewsForNodeId(ids.value)
   id_rvs_target.set(ids.value, targetRvs)
   boxCheck(id_rvs_target, id_rvs_collidee)
+  console.log(instance.getWorldTree())
   // instance.requestRender()
 }
 const boxCheck = (
@@ -303,19 +304,22 @@ const boxCheck = (
 
 const objModelLoading = () => {
   // instance.getWorldTree().purge()
-  const loaderObj = new ObjLoader(
-    instance.getWorldTree(),
-    'http://localhost:3000/U11.obj',
-    ''
-  )
-  const loader = new GltfLoader(
-    instance.getWorldTree(),
-    'http://localhost:3000/import.gltf',
-    ''
-  )
-
-  /** Load the speckle data */
-  instance.loadObject(loader, true)
+  // const loaderObj = new ObjLoader(
+  //   instance.getWorldTree(),
+  //   'http://localhost:3000/U11.obj',
+  //   ''
+  // )
+  // for (let index = 0; index < 17; index++) {
+  //   // if (index !== 16) {
+  //   //   continue
+  //   // }
+  //   let str = 'http://localhost:3000/nolodGlb/NoLod_' + index + '.glb'
+  //   const loader = new GltfLoader(instance.getWorldTree(), str, '')
+  //   setTimeout(() => {
+  //     instance.loadObject(loader, true)
+  //   }, index * 1000 + 3000)
+  //   /** Load the speckle data */
+  // }
 }
 // 左边按钮公共事件
 const leftClick = (key: string) => {

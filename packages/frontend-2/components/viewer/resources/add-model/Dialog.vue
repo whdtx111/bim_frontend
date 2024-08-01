@@ -41,6 +41,7 @@ const open = computed({
 const mp = useMixpanel()
 
 const onModelChosen = async (params: { modelId: string }) => {
+  debugger
   const { modelId } = params
   await items.update([
     ...items.value,

@@ -322,6 +322,12 @@
           class="pointer-events-auto"
           @close="activeControl = 'none'"
         />
+        <!-- 碰撞检测列表 -->
+        <ViewerCollision
+          v-if="resourceItems.length !== 0 && activeControl === 'collision'"
+          class="pointer-events-auto"
+          @close="activeControl = 'none'"
+        />
         <!-- Empty state -->
         <div v-if="resourceItems.length === 0">
           <div class="flex items-center py-3 px-2">

@@ -1,27 +1,43 @@
 <template>
   <ViewerLayoutPanel @close="$emit('close')">
     <template #actions>
-      <FormButton
-        size="xs"
-        text
-        :icon-left="PlusIcon"
-        :disabled="!currentRow"
-        @click="setObjectColors"
-      >
-        应用
-      </FormButton>
-      <FormButton
-        size="xs"
-        text
-        :icon-left="MinusIcon"
-        :disabled="!currentRow"
-        @click="removeObjectColors"
-      >
-        删除
-      </FormButton>
-
-      <FormButton size="xs" text @click="resetObjectColors">重置</FormButton>
+      <div class="clearfix">
+        <span>碰撞检测</span>
+      </div>
     </template>
+    <div class="form-con">
+      <div class="title">
+        <el-icon :size="20" class="left">
+          <Filter />
+        </el-icon>
+        <div>筛选</div>
+      </div>
+      <el-form
+        style="max-width: 600px"
+        :model="ruleForm"
+        label-width="auto"
+        class="demo-ruleForm"
+      >
+        <el-form-item label="模型选择" prop="model">
+          <el-select multiple v-model="ruleForm.modle" placeholder="模型">
+            <el-option label="one" value="shanghai" />
+            <el-option label="two" value="beijing" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="类型筛选" prop="type">
+          <el-select multiple v-model="ruleForm.modle" placeholder="Category">
+            <el-option label="one" value="shanghai" />
+            <el-option label="two" value="beijing" />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <div class="title">
+        <el-icon :size="20" class="left">
+          <List />
+        </el-icon>
+        <div>筛选</div>
+      </div>
+    </div>
     <div class="flex flex-col px-1">
       <el-table
         :data="colorTableData"
@@ -31,15 +47,7 @@
         :show-overflow-tooltip="true"
         highlight-current-row
         @current-change="handleCurrentChange"
-      >
-        <el-table-column
-          v-for="(item, index) in columns"
-          :prop="item.key"
-          :width="item.width"
-          :label="item.title"
-          :key="index"
-        />
-      </el-table>
+      ></el-table>
     </div>
   </ViewerLayoutPanel>
 </template>
@@ -49,15 +57,26 @@ import {
   useInjectedViewer
 } from '~~/lib/viewer/composables/setup'
 import { getSnapshot, removeSnapshot } from '~~/lib/auth/services/model'
-import { MinusIcon, PlusIcon } from '@heroicons/vue/24/outline'
+import { useInjectedViewerLoadedResources } from '~~/lib/viewer/composables/setup'
+import { useInjectedViewerRequestedResources } from '~~/lib/viewer/composables/setup'
 
+const { items } = useInjectedViewerRequestedResources()
+console.log(items)
 const { instance } = useInjectedViewer()
+const worldTree = instance.getWorldTree()
+console.log(worldTree)
 const {
-  ui: { colorTableData, columnColor },
-  resources: {
-    response: { resourceItems }
-  }
+  ui: { colorTableData, columnColor }
+  // resources: {
+  //   response: { resourceItems }
+  // }
 } = useInjectedViewerState()
+
+const { project, resourceItems } = useInjectedViewerLoadedResources()
+
+console.log(resourceItems)
+console.log(project.value?.id)
+
 const currentRow = ref()
 
 const columns = [
@@ -138,14 +157,39 @@ const resetObjectColors = () => {
 onMounted(async () => {
   getList()
 })
+//
+interface RuleForm {
+  modle: any[]
+  type: any[]
+  modelName: string | undefined
+}
+const ruleForm = reactive<RuleForm>({
+  modle: [],
+  type: [],
+  modelName: project.value?.name
+})
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 @import '~~/assets/css/public.css';
 
 :deep() {
   .cell {
     font-size: 10px;
   }
+}
+.form-con {
+  padding: 15px 20px;
+}
+.title {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  .left {
+    margin-right: 6px;
+  }
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid var(--el-border-color);
 }
 </style>
