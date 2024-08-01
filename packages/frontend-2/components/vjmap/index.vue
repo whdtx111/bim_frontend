@@ -319,7 +319,18 @@ const initVj = async () => {
               if (!unref(isMapModelRelated)) {
                 emits('unRelatedPop')
               } else {
-                viewer.diagramModelLinkage.recevieV2ToZoom(newMap.project(event.lngLat))
+                //这里替换成修改后的坐标系
+                const bounds = map.value.getGeoBounds()
+                const leftBottom = bounds.leftBottom()
+                const origin = {
+                  x: leftBottom.x + bounds.width() / 2,
+                  y: leftBottom.y + bounds.height() / 2
+                }
+                const { x, y } = map.value.fromLngLat(event.lngLat)
+                viewer.diagramModelLinkage.recevieV2ToZoom({
+                  x: x - origin.x,
+                  y: y - origin.y
+                })
               }
             }
           }
