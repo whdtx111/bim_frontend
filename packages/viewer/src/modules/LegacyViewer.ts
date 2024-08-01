@@ -368,7 +368,7 @@ export class LegacyViewer extends Viewer {
   }
 
   public axisExplode(time: number) {
-    this.axisExplodeExtension.setExplode(time)
+    this.axisExplodeExtension.setAxisExplode(time)
   }
 
   public getObjects(id: string): BatchObject[] {

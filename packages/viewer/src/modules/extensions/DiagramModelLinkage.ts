@@ -879,10 +879,6 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     }
   }
 
-  //   createDrawing(width,height){
-
-  //   }
-
   public transformCameraPositionToV2() {
     if (!this.recordTransfrom) return
     const _cameraPosition = this.cameraProvider.renderingCamera.position

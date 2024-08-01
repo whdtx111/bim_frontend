@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-07-30 16:34:29
- * @lastTime : 2024-07-30 16:36:25
+ * @lastTime : 2024-08-01 15:03:01
  * @LastAuthor : Do not edit
  * @文件路径 : /src/modules/extensions/AxisExplodeExtension.ts
  */
@@ -11,60 +11,46 @@ import { Extension } from './core-extensions/Extension'
 import { UpdateFlags } from '../..'
 
 export class AxisExplodeExtension extends Extension {
-  private explodeTime = -1
   private axisExplodeTime = -1
-  private explodeRange = 0
+  public explodeDriection = 'x'
 
   public onEarlyUpdate() {
-    if (this.explodeTime > -1) {
-      this.axisExplode(this.explodeTime, this.explodeRange)
-      this.explodeTime = -1
-    }
     if (this.axisExplodeTime > -1) {
-      this.axisExplode(this.explodeTime, this.explodeRange)
+      this.axisExplode(this.axisExplodeTime)
       this.axisExplodeTime = -1
     }
   }
-  public setExplode(time: number) {
-    const size = this.viewer.World.worldSize
-    this.explodeTime = time
-    this.explodeRange = Math.sqrt(size.x * size.x + size.y * size.y + size.z * size.z)
-  }
 
   public setAxisExplode(time: number) {
-    const size = this.viewer.World.worldSize
     this.axisExplodeTime = time
-    this.explodeRange = Math.sqrt(size.x * size.x + size.y * size.y + size.z * size.z)
   }
 
-  private explode(time: number, range: number) {
-    const objects = this.viewer.getRenderer().getObjects()
-    const vecBuff = new Vector3()
-    for (let i = 0; i < objects.length; i++) {
-      const center = objects[i].aabb.getCenter(vecBuff)
-      const dir = center.sub(this.viewer.World.worldOrigin)
-      dir.normalize().multiplyScalar(time * range)
-
-      objects[i].transformTRS(dir, undefined, undefined, undefined)
-    }
-    this.viewer.requestRender(UpdateFlags.RENDER | UpdateFlags.SHADOWS)
+  public setExplodeDriection(type: string) {
+    this.explodeDriection = type
+    this.axisExplode(this.axisExplodeTime)
   }
 
-  private axisExplode(time: number, range: number) {
+  private axisExplode(time: number) {
     const objects = this.viewer.getRenderer().getObjects()
     const vecBuff = new Vector3()
     for (let i = 0; i < objects.length; i++) {
       const center = objects[i].aabb.getCenter(vecBuff)
       const dir = center.sub(this.viewer.World.worldOrigin)
 
-      objects[i].transformTRS(
-        // new Vector3(dir.x * time, 0, 0),
-        new Vector3(0, dir.y * time, 0),
-        // new Vector3(0, 0, dir.z * time),
-        undefined,
-        undefined,
-        undefined
-      )
+      let _v3
+      switch (this.explodeDriection) {
+        case 'x':
+          _v3 = new Vector3(dir.x * time, 0, 0)
+          break
+        case 'y':
+          _v3 = new Vector3(0, dir.y * time, 0)
+          break
+        case 'z':
+          _v3 = new Vector3(0, 0, dir.z * time)
+          break
+      }
+
+      objects[i].transformTRS(_v3, undefined, undefined, undefined)
     }
     this.viewer.requestRender(UpdateFlags.RENDER | UpdateFlags.SHADOWS)
   }
