@@ -51,7 +51,7 @@ function useSelectOrZoomOnSelection() {
         if (!args.multiple) clearSelection() // note we're not tracking selectino clearing here
 
         if (!firstVisibleSelectionHit) return clearSelection()
-        console.log('当前被点击: ', firstVisibleSelectionHit.node.model.raw.id)
+        console.log('当前被点击: ', firstVisibleSelectionHit.node.model.id)
 
         addToSelection(firstVisibleSelectionHit.node.model.raw as SpeckleObject)
         // Expands default viewer selection behaviour with a special case in diff mode.

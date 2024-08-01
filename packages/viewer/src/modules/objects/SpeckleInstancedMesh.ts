@@ -184,7 +184,6 @@ export default class SpeckleInstancedMesh extends Group {
             InstancedMeshBatch.INSTANCE_TRANSFORM_BUFFER_STRIDE,
           batchObject.transform
         )
-
         instance.instanceMatrix.needsUpdate = true
       }
       batchObject.transformDirty = false
