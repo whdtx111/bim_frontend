@@ -53,6 +53,7 @@ import {
 } from './modules/extensions/FilteringExtension'
 import { Extension } from './modules/extensions/core-extensions/Extension'
 import { ExplodeExtension } from './modules/extensions/ExplodeExtension'
+import { AxisExplodeExtension } from './modules/extensions/AxisExplodeExtension'
 import {
   DiffExtension,
   DiffResult,
@@ -96,6 +97,7 @@ export {
   FilteringExtension,
   CameraControllerEvent,
   ExplodeExtension,
+  AxisExplodeExtension,
   DiffExtension,
   Loader,
   SpeckleLoader,
