@@ -182,7 +182,7 @@
         </template>
       </ElRow>
       <ElRow v-if="active ===3">
-        <TemplateWbsPropertyRelated/>
+        <TemplateWbsPropertyRelated ref = "templateWbsPropertyRelated"/>
       </ElRow>
       <template #footer>
         <div class="float-right">
@@ -306,7 +306,7 @@ const dialogWidth = computed(() => {
 
 const formRef = ref()
 const templateModelEntityTreeRef = ref()
-
+const templateWbsPropertyRelated = ref()
 const tableData: any = ref([])
 
 const originData = [
@@ -487,9 +487,15 @@ const handleNext = async () => {
   }
 }
 
-const handleSave = (active : any) => {
+const handleSave = async (active : any) => {
   if (active === 1) {
-    handleEditMeta()
+    await handleEditMeta()
+  }
+  if(active === 3){
+   const success : boolean = await templateWbsPropertyRelated.value.handleSavePropertyRelated()
+    if(success){
+        closeDialog()
+    }
   }
 }
 

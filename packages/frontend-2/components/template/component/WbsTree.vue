@@ -36,9 +36,11 @@ const handleGetWbsTree = async () => {
 }
 const handleNodeCurrentChange = (data : any, node : any) => {
   if (node.isLeaf) {
+    const {modelId :branchId ,templateSelect : {id : tempId}} = store as any
     emit('current-change', {
       wbsCode: data.wbsCode,
-      templateId: store.templateId
+      branchId,
+      tempId
     })
   }
 }

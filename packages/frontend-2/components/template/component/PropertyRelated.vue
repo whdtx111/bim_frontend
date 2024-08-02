@@ -19,9 +19,10 @@
 </template>
 
 <script lang="tsx" setup>
-import { ElIcon } from 'element-plus'
-import { Remove } from '@element-plus/icons-vue'
+import {ElIcon} from 'element-plus'
+import {Remove} from '@element-plus/icons-vue'
 
+let emits = defineEmits(['update:data']);
 const props: any = defineProps({
   data: {
     type: Object,
@@ -33,49 +34,67 @@ const props: any = defineProps({
   }
 })
 
+const presetProperty : any = ref([
+  {name: 'elementId'},
+  {name: '类别'},
+  {name: '类型'}
+])
+
 const table: any = ref({
   columns: [
     {
       key: 'operate',
       width: 40,
       dataKey: 'operate',
-      cellRenderer: ({ rowIndex, rowData }: any) => {
+      cellRenderer: ({rowIndex, rowData}: any) => {
         const style = {
-          color: 'rgba(245, 63, 63, 1)'
+          color: rowData.extra ? 'rgba(208, 213, 221, 1)' : 'rgba(245, 63, 63, 1)',
+          cursor : rowData.extra ? 'not-allowed' : 'pointer'
         }
         const handleIconClick = () => {
-          let { propertyRelated, propertySelect } = props.data as any
+          if(rowData.extra){
+            return false
+          }
+          let {propertyRelated, propertySelect,active} = props.data as any
           propertyRelated.splice(rowIndex, 1)
-          let removeIndex: any = propertySelect.findIndex((item: any) => item.id === rowData.id)
-          debugger;
-          let row = propertySelect?.[removeIndex]
-          row.isRelated = false
+          console.log('propertyRelated',propertyRelated)
 
-          console.log('props.data', props.data)
-          console.log('table.data', table.value.data)
+          const findRow = () => {
+            if(active === 'userProperty'){
+              let removeIndex: any = propertySelect.findIndex((item: any) => item.id === rowData.id)
+              return propertySelect?.[removeIndex]
+            }
+            if(active === 'modelProperty'){
+              let removeIndex: any = propertySelect.findIndex((item: any) => item.pkey === rowData.pkey && item.category === rowData.category)
+              return propertySelect?.[removeIndex]
+            }
+          }
+
+          let row = findRow()
+          row.isRelated = false
         }
         return (
           <div onClick={handleIconClick}>
-            <ElIcon class="cursor-pointer !text-lg mt-2" style={style}><Remove /></ElIcon>
+            <ElIcon class="cursor-pointer !text-lg mt-2" style={style}><Remove/></ElIcon>
           </div>
         )
       }
     },
     {
-      title: '属性名称', dataKey:
-        'propertyName', key: 'propertyName', width: 160
+      title: '属性名称', dataKey: 'name', key: 'name', width: 180
     },
-    { title: '单位', dataKey: 'unit', key: 'unit' }
+    {title: '单位', dataKey: 'units', key: 'units'}
   ],
-  data: []
+  data : []
 })
 
-watch(()=>props?.data?.propertyRelated,data => {
+watch(() => props?.data?.propertyRelated, data => {
+  console.log('props?.data?.propertyRelated',props?.data?.propertyRelated)
   table.value = {
     ...unref(table),
     data
   }
-})
+},{deep : true})
 </script>
 
 <style scoped lang="scss">

@@ -6,6 +6,7 @@
       title="添加属性"
       class="dialog"
       width="710"
+      destroy-on-close
     >
       <ElRow :gutter="32">
         <ElCol :span='13' class="form-container">
@@ -13,7 +14,7 @@
             <ElFormItem label="属性名称" prop="name">
               <ElInput v-model="form.name" placeholder="输入一个名称" clearable></ElInput>
             </ElFormItem>
-            <ElFormItem label="单位" prop="unit">
+            <ElFormItem label="单位" prop="units">
               <ElSelect v-model="form.units" placeholder="选择一个单位" clearable filterable>
                 <ElOption
                   v-for="{value,label} in select.units"
@@ -94,9 +95,9 @@
               <span class="head-title">类别映射</span>
               <span class="head-extra">
                 <ElSelect
-                  v-model="form.category" placeholder="选择一个类别" clearable filterable class="!w-[140px]">
+                  v-model="form.categoryMap" placeholder="选择一个类别" clearable filterable class="!w-[140px]" disabled>
                   <ElOption
-                    v-for="{value,label} in select.category"
+                    v-for="{value,label} in select.categoryMap"
                     :key="value"
                     :label="label"
                     :value="value"
@@ -163,8 +164,14 @@ import {cloneDeep} from 'lodash-es'
 const fetchService = new FetchService()
 const appStore = useAppStore()
 
-const select: any = appStore.dictSelect
-
+const select : any = computed(()=>{
+  return {
+    ...appStore.dictSelect,
+    categoryMap : [
+      {value : 'Revit',label : 'Revit'}
+    ]
+  }
+})
 const formRef = ref()
 const dialog = ref({
   visible: false,
@@ -182,6 +189,7 @@ const form = ref({
   parameters: '',
   revitParameters: '',
   category: '',
+  categoryMap : 'Revit',
   categorySearch : '',
 })
 const rules = ref({
@@ -214,10 +222,22 @@ const handleOpen = () => {
   }
 }
 
-const handleConfirm = () => {
-  dialog.value = {
-    ...unref(dialog),
-    visible: true
+const handleResetForm = () => {
+  formRef.value.resetFields()
+}
+
+const handleConfirm = async () => {
+  const params = {
+    ...unref(form)
+  }
+  const {success} = await fetchService.post('/sp/library/addLibrary.do',params) as any
+  if(success){
+    ElMessage.success('操作成功')
+    dialog.value = {
+      ...unref(dialog),
+      visible: false
+    }
+    handleResetForm()
   }
 }
 
