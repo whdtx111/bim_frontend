@@ -173,8 +173,14 @@
         wbsContext.nodeId = object.id;
         if(node.isLeaf){
             tableData.value = object.props || [];
-            const columns: any = await getLibrary(object.wbsCode);
-            const colName = columns.map((item: any) => item.name);
+            //const columns: any = await getLibrary(object.wbsCode);
+            const params : any = {
+              wbsCode : object.wbsCode,
+              tempId : store.templateId
+            }
+            const {data : {librarys,parameters}} = await fetchService.get('/sp/library/getlink.do', params) as any
+            debugger;
+            const colName = [...librarys,...parameters].map((item: any) => item.name);
             modelTable.filterHeader = [...colName].map((item: any) => {
                 return { prop: item, label: item, value: item, name: item, type: 'input', editable: false };
             })

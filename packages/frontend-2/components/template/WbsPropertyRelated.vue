@@ -118,6 +118,11 @@ const handleGetPropertyRelated = async ({wbsCode,tempId} : any) => {
       ...unref(data),
       propertyRelated
     }
+  }else {
+    data.value = {
+      ...unref(data),
+      propertyRelated : []
+    }
   }
 }
 

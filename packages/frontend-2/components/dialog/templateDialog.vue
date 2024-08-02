@@ -418,6 +418,7 @@ const originData = [
 
 const handleFinish = () => {
   emitter('update:templateVisible', false)
+  handleSave(3)
 }
 
 const submitForm = async () => {

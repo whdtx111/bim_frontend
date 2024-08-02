@@ -34,12 +34,6 @@ const props: any = defineProps({
   }
 })
 
-const presetProperty : any = ref([
-  {name: 'elementId'},
-  {name: '类别'},
-  {name: '类型'}
-])
-
 const table: any = ref({
   columns: [
     {
