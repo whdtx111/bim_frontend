@@ -93,7 +93,7 @@ const templateInfo : any = ref({
 })
 
 const isStructureRelatedBtnDisabled = computed(()=>{
-  return hasModel.value ? store.templateSelect.type !== 'template' : true
+  return hasModel.value ? store.templateSelect?.type !== 'template' : true
 })
 
 //是否有模型
@@ -102,17 +102,19 @@ const hasModel = computed(()=>{
 })
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-watch(()=>store.templateSelect?.id,()=>{
-  const {templateSelect : {name,modifyUser,detail,pid}} = store
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  const {desc} = JSON.parse(detail || '{}')
-  templateInfo.value = {
-    ...unref(templateInfo),
+watch(()=>store.templateSelect?.id,(id)=>{
+  if(id){
+    const {templateSelect : {name,modifyUser,detail,pid}} = store
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    position: handleGetPosition(pid),
-    content: desc,
-    name,
-    creator: modifyUser
+    const {desc} = JSON.parse(detail || '{}')
+    templateInfo.value = {
+      ...unref(templateInfo),
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      position: handleGetPosition(pid),
+      content: desc,
+      name,
+      creator: modifyUser
+    }
   }
 })
 

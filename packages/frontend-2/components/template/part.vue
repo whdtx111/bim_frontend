@@ -38,11 +38,11 @@
                     <span class="cursor-pointer hover:text-primary" @click="isDelete = !isDelete">
                         <template v-if="!isDelete">
                             <i class="iconfont icon-shanchu align-middle" style="font-size: 20px;"></i>
-                            <span style="font-size: 14px;"> 删除</span>                            
+                            <span style="font-size: 14px;"> 删除</span>
                         </template>
                         <template v-else>
                             <i class="iconfont icon-bianji1 align-middle" style="font-size: 20px;"></i>
-                            <span style="font-size: 14px;"> 编辑</span>  
+                            <span style="font-size: 14px;"> 编辑</span>
                         </template>
                     </span>
                 </div>
@@ -74,12 +74,12 @@
                   <el-table-column label="单位" prop="units" width="55">
                     <template #default="scope">
                         <div class="w-full truncate" :title="scope.row.units">{{ scope.row.units }}</div>
-                    </template>  
+                    </template>
                   </el-table-column>
                   <el-table-column label="操作" width="60">
                     <template #default="scope">
                         <template v-if="!isDelete">
-                            <i 
+                            <i
                                 class="iconfont icon-bianji1 cursor-pointer hover:text-primary"
                                 @click="handleEdit(scope)" />
                         </template>
@@ -138,7 +138,7 @@
         { name: '质量', value: '500', units: 'kg' },
         { name: '桩长', value: '320', units: 'm' },
         { name: '半径', value: '50', units: 'm' },
-        { name: '质量', value: '500', units: 'kg' },        
+        { name: '质量', value: '500', units: 'kg' },
         { name: '桩长', value: '320', units: 'm' },
         { name: '半径', value: '50', units: 'm' },
         { name: '质量', value: '500', units: 'kg' },
@@ -163,6 +163,7 @@
     }
 
     const handlePartClick = async (...data: any) => {
+      debugger;
         const [ object, node ] = data[0];
         console.log('part node:', object, node);
         wbsContext.wbsCode = object.wbsCode;
@@ -181,7 +182,7 @@
             if(modelTable.filterHeader.length){
                 modelTable.filterHeader = [ { prop: 'elementId', label: 'elementId', value: 'elementId', name: 'elementId', type: 'input', editable: false }, { prop: 'category', label: '类别', value: 'category', name: 'category', type: 'input', editable: false }, { prop: 'type', label: '类型', value: 'type', name: 'type', type: 'input', editable: false }, ...modelTable.filterHeader ]
                 const link: any = await fetchService.get('/sp/library/getElementWbs.do', { branchId: modelId.value, tempId: store.templateId, wbsCode: object.wbsCode })
-                const elementId = link?.data?.elementId || []; 
+                const elementId = link?.data?.elementId || [];
                 const data = { elementIds: elementId, streamId: projectId.value, attributes: [ ...colName ] };
                 const tableList = await getAllElementProp(data);
                 modelTable.tableList = tableList;
@@ -239,7 +240,7 @@
                 if(item.children && item.children.length){
                     getAllWbsCode(item.children, res);
                 }
-                
+
             }
         }
         return res;
@@ -283,7 +284,7 @@
 
     const projectId = computed(() => (route.params.id || '') as string);
     const modelId = computed(() => (route.params.modelId || '') as string);
- 
+
     onMounted(() => {
         tableData.value = [];
         ($eventBus as any).on('partTree-change', async (partData: any) => {
