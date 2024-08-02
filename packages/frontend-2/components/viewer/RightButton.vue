@@ -247,10 +247,6 @@ const collisionDetection = () => {
     return node.model.renderView?.speckleType === SpeckleType.Mesh
   })
 
-  // const testNodes = worldTree.findAll((node: TreeNode) => {
-  //   return node.model.instanced
-  // })
-  // console.log(testNodes)
   for (const fNode of filteredNodes) {
     const rvs = renderTree.getRenderViewsForNode(fNode)
     if (rvs.length !== 0) {

@@ -12,22 +12,37 @@
         </el-icon>
         <div>筛选</div>
       </div>
-      <el-form
-        style="max-width: 600px"
-        :model="ruleForm"
-        label-width="auto"
-        class="demo-ruleForm"
-      >
+      <el-form style="max-width: 600px" label-width="auto" class="demo-ruleForm">
         <el-form-item label="模型选择" prop="model">
-          <el-select multiple v-model="ruleForm.modle" placeholder="模型">
-            <el-option label="one" value="shanghai" />
-            <el-option label="two" value="beijing" />
+          <el-select
+            multiple
+            v-model="modeSelectedValue"
+            placeholder="模型"
+            @change="handleChange"
+          >
+            <el-option
+              v-for="item in modelSelects"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="类型筛选" prop="type">
-          <el-select multiple v-model="ruleForm.modle" placeholder="Category">
-            <el-option label="one" value="shanghai" />
-            <el-option label="two" value="beijing" />
+          <el-select
+            multiple
+            v-model="typeSelectedValue"
+            placeholder="Category"
+            ref="selectRef"
+            @change="typeHandleChange"
+            @remove-tag="typeHandleRemove"
+          >
+            <el-option
+              v-for="[ttname, ids] in name_objid"
+              :key="ids"
+              :label="ttname"
+              :value="ttname"
+            />
           </el-select>
         </el-form-item>
       </el-form>
@@ -46,8 +61,14 @@
         size="small"
         :show-overflow-tooltip="true"
         highlight-current-row
-        @current-change="handleCurrentChange"
-      ></el-table>
+      >
+        <el-table-column type="selection" />
+        <el-table-column property="address" label="碰撞者" show-overflow-tooltip />
+        <el-table-column property="address" label="目标" />
+      </el-table>
+    </div>
+    <div class="collbutton">
+      <el-button type="primary" @click="getCollision">开始检测</el-button>
     </div>
   </ViewerLayoutPanel>
 </template>
@@ -56,111 +77,166 @@ import {
   useInjectedViewerState,
   useInjectedViewer
 } from '~~/lib/viewer/composables/setup'
-import { getSnapshot, removeSnapshot } from '~~/lib/auth/services/model'
 import { useInjectedViewerLoadedResources } from '~~/lib/viewer/composables/setup'
-import { useInjectedViewerRequestedResources } from '~~/lib/viewer/composables/setup'
-
-const { items } = useInjectedViewerRequestedResources()
-console.log(items)
+import { ProjectLatestModelsQuery } from '~~/lib/common/generated/gql/graphql'
+import { useQuery } from '@vue/apollo-composable'
+import { latestModelsQuery } from '~~/lib/projects/graphql/queries'
+import { TreeNode } from '@speckle/viewer'
+import { NodeRenderView } from '@speckle/viewer'
+import { SpeckleType } from '@speckle/viewer'
+import { MathUtils } from 'three'
+import { ElSelect, ElOption } from 'element-plus'
+const selectRef = ref<typeof ElSelect | null>(null)
 const { instance } = useInjectedViewer()
-const worldTree = instance.getWorldTree()
-console.log(worldTree)
 const {
   ui: { colorTableData, columnColor }
-  // resources: {
-  //   response: { resourceItems }
-  // }
 } = useInjectedViewerState()
+const worldTree = instance.getWorldTree()
+const renderTree = worldTree.getRenderTree()
+const render = instance.getRenderer()
+const meshNodes = worldTree.findAll((node: TreeNode) => {
+  return node.model.renderView?.speckleType === SpeckleType.Mesh
+})
+const id_Material = new Map()
+const id_rvs_collidee: Map<string, NodeRenderView[]> = new Map()
+let id_rvs_target: Map<string, NodeRenderView[]> = new Map()
+const materialData = {
+  id: MathUtils.generateUUID(),
+  color: 0x1f87e8,
+  opacity: 1,
+  roughness: 1,
+  metalness: 0,
+  vertexColors: false
+}
+for (const meshnode of meshNodes) {
+  const rvs: NodeRenderView[] = renderTree.getRenderViewsForNode(meshnode)
+  id_rvs_collidee.set(meshnode.model.id, rvs)
+  const material = render.getMaterial(rvs[0])
+  id_Material.set(meshnode.model.id, material)
+  materialData.color = 0xdedede
+  materialData.opacity = 0.2
+  render.setMaterial(rvs, materialData)
+}
+instance.requestRender()
+
+const rootNodes = worldTree.findAll((node: TreeNode) => {
+  return node.model.id === 'ROOT'
+})
+
+const name_objid = new Map()
+worldTree.walk((node: TreeNode) => {
+  if (
+    node.model.renderView?.speckleType === SpeckleType.Mesh &&
+    node.model.raw?.renderMaterial?.name
+  ) {
+    const typeName = node.model.raw?.renderMaterial?.name
+    if (name_objid.has(typeName)) {
+      name_objid.get(typeName).push(node.model.id)
+    } else {
+      name_objid.set(typeName, [node.model.id])
+    }
+  }
+  return node.model.raw?.renderMaterial?.name
+})
 
 const { project, resourceItems } = useInjectedViewerLoadedResources()
 
-console.log(resourceItems)
-console.log(project.value?.id)
+const latestModelsQueryVariables = computed(
+  (): ProjectLatestModelsQuery => ({
+    projectId: project.value?.id
+  })
+)
+const { result: baseResult } = useQuery(
+  latestModelsQuery,
+  () => latestModelsQueryVariables.value
+)
+const currentRow = ref([])
+const modelSelects = baseResult.value?.project.models.items
+const typeSelectedValue = ref('')
+const modeSelectedValue = ref('')
 
-const currentRow = ref()
-
-const columns = [
-  {
-    title: '配置名称',
-    key: 'snapshotName',
-    dataKey: 'snapshotName',
-    width: 80
-  },
-  {
-    title: '上传人',
-    key: 'userName',
-    dataKey: 'userName',
-    width: 70
-  },
-  {
-    title: '上传时间',
-    key: 'createTime',
-    dataKey: 'createTime',
-    width: 120
+let isRemove = false
+let typeSelectedRvs: NodeRenderView[] = []
+const typeHandleChange = (value: any) => {
+  if (!isRemove) {
+    if (selectRef.value) {
+      selectRef.value.blur()
+    }
+    typeSelectedRvs = []
+    id_rvs_target.clear()
+    console.log('选中的值:', value)
+    for (const name of value) {
+      const objids = name_objid.get(name)
+      for (const objid of objids) {
+        const rvs: NodeRenderView[] = renderTree.getRenderViewsForNodeId(objid)
+        id_rvs_target.set(objid, rvs)
+        typeSelectedRvs.push(...rvs)
+      }
+    }
+    materialData.color = 0x1f87e8
+    materialData.opacity = 1
+    render.setMaterial(typeSelectedRvs, materialData)
+    instance.requestRender()
   }
-  // {
-  //   title: '节点ID',
-  //   key: 'commitId',
-  //   dataKey: 'commitId',
-  //   width: 90
-  // }
-]
-
-const handleCurrentChange = (val: any) => {
-  currentRow.value = val
+  isRemove = false
 }
-
-const getList = async () => {
-  let list = [] as any
-  for (let index = 0; index < resourceItems.value.length; index++) {
-    const resouceID = resourceItems.value[index].versionId as string
-    const res = await getSnapshot({ commitId: resouceID })
-    list = [...list, ...res]
+const typeHandleRemove = (value: any) => {
+  isRemove = true
+  const resetIds = name_objid.get(value)
+  for (const objid of resetIds) {
+    const targetRvs: NodeRenderView[] = renderTree.getRenderViewsForNodeId(objid)
+    const materialObj = id_Material.get(objid)
+    render.setMaterial(targetRvs, materialObj)
   }
-  colorTableData.value = list
+  instance.requestRender()
 }
 
-const setObjectColors = () => {
-  const { colorData, modelData } = currentRow.value
-  const snapshotList = JSON.parse(colorData)
-  const modelDataList = JSON.parse(modelData)
-  // 设置位置快照
-  instance.selection.setObjectPosition(modelDataList)
-  // 设置颜色快照
-  instance.selection.setUserObjectColors(snapshotList)
+const getCollision = () => {
+  materialData.color = 0xdedede
+  materialData.opacity = 0.2
+  render.setMaterial(typeSelectedRvs, materialData)
+  instance.requestRender()
+  boxCheck(id_rvs_target, id_rvs_collidee)
 }
 
-const removeObjectColors = async () => {
-  const { id } = currentRow.value
-  const res = await removeSnapshot({ ids: id })
-  if (res.code === 200) {
-    ElMessage({
-      message: '删除成功',
-      type: 'success'
-    })
-    getList()
-  } else {
-    ElMessage({
-      message: res.msg || '删除失败',
-      type: 'warning'
-    })
+const boxCheck = (
+  target: Map<string, NodeRenderView[]>,
+  collidee: Map<string, NodeRenderView[]>
+) => {
+  const t_Collided = new Set()
+  const c_Collided = new Set()
+  for (const [t_id, t_rvs] of target) {
+    for (const t_rv of t_rvs) {
+      for (const [c_id, c_rvs] of collidee) {
+        if (t_id == c_id) {
+          break
+        }
+        for (const c_rv of c_rvs) {
+          if (
+            t_rv.aabb.intersectsBox(c_rv.aabb) &&
+            !t_rv.aabb.containsBox(c_rv.aabb) &&
+            !c_rv.aabb.containsBox(t_rv.aabb)
+          ) {
+            t_Collided.add(t_rv)
+            c_Collided.add(c_rv)
+          }
+        }
+      }
+    }
   }
+  const render = instance.getRenderer()
+  materialData.color = 0xee0022
+  materialData.opacity = 1
+  render.setMaterial([...t_Collided], materialData)
+  // materialData.color = 0x4cb050
+  // materialData.opacity = 1
+  // render.setMaterial([...c_Collided], materialData)
+  instance.requestRender()
 }
 
-// 重置
-const resetObjectColors = () => {
-  instance.selection.resetColor()
-  instance.selection.clearChangedColorObj()
-  columnColor.value = []
-}
-
-onMounted(async () => {
-  getList()
-})
-//
 interface RuleForm {
-  modle: any[]
-  type: any[]
+  modle: any[] | undefined
+  type: any[] | undefined
   modelName: string | undefined
 }
 const ruleForm = reactive<RuleForm>({
@@ -179,7 +255,7 @@ const ruleForm = reactive<RuleForm>({
   }
 }
 .form-con {
-  padding: 15px 20px;
+  padding: 15px 20px 0px;
 }
 .title {
   display: flex;
@@ -191,5 +267,9 @@ const ruleForm = reactive<RuleForm>({
   padding-bottom: 10px;
   margin-bottom: 15px;
   border-bottom: 1px solid var(--el-border-color);
+}
+.px-1 {
+  padding-left: 15px;
+  padding-right: 15px;
 }
 </style>
