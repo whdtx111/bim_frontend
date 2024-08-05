@@ -15,6 +15,7 @@ import {
   CameraController,
   DiffExtension,
   ExplodeExtension,
+  AxisExplodeExtension,
   MeasurementsExtension,
   SectionOutlines,
   SectionTool,
@@ -25,6 +26,7 @@ import {
   ViewerParams,
   SelectionEvent,
   DiagramModelLinkage,
+  ObjLoader,
   Box3,
   Vector3
 } from '..'
@@ -54,6 +56,7 @@ export class LegacyViewer extends Viewer {
   private measurements: MeasurementsExtension = null
   private filtering: FilteringExtension = null
   private explodeExtension: ExplodeExtension = null
+  private axisExplodeExtension: AxisExplodeExtension = null
   private diffExtension: DiffExtension = null
   public diagramModelLinkage: DiagramModelLinkage = null
   public constructor(
@@ -68,6 +71,7 @@ export class LegacyViewer extends Viewer {
     this.measurements = this.createExtension(MeasurementsExtension)
     this.filtering = this.createExtension(FilteringExtension)
     this.explodeExtension = this.createExtension(ExplodeExtension)
+    this.axisExplodeExtension = this.createExtension(AxisExplodeExtension)
     this.diffExtension = this.createExtension(DiffExtension)
     this.diagramModelLinkage = this.createExtension(DiagramModelLinkage)
 
@@ -363,6 +367,10 @@ export class LegacyViewer extends Viewer {
     this.explodeExtension.setExplode(time)
   }
 
+  public axisExplode(time: number) {
+    this.axisExplodeExtension.setAxisExplode(time)
+  }
+
   public getObjects(id: string): BatchObject[] {
     const nodes = this.tree.findId(id)
     const objects = []
@@ -384,6 +392,7 @@ export class LegacyViewer extends Viewer {
     zoomToObject = true
   ) {
     const loader = new SpeckleLoader(this.tree, url, token, enableCaching)
+    // const loader = new ObjLoader(this.tree, url)
     return this.loadObject(loader, zoomToObject)
   }
 

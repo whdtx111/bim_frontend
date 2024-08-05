@@ -55,7 +55,6 @@ export class SpeckleLoader extends Loader {
     const serverUrl = url.origin
     const streamId = segments[2]
     const objectId = segments[4]
-
     this.loader = new ObjectLoader({
       serverUrl,
       token,
@@ -64,7 +63,6 @@ export class SpeckleLoader extends Loader {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       options: { enableCaching, customLogger: (Logger as any).log }
     })
-
     this.converter = new SpeckleConverter(this.loader, this.tree)
   }
 

@@ -53,6 +53,7 @@ import {
 } from './modules/extensions/FilteringExtension'
 import { Extension } from './modules/extensions/core-extensions/Extension'
 import { ExplodeExtension } from './modules/extensions/ExplodeExtension'
+import { AxisExplodeExtension } from './modules/extensions/AxisExplodeExtension'
 import {
   DiffExtension,
   DiffResult,
@@ -61,6 +62,7 @@ import {
 import { Loader } from './modules/loaders/Loader'
 import { SpeckleLoader } from './modules/loaders/Speckle/SpeckleLoader'
 import { ObjLoader } from './modules/loaders/OBJ/ObjLoader'
+import { GltfLoader } from './modules/loaders/OBJ/GltfLoader'
 import { LegacyViewer } from './modules/LegacyViewer'
 import { SpeckleType } from './modules/loaders/GeometryConverter'
 import Input, { InputEvent } from './modules/input/Input'
@@ -96,10 +98,12 @@ export {
   FilteringExtension,
   CameraControllerEvent,
   ExplodeExtension,
+  AxisExplodeExtension,
   DiffExtension,
   Loader,
   SpeckleLoader,
   ObjLoader,
+  GltfLoader,
   UpdateFlags,
   SpeckleType,
   Input,

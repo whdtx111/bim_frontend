@@ -4,6 +4,7 @@ import { UpdateFlags } from '../..'
 
 export class ExplodeExtension extends Extension {
   private explodeTime = -1
+  private axisExplodeTime = -1
   private explodeRange = 0
 
   public onEarlyUpdate() {

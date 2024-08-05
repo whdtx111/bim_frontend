@@ -155,6 +155,7 @@ export default class SpeckleMesh extends Mesh {
   }
 
   public updateTransformsUniform() {
+    // debugger
     let needsUpdate = false
     if (this.transformStorage === TransformStorage.VERTEX_TEXTURE) {
       for (let k = 0; k < this._batchObjects.length; k++) {

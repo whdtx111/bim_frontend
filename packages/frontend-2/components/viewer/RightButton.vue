@@ -43,6 +43,12 @@ import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
 import { hexToAlpha } from '~~/lib/viewer/helpers/comments'
 import { flashPos } from '~~/lib/vjmap/utils/map'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
+import { MathUtils } from 'three'
+import { TreeNode } from '@speckle/viewer'
+import { NodeRenderView } from '@speckle/viewer'
+import { SpeckleType } from '@speckle/viewer'
+import { ObjLoader } from '@speckle/viewer'
+import { GltfLoader } from '@speckle/viewer'
 
 const tourStage = useTourStageState()
 
@@ -54,7 +60,8 @@ const leftKey = {
   FOCUSOBJECT: 'FOCUSOBJECT',
   RESETOBJECT: 'RESETOBJECT',
   SHOWCOLORPICKER: 'SHOWCOLORPICKER',
-  FOCUSINDWG: 'FOCUSINDWG'
+  COLLISIONDETECTION: 'COLLISIONDETECTION',
+  LOADINGOBJ: 'LOADINGOBJ'
 }
 
 // 右边对象key
@@ -100,6 +107,18 @@ const data = [
   {
     leftTitle: '位置重置',
     leftClick: leftKey.RESETOBJECT,
+    rigTitle: '',
+    rigClick: ''
+  },
+  {
+    leftTitle: '碰撞检测',
+    leftClick: leftKey.COLLISIONDETECTION,
+    rigTitle: '',
+    rigClick: ''
+  },
+  {
+    leftTitle: '加载Obj',
+    leftClick: leftKey.LOADINGOBJ,
     rigTitle: '',
     rigClick: ''
   }
@@ -195,7 +214,112 @@ const isolatedObject = () => {
 const focusObject = () => {
   instance.zoom(ids.value)
 }
+const getLeafNodes = (node: { walk: (arg0: (n: any) => void) => void }) => {
+  const leafNodes: any[] = []
 
+  // Traverse the tree and find leaf nodes
+  node.walk((n: { hasChildren: () => any }) => {
+    if (!n.hasChildren()) {
+      leafNodes.push(n)
+    }
+  })
+
+  return leafNodes
+}
+
+const materialData = {
+  id: MathUtils.generateUUID(),
+  color: 0xdedede,
+  opacity: 1,
+  roughness: 1,
+  metalness: 0,
+  vertexColors: false
+}
+// 碰撞检测
+const collisionDetection = () => {
+  const id_rvs_collidee: Map<string, NodeRenderView[]> = new Map()
+  const id_rvs_target: Map<string, NodeRenderView[]> = new Map()
+  const render = instance.getRenderer()
+  const worldTree = instance.getWorldTree()
+  const renderTree = worldTree.getRenderTree()
+  const filteredNodes = worldTree.findAll((node: TreeNode) => {
+    return node.model.renderView?.speckleType === SpeckleType.Mesh
+  })
+
+  // const testNodes = worldTree.findAll((node: TreeNode) => {
+  //   return node.model.instanced
+  // })
+  // console.log(testNodes)
+  for (const fNode of filteredNodes) {
+    const rvs = renderTree.getRenderViewsForNode(fNode)
+    if (rvs.length !== 0) {
+      id_rvs_collidee.set(fNode.model.id, rvs)
+      materialData.color = 0xdedede
+      materialData.opacity = 0.2
+      render.setMaterial(rvs, materialData)
+    }
+  }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  const targetRvs = renderTree.getRenderViewsForNodeId(ids.value)
+  id_rvs_target.set(ids.value, targetRvs)
+  boxCheck(id_rvs_target, id_rvs_collidee)
+  console.log(instance.getWorldTree())
+  // instance.requestRender()
+}
+const boxCheck = (
+  target: Map<string, NodeRenderView[]>,
+  collidee: Map<string, NodeRenderView[]>
+) => {
+  const t_Collided = new Set()
+  const c_Collided = new Set()
+  for (const [t_id, t_rvs] of target) {
+    for (const t_rv of t_rvs) {
+      for (const [c_id, c_rvs] of collidee) {
+        if (t_id == c_id) {
+          break
+        }
+        for (const c_rv of c_rvs) {
+          if (
+            t_rv.aabb.intersectsBox(c_rv.aabb) &&
+            !t_rv.aabb.containsBox(c_rv.aabb) &&
+            !c_rv.aabb.containsBox(t_rv.aabb)
+          ) {
+            t_Collided.add(t_rv)
+            c_Collided.add(c_rv)
+          }
+        }
+      }
+    }
+  }
+  const render = instance.getRenderer()
+  materialData.color = 0xee0022
+  materialData.opacity = 1
+  render.setMaterial([...t_Collided], materialData)
+  materialData.color = 0x4cb050
+  materialData.opacity = 1
+  render.setMaterial([...c_Collided], materialData)
+  instance.requestRender()
+}
+
+const objModelLoading = () => {
+  // instance.getWorldTree().purge()
+  // const loaderObj = new ObjLoader(
+  //   instance.getWorldTree(),
+  //   'http://localhost:3000/U11.obj',
+  //   ''
+  // )
+  // for (let index = 0; index < 17; index++) {
+  //   // if (index !== 16) {
+  //   //   continue
+  //   // }
+  //   let str = 'http://localhost:3000/nolodGlb/NoLod_' + index + '.glb'
+  //   const loader = new GltfLoader(instance.getWorldTree(), str, '')
+  //   setTimeout(() => {
+  //     instance.loadObject(loader, true)
+  //   }, index * 1000 + 3000)
+  //   /** Load the speckle data */
+  // }
+}
 // 左边按钮公共事件
 const leftClick = (key: string) => {
   switch (key) {
@@ -204,6 +328,12 @@ const leftClick = (key: string) => {
       break
     case leftKey.ISOLATEFOBJECT:
       isolatedObject()
+      break
+    case leftKey.COLLISIONDETECTION:
+      collisionDetection()
+      break
+    case leftKey.LOADINGOBJ:
+      objModelLoading()
       break
     case leftKey.SHOWCOLORPICKER:
       showColorpicker()

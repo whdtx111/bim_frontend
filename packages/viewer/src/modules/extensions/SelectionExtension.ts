@@ -205,9 +205,35 @@ export class SelectionExtension extends Extension {
     }
     if (selection.multiple) {
       this.selectedNodes.push(selectNode)
+    }
+
+    //修改父子节点关联逻辑
+    if (selectNode.hasChildren() && !selectNode.model.renderView) {
+      const nodes = []
+      for (const cnode of selectNode.children) {
+        const rv = cnode.model.renderView
+        if (rv && rv.aabb && rv.aabb.distanceToPoint(selection.hits[0].point) < 0.15) {
+          nodes.push(cnode)
+        }
+      }
+      if (nodes.length == 0) {
+        this.selectedNodes = [selectNode.children[0]]
+      } else {
+        this.selectedNodes = nodes
+      }
+
+      // // selectNode.children[0].children = []
+      // // selectNode.children[0].atomic = true
+      // this.selectedNodes = [selectNode.children[0]]
+      // // const selectNodess = this.getAllChildren(selectNode)
+      // // for (const node of selectNodess) {
+      // //   this.selectedNodes.push(node)
+      // // }
     } else {
       this.selectedNodes = [selectNode]
     }
+
+    console.log(selectNode)
 
     const rvsNodes = this.viewer
       .getWorldTree()
@@ -215,12 +241,13 @@ export class SelectionExtension extends Extension {
       .getRenderViewNodesForNode(this.selectedNodes[0], this.selectedNodes[0])
       .map((rvNode) => rvNode.model.renderView)
     const _material = this.viewer.getRenderer().getMaterial(rvsNodes[0])
+    console.log(rvsNodes)
 
     this.selectObjColor = {
       color: this.rgbFromFractionToHex((_material as any).color),
       opacity: _material.opacity
     }
-    console.log(_material)
+    // console.log(_material)
 
     // console.log(this.selectObjColor)
     // console.log(rvsNodes, this.selectedNodes)

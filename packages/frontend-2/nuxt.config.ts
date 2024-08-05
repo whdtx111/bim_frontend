@@ -187,7 +187,8 @@ export default defineNuxtConfig({
       '@vueuse/core',
       '@vueuse/shared',
       '@speckle/ui-components',
-      /prosemirror.*/
+      /prosemirror.*/,
+      'three'
     ]
   },
   hooks: {

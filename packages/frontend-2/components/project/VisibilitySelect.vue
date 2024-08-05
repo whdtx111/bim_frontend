@@ -20,7 +20,9 @@
     <template #option="{ item }">
       <div class="flex flex-col">
         <div class="label">{{ item.title }}</div>
-        <div class="label label--light text-foreground-2 text-xs">{{ item.description }}</div>
+        <div class="label label--light text-foreground-2 text-xs">
+          {{ item.description }}
+        </div>
       </div>
     </template>
   </FormSelectBase>
@@ -45,11 +47,11 @@ const items = ref<
     { id: ProjectVisibility; description: string; title: string }
   >
 >({
-  [ProjectVisibility.Public]: {
-    id: ProjectVisibility.Public,
-    description: '项目将对所有人可见',
-    title: '可发现的'
-  },
+  // [ProjectVisibility.Public]: {
+  //   id: ProjectVisibility.Public,
+  //   description: '项目将对所有人可见',
+  //   title: '可发现的'
+  // },
   [ProjectVisibility.Unlisted]: {
     id: ProjectVisibility.Unlisted,
     description: '任何有链接的人都能看到',

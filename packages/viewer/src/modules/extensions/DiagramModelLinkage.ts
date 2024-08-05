@@ -805,6 +805,8 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   }
 
   public recevieV2ToZoom(receivePoint) {
+    console.log('vj传过来的坐标', receivePoint)
+
     const point = new Vector2(receivePoint.x, receivePoint.y)
     point.copy(
       new Vector2(
@@ -841,6 +843,8 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     const t = 0.1
     const _origin = new Vector3()
     _origin.copy(newPointV3).lerp(_cameraPosition, t)
+    console.log('转换过来的坐标', _origin, newPointV3)
+
     this.cameraProvider.controls.setLookAt(
       _origin.x,
       _origin.y,
@@ -874,10 +878,6 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       y: (pointA.y + pointB.y) / 2
     }
   }
-
-  //   createDrawing(width,height){
-
-  //   }
 
   public transformCameraPositionToV2() {
     if (!this.recordTransfrom) return

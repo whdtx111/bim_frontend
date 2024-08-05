@@ -1,16 +1,16 @@
 <template>
   <ElDialog
     v-model="getVisible"
+    v-loading="loading"
     append-to-body
     title="保存模型快照数据"
     width="350px"
     align-center
     @close="closeDialog"
     @open="getList"
-    v-loading="loading"
   >
-    <el-form ref="formRef" :model="formData" label-width="110px">
-      <el-form-item
+    <ElForm ref="formRef" :model="formData" label-width="110px">
+      <ElFormItem
         label="保存快照名称："
         :rules="[
           {
@@ -20,13 +20,13 @@
           }
         ]"
       >
-        <el-input v-model="formData.name" />
-      </el-form-item>
-    </el-form>
+        <ElInput v-model="formData.name" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="closeDialog">取消</el-button>
-        <el-button type="primary" @click="submitForm(formRef)">确定</el-button>
+        <ElButton @click="closeDialog">取消</ElButton>
+        <ElButton type="primary" @click="submitForm(formRef)">确定</ElButton>
       </div>
     </template>
   </ElDialog>
@@ -64,8 +64,8 @@ interface TFormData {
   name: string
 }
 const formRef = ref<FormInstance>()
-let formData = ref({}) as Ref<TFormData>
-let loading = ref(false)
+const formData = ref({}) as Ref<TFormData>
+const loading = ref(false)
 const echartGroup = ref()
 
 const emit = defineEmits<{
@@ -87,24 +87,23 @@ const closeDialog = () => {
 const setSnapshotDetail = async (formData: TFormData) => {
   const { name } = formData
   const getChangedColorObj = instance.selection.getChangedColorObj()
-  
+
   const getResetObject = instance.selection.getResetObject()
 
-  if (getChangedColorObj.length < 0 && getResetObject.length < 0) {
+  if (getChangedColorObj.length <= 0 && getResetObject.length <= 0) {
     ElMessage({
       message: '未检测模型更改数据，请更改再保存快照',
       type: 'warning'
     })
     return
   }
-   const snapshotList = getChangedColorObj.map((item: any)=>{
+  const snapshotList = getChangedColorObj.map((item: any) => {
     return {
       objectIds: [item.objectId],
       color: item.color,
       alpha: item.alpha
     }
-   })
-
+  })
   for (let index = 0; index < resourceItems.value.length; index++) {
     const resouceID = resourceItems.value[index].versionId as string
     const res = await setSnapshot({

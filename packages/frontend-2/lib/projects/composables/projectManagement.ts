@@ -115,7 +115,7 @@ export function useCreateProject() {
     } else {
       triggerNotification({
         type: ToastNotificationType.Success,
-        title: '项目创建生工'
+        title: '项目创建成功'
       })
     }
 
