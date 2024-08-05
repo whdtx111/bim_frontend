@@ -249,7 +249,7 @@ let originData: Tree[] = []
 watch(
   () => store.templateSelect,
   (newVal, oldVal) => {
-    if (newVal.id !== oldVal.id) {
+    if (newVal?.id !== oldVal?.id) {
       emit.emit(MessageType.REFRESH_TEMPLATE_TABLE)
     }
   }
@@ -486,7 +486,7 @@ const handleSetTemplateState = (originData : any,tree : any) => {
   if(id){
     store.$patch((state : any) => {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      state.templateSelect = originData.find((item : any)=>item.id === id)
+      state.templateSelect = originData.find((item : any)=>item.id === id) ?? {}
     })
     nextTick(()=>{
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument

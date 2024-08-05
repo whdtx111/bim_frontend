@@ -824,7 +824,7 @@ const classSubmit = (val: any) => {
 }
 
 const isCreate = computed(() =>
-  appStore.templateSelect.type !== 'template'
+  appStore.templateSelect?.type !== 'template'
 )
 
 // 表头

@@ -95,9 +95,9 @@
               <span class="head-title">类别映射</span>
               <span class="head-extra">
                 <ElSelect
-                  v-model="form.categoryMap" placeholder="选择一个类别" clearable filterable class="!w-[140px]" disabled>
+                  v-model="form.group" placeholder="选择一个类别" clearable filterable class="!w-[140px]" disabled>
                   <ElOption
-                    v-for="{value,label} in select.categoryMap"
+                    v-for="{value,label} in select.group"
                     :key="value"
                     :label="label"
                     :value="value"
@@ -110,7 +110,7 @@
               <span class="search-title">筛选</span>
               <span class="search-category flex-1 pl-4">
                 <ElInput
-                  v-model="form.categorySearch" placeholder="搜索名称" clearable :prefix-icon="Search" @input = "handleCategorySearch"/>
+                  v-model="form.groupSearch" placeholder="搜索名称" clearable :prefix-icon="Search" @input = "handleGroupSearch"/>
             </span>
             </section>
 
@@ -130,9 +130,9 @@
                       v-model="checkbox.checked"
                       @change="handleCheckedChange"
                     >
-                      <div v-for="({label,value}) in checkbox.list" :key="value">
-                        <ElCheckbox :label="label" :value="value" size="default">
-                          {{ label }}
+                      <div v-for="({nameCh,nameEn}) in checkbox.list" :key="nameEn">
+                        <ElCheckbox :label="nameCh" :value="nameEn" size="default">
+                          {{ nameCh }}
                         </ElCheckbox>
                       </div>
 
@@ -167,8 +167,8 @@ const appStore = useAppStore()
 const select : any = computed(()=>{
   return {
     ...appStore.dictSelect,
-    categoryMap : [
-      {value : 'Revit',label : 'Revit'}
+    group : [
+      {value : 'revit',label : 'Revit'}
     ]
   }
 })
@@ -188,9 +188,8 @@ const form = ref({
   lod: '',
   parameters: '',
   revitParameters: '',
-  category: '',
-  categoryMap : 'Revit',
-  categorySearch : '',
+  group : 'revit',
+  groupSearch : '',
 })
 const rules = ref({
   name: [
@@ -227,8 +226,10 @@ const handleResetForm = () => {
 }
 
 const handleConfirm = async () => {
+  const {checked} = unref(checkbox)
   const params = {
-    ...unref(form)
+    ...unref(form),
+    category : checked.join(',')
   }
   const {success} = await fetchService.post('/sp/library/addLibrary.do',params) as any
   if(success){
@@ -261,10 +262,10 @@ const handleCheckedChange = (value: string[]) => {
   }
 }
 
-const handleCategorySearch = (value : string) => {
+const handleGroupSearch = (value : string) => {
   const {listClone} = unref(checkbox)
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  const list = listClone.filter((item : string) =>item?.label.toUpperCase()?.includes(value.toUpperCase()))
+  const list = listClone.filter((item : string) =>item?.nameCh.toUpperCase()?.includes(value.toUpperCase()))
   checkbox.value = {
     ...unref(checkbox),
     list : value ? list : listClone
@@ -272,18 +273,11 @@ const handleCategorySearch = (value : string) => {
 }
 
 const handleGetAllCategory = async () => {
-  const {success, data} = await fetchService.get('/sp/library/getAllLibrary.do') as any
-  const list = [
-    {label: '风管系统', value: '风管系统'},
-    {label: '阵列', value: '阵列'},
-    {label: '结构钢筋', value: '结构钢筋'},
-    {label: '结构柱', value: '结构柱'},
-    {label: '结构载荷工况', value: '结构载荷工况'},
-    {label: '管道系统', value: '管道系统'},
-    {label: '分析节点', value: '分析节点'},
-    {label: '分析面板', value: '分析面板'},
-    {label: '结构区域钢筋', value: '结构区域钢筋'},
-  ]
+  const {group} = unref(form)
+  const params = {
+    group
+  }
+  const {success, data : list} = await fetchService.get('/sp/library/getRevitRefsByGroup.do',params) as any
   if (success) {
     checkbox.value = {
       ...unref(checkbox),
