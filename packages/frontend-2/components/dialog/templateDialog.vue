@@ -442,10 +442,7 @@ const submitForm = async () => {
   if (res.code === 200) {
     const id = res?.msg.split(':')[1].trim()
     store.templateId = id
-    store.templateSelect = {
-      ...store.templateSelect,
-      id
-    }
+    store.templateSelect = {id}
     active.value++
     await nextTick(async () => {
       await templateModelEntityTreeRef.value.getList()
