@@ -6,7 +6,7 @@ import { APP_ID_KEY } from './keys'
 import vjmap, { GeoPoint } from 'vjmap'
 import { editDwg } from '~~/lib/auth/services/model'
 
-export const defaultServiceUrl = 'http://10.5.57.10:27660/api/v1'
+export const defaultServiceUrl = window.location.origin + '/api/v1'
 export const defaultAccessToken =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJRCI6MiwiVXNlcm5hbWUiOiJhZG1pbjEiLCJOaWNrTmFtZSI6ImFkbWluMSIsIkF1dGhvcml0eUlkIjoiYWRtaW4iLCJCdWZmZXJUaW1lIjo4NjQwMCwiZXhwIjo0ODEzMjE0NjY1LCJpc3MiOiJ2am1hcCIsIm5iZiI6MTY1OTYxMzY2NX0.h4AVDu_zLdOzw69UEBt4p0hE0HTQSiKNGLANJpcLbVw'
 

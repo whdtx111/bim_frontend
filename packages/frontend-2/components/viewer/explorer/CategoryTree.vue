@@ -103,7 +103,7 @@ import { isNonNullable } from '~~/lib/common/helpers/utils'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 
 const {
-  public: { NUXT_PUBLIC_API_WBE }
+  public: { SMARTLINK_API_JAVA }
 } = useRuntimeConfig()
 
 const {

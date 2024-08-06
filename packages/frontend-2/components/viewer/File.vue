@@ -42,9 +42,6 @@ const props = defineProps<{
 
 const fetchService = new FetchService()
 
-const {
-  public: { NUXT_PUBLIC_API_DOCUMENT }
-} = useRuntimeConfig()
 const filePath = ref('')
 const fileId = computed(() => props.fileId)
 
@@ -54,7 +51,9 @@ const fileUrlComputed = computed(() => {
   const reg = /(?<=https?:\/\/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d{1,5})(\/[\s\S]*?)$/g
   const title = filePath.value.match(reg)?.[0] || ''
   const key = (Math.floor(Math.random() * 100000) + '').padEnd(5, '0')
-  const res = `${NUXT_PUBLIC_API_DOCUMENT}/view/mav?viewParam=common/viewOffice__userId=-1__userName=%E4%B9%8C%E9%B8%A6__url=${filePath.value}__title=${title}__key=${key}__mode=view`
+
+  const res = `${window.location.origin}/view/mav?viewParam=common/viewOffice__userId=-1__userName=%E4%B9%8C%E9%B8%A6__url=${filePath.value}__title=${title}__key=${key}__mode=view`
+  console.log('iframe url:', res)
   return res
 })
 

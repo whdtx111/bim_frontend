@@ -52,7 +52,7 @@ spec:
         env: 
           - name: FILE_SIZE_LIMIT_MB
             value: {{ .Values.file_size_limit_mb | quote }}
-          - name: NUXT_PUBLIC_API_ORIGIN
+          - name: SMARTLINK_API_NODE
             value: {{ .Values.ssl_canonical_url | ternary (printf "https://%s" .Values.domain) (printf "http://%s" .Values.domain) }}
           - name: NUXT_PUBLIC_MIXPANEL_TOKEN_ID
             value: {{ .Values.analytics.mixpanel_token_id }}

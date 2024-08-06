@@ -18,7 +18,7 @@ export function useFileImport(params: {
 }) {
   const { projectId, modelName, userId, streamId } = params
   const {
-    public: { NUXT_PUBLIC_API_WBE }
+    public: { SMARTLINK_API_JAVA }
   } = useRuntimeConfig()
 
   // const { maxSizeInBytes } = useServerFileUploadLimit()
@@ -89,7 +89,7 @@ export function useFileImport(params: {
       debugger
       // 使用 fetch 发送文件
       let ip = '127.0.0.1'
-      fetch(NUXT_PUBLIC_API_WBE + '/sp/revit/revitSlb.do', {
+      fetch(SMARTLINK_API_JAVA + '/sp/revit/revitSlb.do', {
         method: 'POST',
         body: formData,
         headers
@@ -148,7 +148,7 @@ export function useFileImport(params: {
   }
 
   function checkProgress(upload, ip: string) {
-    fetch(NUXT_PUBLIC_API_WBE + '/sp/revit/getProgress.do?ip=' + ip)
+    fetch(SMARTLINK_API_JAVA + '/sp/revit/getProgress.do?ip=' + ip)
       .then((response) => {
         return response.json()
       })

@@ -1,9 +1,9 @@
-import axios from "axios";
-import QS from "qs";
+import axios from 'axios'
+import QS from 'qs'
 import md5 from '~~/lib/common/helpers/md5'
 
 const {
-      public: { NUXT_PUBLIC_API_WBE }
+  public: { SMARTLINK_API_JAVA }
 } = useRuntimeConfig()
 
 function getHeaders() {
@@ -22,14 +22,14 @@ function getHeaders() {
 }
 
 const service = axios.create({
-    baseURL: NUXT_PUBLIC_API_WBE,
-    timeout: 5 * 1000,
-    headers: getHeaders()
+  baseURL: SMARTLINK_API_JAVA,
+  timeout: 5 * 1000,
+  headers: getHeaders()
 })
 
 // request interceptor
 service.interceptors.request.use(
-  config => {
+  (config) => {
     // do something before request is sent
 
     // if (store.getters.token) {
@@ -40,7 +40,7 @@ service.interceptors.request.use(
     // }
     return config
   },
-  error => {
+  (error) => {
     // do something with request error
     console.log(error) // for debug
     return Promise.reject(error)
@@ -52,30 +52,30 @@ service.interceptors.response.use(
   /**
    * If you want to get http information such as headers or status
    * Please return  response => response
-  */
+   */
 
   /**
    * Determine the request status by custom code
    * Here is just an example
    * You can also judge the status by HTTP Status Code
    */
-  response => {
+  (response) => {
     const res = response.data
 
     // if the custom code is not 20000, it is judged as an error.
     if (res.code !== 200) {
-    //   Message({
-    //     message: res.msg || 'Error',
-    //     type: 'error',
-    //     duration: 5 * 1000
-    //   })
+      //   Message({
+      //     message: res.msg || 'Error',
+      //     type: 'error',
+      //     duration: 5 * 1000
+      //   })
 
       return Promise.reject(new Error(res.msg || 'Error'))
     } else {
       return res
     }
   },
-  error => {
+  (error) => {
     console.log('err' + error) // for debug
     ElMessage({
       message: error.msg,
@@ -86,4 +86,4 @@ service.interceptors.response.use(
   }
 )
 
-export default service;
+export default service

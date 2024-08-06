@@ -208,7 +208,7 @@ export function useProjectVersionUpdateTracking(
             type: ToastNotificationType.Info,
             title: '一个新的版本创建成功!',
             cta: {
-              title: 'View Version',
+              title: '查看版本',
               url: modelRoute(
                 unref(projectId),
                 SpeckleViewer.ViewerRoute.resourceBuilder()
