@@ -60,7 +60,7 @@ export default defineNuxtConfig({
       serverName: 'UNDEFINED',
       SMARTLINK_API_JAVA: '/wbe',
       SMARTLINK_API_BFF: '/bff',
-      SMARTLINK_API_DOC: SMARTLINK_API_DOC || '/'
+      SMARTLINK_API_DOC
     }
   },
   alias: {
@@ -115,11 +115,6 @@ export default defineNuxtConfig({
           target: SMARTLINK_API_BFF,
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/bff/, '')
-        },
-        '/view/mav': {
-          target: SMARTLINK_API_DOC,
-          changeOrigin: true
-          // rewrite: (path) => path.replace(/^\/onlyofficeIframe/, '')
         }
         // 可以添加更多的代理规则
       },

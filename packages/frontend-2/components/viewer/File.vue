@@ -39,6 +39,9 @@ const props = defineProps<{
   fileId: string
   rightWidth: number
 }>()
+const {
+  public: { SMARTLINK_API_JAVA }
+} = useRuntimeConfig()
 
 const fetchService = new FetchService()
 
@@ -52,7 +55,7 @@ const fileUrlComputed = computed(() => {
   const title = filePath.value.match(reg)?.[0] || ''
   const key = (Math.floor(Math.random() * 100000) + '').padEnd(5, '0')
 
-  const res = `${window.location.origin}/view/mav?viewParam=common/viewOffice__userId=-1__userName=%E4%B9%8C%E9%B8%A6__url=${filePath.value}__title=${title}__key=${key}__mode=view`
+  const res = `${SMARTLINK_API_JAVA}/view/mav?viewParam=common/viewOffice__userId=-1__userName=%E4%B9%8C%E9%B8%A6__url=${filePath.value}__title=${title}__key=${key}__mode=view`
   console.log('iframe url:', res)
   return res
 })
