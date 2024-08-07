@@ -18,7 +18,7 @@
             multiple
             v-model="modeSelectedValue"
             placeholder="模型"
-            @change="handleChange"
+            @change="modelhandleChange"
           >
             <el-option
               v-for="item in modelSelects"
@@ -286,6 +286,8 @@ const ruleForm = reactive<RuleForm>({
   type: [],
   modelName: project.value?.name
 })
+
+const modelhandleChange = () => {}
 </script>
 
 <style scoped lang="scss">
