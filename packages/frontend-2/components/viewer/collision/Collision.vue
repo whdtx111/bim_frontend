@@ -55,16 +55,17 @@
     </div>
     <div class="flex flex-col px-1">
       <el-table
-        :data="colorTableData"
+        :data="tableData"
         style="width: 100%"
         empty-text="暂无数据"
         size="small"
         :show-overflow-tooltip="true"
         highlight-current-row
+        @row-click="zoomToRow"
       >
-        <el-table-column type="selection" />
-        <el-table-column property="address" label="碰撞者" show-overflow-tooltip />
-        <el-table-column property="address" label="目标" />
+        <!-- <el-table-column type="selection" width="55" /> -->
+        <el-table-column prop="tid" label="targetID" show-overflow-tooltip />
+        <el-table-column prop="cid" label="CollisionID" show-overflow-tooltip />
       </el-table>
     </div>
     <div class="collbutton">
@@ -88,9 +89,6 @@ import { MathUtils } from 'three'
 import { ElSelect, ElOption } from 'element-plus'
 const selectRef = ref<typeof ElSelect | null>(null)
 const { instance } = useInjectedViewer()
-const {
-  ui: { colorTableData, columnColor }
-} = useInjectedViewerState()
 const worldTree = instance.getWorldTree()
 const renderTree = worldTree.getRenderTree()
 const render = instance.getRenderer()
@@ -199,12 +197,22 @@ const getCollision = () => {
   boxCheck(id_rvs_target, id_rvs_collidee)
 }
 
+const zoomToRow = (row: any) => {
+  instance.zoom([row.tid, row.cid])
+}
+
+// const zoomToCell = (row: any, column: any) => {
+//   instance.zoom([row.tid, row.cid])
+// }
+
 const boxCheck = (
   target: Map<string, NodeRenderView[]>,
   collidee: Map<string, NodeRenderView[]>
 ) => {
-  const t_Collided = new Set()
-  const c_Collided = new Set()
+  tableData.value = []
+  const t_Collided: Set<NodeRenderView> = new Set()
+  const c_Collided: Set<NodeRenderView> = new Set()
+  const tid_cid: Map<string, Set<string>> = new Map()
   for (const [t_id, t_rvs] of target) {
     for (const t_rv of t_rvs) {
       for (const [c_id, c_rvs] of collidee) {
@@ -219,6 +227,13 @@ const boxCheck = (
           ) {
             t_Collided.add(t_rv)
             c_Collided.add(c_rv)
+            if (tid_cid.has(t_rv._renderData.id)) {
+              tid_cid.get(t_rv._renderData.id)?.add(c_rv._renderData.id)
+            } else {
+              let cset: Set<string> = new Set()
+              cset.add(c_rv._renderData.id)
+              tid_cid.set(t_rv._renderData.id, cset)
+            }
           }
         }
       }
@@ -228,11 +243,38 @@ const boxCheck = (
   materialData.color = 0xee0022
   materialData.opacity = 1
   render.setMaterial([...t_Collided], materialData)
-  // materialData.color = 0x4cb050
-  // materialData.opacity = 1
-  // render.setMaterial([...c_Collided], materialData)
+  materialData.color = 0x4cb050
+  materialData.opacity = 1
+  render.setMaterial([...c_Collided], materialData)
   instance.requestRender()
+  //id匹配id模式
+  for (const [tid, cids] of tid_cid) {
+    for (const cid of cids) {
+      const obj = {
+        tid: tid,
+        cid: cid
+      }
+      tableData.value.push(obj)
+    }
+  }
+
+  // id匹配类型模式
+  // for (const rvs of t_Collided) {
+  //   for (const [name, objids] of name_objid) {
+  //     for (const rvid of objids) {
+  //       if (rvs._renderData.id === rvid) {
+  //         const obj = {
+  //           oid: rvs._renderData.id,
+  //           oname: name
+  //         }
+  //         tableData.value.push(obj)
+  //       }
+  //     }
+  //   }
+  // }
 }
+
+let tableData = ref([])
 
 interface RuleForm {
   modle: any[] | undefined
@@ -271,5 +313,8 @@ const ruleForm = reactive<RuleForm>({
 .px-1 {
   padding-left: 15px;
   padding-right: 15px;
+}
+.collbutton {
+  padding: 7px 16px 7px 197px;
 }
 </style>
