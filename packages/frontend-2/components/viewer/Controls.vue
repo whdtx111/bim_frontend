@@ -528,6 +528,8 @@ const toggleActiveControl = (control: ActiveControl) => {
   }
   activeControl.value = type
   isMeasure.value = false
+  instance.getRenderer().resetMaterials()
+  instance.requestRender()
 }
 
 const copyUrl = () => {
