@@ -1,5 +1,5 @@
 <template>
-  <ViewerLayoutPanel @close="$emit('close')">
+  <ViewerLayoutPanel @close="reset">
     <template #actions>
       <div class="clearfix">
         <span>碰撞检测</span>
@@ -22,9 +22,9 @@
           >
             <el-option
               v-for="item in modelSelects"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
+              :key="item.model.id"
+              :label="item.model.name"
+              :value="item.model.id"
             />
           </el-select>
         </el-form-item>
@@ -87,6 +87,11 @@ import { NodeRenderView } from '@speckle/viewer'
 import { SpeckleType } from '@speckle/viewer'
 import { MathUtils } from 'three'
 import { ElSelect, ElOption } from 'element-plus'
+
+const { modelsAndVersionIds } = useInjectedViewerLoadedResources()
+const modelSelects = ref(modelsAndVersionIds.value)
+console.log(modelsAndVersionIds.value)
+
 const selectRef = ref<typeof ElSelect | null>(null)
 const { instance } = useInjectedViewer()
 const worldTree = instance.getWorldTree()
@@ -109,8 +114,10 @@ const materialData = {
 for (const meshnode of meshNodes) {
   const rvs: NodeRenderView[] = renderTree.getRenderViewsForNode(meshnode)
   id_rvs_collidee.set(meshnode.model.id, rvs)
-  const material = render.getMaterial(rvs[0])
-  id_Material.set(meshnode.model.id, material)
+  for (const rv of rvs) {
+    const material = render.getMaterial(rv)
+    id_Material.set(rv.batchId, material)
+  }
   materialData.color = 0xdedede
   materialData.opacity = 0.2
   render.setMaterial(rvs, materialData)
@@ -137,19 +144,6 @@ worldTree.walk((node: TreeNode) => {
   return node.model.raw?.renderMaterial?.name
 })
 
-const { project, resourceItems } = useInjectedViewerLoadedResources()
-
-const latestModelsQueryVariables = computed(
-  (): ProjectLatestModelsQuery => ({
-    projectId: project.value?.id
-  })
-)
-const { result: baseResult } = useQuery(
-  latestModelsQuery,
-  () => latestModelsQueryVariables.value
-)
-const currentRow = ref([])
-const modelSelects = baseResult.value?.project.models.items
 const typeSelectedValue = ref('')
 const modeSelectedValue = ref('')
 
@@ -183,8 +177,10 @@ const typeHandleRemove = (value: any) => {
   const resetIds = name_objid.get(value)
   for (const objid of resetIds) {
     const targetRvs: NodeRenderView[] = renderTree.getRenderViewsForNodeId(objid)
-    const materialObj = id_Material.get(objid)
-    render.setMaterial(targetRvs, materialObj)
+    for (const trv of targetRvs) {
+      const materialObj = id_Material.get(trv.batchId)
+      render.setMaterial([trv], materialObj)
+    }
   }
   instance.requestRender()
 }
@@ -199,6 +195,11 @@ const getCollision = () => {
 
 const zoomToRow = (row: any) => {
   instance.zoom([row.tid, row.cid])
+}
+
+const reset = () => {
+  render.resetMaterials()
+  instance.requestRender()
 }
 
 // const zoomToCell = (row: any, column: any) => {
@@ -276,18 +277,9 @@ const boxCheck = (
 
 let tableData = ref([])
 
-interface RuleForm {
-  modle: any[] | undefined
-  type: any[] | undefined
-  modelName: string | undefined
+const modelhandleChange = (value: any) => {
+  console.log(value)
 }
-const ruleForm = reactive<RuleForm>({
-  modle: [],
-  type: [],
-  modelName: project.value?.name
-})
-
-const modelhandleChange = () => {}
 </script>
 
 <style scoped lang="scss">
