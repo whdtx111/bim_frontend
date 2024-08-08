@@ -5,46 +5,46 @@
         <ElForm :inline="true" :model="filterParams" class="form-inline" size="default">
           <ElButton text icon="Filter" @click="loadTableData">筛选</ElButton>
           <ElDivider direction="vertical"></ElDivider>
-          <el-form-item label="类型">
-            <el-select v-model="filterParams.sort" placeholder="请选择" clearable>
-              <el-option
+          <ElFormItem label="类型">
+            <ElSelect v-model="filterParams.sort" placeholder="请选择" clearable>
+              <ElOption
                 v-for="sort in sortList"
                 :label="sort.label"
                 :value="sort.value"
                 :index="sort.value"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="来源">
-            <el-select v-model="filterParams.source" placeholder="请选择" clearable>
-              <el-option
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="来源">
+            <ElSelect v-model="filterParams.source" placeholder="请选择" clearable>
+              <ElOption
                 v-for="source in sourceList"
                 :label="source.label"
                 :value="source.value"
                 :index="source.value"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="状态">
-            <el-select v-model="filterParams.status" placeholder="请选择" clearable>
-              <el-option
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="状态">
+            <ElSelect v-model="filterParams.status" placeholder="请选择" clearable>
+              <ElOption
                 v-for="status in statusList"
                 :label="status.label"
                 :value="status.value"
                 :index="status.value"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="类型">
-            <el-select v-model="filterParams.sort" placeholder="请选择" clearable>
-              <el-option
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="类型">
+            <ElSelect v-model="filterParams.sort" placeholder="请选择" clearable>
+              <ElOption
                 v-for="sort in sortList"
                 :label="sort.label"
                 :value="sort.value"
                 :index="sort.value"
               />
-            </el-select>
-          </el-form-item>
+            </ElSelect>
+          </ElFormItem>
         </ElForm>
       </div>
       <div class="operation-area">
@@ -60,11 +60,18 @@
         </ElInput>
         <ElDivider direction="vertical"></ElDivider>
         <ElButton icon="UploadFilled" size="default">上传</ElButton>
-        <ElButton icon="CirclePlus" type="primary" size="default">新增EBS字典</ElButton>
+        <ElButton
+          icon="CirclePlus"
+          type="primary"
+          size="default"
+          @click="visiable = true"
+        >
+          新增EBS字典
+        </ElButton>
       </div>
     </div>
     <div class="table-content">
-      <ElTable :data="tableData">
+      <ElTable :data="tableData" border>
         <ElTableColumn label="单位工程名称" width="250" prop="name">
           <template #default="scope">
             <div class="name-content">
@@ -104,12 +111,66 @@
         </ElTableColumn>
       </ElTable>
     </div>
+    <div class="table-footer">
+      <ElPagination
+        v-model:current-page="pagination.currentPage"
+        v-model:page-size="pagination.pageSize"
+        :page-sizes="pagination.pageSizes"
+        size="default"
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="pagination.total"
+        @size-change="loadTableData"
+        @current-change="loadTableData"
+      />
+    </div>
   </div>
+  <ElDialog v-model="visiable" title="Shipping address" width="500">
+    <ElForm :model="currentEbsItem" size="default" label-width="auto" :rules="rules">
+      <ElFormItem label="单位工程名称" prop="projectName">
+        <ElInput v-model="currentEbsItem.projectName" />
+      </ElFormItem>
+      <ElFormItem label="编码" prop="code">
+        <ElInput v-model="currentEbsItem.code" />
+      </ElFormItem>
+      <ElFormItem label="类型" prop="sort">
+        <ElSelect v-model="currentEbsItem.sort" placeholder="请选择">
+          <ElOption
+            v-for="sort in sortList"
+            :label="sort.label"
+            :value="sort.value"
+          ></ElOption>
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="创建人" prop="creator">
+        <ElInput v-model="currentEbsItem.creator" />
+      </ElFormItem>
+      <ElFormItem label="权限" prop="auth">
+        <ElSelect v-model="currentEbsItem.auth" placeholder="请选择">
+          <ElOption
+            v-for="auth in authList"
+            :label="auth.label"
+            :value="auth.value"
+          ></ElOption>
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="currentEbsItem.remark" type="textarea" :rows="2" />
+      </ElFormItem>
+    </ElForm>
+    <template #footer>
+      <div class="dialog-footer">
+        <ElButton @click="visiable = false">Cancel</ElButton>
+        <ElButton type="primary" @click="visiable = false">Confirm</ElButton>
+      </div>
+    </template>
+  </ElDialog>
 </template>
 <script setup lang="ts">
 import {
   ElTable,
+  ElTableColumn,
   ElSelect,
+  ElOption,
   ElInput,
   ElDialog,
   ElButton,
@@ -117,8 +178,10 @@ import {
   ElFormItem,
   ElIcon,
   ElDivider,
-  ElTag
+  ElTag,
+  ElPagination
 } from 'element-plus'
+import type { FormRules } from 'element-plus'
 interface filterCondition {
   nameOrCode?: string
   sort?: string
@@ -140,28 +203,60 @@ interface EbsItem {
   sort: string
   auth: string
   status: string
-  creator: string
   source: string
+  creator?: string
+  remark?: string
 }
 
-const { ElTableColumn } = ElTable
+interface Pagination {
+  currentPage: number
+  pageSize: number
+  pageSizes: Array<number>
+  total: number
+}
+
 const filterParams: filterCondition = {}
 const tableData = ref<Array<EbsItem>>([])
 const sortList = ref<Array<EbsStatus>>([])
 const sourceList = ref<Array<EbsStatus>>([])
 const statusList = ref<Array<EbsStatus>>([])
 const authList = ref<Array<EbsStatus>>([])
+const currentEbsItem = reactive<EbsItem>({
+  projectName: '',
+  code: '',
+  sort: '',
+  auth: '',
+  status: '',
+  source: '',
+  remark: ''
+})
+const visiable = ref<boolean>(false)
+const pagination = ref<Pagination>({
+  currentPage: 1,
+  pageSize: 20,
+  pageSizes: [20, 50, 100],
+  total: 0
+})
 const loadTableData = () => {}
-
+const rules = reactive<FormRules<EbsItem>>({
+  projectName: [{ required: true, trigger: 'change', message: '请输入' }],
+  code: [{ required: true, trigger: 'change', message: '请输入' }],
+  sort: [{ required: true, trigger: 'change', message: '请输入' }],
+  auth: [{ required: true, trigger: 'change', message: '请输入' }],
+  source: [{ required: true, trigger: 'change', message: '请输入' }],
+  creator: [{ required: true, trigger: 'change', message: '请输入' }]
+})
 onMounted(() => {})
 </script>
 <style lang="scss" scoped>
 .ebs-table {
   padding: 12px 0;
+  height: 100%;
   .table-header {
     display: flex;
     justify-content: space-between;
-    line-height: 32px;
+    height: 32px;
+    margin-bottom: 12px;
 
     .el-divider--vertical {
       margin: 0 12px;
@@ -187,6 +282,17 @@ onMounted(() => {})
         height: 32px;
       }
     }
+  }
+
+  .table-content {
+    height: calc(100% - 68px);
+    overflow-y: auto;
+  }
+
+  .table-footer {
+    position: fixed;
+    bottom: 36px;
+    height: 32px;
   }
 }
 </style>
