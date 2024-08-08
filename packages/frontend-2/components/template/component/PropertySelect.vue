@@ -88,7 +88,12 @@ const props: any = defineProps({
 
 const appStore = useAppStore()
 
-const select : any = appStore.dictSelect
+const select : any = computed(()=>{
+  return {
+    ...appStore.dictSelect,
+    category : props?.data.category
+  }
+})
 
 const addPropertyDialogRef = ref()
 

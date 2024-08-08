@@ -32,18 +32,9 @@ const fetchService = new FetchService()
 
 const templateComponentPropertySelect = ref()
 const data : any = ref({
-  propertySelect: [
-    { id: 1, name: 'Category', unit: 'N/A', category: '基础结构' ,isRelated : true},
-    { id: 2, name: 'Type', unit: 'm', category: '基础结构' },
-    { id: 3, name: '桩长L', unit: 'N/A', category: '基础结构' },
-    { id: 4, name: '构建编码', unit: 'm', category: '基础结构' },
-    { id: 5, name: '构建编码', unit: 'm', category: '基础结构' },
-    { id: 6, name: '构建编码', unit: 'm', category: '基础结构' },
-    { id: 7, name: '构建编码', unit: 'm', category: '基础结构' },
-    { id: 8, name: '构建编码', unit: 'm', category: '基础结构' },
-    { id: 9, name: '构建编码', unit: 'm', category: '基础结构' }
-  ],
+  propertySelect: [],
   propertyRelated: [],
+  category : [],
   loading : false,
   wbsCode : '',
   branchId : '',
@@ -196,7 +187,7 @@ const handleGetUserProperty = async (params : any) => {
       ...unref(data),
       loading : true,
     }
-    const {success,data : result} = await fetchService.get('/sp/library/getAllLibrary.do',params) as any
+    const {success,data : result} = await fetchService.get('/sp/library/getAllLibraryFilter.do',params) as any
     if(success){
       data.value = {
         ...unref(data),
@@ -228,9 +219,17 @@ const handleGetModelProperty = async ({wbsCode,branchId,tempId,name,category} : 
     }
     const {success, msg,data : result} = await fetchService.get('/sp/library/getParameterByWbs.do',params) as any
     if(success) {
+      const propertySelect = handleRemoveUseless(result)
+      const category = [...new Set(propertySelect.map((item : any)=>item.category))].map((item:any) => {
+        return {
+          value : item,
+          label : item
+        }
+      })
       data.value = {
         ...unref(data),
-        propertySelect : handleRemoveUseless(result)
+        propertySelect,
+        category
       }
     }else{
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
