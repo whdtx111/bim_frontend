@@ -47,36 +47,16 @@
                     </span>
         </div>
       </div>
-      <el-scrollbar style="height: calc(100% - 54px);">
+      <div style="height: calc(100% - 54px);" class = "table w-full px-3">
         <el-table
           :data="tableData"
-          class="w-full h-full px-5"
-          :cell-style="{ 'text-align': 'center' }"
-          :header-cell-style="{ 'text-align': 'center', 'background': 'rgb(242, 247, 249)' }"
-          :header-row-style="{ 'color': 'rgb(71, 84, 103)' }"
           empty-text="暂无新增属性"
         >
-          <el-table-column label="序号" width="50">
-            <template #default="scope">
-              {{ scope.$index + 1 }}
-            </template>
-          </el-table-column>
-          <el-table-column label="属性名" prop="name" width="58">
-            <template #default="scope">
-              <div class="w-full truncate" :title="scope.row.name">{{ scope.row.name }}</div>
-            </template>
-          </el-table-column>
-          <el-table-column label="属性值" prop="value" width="55">
-            <template #default="scope">
-              <div class="w-full truncate" :title="scope.row.value">{{ scope.row.value }}</div>
-            </template>
-          </el-table-column>
-          <el-table-column label="单位" prop="units" width="55">
-            <template #default="scope">
-              <div class="w-full truncate" :title="scope.row.units">{{ scope.row.units }}</div>
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" width="60">
+          <el-table-column label="序号" width="55" type = "index" />
+          <el-table-column label="属性名" prop="name" width="68"/>
+          <el-table-column label="属性值" prop="value" width="68"/>
+          <el-table-column label="单位" prop="units" width="55"/>
+          <el-table-column label="操作">
             <template #default="scope">
               <template v-if="!isDelete">
                 <i
@@ -91,7 +71,7 @@
             </template>
           </el-table-column>
         </el-table>
-      </el-scrollbar>
+      </div>
     </div>
   </div>
 </template>
@@ -180,33 +160,12 @@ const handlePartClick = async (...data: any) => {
     }
     const {data: {librarys = [], parameters = []}} = await fetchService.get('/sp/library/getlink.do', params) as any
     const colName = [...librarys, ...parameters].map((item: any) => item.name);
-    modelTable.filterHeader = [...colName].map((item: any) => {
-      return {prop: item, label: item, value: item, name: item, type: 'input', editable: false};
-    })
+    modelTable.filterHeader = [...modelTable.disabledEditColumns,...[...colName].map((item: any) => {
+      return {prop: item, label: item, minWidth : '120'};
+    })]
 
     if (modelTable.filterHeader.length) {
-      modelTable.filterHeader = [{
-        prop: 'elementId',
-        label: 'elementId',
-        value: 'elementId',
-        name: 'elementId',
-        type: 'input',
-        editable: false
-      }, {
-        prop: 'category',
-        label: '类别',
-        value: 'category',
-        name: 'category',
-        type: 'input',
-        editable: false
-      }, {
-        prop: 'type',
-        label: '类型',
-        value: 'type',
-        name: 'type',
-        type: 'input',
-        editable: false
-      }, ...modelTable.filterHeader]
+
       const link: any = await fetchService.get('/sp/library/getElementWbs.do', {
         branchId: modelId.value,
         tempId: store.templateId,
@@ -219,7 +178,7 @@ const handlePartClick = async (...data: any) => {
     } else {
       modelTable.tableList = [];
     }
-
+    console.log('modelTable',modelTable)
   }
 }
 
@@ -344,36 +303,13 @@ onMounted(() => {
       }
     })
 
-    modelTable.filterHeader = [...headerSet].map((item: any) => {
-      const data = {prop: item, label: item, value: item, name: item, type: 'input', editable: false};
-      return data;
-    });
+    modelTable.filterHeader = [...modelTable.disabledEditColumns,...[...headerSet].map((item: any) => {
+      return {prop: item, label: item, minWidth : '120px'}
+    })];
 
     // TODO: 目前wbs是预置的，没有id暂时使用静态id代替
     wbsContext.wbsId = 1;
     if (modelTable.filterHeader.length) {
-      modelTable.filterHeader = [{
-        prop: 'elementId',
-        label: 'elementId',
-        value: 'elementId',
-        name: 'elementId',
-        type: 'input',
-        editable: false
-      }, {
-        prop: 'category',
-        label: '类别',
-        value: 'category',
-        name: 'category',
-        type: 'input',
-        editable: false
-      }, {
-        prop: 'type',
-        label: '类型',
-        value: 'type',
-        name: 'type',
-        type: 'input',
-        editable: false
-      }, ...modelTable.filterHeader]
       const elementProp = await Promise.all(elementIds.map((item: any) => {
         const data = {elementIds: item, streamId: projectId.value, attributes: [...headerSet]};
         return getAllElementProp(data);

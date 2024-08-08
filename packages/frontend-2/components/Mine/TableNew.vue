@@ -1,303 +1,45 @@
 <template>
-  <div class="page-table h-full px-3">
-    <div class="page-table-setting">
-      <ElSpace :size="size" spacer="|">
-        <span class="icon-text cursor-pointer opacity-50">编辑工具</span>
-        <ElPopover
-          placement="bottom"
-          :width="140"
-          trigger="click"
-          popper-class="page-table-popper"
-        >
-          <template #reference>
-            <span class="icon-text cursor-pointer">
-              <i class="iconfont icon-tianjia"></i>
-              <span>插入</span>
-            </span>
-          </template>
-          <template #default>
-            <ul class="page-table-menu">
-              <li class="page-table-sub-menu">
-                <i class="iconfont icon-charuhang"></i>
-                &nbsp;&nbsp;
-                <span>插入行</span>
-                <ul class="page-table-sub-lists">
-                  <li class="hover:text-primary" @click="rowInsert(0)">
-                    在上方插入一行
-                  </li>
-                  <li class="hover:text-primary" @click="rowInsert(1)">
-                    在下方插入一行
-                  </li>
-                </ul>
-              </li>
-              <li class="page-table-sub-menu">
-                <i class="iconfont icon-charulie"></i>
-                &nbsp;&nbsp;
-                <span>插入列</span>
-                <ul class="page-table-sub-lists">
-                  <li class="hover:text-primary" @click="columnInsert(-1)">
-                    在前方插入一列
-                  </li>
-                  <li class="hover:text-primary" @click="columnInsert(1)">
-                    在后方插入一列
-                  </li>
-                </ul>
-              </li>
-            </ul>
-          </template>
-        </ElPopover>
-        <span>
-          <span class="icon-text cursor-pointer" @click="moveTop">
-            <i class="iconfont icon-arrdown"></i>
-            <span class="icon-jiantou-xiangshang">上移</span>
-          </span>
-          &nbsp;
-          <span class="icon-text cursor-pointer" @click="moveBottom">
-            <i class="iconfont icon-arrup"></i>
-            <span>下移</span>
-          </span>
-        </span>
-        <span class="icon-text cursor-pointer">
-          <span class="iconfont icon-biaoqian"></span>
-          <span>编辑模式</span>
-        </span>
-        <span class="icon-text cursor-pointer" @click="showScreen = !showScreen">
-          <i class="iconfont icon-shaixuan"></i>
-          <span>筛选</span>
-        </span>
-        <span class="icon-text cursor-pointer" @click="clickClass">
-          <i class="iconfont icon-fenzu"></i>
-          <span>分组</span>
-        </span>
-      </ElSpace>
-    </div>
-    <div v-if="wbsContext.wbsId" class="page-table-content">
-      <div v-if="!buttonClass" class="h-full">
-        <ElTable
-          ref="table"
-          :data="tableData?.tableList"
-          class="page-table-body"
-          style="height: 100%"
-          :row-style="tableRowStyle"
-          :cell-style="{ padding: '0' }"
-          border
-        >
-          <ElTableColumn
-            v-for="(item, index) in tableData.filterHeader"
-            :key="item.prop"
-            :label="item.label"
-            :prop="item.prop"
-          >
-            <template #header>
-              <span class="editable-row">{{ item.label }}</span>
-              <ElPopover
-                v-if="showScreen"
-                v-model:visible="visible[item.prop]"
-                placement="top"
-                :width="400"
-                trigger="click"
-              >
-                <template #reference>
-                  <ElIcon class="cursor-pointer hover:text-primary">
-                    <Filter />
-                  </ElIcon>
-                </template>
-                <ElForm ref="formRef" :model="form[item.prop]" label-width="80px">
-                  <ElFormItem label="排序：">
-                    <ElRadioGroup v-model="form[item.prop].sortType">
-                      <ElRadio label="1">升序</ElRadio>
-                      <ElRadio label="2">降序</ElRadio>
-                    </ElRadioGroup>
-                  </ElFormItem>
-                  <ElFormItem label="筛选器：">
-                    <ElRow>
-                      <ElCol :span="6">
-                        <ElSelect
-                          v-model="form[item.prop].inputType"
-                          placeholder="请选择"
-                          :teleported="false"
-                          @change="setSelector(item.prop)"
-                        >
-                          <ElOption label="包含" value="1" />
-                          <ElOption label="不包含" value="2" />
-                          <ElOption label="等于" value="3" />
-                          <ElOption label="不等于" value="4" />
-                        </ElSelect>
-                      </ElCol>
-                      <ElCol :span="17" :offset="1">
-                        <ElInput
-                          v-model="form[item.prop].keyword"
-                          @input="setSelector(item.prop)"
-                        />
-                      </ElCol>
-                    </ElRow>
-                  </ElFormItem>
-                  <ElFormItem>
-                    <div
-                      class="flex flex-col border border-inherit w-full p-2 max-h-40 transition simple-scrollbar overflow-y-auto"
-                    >
-                      <ElCheckbox
-                        v-model="checkAll[item.prop]"
-                        :indeterminate="isIndeterminate[item.prop]"
-                        label="全选"
-                        @change="(val: any) => handleCheckAllChange(val, item.prop)"
-                      >
-                        全选
-                      </ElCheckbox>
-                      <ElCheckboxGroup
-                        v-model="form[item.prop].typeList"
-                        class="flex flex-col"
-                        @change="(val: any) => changeChecked(val, item.prop)"
-                      >
-                        <ElCheckbox
-                          v-for="(i, index) in groupList[item.prop]"
-                          :key="index"
-                          :label="i"
-                        >
-                          {{ i }}
-                        </ElCheckbox>
-                        <!-- <el-checkbox label="空白">空白</el-checkbox> -->
-                      </ElCheckboxGroup>
-                    </div>
-                  </ElFormItem>
-                  <ElFormItem>
-                    <ElButton type="primary" @click="onSubmit(formRef, item.prop)">
-                      确定
-                    </ElButton>
-                    <ElButton @click="reset(item)">重置</ElButton>
-                    <ElButton @click="visible[item.prop] = false">取消</ElButton>
-                  </ElFormItem>
-                </ElForm>
-              </ElPopover>
-            </template>
-            <template #default="scope">
-              <div v-show="isEdit" :class="['editable-row']">
-                <template
-                  v-if="
-                    item.type === 'input' &&
-                    scope.$index === editPosition.row &&
-                    scope.cellIndex === editPosition.column
-                  "
-                >
-                  <ElInput
-                    ref="input"
-                    v-model="scope.row[item.prop]"
-                    size="small"
-                    :placeholder="`请输入${item.label}`"
-                    @blur="handleEditHide"
-                  />
-                </template>
-              </div>
-              <div
-                v-show="
-                  scope.$index !== editPosition.row ||
-                  scope.cellIndex !== editPosition.column
-                "
-                :title="scope.row[item.prop]"
-                @dblclick="handleInput(scope)"
-              >
-                <span class="editable-row-span">{{ scope.row[item.prop] }}</span>
-              </div>
-            </template>
-          </ElTableColumn>
-          <template #empty>
-            <ElEmpty class="translate-y-[200px]">
-              <template #image>
-                <img src="~~/assets/images/model-empty.png" alt="" />
-              </template>
-              <template #description>
-                <div>
-                  <p>还没有构建数据</p>
-                  <div>
-                    <ElButton size="default" @click="handleDataSynchron">
-                      一键同步
-                    </ElButton>
-                    <ElButton type="primary" size="default" @click="handleRelation">
-                      关联模型构件
-                    </ElButton>
-                  </div>
-                </div>
-              </template>
-            </ElEmpty>
-          </template>
-        </ElTable>
+  <div class="page-table h-full p-3">
+    <template v-if="wbsContext.wbsId && tableData.filterHeader.length > 3">
+      <div class="page-table-setting">
+        <MineComponentToolBar
+          v-model:active-row = "activeRow"
+          v-model:show-column-filter = "showColumnFilter"
+          @class = "handleClass"/>
       </div>
-      <!-- 分组列表 -->
-      <ElScrollbar v-else class="w-full h-full">
-        <div class="bg-white">
-          <div class="m-1">
-            <ElText v-if="data[0] && data[0].category" size="large" tag="b">
-              {{ data[0].category }}
-            </ElText>
-          </div>
-          <div v-for="(single, index) in data" class="mb-1">
-            <div
-              class="h-7 flex justify-between bg-zinc-200 py-0.5 hover:bg-primary-muted"
-            >
-              <div
-                class="flex cursor-pointer hover:bg-primary-muted flex-1"
-                @click="shrinkClick(single)"
-              >
-                <ElButton link>
-                  <ElIcon v-if="shrinkList[single.id]">
-                    <ArrowDown />
-                  </ElIcon>
-                  <ElIcon v-else>
-                    <ArrowUp />
-                  </ElIcon>
-                </ElButton>
-                <div class="text-xs mx-10 flex items-center">
-                  {{ single.titleName }}
-                </div>
-                <div class="text-xs flex items-center">
-                  数量: {{ single.children ? single.children.length : 0 }}
-                </div>
-              </div>
-            </div>
-            <ElTable
-              v-show="single.children.length"
-              ref="multipleTable"
-              :data="single.children"
-              fixed
-              :header-height="28"
-              cache="10"
-              :border="true"
-              size="small"
-              :show-overflow-tooltip="true"
-              class="transition delay-150"
-              empty-text="暂无数据"
-            >
-              <!-- 选择行 -->
-              <ElTableColumn type="selection" width="55" fixed="left" />
-              <ElTableColumn
-                v-for="(item, index) in columns"
-                :key="item.key"
-                :prop="item.key"
-              >
-                <template #header>
-                  <div class="flex items-center">
-                    <span class="mr-1">{{ item.title }}</span>
-                  </div>
-                </template>
-              </ElTableColumn>
-            </ElTable>
-          </div>
-        </div>
-      </ElScrollbar>
-    </div>
+      <div class="page-table-content table w-full h-full">
+        <MineComponentCellEditTable
+          v-if="!buttonClass"
+          v-model:active-row = "activeRow"
+          v-model:active-column = "activeColumn"
+          v-model:show-column-filter = "showColumnFilter"
+          v-model:data = "tableData.tableList"
+          :columns = "tableData.filterHeader"
+        />
+        <!-- 分组列表 -->
+        <MineComponentGroupList
+          v-else
+          v-model:active-row = "activeRow"
+          v-model:active-column = "activeColumn"
+          v-model:data = "data"
+          :columns = "tableData.filterHeader"
+        ></MineComponentGroupList>
+
+      </div>
+    </template>
     <ElEmpty v-else class="top-[20%] relative">
       <template #image>
-        <img src="~~/assets/images/template-empty.png" alt="" />
+        <img src="~~/assets/images/template-empty.png" alt=""/>
       </template>
       <template #description>
-        <span class = "no-data">
+        <span class="no-data">
           <span> 选择数据交换模板或</span>
-          <ElButton text type = "primary" class = "!p-0" :disabled = "!isCreate" @click = "handleTemplateCreate">创建模板</ElButton>
+          <ElButton text type="primary" class="!p-0" :disabled="!isCreate"
+                    @click="handleTemplateCreate">创建模板</ElButton>
         </span>
       </template>
     </ElEmpty>
     <DialogClassDialog
-      v-if="showClass"
       ref="dialogClass"
       v-model:visible="showClass"
       @classSubmit="classSubmit"
@@ -310,45 +52,18 @@
 </template>
 <script setup lang="ts">
 import '~/assets/css/popper/table.scss'
-import type { FormInstance, TableInstance } from 'element-plus'
-import { FetchService } from '~~/lib/server/fetch/service'
-import { emit, MessageType } from '~~/lib/common/helpers/emitter'
-import { useAppStore } from '~~/lib/core/helpers/pinia'
-
-interface Position {
-  row: number
-  column: number
-}
-
-const props = defineProps([
-  'width',
-  'height',
-  'key',
-  'minHeight',
-  'minWidth',
-  'maxHeight',
-  'maxWidth'
-])
+import {onSort} from '~~/lib/common/helpers/utils'
+import {FetchService} from '~~/lib/server/fetch/service'
+import {emit, MessageType} from '~~/lib/common/helpers/emitter'
+import {useAppStore} from '~~/lib/core/helpers/pinia'
 
 const appStore = useAppStore()
 
-const { $eventBus } = useNuxtApp()
 
 const wbsContext = useWbsContext().value
 
 const fetchService = new FetchService()
 
-const uploadExcelRef = ref()
-const table = ref<TableInstance>()
-const input = ref()
-const multipleTable = ref()
-const formRef = ref<FormInstance>()
-
-// 记录需要修改的表格单元格的行数及列数,并将初始值设置为边界外的值
-const editPosition = ref<Position>({
-  row: -1,
-  column: -1
-})
 
 const showClass = ref<boolean>(false)
 const buttonClass = ref<boolean>(false)
@@ -362,353 +77,29 @@ const isEdit = ref<boolean>(false)
 const activeRow = ref<number>(-1)
 // 被选中的列数
 const activeColumn = ref<number>(-1)
-// 滚动条位置
-const scrollHeight = ref<number>(0)
-// 控制筛选框是否显示
-const visible = ref<{
-  [prop: string]: boolean
-}>({})
 
-const form = ref<any>({})
+
 const dialogClass = ref()
 const projectDialog = ref()
 
-const checkAll = ref<{
-  [prop: string]: boolean
-}>({})
 
-const isIndeterminate = ref<{
-  [prop: string]: boolean
-}>({})
-
-const groupList = ref<any>({})
-
-const showScreen = ref<boolean>(false)
+const showColumnFilter = ref<boolean>(false)
 const showProjectDialog = ref<boolean>(false)
 
-// const tableData = ref<ExcelInfo>({
-//     sheetName: '',
-//     columnName: [],
-//     rowData: []
-// });
 const tableData = useModelTableData().value
 
-// 表单数据的备份
-const originData = {
-  columnName: [],
-  rowData: []
-}
-
-// 设置被单击的单元行的背景色
-const tableRowStyle = ({ row, rowIndex }: { row: string; rowIndex: number }) => {
-  if (rowIndex === activeRow.value) {
-    return { backgroundColor: '#f5f7fa' }
-  }
-}
 emit.on(MessageType.REFRESH_TEMPLATE_TABLE, () => {
   tableData.tableList = []
 })
-// 单元行上移一行
-const moveTop = () => {
-  const row = activeRow.value
-  if (row > 0) {
-    const tmp = tableData.tableList[row]
-    tableData.tableList[row] = tableData.tableList[row - 1]
-    tableData.tableList[row - 1] = tmp
-    activeRow.value--
-  }
-}
 
-// 单元行下移一行
-const moveBottom = () => {
-  const row = activeRow.value
-  if (row < tableData.tableList.length - 1 && row >= 0) {
-    const tmp = tableData.tableList[row]
-    tableData.tableList[row] = tableData.tableList[row + 1]
-    tableData.tableList[row + 1] = tmp
-    activeRow.value++
-  }
-}
 
-// 插入一行
-const rowInsert = (position = 0) => {
-  const row = activeRow.value
-  const newRow = row + position
-  const data: { [x: string]: string } = {}
-  data.elementId = ''
-  data.category = ''
-  data.type = ''
-  tableData.filterHeader.map((item: any) => {
-    data[item.prop] = '空值'
-  })
-  if (activeRow.value >= newRow) {
-    activeRow.value++
-  }
-  tableData.tableList.splice(newRow, 0, data)
+const handleDataSync = async () => {
 }
-
-// 插入一列
-const columnInsert = (position = 1) => {
-  const column = activeColumn.value
-  const newCol = column + position
-  const data = { prop: 'new col', label: 'new col', editable: false, type: 'input' }
-  if (activeColumn.value < newCol) {
-    activeColumn.value++
-  }
-  console.log('column:', column, 'newCol:', newCol)
-  tableData.filterHeader.splice(newCol, 0, data)
-}
-
-const handleInput = (scope: { $index: number; cellIndex: number }) => {
-  activeRow.value = scope.$index
-  activeColumn.value = scope.cellIndex
-  isEdit.value = true
-  editPosition.value = {
-    row: scope.$index,
-    column: scope.cellIndex
-  }
-  nextTick(() => {
-    // 单击单元格切换为输入框后聚焦
-    input.value[0].focus()
-  })
-}
-
-const handleEditHide = () => {
-  isEdit.value = false
-  editPosition.value = {
-    row: -1,
-    column: -1
-  }
-}
-
-const handleDataSynchron = async () => {}
 
 const handleRelation = () => {
   showProjectDialog.value = true
 }
 
-// 关闭搜索弹窗
-const sortClose = (dataKey: string) => {
-  visible.value[dataKey] = false
-}
-
-// 校验字符串是否存在且是否为空
-const isNonEmptyString = (str: string | []) => {
-  return str && typeof str === 'string' ? str.trim()?.length > 0 : str[0]?.length > 0
-}
-
-// 重置
-const reset = (item: any) => {
-  console.log('tableData:', tableData, 'item:', item)
-  tableData.tableList = originData.rowData
-  sortClose(item.dataKey)
-  const formValue: any = {}
-  tableData.filterHeader.map((item: any) => {
-    formValue[item.prop] = {
-      sortType: '',
-      keyword: '',
-      inputType: '',
-      typeList: []
-    }
-  })
-  form.value = formValue
-}
-
-// 公共排序
-const onSort = (dataKey: string, existsList: any) => {
-  return existsList
-    .slice()
-    .sort(function (a: { [x: string]: any }, b: { [x: string]: any }) {
-      const A = a[dataKey]
-      const B = b[dataKey]
-      /// 检查是否为空值
-      if (A === '' || B === '') {
-        return A === '' ? 1 : -1
-      }
-
-      // 检查是否为 undefined
-      if (A === undefined || B === undefined) {
-        return A === undefined ? 1 : -1
-      }
-
-      // 检查是否为 null
-      if (A === null || B === null) {
-        return AbortController === null ? 1 : -1
-      }
-
-      // 检查是否为数字
-      const aIsNumeric = !isNaN(parseFloat(A)) && isFinite(A)
-      const bIsNumeric = !isNaN(parseFloat(B)) && isFinite(B)
-      if (aIsNumeric && bIsNumeric) {
-        return parseFloat(A) - parseFloat(B)
-      }
-
-      // 默认情况下，按照字典顺序排序
-      return A.localeCompare(B)
-    })
-}
-
-// 过滤弹窗提交
-const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
-  // if (!formEl) return
-  // 点击提交时 过滤
-  console.log('dataKey:', dataKey, 'formData:', form.value)
-  const formData = form.value
-  const { sortType, keyword, inputType, typeList } = formData[dataKey]
-  const isKeyword = isNonEmptyString(keyword)
-  if (!sortType && !isKeyword) {
-    ElMessage({
-      message: '请至少选择一种条件筛选',
-      type: 'warning'
-    })
-    return
-  }
-
-  if (isKeyword && typeList.length === 0) {
-    ElMessage({
-      message: '请勾选选择器结果',
-      type: 'warning'
-    })
-    return
-  }
-
-  let existsList = [...originData.rowData]
-  // 选择器筛选
-  for (const formDataKey in formData) {
-    const i = formData[formDataKey]
-    // 历史选择器条件筛选
-    if (isNonEmptyString(i.keyword) && i.inputType && i.typeList.length > 0) {
-      switch (i.inputType) {
-        case '1':
-          existsList = existsList.slice().filter((item: any) => {
-            const str = item[dataKey]
-            if (i.typeList.includes('空白')) {
-              return typeof str === 'string'
-                ? i.typeList.includes(str) || str.replace(/\s/g, '').length === 0
-                : false
-            } else {
-              return typeof str === 'string' ? i.typeList.includes(str) : false
-            }
-          })
-          break
-        case '2':
-          existsList = existsList.slice().filter((item: any) => {
-            const str = item[dataKey]
-            if (i.typeList.includes('空白')) {
-              return typeof str === 'string'
-                ? !i.typeList.includes(str) && str.replace(/\s/g, '').length !== 0
-                : false
-            } else {
-              return typeof str === 'string' ? !i.typeList.includes(str) : false
-            }
-          })
-          break
-        case '3':
-          existsList = existsList.slice().filter((item: any) => {
-            const str = item[dataKey]
-            if (i.typeList.includes('空白')) {
-              return typeof str === 'string'
-                ? str.replace(/\s/g, '').length === 0
-                : false
-            } else {
-              return typeof str === 'string' ? str === str : false
-            }
-          })
-          break
-        case '4':
-          existsList = existsList.slice().filter((item: any) => {
-            const str = item[dataKey]
-            if (i.typeList.includes('空白')) {
-              return typeof str === 'string'
-                ? str.replace(/\s/g, '').length !== 0
-                : false
-            } else {
-              return typeof str === 'string' ? str !== str : false
-            }
-          })
-          break
-      }
-    }
-  }
-
-  // 当没有选择排序方式时直接返回
-  if (!sortType) {
-    tableData.tableList = existsList
-    sortClose(dataKey)
-    return
-  }
-  // 升序/降序
-  if (sortType === '1') {
-    tableData.tableList = onSort(dataKey, existsList)
-  } else {
-    tableData.tableList = onSort(dataKey, existsList).reverse()
-  }
-  sortClose(dataKey)
-}
-
-// 筛选器全选回调
-const handleCheckAllChange = (val: any, key: string) => {
-  // console.log(val, '全选value')
-  form.value[key].typeList = val ? groupList.value[key] : []
-  isIndeterminate.value[key] = false
-}
-
-// 手动勾选回调
-const changeChecked = (value: any, key: string) => {
-  // console.log(value, '勾选value')
-  const checkedCount = value.length
-  checkAll.value[key] = checkedCount === groupList.value[key].length
-  isIndeterminate.value[key] =
-    checkedCount > 0 && checkedCount < groupList.value[key].length
-}
-
-// 选择类型 和输入框值改变时回调
-const setSelector = (dataKey: string) => {
-  const { keyword, inputType } = form.value[dataKey]
-  const isKeyword = isNonEmptyString(keyword)
-  if (!inputType || !isKeyword) {
-    groupList.value[dataKey] = []
-    return
-  }
-
-  let existsList = originData.rowData
-  // 1. 包含  2. 不包含 3.等于 4. 不等于
-  if (isKeyword) {
-    const keywordString = typeof keyword === 'string' ? keyword.trim() : ''
-    switch (inputType) {
-      case '1':
-        existsList = existsList.slice().filter((item: any) => {
-          const str = item[dataKey]
-          return typeof str === 'string' ? str.includes(keywordString) : false
-        })
-        break
-      case '2':
-        existsList = existsList.slice().filter((item: any) => {
-          const str = item[dataKey]
-          return typeof str === 'string' ? str.includes(keywordString) : true
-        })
-        break
-      case '3':
-        existsList = existsList.slice().filter((item: any) => {
-          const str = item[dataKey]
-          return typeof str === 'string' ? str === keywordString : false
-        })
-        break
-      case '4':
-        existsList = existsList.slice().filter((item: any) => {
-          const str = item[dataKey]
-          return typeof str === 'string' ? str === keywordString : true
-        })
-        break
-    }
-    let arr = existsList.map((item: any) => {
-      return item[dataKey]
-    })
-    arr = arr.length > 0 ? [...arr, '空白'] : []
-    arr = arr.filter((item: any) => item)
-    groupList.value[dataKey] = Array.from(new Set(arr))
-  }
-}
 
 // 打开关闭分组
 const shrinkClick = (item: any) => {
@@ -716,7 +107,8 @@ const shrinkClick = (item: any) => {
 }
 
 // 分类成组
-const clickClass = () => {
+const handleClass = () => {
+  debugger;
   // 当取消选中, 还原数据
   if (buttonClass.value) {
     data.value = tableData.tableList
@@ -734,7 +126,7 @@ const clickClass = () => {
 // 分类成组确认
 const classSubmit = (val: any) => {
   console.log('data:', val)
-  const { header, type, groupLength, startValue, endValue, groupNum, groupList } = val
+  const {header, type, groupLength, startValue, endValue, groupNum, groupList} = val
   let result: any = []
   if (!header) {
     ElMessage({
@@ -757,8 +149,8 @@ const classSubmit = (val: any) => {
   if (header) {
     if (type === '2') {
       const headerName = tableData.filterHeader.find(
-        (x: any) => x.value === header
-      ).name
+        (x: any) => x.prop === header
+      ).prop
       const alikeJson: any = {}
       list.forEach((item: any) => {
         if (alikeJson[item[header]]) {
@@ -769,10 +161,11 @@ const classSubmit = (val: any) => {
       })
       result = Object.values(alikeJson).reduce((acc: any, curr: any) => {
         // shrinkList.value[curr.id] = false
-        const titleName = `${headerName}： ${curr[0][header]}`
-        acc.push({ ...curr[0], children: curr, titleName })
+        const titleName = `${curr[0][header]}`
+        acc.push({...curr[0], children: curr, titleName})
         return acc
       }, [])
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       result = onSort(header, result)
     } else if (type === '3') {
       if (!groupList) {
@@ -793,8 +186,8 @@ const classSubmit = (val: any) => {
         return
       }
       const headerName = tableData.filterHeader.find(
-        (x: any) => x.value === header
-      ).name
+        (x: any) => x.prop === header
+      ).prop
       let intervals = []
       // groupList 每一个子集代表一个区间
       intervals = groupList.map((item: any) => {
@@ -805,14 +198,14 @@ const classSubmit = (val: any) => {
           )
         })
         if (arr.length) {
-          arr[0] = { ...arr[0], numberRange: `${item.start} ~ ${item.end}` }
+          arr[0] = {...arr[0], numberRange: `${item.start} ~ ${item.end}`}
         }
         return arr
       })
       intervals = intervals.filter((item: any) => item && item.length > 0)
       result = Object.values(intervals).reduce((acc: any, curr: any) => {
         const titleName = `${headerName}： ${curr[0].numberRange}`
-        acc.push({ ...curr[0], children: curr, titleName })
+        acc.push({...curr[0], children: curr, titleName})
         return acc
       }, [])
     }
@@ -828,10 +221,11 @@ const isCreate = computed(() =>
 )
 
 // 表头
-const columns = computed(() => {
+/*const columns = computed(() => {
   form.value = []
   return tableData.filterHeader.map((item: any, index: number) => {
     // 每次Header改变时都重新计算form
+    const {label,prop,width,minWidth,fixed} = item
     form.value[item.value] = JSON.parse(
       JSON.stringify({
         sortType: '',
@@ -841,128 +235,44 @@ const columns = computed(() => {
       })
     )
 
-    groupList.value[item.value] = []
-    isIndeterminate.value[item.value] = false
-    checkAll.value[item.value] = false
+    groupList.value[item.prop] = []
+    isIndeterminate.value[item.prop] = false
+    checkAll.value[item.prop] = false
 
     return {
-      title: item.name,
-      key: item.value,
-      dataKey: item.value
+      label,
+      key: prop,
+      prop,
+      minWidth,
+      width,
+      fixed
     }
   })
-})
+})*/
 
 const handleTemplateCreate = () => {
   emit.emit(MessageType.TEMPLATE_CREATE)
 }
 
-onMounted(() => {
-  console.log('columns:', columns)
-  ;($eventBus as any).on('changeColumn', (cols = []) => {
-    showTable.value = true
-    console.log('cols:', cols)
-    const columns = cols.map((item: any) => {
-      return {
-        prop: item.value,
-        label: item.value,
-        value: item.value,
-        name: item.value,
-        type: 'input',
-        editable: false
-      }
-    })
-    columns.map(({ prop }) => {
-      visible.value[prop] = false
-      form.value[prop] = {
-        sortType: '',
-        inputType: '',
-        keyword: '',
-        typeList: []
-      }
-      checkAll.value[prop] = false
-    })
-    originData.columnName = columns as any
-    tableData.filterHeader = columns
-    console.log('table columns:', columns)
-  })
-  ;($eventBus as any).on('init-formValue', () => {
-    console.log('filterHeader:', tableData.filterHeader)
-    tableData.filterHeader.map((item: any) => {
-      visible.value[item.prop] = false
-      checkAll.value[item.prop] = false
-      form.value[item.prop] = {
-        sortType: '',
-        inputType: '',
-        keyword: '',
-        typeList: []
-      }
-      checkAll.value[item.prop] = false
-    })
-  })
-})
 </script>
 <style scoped>
 .page-table {
   /* min-height: 800px; */
   height: 100%;
+
   &-setting {
-    border: 1px solid #fff;
-    padding: 5px 8px;
-    user-select: none;
-    span.icon-text {
-      color: #000;
-      span {
-        padding-left: 4px;
-      }
-      &:hover {
-        color: #3b82f6;
-        i {
-          color: #3b82f6;
-        }
-      }
-    }
-    i.iconfont {
-      color: #000;
-      font-weight: bold;
-    }
+
   }
+
   &-content {
     height: calc(100% - 36px);
-    h3 {
-      line-height: 30px;
-      text-align: center;
-      vertical-align: middle;
-    }
-    .editable-row-span {
-      line-height: 40px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      word-break: break-all;
-      white-space: nowrap;
-    }
-    .page-table-body {
-      user-select: none;
-      .row-active {
-        background-color: #f5f7fa;
-      }
-      .cell {
-        color: #000;
-      }
-    }
   }
-  :deep() {
-    .el-empty__description {
-      margin-top: 0;
-    }
-    .el-table__empty-text {
-      line-height: 30px;
-    }
-  }
-  .no-data{
+
+  .no-data {
     display: flex;
     align-items: center;
     gap: 2px;
+
     * {
       font-family: PingFang SC;
       font-size: 16px;

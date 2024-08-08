@@ -25,3 +25,40 @@ export const isMobileDevice = () => {
     userAgent
   )
 }
+
+// 公共排序
+export const onSort = (dataKey: string, existsList: any) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return existsList
+    .slice()
+    .sort(function (a: { [x: string]: any }, b: { [x: string]: any }) {
+      const A = a[dataKey]
+      const B = b[dataKey]
+      /// 检查是否为空值
+      if (A === '' || B === '') {
+        return A === '' ? 1 : -1
+      }
+
+      // 检查是否为 undefined
+      if (A === undefined || B === undefined) {
+        return A === undefined ? 1 : -1
+      }
+
+      // 检查是否为 null
+      if (A === null || B === null) {
+        return AbortController === null ? 1 : -1
+      }
+
+      // 检查是否为数字
+      const aIsNumeric = !isNaN(parseFloat(A)) && isFinite(A)
+      const bIsNumeric = !isNaN(parseFloat(B)) && isFinite(B)
+      if (aIsNumeric && bIsNumeric) {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+        return parseFloat(A) - parseFloat(B)
+      }
+
+      // 默认情况下，按照字典顺序排序
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return A.localeCompare(B)
+    })
+}

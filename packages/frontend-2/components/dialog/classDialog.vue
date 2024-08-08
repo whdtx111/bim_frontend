@@ -8,12 +8,14 @@
     @close="closeDialog"
     @open="getList"
     v-loading="loading"
+    destroy-on-close
   >
     <el-form
       ref="formRef"
       :model="formData"
-      label-width="120px"
-      class="transition simple-scrollbar overflow-y-auto max-h-[30rem]"
+      label-width="140px"
+      size = "default"
+      class="transition pr-4"
     >
       <el-form-item
         label="选择分组目标："
@@ -33,9 +35,9 @@
         >
           <el-option
             v-for="item in filterHeader"
-            :key="item.value"
-            :label="item.name"
-            :value="item.value"
+            :key="item.prop"
+            :label="item.prop"
+            :value="item.prop"
           />
         </el-select>
       </el-form-item>
@@ -79,8 +81,8 @@
     </el-form>
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="closeDialog">取消</el-button>
-        <el-button type="primary" @click="submitForm(formRef)">确定</el-button>
+        <el-button size = "default" @click="closeDialog">取消</el-button>
+        <el-button size = "default" type="primary" @click="submitForm(formRef)">确定</el-button>
       </div>
     </template>
   </ElDialog>

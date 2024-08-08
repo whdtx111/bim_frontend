@@ -1,8 +1,22 @@
 export const useModelTableData = () =>
-  useState('global-model-table', () => ({
-    tableHadel: [] as any,
-    tableList: [] as any,
-    filterHeader: [] as any,
-    header: [] as any,
-    headerChecked: [] as any
-  }))
+  useState('global-model-table', () => {
+    const disabledEditColumnProps = ['elementId','category','type']
+    const disabledEditColumns = disabledEditColumnProps.map((property : string) => {
+      return {
+        prop: property,
+        label: property,
+        width : '100',
+        minWidth : '100',
+        fixed : 'left'
+      }
+    })
+    return {
+      tableHadel: [] as any,
+      tableList: [] as any,
+      filterHeader : [],
+      disabledEditColumnProps,
+      disabledEditColumns,
+      header: [] as any,
+      headerChecked: [] as any
+    }
+  })
