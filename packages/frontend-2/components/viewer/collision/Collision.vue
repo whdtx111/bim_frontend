@@ -13,7 +13,7 @@
         <div>筛选</div>
       </div>
       <el-form style="max-width: 600px" label-width="auto" class="demo-ruleForm">
-        <el-form-item label="模型选择" prop="model">
+        <el-form-item label="全部模型" prop="model">
           <el-select
             multiple
             v-model="modeSelectedValue"
@@ -86,7 +86,7 @@ import { TreeNode } from '@speckle/viewer'
 import { NodeRenderView } from '@speckle/viewer'
 import { SpeckleType } from '@speckle/viewer'
 import { MathUtils } from 'three'
-import { ElSelect, ElOption } from 'element-plus'
+import { ElSelect, ElOption, ElMessage } from 'element-plus'
 
 const { modelsAndVersionIds } = useInjectedViewerLoadedResources()
 const modelSelects = ref(modelsAndVersionIds.value)
@@ -257,6 +257,12 @@ const boxCheck = (
       }
       tableData.value.push(obj)
     }
+  }
+  if (tableData.value.length === 0) {
+    ElMessage({
+      message: '当前没有发生碰撞冲突',
+      type: 'warning'
+    })
   }
 
   // id匹配类型模式

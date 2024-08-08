@@ -300,11 +300,17 @@ const boxCheck = (
 
 const objModelLoading = () => {
   // instance.getWorldTree().purge()
-  // const loaderObj = new ObjLoader(
-  //   instance.getWorldTree(),
-  //   'http://localhost:3000/U11.obj',
-  //   ''
-  // )
+  const loaderObj = new ObjLoader(
+    instance.getWorldTree(),
+    'http://localhost:3000/U11.obj',
+    ''
+  )
+  const loader = new GltfLoader(
+    instance.getWorldTree(),
+    'http://localhost:3000/nolodGlb/NoLod_0.glb',
+    ''
+  )
+  instance.loadObject(loader, true)
   // for (let index = 0; index < 17; index++) {
   //   // if (index !== 16) {
   //   //   continue
