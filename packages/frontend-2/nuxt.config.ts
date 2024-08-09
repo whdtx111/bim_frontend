@@ -19,8 +19,9 @@ const {
   SPECKLE_SERVER_VERSION,
   SMARTLINK_API_JAVA,
   SMARTLINK_API_BFF,
-  SMARTLINK_API_DOC,
-  SMARTLINK_API_VJMAP
+  SMARTLINK_ONLYOFFICE,
+  SMARTLINK_API_VJMAP,
+  SMARTLINK_MINIO
 } = process.env
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
@@ -60,7 +61,8 @@ export default defineNuxtConfig({
       serverName: 'UNDEFINED',
       SMARTLINK_API_JAVA: '/wbe',
       SMARTLINK_API_BFF: '/bff',
-      SMARTLINK_API_DOC
+      SMARTLINK_ONLYOFFICE,
+      SMARTLINK_MINIO
     }
   },
   alias: {

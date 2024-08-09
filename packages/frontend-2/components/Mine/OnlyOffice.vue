@@ -1,0 +1,126 @@
+<template>
+  <div style="height: 100%; margin: 0">
+    <div id="placeholder"></div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onMounted } from 'vue'
+const {
+  public: { SMARTLINK_ONLYOFFICE, SMARTLINK_MINIO }
+} = useRuntimeConfig()
+
+const props = defineProps({
+  url: {
+    type: String,
+    required: true
+  }
+})
+
+// 函数来加载外部脚本
+function loadScript(src: string) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script')
+    script.type = 'text/javascript'
+    script.src = src
+    script.async = true
+    script.onload = resolve
+    script.onerror = reject
+    document.head.appendChild(script)
+  })
+}
+function getPathFromUrl(url: string) {
+  const parsedUrl = new URL(url)
+  return parsedUrl.pathname
+}
+function getTitle(url: string) {
+  const reg = /(?<=https?:\/\/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d{1,5})(\/[\s\S]*?)$/g
+  const title = url.match(reg)?.[0] || ''
+  return title
+}
+// 初始化文档编辑器的函数
+function initDocEditor() {
+  const url = SMARTLINK_MINIO + getPathFromUrl(props.url)
+  const fileName = getTitle(props.url)
+  const title = getTitle(props.url)
+  const mode = 'view'
+  const key = `${Math.floor(Math.random() * 100000)}`.padEnd(5, '0')
+  const userId = -1
+  const userName = '%E4%B9%8C%E9%B8%A6'
+  const fileType = title.substr(title.lastIndexOf('.') + 1)
+
+  const documentTypeDict: { [key: string]: string } = {
+    doc: 'text',
+    docx: 'text',
+    docm: 'text',
+    dot: 'text',
+    dotx: 'text',
+    dotm: 'text',
+    odt: 'text',
+    fodt: 'text',
+    ott: 'text',
+    rtf: 'text',
+    txt: 'text',
+    html: 'text',
+    htm: 'text',
+    mht: 'text',
+    pdf: 'text',
+    djvu: 'text',
+    fb2: 'text',
+    epub: 'text',
+    xps: 'text',
+    xls: 'spreadsheet',
+    xlsx: 'spreadsheet',
+    xlsm: 'spreadsheet',
+    xlt: 'spreadsheet',
+    xltx: 'spreadsheet',
+    xltm: 'spreadsheet',
+    ods: 'spreadsheet',
+    fods: 'spreadsheet',
+    ots: 'spreadsheet',
+    csv: 'spreadsheet'
+  }
+
+  const config = {
+    type: 'desktop',
+    documentType: documentTypeDict[fileType], //spreadsheet  text
+    document: {
+      title: fileName,
+      url,
+      fileType, //xlsx、docx
+      key
+    },
+    editorConfig: {
+      autosave: false,
+      mode, //view、edit
+      // callbackUrl: `${window.location.origin}/onlyOffice/save?fileName=${fileName}&saveUrl=${title}`,
+      user: {
+        id: userId,
+        name: userName
+      },
+      customization: {
+        forcesave: 'true'
+      },
+      lang: 'zh-CN'
+    }
+  }
+  if (window.DocsAPI) {
+    new DocsAPI.DocEditor('placeholder', config)
+  } else {
+    console.error('DocsAPI is not loaded')
+  }
+}
+
+// 组件挂载后执行的逻辑
+onMounted(async () => {
+  // 添加外部脚本并等待加载完成
+  await loadScript(SMARTLINK_ONLYOFFICE + '/web-apps/apps/api/documents/api.js')
+
+  // 初始化文档编辑器
+  initDocEditor()
+})
+</script>
+
+<style scoped>
+/* 添加你的样式 */
+</style>

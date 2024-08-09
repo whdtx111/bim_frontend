@@ -1,18 +1,26 @@
+<!--
+ * @Author: error: error: git config user.name & please set dead value or install git && error: git config user.email & please set dead value or install git & please set dead value or install git
+ * @Date: 2024-07-30 10:59:52
+ * @LastEditors: error: error: git config user.name & please set dead value or install git && error: git config user.email & please set dead value or install git & please set dead value or install git
+ * @LastEditTime: 2024-08-09 14:31:56
+ * @FilePath: /server/Users/huimli/Code/smartlinks-frontend/packages/frontend-2/components/viewer/File.vue
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+-->
 <template>
   <div class="w-full h-full relative">
-    <iframe
-      v-if="fileUrlComputed"
+    <MineOnlyOffice
+      v-if="filePath"
       id="onlyOfficeIframe"
-      :src="fileUrlComputed"
       frameborder="0"
       class="w-full h-[93%]"
+      :url="filePath"
       :style="{
         position: 'absolute',
         top: '60px',
         width: `calc(${rightWidth}vw - ${categoryTreeWidth}px)`,
         right: categoryTreeWidth + 'px'
       }"
-    ></iframe>
+    ></MineOnlyOffice>
     <div
       :style="{
         position: 'absolute',
@@ -47,18 +55,6 @@ const fetchService = new FetchService()
 
 const filePath = ref('')
 const fileId = computed(() => props.fileId)
-
-const fileUrlComputed = computed(() => {
-  if (!filePath.value) return null // 当 filePath 没有值时，不生成 fileUrl
-
-  const reg = /(?<=https?:\/\/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d{1,5})(\/[\s\S]*?)$/g
-  const title = filePath.value.match(reg)?.[0] || ''
-  const key = (Math.floor(Math.random() * 100000) + '').padEnd(5, '0')
-
-  const res = `${SMARTLINK_API_JAVA}/view/mav?viewParam=common/viewOffice__userId=-1__userName=%E4%B9%8C%E9%B8%A6__url=${filePath.value}__title=${title}__key=${key}__mode=view`
-  console.log('iframe url:', res)
-  return res
-})
 
 emit.on(MessageType.REFRESH_ONLY_OFFICE, () => {
   const iframe = document.getElementById('onlyOfficeIframe')

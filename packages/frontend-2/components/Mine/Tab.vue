@@ -49,9 +49,7 @@ import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 const store = useAppStore()
 
-const isCreate = computed(() =>
-  store.templateSelect?.type !== 'template'
-)
+const isCreate = computed(() => store.templateSelect?.type !== 'template')
 
 emit.on(MessageType.SHOW_TEMPLATE_DIALOG, () => {
   if (store.templateSelect && store.templateSelect.type === 'template') {
@@ -70,11 +68,11 @@ emit.on(MessageType.SHOW_TEMPLATE_DIALOG_0, () => {
   }
 })
 
-emit.on(MessageType.TEMPLATE_CREATE,()=>{
+emit.on(MessageType.TEMPLATE_CREATE, () => {
   handleTemplateDialog()
 })
 
-const props : any = defineProps<{
+const props: any = defineProps<{
   tabs: any
   active: string
 }>()
