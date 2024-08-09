@@ -307,7 +307,8 @@ const objModelLoading = () => {
   )
   const loader = new GltfLoader(
     instance.getWorldTree(),
-    'http://localhost:3000/nolodGlb/NoLod_0.glb',
+    // 'http://localhost:3000/nolodGlb/NoLod_0.glb',
+    'http://localhost:3000/IronMan.gltf',
     ''
   )
   instance.loadObject(loader, true)

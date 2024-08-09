@@ -60,7 +60,6 @@ export class ObjGeometryConverter extends GeometryConverter {
     if (!node.raw.geometry.index || node.raw.geometry.index.array.length === 0) {
       node.raw.geometry = mergeVertices(node.raw.geometry)
     }
-
     return {
       attributes: {
         POSITION: Array.from(node.raw.geometry.attributes.position.array),

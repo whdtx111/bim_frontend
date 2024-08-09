@@ -122,6 +122,8 @@ export default class Materials {
             : 1,
         roughness: materialNode.model.raw.renderMaterial.roughness,
         metalness: materialNode.model.raw.renderMaterial.metalness,
+        // roughness: 0.5,
+        // metalness: 0.5,
         vertexColors:
           geometryNode.model.raw.colors && geometryNode.model.raw.colors.length > 0
       }

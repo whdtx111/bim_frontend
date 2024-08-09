@@ -37,11 +37,11 @@ export class GltfLoader extends Loader {
               // 如果模型有动画
               const animations = gltf.animations
               const model = gltf.scene
-              if (animations && animations.length) {
-                this.mixer = new AnimationMixer(model)
-                const action = this.mixer.clipAction(animations[0])
-                action.play()
-              }
+              // if (animations && animations.length) {
+              //   this.mixer = new AnimationMixer(model)
+              //   const action = this.mixer.clipAction(animations[0])
+              //   action.play()
+              // }
               // this.animate()
               await this.converter.traverse(this._resource, model, async () => {})
               loadResolve()

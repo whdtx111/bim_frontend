@@ -37,6 +37,11 @@ export class ObjConverter {
   ) {
     await this.asyncPause()
 
+    // if (object.isMesh) {
+    //   // 输出节点的材质信息
+    //   console.log(object.name, object.material)
+    // }
+
     const childNode: TreeNode = this.tree.parse({
       id: !node ? objectURL : object.uuid,
       raw: object,
