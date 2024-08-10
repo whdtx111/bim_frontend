@@ -1,5 +1,5 @@
 <template>
-  <div class="page-minetab w-[20%] bg-white min-w-[320px] h-full">
+  <div class="page-minetab bg-white h-full">
     <div class="page-minetab-nav">
       <div class="inline-flex flex-row">
         <div
@@ -21,12 +21,6 @@
       <div
         class="inline-block float-right text-primary cursor-pointer py-3 pr-5"
         :class="{
-          'inline-block': true,
-          'float-right': true,
-          'text-primary': true,
-          'cursor-pointer': true,
-          'pr-5': true,
-          ' py-3': true,
           'disabled-icon': !isCreate
         }"
         @click="handleTemplateDialog"
@@ -111,6 +105,6 @@ console.log('tabs:', tabs)
 
 .disabled-icon {
   pointer-events: none;
-  color: gray; /* 可选：改变颜色以指示不可用状态 */
+  color: var(--el-text-color-disabled); /* 可选：改变颜色以指示不可用状态 */
 }
 </style>

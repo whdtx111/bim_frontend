@@ -71,54 +71,60 @@ const props : any = defineProps({
   },
   showColumnFilter : {
     type : Boolean
+  },
+  data : {
+    type : Array
   }
 })
-const emits = defineEmits(['class','update:showColumnFilter'])
+const emits = defineEmits(['class','update:showColumnFilter','update:activeRow'])
 const tableData = useModelTableData().value
 // 单元行上移一行
 const moveTop = () => {
   const row = props.activeRow
   if (row > 0) {
-    const tmp = tableData.tableList[row]
-    tableData.tableList[row] = tableData.tableList[row - 1]
-    tableData.tableList[row - 1] = tmp
+    const tmp = props.data[row]
     // eslint-disable-next-line vue/no-mutating-props
-    props.activeRow--
+    props.data[row] = props.data[row - 1]
+    // eslint-disable-next-line vue/no-mutating-props
+    props.data[row - 1] = tmp
+    // eslint-disable-next-line vue/no-mutating-props
+    emits('update:activeRow', row - 1)
   }
 }
 
 // 单元行下移一行
 const moveBottom = () => {
   const row = props.activeRow
-  if (row < tableData.tableList.length - 1 && row >= 0) {
-    const tmp = tableData.tableList[row]
-    // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
-    tableData.tableList[row] = tableData.tableList[row + 1]
-    // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
-    tableData.tableList[row + 1] = tmp
-    // eslint-disable-next-line vue/no-mutating-props
-    props.activeRow++
+  if (row < props.data.length - 1 && row >= 0) {
+    const tmp = props.data[row]
+    // eslint-disable-next-line @typescript-eslint/restrict-plus-operands,vue/no-mutating-props
+    props.data[row] = props.data[row + 1]
+    // eslint-disable-next-line @typescript-eslint/restrict-plus-operands,vue/no-mutating-props
+    props.data[row + 1] = tmp
+    // eslint-disable-next-line vue/no-mutating-props,@typescript-eslint/restrict-plus-operands
+    emits('update:activeRow', row + 1)
   }
 }
 
 // 插入一行
 const rowInsert = (position = 0) => {
   const row = props.activeRow
+  // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
   const newRow = row + position
   const data: { [x: string]: string } = {
     elementId: '',
     category: '',
     type: '',
-    manual: true
   }
   tableData.filterHeader.map((item: any) => {
     data[item.prop] = ''
   })
   if (props.activeRow >= newRow) {
-    // eslint-disable-next-line vue/no-mutating-props
-    props.activeRow++
+    // eslint-disable-next-line vue/no-mutating-props,@typescript-eslint/restrict-plus-operands
+    emits('update:activeRow', props.activeRow + 1)
   }
-  tableData.tableList.splice(newRow, 0, data)
+  // eslint-disable-next-line vue/no-mutating-props
+  props.data.splice(newRow, 0, data)
 }
 
 //分组

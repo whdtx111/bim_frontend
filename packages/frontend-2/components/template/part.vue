@@ -1,12 +1,12 @@
 <template>
-  <div class="w-full h-full" style="border-left: 1px solid #eaecf0;">
-    <div style="height: calc(100% - 420px);">
+  <div class="w-full h-full part">
+    <div class="part-top">
       <div class="w-full flex flex-row justify-between items-center p-3">
-        <span class="font-semibold" style="font-size: 16px;">{{ treeData.length > 1 ? '分部列表' : '部位列表' }}</span>
-        <span class="cursor-pointer hover:text-primary" @click="handlePart">
-                    <i class="iconfont icon-plus-circle align-middle" style="font-size: 20px;"></i>
-                    <span style="font-size: 14px;"> 新增部位</span>
-                </span>
+        <span class="card-title">{{ wbsContext.wbsTreeCurrent.type }}</span>
+        <span class="icon-text" @click="handlePart">
+            <i class="iconfont icon-plus-circle align-middle icon"></i>
+            <span class="text">新增</span>
+        </span>
       </div>
       <el-scrollbar style="height: calc(100% - 54px);" class="p-2">
         <el-tree
@@ -27,47 +27,37 @@
         </el-tree>
       </el-scrollbar>
     </div>
-    <div class="h-[420px]" style="border-top: 1px solid #eaecf0;">
+    <div class="h-[420px] part-bottom">
       <div class="w-full p-3 flex flex-row justify-between items-center">
-        <span class="font-semibold" style="font-size: 16px;">{{ treeData.length > 1 ? '分部属性' : '部位属性' }}</span>
+        <span class="card-title">{{ wbsContext.wbsTreeCurrent.type }}</span>
         <div>
-                    <span class="cursor-pointer hover:text-primary mr-3" @click="handleProp">
-                        <i class="iconfont icon-plus-circle align-middle" style="font-size: 20px;"></i>
-                        <span style="font-size: 14px;"> 新增</span>
-                    </span>
-          <span class="cursor-pointer hover:text-primary" @click="isDelete = !isDelete">
-                        <template v-if="!isDelete">
-                            <i class="iconfont icon-shanchu align-middle" style="font-size: 20px;"></i>
-                            <span style="font-size: 14px;"> 删除</span>
-                        </template>
-                        <template v-else>
-                            <i class="iconfont icon-bianji1 align-middle" style="font-size: 20px;"></i>
-                            <span style="font-size: 14px;"> 编辑</span>
-                        </template>
-                    </span>
+            <span class="icon-text mr-3" @click="handleProp">
+                <i class="iconfont icon-plus-circle align-middle icon"></i>
+                <span class="text">新增</span>
+            </span>
+            <span class="icon-text" :class="{'icon-disable' : !table.currentRow}" @click="handleDelete">
+              <i class="iconfont icon-shanchu align-middle icon"></i>
+              <span class="text">删除</span>
+            </span>
         </div>
       </div>
-      <div style="height: calc(100% - 54px);" class = "table w-full px-3">
+      <div style="height: calc(100% - 54px);" class="table w-full">
         <el-table
-          :data="tableData"
+          :data="table.data"
           empty-text="暂无新增属性"
+          highlight-current-row
+          show-overflow-tooltip
+          @current-change="handleCurrentChange"
         >
-          <el-table-column label="序号" width="55" type = "index" />
-          <el-table-column label="属性名" prop="name" width="68"/>
+          <el-table-column label="序号" width="55" type="index"/>
+          <el-table-column label="属性名" prop="name" width="80"/>
           <el-table-column label="属性值" prop="value" width="68"/>
           <el-table-column label="单位" prop="units" width="55"/>
-          <el-table-column label="操作">
+          <el-table-column label="操作" width="60">
             <template #default="scope">
-              <template v-if="!isDelete">
-                <i
-                  class="iconfont icon-bianji1 cursor-pointer hover:text-primary"
-                  @click="handleEdit(scope)"/>
-              </template>
-              <template v-else>
-                <i
-                  class="iconfont icon-shanchu cursor-pointer hover:text-primary"
-                  @click="handleDelete(scope)"/>
-              </template>
+              <i
+                class="iconfont icon-bianji1 cursor-pointer hover:text-primary"
+                @click="handleEdit(scope)"/>
             </template>
           </el-table-column>
         </el-table>
@@ -82,50 +72,28 @@ import {useAppStore} from '~~/lib/core/helpers/pinia';
 const emits = defineEmits<{
   (e: 'part-show'): void
   (e: 'prop-show'): void
-  (e: 'putProp-show', id: string): void
 }>();
 
 const {$eventBus} = useNuxtApp();
 const store = useAppStore();
 const route = useRoute();
 
-const modelTable = useModelTableData().value;
+const modelTable : any = useModelTableData().value;
 const wbsContext = useWbsContext().value;
 
 const fetchService = new FetchService();
 
 const treeData = ref<any>([]);
-const tableData = ref<any>();
-const isDelete = ref<boolean>(false);
+const table = ref<any>({
+  data: [
+    {name: '1111', value: '222', units: '/'}
+  ],
+  loading: false,
+  currentRow: null
+});
+
 const isEdit = ref<boolean>(false);
 const editIndex = ref<number>(-1);
-
-const data = [
-  {name: '桩长', value: '320', units: 'm'},
-  {name: '半径', value: '50', units: 'm'},
-  {name: '质量', value: '500', units: 'kg'},
-  {name: '桩长', value: '320', units: 'm'},
-  {name: '半径', value: '50', units: 'm'},
-  {name: '质量', value: '500', units: 'kg'},
-  {name: '桩长', value: '320', units: 'm'},
-  {name: '半径', value: '50', units: 'm'},
-  {name: '质量', value: '500', units: 'kg'},
-  {name: '桩长', value: '320', units: 'm'},
-  {name: '半径', value: '50', units: 'm'},
-  {name: '质量', value: '500', units: 'kg'},
-  {name: '桩长', value: '320', units: 'm'},
-  {name: '半径', value: '50', units: 'm'},
-  {name: '质量', value: '500', units: 'kg'},
-  {name: '桩长', value: '320', units: 'm'},
-  {name: '半径', value: '50', units: 'm'},
-  {name: '质量', value: '500', units: 'kg'},
-  {name: '桩长', value: '320', units: 'm'},
-  {name: '半径', value: '50', units: 'm'},
-  {name: '质量', value: '500', units: 'kg'},
-  {name: '桩长', value: '320', units: 'm'},
-  {name: '半径', value: '50', units: 'm'},
-  {name: '质量', value: '500', units: 'kg'},
-]
 
 const handlePart = () => {
   emits('part-show');
@@ -135,7 +103,8 @@ const handleProp = () => {
   if (!wbsContext.partIsLeaf) {
     ElMessage({
       type: 'warning',
-      message: '请选择部位'
+      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+      message: `请选择${wbsContext.wbsTreeCurrent.type}`
     });
     return;
   }
@@ -152,41 +121,38 @@ const handlePartClick = async (...data: any) => {
   wbsContext.partIsLeaf = node.isLeaf;
   wbsContext.nodeId = object.id;
   if (node.isLeaf) {
-    tableData.value = object.props || [];
-    //const columns: any = await getLibrary(object.wbsCode);
-    const params: any = {
-      wbsCode: object.wbsCode,
-      tempId: store.templateId
+    try{
+      modelTable.loading = true
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      const {headerSet,columns} = await handleGetTableColumnByLink(object.wbsCode)
+      if (headerSet.length) {
+        const link: any = await fetchService.get('/sp/library/getElementWbs.do', {
+          branchId: modelId.value,
+          tempId: store.templateId,
+          wbsCode: object.wbsCode
+        })
+        const elementIds = link?.data?.elementId || [];
+        const data = await handleGetTableDataByElements(elementIds,headerSet)
+        modelTable.filterHeader = columns
+        modelTable.tableList = data;
+      } else {
+        modelTable.tableList = [];
+      }
+    }finally {
+      modelTable.loading = false
     }
-    const {data: {librarys = [], parameters = []}} = await fetchService.get('/sp/library/getlink.do', params) as any
-    const colName = [...librarys, ...parameters].map((item: any) => item.name);
-    modelTable.filterHeader = [...modelTable.disabledEditColumns,...[...colName].map((item: any) => {
-      return {prop: item, label: item, minWidth : '120'};
-    })]
+  }
+}
 
-    if (modelTable.filterHeader.length) {
-
-      const link: any = await fetchService.get('/sp/library/getElementWbs.do', {
-        branchId: modelId.value,
-        tempId: store.templateId,
-        wbsCode: object.wbsCode
-      })
-      const elementId = link?.data?.elementId || [];
-      const data = {elementIds: elementId, streamId: projectId.value, attributes: [...colName]};
-      const tableList = await getAllElementProp(data);
-      modelTable.tableList = tableList;
-    } else {
-      modelTable.tableList = [];
-    }
-    console.log('modelTable',modelTable)
+const handleCurrentChange = (currentRow) => {
+  table.value = {
+    ...unref(table),
+    currentRow
   }
 }
 
 const handleEdit = (scope: any) => {
-  console.log('scope:', scope);
-  editIndex.value = scope.$index;
-  isEdit.value = true;
-  emits('putProp-show', scope.$index);
+  emits('prop-show', scope.row);
 }
 
 const treeWalk = (arr: any) => {
@@ -208,13 +174,22 @@ const treeWalk = (arr: any) => {
   return res;
 }
 
-const handleUpdate = () => {
-  isEdit.value = false;
-  editIndex.value = -1;
-}
 
 const handleDelete = (scope: any) => {
-  tableData.value.splice(scope.$index, 1);
+  ElMessageBox.confirm(
+    '确定要删除该条记录吗?',
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+      draggable: true,
+      buttonSize : 'default',
+      customClass : 'message-box'
+    }
+  ).then(() => {
+
+  })
 }
 
 const getAllWbsCode = (arr: any, res = []) => {
@@ -274,79 +249,144 @@ const getAllElementProp = (data: any) => {
 const projectId = computed(() => (route.params.id || '') as string);
 const modelId = computed(() => (route.params.modelId || '') as string);
 
-onMounted(() => {
-  tableData.value = [];
-  ($eventBus as any).on('partTree-change', async (partData: any) => {
-    debugger;
-    const extractData = treeWalk(partData);
+const handleGetTableColumnByLink = async (wbsCode : string) => {
+  const params: any = {
+    wbsCode,
+    tempId: store.templateId
+  }
+  const {data: {librarys = [], parameters = []}} = await fetchService.get('/sp/library/getlink.do', params) as any
+  const headerSet = [...librarys, ...parameters].map((item: any) => item.name);
+  debugger;
+  const columns = [...modelTable.disabledEditColumns, ...[...headerSet].map((item: any) => {
+    return {prop: item, label: item, minWidth: '120'};
+  })]
+  return {
+    columns,
+    headerSet
+  }
+}
 
-    treeData.value = extractData;
-    wbsContext.wbsTree = extractData;
-    const allWbsLeaf = getAllWbsCode(partData);
-
-    const allWbsCode = allWbsLeaf.map((item: any) => item.wbsCode || '');
-    const columns = await Promise.all(allWbsCode.map((code: string) => getLibrary(code)));
-    const allLink: any = await fetchService.get('/sp/library/getAllElementWbs.do', {
-      branchId: modelId.value,
-      tempId: store.templateId
-    })
-    const elementIds = allLink.data.map((item: any) => {
-      return item.elementId;
-    });
-
-    const headerSet = new Set();
-    columns.forEach((arr: any) => {
-      if (Array.isArray(arr) && arr.length) {
-        for (const item of arr) {
-          headerSet.add(item.name);
-        }
+const handleGetTableColumnByCode = async (partData :any) => {
+  const allWbsLeaf = getAllWbsCode(partData);
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  const allWbsCode = allWbsLeaf.map((item: any) => item.wbsCode || '');
+  const columnsRaw = await Promise.all(allWbsCode.map((code: string) => getLibrary(code)));
+  debugger;
+  const headerSet = new Set();
+  columnsRaw.forEach((arr: any) => {
+    if (Array.isArray(arr) && arr.length) {
+      for (const item of arr) {
+        headerSet.add(item.name);
       }
-    })
+    }
+  })
 
-    modelTable.filterHeader = [...modelTable.disabledEditColumns,...[...headerSet].map((item: any) => {
-      return {prop: item, label: item, minWidth : '120px'}
-    })];
+  const columns = [...modelTable.disabledEditColumns, ...[...headerSet].map((item: any) => {
+    return {prop: item, label: item, minWidth: '120px'}
+  })];
+  return {
+    columns,
+    headerSet
+  }
+}
 
+const handleGetTableDataByElements = async (elementIds :any,headerSet : any) => {
+  const data = {elementIds, streamId: projectId.value, attributes: [...headerSet]};
+  return getAllElementProp(data);
+}
+const handleGetTableDataByHeaderProp = async (headerSet : any) => {
+  const allLink: any = await fetchService.get('/sp/library/getAllElementWbs.do', {
+    branchId: modelId.value,
+    tempId: store.templateId
+  })
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  const elementIds = allLink.data.map((item: any) => item.elementId)
+  if (headerSet.size) {
+    const elementProp = await Promise.all(elementIds.map((item: any) => {
+      return handleGetTableDataByElements(item,headerSet)
+    }))
+    const tableData: any = elementProp.flat(Infinity)
+
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+   return tableData
+
+  } else {
+    return []
+  }
+}
+
+onMounted(() => {
+  ($eventBus as any).on('partTree-change', async (partData: any) => {
     // TODO: 目前wbs是预置的，没有id暂时使用静态id代替
     wbsContext.wbsId = 1;
-    if (modelTable.filterHeader.length) {
-      const elementProp = await Promise.all(elementIds.map((item: any) => {
-        const data = {elementIds: item, streamId: projectId.value, attributes: [...headerSet]};
-        return getAllElementProp(data);
-      }))
+    const extractData = treeWalk(partData);
+    treeData.value = extractData;
+    wbsContext.wbsTree = extractData;
 
-      const tableData: any = [];
-      elementProp.map((item) => {
-        tableData.push(...item);
-      })
-      modelTable.tableList = tableData;
-      ($eventBus as any).emit('init-formValue');
-    } else {
-      modelTable.tableList = [];
+    try{
+      modelTable.loading = true
+      const {headerSet,columns} = await handleGetTableColumnByCode(partData)
+      const data = await handleGetTableDataByHeaderProp(headerSet)
+      modelTable.filterHeader = columns;
+      modelTable.tableList = data;
+    }finally {
+      modelTable.loading = false
     }
+
+    $eventBus.emit('init-formValue');
+
   });
   ($eventBus as any).on('part-add', (data: any) => {
     const {index, part} = data;
     treeData.value[index].children.push(part);
   });
-  ($eventBus as any).on('table-add', (prop: any) => {
-    const {data, index} = prop;
-    const nodeId = wbsContext.nodeId;
-    const children = treeData.value[index].children;
-    children.map((item: any, idx: number) => {
-      if (item.id === nodeId) {
-        if (item.props) {
-          treeData.value[index].children[idx].props.push(data);
-        } else {
-          treeData.value[index].children[idx].props = [data];
-        }
-      }
-    })
-    tableData.value.push(data);
-  });
+
 })
 </script>
-<style scoped>
+<style scoped lang="scss">
+.card-title {
+  font-family: PingFang SC;
+  font-size: 16px;
+  font-weight: 500;
+  color: rgba(16, 24, 40, 1)
+}
+
+.icon-text {
+  cursor: pointer;
+  color: rgba(0, 0, 0, 1);
+  font-weight: 400;
+
+  &.icon-disable {
+    pointer-events: none;
+    color: var(--el-text-color-disabled)
+  }
+
+  &:hover {
+    color: var(--el-color-primary)
+  }
+
+  .icon {
+    font-size: 18px;
+    padding-right: 2px;
+  }
+
+  .text {
+    font-size: 14px;
+  }
+}
+
+.part {
+  border-left: 1px solid rgba(234, 236, 240, 1);
+
+  &-top {
+    height: calc(100% - 420px);
+  }
+
+  &-bottom {
+    border-top: 1px solid rgba(234, 236, 240, 1);
+  }
+}
+
 :deep() {
   .is-current > .el-tree-node__content {
     background-color: #ecf5ff;

@@ -71,8 +71,8 @@
                     </span>
           </div>
         </div>
-        <div class="w-full page-template relative flex flex-row flex-nowrap" style="margin-top: 2px;">
-          <div class="flex flex-col flex-nowrap h-full">
+        <div class="w-full page-template relative flex flex-row flex-nowrap">
+          <div class="page-template-tree flex flex-col flex-nowrap h-full w-[320px]">
             <MineTab
               :tabs="tabs"
               :active="activeName"
@@ -86,39 +86,23 @@
               </div>
             </MineTab>
           </div>
-          <Transition name="fade">
-            <div class="w-[20%] max-w-[320px] shrink-0 h-full" v-if="isPartShow">
-              <TemplatePart
-                class="w-full bg-white h-full"
-                @part-show="handlePartShow"
-                @prop-show="handlePropShow"
-                @put-prop-show="handlePutPropShow"
-              />
-            </div>
-          </Transition>
-          <MineTableNew
-            :style="{ 'width': '100%', 'max-width': isPartShow ? 'calc(100% - 640px)' : 'calc(100% - 320px)', 'min-width': '800px' }" />
+          <div v-show = "activeName === 'first'"  class = "page-template-template">
+            <MineComponentEmptyTemplate v-if = "isCreate"/>
+            <TemplateInfoPreview v-else/>
+          </div>
+          <div v-show = "activeName === 'second'" class = "page-template-part">
+            <Transition name="fade">
+              <div v-if="isPartShow" class="w-[320px] shrink-0 h-full">
+                <TemplatePart
+                  class="w-full bg-white h-full"
+                  @part-show="handlePartShow"
+                  @prop-show="handlePropShow"
+                />
+              </div>
+            </Transition>
+            <MineTableNew class = "page-template-part-table" :class = "{'full-width' : !isPartShow}"/>
+          </div>
         </div>
-        <!-- <el-tabs
-            v-model="activeName"
-            type="card"
-            class="page-template-tabs"
-            :tab-position="'bottom'"
-        >
-            <el-tab-pane label="工程分解结构" name="first">
-                <div class="page-template-resolve flex flex-row flex-nowrap">
-                    <ResolveMenu />
-                    <ResolveList />
-                    <ResolveTable />
-                </div>
-            </el-tab-pane>
-            <el-tab-pane label="数据交换模板" name="second" :style="{ marginLeft: '5px' }">
-                <div class="page-template-exchange flex flex-row flex-nowrap">
-                    <ExchangeMenu />
-                    <MineTable :key="'exchange'" :width="'calc(100vw - 390px)'" :maxHeight="'calc(100vh - 222px)'" />
-                </div>
-            </el-tab-pane>
-        </el-tabs> -->
       </div>
     </div>
     <DialogPartDialog
@@ -126,13 +110,7 @@
       v-model:part-visible="partVisible"
     />
     <DialogAddPropDialog
-      ref="addPropDialog"
-      v-model:addProp-visible="addPropVisible"
-    />
-    <DialogPutPropDialog
-      ref="putPropDialog"
-      v-model:putProp-visible="putPropVisible"
-      :id="propId"
+      ref="addPropDialogRef"
     />
   </ClientOnly>
 </template>
@@ -170,8 +148,12 @@ const router = useRouter()
 const modelTableData = useModelTableData().value
 const wbsContext = useWbsContext().value
 const fetchService = new FetchService()
+
+const isCreate = computed(() =>
+  appStore.templateSelect.type !== 'template'
+)
+
 const projectId = computed(() => route.params.id as string)
-const propId = ref<string>('')
 
 const state = useSetupViewer({
   projectId
@@ -200,13 +182,11 @@ const { result: baseResult, variables: latestModelsVariables } = useQuery(
 )
 
 const partDialog = ref()
-const addPropDialog = ref()
-const putPropDialog = ref()
+const addPropDialogRef = ref()
 
 const tableSpecies = ref('梁统计表')
 const partVisible = ref<boolean>(false)
-const addPropVisible = ref<boolean>(false)
-const putPropVisible = ref<boolean>(false)
+
 const isPartShow = ref<boolean>(false)
 
 const activeName = ref('first')
@@ -238,17 +218,12 @@ const handlePartShow = () => {
   partVisible.value = true
 }
 
-const handlePropShow = () => {
-  addPropVisible.value = true
+const handlePropShow = (row : any) => {
+  addPropDialogRef.value.handleOpen(row)
 }
 
 const handlePartCollapse = () => {
   isPartShow.value = true
-}
-
-const handlePutPropShow = (id: string) => {
-  propId.value = id
-  putPropVisible.value = true
 }
 
 const handleTabChange = (val: string) => {
@@ -325,7 +300,7 @@ onMounted(() => {
   appStore.handleGetAllDict()
 })
 </script>
-<style scoped>
+<style scoped lang = "scss">
 .with-model {
   background: rgba(232, 243, 255, 1);
   font-family: PingFang SC;
@@ -347,14 +322,24 @@ onMounted(() => {
 }
 
 .page-template {
-  height: calc(100% - 68px);
-
-  :deep() {
-    .el-tabs__nav {
-      margin-left: 10px;
+  height: calc(100% - 66px);
+  margin-top : 1px;
+  &-template{
+    width : calc(100% - 320px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  &-part{
+    width : calc(100% - 320px);
+    display: flex;
+    &-table{
+      width : calc(100% - 320px);
+      &.full-width{
+        width : 100%;
+      }
     }
   }
-
   .fade-enter-active,
   .fade-leave-active {
     transition: all 0.5s ease;

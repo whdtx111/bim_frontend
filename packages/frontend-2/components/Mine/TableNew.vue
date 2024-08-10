@@ -1,10 +1,11 @@
 <template>
   <div class="page-table h-full p-3">
-    <template v-if="wbsContext.wbsId && tableData.filterHeader.length > 3">
+    <div v-show="showTable" class = "h-full">
       <div class="page-table-setting">
         <MineComponentToolBar
           v-model:active-row = "activeRow"
           v-model:show-column-filter = "showColumnFilter"
+          :data = "buttonClass ?  data : tableData.tableList"
           @class = "handleClass"/>
       </div>
       <div class="page-table-content table w-full h-full">
@@ -15,7 +16,11 @@
           v-model:show-column-filter = "showColumnFilter"
           v-model:data = "tableData.tableList"
           :columns = "tableData.filterHeader"
-        />
+        >
+          <template v-slot:empty>
+              <MineComponentEmptyWbs />
+          </template>
+        </MineComponentCellEditTable>
         <!-- 分组列表 -->
         <MineComponentGroupList
           v-else
@@ -26,28 +31,15 @@
         ></MineComponentGroupList>
 
       </div>
-    </template>
-    <ElEmpty v-else class="top-[20%] relative">
-      <template #image>
-        <img src="~~/assets/images/template-empty.png" alt=""/>
-      </template>
-      <template #description>
-        <span class="no-data">
-          <span> 选择数据交换模板或</span>
-          <ElButton text type="primary" class="!p-0" :disabled="!isCreate"
-                    @click="handleTemplateCreate">创建模板</ElButton>
-        </span>
-      </template>
-    </ElEmpty>
+    </div>
+    <MineComponentEmptyWbs v-show = "!showTable"/>
+
     <DialogClassDialog
       ref="dialogClass"
       v-model:visible="showClass"
       @classSubmit="classSubmit"
     />
-    <DialogProjectDialog
-      ref="projectDialog"
-      v-model:projectVisible="showProjectDialog"
-    />
+
   </div>
 </template>
 <script setup lang="ts">
@@ -55,10 +47,6 @@ import '~/assets/css/popper/table.scss'
 import {onSort} from '~~/lib/common/helpers/utils'
 import {FetchService} from '~~/lib/server/fetch/service'
 import {emit, MessageType} from '~~/lib/common/helpers/emitter'
-import {useAppStore} from '~~/lib/core/helpers/pinia'
-
-const appStore = useAppStore()
-
 
 const wbsContext = useWbsContext().value
 
@@ -70,9 +58,6 @@ const buttonClass = ref<boolean>(false)
 const data = ref<any>()
 const shrinkList = ref<any>()
 
-const showTable = ref<boolean>(false)
-// 是否处于编辑状态
-const isEdit = ref<boolean>(false)
 // 被选中的行数
 const activeRow = ref<number>(-1)
 // 被选中的列数
@@ -80,25 +65,20 @@ const activeColumn = ref<number>(-1)
 
 
 const dialogClass = ref()
-const projectDialog = ref()
 
 
 const showColumnFilter = ref<boolean>(false)
-const showProjectDialog = ref<boolean>(false)
 
 const tableData = useModelTableData().value
+
+const showTable = computed(()=>{
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return wbsContext.wbsId && tableData.filterHeader.length > 3
+})
 
 emit.on(MessageType.REFRESH_TEMPLATE_TABLE, () => {
   tableData.tableList = []
 })
-
-
-const handleDataSync = async () => {
-}
-
-const handleRelation = () => {
-  showProjectDialog.value = true
-}
 
 
 // 打开关闭分组
@@ -108,7 +88,6 @@ const shrinkClick = (item: any) => {
 
 // 分类成组
 const handleClass = () => {
-  debugger;
   // 当取消选中, 还原数据
   if (buttonClass.value) {
     data.value = tableData.tableList
@@ -216,43 +195,6 @@ const classSubmit = (val: any) => {
   dialogClass.value && dialogClass.value.closeDialog()
 }
 
-const isCreate = computed(() =>
-  appStore.templateSelect?.type !== 'template'
-)
-
-// 表头
-/*const columns = computed(() => {
-  form.value = []
-  return tableData.filterHeader.map((item: any, index: number) => {
-    // 每次Header改变时都重新计算form
-    const {label,prop,width,minWidth,fixed} = item
-    form.value[item.value] = JSON.parse(
-      JSON.stringify({
-        sortType: '',
-        keyword: '',
-        inputType: '',
-        typeList: []
-      })
-    )
-
-    groupList.value[item.prop] = []
-    isIndeterminate.value[item.prop] = false
-    checkAll.value[item.prop] = false
-
-    return {
-      label,
-      key: prop,
-      prop,
-      minWidth,
-      width,
-      fixed
-    }
-  })
-})*/
-
-const handleTemplateCreate = () => {
-  emit.emit(MessageType.TEMPLATE_CREATE)
-}
 
 </script>
 <style scoped>
@@ -266,19 +208,6 @@ const handleTemplateCreate = () => {
 
   &-content {
     height: calc(100% - 36px);
-  }
-
-  .no-data {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-
-    * {
-      font-family: PingFang SC;
-      font-size: 16px;
-      font-weight: 400;
-      line-height: 24px;
-    }
   }
 }
 </style>

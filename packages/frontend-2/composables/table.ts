@@ -16,6 +16,7 @@ export const useModelTableData = () =>
       filterHeader : [],
       disabledEditColumnProps,
       disabledEditColumns,
+      loading : false,
       header: [] as any,
       headerChecked: [] as any
     }
