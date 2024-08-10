@@ -363,7 +363,6 @@ const defaultConfigResolver: ApolloConfigResolver = async () => {
 
   const httpEndpoint = `${apiOrigin}/graphql`
   const wsEndpoint = httpEndpoint.replace('http', 'ws')
-  console.log('--------------------:', wsEndpoint, httpEndpoint)
   const authToken = useAuthCookie()
   const wsClient = process.client
     ? await createWsClient({ wsEndpoint, authToken })

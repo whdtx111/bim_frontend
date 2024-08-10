@@ -266,6 +266,12 @@ const initVj = async () => {
     renderWorldCopies: false,
     pitchWithRotate: false
   })
+  emit.on(MessageType.REFRESH_VJ, () => {
+    console.log('vjmap resize')
+    nextTick(() => {
+      newMap.resize()
+    })
+  })
   vjData.value.origin = {
     x: mapExtent.center().x,
     y: mapExtent.center().y
@@ -406,11 +412,7 @@ const initVj = async () => {
     })
   })
   await LinkageData()
-  emit.on(MessageType.REFRESH_VJ, () => {
-    nextTick(() => {
-      newMap.resize()
-    })
-  })
+
   emitter.on('resetVjMapMark', () => {
     newMap.removeMarkers()
   })

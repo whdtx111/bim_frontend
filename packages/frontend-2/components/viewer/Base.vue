@@ -73,7 +73,6 @@ const halfStyle = ref({ width: '100%' })
 useViewerEventListener(ViewerEvent.LoadComplete, () => {
   //这里重置下vjmap的大小
   emit.emit(MessageType.REFRESH_VJ)
-  console.log('模型载入完成loadFinish')
 })
 
 emit.on(MessageType.REFRESH_3DView, () => {
