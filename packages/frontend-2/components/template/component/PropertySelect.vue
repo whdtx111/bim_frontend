@@ -170,10 +170,10 @@ watch(()=>props?.data?.propertySelect,data => {
 })
 
 const handleConditionChange = () => {
-  let {search,active} = unref(tabs)
+  let {search : name,active} = unref(tabs)
   emits('condition-change',{
     active,
-    search,
+    name,
     ...unref(form)
   })
 }

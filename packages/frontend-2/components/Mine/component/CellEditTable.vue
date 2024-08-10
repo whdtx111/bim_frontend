@@ -1,7 +1,8 @@
 <template>
   <ElTable
-    ref="table"
     :data="data"
+    v-loading = "tableData.loading"
+    ref="table"
     class = "!w-full !h-full"
     highlight-current-row
     show-overflow-tooltip
@@ -13,7 +14,7 @@
       :label="item.label"
       :prop="item.prop"
       :fixed="item.fixed || false"
-      :width="item.width || item.minWidth || 'auto'"
+      :width="item.width || 'auto' || item.minWidth"
       :min-width="item.minWidth || 'auto'"
     >
       <template #header>
@@ -113,7 +114,7 @@
             v-model="scope.row[item.prop]"
             :placeholder="`请输入${item.label}`"
             clearable
-            @blur="handleEditHide"
+            @blur="handleEditHide(scope)"
           />
         </div>
         <div
@@ -126,24 +127,7 @@
       </template>
     </ElTableColumn>
     <template #empty>
-      <ElEmpty class="translate-y-[200px]">
-        <template #image>
-          <img src="~~/assets/images/model-empty.png" alt=""/>
-        </template>
-        <template #description>
-          <div>
-            <p>还没有构建数据</p>
-            <div>
-              <ElButton size="default" @click="handleDataSync">
-                一键同步
-              </ElButton>
-              <ElButton type="primary" size="default" @click="handleRelation">
-                关联模型构件
-              </ElButton>
-            </div>
-          </div>
-        </template>
-      </ElEmpty>
+      <slot name = "empty"></slot>
     </template>
   </ElTable>
 </template>
@@ -152,10 +136,18 @@
 import type {FormInstance, TableInstance} from 'element-plus'
 import {onSort} from '~~/lib/common/helpers/utils'
 import {cloneDeep} from 'lodash-es'
+import { useAppStore } from '~~/lib/core/helpers/pinia'
+import {FetchService} from "~/lib/server/fetch/service";
+import {useActiveUser} from "~/lib/auth/composables/activeUser";
+
+
 interface Position {
   row: number
   column: number
 }
+const { activeUser } = useActiveUser()
+const appStore = useAppStore()
+const fetchService = new FetchService();
 
 const {$eventBus} = useNuxtApp()
 const emits = defineEmits(['update:activeRow','update:activeColumn','update:data'])
@@ -177,8 +169,11 @@ const props : any = defineProps({
     type : Boolean
   },
 })
+
 const tableData = useModelTableData().value
 const tableDataClone = ref([])
+
+let beforeCellValue = ''
 
 const formItem = {
   sortType: '',
@@ -216,13 +211,14 @@ watch(()=>props.columns, () => {
   handleInitColumnFilter()
 })
 
-const handleInput = (scope: { $index: number; cellIndex: number }) => {
-  emits('update:activeRow',scope.$index)
-  emits('update:activeColumn',scope.cellIndex)
-
+const handleInput = (scope: { $index: number; cellIndex: number ,row : any,column : any}) => {
+  const {$index,cellIndex,row,column} = scope
+  emits('update:activeRow',$index)
+  emits('update:activeColumn',cellIndex)
+  beforeCellValue = row[column.property]
   editPosition.value = {
-    row: scope.$index,
-    column: scope.cellIndex
+    row: $index,
+    column: cellIndex
   }
 }
 
@@ -248,11 +244,35 @@ const handleIsCanEdit = (scope : any,item :any)=> {
   return !tableData.disabledEditColumnProps.includes(item.prop) && canEdit
 }
 
-const handleEditHide = (e) => {
+const handleEditHide = (scope : any) => {
+  const {row,column} = scope
+  if(beforeCellValue !== row[column.property]){
+    handleSaveCell(row)
+  }
   editPosition.value = {
     row: -1,
     column: -1
   }
+}
+
+const handleSaveCell = async (row : any) => {
+  const {elementId,type,category,...res} = row
+  const {data : commitId} = await appStore.getResourceId()
+  const modifyUser = unref(activeUser).name
+  const params = {
+    branchId : appStore.modelId,
+    streamId : appStore.projectId,
+    commitId,
+    elementId,
+    type,
+    category,
+    modifyUser,
+    detail : {
+      ...res
+    }
+  }
+  debugger;
+  const {success} = await fetchService.post('/sp/library/UploadRevitAll.do', params)
 }
 
 // 筛选器全选回调
@@ -410,6 +430,7 @@ const handleInitColumnFilter = () => {
     groupList.value[item.prop] = []
   })
 }
+
 
 onMounted(() => {
   ;($eventBus as any).on('init-formValue', () => {
