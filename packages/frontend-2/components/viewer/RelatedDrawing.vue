@@ -217,7 +217,7 @@ const handleNext = () => {
 }
 const exportImage = async (map: any, svc: any) => {
   const bounds = map.getGeoBounds()
-  const pictureWidth = 1024 //图片宽度
+  const pictureWidth = 1024 * 5 //图片宽度
   const wmsUrl = svc.wmsTileUrl({
     width: pictureWidth,
     height: Math.round((pictureWidth * bounds.height()) / bounds.width()),
@@ -229,7 +229,7 @@ const exportImage = async (map: any, svc: any) => {
   //获取对应url的base64
   const base64 = await imageBase64({ url: wmsUrl })
   console.log('当前图片的宽高为: ', bounds.width(), bounds.height())
-
+  debugger
   viewer.diagramModelLinkage.receiveBase64Map(
     base64.data,
     bounds.width(),

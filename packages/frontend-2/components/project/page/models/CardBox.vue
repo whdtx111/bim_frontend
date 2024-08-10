@@ -29,8 +29,6 @@
         <i class="iconfont icon-moxingchakan pr-1"></i>
         模型查看
       </ElButton>
-      <ElRow></ElRow>
-
       <ElButton
         type="primary"
         size="default"
