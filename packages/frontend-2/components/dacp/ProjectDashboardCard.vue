@@ -6,7 +6,9 @@
       <div
         class="w-full flex justify-between flex-row flex-wrap col-span-3 lg:col-span-1 mb-4"
       >
-        <div class="text-2xl font-bold group-hover:text-primary transition flex-1 truncate ">
+        <div
+          class="text-2xl font-bold group-hover:text-primary transition flex-1 truncate"
+        >
           <NuxtLink :to="projectRoute(project.id)" class="break-words">
             {{ project.name }}
           </NuxtLink>
@@ -18,7 +20,7 @@
             <span class="text-xs text-foreground-2">更新日期</span>
             <span class="text-sm font-semibold">{{ updatedAt }}</span>
           </div>
-          <el-divider direction="vertical" style="height: 2rem" />
+          <ElDivider direction="vertical" style="height: 2rem" />
           <div class="flex flex-col">
             <span class="text-xs text-foreground-2">项目权限</span>
             <span class="text-sm font-semibold">

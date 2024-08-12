@@ -153,14 +153,6 @@
             <i class="iconfont icon-tuzhiziliao"></i>
           </ElIcon>
         </ViewerControlsButtonToggle>
-        <ViewerControlsButtonToggle
-          v-if="!IsMobileDevice && !preview"
-          v-tippy="'碰撞检测'"
-          :active="activeControl === 'collision'"
-          @click="toggleActiveControl('collision')"
-        >
-          <SunIcon class="h-5 w-5" />
-        </ViewerControlsButtonToggle>
       </div>
       <!-- 底部按钮组 -->
       <div :class="`absolute -translate-x-1/2 z-20`" :style="[styleBottom]">
@@ -322,12 +314,6 @@
           class="pointer-events-auto"
           @close="activeControl = 'none'"
         />
-        <!-- 碰撞检测列表 -->
-        <ViewerCollision
-          v-if="resourceItems.length !== 0 && activeControl === 'collision'"
-          class="pointer-events-auto"
-          @close="activeControl = 'none'"
-        />
         <!-- Empty state -->
         <div v-if="resourceItems.length === 0">
           <div class="flex items-center py-3 px-2">
@@ -356,8 +342,7 @@ import {
   ChatBubbleLeftRightIcon,
   ArrowsPointingOutIcon,
   ScissorsIcon,
-  PlusIcon,
-  SunIcon
+  PlusIcon
 } from '@heroicons/vue/24/outline'
 import { Nullable } from '@speckle/shared'
 import {
@@ -449,7 +434,6 @@ type ActiveControl =
   | 'isStructure'
   | 'showTable'
   | 'coloer'
-  | 'collision'
 const openAddModel = ref(false)
 
 const activeControl = ref<ActiveControl>('models')
@@ -652,10 +636,6 @@ const clickIsShowDWG = () => {
       // tourStage.value.isStructure = !tourStage.value.isStructure
     }
   }
-}
-
-const clickIsCollision = () => {
-  tourStage.value.isCollision = !tourStage.value.isCollision
 }
 
 const maxHeight = computed(() => {

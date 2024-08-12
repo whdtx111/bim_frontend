@@ -30,12 +30,11 @@
         <span>属性字段对应</span>
         <ElButton
           type="primary"
-          style="width: 120px"
-          class="page-exchange-btn"
+          class="page-exchange-btn w-[120px]"
           :disabled="store.templateSelect.type !== 'template'"
           @click="handlePropDialogShow"
         >
-          编&nbsp;&nbsp;辑
+          编辑
         </ElButton>
       </div>
       <ElDivider />
@@ -43,12 +42,11 @@
         <span>模板元数据定义</span>
         <ElButton
           type="primary"
-          style="width: 120px"
-          class="page-exchange-btn"
+          class="page-exchange-btn w-[120px]"
           :disabled="store.templateSelect.type !== 'template'"
           @click="handleMetaDialogShow"
         >
-          编&nbsp;&nbsp;辑
+          编辑
         </ElButton>
       </div>
       <ElDivider />
@@ -56,18 +54,15 @@
         <span>工程分解结构关联</span>
         <ElButton
           type="primary"
-          style="width: 120px"
-          class="page-exchange-btn"
-          :disabled="store.templateSelect.type !== 'template'"
+          class="page-exchange-btn w-[120px]"
+          :disabled="isStructureRelatedBtnDisabled"
           @click="handleProjectDialogShow"
         >
-          编&nbsp;&nbsp;辑
+          编辑
         </ElButton>
       </div>
     </div>
   </div>
-  <DialogMetaDialog ref="metaDialog" v-model:metaVisible="showMetaDialog" />
-  <DialogPropDialog ref="propDialog" v-model:propVisible="showPropDialog" />
   <DialogProjectDialog ref="projectDialog" v-model:projectVisible="showProjectDialog" />
   <DialogParamDialog ref="paramDialog" v-model:paramVisible="showParamDialog" />
   <DialogParamPutDialog
@@ -78,47 +73,55 @@
 <script setup lang="ts">
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
-
-const store = useAppStore()
+const store : any = useAppStore()
 const { $eventBus } = useNuxtApp()
 
-const showMetaDialog = ref<boolean>(false)
-const showPropDialog = ref<boolean>(false)
 const showProjectDialog = ref<boolean>(false)
 
 const showParamDialog = useState('showParamDialog', () => false)
 const showParamPutDialog = useState('showParamPutDialog', () => false)
 
-const metaDialog = ref()
-const propDialog = ref()
 const projectDialog = ref()
 const paramDialog = ref()
 const paramPutDialog = ref()
 
-// const templateInfo =  ref({
-//   position: '',
-//   content: '',
-//   name: '',
-//   creator: '-'
-// })
+const templateInfo : any = ref({
+  position: '',
+  content: '',
+  name: '',
+  creator: ''
+})
 
-const templateInfo = computed(() => {
-  if (store.templateSelect) {
-    const detail = JSON.parse(store.templateSelect.detail || '{}')
-    return {
-      position: '',
-      content: detail.desc,
-      name: store.templateSelect.name,
-      creator: store.templateSelect.modifyUser
+const isStructureRelatedBtnDisabled = computed(()=>{
+  return hasModel.value ? store.templateSelect?.type !== 'template' : true
+})
+
+//是否有模型
+const hasModel = computed(()=>{
+  return !!store.modelInfo.previewUrl
+})
+
+// eslint-disable-next-line @typescript-eslint/no-unsafe-return
+watch(()=>store.templateSelect?.id,(id)=>{
+  if(id){
+    const {templateSelect : {name,modifyUser,detail,pid}} = store
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    const {desc} = JSON.parse(detail || '{}')
+    templateInfo.value = {
+      ...unref(templateInfo),
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      position: handleGetPosition(pid),
+      content: desc,
+      name,
+      creator: modifyUser
     }
   }
-  return {
-    position: '',
-    content: '',
-    name: '',
-    creator: ''
-  }
 })
+
+const handleGetPosition = (pid : string) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+ return store.templateTreeList?.find((item : any) => item.id === pid)?.name
+}
 
 const handleMetaDialogShow = () => {
   //这里修改为打开 2 阶段
@@ -138,30 +141,20 @@ const handleProjectDialogShow = () => {
   showProjectDialog.value = true
 }
 
-const handleMenuDialog = () => {}
 
 onMounted(() => {
-  // ;($eventBus as any).on('changeInfo', (val: any) => {
-  //   console.log('changeInfo val:', val)
-  //   templateInfo.value = val
-  // })
-  // ;($eventBus as any).on('template-change', ({ label }: { label: string }) => {
-  //   console.log('template change:', label)
-  //   templateInfo.value.position = label
-  // })
+
 })
 </script>
 <style lang="scss" scoped>
 .page-template-attr {
   border-top: 1px solid #eaecf0;
   height: 420px;
-  :deep() {
-    .el-divider--horizontal {
-      margin: 0;
-    }
-    .el-scrollbar {
-      // height: initial;
-    }
+  .el-divider--horizontal {
+    margin: 0;
+  }
+  .page-exchange-btn{
+    letter-spacing: 0.5rem;
   }
 }
 </style>

@@ -15,6 +15,7 @@ import {
   CameraController,
   DiffExtension,
   ExplodeExtension,
+  AxisExplodeExtension,
   MeasurementsExtension,
   SectionOutlines,
   SectionTool,
@@ -55,6 +56,7 @@ export class LegacyViewer extends Viewer {
   private measurements: MeasurementsExtension = null
   private filtering: FilteringExtension = null
   private explodeExtension: ExplodeExtension = null
+  private axisExplodeExtension: AxisExplodeExtension = null
   private diffExtension: DiffExtension = null
   public diagramModelLinkage: DiagramModelLinkage = null
   public constructor(
@@ -69,6 +71,7 @@ export class LegacyViewer extends Viewer {
     this.measurements = this.createExtension(MeasurementsExtension)
     this.filtering = this.createExtension(FilteringExtension)
     this.explodeExtension = this.createExtension(ExplodeExtension)
+    this.axisExplodeExtension = this.createExtension(AxisExplodeExtension)
     this.diffExtension = this.createExtension(DiffExtension)
     this.diagramModelLinkage = this.createExtension(DiagramModelLinkage)
 
@@ -362,6 +365,10 @@ export class LegacyViewer extends Viewer {
 
   public explode(time: number) {
     this.explodeExtension.setExplode(time)
+  }
+
+  public axisExplode(time: number) {
+    this.axisExplodeExtension.setAxisExplode(time)
   }
 
   public getObjects(id: string): BatchObject[] {

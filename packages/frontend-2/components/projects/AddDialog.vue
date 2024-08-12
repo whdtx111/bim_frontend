@@ -3,7 +3,6 @@
     <form class="flex flex-col text-foreground" @submit="onSubmit">
       <div class="h4 font-bold mb-4">创建新项目</div>
       <div class="flex flex-col space-y-4 mb-6">
-  
         <FormLayoutItem name="项目名称">
           <template #value>
             <FormTextInput
@@ -38,7 +37,9 @@
         </FormLayoutItem>
       </div>
       <div class="flex justify-end space-x-2">
-        <FormButton text size="base" color="secondary" @click="open = false">取消</FormButton>
+        <FormButton text size="base" color="secondary" @click="open = false">
+          取消
+        </FormButton>
         <FormButton submit size="base" class="ms">创建项目</FormButton>
       </div>
     </form>
@@ -68,7 +69,7 @@ const props = defineProps<{
 const createProject = useCreateProject()
 const { handleSubmit } = useForm<FormValues>()
 
-const visibility = ref(ProjectVisibility.Unlisted)
+const visibility = ref(ProjectVisibility.Private)
 
 const open = computed({
   get: () => props.open,

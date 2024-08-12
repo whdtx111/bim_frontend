@@ -4,9 +4,14 @@
       <div ref="rendererparent" class="absolute w-full h-full" :style="halfStyle"></div>
     </div>
     <ClientOnly>
-      <Vjmap v-show="vjShow" ref = "vjMapRef" @un-related-pop = "handleUnRelatedPop" @init = "handleInit"></Vjmap>
+      <Vjmap
+        v-show="vjShow"
+        ref="vjMapRef"
+        @un-related-pop="handleUnRelatedPop"
+        @init="handleInit"
+      ></Vjmap>
       <ViewerRightButton ref="rightButton" />
-      <ViewerRelatedDrawing ref = "relatedDrawRef" @drawPoint = "handleDrawPoint"/>
+      <ViewerRelatedDrawing ref="relatedDrawRef" @drawPoint="handleDrawPoint" />
     </ClientOnly>
   </div>
 </template>
@@ -17,10 +22,12 @@ import {
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
 import { ViewerEvent } from '@speckle/viewer'
+import { useViewerEventListener } from '~~/lib/viewer/composables/viewer'
+
 import { isNonNullable } from '~~/lib/common/helpers/utils'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { messageTypes } from 'element-plus'
-import { emitter ,showConfirm} from '#vjmap/utils/ui'
+import { emitter, showConfirm } from '#vjmap/utils/ui'
 
 const rendererparent = ref<HTMLElement>()
 const rightButton = ref()
@@ -63,10 +70,17 @@ const onRightClick = () => {
 }
 const halfStyle = ref({ width: '100%' })
 
+useViewerEventListener(ViewerEvent.LoadComplete, () => {
+  //这里重置下vjmap的大小
+  emit.emit(MessageType.REFRESH_VJ)
+})
+
 emit.on(MessageType.REFRESH_3DView, () => {
-  const {isStructure,isShowDWG} = tourStage.value
+  const { isStructure, isShowDWG } = tourStage.value
   const vjW = isShowDWG ? vjWidth.value : 0
-  const structureW = isStructure ? Number(((categoryTreeWidth.value / document.body.clientWidth) * 100).toFixed(0)) : 0
+  const structureW = isStructure
+    ? Number(((categoryTreeWidth.value / document.body.clientWidth) * 100).toFixed(0))
+    : 0
   const width = 100 - (isShowDWG * isStructure ? vjW : vjW + structureW)
   halfStyle.value = { width: String(width) + 'vw' }
   nextTick(() => {
@@ -75,7 +89,7 @@ emit.on(MessageType.REFRESH_3DView, () => {
 })
 
 const handleUnRelatedPop = () => {
-  showConfirm('请先手动完成图模定位',`未关联图纸和模型`,'去关联').then(()=>{
+  showConfirm('请先手动完成图模定位', `未关联图纸和模型`, '去关联').then(() => {
     relatedDrawRef.value.handleOpen()
   })
 }
@@ -84,15 +98,15 @@ const handleInit = () => {
   relatedDrawRef.value.handleInit()
 }
 
-const handleDrawPoint = (data : any) => {
+const handleDrawPoint = (data: any) => {
   vjMapRef.value?.handleDrawPoint(data)
 }
 
 watch(
   () => tourStage.value.isShowDWG,
   (newValue) => {
-    if(newValue){
-      nextTick(()=>{
+    if (newValue) {
+      nextTick(() => {
         relatedDrawRef.value.handleInit()
       })
     }
@@ -131,6 +145,7 @@ onBeforeUnmount(() => {
   container.style.display = 'none'
   //模型退出时候, 重置装箱状态
   viewer.categorize.compose()
+  viewer.selection.toggleGizmo(false)
   document.body.appendChild(container)
 })
 </script>

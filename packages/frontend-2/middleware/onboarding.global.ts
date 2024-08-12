@@ -17,18 +17,17 @@ export default defineNuxtRouteMiddleware(async (to) => {
   // Ignore if not logged in
   if (!data?.activeUser?.id) return
 
-  const isOnboardingFinished = data?.activeUser?.isOnboardingFinished
-  const isGoingToOnboarding = to.path === onboardingRoute
+  // const isOnboardingFinished = data?.activeUser?.isOnboardingFinished
+  // const isGoingToOnboarding = to.path === onboardingRoute
+  // if (
+  //   !isOnboardingFinished &&
+  //   !isGoingToOnboarding &&
+  //   to.query['skiponboarding'] !== 'true'
+  // ) {
+  //   return navigateTo(onboardingRoute)
+  // }
 
-  if (
-    !isOnboardingFinished &&
-    !isGoingToOnboarding &&
-    to.query['skiponboarding'] !== 'true'
-  ) {
-    return navigateTo(onboardingRoute)
-  }
-
-  if (isGoingToOnboarding && isOnboardingFinished && to.query['force'] !== 'true') {
-    return navigateTo(homeRoute)
-  }
+  // if (isGoingToOnboarding && isOnboardingFinished && to.query['force'] !== 'true') {
+  //   return navigateTo(homeRoute)
+  // }
 })

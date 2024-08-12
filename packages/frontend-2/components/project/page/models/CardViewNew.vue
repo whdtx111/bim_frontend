@@ -1,34 +1,47 @@
 <template>
   <div class="flex flex-row">
     <div class="flex-1">
-       <slot />
-       <div v-if="itemsCount" :class="cardClass">
-          <!-- Decrementing z-index necessary for the actions menu to render correctly. Each card has its own stacking context because of the scale property -->
-          <ProjectPageModelsCard
-            v-for="(item, i) in items"
-            :key="item.id"
-            :model="item"
-            :project="project"
-            :show-actions="showActions"
-            :show-versions="showVersions"
-            :disable-default-link="disableDefaultLinks"
-            :style="`z-index: ${items.length - i};`"
-            @click="($event) => { openBox(project, item) }"
-          />
+      <slot />
+      <div v-if="itemsCount" :class="cardClass">
+        <!-- Decrementing z-index necessary for the actions menu to render correctly. Each card has its own stacking context because of the scale property -->
+        <ProjectPageModelsCard
+          v-for="(item, i) in items"
+          :key="item.id"
+          :model="item"
+          :project="project"
+          :show-actions="showActions"
+          :show-versions="showVersions"
+          :disable-default-link="disableDefaultLinks"
+          :style="`z-index: ${items.length - i};`"
+          @click="
+            ($event) => {
+              openBox(project, item)
+            }
+          "
+        />
+      </div>
+      <template v-else-if="items.length === 0">
+        <div class = "flex flex-col justify-center items-center">
+          <ElImage :src = "FolderEmpty" class = "w-[160px]"/>
+          <div>
+            <span>{{emptyDescription}}</span>
+          </div>
         </div>
-        <el-empty v-else-if="items.length === 0" :description="emptyDescription"/>
-        <!-- <CommonEmptySearchState
+      </template>
+
+<!--      <ElEmpty v-else-if="items.length === 0" :description="emptyDescription" />-->
+      <!-- <CommonEmptySearchState
           v-else-if="isFiltering && items.length === 0"
           @clear-search="() => $emit('clear-search')"
         /> -->
-        <div v-else>
-          <ProjectCardImportFileArea :project-id="project.id" class="h-36 col-span-4" />
-        </div>
-        <InfiniteLoading
-          v-if="items?.length && !disablePagination"
-          :settings="{ identifier: infiniteLoaderId }"
-          @infinite="infiniteLoad"
-        />
+      <div v-else>
+        <ProjectCardImportFileArea :project-id="project.id" class="h-36 col-span-4" />
+      </div>
+      <InfiniteLoading
+        v-if="items?.length && !disablePagination"
+        :settings="{ identifier: infiniteLoaderId }"
+        @infinite="infiniteLoad"
+      />
     </div>
   </div>
 </template>
@@ -46,6 +59,7 @@ import {
 import { Nullable, SourceAppDefinition } from '@speckle/shared'
 import { InfiniteLoaderState } from '~~/lib/global/helpers/components'
 import { modelRoute, modelVersionsRoute } from '~~/lib/common/helpers/route'
+import FolderEmpty from '~/assets/images/folder-empty.png'
 
 const emit = defineEmits<{
   (e: 'update:loading', v: boolean): void
@@ -74,9 +88,9 @@ const props = withDefaults(
   }
 )
 
-const { $eventBus } = useNuxtApp();
+const { $eventBus } = useNuxtApp()
 
-const collapseContext = useCollapseContext().value;
+const collapseContext = useCollapseContext().value
 
 const logger = useLogger()
 const areQueriesLoading = useQueryLoading()
@@ -100,7 +114,7 @@ const latestModelsQueryVariables = computed(
 
 const infiniteLoaderId = ref('')
 
-const isShowBox = ref<boolean>(false);
+const isShowBox = ref<boolean>(false)
 
 // Base query (all pending uploads + first page of models)
 const {
@@ -148,18 +162,27 @@ const pendingModels = computed(() =>
 // )
 
 const items = computed(() => {
-    switch(props.type){
-        case 'model': return collapseContext.model ? [...pendingModels.value, ...models.value] : [...pendingModels.value, ...models.value].slice(0, 5);
-        case 'drawing': return collapseContext.drawing ? [...pendingModels.value, ...models.value] : [...pendingModels.value, ...models.value].slice(0, 5);
-        case 'document': return collapseContext.document ? [...pendingModels.value, ...models.value] : [...pendingModels.value, ...models.value].slice(0, 5);
-    }
-    return [...pendingModels.value, ...models.value].slice(
-        0,
-        props.disablePagination ? 16 : undefined
-    )
+  switch (props.type) {
+    case 'model':
+      return collapseContext.model
+        ? [...pendingModels.value, ...models.value]
+        : [...pendingModels.value, ...models.value].slice(0, 5)
+    case 'drawing':
+      return collapseContext.drawing
+        ? [...pendingModels.value, ...models.value]
+        : [...pendingModels.value, ...models.value].slice(0, 5)
+    case 'document':
+      return collapseContext.document
+        ? [...pendingModels.value, ...models.value]
+        : [...pendingModels.value, ...models.value].slice(0, 5)
+  }
+  return [...pendingModels.value, ...models.value].slice(
+    0,
+    props.disablePagination ? 16 : undefined
+  )
 })
 
-console.log('items:', items);
+console.log('items:', items)
 
 const itemsCount = computed(() => items.value.length)
 const moreToLoad = computed(
@@ -169,7 +192,29 @@ const moreToLoad = computed(
       baseResult.value.project.models.totalCount
 )
 
-const cardClass = computed(() => isShowBox.value ? ['pt-2', 'pl-1', 'pr-5', 'grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-3', 'gap-3'] : ['pt-2', 'pl-1', 'pr-5', 'grid', 'grid-cols-1', 'md:grid-cols-3', 'lg:grid-cols-5', 'gap-3'])
+const cardClass = computed(() =>
+  isShowBox.value
+    ? [
+        'pt-2',
+        'pl-1',
+        'pr-5',
+        'grid',
+        'grid-cols-1',
+        'md:grid-cols-2',
+        'lg:grid-cols-3',
+        'gap-3'
+      ]
+    : [
+        'pt-2',
+        'pl-1',
+        'pr-5',
+        'grid',
+        'grid-cols-1',
+        'md:grid-cols-3',
+        'lg:grid-cols-5',
+        'gap-3'
+      ]
+)
 
 const infiniteLoad = async (state: InfiniteLoaderState) => {
   const cursor =
@@ -185,7 +230,6 @@ const infiniteLoad = async (state: InfiniteLoaderState) => {
       }
     })
   } catch (e) {
-    logger.error(e)
     state.error()
     return
   }
@@ -203,15 +247,15 @@ const calculateLoaderId = () => {
 }
 
 const openBox = (project: any, model: any) => {
-  if(!project || !model){
-    return;
+  if (!project || !model) {
+    return
   }
-  if(!model.previewUrl){
-    return;
-  }
-  isShowBox.value = true;
+  /*if (!model.previewUrl) {
+    return
+  }*/
+  isShowBox.value = true
   emit('model-clicked', { project, model })
-  console.log('model:', model, 'project:', project);
+  console.log('model:', model, 'project:', project)
 }
 
 watch(areQueriesLoading, (newVal) => {
@@ -219,12 +263,12 @@ watch(areQueriesLoading, (newVal) => {
 })
 
 onMounted(() => {
-    // items.value = originItems;
-    ($eventBus as any).on('card-close', () => {
-        if(props.type === 'model'){
-            isShowBox.value = false;
-        }
-    })
+  // items.value = originItems;
+  ;($eventBus as any).on('card-close', () => {
+    if (props.type === 'model') {
+      isShowBox.value = false
+    }
+  })
 })
 
 onBaseResult(calculateLoaderId)

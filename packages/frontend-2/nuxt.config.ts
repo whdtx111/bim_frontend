@@ -4,6 +4,9 @@ import { withoutLeadingSlash } from 'ufo'
 import { sanitizeFilePath } from 'mlly'
 import { filename } from 'pathe/utils'
 import legacy from '@vitejs/plugin-legacy'
+import fs from 'fs'
+import path from 'path'
+import dotenv from 'dotenv'
 
 // Copied out from nuxt vite-builder source to correctly build output chunk/entry/asset/etc file names
 const buildOutputFileName = (chunkName: string) =>
@@ -12,12 +15,14 @@ const buildOutputFileName = (chunkName: string) =>
   )
 
 const {
+  API_ORIGIN,
   SPECKLE_SERVER_VERSION,
-  NUXT_PUBLIC_API_WBE,
-  NUXT_PUBLIC_API_BFF,
-  NUXT_PUBLIC_API_DOCUMENT
+  SMARTLINK_API_JAVA,
+  SMARTLINK_API_BFF,
+  SMARTLINK_ONLYOFFICE,
+  SMARTLINK_API_VJMAP,
+  SMARTLINK_MINIO
 } = process.env
-
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
   // ssr: false,
@@ -45,7 +50,7 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
-      apiOrigin: 'UNDEFINED',
+      apiOrigin: API_ORIGIN,
       mixpanelApiHost: 'UNDEFINED',
       mixpanelTokenId: 'UNDEFINED',
       logLevel: 'info',
@@ -54,9 +59,10 @@ export default defineNuxtConfig({
       logClientApiEndpoint: '',
       speckleServerVersion: SPECKLE_SERVER_VERSION || 'unknown',
       serverName: 'UNDEFINED',
-      NUXT_PUBLIC_API_WBE: NUXT_PUBLIC_API_WBE || '/',
-      NUXT_PUBLIC_API_BFF: NUXT_PUBLIC_API_BFF || '/',
-      NUXT_PUBLIC_API_DOCUMENT: NUXT_PUBLIC_API_DOCUMENT || '/'
+      SMARTLINK_API_JAVA: '/wbe',
+      SMARTLINK_API_BFF: '/bff',
+      SMARTLINK_ONLYOFFICE,
+      SMARTLINK_MINIO
     }
   },
   alias: {
@@ -66,6 +72,13 @@ export default defineNuxtConfig({
   },
   plugins: [{ src: './plugins/colorpicker.ts', mode: 'client' }],
   vite: {
+    css: {
+      preprocessorOptions: {
+        scss: {
+          additionalData: `@use "./assets/css/element-variables.scss" as *;`
+        }
+      }
+    },
     resolve: {
       alias: [
         { find: /^lodash$/, replacement: 'lodash-es' },
@@ -90,10 +103,20 @@ export default defineNuxtConfig({
         }),
     server: {
       proxy: {
-        '/upload': {
-          target: 'http://10.5.58.138:30030',
+        '/wbe': {
+          target: SMARTLINK_API_JAVA,
           changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/upload/, '')
+          rewrite: (path) => path.replace(/^\/wbe/, '')
+        },
+        '/api/v1': {
+          target: SMARTLINK_API_VJMAP,
+          changeOrigin: true
+          // rewrite: (path) => path.replace(/^\/vjmap/, '')
+        },
+        '/bff': {
+          target: SMARTLINK_API_BFF,
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/bff/, '')
         }
         // 可以添加更多的代理规则
       },

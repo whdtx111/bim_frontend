@@ -83,7 +83,7 @@
       </div>
       <div class="w-full flex flex-row flex-nowrap">
         <div class="flex-1">
-          <ElScrollbar class="max-h-[640px]">
+          <ElScrollbar class="max-h-[720px]">
             <ProjectPageLatestItemsNew
               :count="project.modelCount.totalCount"
               hide-heading-bottom-margin
@@ -118,14 +118,15 @@
                       :type="'model'"
                     >
                       <template #addModel>
-                        <span
+                        <ElButton
                           v-if="canContribute"
-                          class="text-primary inline-block cursor-pointer pl-3 text-sm"
+                          text
+                          type="primary"
+                          :icon="Plus"
                           @click="showNewDialog = true"
                         >
-                          <span class="text-lg">+</span>
                           新增模型
-                        </span>
+                        </ElButton>
                       </template>
                     </ProjectPageModelsViewTitle>
                   </template>
@@ -257,6 +258,7 @@ import { dwgList } from '~~/lib/auth/services/model'
 import vjmap, { IOpenMapParam } from 'vjmap'
 import { useAppStore } from '#vjmap/store/app'
 import { showError } from '#vjmap/utils/ui'
+import { Plus } from '@element-plus/icons-vue'
 
 graphql(`
   fragment ProjectPageProject on Project {
@@ -514,26 +516,24 @@ onMounted(() => {
 })
 </script>
 <style scoped>
-  .page-dacp{
-    
-    .fade-enter-active,
-    .fade-leave-active {
-      transition: all 0.5s ease;
-    }
-
-    .fade-enter-from,
-    .fade-leave-to {
-      opacity: 0;
-      width: 0;
-    }
-    :deep() {
-      .el-divider--horizontal {
-        margin-bottom: 0px;
-      }
-      .el-scrollbar__wrap {
-        padding: 10px 0;
-      }
-    }
+.page-dacp {
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: all 0.5s ease;
   }
 
+  .fade-enter-from,
+  .fade-leave-to {
+    opacity: 0;
+    width: 0;
+  }
+  :deep() {
+    .el-divider--horizontal {
+      margin-bottom: 0px;
+    }
+    .el-scrollbar__wrap {
+      padding: 10px 0;
+    }
+  }
+}
 </style>

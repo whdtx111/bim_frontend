@@ -31,6 +31,7 @@
 <script setup lang="ts">
     import { FetchService } from '~~/lib/server/fetch/service';
 
+    const wbsContext = useWbsContext().value;
     const emit = defineEmits<{
         (e: 'part-collapse'): void
     }>();
@@ -63,6 +64,7 @@
             return;
         }
         emit('part-collapse');
+        wbsContext.wbsTreeCurrent = object
         // 由于part组件是通过v-if控制的，首次渲染时无法监听到事件，所以在下一个节点进行事件发送
         nextTick(() => {
             const obj = [toRaw(object)];
@@ -147,7 +149,7 @@
             treeData.value = data;
         })
     });
-    
+
 </script>
 <style lang="scss" scoped>
 .tree-line{
@@ -183,7 +185,7 @@
         .el-tree-node:last-child::before {
             height: 38px; // 可以自己调节到合适数值
         }
-        
+
         // 横线
         .el-tree-node::after {
             content: "";
@@ -194,7 +196,7 @@
             border-width: 1px;
             border-top: 1px dotted #eaecf0;
         }
-        
+
         // 去掉最顶层的虚线，放最下面样式才不会被上面的覆盖了
         & > .el-tree-node::after {
             border-top: none;
@@ -208,7 +210,7 @@
         i.is-leaf{
             padding: 6px 0;
         }
-            
+
         // 展开关闭的icon
         .el-tree-node__expand-icon{
             font-size: 16px;

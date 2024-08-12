@@ -233,18 +233,21 @@ export class SelectionExtension extends Extension {
       this.selectedNodes = [selectNode]
     }
 
+    console.log(selectNode)
+
     const rvsNodes = this.viewer
       .getWorldTree()
       .getRenderTree()
       .getRenderViewNodesForNode(this.selectedNodes[0], this.selectedNodes[0])
       .map((rvNode) => rvNode.model.renderView)
     const _material = this.viewer.getRenderer().getMaterial(rvsNodes[0])
+    console.log(rvsNodes)
 
     this.selectObjColor = {
       color: this.rgbFromFractionToHex((_material as any).color),
       opacity: _material.opacity
     }
-    console.log(_material)
+    // console.log(_material)
 
     // console.log(this.selectObjColor)
     // console.log(rvsNodes, this.selectedNodes)

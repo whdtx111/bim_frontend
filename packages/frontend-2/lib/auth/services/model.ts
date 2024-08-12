@@ -12,6 +12,7 @@ type TData = {
 type TObjParameterList = {
   resourceId: string
   category?: string
+  streamId?: string
 }
 
 type TSnapshot = {
@@ -24,6 +25,17 @@ type TSnapshot = {
 }
 export async function getObjParameterList(params: TObjParameterList) {
   const url = `/sp/objects/objParameterList`
+  const res = await fetchService.get<TData>(url, params)
+  if (res.data) {
+    const data = res.data as { headerVOList: any; parameterData: any }
+    return data
+  } else {
+    return { headerVOList: [], parameterData: [] }
+  }
+}
+
+export async function getObjParameterListWithBff(params: TObjParameterList) {
+  const url = `/bff/psql/objParameterList`
   const res = await fetchService.get<TData>(url, params)
   if (res.data) {
     const data = res.data as { headerVOList: any; parameterData: any }

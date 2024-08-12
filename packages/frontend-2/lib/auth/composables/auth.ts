@@ -57,7 +57,7 @@ export const useAuthCookie = () =>
 
 export const useAuthManager = () => {
   const {
-    public: { apiOrigin, NUXT_PUBLIC_API_WBE }
+    public: { apiOrigin, SMARTLINK_API_JAVA }
   } = useRuntimeConfig()
 
   const resetAuthState = useResetAuthState()

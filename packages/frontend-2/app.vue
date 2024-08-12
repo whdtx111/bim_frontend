@@ -20,7 +20,8 @@ const { isDarkTheme } = useTheme()
 
 useHead({
   // Title suffix
-  titleTemplate: (titleChunk) => (titleChunk ? `${titleChunk} - SMARTLINK` : 'SMARTLINK'),
+  titleTemplate: (titleChunk) =>
+    titleChunk ? `${titleChunk} - SMARTLINK` : 'SMARTLINK',
   htmlAttrs: {
     class: computed(() => (isDarkTheme.value ? `dark` : ``)),
     lang: 'en'

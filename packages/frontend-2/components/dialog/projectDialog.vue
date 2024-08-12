@@ -6,6 +6,7 @@
       append-to-body
       align-center
       :show-close="false"
+      destroy-on-close
       class="page-dialog-project dialog"
       @open="handleGetList"
       @close="closeDialog"

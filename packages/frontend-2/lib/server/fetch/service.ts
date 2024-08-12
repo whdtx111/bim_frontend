@@ -22,13 +22,13 @@ function getHeaders() {
 function getUrl(url: string) {
   if (!urlHasPrefix(url)) {
     const {
-      public: { NUXT_PUBLIC_API_WBE, NUXT_PUBLIC_API_BFF }
+      public: { SMARTLINK_API_JAVA, SMARTLINK_API_BFF }
     } = useRuntimeConfig()
     if (url.startsWith('/bff')) {
-      url = NUXT_PUBLIC_API_BFF + url
+      url = SMARTLINK_API_BFF + url
       // url = 'http://localhost:9000' + url
     } else {
-      url = NUXT_PUBLIC_API_WBE + url
+      url = SMARTLINK_API_JAVA + url
     }
 
     // 超

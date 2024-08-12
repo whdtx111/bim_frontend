@@ -8,7 +8,8 @@
       draggable
       default-expand-all
       node-key="id"
-      :highlight-current="true"
+      highlight-current
+      :expand-on-click-node = "false"
       @node-drag-end="handleDrop"
       @node-click="handleClick"
     >
@@ -248,7 +249,7 @@ let originData: Tree[] = []
 watch(
   () => store.templateSelect,
   (newVal, oldVal) => {
-    if (newVal.id !== oldVal.id) {
+    if (newVal?.id !== oldVal?.id) {
       emit.emit(MessageType.REFRESH_TEMPLATE_TABLE)
     }
   }
@@ -256,7 +257,7 @@ watch(
 
 const handleClick = (node: any) => {
   store.templateSelect = node
-  console.log('node type:', node.type)
+  console.log('node :', node)
   //如果 node 的 type 是 template 则赋值 store.templateId
   if (node.type === 'template') {
     store.templateId = node.id
@@ -280,6 +281,7 @@ const initTree = (tree: Tree[]) => {
 emit.on(MessageType.REFRESH_TEMPLATE_TREE, async () => {
   await refreshTree()
 })
+
 const checkNewName = (rule: any, value: any, callback: any) => {
   if (value.replace(/\s/g, '').length === 0) {
     callback(new Error('新名称不能为空'))
@@ -452,13 +454,15 @@ const treeList = computed(() => {
 
 const noNodeTreeList = [{ title: '新增根节点', cb: handleAction.add }]
 
-const buildTree = (data, parentId = '0') => {
+const buildTree = (data : any, parentId = '0') => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return data
-    .filter((item) => item.pid === parentId)
-    .map((item) => ({
+    .filter((item : any) => item.pid === parentId)
+    .map((item : any) => ({
       ...item,
       id: item.id,
       label: item.name,
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       children: buildTree(data, item.id)
     }))
 }
@@ -467,15 +471,28 @@ const refreshTree = async () => {
   if (res.code === 200) {
     originData = res.data
     const tree = buildTree(res.data)
-    sortTreeByRanknum(tree)
+    sortTreeByRankNum(tree)
     treeData.value = tree
+    handleSetTemplateState(originData,tree)
   }
-  //如果有选中 设置为默认选中
-  // if (store.templateSelect) {
-  //   nextTick(() => {
-  //     treeRef.value.setCurrentKey(store.templateSelect.id)
-  //   })
-  // }
+}
+
+const handleSetTemplateState = (originData : any,tree : any) => {
+  const {templateSelect : {id}} = store as any
+  store.$patch((state : any) => {
+    state.templateTreeList = originData
+    state.templateTree = tree
+  })
+  if(id){
+    store.$patch((state : any) => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      state.templateSelect = originData.find((item : any)=>item.id === id) ?? {}
+    })
+    nextTick(()=>{
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      treeRef.value?.setCurrentKey(id)
+    })
+  }
 }
 
 onMounted(async () => {
@@ -536,15 +553,15 @@ const findParentNodeById = (tree, childId, parent = null) => {
   return 0
 }
 
-function sortTreeByRanknum(tree) {
+function sortTreeByRankNum(tree : any) {
   if (tree.length > 0) {
-    tree.sort((a, b) => parseFloat(a.ranknum) - parseFloat(b.ranknum))
+    tree.sort((a : any, b : any) => parseFloat(a.ranknum) - parseFloat(b.ranknum))
   }
   // 对树的每个节点的 children 进行排序
-  tree.forEach((node) => {
+  tree.forEach((node : any) => {
     if (node.children && node.children.length > 0) {
       // 递归排序子节点
-      sortTreeByRanknum(node.children)
+      sortTreeByRankNum(node.children)
     }
   })
 }

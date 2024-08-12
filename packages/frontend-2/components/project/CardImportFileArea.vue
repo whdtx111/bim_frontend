@@ -53,6 +53,7 @@ const { activeUser } = useActiveUser()
 
 const props = defineProps<{
   projectId: string
+  branchId: string
   modelName?: string
 }>()
 
@@ -68,10 +69,11 @@ const fileSelected = async (params) => {
   if (!params.files[0]) return
   const file = params.files[0]
   const extension = file.file.name.split('.').pop()
-
   if (extension === 'rvt') {
     params.userId = activeUser.value.id
     params.streamId = props.projectId
+    params.branchId = props.branchId
+    params.branchName = props.modelName
   }
   await onFilesSelected(params)
 }

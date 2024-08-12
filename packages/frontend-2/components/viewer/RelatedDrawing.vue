@@ -127,7 +127,8 @@ const prevBtnText = computed(() => {
 const nextBtnText = computed(() => {
   const stepNextBtnTextMap: any = {
     2: '确认选点',
-    3: unref(dialog).loading ? '关联中...' : '完成关联'
+    3: '确认匹配',
+    4: unref(dialog).loading ? '关联中...' : '完成关联'
   }
   const current = unref(steps).current
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
@@ -191,17 +192,21 @@ const handleNext = () => {
     emit('drawPoint', { map })
   }
   if (current === 2) {
-  }
-  if (current === 3) {
-    const map = vjData.value.map
-    const svc = map.getService()
     dialog.value = {
       ...unref(dialog),
       loading: true
     }
+    const map = vjData.value.map
+    const svc = map.getService()
+
     //这里替换成直接通过wms接口生成图片
     exportImage(map, svc)
     //emitter.emit('exportVjMapToPdf', { map, svc })
+  }
+  if (current === 3) {
+    //最后清除掉
+    viewer.diagramModelLinkage.clearMapPlane()
+    handleComplete()
   }
   if (current < 3) {
     steps.value = {
@@ -212,7 +217,7 @@ const handleNext = () => {
 }
 const exportImage = async (map: any, svc: any) => {
   const bounds = map.getGeoBounds()
-  const pictureWidth = 1024 //图片宽度
+  const pictureWidth = 1024 * 3 //图片宽度
   const wmsUrl = svc.wmsTileUrl({
     width: pictureWidth,
     height: Math.round((pictureWidth * bounds.height()) / bounds.width()),
@@ -223,15 +228,18 @@ const exportImage = async (map: any, svc: any) => {
   })
   //获取对应url的base64
   const base64 = await imageBase64({ url: wmsUrl })
-  console.log('当前图片的宽高为: ', bounds.width(), bounds.height())
-
+  console.log(wmsUrl)
+  debugger
   viewer.diagramModelLinkage.receiveBase64Map(
     base64.data,
     bounds.width(),
     bounds.height()
   )
   handleGetTwoPointPosition(map)
-  handleComplete()
+  dialog.value = {
+    ...unref(dialog),
+    loading: false
+  }
 }
 
 //清除图纸选点
@@ -270,7 +278,11 @@ const handleGetTwoPointPosition = (map: any) => {
     const [x, y] = point?.geometry.coordinates
     //这里尝试减一下原点
     const bounds = map.getGeoBounds()
-    const origin = bounds.leftBottom()
+    const leftBottom = bounds.leftBottom()
+    const origin = {
+      x: leftBottom.x + bounds.width() / 2,
+      y: leftBottom.y + bounds.height() / 2
+    }
     return {
       x: x - origin.x,
       y: y - origin.y

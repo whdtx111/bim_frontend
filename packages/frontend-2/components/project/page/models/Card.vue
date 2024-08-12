@@ -35,6 +35,7 @@
       >
         <ProjectCardImportFileArea
           ref="importArea"
+          :branch-id="model.id"
           :project-id="project.id"
           :model-name="model.name"
           class="h-full w-full"
@@ -63,7 +64,7 @@
           <b>{{ updatedAt }}</b>
         </div>
 
-        <!-- <FormButton
+        <FormButton
           v-if="finalShowVersions"
           v-tippy="'View Version Gallery'"
           rounded
@@ -75,8 +76,8 @@
           }`"
           :disabled="versionCount === 0"
         >
-          {{ versionCount }} 
-        </FormButton>   -->
+          {{ versionCount }}
+        </FormButton>
         <!-- 角标选择 -->
         <ProjectPageModelsActions
           v-if="showActions && !isPendingModelFragment(model)"

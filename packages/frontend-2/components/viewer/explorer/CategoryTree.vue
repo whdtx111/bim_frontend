@@ -103,7 +103,7 @@ import { isNonNullable } from '~~/lib/common/helpers/utils'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 
 const {
-  public: { NUXT_PUBLIC_API_WBE }
+  public: { SMARTLINK_API_JAVA }
 } = useRuntimeConfig()
 
 const {
@@ -147,7 +147,7 @@ const elemntIdList: { [key: string]: string } = {}
 let treeItem = {}
 let setSaveCheck: TreeNode | {} = {}
 
-const CATEGORY_BLACK_LIST = ['RVT 链接']
+const CATEGORY_BLACK_LIST = ['RVT 链接', '标高']
 
 watch(resourceItems, async () => {
   if (resourceItems.value && resourceItems.value.length > 0) {

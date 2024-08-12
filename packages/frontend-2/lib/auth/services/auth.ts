@@ -144,7 +144,7 @@ export async function registerAndGetAccessCode(params: RegisterParams) {
 export async function registerAndGetAccessCodeWithPhone(params: RegisterParams) {
   const { challenge, user } = params
   const {
-    public: { NUXT_PUBLIC_API_WBE }
+    public: { SMARTLINK_API_JAVA }
   } = useRuntimeConfig()
   if (!user.email || !user.password || !user.name) {
     throw new InvalidRegisterParametersError('注册需要邮箱,密码以及用户名!')

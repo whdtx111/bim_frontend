@@ -1,0 +1,304 @@
+<template>
+  <div class="property-related">
+    <ElRow :gutter="16">
+      <ElCol :span="7">
+        <div class="wbs-tree-container">
+          <div class="card-title">WBS结构</div>
+          <TemplateComponentWbsTree @current-change = "handleCurrentChange"/>
+        </div>
+      </ElCol>
+      <ElCol :span="17">
+        <div class="property-container">
+          <ElRow class="h-full">
+            <ElCol :span="12" class="h-full border-r">
+              <TemplateComponentPropertySelect ref = "templateComponentPropertySelect" v-model:data="data" @tab-change = "handleTabChange" @condition-change = "handleConditionChange"/>
+            </ElCol>
+            <ElCol :span="12" class="property-related-container">
+              <div class="card-title p-4">已关联属性</div>
+              <TemplateComponentPropertyRelated v-model:data="data" />
+            </ElCol>
+          </ElRow>
+        </div>
+      </ElCol>
+    </ElRow>
+  </div>
+
+</template>
+
+<script setup lang="ts">
+import {FetchService} from "~/lib/server/fetch/service";
+
+const fetchService = new FetchService()
+
+const templateComponentPropertySelect = ref()
+const data : any = ref({
+  propertySelect: [],
+  propertyRelated: [],
+  category : [],
+  loading : false,
+  wbsCode : '',
+  branchId : '',
+  tempId : '',
+  active : ''
+})
+
+
+const handleSavePropertyRelated = async () => {
+  const {wbsCode,tempId,propertyRelated} = unref(data)
+  const librarys : any = []
+  const parameters : any = []
+  const propertyRelatedFilter = propertyRelated.filter((item : any)=> !item.extra)
+  propertyRelatedFilter.forEach((item : any) => {
+    if(item.selectType === 'modelProperty'){
+      parameters.push(item)
+    }
+    if(item.selectType === 'userProperty'){
+      librarys.push(item)
+    }
+  })
+  const params = {
+    wbsCode,
+    tempId,
+    librarys,
+    parameters
+  }
+  const {success} = await fetchService.post('/sp/library/link.do',params)
+  if(success){
+    ElMessage.success('操作成功')
+    return true
+  }else{
+    return false
+  }
+}
+
+const handleRemoveUseless = (data : any) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return data.reduce((acc : any ,cur : any) => {
+    const isExist = acc.some((item : any) => item.name === cur.name && item.category === cur.category)
+    if(!isExist){
+      acc.push(cur)
+    }
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return acc
+  },[])
+}
+
+const handleGetPropertyRelated = async ({wbsCode,tempId} : any) => {
+  const params = {
+    wbsCode,tempId
+  }
+  const {success,data : result} = await fetchService.get('/sp/library/getlink.do',params) as any
+  if(success){
+    const propertyRelated : any = []
+    const {librarys,parameters} = result
+    librarys.forEach((item :any) => {
+      propertyRelated.push({
+        ...item,
+        selectType : 'userProperty',
+        isRelated : true
+      })
+    })
+    parameters.forEach((item :any) => {
+      propertyRelated.push({
+        ...item,
+        selectType : 'modelProperty',
+        isRelated : true
+      })
+    })
+    data.value = {
+      ...unref(data),
+      propertyRelated
+    }
+  }else {
+    data.value = {
+      ...unref(data),
+      propertyRelated : []
+    }
+  }
+}
+
+const handleInitTable = (active : string,rest : any) => {
+  const {propertyRelated} = unref(data)
+  data.value = {
+    ...unref(data),
+    active,
+    loading : false,
+    ...rest,
+    propertyRelated : [
+      {name: 'elementId',extra : true},
+      {name: '类别',extra : true},
+      {name: '类型',extra : true},
+      ...propertyRelated.filter((item : any ) => !item.extra)
+    ],
+  }
+}
+
+const handleSetRelated = (active : string) => {
+  const {propertySelect,propertyRelated} = unref(data)
+  const filterActiveRelated = propertyRelated.filter((item : any)=>item.selectType === active)
+  //用户属性 用id 确认唯一  模型属性 用pkey + category 确认
+  const isRelated = (item : any ) => {
+    if(active === 'userProperty'){
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      const propertyRelatedIds = filterActiveRelated.map((item : any) => item.id)
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return propertyRelatedIds.includes(item.id)
+    }
+    if(active === 'modelProperty'){
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return filterActiveRelated.some((related : any) => related.pkey === item.pkey && related.category === item.category)
+    }
+  }
+
+  data.value = {
+    ...unref(data),
+    propertySelect : propertySelect.map((item :any)=>{
+      item.isRelated = isRelated(item)
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return item
+    })
+  }
+}
+
+const handleTabChange = async (active : string,rest = {} as any) => {
+  const {name,category,parameters,tag} = rest || unref(data)
+  const {wbsCode,branchId,tempId} = unref(data)
+  if(!wbsCode){
+    return false
+  }
+  handleInitTable(active,rest)
+  if(active === 'userProperty'){
+    const params = {
+      name : name || '',
+      parameters : parameters || '',
+      tag : tag || ''
+    }
+    await handleGetUserProperty(params)
+  }
+  if(active === 'modelProperty'){
+    await handleGetModelProperty({wbsCode, branchId, tempId,name,category})
+  }
+  handleSetRelated(active)
+}
+
+const handleGetUserProperty = async (params : any) => {
+  try{
+    data.value = {
+      ...unref(data),
+      loading : true,
+    }
+    const {success,data : result} = await fetchService.get('/sp/library/getAllLibraryFilter.do',params) as any
+    if(success){
+      data.value = {
+        ...unref(data),
+        propertySelect : result
+      }
+    }
+  }finally {
+    data.value = {
+      ...unref(data),
+      loading : false,
+    }
+  }
+}
+const handleGetModelProperty = async ({wbsCode,branchId,tempId,name,category} : any) => {
+  try{
+    data.value = {
+      ...unref(data),
+      loading : true,
+      wbsCode,
+      branchId,
+      tempId
+    }
+    const params = {
+      branchId,
+      wbsCode,
+      tempId,
+      name : name || '',
+      category : category || ''
+    }
+    const {success, msg,data : result} = await fetchService.get('/sp/library/getParameterByWbs.do',params) as any
+    if(success) {
+      const propertySelect = handleRemoveUseless(result)
+      const category = [...new Set(propertySelect.map((item : any)=>item.category))].map((item:any) => {
+        return {
+          value : item,
+          label : item
+        }
+      })
+      data.value = {
+        ...unref(data),
+        propertySelect,
+        category
+      }
+    }else{
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.warning(msg)
+      data.value = {
+        ...unref(data),
+        propertySelect : []
+      }
+    }
+  }finally {
+    data.value = {
+      ...unref(data),
+      loading : false
+    }
+  }
+}
+
+const handleConditionChange = (params : any) => {
+  const {active,...rest} = params
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  handleTabChange(active,rest)
+}
+
+const handleCurrentChange = async (params : any) => {
+  data.value = {
+    ...unref(data),
+    ...params
+  }
+  const activeTab = 'modelProperty'
+  templateComponentPropertySelect.value.handleSetTabActive(activeTab)
+  await handleGetPropertyRelated(params)
+  await handleTabChange(activeTab)
+}
+onMounted(() => {
+
+})
+defineExpose({
+  handleSavePropertyRelated
+})
+</script>
+
+<style scoped lang="scss">
+.property-related {
+  width: 100%;
+
+  .card-title {
+    //styleName: regular/large;
+    font-family: Inter;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 26px;
+    color: rgba(0, 0, 0, 1);
+  }
+
+  .wbs-tree-container {
+    height: 480px;
+    background: rgba(242, 244, 247, 1);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .property-container {
+    height: 480px;
+    border: 1px solid rgba(233, 233, 235, 1)
+  }
+
+  .property-related-container {
+
+  }
+}
+</style>

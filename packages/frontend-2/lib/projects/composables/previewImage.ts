@@ -82,6 +82,7 @@ export function usePreviewImageBlob(previewUrl: MaybeRef<string | null | undefin
     }
 
     if (regenerate) {
+      debugger
       processBasePreviewUrl(unref(previewUrl))
       if (shouldLoadPanorama) processPanoramaPreviewUrl()
     }

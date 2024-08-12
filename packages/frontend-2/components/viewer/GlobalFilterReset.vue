@@ -50,7 +50,8 @@ const trackAndResetFilters = () => {
   instance.selection.resetColor()
   columnColor.value = {}
   instance.selection.clearChangedColorObj()
-  instance.selection.instance.getRenderer().resetMaterials()
+  //这一行报错 先注释了
+  instance.getRenderer().resetMaterials()
   instance.requestRender()
   //关闭单独构建移动
   instance.selection.toggleGizmo(false)

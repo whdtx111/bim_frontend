@@ -70,7 +70,6 @@ export class Viewer extends EventEmitter implements IViewer {
   }
 
   public countGeometryFaces(object) {
-    debugger
     let faceCount = 0
 
     if (object instanceof THREE.Mesh && object.geometry !== undefined) {
@@ -332,7 +331,6 @@ export class Viewer extends EventEmitter implements IViewer {
   }
 
   public getDataTree(): DataTree {
-    debugger
     return DataTreeBuilder.build(this.tree)
   }
 

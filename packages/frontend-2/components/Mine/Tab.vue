@@ -1,5 +1,5 @@
 <template>
-  <div class="page-minetab w-[20%] bg-white min-w-[320px] h-full">
+  <div class="page-minetab bg-white h-full">
     <div class="page-minetab-nav">
       <div class="inline-flex flex-row">
         <div
@@ -21,12 +21,6 @@
       <div
         class="inline-block float-right text-primary cursor-pointer py-3 pr-5"
         :class="{
-          'inline-block': true,
-          'float-right': true,
-          'text-primary': true,
-          'cursor-pointer': true,
-          'pr-5': true,
-          ' py-3': true,
           'disabled-icon': !isCreate
         }"
         @click="handleTemplateDialog"
@@ -41,7 +35,6 @@
     ref="templateDialog"
     v-model:templateVisible="showTemplateDialog"
     :template-root="templateRoot"
-    @add-item="handleAddItem"
   />
 </template>
 
@@ -50,9 +43,7 @@ import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 const store = useAppStore()
 
-const isCreate = computed(() =>
-  store.templateSelect.type === 'template' ? false : true
-)
+const isCreate = computed(() => store.templateSelect?.type !== 'template')
 
 emit.on(MessageType.SHOW_TEMPLATE_DIALOG, () => {
   if (store.templateSelect && store.templateSelect.type === 'template') {
@@ -71,7 +62,11 @@ emit.on(MessageType.SHOW_TEMPLATE_DIALOG_0, () => {
   }
 })
 
-const props = defineProps<{
+emit.on(MessageType.TEMPLATE_CREATE, () => {
+  handleTemplateDialog()
+})
+
+const props: any = defineProps<{
   tabs: any
   active: string
 }>()
@@ -110,6 +105,6 @@ console.log('tabs:', tabs)
 
 .disabled-icon {
   pointer-events: none;
-  color: gray; /* 可选：改变颜色以指示不可用状态 */
+  color: var(--el-text-color-disabled); /* 可选：改变颜色以指示不可用状态 */
 }
 </style>

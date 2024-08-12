@@ -1,32 +1,33 @@
 <template>
   <div class="flex flex-row">
     <div class="flex-1">
-        <div v-if="itemsCount" :class="cardClass">
-          <!-- Decrementing z-index necessary for the actions menu to render correctly. Each card has its own stacking context because of the scale property -->
-          <ProjectPageModelsCard
-            v-for="(item, i) in items"
-            :key="item.id"
-            :model="item"
-            :project="project"
-            :show-actions="showActions"
-            :show-versions="showVersions"
-            :disable-default-link="disableDefaultLinks"
-            :style="`z-index: ${items.length - i};`"
-            @click="($event) =>  $emit('model-clicked', { id: item.id, e: $event })"
-          />
-        </div>
-        <CommonEmptySearchState
-          v-else-if="isFiltering && items.length === 0"
-          @clear-search="() => $emit('clear-search')"
+      <div v-if="itemsCount" :class="cardClass">
+        <!-- Decrementing z-index necessary for the actions menu to render correctly. Each card has its own stacking context because of the scale property -->
+        <ProjectPageModelsCard
+          v-for="(item, i) in items"
+          :key="item.id"
+          :model="item"
+          :project="project"
+          :show-actions="showActions"
+          :show-versions="showVersions"
+          :disable-default-link="disableDefaultLinks"
+          :style="`z-index: ${items.length - i};`"
+          @click="($event) => $emit('model-clicked', { id: item.id, e: $event })"
         />
-        <div v-else>
-          <ProjectCardImportFileArea :project-id="project.id" class="h-36 col-span-4" />
-        </div>
-        <InfiniteLoading
-          v-if="items?.length && !disablePagination"
-          :settings="{ identifier: infiniteLoaderId }"
-          @infinite="infiniteLoad"
-        />
+      </div>
+      <CommonEmptySearchState
+        v-else-if="isFiltering && items.length === 0"
+        @clear-search="() => $emit('clear-search')"
+      />
+      <div v-else>
+        111
+        <ProjectCardImportFileArea :project-id="project.id" class="h-36 col-span-4" />
+      </div>
+      <InfiniteLoading
+        v-if="items?.length && !disablePagination"
+        :settings="{ identifier: infiniteLoaderId }"
+        @infinite="infiniteLoad"
+      />
     </div>
   </div>
 </template>
@@ -92,7 +93,7 @@ const latestModelsQueryVariables = computed(
 
 const infiniteLoaderId = ref('')
 
-const isShowBox = ref<boolean>(false);
+const isShowBox = ref<boolean>(false)
 const boxParams = ref({
   project: null,
   model: null
@@ -150,7 +151,17 @@ const moreToLoad = computed(
       baseResult.value.project.models.totalCount
 )
 
-const cardClass = computed(() => ['page-cardview-grid', 'pt-2', 'pb-20', 'px-5', 'grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-4', 'gap-3'])
+const cardClass = computed(() => [
+  'page-cardview-grid',
+  'pt-2',
+  'pb-20',
+  'px-5',
+  'grid',
+  'grid-cols-1',
+  'md:grid-cols-2',
+  'lg:grid-cols-4',
+  'gap-3'
+])
 
 const infiniteLoad = async (state: InfiniteLoaderState) => {
   const cursor =
@@ -191,17 +202,18 @@ onBaseResult(calculateLoaderId)
 onExtraPagesResult(calculateLoaderId)
 </script>
 <style scoped>
-  .fade-enter-active,
-  .fade-leave-active {
-    transition: all 0.5s ease;
-  }
+.fade-enter-active,
+.fade-leave-active {
+  transition: all 0.5s ease;
+}
 
-  .fade-enter-from,.fade-leave-to{
-    opacity: 0;
-    width: 0;
-  }
-  .page-cardview-grid{
-    max-height: 700px;
-    overflow-y: scroll;
-  }
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+  width: 0;
+}
+.page-cardview-grid {
+  max-height: 700px;
+  overflow-y: scroll;
+}
 </style>
