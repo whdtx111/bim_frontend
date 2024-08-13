@@ -8,6 +8,7 @@
               :index="menu.id"
               v-for="menu in menus"
               :disabled="!menu.enable"
+              @click="changePath"
             >
               <template #default>
                 <div class="menu-item">
@@ -29,7 +30,8 @@
 </template>
 <script setup lang="ts">
 import { ElMenu, ElMenuItem } from 'element-plus'
-
+const route = useRoute()
+const router = useRouter()
 const menus = ref([
   {
     name: '资源空间',
@@ -60,6 +62,16 @@ const menus = ref([
     enable: true
   }
 ])
+
+onMounted(() => {
+  const matchMenu = menus.value.find((menu) => route.path.includes(menu.path))
+  matchMenu && router.push(matchMenu.path)
+})
+
+const changePath = (key: { index: string }) => {
+  const matchMenu = menus.value.find((menu) => menu.id === key.index)
+  matchMenu && router.push(matchMenu.path)
+}
 </script>
 <style lang="scss">
 ::deep {

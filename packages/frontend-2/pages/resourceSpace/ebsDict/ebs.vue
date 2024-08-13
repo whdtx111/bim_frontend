@@ -64,7 +64,7 @@
           icon="CirclePlus"
           type="primary"
           size="default"
-          @click="visiable = true"
+          @click="visible = true"
         >
           新增EBS字典
         </ElButton>
@@ -124,7 +124,7 @@
       />
     </div>
   </div>
-  <ElDialog v-model="visiable" title="Shipping address" width="500">
+  <ElDialog v-model="visible" title="新增EBS字典" width="500">
     <ElForm :model="currentEbsItem" size="default" label-width="auto" :rules="rules">
       <ElFormItem label="单位工程名称" prop="projectName">
         <ElInput v-model="currentEbsItem.projectName" />
@@ -159,8 +159,8 @@
     </ElForm>
     <template #footer>
       <div class="dialog-footer">
-        <ElButton @click="visiable = false">Cancel</ElButton>
-        <ElButton type="primary" @click="visiable = false">Confirm</ElButton>
+        <ElButton @click="visible = false">取消</ElButton>
+        <ElButton type="primary" @click="visible = false">确认</ElButton>
       </div>
     </template>
   </ElDialog>
@@ -230,7 +230,7 @@ const currentEbsItem = reactive<EbsItem>({
   source: '',
   remark: ''
 })
-const visiable = ref<boolean>(false)
+const visible = ref<boolean>(false)
 const pagination = ref<Pagination>({
   currentPage: 1,
   pageSize: 20,

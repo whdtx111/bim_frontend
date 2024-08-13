@@ -11,7 +11,7 @@
             {{ `${item.label}：${ebsItem[item.key as keyof EbsItem] || '/'}` }}
           </span>
         </div>
-        <div class="operation">
+        <div class="operation" v-if="editMode">
           <ElButton icon="Document" @click="exportExcel" size="default">导出</ElButton>
           <ElButton icon="Operation" @click="mapping" size="default">
             字段关系映射
@@ -43,20 +43,33 @@
         row-key="code"
         default-expand-all
       >
+        <template #empty="scope" v-if="editMode">
+          <ElEmpty description="还没有EBS字典数据">
+            <ElButton icon="CirclePlus" size="default" @click="addItem">
+              手动创建
+            </ElButton>
+            <ElButton icon="Document" size="default" type="primary" @click="openUpload">
+              导入Excel文件
+            </ElButton>
+          </ElEmpty>
+        </template>
         <ElTableColumn label="编码" width="360">
           <template #default="scope">
             <ElInput
               v-model="scope.row.code"
+              v-if="editMode"
               size="default"
               style="width: 180px"
               maxlength="30"
               @blur="checkDuplicate(scope.row.code)"
             ></ElInput>
+            <span v-else>{{ scope.row.code }}</span>
           </template>
         </ElTableColumn>
         <ElTableColumn label="名称">
           <template #default="scope">
-            <ElInput v-model="scope.row.name" size="default"></ElInput>
+            <ElInput v-model="scope.row.name" size="default" v-if="editMode"></ElInput>
+            <span v-else>{{ scope.row.name }}</span>
           </template>
         </ElTableColumn>
         <ElTableColumn label="层级">
@@ -66,7 +79,12 @@
         </ElTableColumn>
         <ElTableColumn label="描述">
           <template #default="scope">
-            <ElInput v-model="scope.row.decription" size="default"></ElInput>
+            <ElInput
+              v-model="scope.row.decription"
+              size="default"
+              v-if="editMode"
+            ></ElInput>
+            <span v-else>{{ scope.row.name }}</span>
           </template>
         </ElTableColumn>
         <ElTableColumn label="状态" prop="status">
@@ -79,7 +97,24 @@
       </ElTable>
     </div>
   </div>
-  <ElDialog v-model="visible"></ElDialog>
+  <ElDialog v-model="uploadVisible" title="导入Excel文件" width="800">
+    <div class="upload-content">
+      <h4>1.下载模板</h4>
+      <label>在本地文件中，按照模板提示完善模版数据信息</label>
+      <br />
+      <h4>2.上传填写完的Excel模版</h4>
+      <ElUpload class="upload-demo" drag :limit="1" accept=".xls, .xlsx,">
+        <ElIcon class="el-icon--upload"><UploadFilled /></ElIcon>
+        <div class="el-upload__text">
+          点击
+          <em>上传</em>
+          或拖拽文件到此区域上传
+        </div>
+        <br />
+        <span>支持XLS、XLSX格式，仅可上传 1 个文件</span>
+      </ElUpload>
+    </div>
+  </ElDialog>
 </template>
 <script setup lang="ts">
 import {
@@ -88,8 +123,12 @@ import {
   ElTableColumn,
   ElTable,
   ElTag,
-  ElDivider
+  ElDivider,
+  ElEmpty,
+  ElUpload,
+  ElIcon
 } from 'element-plus'
+import { UploadFilled } from '@element-plus/icons-vue'
 interface EbsItem {
   projectName: string
   code: string
@@ -112,16 +151,10 @@ interface rule {
 
 const route = useRoute()
 let currentRow = ref()
-const tableData = reactive<Array<rule>>([
-  {
-    code: 'GL001',
-    name: '固件',
-    level: 1,
-    decription: '',
-    status: 0
-  }
-])
+const editMode = ref<boolean>(true)
+const tableData = reactive<Array<rule>>([])
 const ebsId = computed(() => route.params.id as string)
+const hasData = computed(() => tableData.length > 1)
 const ebsItem: EbsItem = {
   projectName: '',
   code: '',
@@ -132,7 +165,7 @@ const ebsItem: EbsItem = {
   creator: ''
 }
 const goBack = () => {}
-const visible = ref<boolean>(false)
+const uploadVisible = ref<boolean>(false)
 const exportExcel = () => {}
 const mapping = () => {}
 const handleCurrentChange = (val: rule | undefined) => {
@@ -182,7 +215,14 @@ const checkDuplicate = (val: string) => {
   if (val.trim().length === 0) {
   }
 }
-onMounted(() => {})
+onMounted(() => {
+  const { isEdit } = route.query
+  editMode.value = isEdit === 'true'
+})
+
+const openUpload = () => {
+  uploadVisible.value = true
+}
 </script>
 <style lang="scss" scoped>
 .ebs-content {

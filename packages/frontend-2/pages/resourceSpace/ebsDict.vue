@@ -26,13 +26,24 @@
   </div>
 </template>
 <script setup lang="ts">
-import { Component as Comp, onUnmounted, Ref, ref } from 'vue'
+import { Component as Comp, onMounted, Ref, ref } from 'vue'
 import { ElTag, ElTabs, ElTabPane } from 'element-plus'
-
+const route = useRoute()
 const ebsCount = ref(0)
 const wbsCount = ref(0)
 const activeTab = ref('ebs')
+const router = useRouter()
+onMounted(() => {
+  const pane = route.path.includes('ebsDict/ebs') ? 'ebs' : 'wbs'
+  activeTab.value = pane
+})
 
+watch(
+  () => activeTab.value,
+  (newVal) => {
+    router.push(`/resourceSpace/ebsDict/${newVal}`)
+  }
+)
 const handleClick = () => {}
 </script>
 <style lang="scss" scoped>
