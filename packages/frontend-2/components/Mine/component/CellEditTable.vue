@@ -267,12 +267,13 @@ const handleSaveCell = async (row : any) => {
     type,
     category,
     modifyUser,
+    isfinished: 0,
     detail : {
       ...res
     }
   }
   debugger;
-  const {success} = await fetchService.post('/sp/library/UploadRevitAll.do', params)
+  const {success} = await fetchService.post('/sp/revit/uploadRevitAll.do', params)
 }
 
 // 筛选器全选回调

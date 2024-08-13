@@ -5,7 +5,7 @@
       v-model="dialog.visible"
       class="page-dialog-add-prop dialog"
       title = "新增属性"
-      width = "480px"
+      width = "500px"
       append-to-body
       align-center
       draggable
@@ -28,10 +28,10 @@
       >
         <el-row>
           <el-col :span = "21">
-            <el-form-item label="系统属性" prop="name">
+            <el-form-item label="系统专业参数" prop="name">
               <el-select
                 v-model="form.name"
-                placeholder="请选择数据类别"
+                placeholder="请选择系统专业参数"
                 filterable
                 clearable
                 value-key="name"
@@ -77,9 +77,11 @@
 <script setup lang="ts">
 import type {FormInstance} from 'element-plus'
 import {useAppStore} from '~~/lib/core/helpers/pinia'
+import {FetchService} from "~/lib/server/fetch/service";
 
-const store = useAppStore();
+const appStore = useAppStore();
 const wbsContext = useWbsContext().value;
+const fetchService = new FetchService();
 
 const formRef = ref<FormInstance>();
 const addPropertyDialogRef = ref()
@@ -98,7 +100,7 @@ const form = ref({
 
 const rules = ref({
   name: [
-    {required: true, message: '请选择数据类别', trigger: 'change'}
+    {required: true, message: '请选择系统专业参数', trigger: 'change'}
   ],
   value: [
     {required: true, message: '请输入属性值', trigger: 'change'}
@@ -123,6 +125,7 @@ const handleOpen = (row : any) => {
     visible: true,
     row
   }
+  handleGetSystemProps()
 }
 
 const handleClose = () => {
@@ -137,7 +140,7 @@ const handleSubmit = (formEl: FormInstance | undefined) => {
   if (!formEl) return
   formEl.validate((valid: boolean) => {
     if (valid) {
-      const tempId = store.templateId || '';
+      const tempId = appStore.templateId || '';
       const data = toRaw(form.value);
 
     } else {
@@ -146,6 +149,16 @@ const handleSubmit = (formEl: FormInstance | undefined) => {
   })
 }
 
+const handleGetSystemProps = async () => {
+  const {wbsCode}  = wbsContext.wbsTreeCurrent
+  const tempId = appStore.templateId
+  const params = {
+    wbsCode,
+    tempId
+  }
+  const {succes,data} = await fetchService.get('/sp/library/getLibrarysParams.do',params)
+  debugger;
+}
 
 onMounted(() => {
 

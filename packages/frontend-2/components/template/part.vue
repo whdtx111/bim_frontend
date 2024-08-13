@@ -68,6 +68,7 @@
 <script setup lang="ts">
 import {FetchService} from '~~/lib/server/fetch/service';
 import {useAppStore} from '~~/lib/core/helpers/pinia';
+import {isEmpty} from 'lodash-es'
 
 const emits = defineEmits<{
   (e: 'part-show'): void
@@ -120,19 +121,20 @@ const handlePartClick = async (...data: any) => {
   wbsContext.wbsIndex = data[1];
   wbsContext.partIsLeaf = node.isLeaf;
   wbsContext.nodeId = object.id;
+  wbsContext.wbsTreeCurrent = object
   if (node.isLeaf) {
     try{
       modelTable.loading = true
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      const {headerSet,columns} = await handleGetTableColumnByLink(object.wbsCode)
-      if (headerSet.length) {
+      const {attributes,columns} = await handleGetTableColumnByLink(object.wbsCode)
+      if (attributes) {
         const link: any = await fetchService.get('/sp/library/getElementWbs.do', {
           branchId: modelId.value,
           tempId: store.templateId,
           wbsCode: object.wbsCode
         })
         const elementIds = link?.data?.elementId || [];
-        const data = await handleGetTableDataByElements(elementIds,headerSet)
+        const data = await handleGetTableDataByElements(elementIds,attributes)
         modelTable.filterHeader = columns
         modelTable.tableList = data;
       } else {
@@ -249,61 +251,91 @@ const getAllElementProp = (data: any) => {
 const projectId = computed(() => (route.params.id || '') as string);
 const modelId = computed(() => (route.params.modelId || '') as string);
 
-const handleGetTableColumnByLink = async (wbsCode : string) => {
-  const params: any = {
-    wbsCode,
-    tempId: store.templateId
+const getLinks = async (wbsCode : string) => {
+  const params = {
+    tempId: store.templateId,
+    wbsCode
   }
-  const {data: {librarys = [], parameters = []}} = await fetchService.get('/sp/library/getlink.do', params) as any
-  const headerSet = [...librarys, ...parameters].map((item: any) => item.name);
-  debugger;
-  const columns = [...modelTable.disabledEditColumns, ...[...headerSet].map((item: any) => {
-    return {prop: item, label: item, minWidth: '120'};
+  const {data : {librarys,parameters}} = await fetchService.get('/sp/library/getlink.do', params) as any
+  return {
+    librarys,
+    parameters
+  }
+}
+
+const getHeadSetByAttrs = ({librarys,parameters} : any) => {
+  //更加name + category 去重
+  const headerSet = [...librarys, ...parameters].reduce((acc,cur) =>{
+    const contain = acc.some((item:any)=>item.name === cur.name && item.category === cur.category)
+    if(!contain){
+      acc.push(cur)
+    }
+    return acc
+  } ,[]);
+  const attributes = {
+    librarys : librarys.map((item:any) => item.id),
+    parameters : parameters.map((item:any) => item.id)
+  }
+  const columns = [...modelTable.disabledEditColumns, ...headerSet.map((item: any) => {
+    return {prop: `${item.name}_${item.category}`, label: item.name, minWidth: '120'};
   })]
   return {
     columns,
-    headerSet
+    attributes
+  }
+}
+const handleGetTableColumnByLink = async (wbsCode : string) => {
+  const {librarys,parameters} = await getLinks(wbsCode)
+  const {columns,attributes} = getHeadSetByAttrs({librarys,parameters})
+  return {
+    columns,
+    attributes
   }
 }
 
 const handleGetTableColumnByCode = async (partData :any) => {
+
   const allWbsLeaf = getAllWbsCode(partData);
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   const allWbsCode = allWbsLeaf.map((item: any) => item.wbsCode || '');
-  const columnsRaw = await Promise.all(allWbsCode.map((code: string) => getLibrary(code)));
-  debugger;
-  const headerSet = new Set();
-  columnsRaw.forEach((arr: any) => {
-    if (Array.isArray(arr) && arr.length) {
-      for (const item of arr) {
-        headerSet.add(item.name);
-      }
-    }
-  })
+  const columnsRaw = await Promise.all(allWbsCode.map((code: string) => getLinks(code)));
 
-  const columns = [...modelTable.disabledEditColumns, ...[...headerSet].map((item: any) => {
-    return {prop: item, label: item, minWidth: '120px'}
-  })];
+ const {librarys,parameters} =  columnsRaw.reduce((acc : any,cur : any)=>{
+    if(isEmpty(acc)){
+      acc = cur
+    }else{
+      acc?.librarys.push(...cur.librarys)
+      acc?.parameters.push(...cur.parameters)
+    }
+    return acc
+  },{})
+  const {columns,attributes} = getHeadSetByAttrs({librarys,parameters})
+
   return {
     columns,
-    headerSet
+    attributes
   }
 }
 
-const handleGetTableDataByElements = async (elementIds :any,headerSet : any) => {
-  const data = {elementIds, streamId: projectId.value, attributes: [...headerSet]};
+const handleGetTableDataByElements = async (elementIds :any,attributes : any) => {
+  const data = {
+    elementIds,
+    streamId: projectId.value,
+    branchId: modelId.value,
+    attributes
+  }
   return getAllElementProp(data);
 }
-const handleGetTableDataByHeaderProp = async (headerSet : any) => {
+const handleGetTableDataByHeaderProp = async (attributes : any) => {
   const allLink: any = await fetchService.get('/sp/library/getAllElementWbs.do', {
     branchId: modelId.value,
     tempId: store.templateId
   })
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   const elementIds = allLink.data.map((item: any) => item.elementId)
-  if (headerSet.size) {
-    const elementProp = await Promise.all(elementIds.map((item: any) => {
-      return handleGetTableDataByElements(item,headerSet)
+  if (!isEmpty(attributes)) {
+    const elementProp = await Promise.all(elementIds.map((elementIds: any) => {
+      return handleGetTableDataByElements(elementIds,attributes)
     }))
     const tableData: any = elementProp.flat(Infinity)
 
@@ -325,8 +357,8 @@ onMounted(() => {
 
     try{
       modelTable.loading = true
-      const {headerSet,columns} = await handleGetTableColumnByCode(partData)
-      const data = await handleGetTableDataByHeaderProp(headerSet)
+      const {attributes,columns} = await handleGetTableColumnByCode(partData)
+      const data = await handleGetTableDataByHeaderProp(attributes)
       modelTable.filterHeader = columns;
       modelTable.tableList = data;
     }finally {
