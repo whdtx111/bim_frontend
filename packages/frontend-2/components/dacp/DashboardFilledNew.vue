@@ -1,11 +1,12 @@
 <template>
-  <el-scrollbar class="max-h-[80%]">
+  <!-- <ElScrollbar class="max-h-[80%]"> -->
+  <ElScrollbar :style="{ maxHeight: 'calc(100% - 140px)' }">
     <div class="grid lg:grid-cols-3 md:grid-cols-2 gap-3 pr-3">
       <div v-for="project in items" :key="project.id">
         <DacpProjectDashboardCardNew :key="project.id" :project="project" />
       </div>
     </div>
-  </el-scrollbar>
+  </ElScrollbar>
 </template>
 <script setup lang="ts">
 import { graphql } from '~~/lib/common/generated/gql'
