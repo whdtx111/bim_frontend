@@ -101,14 +101,14 @@ const handlePart = () => {
 }
 
 const handleProp = () => {
-  if (!wbsContext.partIsLeaf) {
+  /*if (!wbsContext.partIsLeaf) {
     ElMessage({
       type: 'warning',
       // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
       message: `请选择${wbsContext.wbsTreeCurrent.type}`
     });
     return;
-  }
+  }*/
   emits('prop-show');
 }
 
@@ -134,9 +134,11 @@ const handlePartClick = async (...data: any) => {
           wbsCode: object.wbsCode
         })
         const elementIds = link?.data?.elementId || [];
-        const data = await handleGetTableDataByElements(elementIds,attributes)
+        const {header,tableData,editable} = await handleGetTableDataByElements(elementIds,attributes) as any
         modelTable.filterHeader = columns
-        modelTable.tableList = data;
+        modelTable.tableList = tableData;
+        modelTable.header = header;
+        modelTable.tableCellEditable = editable;
       } else {
         modelTable.tableList = [];
       }
@@ -232,7 +234,7 @@ const getLibrary = (code: string = '') => {
 const getAllElementProp = (data: any) => {
   return new Promise((resolve, reject) => {
     fetchService
-      .post('/bff/psql/elements', data)
+      .post('/bff/psql/elementsv2', data)
       .then((res: any) => {
         // resolve(res);
         if (res.code === 200) {
@@ -256,28 +258,32 @@ const getLinks = async (wbsCode : string) => {
     tempId: store.templateId,
     wbsCode
   }
-  const {data : {librarys,parameters}} = await fetchService.get('/sp/library/getlink.do', params) as any
+  const {data : {librarys = [],parameters = []}} = await fetchService.get('/sp/library/getlink.do', params) as any
   return {
     librarys,
     parameters
   }
 }
 
-const getHeadSetByAttrs = ({librarys,parameters} : any) => {
+const getHeadSetByAttrs = ({librarys = [],parameters = []} : any) => {
   //更加name + category 去重
   const headerSet = [...librarys, ...parameters].reduce((acc,cur) =>{
     const contain = acc.some((item:any)=>item.name === cur.name && item.category === cur.category)
     if(!contain){
       acc.push(cur)
     }
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return acc
   } ,[]);
   const attributes = {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     librarys : librarys.map((item:any) => item.id),
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     parameters : parameters.map((item:any) => item.id)
   }
   const columns = [...modelTable.disabledEditColumns, ...headerSet.map((item: any) => {
-    return {prop: `${item.name}_${item.category}`, label: item.name, minWidth: '120'};
+    // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+    return {prop: `${item.category}_${item.name}`, label: item.name, minWidth: '120'};
   })]
   return {
     columns,
@@ -324,7 +330,7 @@ const handleGetTableDataByElements = async (elementIds :any,attributes : any) =>
     branchId: modelId.value,
     attributes
   }
-  return getAllElementProp(data);
+  return await getAllElementProp(data);
 }
 const handleGetTableDataByHeaderProp = async (attributes : any) => {
   const allLink: any = await fetchService.get('/sp/library/getAllElementWbs.do', {
@@ -337,7 +343,21 @@ const handleGetTableDataByHeaderProp = async (attributes : any) => {
     const elementProp = await Promise.all(elementIds.map((elementIds: any) => {
       return handleGetTableDataByElements(elementIds,attributes)
     }))
-    const tableData: any = elementProp.flat(Infinity)
+    const tableData: any = elementProp.reduce((acc,cur) => {
+      if(!acc.header){
+        acc.header = cur.header
+      }
+      if(!acc.editable){
+        acc.editable = cur.editable
+      }
+      if(!acc.tableData){
+        acc.tableData = cur.tableData
+      }else{
+        acc.tableData.push(...cur.tableData)
+      }
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return acc;
+    },{})
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
    return tableData
@@ -358,9 +378,11 @@ onMounted(() => {
     try{
       modelTable.loading = true
       const {attributes,columns} = await handleGetTableColumnByCode(partData)
-      const data = await handleGetTableDataByHeaderProp(attributes)
+      const {tableData,header,editable} = await handleGetTableDataByHeaderProp(attributes)
       modelTable.filterHeader = columns;
-      modelTable.tableList = data;
+      modelTable.tableList = tableData;
+      modelTable.header = header;
+      modelTable.tableCellEditable = editable;
     }finally {
       modelTable.loading = false
     }

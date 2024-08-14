@@ -48,7 +48,7 @@
               </ElSelect>
             </ElFormItem>
             <ElFormItem label="参数类型" prop="parameterType">
-              <ElSelect v-model="form.parameterType" placeholder="选择参数类型" clearable filterable>
+              <ElSelect v-model="form.parameterType" placeholder="选择参数类型" clearable filterable :disabled = "form.parameterTypeDisabled">
                 <ElOption
                   v-for="{value,label} in select.parameterType"
                   :key="value"
@@ -160,9 +160,14 @@ import {FetchService} from "~/lib/server/fetch/service";
 import {useAppStore} from "~/lib/core/helpers/pinia";
 import {Search} from "@element-plus/icons-vue";
 import {cloneDeep} from 'lodash-es'
+import {useActiveUser} from "~/lib/auth/composables/activeUser";
 
+const emits = defineEmits(['success'])
 const fetchService = new FetchService()
+
+const { activeUser } = useActiveUser()
 const appStore = useAppStore()
+const wbsContext = useWbsContext().value;
 
 const select : any = computed(()=>{
   return {
@@ -185,6 +190,7 @@ const form = ref({
   dataType: '',
   type: '',
   parameterType: '',
+  parameterTypeDisabled : false,
   lod: '',
   parameters: '',
   revitParameters: '',
@@ -213,6 +219,7 @@ const handleClose = () => {
     ...unref(dialog),
     visible: false
   }
+  handleResetForm()
 }
 const handleOpen = () => {
   dialog.value = {
@@ -225,19 +232,36 @@ const handleResetForm = () => {
   formRef.value.resetFields()
 }
 
+const handleSetForm = () => {
+  form.value = {
+    ...unref(form),
+    parameterType: '系统专业参数',
+    parameterTypeDisabled: true
+  }
+}
+
 const handleConfirm = async () => {
   const {checked} = unref(checkbox)
+  const {templateId : tempId} = appStore
+  const {wbsTreeCurrent : {wbsCode}} = wbsContext
+  const modifyUser = unref(activeUser).name
   const params = {
-    ...unref(form),
-    category : checked.join(',')
+    librarys : [{
+        ...unref(form),
+        category : checked.join(','),
+        modifyUser
+    }],
+    tempId,
+    wbsCode
   }
-  const {success} = await fetchService.post('/sp/library/addLibrary.do',params) as any
+  const {success} = await fetchService.post('/sp/library/addLibrary2.do',params) as any
   if(success){
     ElMessage.success('操作成功')
     dialog.value = {
       ...unref(dialog),
       visible: false
     }
+    emits('success',unref(form))
     handleResetForm()
   }
 }
@@ -292,7 +316,8 @@ onMounted(()=>{
 })
 
 defineExpose({
-  handleOpen
+  handleOpen,
+  handleSetForm
 })
 </script>
 

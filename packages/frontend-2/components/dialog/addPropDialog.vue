@@ -9,8 +9,7 @@
       append-to-body
       align-center
       draggable
-      @close="closeDialog"
-      @closed = "closeDialog"
+      @close="handleClose"
     >
       <div class="w-full py-1 px-3 tip">
         <el-icon class="icon">
@@ -44,13 +43,13 @@
                   </div>
                 </el-option>
                 <el-option
-                  v-for="{name,unit} in select.name"
+                  v-for="{name,units} in select.name"
                   :key="name"
                   :label="name"
                   :value="name">
                   <div class="flex">
                     <div class="w-40">{{name}}</div>
-                    <div class="w-20">{{unit}}</div>
+                    <div class="w-20">{{units}}</div>
                   </div>
                 </el-option>
               </el-select>
@@ -72,12 +71,13 @@
       </template>
     </el-dialog>
   </client-only>
-  <TemplateComponentAddPropertyDialog ref="addPropertyDialogRef" />
+  <TemplateComponentAddPropertyDialog ref="addPropertyDialogRef" @success = "handleSuccess"/>
 </template>
 <script setup lang="ts">
 import type {FormInstance} from 'element-plus'
 import {useAppStore} from '~~/lib/core/helpers/pinia'
 import {FetchService} from "~/lib/server/fetch/service";
+import {InfoFilled} from "@element-plus/icons-vue";
 
 const appStore = useAppStore();
 const wbsContext = useWbsContext().value;
@@ -108,15 +108,12 @@ const rules = ref({
 })
 
 const select = ref({
-  name : [
-    {name : '分类编码', unit : '/'},
-    {name : '起始桩号', unit : 'm'},
-    {name : '土木材料用量', unit : 'm'},
-  ]
+  name : []
 })
 
 const handleAddAttr = () => {
   addPropertyDialogRef.value.handleOpen()
+  addPropertyDialogRef.value.handleSetForm()
 }
 
 const handleOpen = (row : any) => {
@@ -134,6 +131,11 @@ const handleClose = () => {
     visible: false,
     row : null
   }
+  handleResetForm()
+}
+
+const handleResetForm = () => {
+  formRef.value.resetFields()
 }
 
 const handleSubmit = (formEl: FormInstance | undefined) => {
@@ -149,6 +151,10 @@ const handleSubmit = (formEl: FormInstance | undefined) => {
   })
 }
 
+const handleSuccess = async (form : any) => {
+  await handleGetSystemProps()
+}
+
 const handleGetSystemProps = async () => {
   const {wbsCode}  = wbsContext.wbsTreeCurrent
   const tempId = appStore.templateId
@@ -156,8 +162,13 @@ const handleGetSystemProps = async () => {
     wbsCode,
     tempId
   }
-  const {succes,data} = await fetchService.get('/sp/library/getLibrarysParams.do',params)
-  debugger;
+  const {success,data} = await fetchService.get('/sp/library/getLibrarysParams.do',params) as any
+  if(success){
+    select.value = {
+      ...unref(select),
+      name : data
+    }
+  }
 }
 
 onMounted(() => {
