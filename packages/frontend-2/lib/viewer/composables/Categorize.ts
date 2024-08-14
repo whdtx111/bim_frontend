@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2024-07-11 14:02:55
+ * @lastTime : 2024-08-02 17:08:20
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/Categorize.ts
  */
@@ -109,8 +109,10 @@ export class Categorize extends Extension {
   }
 
   /** Example's main function */
-  public run(ids: string[]) {
+  public run(ids: any) {
     let _list = []
+
+    console.log(ids)
 
     const group = ids
     const beforeUnibox: Box3 = new Box3()

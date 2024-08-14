@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-07-30 16:34:29
- * @lastTime : 2024-08-01 15:03:01
+ * @lastTime : 2024-08-06 10:12:15
  * @LastAuthor : Do not edit
  * @文件路径 : /src/modules/extensions/AxisExplodeExtension.ts
  */
@@ -16,7 +16,7 @@ export class AxisExplodeExtension extends Extension {
 
   public onEarlyUpdate() {
     if (this.axisExplodeTime > -1) {
-      this.axisExplode(this.axisExplodeTime)
+      this.axisExplode(this.axisExplodeTime, [])
       this.axisExplodeTime = -1
     }
   }
@@ -27,14 +27,32 @@ export class AxisExplodeExtension extends Extension {
 
   public setExplodeDriection(type: string) {
     this.explodeDriection = type
-    this.axisExplode(this.axisExplodeTime)
+    this.axisExplode(this.axisExplodeTime, [])
   }
 
-  private axisExplode(time: number) {
-    const objects = this.viewer.getRenderer().getObjects()
+  private axisExplode(time: number, objectIds: string[]) {
+    let _objects
+    if (objectIds && objectIds.length > 0) {
+      objectIds.forEach((id) => {
+        const nodes = this.viewer.getWorldTree().findId(id)
+
+        const rvs = this.viewer
+          .getWorldTree()
+          .getRenderTree()
+          .getRenderViewsForNode(nodes, nodes)
+
+        /** Get the batch objects which we'll animate */
+        _objects = rvs.map((rv) => {
+          return this.viewer.getRenderer().getObject(rv)
+        })
+
+        _objects = _objects.filter((obj) => obj)
+      })
+    }
+    _objects = this.viewer.getRenderer().getObjects()
     const vecBuff = new Vector3()
-    for (let i = 0; i < objects.length; i++) {
-      const center = objects[i].aabb.getCenter(vecBuff)
+    for (let i = 0; i < _objects.length; i++) {
+      const center = _objects[i].aabb.getCenter(vecBuff)
       const dir = center.sub(this.viewer.World.worldOrigin)
 
       let _v3
@@ -50,7 +68,7 @@ export class AxisExplodeExtension extends Extension {
           break
       }
 
-      objects[i].transformTRS(_v3, undefined, undefined, undefined)
+      _objects[i].transformTRS(_v3, undefined, undefined, undefined)
     }
     this.viewer.requestRender(UpdateFlags.RENDER | UpdateFlags.SHADOWS)
   }

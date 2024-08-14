@@ -71,6 +71,7 @@ import { flatten, reduce } from 'lodash-es'
 import { setupViewerCommentBubbles } from '~~/lib/viewer/composables/setup/comments'
 import { FilteringExtension } from '@speckle/viewer'
 import { ExtendedSelection } from './ExtendedSelection'
+import { DisassembleExplode } from './DisassembleExplode'
 import { Categorize } from './Categorize'
 import { BoxSelection } from './BoxSelection'
 export type LoadedModel = NonNullable<
@@ -349,6 +350,11 @@ function createViewerData(): CachedViewerState {
   viewer['selection'] = extendedSelection
   extendedSelection.init()
   extendedSelection.toggleGizmo(false)
+
+  const disassembleExplode = viewer.createExtension(DisassembleExplode)
+  viewer['disassembleExplode'] = disassembleExplode
+  disassembleExplode.init()
+  disassembleExplode.toggleGizmo(false)
 
   const categorize = viewer.createExtension(Categorize)
   viewer['categorize'] = categorize

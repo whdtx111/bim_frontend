@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2024-07-11 13:59:44
+ * @lastTime : 2024-08-09 15:43:30
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
@@ -14,7 +14,7 @@ import {
   Vector3,
   BatchObject
 } from '@speckle/viewer'
-import { Object3D } from 'three'
+import { Object3D, BufferGeometry, LineBasicMaterial, Line } from 'three'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls'
 import { transformList } from './transform'
 export class ExtendedSelection extends SelectionExtension {
@@ -25,6 +25,8 @@ export class ExtendedSelection extends SelectionExtension {
   private isOpenDummyAnchor = false
 
   protected transformChangeObjList: any[] = []
+
+  public clickEventBool = true
 
   public init() {
     /** We set the layers to PROPS so that the viewer regular pipeline ignores it */
@@ -119,6 +121,7 @@ export class ExtendedSelection extends SelectionExtension {
   }
 
   protected onObjectClicked(selection: SelectionEvent) {
+    if (!this.clickEventBool) return
     // /** Do whatever the base extension is doing */
     super.onObjectClicked(selection)
     /** Update the anchor and gizmo location */
