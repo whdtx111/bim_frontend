@@ -31,18 +31,22 @@ import { ElTag, ElTabs, ElTabPane } from 'element-plus'
 const route = useRoute()
 const ebsCount = ref(0)
 const wbsCount = ref(0)
-const activeTab = ref('ebs')
+const activeTab = ref('')
 const router = useRouter()
 onMounted(() => {
-  const pane = route.path.includes('ebsDict/ebs') ? 'ebs' : 'wbs'
+  const pane = route.path.includes('ebsDict/wbs') ? 'wbs' : 'ebs'
+  console.warn(pane)
   activeTab.value = pane
 })
 
 watch(
   () => activeTab.value,
   (newVal) => {
-    router.push(`/resourceSpace/ebsDict/${newVal}`)
-  }
+    console.warn(newVal)
+
+    newVal && router.push(`/resourceSpace/ebsDict/${newVal}`)
+  },
+  { immediate: true }
 )
 const handleClick = () => {}
 </script>

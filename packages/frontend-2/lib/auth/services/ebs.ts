@@ -2,12 +2,14 @@ import { FetchService } from '~~/lib/server/fetch/service'
 const fetchService = new FetchService()
 
 interface EbsItem {
-  ebsCode: string
   ebsName: string
-  ebsLv: number
+  ebsCode: string
   type: string
-  detail: string
-  modifyUser: string
+  auth: string
+  status: string
+  source: string
+  modifyUser?: string
+  detail?: string
   id?: number
 }
 
@@ -43,7 +45,8 @@ export async function getEbsDetail(id: number) {
   const res = await fetchService.get<Response<EbsItem>>(url)
   if (res.data) {
     const data = res.data
-    return data
+    // return data
+    return {}
   } else {
     return null
   }
@@ -63,7 +66,7 @@ export async function getCatorogyList() {
 export async function addEbs(params: EbsItem) {
   const url = '/sp/library/addEbs.do'
   const res = await fetchService.post<Response<EbsItem>>(url, params)
-  return res.success
+  return res.data.id
 }
 
 export async function updateEbs(params: EbsItem) {

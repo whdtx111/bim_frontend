@@ -35,28 +35,28 @@ const router = useRouter()
 const menus = ref([
   {
     name: '资源空间',
-    path: 'resourceSpace/home',
+    path: '/resourceSpace/home',
     id: 'resourceSpace-home',
     icon: 'icon-shujuziyuan',
     enable: false
   },
   {
     name: '属性字典',
-    path: 'resourceSpace/property',
+    path: '/resourceSpace/property',
     id: 'resourceSpace-property',
     icon: 'icon-shuxingzidian',
     enable: true
   },
   {
     name: '编码系统',
-    path: 'resourceSpace/code',
+    path: '/resourceSpace/code',
     id: 'resourceSpace-code',
     icon: 'icon-fenleibianma',
     enable: false
   },
   {
     name: 'EBS字典',
-    path: 'resourceSpace/ebsDict',
+    path: '/resourceSpace/ebsDict',
     id: 'resourceSpace-ebsDict',
     icon: 'icon-EBSzidian',
     enable: true

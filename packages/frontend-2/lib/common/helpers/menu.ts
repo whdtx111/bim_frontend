@@ -14,13 +14,13 @@ export const topNavigation = [
     title: '资源空间',
     activeIcon: '#icon-gongchengzhushuju-xuanzhong',
     icon: '#icon-gongchengzhushuju-moren'
-  },
-  {
-    index: 4,
-    to: '/mainProject',
-    disabled: true,
-    title: '工程主数据',
-    activeIcon: '#icon-gongchengzhushuju-xuanzhong',
-    icon: '#icon-gongchengzhushuju-moren'
   }
+  // {
+  //   index: 4,
+  //   to: '/mainProject',
+  //   disabled: true,
+  //   title: '工程主数据',
+  //   activeIcon: '#icon-gongchengzhushuju-xuanzhong',
+  //   icon: '#icon-gongchengzhushuju-moren'
+  // }
 ]

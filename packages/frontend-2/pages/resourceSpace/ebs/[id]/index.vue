@@ -3,7 +3,7 @@
     <div class="header">
       <ElPageHeader
         @back="goBack"
-        :title="`单位工程名称：${ebsItem.projectName}`"
+        :title="`单位工程名称：${ebsItem.ebsName}`"
       ></ElPageHeader>
       <div class="ebs-detail">
         <div class="detail">
@@ -96,25 +96,27 @@
         </ElTableColumn>
       </ElTable>
     </div>
-  </div>
-  <ElDialog v-model="uploadVisible" title="导入Excel文件" width="800">
-    <div class="upload-content">
-      <h4>1.下载模板</h4>
-      <label>在本地文件中，按照模板提示完善模版数据信息</label>
-      <br />
-      <h4>2.上传填写完的Excel模版</h4>
-      <ElUpload class="upload-demo" drag :limit="1" accept=".xls, .xlsx,">
-        <ElIcon class="el-icon--upload"><UploadFilled /></ElIcon>
-        <div class="el-upload__text">
-          点击
-          <em>上传</em>
-          或拖拽文件到此区域上传
+    <ClientOnly>
+      <ElDialog v-model="uploadVisible" title="导入Excel文件" width="800">
+        <div class="upload-content">
+          <h4>1.下载模板</h4>
+          <label>在本地文件中，按照模板提示完善模版数据信息</label>
+          <br />
+          <h4>2.上传填写完的Excel模版</h4>
+          <ElUpload class="upload-demo" drag :limit="1" accept=".xls, .xlsx,">
+            <ElIcon class="el-icon--upload"><UploadFilled /></ElIcon>
+            <div class="el-upload__text">
+              点击
+              <em>上传</em>
+              或拖拽文件到此区域上传
+            </div>
+            <br />
+            <span>支持XLS、XLSX格式，仅可上传 1 个文件</span>
+          </ElUpload>
         </div>
-        <br />
-        <span>支持XLS、XLSX格式，仅可上传 1 个文件</span>
-      </ElUpload>
-    </div>
-  </ElDialog>
+      </ElDialog>
+    </ClientOnly>
+  </div>
 </template>
 <script setup lang="ts">
 import {
@@ -128,17 +130,8 @@ import {
   ElUpload,
   ElIcon
 } from 'element-plus'
-import { UploadFilled } from '@element-plus/icons-vue'
-interface EbsItem {
-  projectName: string
-  code: string
-  sort: string
-  auth: string
-  status: string
-  source: string
-  creator?: string
-  remark?: string
-}
+import { getEbsDetail } from '~~/lib/auth/services/ebs'
+import type { EbsItem } from '~~/lib/auth/services/ebs'
 
 interface rule {
   code: string
@@ -150,21 +143,24 @@ interface rule {
 }
 
 const route = useRoute()
+const router = useRouter()
 let currentRow = ref()
-const editMode = ref<boolean>(true)
+const editMode = ref<boolean>(false)
 const tableData = reactive<Array<rule>>([])
 const ebsId = computed(() => route.params.id as string)
-const hasData = computed(() => tableData.length > 1)
 const ebsItem: EbsItem = {
-  projectName: '',
-  code: '',
-  sort: '',
+  ebsName: '',
+  ebsCode: '',
+  type: '',
   auth: '',
   status: '',
   source: '',
-  creator: ''
+  modifyUser: '',
+  detail: ''
 }
-const goBack = () => {}
+const goBack = () => {
+  router.replace('/resourceSpace/ebsDict/ebs')
+}
 const uploadVisible = ref<boolean>(false)
 const exportExcel = () => {}
 const mapping = () => {}
@@ -173,14 +169,13 @@ const handleCurrentChange = (val: rule | undefined) => {
 }
 const publish = () => {}
 const detailKeys = [
-  { label: '编码', key: 'code' },
+  { label: '编码', key: 'ebsCode' },
   { label: '状态', key: 'status' },
-  { label: '分类', key: 'sort' },
-  { label: '创建人', key: 'creator' },
-  { label: '备注', key: 'remark' }
+  { label: '分类', key: 'type' },
+  { label: '创建人', key: 'modifyUser' },
+  { label: '备注', key: 'detail' }
 ]
 
-const getDetail = () => {}
 const addItem = () => {
   tableData.push({
     code: '',
@@ -218,8 +213,10 @@ const checkDuplicate = (val: string) => {
 onMounted(() => {
   const { isEdit } = route.query
   editMode.value = isEdit === 'true'
+  //   if (!Number.isNaN(ebsId.value)) {
+  //     const res = await getEbsDetail(Number(ebsId.value))
+  //   }
 })
-
 const openUpload = () => {
   uploadVisible.value = true
 }
