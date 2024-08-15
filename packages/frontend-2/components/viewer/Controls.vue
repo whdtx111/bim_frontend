@@ -218,6 +218,8 @@
           <!-- Explosion -->
           <ViewerExplodeMenu v-tippy="'爆炸'" />
 
+          <ViewerExplodeSpecialMenu v-tippy="'张洋爆炸'" />
+
           <!-- 移动 -->
           <ViewerControlsButtonToggle
             v-tippy="movingBoxShortcut"
