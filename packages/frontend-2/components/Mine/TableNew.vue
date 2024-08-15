@@ -1,6 +1,6 @@
 <template>
   <div class="page-table h-full p-3">
-    <div v-show="showTable" class = "h-full">
+    <div v-show="showTable" class = "h-full page-table-container">
       <div class="page-table-setting">
         <MineComponentToolBar
           v-model:active-row = "activeRow"
@@ -199,8 +199,10 @@ const classSubmit = (val: any) => {
 </script>
 <style scoped>
 .page-table {
-  /* min-height: 800px; */
   height: 100%;
+  &-container{
+    box-shadow: 0px 0px 12px 0px #0000001F;
+  }
 
   &-setting {
 

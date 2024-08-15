@@ -135,7 +135,7 @@
 <script lang="ts" setup>
 import type {FormInstance, TableInstance} from 'element-plus'
 import {onSort} from '~~/lib/common/helpers/utils'
-import {cloneDeep} from 'lodash-es'
+import {cloneDeep, isEmpty} from 'lodash-es'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 import {FetchService} from "~/lib/server/fetch/service";
 import {useActiveUser} from "~/lib/auth/composables/activeUser";
@@ -235,22 +235,26 @@ const handleEditTrigger = (scope : any ,item :any) => {
   if(disabledEditColumnProps.includes(item.prop)){
     return false
   }
-  const isEdit = tableCellEditable[$index][item.prop]
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  return !disabledEditColumnProps.includes(item.prop) && isEdit
+  if($index > -1){
+    const isEdit = tableCellEditable[$index]?.[item.prop] || false
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    return !disabledEditColumnProps.includes(item.prop) && isEdit
+  }
 }
 
 const handleIsCanEdit = (scope : any,item :any)=> {
-  const {$index,cellIndex,column} = scope
+  const {$index,cellIndex} = scope
   const {disabledEditColumnProps,tableCellEditable} = modelTable
-  const isClickCell = ($index === editPosition.value.row && cellIndex === editPosition.value.column)
-  const isEdit = tableCellEditable[$index][column.property]
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   if(disabledEditColumnProps.includes(item.prop)){
     return false
   }
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return,@typescript-eslint/no-unsafe-argument
-  return !disabledEditColumnProps.includes(item.prop) && isEdit && isClickCell
+  if($index > -1){
+    const isClickCell = ($index === editPosition.value.row && cellIndex === editPosition.value.column)
+    const isEdit = tableCellEditable[$index]?.[item.prop] || false
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return,@typescript-eslint/no-unsafe-argument
+    return isEdit && isClickCell
+  }
 }
 
 const handleEditHide = (scope : any) => {

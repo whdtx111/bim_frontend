@@ -18,11 +18,7 @@
             border
             show-overflow-tooltip
           >
-            <ElTableColumn prop="wbsName" label="分部工程名称"/>
-            <ElTableColumn prop="name" label="属性名称"/>
-            <ElTableColumn prop="value" label="属性值"/>
-            <ElTableColumn prop="units" label="单位"/>
-            <ElTableColumn prop="parameterType" label="参数类型"/>
+            <ElTableColumn :prop="prop" :label="label" v-for = "({prop,label}) in table.columns" :key = "prop"/>
           </ElTable>
         </template>
       </ElAutoResizer>
@@ -44,6 +40,13 @@ const segment = ref({
   ]
 })
 const table: any = ref({
+  columns : [
+    {prop : 'wbsName',label : '分部工程名称'},
+    {prop : 'name',label : '属性名称'},
+    {prop : 'value',label : '属性值'},
+    {prop : 'units',label : '单位'},
+    {prop : 'parameterType',label : '参数类型'},
+  ],
   data: [
     {wbsName: '地基', name: '分布工程名称', value: 'A01', units: '/', parameterType: '系统专业参数'},
     {wbsName: '地基', name: '分布工程编号', value: '地基', units: '/', parameterType: '系统专业参数'},
@@ -61,13 +64,15 @@ const handleSpanMethod = (params: any) => {
   const fields = ['wbsName']
   return spanMethod(params, fields, unref(table).data)
 }
-
+defineExpose({
+  table
+})
 </script>
 
 <style scoped lang='scss'>
 .system-info {
   height: 100%;
-
+  box-shadow: 0px 0px 12px 0px #0000001F;
   .filter {
     border-top: 1px solid #D0D5DD;
     border-bottom: 1px solid #D0D5DD;

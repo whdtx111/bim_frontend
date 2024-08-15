@@ -254,14 +254,14 @@ const handleConfirm = async () => {
     tempId,
     wbsCode
   }
-  const {success} = await fetchService.post('/sp/library/addLibrary2.do',params) as any
+  const {success,data : id} = await fetchService.post('/sp/library/addLibrary2.do',params) as any
   if(success){
     ElMessage.success('操作成功')
     dialog.value = {
       ...unref(dialog),
       visible: false
     }
-    emits('success',unref(form))
+    emits('success',{...unref(form),id})
     handleResetForm()
   }
 }

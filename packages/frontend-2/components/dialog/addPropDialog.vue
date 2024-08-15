@@ -1,11 +1,11 @@
 <template>
   <client-only>
     <el-dialog
-      v-loading="loading"
       v-model="dialog.visible"
+      v-loading="loading"
       class="page-dialog-add-prop dialog"
       title = "新增属性"
-      width = "500px"
+      width = "580px"
       append-to-body
       align-center
       draggable
@@ -27,29 +27,32 @@
       >
         <el-row>
           <el-col :span = "21">
-            <el-form-item label="系统专业参数" prop="name">
+            <el-form-item label="系统专业参数" prop="libId">
               <el-select
-                v-model="form.name"
+                v-model="form.libId"
                 placeholder="请选择系统专业参数"
                 filterable
                 clearable
-                value-key="name"
                 class="w-full"
+                :disabled = "form.id"
+                @change = "handleParameterChange"
               >
-                <el-option v-show="select.name.length" value="" disabled>
+                <el-option v-show="select.libId.length" value="" disabled>
                   <div class="flex">
-                    <div class="w-40 font-bold">名称</div>
+                    <div class="w-20 font-bold">名称</div>
                     <div class="w-20 font-bold">单位</div>
+                    <div class="w-40 font-bold">类别</div>
                   </div>
                 </el-option>
                 <el-option
-                  v-for="{name,units} in select.name"
-                  :key="name"
-                  :label="name"
-                  :value="name">
+                  v-for="item in select.libId"
+                  :key="item.id"
+                  :label="item.name"
+                  :value="item.id">
                   <div class="flex">
-                    <div class="w-40">{{name}}</div>
-                    <div class="w-20">{{units}}</div>
+                    <div class="w-20 truncate">{{item.name}}</div>
+                    <div class="w-20 truncate">{{item.units}}</div>
+                    <div class="w-40 truncate">{{item.category}}</div>
                   </div>
                 </el-option>
               </el-select>
@@ -59,7 +62,7 @@
             </el-form-item>
           </el-col>
           <el-col :span = "3" class = "pl-4">
-              <el-button type = "text" @click = "handleAddAttr">新增</el-button>
+              <el-button type = "text" :disabled = "form.id" @click = "handleAddAttr">新增</el-button>
           </el-col>
         </el-row>
       </el-form>
@@ -79,11 +82,12 @@ import {useAppStore} from '~~/lib/core/helpers/pinia'
 import {FetchService} from "~/lib/server/fetch/service";
 import {InfoFilled} from "@element-plus/icons-vue";
 
+const emits = defineEmits(['success'])
 const appStore = useAppStore();
 const wbsContext = useWbsContext().value;
 const fetchService = new FetchService();
 
-const formRef = ref<FormInstance>();
+const formRef = ref();
 const addPropertyDialogRef = ref()
 
 const loading = ref<boolean>(false);
@@ -95,11 +99,14 @@ const dialog = ref({
 
 const form = ref({
   name: '',
-  value: ''
+  value: '',
+  unit : '',
+  libId : '',
+  category : '',
 });
 
 const rules = ref({
-  name: [
+  libId: [
     {required: true, message: '请选择系统专业参数', trigger: 'change'}
   ],
   value: [
@@ -108,7 +115,7 @@ const rules = ref({
 })
 
 const select = ref({
-  name : []
+  libId : []
 })
 
 const handleAddAttr = () => {
@@ -120,7 +127,10 @@ const handleOpen = (row : any) => {
   dialog.value = {
     ...unref(dialog),
     visible: true,
-    row
+  }
+  form.value = {
+    ...unref(form),
+    ...row
   }
   handleGetSystemProps()
 }
@@ -131,7 +141,18 @@ const handleClose = () => {
     visible: false,
     row : null
   }
+  handleInitForm()
   handleResetForm()
+}
+
+const handleInitForm = () => {
+  form.value = {
+    name: '',
+    value: '',
+    unit : '',
+    libId : '',
+    category: ''
+  }
 }
 
 const handleResetForm = () => {
@@ -140,10 +161,20 @@ const handleResetForm = () => {
 
 const handleSubmit = (formEl: FormInstance | undefined) => {
   if (!formEl) return
-  formEl.validate((valid: boolean) => {
+  formEl.validate(async (valid: boolean) => {
     if (valid) {
-      const tempId = appStore.templateId || '';
-      const data = toRaw(form.value);
+      const {wbsCode} = wbsContext.wbsTreeCurrent
+      const params = {
+        ...toRaw(form.value),
+        wbsCode,
+        tempId : appStore.templateId
+      }
+      const api = form.value.id ? '/sp/revit/updateLibparameters.do' : '/sp/revit/addLibparameters.do'
+      const {success} = await fetchService.post(api,params) as any
+      if(success) {
+        ElMessage.success('保存成功')
+        emits('success')
+      }
 
     } else {
       console.log('error submit!')
@@ -151,8 +182,27 @@ const handleSubmit = (formEl: FormInstance | undefined) => {
   })
 }
 
-const handleSuccess = async (form : any) => {
+const handleSuccess = async (row : any) => {
+  const {id : libId,name,unit,category} = row
   await handleGetSystemProps()
+  form.value = {
+    ...unref(form),
+    libId,
+    name,
+    unit,
+    category
+  }
+}
+
+const handleParameterChange = (libId : any) => {
+  const {units : unit,name,category} = unref(select).libId.find((item:any) => item.id === libId) as any
+  form.value = {
+    ...unref(form),
+    name,
+    unit,
+    libId,
+    category
+  }
 }
 
 const handleGetSystemProps = async () => {
@@ -166,7 +216,7 @@ const handleGetSystemProps = async () => {
   if(success){
     select.value = {
       ...unref(select),
-      name : data
+      libId : data
     }
   }
 }
@@ -176,7 +226,8 @@ onMounted(() => {
 })
 
 defineExpose({
-  handleOpen
+  handleOpen,
+  handleClose
 })
 </script>
 <style lang = "scss">
