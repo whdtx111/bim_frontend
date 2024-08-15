@@ -1,6 +1,6 @@
 <template>
-  <div class="page-minetab bg-white h-full">
-    <div class="page-minetab-nav">
+  <div class="page-mine-tab bg-white h-full">
+    <div class="page-mine-tab-nav">
       <div class="inline-flex flex-row">
         <div
           v-for="item in tabs"
@@ -92,11 +92,12 @@ const tabs = computed(() => props.tabs)
 console.log('tabs:', tabs)
 </script>
 <style scoped lang="scss">
-.page-minetab {
+.page-mine-tab {
   // height: calc(100% - 420px);
   .active {
-    color: #157dec;
-    border-bottom: 3px solid #157dec;
+    color: var(--el-color-primary);
+    border-bottom: 3px solid var(--el-color-primary);
+    font-weight: 600;
   }
   &-nav {
     border-bottom: 1px solid #eaecf0;

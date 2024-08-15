@@ -1,7 +1,7 @@
 <template>
   <ElTable
     :data="data"
-    v-loading = "tableData.loading"
+    v-loading = "modelTable.loading"
     ref="table"
     class = "!w-full !h-full"
     highlight-current-row
@@ -122,7 +122,7 @@
           :class="{'edit-trigger' : handleEditTrigger(scope,item)}"
           @click="handleInput(scope)">
           <span v-if="scope.row[item.prop]" class="pl-2">{{ scope.row[item.prop] }}</span>
-          <span v-else class="placeholder">请输入</span>
+<!--          <span v-else class="placeholder">请输入</span>-->
         </div>
       </template>
     </ElTableColumn>
@@ -135,7 +135,7 @@
 <script lang="ts" setup>
 import type {FormInstance, TableInstance} from 'element-plus'
 import {onSort} from '~~/lib/common/helpers/utils'
-import {cloneDeep} from 'lodash-es'
+import {cloneDeep, isEmpty} from 'lodash-es'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 import {FetchService} from "~/lib/server/fetch/service";
 import {useActiveUser} from "~/lib/auth/composables/activeUser";
@@ -170,8 +170,8 @@ const props : any = defineProps({
   },
 })
 
-const tableData = useModelTableData().value
-const tableDataClone = ref([])
+const modelTable = useModelTableData().value
+const modelTableClone = ref([])
 
 let beforeCellValue = ''
 
@@ -229,19 +229,32 @@ const setInputRef = (el: any) => {
 }
 
 const handleEditTrigger = (scope : any ,item :any) => {
-  const {row} = scope
-  if(row.manual){
-    const notEditFields : any = tableData.disabledEditColumnProps.filter((field : string) => field === 'elementId')
-    return !notEditFields.includes(item.prop)
-  }
+  const {$index} = scope
+  const {disabledEditColumnProps,tableCellEditable} = modelTable
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  return !tableData.disabledEditColumnProps.includes(item.prop)
+  if(disabledEditColumnProps.includes(item.prop)){
+    return false
+  }
+  if($index > -1){
+    const isEdit = tableCellEditable[$index]?.[item.prop] || false
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    return !disabledEditColumnProps.includes(item.prop) && isEdit
+  }
 }
 
 const handleIsCanEdit = (scope : any,item :any)=> {
-  const canEdit = (scope.$index === editPosition.value.row && scope.cellIndex === editPosition.value.column)
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return,@typescript-eslint/no-unsafe-argument
-  return !tableData.disabledEditColumnProps.includes(item.prop) && canEdit
+  const {$index,cellIndex} = scope
+  const {disabledEditColumnProps,tableCellEditable} = modelTable
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  if(disabledEditColumnProps.includes(item.prop)){
+    return false
+  }
+  if($index > -1){
+    const isClickCell = ($index === editPosition.value.row && cellIndex === editPosition.value.column)
+    const isEdit = tableCellEditable[$index]?.[item.prop] || false
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return,@typescript-eslint/no-unsafe-argument
+    return isEdit && isClickCell
+  }
 }
 
 const handleEditHide = (scope : any) => {
@@ -256,7 +269,19 @@ const handleEditHide = (scope : any) => {
 }
 
 const handleSaveCell = async (row : any) => {
-  const {elementId,type,category,...res} = row
+  const {elementId,type,category} = row
+  const detail : any = []
+  const {filterHeader,header} = modelTable
+  filterHeader.forEach((column : any ) => {
+    if(header[column.prop]){
+      detail.push(
+        {
+          ...header[column.prop],
+          value : row[column.prop]
+        }
+      )
+    }
+  })
   const {data : commitId} = await appStore.getResourceId()
   const modifyUser = unref(activeUser).name
   const params = {
@@ -267,12 +292,11 @@ const handleSaveCell = async (row : any) => {
     type,
     category,
     modifyUser,
-    detail : {
-      ...res
-    }
+    isfinished: 0,
+    detail
   }
   debugger;
-  const {success} = await fetchService.post('/sp/library/UploadRevitAll.do', params)
+  const {success} = await fetchService.post('/sp/revit/uploadRevitAll.do', params)
 }
 
 // 筛选器全选回调
@@ -306,7 +330,7 @@ const setSelector = (dataKey: string) => {
     return
   }
 
-  let existsList = cloneDeep(unref(tableDataClone))
+  let existsList = cloneDeep(unref(modelTableClone))
   // 1. 包含  2. 不包含 3.等于 4. 不等于
   if (isKeyword) {
     const keywordString = typeof keyword === 'string' ? keyword.trim() : ''
@@ -370,7 +394,7 @@ const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
     return
   }
 
-  let existsList = cloneDeep(unref(tableDataClone))
+  let existsList = cloneDeep(unref(modelTableClone))
   // 选择器筛选
   for (const formDataKey in formData) {
     const i = formData[formDataKey]
@@ -409,7 +433,7 @@ const handleSortCurrentClose = (dataKey: string) => {
 
 // 重置
 const reset = (item: any) => {
-  emits('update:data',tableDataClone.value)
+  emits('update:data',modelTableClone.value)
   handleSortCurrentClose(item.prop)
   handleResetPopForm(item.prop)
 }
@@ -435,7 +459,7 @@ const handleInitColumnFilter = () => {
 onMounted(() => {
   ;($eventBus as any).on('init-formValue', () => {
     handleInitColumnFilter()
-    tableDataClone.value = cloneDeep(props.data)
+    modelTableClone.value = cloneDeep(props.data)
   })
 })
 

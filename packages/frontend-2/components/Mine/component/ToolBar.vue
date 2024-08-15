@@ -155,13 +155,18 @@ const handleShowColumnFilter = () => {
       cursor : pointer;
       display: flex;
       &:hover{
-        *{
-          color: var(--el-color-primary) !important;
+        &:not(.edit-tool){
+          *{
+            color: var(--el-color-primary) !important;
+          }
         }
       }
       .edit-tool{
         font-size: 16px;
-        font-weight: 400;
+        font-weight: 600;
+        &:hover {
+          color : rgba(16, 24, 40, 1) !important;
+        }
       }
       .divider{
         border-left : 1px solid rgba(208, 213, 221, 1);

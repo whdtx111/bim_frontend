@@ -2,7 +2,7 @@
   <div class="w-full h-full part">
     <div class="part-top">
       <div class="w-full flex flex-row justify-between items-center p-3">
-        <span class="card-title">{{ wbsContext.wbsTreeCurrent.type }}</span>
+        <span class="card-title">{{ wbsContext.wbsTreeCurrent.type + '列表' }}</span>
         <span class="icon-text" @click="handlePart">
             <i class="iconfont icon-plus-circle align-middle icon"></i>
             <span class="text">新增</span>
@@ -29,20 +29,21 @@
     </div>
     <div class="h-[420px] part-bottom">
       <div class="w-full p-3 flex flex-row justify-between items-center">
-        <span class="card-title">{{ wbsContext.wbsTreeCurrent.type }}</span>
+        <span class="card-title">{{ wbsContext.wbsTreeCurrent.type + '属性' }}</span>
         <div>
-            <span class="icon-text mr-3" @click="handleProp">
+            <span class="icon-text mr-3" @click="handlePropShow({})">
                 <i class="iconfont icon-plus-circle align-middle icon"></i>
                 <span class="text">新增</span>
             </span>
-            <span class="icon-text" :class="{'icon-disable' : !table.currentRow}" @click="handleDelete">
+          <span class="icon-text" :class="{'icon-disable' : !table.currentRow}" @click="handleDelete">
               <i class="iconfont icon-shanchu align-middle icon"></i>
               <span class="text">删除</span>
             </span>
         </div>
       </div>
-      <div style="height: calc(100% - 54px);" class="table w-full">
+      <div class="table w-full">
         <el-table
+          v-loading="table.loading"
           :data="table.data"
           empty-text="暂无新增属性"
           highlight-current-row
@@ -52,7 +53,7 @@
           <el-table-column label="序号" width="55" type="index"/>
           <el-table-column label="属性名" prop="name" width="80"/>
           <el-table-column label="属性值" prop="value" width="68"/>
-          <el-table-column label="单位" prop="units" width="55"/>
+          <el-table-column label="单位" prop="unit" width="55"/>
           <el-table-column label="操作" width="60">
             <template #default="scope">
               <i
@@ -63,52 +64,49 @@
         </el-table>
       </div>
     </div>
+    <DialogAddPropDialog
+      ref="addPropDialogRef"
+      @success="handleSuccess"
+    />
   </div>
 </template>
 <script setup lang="ts">
 import {FetchService} from '~~/lib/server/fetch/service';
 import {useAppStore} from '~~/lib/core/helpers/pinia';
+import {isEmpty} from 'lodash-es'
 
 const emits = defineEmits<{
-  (e: 'part-show'): void
   (e: 'prop-show'): void
 }>();
 
-const {$eventBus} = useNuxtApp();
+const {$eventBus} = useNuxtApp() as any ;
 const store = useAppStore();
 const route = useRoute();
 
-const modelTable : any = useModelTableData().value;
+const modelTable: any = useModelTableData().value;
 const wbsContext = useWbsContext().value;
 
 const fetchService = new FetchService();
 
+const addPropDialogRef = ref()
+
 const treeData = ref<any>([]);
 const table = ref<any>({
-  data: [
-    {name: '1111', value: '222', units: '/'}
-  ],
+  data: [],
   loading: false,
   currentRow: null
 });
-
-const isEdit = ref<boolean>(false);
-const editIndex = ref<number>(-1);
 
 const handlePart = () => {
   emits('part-show');
 }
 
-const handleProp = () => {
-  if (!wbsContext.partIsLeaf) {
-    ElMessage({
-      type: 'warning',
-      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-      message: `请选择${wbsContext.wbsTreeCurrent.type}`
-    });
-    return;
-  }
-  emits('prop-show');
+const handlePropShow = (row: any) => {
+  addPropDialogRef.value.handleOpen(row ?? {})
+}
+
+const handlePopClose = () => {
+  addPropDialogRef.value.handleClose()
 }
 
 const handlePartClick = async (...data: any) => {
@@ -120,31 +118,35 @@ const handlePartClick = async (...data: any) => {
   wbsContext.wbsIndex = data[1];
   wbsContext.partIsLeaf = node.isLeaf;
   wbsContext.nodeId = object.id;
+  wbsContext.wbsTreeCurrent = object
   if (node.isLeaf) {
-    try{
+    try {
       modelTable.loading = true
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      const {headerSet,columns} = await handleGetTableColumnByLink(object.wbsCode)
-      if (headerSet.length) {
+      const {attributes, columns} = await handleGetTableColumnByLink(object.wbsCode)
+      if (attributes) {
         const link: any = await fetchService.get('/sp/library/getElementWbs.do', {
           branchId: modelId.value,
           tempId: store.templateId,
           wbsCode: object.wbsCode
         })
         const elementIds = link?.data?.elementId || [];
-        const data = await handleGetTableDataByElements(elementIds,headerSet)
+        const {header, tableData, editable} = await handleGetTableDataByElements(elementIds, attributes) as any
         modelTable.filterHeader = columns
-        modelTable.tableList = data;
+        modelTable.tableList = tableData;
+        modelTable.header = header;
+        modelTable.tableCellEditable = editable;
       } else {
         modelTable.tableList = [];
       }
-    }finally {
+    } finally {
       modelTable.loading = false
     }
   }
+  await handleGetLibParametersList()
 }
 
-const handleCurrentChange = (currentRow) => {
+const handleCurrentChange = (currentRow: any) => {
   table.value = {
     ...unref(table),
     currentRow
@@ -152,7 +154,7 @@ const handleCurrentChange = (currentRow) => {
 }
 
 const handleEdit = (scope: any) => {
-  emits('prop-show', scope.row);
+  handlePropShow(scope.row)
 }
 
 const treeWalk = (arr: any) => {
@@ -175,7 +177,7 @@ const treeWalk = (arr: any) => {
 }
 
 
-const handleDelete = (scope: any) => {
+const handleDelete = () => {
   ElMessageBox.confirm(
     '确定要删除该条记录吗?',
     '提示',
@@ -184,11 +186,25 @@ const handleDelete = (scope: any) => {
       cancelButtonText: '取消',
       type: 'warning',
       draggable: true,
-      buttonSize : 'default',
-      customClass : 'message-box'
+      buttonSize: 'default',
+      customClass: 'message-box'
     }
-  ).then(() => {
-
+  ).then(async () => {
+    const {currentRow} = unref(table)
+    const {wbsCode} = wbsContext.wbsTreeCurrent
+    const params = {
+      ...currentRow,
+      tempId: store.templateId,
+      wbsCode
+    }
+    const {success, msg} = await fetchService.bodyPost('/sp/revit/deleteLibparameters.do', params) as any
+    if (success) {
+      ElMessage.success('删除成功')
+      await handleGetLibParametersList()
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.error(msg)
+    }
   })
 }
 
@@ -210,27 +226,11 @@ const getAllWbsCode = (arr: any, res = []) => {
   return res;
 }
 
-const getLibrary = (code: string = '') => {
-  const tempId = store.templateId;
-  return new Promise((resolve, reject) => {
-    fetchService
-      .get('/sp/library/getLibrarysByWbs.do', {wbsCode: code, tempId})
-      .then((res: any) => {
-        if (res.code === 200) {
-          resolve(res.data);
-        } else {
-          resolve(res.msg);
-        }
-      })
-  }).catch((err) => {
-    console.error('err:', err);
-  })
-}
 
 const getAllElementProp = (data: any) => {
   return new Promise((resolve, reject) => {
     fetchService
-      .post('/bff/psql/elements', data)
+      .post('/bff/psql/elementsv2', data)
       .then((res: any) => {
         // resolve(res);
         if (res.code === 200) {
@@ -249,90 +249,172 @@ const getAllElementProp = (data: any) => {
 const projectId = computed(() => (route.params.id || '') as string);
 const modelId = computed(() => (route.params.modelId || '') as string);
 
-const handleGetTableColumnByLink = async (wbsCode : string) => {
-  const params: any = {
-    wbsCode,
-    tempId: store.templateId
+const getLinks = async (wbsCode: string) => {
+  const params = {
+    tempId: store.templateId,
+    wbsCode
   }
   const {data: {librarys = [], parameters = []}} = await fetchService.get('/sp/library/getlink.do', params) as any
-  const headerSet = [...librarys, ...parameters].map((item: any) => item.name);
-  debugger;
-  const columns = [...modelTable.disabledEditColumns, ...[...headerSet].map((item: any) => {
-    return {prop: item, label: item, minWidth: '120'};
+  return {
+    librarys,
+    parameters
+  }
+}
+
+const getHeadSetByAttrs = ({librarys = [], parameters = []}: any) => {
+  //更加name + category 去重
+  const headerSet = [...parameters, ...librarys].reduce((acc, cur) => {
+    const contain = acc.some((item: any) => item.name === cur.name && item.category === cur.category)
+    if (!contain) {
+      acc.push(cur)
+    }
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return acc
+  }, []);
+  const attributes = {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    librarys: librarys.map((item: any) => item.id),
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    parameters: parameters.map((item: any) => item.id)
+  }
+  const columns = [...modelTable.disabledEditColumns, ...headerSet.map((item: any) => {
+    // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+    return {prop: `${item.category}_${item.name}`, label: item.name, minWidth: '120'};
   })]
   return {
     columns,
-    headerSet
+    attributes
+  }
+}
+const handleGetTableColumnByLink = async (wbsCode: string) => {
+  const {librarys, parameters} = await getLinks(wbsCode)
+  const {columns, attributes} = getHeadSetByAttrs({librarys, parameters})
+  return {
+    columns,
+    attributes
   }
 }
 
-const handleGetTableColumnByCode = async (partData :any) => {
+const handleGetTableColumnByCode = async (partData: any) => {
+
   const allWbsLeaf = getAllWbsCode(partData);
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   const allWbsCode = allWbsLeaf.map((item: any) => item.wbsCode || '');
-  const columnsRaw = await Promise.all(allWbsCode.map((code: string) => getLibrary(code)));
-  debugger;
-  const headerSet = new Set();
-  columnsRaw.forEach((arr: any) => {
-    if (Array.isArray(arr) && arr.length) {
-      for (const item of arr) {
-        headerSet.add(item.name);
-      }
-    }
-  })
+  const columnsRaw = await Promise.all(allWbsCode.map((code: string) => getLinks(code)));
 
-  const columns = [...modelTable.disabledEditColumns, ...[...headerSet].map((item: any) => {
-    return {prop: item, label: item, minWidth: '120px'}
-  })];
+  const {librarys, parameters} = columnsRaw.reduce((acc: any, cur: any) => {
+    if (isEmpty(acc)) {
+      acc = cur
+    } else {
+      acc?.librarys.push(...cur.librarys)
+      acc?.parameters.push(...cur.parameters)
+    }
+    return acc
+  }, {})
+  const {columns, attributes} = getHeadSetByAttrs({librarys, parameters})
+
   return {
     columns,
-    headerSet
+    attributes
   }
 }
 
-const handleGetTableDataByElements = async (elementIds :any,headerSet : any) => {
-  const data = {elementIds, streamId: projectId.value, attributes: [...headerSet]};
-  return getAllElementProp(data);
+const handleGetTableDataByElements = async (elementIds: any, attributes: any) => {
+  const data = {
+    elementIds,
+    streamId: projectId.value,
+    branchId: modelId.value,
+    attributes
+  }
+  return await getAllElementProp(data);
 }
-const handleGetTableDataByHeaderProp = async (headerSet : any) => {
+const handleGetTableDataByHeaderProp = async (attributes: any) => {
   const allLink: any = await fetchService.get('/sp/library/getAllElementWbs.do', {
     branchId: modelId.value,
     tempId: store.templateId
   })
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   const elementIds = allLink.data.map((item: any) => item.elementId)
-  if (headerSet.size) {
-    const elementProp = await Promise.all(elementIds.map((item: any) => {
-      return handleGetTableDataByElements(item,headerSet)
+  if (!isEmpty(attributes)) {
+    const elementProp = await Promise.all(elementIds.map((elementIds: any) => {
+      return handleGetTableDataByElements(elementIds, attributes)
     }))
-    const tableData: any = elementProp.flat(Infinity)
+    const tableData: any = elementProp.reduce((acc, cur) => {
+      if (!acc.header) {
+        acc.header = cur.header
+      }
+      if (!acc.editable) {
+        acc.editable = cur.editable
+      }
+      if (!acc.tableData) {
+        acc.tableData = cur.tableData
+      } else {
+        acc.tableData.push(...cur.tableData)
+      }
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return acc;
+    }, {})
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-   return tableData
+    return tableData
 
   } else {
     return []
   }
 }
 
+const handleSuccess = () => {
+  handlePopClose()
+  handleGetLibParametersList()
+}
+const handleGetLibParametersList = async () => {
+  try {
+    table.value = {
+      ...unref(table),
+      loading: true
+    }
+    const {wbsCode} = wbsContext.wbsTreeCurrent
+    const params = {
+      wbsCode,
+      tempId: store.templateId
+    }
+    const {success, data} = await fetchService.get('/sp/revit/getLibparametersList.do', params) as any
+    if (success) {
+      table.value = {
+        ...unref(table),
+        data
+      }
+    }
+  } finally {
+    table.value = {
+      ...unref(table),
+      loading: false,
+      currentRow : null
+    }
+  }
+}
+
 onMounted(() => {
-  ($eventBus as any).on('partTree-change', async (partData: any) => {
+  $eventBus.on('partTree-change', async (partData: any) => {
     // TODO: 目前wbs是预置的，没有id暂时使用静态id代替
     wbsContext.wbsId = 1;
     const extractData = treeWalk(partData);
     treeData.value = extractData;
     wbsContext.wbsTree = extractData;
 
-    try{
+    await handleGetLibParametersList()
+
+    try {
       modelTable.loading = true
-      const {headerSet,columns} = await handleGetTableColumnByCode(partData)
-      const data = await handleGetTableDataByHeaderProp(headerSet)
+      const {attributes, columns} = await handleGetTableColumnByCode(partData)
+      const {tableData, header, editable} = await handleGetTableDataByHeaderProp(attributes)
       modelTable.filterHeader = columns;
-      modelTable.tableList = data;
-    }finally {
+      modelTable.tableList = tableData;
+      modelTable.header = header;
+      modelTable.tableCellEditable = editable;
+    } finally {
       modelTable.loading = false
     }
-
     $eventBus.emit('init-formValue');
 
   });
@@ -340,14 +422,13 @@ onMounted(() => {
     const {index, part} = data;
     treeData.value[index].children.push(part);
   });
-
 })
 </script>
 <style scoped lang="scss">
 .card-title {
   font-family: PingFang SC;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
   color: rgba(16, 24, 40, 1)
 }
 
@@ -384,15 +465,9 @@ onMounted(() => {
 
   &-bottom {
     border-top: 1px solid rgba(234, 236, 240, 1);
-  }
-}
 
-:deep() {
-  .is-current > .el-tree-node__content {
-    background-color: #ecf5ff;
-
-    span {
-      color: #157dec;
+    .table {
+      height: calc(100% - 54px);
     }
   }
 }

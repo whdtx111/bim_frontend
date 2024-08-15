@@ -13,6 +13,7 @@ export const useModelTableData = () =>
     return {
       tableHadel: [] as any,
       tableList: [] as any,
+      tableCellEditable : [],
       filterHeader : [],
       disabledEditColumnProps,
       disabledEditColumns,

@@ -277,6 +277,7 @@ const handleRelation = async (isRelate : boolean) => {
     leftCheckedNode.map((item: any) => {
       item.isRelation = isRelate
     })
+    leftTree.value.setCheckedKeys([])
   }
   ElMessage({
     type: 'success',

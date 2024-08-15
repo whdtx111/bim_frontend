@@ -18,17 +18,18 @@
 <script lang="ts" setup>
 import {listToTreeWith} from '~/lib/core/helpers/tree'
 import {useAppStore} from '~/lib/core/helpers/pinia'
-
-const store = useAppStore()
+import {cloneDeep} from 'lodash-es'
+const appStore = useAppStore()
 const emit = defineEmits(['current-change'])
 const tree = ref({
   data: [],
   props: {
     label: 'wbsName'
-  }
+  },
+  prevNodeData : {}
 })
 const handleGetWbsTree = async () => {
-  const wbsTree = await store.getAllElementWbsHandle()
+  const wbsTree = await appStore.getAllElementWbsHandle()
   tree.value = {
     ...unref(tree),
     data: listToTreeWith(wbsTree)
@@ -36,11 +37,18 @@ const handleGetWbsTree = async () => {
 }
 const handleNodeCurrentChange = (data : any, node : any) => {
   if (node.isLeaf) {
-    const {modelId :branchId ,templateSelect : {id : tempId}} = store as any
+    const {modelId :branchId ,templateSelect : {id : tempId}} = appStore as any
+    const {prevNodeData} = unref(tree)
     emit('current-change', {
       wbsCode: data.wbsCode,
       branchId,
       tempId
+    },cloneDeep(prevNodeData))
+    nextTick(()=>{
+      tree.value = {
+        ...unref(tree),
+        prevNodeData : data
+      }
     })
   }
 }

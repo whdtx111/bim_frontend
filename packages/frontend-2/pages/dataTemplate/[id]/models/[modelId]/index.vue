@@ -52,23 +52,23 @@
                 <span class="pl-1 truncate">{{ model?.name }}</span>
             </span>
           </div>
-          <div>
-                    <span class="pr-3 hover:text-primary cursor-pointer" @click="handleRequest">
-                        <i class="iconfont icon-tongbu align-middle" style="font-size: 24px;"></i>
-                        <span class="pl-1" style="font-size: 16px;">同步数据</span>
-                    </span>
-            <span class="pr-3 hover:text-primary cursor-pointer">
-                        <i class="iconfont icon-wenjian-daoru align-middle" style="font-size: 24px;"></i>
-                        <span class="pl-1" style="font-size: 16px;">导入</span>
-                    </span>
-            <span class="pr-3 hover:text-primary cursor-pointer" @click="handleDownload">
-                        <i class="iconfont icon-download-cloud align-middle" style="font-size: 24px;"></i>
-                        <span class="pl-1" style="font-size: 16px;">下载</span>
-                    </span>
-            <span class="pr-3 hover:text-primary cursor-pointer" @click="copyUrl">
-                        <i class="iconfont icon-fenxiang-m align-middle" style="font-size: 24px;"></i>
-                        <span class="pl-1" style="font-size: 16px;">分享</span>
-                    </span>
+          <div class = "page-toolbar">
+            <span class="icon-title" @click="handleRequest">
+                <i class="iconfont icon-tongbu icon"></i>
+                <span class="pl-1 title">同步数据</span>
+            </span>
+            <span class="icon-title">
+                <i class="iconfont icon-wenjian-daoru icon"></i>
+                <span class="pl-1 title">导入</span>
+            </span>
+            <span class="icon-title" @click="handleDownload">
+                <i class="iconfont icon-download-cloud icon"></i>
+                <span class="pl-1 title">下载</span>
+            </span>
+            <span class="icon-title" @click="copyUrl">
+                <i class="iconfont icon-fenxiang-m icon" style="font-size: 24px;"></i>
+                <span class="pl-1 title">分享</span>
+            </span>
           </div>
         </div>
         <div class="w-full page-template relative flex flex-row flex-nowrap">
@@ -88,15 +88,14 @@
           </div>
           <div v-show = "activeName === 'first'"  class = "page-template-template">
             <MineComponentEmptyTemplate v-if = "isCreate"/>
-            <TemplateInfoPreview v-else/>
+            <TemplateInfoPreview v-else ref = "infoPreviewRef" @go-wbs-tab = "handleGoWbsGab"/>
           </div>
           <div v-show = "activeName === 'second'" class = "page-template-part">
             <Transition name="fade">
-              <div v-if="isPartShow" class="w-[320px] shrink-0 h-full">
+              <div v-show="isPartShow" class="w-[320px] shrink-0 h-full">
                 <TemplatePart
                   class="w-full bg-white h-full"
                   @part-show="handlePartShow"
-                  @prop-show="handlePropShow"
                 />
               </div>
             </Transition>
@@ -109,9 +108,6 @@
       ref="partDialog"
       v-model:part-visible="partVisible"
     />
-    <DialogAddPropDialog
-      ref="addPropDialogRef"
-    />
   </ClientOnly>
 </template>
 <script setup lang="ts">
@@ -121,12 +117,9 @@ import { graphql } from '~~/lib/common/generated/gql'
 import { useQuery, useQueryLoading } from '@vue/apollo-composable'
 import {
   projectPageQuery,
-  latestModelsPaginationQuery,
   latestModelsQuery,
-  projectModelCheckQuery
 } from '~~/lib/projects/graphql/queries'
 import { Optional } from '@speckle/shared'
-import { FetchService } from '~~/lib/server/fetch/service'
 import { Excel, ExcelInfo, exportExcel } from '~~/components/Mine/excel'
 import '~/assets/css/common.scss'
 import { useAppStore } from '~/lib/core/helpers/pinia'
@@ -145,9 +138,8 @@ interface TabItem {
 
 const route = useRoute()
 const router = useRouter()
-const modelTableData = useModelTableData().value
-const wbsContext = useWbsContext().value
-const fetchService = new FetchService()
+
+const infoPreviewRef = ref()
 
 const isCreate = computed(() =>
   appStore.templateSelect.type !== 'template'
@@ -182,9 +174,7 @@ const { result: baseResult, variables: latestModelsVariables } = useQuery(
 )
 
 const partDialog = ref()
-const addPropDialogRef = ref()
 
-const tableSpecies = ref('梁统计表')
 const partVisible = ref<boolean>(false)
 
 const isPartShow = ref<boolean>(false)
@@ -195,10 +185,6 @@ const tabs = ref<TabItem[]>([
   { id: 1, label: '工程分解结构', value: 'second' }
 ])
 
-const options = [
-  { value: '梁统计表', label: '梁统计表' },
-  { value: '基本墙', label: '基本墙' }
-]
 
 const copyUrl = () => {
   const { copy } = useClipboard({ legacy: true })
@@ -218,10 +204,6 @@ const handlePartShow = () => {
   partVisible.value = true
 }
 
-const handlePropShow = (row : any) => {
-  addPropDialogRef.value.handleOpen(row)
-}
-
 const handlePartCollapse = () => {
   isPartShow.value = true
 }
@@ -238,38 +220,29 @@ const handleTabChange = (val: string) => {
 }
 
 const handleDownload = async () => {
-  const tableData = modelTableData.tableList
-  const tableHeader = modelTableData.filterHeader
-  if (!tableData.length || !tableHeader.length) {
-    return
+  const excelInfo = infoPreviewRef.value.handleGetExcelInfo()
+  for (const excelName in excelInfo) {
+    const {columns,data} = excelInfo[excelName]
+    const file = await exportExcel(columns, data)
+    const url = URL.createObjectURL(file)
+    const aLink = document.createElement('a')
+    aLink.setAttribute('download', excelName + '.xlsx')
+    aLink.setAttribute('href', url)
+    document.body.appendChild(aLink)
+    aLink.click()
+    document.body.removeChild(aLink)
+    URL.revokeObjectURL(url)
   }
 
-  const header = tableHeader.map((item: any) => {
-    const col = { header: item.prop, key: item.prop }
-    return col
-  })
-
-  const data = tableData.map((item: any) => {
-    const row = { ...item }
-    return row
-  })
-
-  console.log('filename:', wbsContext.wbsName)
-  console.log('header:', header, 'data:', data)
-  const file = await exportExcel(header, data)
-  const url = URL.createObjectURL(file)
-  const aLink = document.createElement('a')
-  aLink.setAttribute('download', wbsContext.wbsName + '.xlsx')
-  aLink.setAttribute('href', url)
-  document.body.appendChild(aLink)
-  aLink.click()
-  document.body.removeChild(aLink)
-  URL.revokeObjectURL(url)
 }
 
 const handleRoute = () => {
   const path = `/dacp/${projectId.value}`
   router.push(path)
+}
+
+const handleGoWbsGab = () => {
+  activeName.value = 'second'
 }
 
 graphql(`
@@ -320,7 +293,27 @@ onMounted(() => {
   display: flex;
   align-items: center;
 }
-
+.page-toolbar {
+  display: flex;
+  align-items: center;
+  gap : 6px;
+  .icon-title {
+    cursor: pointer;
+    color : #182230;
+    &:hover{
+      color : var(--el-color-primary)
+    }
+    .icon {
+      font-size: 20px;
+    }
+    .title{
+      font-family: PingFang SC;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 22px;
+    }
+  }
+}
 .page-template {
   height: calc(100% - 66px);
   margin-top : 1px;

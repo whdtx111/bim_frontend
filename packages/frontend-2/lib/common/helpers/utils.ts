@@ -62,3 +62,26 @@ export const onSort = (dataKey: string, existsList: any) => {
       return A.localeCompare(B)
     })
 }
+
+//合并单元格
+export const spanMethod = ({row, column, rowIndex, columnIndex} : any,fields : any, tableData : any) => {
+  const cellValue = row[column.property]
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  if (cellValue && fields.includes(column.property)) {
+    const prevRow = tableData[rowIndex - 1]
+    // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
+    let nextRow = tableData[rowIndex + 1]
+    if (prevRow && prevRow[column.property] === cellValue) {
+      return { rowspan: 0, colspan: 0 }
+    } else {
+      let countRowspan = 1
+      while (nextRow && nextRow[column.property] === cellValue) {
+        // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
+        nextRow = tableData[++countRowspan + rowIndex]
+      }
+      if (countRowspan > 1) {
+        return { rowspan: countRowspan, colspan: 1 }
+      }
+    }
+  }
+}

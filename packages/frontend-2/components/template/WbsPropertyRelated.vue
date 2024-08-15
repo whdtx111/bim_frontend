@@ -43,11 +43,14 @@ const data : any = ref({
 })
 
 
-const handleSavePropertyRelated = async () => {
-  const {wbsCode,tempId,propertyRelated} = unref(data)
+const handleSavePropertyRelated = async (wbsCode : string) => {
+  const {tempId,propertyRelated} = unref(data)
   const librarys : any = []
   const parameters : any = []
   const propertyRelatedFilter = propertyRelated.filter((item : any)=> !item.extra)
+  if(!propertyRelatedFilter.length) {
+    return false
+  }
   propertyRelatedFilter.forEach((item : any) => {
     if(item.selectType === 'modelProperty'){
       parameters.push(item)
@@ -57,14 +60,14 @@ const handleSavePropertyRelated = async () => {
     }
   })
   const params = {
-    wbsCode,
+    wbsCode : wbsCode || unref(data).wbsCode,
     tempId,
     librarys,
     parameters
   }
-  const {success} = await fetchService.post('/sp/library/link.do',params)
+  const {success} = await fetchService.post('/sp/library/link.do',params) as any
   if(success){
-    ElMessage.success('操作成功')
+    ElMessage.success('保存成功')
     return true
   }else{
     return false
@@ -253,13 +256,16 @@ const handleConditionChange = (params : any) => {
   handleTabChange(active,rest)
 }
 
-const handleCurrentChange = async (params : any) => {
+const handleCurrentChange = async (params : any,prevNode : any) => {
   data.value = {
     ...unref(data),
     ...params
   }
   const activeTab = 'modelProperty'
   templateComponentPropertySelect.value.handleSetTabActive(activeTab)
+  //保存之前属性
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  await handleSavePropertyRelated(prevNode?.wbsCode || '')
   await handleGetPropertyRelated(params)
   await handleTabChange(activeTab)
 }

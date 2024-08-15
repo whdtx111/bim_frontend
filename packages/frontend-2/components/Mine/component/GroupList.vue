@@ -28,6 +28,12 @@
   console.log('props.columns',props.columns)
 </script>
 
-<style scoped>
-
+<style scoped lang = "scss">
+  .el-collapse{
+    &-item{
+      &__content{
+        padding-bottom: 0 !important;
+      }
+    }
+  }
 </style>
