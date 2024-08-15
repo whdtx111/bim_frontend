@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-08-09 14:07:49
- * @lastTime : 2024-08-09 15:10:00
+ * @lastTime : 2024-08-15 09:09:14
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/DisassembleExplode.ts
  */
@@ -18,6 +18,8 @@ import {
 import { Object3D, BufferGeometry, LineBasicMaterial, Line } from 'three'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls'
 import { transformList } from './transform'
+import { Float } from 'type-fest'
+import { Json } from '~~/components/Mine/json'
 export class DisassembleExplode extends SelectionExtension {
   /** This object will recieve the TransformControls translation */
   private dummyAnchor: Object3D = new Object3D()
@@ -29,6 +31,8 @@ export class DisassembleExplode extends SelectionExtension {
 
   public clickEventBool = false
   public startCenter: Vector3 = new Vector3()
+  public dragLine: Line | null = null
+  public selectBatchs: any[] = []
 
   public init() {
     /** We set the layers to PROPS so that the viewer regular pipeline ignores it */
@@ -214,6 +218,8 @@ export class DisassembleExplode extends SelectionExtension {
     /** We get the center of the accumulated box */
     const center = box.getCenter(new Vector3())
 
+    this.selectBatchs = []
+
     for (const k in this.selectionRvs) {
       const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
 
@@ -255,9 +261,14 @@ export class DisassembleExplode extends SelectionExtension {
       /** Apply the transformation */
 
       batchObject.transformTRS(anchorPos, undefined, undefined, undefined)
+      this.selectBatchs.push({
+        batchObject,
+        localOrigin: new Vector3().copy(anchorPos)
+      })
     }
 
-    console.log(this.startCenter, center)
+    if (this.dragLine) this.viewer.getRenderer().scene.remove(this.dragLine)
+    this.dragLine = null
 
     const point = []
     point.push(new Vector3(this.startCenter.x, this.startCenter.y, this.startCenter.z))
@@ -271,9 +282,28 @@ export class DisassembleExplode extends SelectionExtension {
 
     const geometry = new BufferGeometry().setFromPoints(point)
     const material = new LineBasicMaterial({ color: 0x0000ff })
-    const line = new Line(geometry, material)
+    this.dragLine = new Line(geometry, material)
 
-    this.viewer.getRenderer().scene.add(line)
-    line.layers.set(ObjectLayers.PROPS)
+    this.viewer.getRenderer().scene.add(this.dragLine)
+    this.dragLine.layers.set(ObjectLayers.PROPS)
+  }
+
+  public setExplode(time: any) {
+    const vecBuff = new Vector3()
+    const anchorPos = new Vector3().copy(this.dummyAnchor.position)
+    for (let i = 0; i < this.selectBatchs.length; i++) {
+      const batch = this.selectBatchs[i].batchObject
+      const center = batch.aabb.getCenter(vecBuff)
+
+      const dir = center.sub(anchorPos)
+
+      const _v3 = new Vector3(dir.x * time, 0, 0)
+
+      _v3.add(this.selectBatchs[i].localOrigin)
+      console.log(_v3, this.selectBatchs[i].localOrigin)
+
+      batch.transformTRS(_v3, undefined, undefined, undefined)
+    }
+    this.viewer.requestRender()
   }
 }

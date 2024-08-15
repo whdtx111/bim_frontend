@@ -31,43 +31,22 @@ export class ExplodeExtension extends Extension {
   private explode(time: number, range: number) {
     const objects = this.viewer.getRenderer().getObjects()
     const vecBuff = new Vector3()
-    // for (let i = 0; i < objects.length; i++) {
-    //   const center = objects[i].aabb.getCenter(vecBuff)
-    //   const dir = center.sub(this.viewer.World.worldOrigin)
-    //   dir.normalize().multiplyScalar(time * range)
-
-    //   objects[i].transformTRS(dir, undefined, undefined, undefined)
-    // }
-    console.log(time)
-
     for (let i = 0; i < objects.length; i++) {
       const center = objects[i].aabb.getCenter(vecBuff)
       const dir = center.sub(this.viewer.World.worldOrigin)
+      dir.normalize().multiplyScalar(time * range)
 
-      const _v3 = new Vector3(dir.x * time, 0, 0)
-
-      objects[i].transformTRS(_v3, undefined, undefined, undefined)
-
-      //   const point = []
-      //   point.push(center)
-      //   point.push(_v3)
-
-      //   const geometry = new BufferGeometry().setFromPoints(point)
-      //   const material = new LineBasicMaterial({ color: 0x0000ff })
-      //   const line = new Line(geometry, material)
-
-      //   this.viewer.getRenderer().scene.add(line)
-      //   line.layers.set(ObjectLayers.PROPS)
-
-      //   const point = []
-      //   point.push(dir)
-      //   const geometry = new BufferGeometry().setFromPoints(point)
-      //   geometry.center()
-      //   const material = new PointsMaterial({ color: 0xff0000, size: 0.1 })
-      //   const mesh = new Points(geometry, material)
-      //   this.viewer.getRenderer().scene.add(mesh)
-      //   mesh.layers.set(ObjectLayers.PROPS)
+      objects[i].transformTRS(dir, undefined, undefined, undefined)
     }
+    // for (let i = 0; i < objects.length; i++) {
+    //   const center = objects[i].aabb.getCenter(vecBuff)
+    //   const dir = center.sub(this.viewer.World.worldOrigin)
+
+    //   const _v3 = new Vector3(dir.x * time, 0, 0)
+
+    //   objects[i].transformTRS(_v3, undefined, undefined, undefined)
+
+    // }
     this.viewer.requestRender(UpdateFlags.RENDER | UpdateFlags.SHADOWS)
   }
 }

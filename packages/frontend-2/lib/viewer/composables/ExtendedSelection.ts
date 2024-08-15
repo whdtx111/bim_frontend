@@ -240,7 +240,6 @@ export class ExtendedSelection extends SelectionExtension {
        *  Lines and points do not
        */
       if (!batchObject) continue
-      console.log(this.dummyAnchor.position)
 
       /** This is where we moved the gizmo to */
       const anchorPos = new Vector3().copy(this.dummyAnchor.position)
@@ -248,7 +247,6 @@ export class ExtendedSelection extends SelectionExtension {
        *  offsets consistent
        */
       anchorPos.sub(center)
-      console.log(batchObject, anchorPos)
 
       /** Apply the transformation */
 
