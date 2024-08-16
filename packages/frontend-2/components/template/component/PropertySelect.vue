@@ -146,11 +146,12 @@ const table: any = ref({
         )
       }
     },
-    { title: '单位', dataKey: 'units', key: 'units', width: 120 },
+    { title: '单位', dataKey: 'units', key: 'units', width: 90 },
     {
       title: '类别',
       dataKey: 'category',
       key: 'category',
+      width : 140,
       cellRenderer : ({ cellData: category } : any) => {
         return (
           <div class = "truncate" title = {category}>{category}</div>

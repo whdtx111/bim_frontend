@@ -61,7 +61,7 @@
     const wbsContext = useWbsContext().value;
     const fetchService = new FetchService();
     const { activeUser } = useActiveUser()
-    const { $eventBus } = useNuxtApp();  
+    const { $eventBus } = useNuxtApp();
 
     const loading = ref<boolean>(false);
 
@@ -76,7 +76,7 @@
 
     const rules = ref<FormRules<typeof formValue>>({
         name: [
-            { 
+            {
                 validator: (rule: any, value: any, callback: any) => {
                     if(value === ''){
                         callback(new Error('请输入属性名称'));
@@ -112,7 +112,7 @@
 
             if (valid) {
                 fetchService
-                    .post('/sp/library/addWbs.do', part)
+                    .post('/sp/backend/addWbs.do', part)
                     .then((res: any) => {
                         if(res.code === 200){
                             ElMessage({
@@ -123,7 +123,7 @@
                             closeDialog();
                         }
                     })
-        
+
             } else {
                 console.log('error submit!')
                 return false

@@ -286,67 +286,11 @@ const handleRelation = async (isRelate : boolean) => {
 
   await getWbsTree()
   await handleExpandCurrent()
-  await getLibraryByWbs(elementId || [])
-
 
   // closeDialog();
   // ($eventBus as any).emit('changeRow', data);
 }
 
-const getLibraryByWbs = async (elementIds : any) => {
-  const column: any = await getLibrary(checkedLeaf.value)
-  const colName: any = column.map((item: any) => item.name)
-
-  modelTable.filterHeader = column.map((item: any) => {
-    return {
-      prop: item.name,
-      label: item.name,
-      value: item.name,
-      name: item.name,
-      type: 'input',
-      editable: false
-    }
-  })
-
-  if (modelTable.filterHeader.length) {
-    modelTable.filterHeader = [
-      {
-        prop: 'elementId',
-        label: 'elementId',
-        value: 'elementId',
-        name: 'elementId',
-        type: 'input',
-        editable: false
-      },
-      {
-        prop: 'category',
-        label: '类别',
-        value: 'category',
-        name: 'category',
-        type: 'input',
-        editable: false
-      },
-      {
-        prop: 'type',
-        label: '类型',
-        value: 'type',
-        name: 'type',
-        type: 'input',
-        editable: false
-      },
-      ...modelTable.filterHeader
-    ]
-    const data = {
-      elementIds,
-      streamId: projectId.value,
-      attributes: [...colName]
-    }
-    const tableList = await getAllElementProp(data)
-    modelTable.tableList = tableList
-  } else {
-    modelTable.tableList = []
-  }
-}
 
 const handleExpandCurrent = async () => {
   await nextTick(() => {
@@ -418,14 +362,25 @@ const handleCollapseRight = (expand : boolean) => {
   })
 }
 
+
+
 const getWbsTree = async () => {
   const wbsTree =  await store.getAllElementWbsHandle()
   rightTreeData.value = listToTreeWith(wbsTree)
 }
 
+const handleExpandTree = () => {
+  const {wbsCode} = wbsContext
+  if(wbsCode) {
+    checkedLeaf.value = wbsCode
+    handleExpandCurrent()
+  }
+}
+
 const getList = async () => {
   leftTreeData.value = await store.getElementTree() as never
   await getWbsTree()
+  handleExpandTree()
 }
 
 onMounted(() => {

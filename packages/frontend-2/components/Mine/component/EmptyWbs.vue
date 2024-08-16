@@ -18,6 +18,7 @@
     </template>
   </ElEmpty>
   <DialogProjectDialog
+    ref = "projectDialogRef"
     v-model:projectVisible="showProjectDialog"
   />
 </template>
@@ -25,6 +26,7 @@
 <script lang="ts" setup>
 import {emit, MessageType} from "~/lib/common/helpers/emitter";
 
+const projectDialogRef = ref()
 const showProjectDialog = ref<boolean>(false)
 
 const handleRelationProp =  () => {

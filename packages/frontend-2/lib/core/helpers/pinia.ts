@@ -112,7 +112,7 @@ export const useAppStore = defineStore('SMART_LINKS', {
       })
     },
     async getAllWbs() {
-      return await fetchService.get('/sp/library/getAllWbs.do')
+      return await fetchService.get('/sp/backend/getAllWbs.do')
     },
     async getAllElementWbs(){
      return await fetchService.get('/sp/library/getAllElementWbs.do', {

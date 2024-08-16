@@ -164,12 +164,6 @@
               <span>{{ scope.row.unit }}</span>
             </template>
           </ElTableColumn>
-          <!--         <ElTableColumn fixed="right" label="操作" width = "120">
-                     <template #default = "scope">
-                       <ElButton link size = "small" type="primary" @click = "handleEdit(scope)">编辑</ElButton>
-                       <ElButton link size = "small" type="primary" @click = "handleDelete(scope)">删除</ElButton>
-                     </template>
-                   </ElTableColumn>-->
         </ElTable>
       </ElRow>
 
@@ -178,11 +172,11 @@
           <TemplateModelEntityTree ref="templateModelEntityTreeRef"/>
         </template>
         <template v-else>
-          <TemplateWbsPropertyRelated/>
+          <TemplateWbsPropertyRelated ref = "templateWbsPropertyRelatedRef"/>
         </template>
       </ElRow>
       <ElRow v-if="active ===3">
-        <TemplateWbsPropertyRelated ref = "templateWbsPropertyRelated"/>
+        <TemplateWbsPropertyRelated ref = "templateWbsPropertyRelatedRef"/>
       </ElRow>
       <template #footer>
         <div class="float-right">
@@ -306,7 +300,7 @@ const dialogWidth = computed(() => {
 
 const formRef = ref()
 const templateModelEntityTreeRef = ref()
-const templateWbsPropertyRelated = ref()
+const templateWbsPropertyRelatedRef = ref()
 const tableData: any = ref([])
 
 const originData = [
@@ -490,7 +484,7 @@ const handleSave = async (active : any) => {
     await handleEditMeta()
   }
   if(active === 3){
-   const success : boolean = await templateWbsPropertyRelated.value.handleSavePropertyRelated()
+   const success : boolean = await templateWbsPropertyRelatedRef.value.handleSavePropertyRelated()
     if(success){
         closeDialog()
     }
@@ -569,7 +563,7 @@ const getWbsTree = async () => {
 }
 
 const getWbsGroup = async () => {
-  const {success,data} = await fetchService.get('/sp/library/getAllWbsGroups.do') as any
+  const {success,data} = await fetchService.get('/sp/backend/getAllWbsGroups.do') as any
   if(success) {
     select.value = {
       ...unref(select),
