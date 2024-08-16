@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-08-09 14:07:49
- * @lastTime : 2024-08-16 10:52:32
+ * @lastTime : 2024-08-16 16:55:59
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/DisassembleExplode.ts
  */
@@ -46,6 +46,7 @@ export class DisassembleExplode extends SelectionExtension {
   public arrowHelper: ArrowHelper | null = null
   public selectBatchs: any[] = []
   public range = 0
+  public explodeDiretion = 'x'
 
   public init() {
     /** We set the layers to PROPS so that the viewer regular pipeline ignores it */
@@ -295,12 +296,6 @@ export class DisassembleExplode extends SelectionExtension {
     }
     this.dragLine = null
 
-    if (this.arrowHelper) this.viewer.getRenderer().scene.remove(this.arrowHelper)
-    this.arrowHelper?.children.forEach((item: any) => {
-      item?.geometry.dispose()
-    })
-    this.arrowHelper = null
-
     const point = []
     const start = new Vector3(
       this.startCenter.x,
@@ -319,9 +314,14 @@ export class DisassembleExplode extends SelectionExtension {
     const origin = start.clone()
     const length = this.dummyAnchor.position.distanceTo(origin)
     const hex = 0x0000ff
-    this.arrowHelper = new ArrowHelper(dir, origin, length, hex, length * 0.1)
-    this.viewer.getRenderer().scene.add(this.arrowHelper)
-    this.arrowHelper.children.forEach((item) => item.layers.set(ObjectLayers.PROPS))
+    if (this.arrowHelper) {
+      this.arrowHelper.setLength(length)
+      this.arrowHelper.setDirection(dir)
+    } else {
+      this.arrowHelper = new ArrowHelper(dir, origin, length, hex, length * 0.1)
+      this.viewer.getRenderer().scene.add(this.arrowHelper)
+      this.arrowHelper.children.forEach((item) => item.layers.set(ObjectLayers.PROPS))
+    }
   }
 
   public setExplode(time: any) {
@@ -332,10 +332,25 @@ export class DisassembleExplode extends SelectionExtension {
       batch.transformTRS(new Vector3(), undefined, undefined, undefined)
       const center = batch.aabb.getCenter(new Vector3())
       const dir = center.sub(this.viewer.World.worldOrigin)
-      const _v3 = new Vector3(((dir.x * time) / 2) * this.range, 0, 0)
+      let _v3
+      switch (this.explodeDiretion) {
+        case 'x':
+          _v3 = new Vector3(((dir.x * time) / 2) * this.range, 0, 0)
+          break
+        case 'y':
+          _v3 = new Vector3(0, ((dir.x * time) / 2) * this.range, 0)
+          break
+        case 'z':
+          _v3 = new Vector3(0, 0, ((dir.x * time) / 2) * this.range)
+          break
+      }
       _v3.add(item.localOrigin as Vector3)
       batch.transformTRS(_v3, undefined, undefined, undefined)
     }
     this.viewer.requestRender()
+  }
+
+  public setExplodeDiretion(type: string) {
+    this.explodeDiretion = type
   }
 }
