@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-08-09 14:07:49
- * @lastTime : 2024-08-15 09:09:14
+ * @lastTime : 2024-08-16 10:52:32
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/DisassembleExplode.ts
  */
@@ -15,11 +15,22 @@ import {
   Vector3,
   BatchObject
 } from '@speckle/viewer'
-import { Object3D, BufferGeometry, LineBasicMaterial, Line } from 'three'
+import {
+  Object3D,
+  BufferGeometry,
+  LineBasicMaterial,
+  Line,
+  ArrowHelper,
+  ConeGeometry,
+  MeshBasicMaterial,
+  Mesh,
+  Matrix4,
+  Quaternion,
+  Euler
+} from 'three'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls'
 import { transformList } from './transform'
-import { Float } from 'type-fest'
-import { Json } from '~~/components/Mine/json'
+
 export class DisassembleExplode extends SelectionExtension {
   /** This object will recieve the TransformControls translation */
   private dummyAnchor: Object3D = new Object3D()
@@ -32,7 +43,9 @@ export class DisassembleExplode extends SelectionExtension {
   public clickEventBool = false
   public startCenter: Vector3 = new Vector3()
   public dragLine: Line | null = null
+  public arrowHelper: ArrowHelper | null = null
   public selectBatchs: any[] = []
+  public range = 0
 
   public init() {
     /** We set the layers to PROPS so that the viewer regular pipeline ignores it */
@@ -46,11 +59,19 @@ export class DisassembleExplode extends SelectionExtension {
 
     if (!visible) {
       this.transformControls.detach()
+      if (this.arrowHelper) this.viewer.getRenderer().scene.remove(this.arrowHelper)
+      this.arrowHelper?.children.forEach((item: any) => {
+        item?.geometry.dispose()
+      })
+      this.arrowHelper = null
     }
 
     this.isOpenDummyAnchor = visible
     this.viewer.selection.clickEventBool = !visible
     this.clickEventBool = visible
+
+    const size = this.viewer.World.worldSize
+    this.range = Math.sqrt(size.x * size.x + size.y * size.y + size.z * size.z)
   }
 
   public resetAllObject() {
@@ -263,45 +284,56 @@ export class DisassembleExplode extends SelectionExtension {
       batchObject.transformTRS(anchorPos, undefined, undefined, undefined)
       this.selectBatchs.push({
         batchObject,
-        localOrigin: new Vector3().copy(anchorPos)
+        localOrigin: new Vector3().copy(anchorPos),
+        center: batchObject.aabb.getCenter(new Vector3())
       })
     }
 
-    if (this.dragLine) this.viewer.getRenderer().scene.remove(this.dragLine)
+    if (this.dragLine) {
+      this.viewer.getRenderer().scene.remove(this.dragLine)
+      this.dragLine?.geometry.dispose()
+    }
     this.dragLine = null
 
+    if (this.arrowHelper) this.viewer.getRenderer().scene.remove(this.arrowHelper)
+    this.arrowHelper?.children.forEach((item: any) => {
+      item?.geometry.dispose()
+    })
+    this.arrowHelper = null
+
     const point = []
-    point.push(new Vector3(this.startCenter.x, this.startCenter.y, this.startCenter.z))
-    point.push(
-      new Vector3(
-        this.dummyAnchor.position.x,
-        this.dummyAnchor.position.y,
-        this.dummyAnchor.position.z
-      )
+    const start = new Vector3(
+      this.startCenter.x,
+      this.startCenter.y,
+      this.startCenter.z
     )
-
-    const geometry = new BufferGeometry().setFromPoints(point)
-    const material = new LineBasicMaterial({ color: 0x0000ff })
-    this.dragLine = new Line(geometry, material)
-
-    this.viewer.getRenderer().scene.add(this.dragLine)
-    this.dragLine.layers.set(ObjectLayers.PROPS)
+    const end = new Vector3(
+      this.dummyAnchor.position.x,
+      this.dummyAnchor.position.y,
+      this.dummyAnchor.position.z
+    )
+    point.push(start)
+    point.push(end)
+    const dir = end.sub(start)
+    dir.normalize()
+    const origin = start.clone()
+    const length = this.dummyAnchor.position.distanceTo(origin)
+    const hex = 0x0000ff
+    this.arrowHelper = new ArrowHelper(dir, origin, length, hex, length * 0.1)
+    this.viewer.getRenderer().scene.add(this.arrowHelper)
+    this.arrowHelper.children.forEach((item) => item.layers.set(ObjectLayers.PROPS))
   }
 
   public setExplode(time: any) {
-    const vecBuff = new Vector3()
-    const anchorPos = new Vector3().copy(this.dummyAnchor.position)
+    if (!this.clickEventBool) return
     for (let i = 0; i < this.selectBatchs.length; i++) {
-      const batch = this.selectBatchs[i].batchObject
-      const center = batch.aabb.getCenter(vecBuff)
-
-      const dir = center.sub(anchorPos)
-
-      const _v3 = new Vector3(dir.x * time, 0, 0)
-
-      _v3.add(this.selectBatchs[i].localOrigin)
-      console.log(_v3, this.selectBatchs[i].localOrigin)
-
+      const item = this.selectBatchs[i]
+      const batch = item.batchObject
+      batch.transformTRS(new Vector3(), undefined, undefined, undefined)
+      const center = batch.aabb.getCenter(new Vector3())
+      const dir = center.sub(this.viewer.World.worldOrigin)
+      const _v3 = new Vector3(((dir.x * time) / 2) * this.range, 0, 0)
+      _v3.add(item.localOrigin as Vector3)
       batch.transformTRS(_v3, undefined, undefined, undefined)
     }
     this.viewer.requestRender()
