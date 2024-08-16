@@ -2,11 +2,12 @@
   <div class="tree">
     <ElScrollbar>
       <ElTree
-        ref="rightTree"
+        ref="wbsTreeRef"
         :data="tree.data"
-        node-key="id"
+        node-key="wbsCode"
         class="pl-3 py-3 !bg-transparent h-[420px]"
-        :default-expanded-keys="[0]"
+        :default-expanded-keys="tree.defaultExpandKeys"
+        :current-node-key = "tree.currentNodeKey"
         :props="tree.props"
         :empty-text="'未搜索到匹配结果'"
         highlight-current
@@ -19,14 +20,21 @@
 import {listToTreeWith} from '~/lib/core/helpers/tree'
 import {useAppStore} from '~/lib/core/helpers/pinia'
 import {cloneDeep} from 'lodash-es'
+
+const wbsContext = useWbsContext().value;
+
 const appStore = useAppStore()
-const emit = defineEmits(['current-change'])
+
+const emits = defineEmits(['current-change'])
+const wbsTreeRef = ref()
 const tree = ref({
   data: [],
+  defaultExpandKeys: [0],
+  currentNodeKey : '',
   props: {
     label: 'wbsName'
   },
-  prevNodeData : {}
+  prevNodeData: {}
 })
 const handleGetWbsTree = async () => {
   const wbsTree = await appStore.getAllElementWbsHandle()
@@ -35,25 +43,44 @@ const handleGetWbsTree = async () => {
     data: listToTreeWith(wbsTree)
   }
 }
-const handleNodeCurrentChange = (data : any, node : any) => {
+const handleNodeCurrentChange = (data: any, node: any) => {
   if (node.isLeaf) {
-    const {modelId :branchId ,templateSelect : {id : tempId}} = appStore as any
+    const {modelId: branchId, templateSelect: {id: tempId}} = appStore as any
     const {prevNodeData} = unref(tree)
-    emit('current-change', {
+    emits('current-change', {
       wbsCode: data.wbsCode,
       branchId,
       tempId
-    },cloneDeep(prevNodeData))
-    nextTick(()=>{
+    }, cloneDeep(prevNodeData))
+    nextTick(() => {
       tree.value = {
         ...unref(tree),
-        prevNodeData : data
+        prevNodeData: data
       }
     })
   }
 }
+const handleExpandTree = () => {
+  const {wbsCode,partIsLeaf} = wbsContext
+  if(wbsCode) {
+    if (partIsLeaf) {
+      tree.value = {
+        ...unref(tree),
+        currentNodeKey: wbsCode,
+        defaultExpandKeys: [wbsCode]
+      }
+    } else {
+      //展开该wbsCode
+      tree.value = {
+        ...unref(tree),
+        defaultExpandKeys: [wbsCode]
+      }
+    }
+  }
+}
 onMounted(() => {
   handleGetWbsTree()
+  handleExpandTree()
 })
 </script>
 

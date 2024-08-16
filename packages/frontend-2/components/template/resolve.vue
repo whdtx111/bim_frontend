@@ -12,9 +12,9 @@
                 :data="treeData"
                 class="px-3 text-black tree-line"
                 node-key="id"
-                @node-click="handleNodeClick"
                 :default-expanded-keys="[0]"
                 empty-text="暂无数据"
+                @node-click="handleNodeClick"
             >
                 <template #default="scope">
                     <div
@@ -64,6 +64,12 @@
             return;
         }
         emit('part-collapse');
+
+        wbsContext.wbsCode = object.wbsCode;
+        wbsContext.wbsName = object.wbsName || 'file';
+        wbsContext.wbsIndex = data[1];
+        wbsContext.partIsLeaf = !(object.children || object.elements);
+        wbsContext.nodeId = object.id;
         wbsContext.wbsTreeCurrent = object
         // 由于part组件是通过v-if控制的，首次渲染时无法监听到事件，所以在下一个节点进行事件发送
         nextTick(() => {
@@ -134,7 +140,7 @@
 
     const init = () => {
         fetchService
-            .get('/sp/library/getAllWbs.do')
+            .get('/sp/backend/getAllWbs.do')
             .then((res: any) => {
                 if(res.code === 200){
                     const data = res.data;
