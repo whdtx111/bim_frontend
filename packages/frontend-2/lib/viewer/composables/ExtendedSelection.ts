@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2024-08-09 15:43:30
+ * @lastTime : 2024-08-17 14:12:28
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
@@ -14,7 +14,15 @@ import {
   Vector3,
   BatchObject
 } from '@speckle/viewer'
-import { Object3D, BufferGeometry, LineBasicMaterial, Line } from 'three'
+import {
+  Object3D,
+  BufferGeometry,
+  LineBasicMaterial,
+  Line,
+  Mesh,
+  BoxGeometry,
+  MeshBasicMaterial
+} from 'three'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls'
 import { transformList } from './transform'
 export class ExtendedSelection extends SelectionExtension {
@@ -25,6 +33,8 @@ export class ExtendedSelection extends SelectionExtension {
   private isOpenDummyAnchor = false
 
   protected transformChangeObjList: any[] = []
+
+  private objClones = new Map()
 
   public clickEventBool = true
 
@@ -64,6 +74,10 @@ export class ExtendedSelection extends SelectionExtension {
     })
     this.clearSelection()
     this.transformControls.detach()
+    for (const cube of this.objClones.values()) {
+      this.viewer.getRenderer().scene.remove(cube)
+    }
+    this.objClones.clear()
   }
 
   public resetObject() {
@@ -73,6 +87,10 @@ export class ExtendedSelection extends SelectionExtension {
     }
     this.clearSelection()
     this.transformControls.detach()
+    for (const cube of this.objClones.values()) {
+      this.viewer.getRenderer().scene.remove(cube)
+    }
+    this.objClones.clear()
   }
 
   public getResetObject() {
@@ -185,6 +203,10 @@ export class ExtendedSelection extends SelectionExtension {
     for (const k in this.selectionRvs) {
       const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
       if (!batchObject) continue
+      if (!this.objClones.has(k)) {
+        const cube = this.creatBox(batchObject.aabb)
+        this.objClones.set(k, cube)
+      }
       box.union(batchObject.aabb)
     }
     const center = box.getCenter(new Vector3())
@@ -204,7 +226,6 @@ export class ExtendedSelection extends SelectionExtension {
      */
     const box = new Box3()
     for (const k in this.selectionRvs) {
-      console.log(this.selectionRvs[k].aabb)
       box.union(this.selectionRvs[k].aabb)
     }
     /** We get the center of the accumulated box */
@@ -254,5 +275,19 @@ export class ExtendedSelection extends SelectionExtension {
 
       batchObject.transformTRS(anchorPos, undefined, undefined, undefined)
     }
+  }
+
+  private creatBox(box: Box3) {
+    const center = box.getCenter(new Vector3())
+    const size = new Vector3()
+    box.getSize(size)
+    const geometry = new BoxGeometry(size.x, size.y, size.z)
+    // const material = new MeshBasicMaterial({ color: 0x9de6e3, wireframe: true })
+    const material = new MeshBasicMaterial({ color: 0x9de6e3, wireframe: true })
+    const cube = new Mesh(geometry, material)
+    cube.position.copy(center)
+    this.viewer.getRenderer().scene.add(cube)
+    cube.layers.set(ObjectLayers.PROPS)
+    return cube
   }
 }

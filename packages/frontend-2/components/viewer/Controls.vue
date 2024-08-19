@@ -11,28 +11,38 @@
           class="flex items-center text-sm ml-2.5"
           active-class="text-primary font-bold"
         >
-          <ElIcon class="mt-0.5"><Folder /></ElIcon>
+          <ElIcon class="mt-0.5">
+            <Folder />
+          </ElIcon>
           <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
             <div>项目库</div>
           </div>
-          <ElIcon class="mt-0.5"><ArrowRight /></ElIcon>
+          <ElIcon class="mt-0.5">
+            <ArrowRight />
+          </ElIcon>
         </NuxtLink>
         <NuxtLink
           :to="link"
           class="flex items-center text-sm ml-2.5"
           active-class="text-primary font-bold"
         >
-          <ElIcon class="mt-0.5"><Folder /></ElIcon>
+          <ElIcon class="mt-0.5">
+            <Folder />
+          </ElIcon>
           <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
             <div>{{ projectPageResult?.project?.name }}</div>
           </div>
-          <ElIcon class="mt-0.5"><ArrowRight /></ElIcon>
+          <ElIcon class="mt-0.5">
+            <ArrowRight />
+          </ElIcon>
         </NuxtLink>
         <NuxtLink
           class="flex items-center text-sm ml-2.5"
           active-class="text-primary font-bold"
         >
-          <ElIcon class="mt-0.5"><View /></ElIcon>
+          <ElIcon class="mt-0.5">
+            <View />
+          </ElIcon>
           <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
             <div v-if="props.preview">文件预览</div>
             <div v-else>模型查看器</div>
@@ -131,7 +141,9 @@
           :active="tourStage.isShowTable"
           @click="clickIsTable()"
         >
-          <ElIcon :size="20"><Tickets /></ElIcon>
+          <ElIcon :size="20">
+            <Tickets />
+          </ElIcon>
         </ViewerControlsButtonToggle>
 
         <ViewerControlsButtonToggle
@@ -139,7 +151,9 @@
           :active="activeControl === 'coloer'"
           @click="toggleActiveControl('coloer')"
         >
-          <ElIcon :size="20"><BrushFilled /></ElIcon>
+          <ElIcon :size="20">
+            <BrushFilled />
+          </ElIcon>
         </ViewerControlsButtonToggle>
         <!-- TODO: direct add comment -->
         <!-- <ViewerCommentsDirectAddComment v-show="activeControl === 'comments'" /> -->
@@ -159,18 +173,7 @@
           :active="activeControl === 'collision'"
           @click="toggleActiveControl('collision')"
         >
-          <img
-            v-show="activeControl === 'collision'"
-            style="width: 17px"
-            src="~~/assets/images/model/collisionOn.svg"
-            alt="Projection"
-          />
-          <img
-            v-show="activeControl !== 'collision'"
-            style="width: 17px"
-            src="~~/assets/images/model/collisionOff.svg"
-            alt="Projection"
-          />
+          <SunIcon class="h-5 w-5" />
         </ViewerControlsButtonToggle>
       </div>
       <!-- 底部按钮组 -->
@@ -229,7 +232,7 @@
           <!-- Explosion -->
           <ViewerExplodeMenu v-tippy="'爆炸'" />
 
-          <ViewerExplodeSpecialMenu v-tippy="'张洋爆炸'" />
+          <ViewerExplodeSpecialMenu v-tippy="'拆解爆炸'" />
 
           <!-- 移动 -->
           <ViewerControlsButtonToggle
@@ -286,8 +289,12 @@
             class="w-10 h-10 flex items-center justify-center rounded-full mr-2 cursor-pointer bg-blue-500"
             @click="setReview"
           >
-            <ElIcon v-show="!tourStage.isReview" color="#ffffff"><Comment /></ElIcon>
-            <ElIcon v-show="tourStage.isReview" color="#ffffff"><CloseBold /></ElIcon>
+            <ElIcon v-show="!tourStage.isReview" color="#ffffff">
+              <Comment />
+            </ElIcon>
+            <ElIcon v-show="tourStage.isReview" color="#ffffff">
+              <CloseBold />
+            </ElIcon>
           </div>
         </ViewerControlsButtonGroup>
       </div>
@@ -364,6 +371,7 @@
     <DialogTintDialog v-model:visible="showTintDialog" />
   </div>
 </template>
+
 <script setup lang="ts">
 import {
   CubeIcon,

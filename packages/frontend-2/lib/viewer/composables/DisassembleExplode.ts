@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-08-09 14:07:49
- * @lastTime : 2024-08-16 16:55:59
+ * @lastTime : 2024-08-17 14:24:07
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/DisassembleExplode.ts
  */
@@ -24,9 +24,7 @@ import {
   ConeGeometry,
   MeshBasicMaterial,
   Mesh,
-  Matrix4,
-  Quaternion,
-  Euler
+  BoxGeometry
 } from 'three'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls'
 import { transformList } from './transform'
@@ -39,6 +37,7 @@ export class DisassembleExplode extends SelectionExtension {
   private isOpenDummyAnchor = false
 
   protected transformChangeObjList: any[] = []
+  private objClones = new Map()
 
   public clickEventBool = false
   public startCenter: Vector3 = new Vector3()
@@ -94,6 +93,9 @@ export class DisassembleExplode extends SelectionExtension {
     })
     this.clearSelection()
     this.transformControls.detach()
+    for (const cube of this.objClones.values()) {
+      this.viewer.getRenderer().scene.remove(cube)
+    }
   }
 
   public resetObject() {
@@ -103,6 +105,10 @@ export class DisassembleExplode extends SelectionExtension {
     }
     this.clearSelection()
     this.transformControls.detach()
+    for (const cube of this.objClones.values()) {
+      this.viewer.getRenderer().scene.remove(cube)
+    }
+    this.objClones.clear()
   }
 
   public getResetObject() {
@@ -215,14 +221,27 @@ export class DisassembleExplode extends SelectionExtension {
     for (const k in this.selectionRvs) {
       const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
       if (!batchObject) continue
+      if (!this.objClones.has(k)) {
+        const cube = this.creatBox(batchObject.aabb)
+        this.objClones.set(k, cube)
+      }
       box.union(batchObject.aabb)
     }
     const center = box.getCenter(new Vector3())
     this.startCenter.copy(center)
 
+    if (!center.equals(this.dummyAnchor.position)) {
+      if (this.arrowHelper) this.viewer.getRenderer().scene.remove(this.arrowHelper)
+      this.arrowHelper?.children.forEach((item: any) => {
+        item?.geometry.dispose()
+      })
+      this.arrowHelper = null
+    }
+
     this.dummyAnchor.position.copy(center)
-    if (attach) this.transformControls.attach(this.dummyAnchor)
-    else {
+    if (attach) {
+      this.transformControls.attach(this.dummyAnchor)
+    } else {
       this.transformControls.detach()
     }
   }
@@ -315,7 +334,7 @@ export class DisassembleExplode extends SelectionExtension {
     const length = this.dummyAnchor.position.distanceTo(origin)
     const hex = 0x0000ff
     if (this.arrowHelper) {
-      this.arrowHelper.setLength(length)
+      this.arrowHelper.setLength(length, length * 0.1)
       this.arrowHelper.setDirection(dir)
     } else {
       this.arrowHelper = new ArrowHelper(dir, origin, length, hex, length * 0.1)
@@ -352,5 +371,19 @@ export class DisassembleExplode extends SelectionExtension {
 
   public setExplodeDiretion(type: string) {
     this.explodeDiretion = type
+  }
+
+  private creatBox(box: Box3) {
+    const center = box.getCenter(new Vector3())
+    const size = new Vector3()
+    box.getSize(size)
+    const geometry = new BoxGeometry(size.x, size.y, size.z)
+    // const material = new MeshBasicMaterial({ color: 0x9de6e3, wireframe: true })
+    const material = new MeshBasicMaterial({ color: 0x9de6e3, wireframe: true })
+    const cube = new Mesh(geometry, material)
+    cube.position.copy(center)
+    this.viewer.getRenderer().scene.add(cube)
+    cube.layers.set(ObjectLayers.PROPS)
+    return cube
   }
 }
