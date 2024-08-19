@@ -159,7 +159,18 @@
           :active="activeControl === 'collision'"
           @click="toggleActiveControl('collision')"
         >
-          <SunIcon class="h-5 w-5" />
+          <img
+            v-show="activeControl === 'collision'"
+            style="width: 17px"
+            src="~~/assets/images/model/collisionOn.svg"
+            alt="Projection"
+          />
+          <img
+            v-show="activeControl !== 'collision'"
+            style="width: 17px"
+            src="~~/assets/images/model/collisionOff.svg"
+            alt="Projection"
+          />
         </ViewerControlsButtonToggle>
       </div>
       <!-- 底部按钮组 -->
@@ -390,7 +401,6 @@ import {
   latestModelsQuery
 } from '~~/lib/projects/graphql/queries'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
-
 const route = useRoute()
 const props = withDefaults(
   defineProps<{
