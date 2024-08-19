@@ -68,7 +68,7 @@
       </el-form>
       <template #footer>
         <div>
-          <el-button size="default" plain @click="handleClose">取消</el-button>
+          <el-button size="default" @click="handleClose">取消</el-button>
           <el-button size="default" type="primary" @click="handleSubmit(formRef)">创建</el-button>
         </div>
       </template>
