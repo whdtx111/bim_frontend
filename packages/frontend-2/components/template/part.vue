@@ -10,11 +10,10 @@
       </div>
       <el-scrollbar style="height: calc(100% - 54px);" class="p-2">
         <el-tree
-          v-for="(item, index) in treeData"
-          :key="item.id"
-          :data="[item]"
+          :data="treeData"
           default-expand-all
-          @node-click="(...node: any) => handlePartClick(node, index)"
+          highlight-current
+          @node-click="(...node: any) => handlePartClick(node)"
         >
           <template #default="scope">
             <div
