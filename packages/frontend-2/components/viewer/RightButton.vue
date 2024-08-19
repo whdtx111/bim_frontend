@@ -448,7 +448,6 @@ const setState = (data: {
   optionsComponent.value.x = data.optionsComponentX
   optionsComponent.value.y = data.optionsComponentY
   ids.value = data.ids
-  console.log(data.ids)
 }
 
 // 全部重置

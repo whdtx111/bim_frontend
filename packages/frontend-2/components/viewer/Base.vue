@@ -55,10 +55,12 @@ let currentRightClick = {
   y: 0
 }
 const onContextMenu = (e: MouseEvent) => {
+  console.log('rightClick', e)
   currentRightClick = { x: e.x, y: e.y }
 }
 const vjShow = ref(false)
 const onRightClick = () => {
+  console.log('onRightClick', currentRightClick)
   const ids = selectIds.value
   rightButton.value &&
     rightButton.value.setState({
@@ -126,12 +128,12 @@ watch(
 
 onMounted(async () => {
   if (!process.client) return
+  viewer.on(ViewerEvent.Contextmenu, onRightClick)
   await isInitializedPromise
   container.style.display = 'block'
   rendererparent.value?.appendChild(container)
 
   viewer.resize()
-  viewer.on(ViewerEvent.Contextmenu, onRightClick)
 
   tourStage.value.isShowDWG = false
   viewer.cameraController.setViewCanonical('3d', true)
@@ -142,6 +144,8 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   if (!process.client) return
+  viewer.removeListener(ViewerEvent.Contextmenu, onRightClick)
+
   container.style.display = 'none'
   //模型退出时候, 重置装箱状态
   viewer.categorize.compose()
