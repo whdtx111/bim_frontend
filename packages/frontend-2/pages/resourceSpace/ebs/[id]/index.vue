@@ -1,13 +1,13 @@
 <template>
   <div class="ebs-content">
     <div class="header">
-      <ElPageHeader
-        @back="goBack"
-        :title="`单位工程名称：${ebsItem.ebsName}`"
-      ></ElPageHeader>
+      <div class="back" @click="goBack">
+        <ElIcon><Back /></ElIcon>
+        <label>{{ `单位工程名称：${ebsItem.ebsName}` }}</label>
+      </div>
       <div class="ebs-detail">
         <div class="detail">
-          <span v-for="item in detailKeys">
+          <span v-for="item in detailKeys" style="margin-right: 12px">
             {{ `${item.label}：${ebsItem[item.key as keyof EbsItem] || '/'}` }}
           </span>
         </div>
@@ -31,7 +31,7 @@
           @click="addChildrenItem"
           icon="CirclePlus"
           size="default"
-          :disabled="!currentRow"
+          :disabled="!currentRow || !currentRow.id"
         >
           下级新增
         </ElButton>
@@ -40,11 +40,12 @@
         :data="tableData"
         @current-change="handleCurrentChange"
         highlight-current-row
-        row-key="code"
+        size="default"
+        row-key="id"
         default-expand-all
       >
         <template #empty="scope" v-if="editMode">
-          <ElEmpty description="还没有EBS字典数据">
+          <ElEmpty detail="还没有EBS字典数据">
             <ElButton icon="CirclePlus" size="default" @click="addItem">
               手动创建
             </ElButton>
@@ -56,42 +57,64 @@
         <ElTableColumn label="编码" width="360">
           <template #default="scope">
             <ElInput
-              v-model="scope.row.code"
+              v-model="scope.row.ebsCode"
               v-if="editMode"
               size="default"
               style="width: 180px"
               maxlength="30"
-              @blur="checkDuplicate(scope.row.code)"
             ></ElInput>
-            <span v-else>{{ scope.row.code }}</span>
+            <span v-else>{{ scope.row.ebsCode }}</span>
           </template>
         </ElTableColumn>
         <ElTableColumn label="名称">
           <template #default="scope">
-            <ElInput v-model="scope.row.name" size="default" v-if="editMode"></ElInput>
-            <span v-else>{{ scope.row.name }}</span>
+            <ElInput
+              v-model="scope.row.ebsName"
+              size="default"
+              v-if="editMode"
+            ></ElInput>
+            <span v-else>{{ scope.row.ebsName }}</span>
           </template>
         </ElTableColumn>
         <ElTableColumn label="层级">
           <template #default="scope">
-            {{ scope.row.level }}
+            {{ scope.row.ebsLv }}
           </template>
         </ElTableColumn>
         <ElTableColumn label="描述">
           <template #default="scope">
             <ElInput
-              v-model="scope.row.decription"
+              v-model="scope.row.detail"
               size="default"
               v-if="editMode"
             ></ElInput>
-            <span v-else>{{ scope.row.name }}</span>
+            <span v-else>{{ scope.row.detail }}</span>
           </template>
         </ElTableColumn>
-        <ElTableColumn label="状态" prop="status">
+        <ElTableColumn label="状态" prop="ebsStatus">
           <template #default="scope">
-            <ElTag :type="scope.row.status === 1 ? 'primary' : 'info'">
-              {{ scope.row.status === 1 ? '已发布' : '待发布' }}
+            <ElTag :type="scope.row.ebsStatus === 1 ? 'primary' : 'info'">
+              {{ scope.row.ebsStatus === 1 ? '已发布' : '待发布' }}
             </ElTag>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn label="操作">
+          <template #default="scope">
+            <ElButton @click="publishOrUpdateRow(scope.row)">发布</ElButton>
+            <ElPopconfirm
+              width="220"
+              confirm-button-text="确认"
+              cancel-button-text="取消"
+              icon="InfoFilled"
+              icon-color="#626AEF"
+              title="是否确认删除？"
+              @confirm="deleteRule(scope.row)"
+            >
+              >
+              <template #reference>
+                <ElButton primary type="danger" link>删除</ElButton>
+              </template>
+            </ElPopconfirm>
           </template>
         </ElTableColumn>
       </ElTable>
@@ -128,36 +151,51 @@ import {
   ElDivider,
   ElEmpty,
   ElUpload,
-  ElIcon
+  ElIcon,
+  ElPopconfirm
 } from 'element-plus'
-import { getEbsDetail } from '~~/lib/auth/services/ebs'
+import {
+  getEbsDetail,
+  addEbsRuleItem,
+  updateEbsRuleItem,
+  getEbsRules,
+  deleteEbsRuleById,
+  publishByEbsId
+} from '~~/lib/auth/services/ebs'
 import type { EbsItem } from '~~/lib/auth/services/ebs'
+import { EbsTypeList } from '~~/pages/resourceSpace/enum'
+import { useActiveUser } from '~~/lib/auth/composables/activeUser'
+import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
 
 interface rule {
-  code: string
-  name: string
-  level: number
-  decription: string
-  status: 0 | 1
+  pid: string
+  ebsId: string
+  ebsCode: string
+  ebsName: string
+  ebsLv: number | string
+  detail: string
+  ebsStatus: 0 | 1
   children?: Array<rule>
+  id?: string
 }
+const { activeUser } = useActiveUser()
 
 const route = useRoute()
 const router = useRouter()
 let currentRow = ref()
 const editMode = ref<boolean>(false)
-const tableData = reactive<Array<rule>>([])
+const tableData = ref<Array<rule>>([])
 const ebsId = computed(() => route.params.id as string)
-const ebsItem: EbsItem = {
+const ebsItem = reactive<EbsItem>({
   ebsName: '',
   ebsCode: '',
   type: '',
   auth: '',
-  status: '',
+  ebsStatus: 0,
   source: '',
   modifyUser: '',
   detail: ''
-}
+})
 const goBack = () => {
   router.replace('/resourceSpace/ebsDict/ebs')
 }
@@ -167,41 +205,101 @@ const mapping = () => {}
 const handleCurrentChange = (val: rule | undefined) => {
   currentRow.value = val
 }
-const publish = () => {}
+const publish = async () => {
+  const res = await publishByEbsId(ebsId.value)
+  if (res) {
+    loadTableData()
+  }
+}
 const detailKeys = [
   { label: '编码', key: 'ebsCode' },
-  { label: '状态', key: 'status' },
+  { label: '状态', key: 'ebsStatus' },
   { label: '分类', key: 'type' },
   { label: '创建人', key: 'modifyUser' },
   { label: '备注', key: 'detail' }
 ]
 
 const addItem = () => {
-  tableData.push({
-    code: '',
-    name: '',
-    level: 1,
-    decription: '',
-    status: 0
+  const ebsCode = tableData.value.length === 0 ? ebsItem.ebsCode : ''
+  tableData.value.push({
+    ebsCode,
+    ebsName: '',
+    ebsLv: 1,
+    detail: '',
+    ebsStatus: 0,
+    pid: '0',
+    ebsId: ''
   })
 }
+
+const publishOrUpdateRow = async (row: rule) => {
+  const flag = hasDuplicateNamesExcludingItem(tableData.value, row)
+  const { ebsCode, detail, ebsLv, ebsName, ebsStatus } = row
+  const params = {
+    pid: row.pid || '0',
+    ebsId: ebsId.value,
+    ebsCode: ebsCode,
+    ebsName: ebsName,
+    ebsLv: ebsLv,
+    detail: detail,
+    modifyUser: activeUser.value.name
+  }
+  const res = row.id ? await updateEbsRuleItem(params) : await addEbsRuleItem(params)
+  if (!row.id) {
+    row.id = res
+  }
+}
+
+function hasDuplicateNamesExcludingItem(arr: Array<rule>, item: rule) {
+  const ebsCodeSet = new Set()
+
+  function checkDuplicates(items: Array<rule>) {
+    for (const currentItem of items) {
+      // 跳过检查传入的 item
+      if (currentItem === item) {
+        continue
+      }
+
+      // 检查当前项的 code 是否已经存在于 codeSet 中
+      if (ebsCodeSet.has(currentItem.ebsCode)) {
+        return true // 存在重复的 code
+      }
+      // 将当前项的 code 添加到 codeSet 中
+      ebsCodeSet.add(currentItem.ebsCode)
+
+      // 如果有 children 属性，递归检查子数组
+      if (currentItem.children && currentItem.children.length > 0) {
+        if (checkDuplicates(currentItem.children)) {
+          return true // 子数组中存在重复的 code
+        }
+      }
+    }
+    return false
+  }
+
+  return checkDuplicates(arr)
+}
+
 const addChildrenItem = () => {
   if (currentRow.value?.children) {
     currentRow.value.children.push({
-      code: '',
-      name: '',
-      level: currentRow.value.level + 1,
-      decription: '',
-      status: 0
+      ebsCode: '',
+      ebsName: '',
+      ebsLv: currentRow.value.ebsLv + 1,
+      detail: '',
+      ebsStatus: 0,
+      pid: currentRow.value.id
     })
   } else {
     ;(currentRow.value as rule).children = [
       {
-        code: '',
-        name: '固件',
-        level: currentRow.value.level + 1,
-        decription: '',
-        status: 0
+        ebsCode: '',
+        ebsName: '',
+        ebsLv: currentRow.value.ebsLv + 1,
+        detail: '',
+        ebsStatus: 0,
+        pid: currentRow.value.id,
+        ebsId: ''
       }
     ]
   }
@@ -210,15 +308,39 @@ const checkDuplicate = (val: string) => {
   if (val.trim().length === 0) {
   }
 }
-onMounted(() => {
+onMounted(async () => {
   const { isEdit } = route.query
   editMode.value = isEdit === 'true'
-  //   if (!Number.isNaN(ebsId.value)) {
-  //     const res = await getEbsDetail(Number(ebsId.value))
-  //   }
+  if (ebsId.value) {
+    const res = (await getEbsDetail(ebsId.value)) as EbsItem
+    const { auth, ebsCode, ebsName, ebsStatus, source, type, modifyUser } = res
+    ebsItem.auth = auth || ebsItem.auth
+    ebsItem.ebsCode = ebsCode || ebsItem.ebsCode
+    ebsItem.ebsName = ebsName || ebsItem.ebsName
+    ebsItem.ebsStatus = ebsStatus === 0 ? '未发布' : '已发布'
+    ebsItem.source = source || ebsItem.source
+    ebsItem.type = EbsTypeList.find((typeItem) => typeItem.value === type)?.label || ''
+    ebsItem.modifyUser = modifyUser || ebsItem.modifyUser
+    loadTableData()
+  }
 })
+
+const loadTableData = async () => {
+  const rules = await getEbsRules(ebsId.value)
+  const modifiedRules = listToTree(rules)
+  tableData.value = modifiedRules
+}
 const openUpload = () => {
   uploadVisible.value = true
+}
+
+const deleteRule = async (row: rule) => {
+  debugger
+  const ids = treeToList([row]).map((item: rule) => item.id)
+  const res = await deleteEbsRuleById(ids)
+  if (res) {
+    loadTableData()
+  }
 }
 </script>
 <style lang="scss" scoped>
@@ -228,15 +350,27 @@ const openUpload = () => {
   background: #fff;
   padding: 12px;
   .header {
+    .back {
+      cursor: pointer;
+      display: flex;
+      line-height: 32px;
+      align-items: center;
+      label {
+        margin-left: 8px;
+        font-size: 24px;
+      }
+    }
     .ebs-detail {
       display: flex;
       justify-content: space-between;
+      margin: 12px 0;
     }
   }
 
   .body {
     .operation {
       display: flex;
+      margin: 12px 0;
     }
   }
 }

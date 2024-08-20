@@ -1,6 +1,6 @@
 interface LabelEnum {
   label: string
-  value: string
+  value: string | number
 }
 
 const EbsTypeList: Array<LabelEnum> = [
@@ -25,8 +25,8 @@ const EbsSourceList: Array<LabelEnum> = [
 ]
 
 const EbsStaus: Array<LabelEnum> = [
-  { label: '已发布', value: 'released' },
-  { label: '待发布', value: 'unReleased' }
+  { label: '已发布', value: 1 },
+  { label: '待发布', value: '0' }
 ]
 
 export { EbsTypeList, EbsAuthList, EbsSourceList, EbsStaus }

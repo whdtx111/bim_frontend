@@ -26,12 +26,12 @@
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="状态">
-            <ElSelect v-model="filterParams.status" placeholder="请选择" clearable>
+            <ElSelect v-model="filterParams.ebsStatus" placeholder="请选择" clearable>
               <ElOption
-                v-for="status in EbsStaus"
-                :label="status.label"
-                :value="status.value"
-                :index="status.value"
+                v-for="ebsStatus in EbsStaus"
+                :label="ebsStatus.label"
+                :value="ebsStatus.value"
+                :index="ebsStatus.value"
               />
             </ElSelect>
           </ElFormItem>
@@ -50,7 +50,7 @@
       <div class="operation-area">
         <ElInput
           placeholder="搜索字典名称或编码"
-          v-model="filterParams.ebsNameOrCode"
+          v-model="filterParams.ebsName"
           style="width: 200px"
           size="default"
         >
@@ -71,48 +71,68 @@
       </div>
     </div>
     <div class="table-content">
-      <ElTable :data="tableData" border>
-        <template #empty>
-          <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
-        </template>
-        <ElTableColumn label="单位工程名称" width="250" prop="ebsName">
-          <template #default="scope">
-            <div class="ebsName-content" @click="viewRow(scope.row.id)">
-              <span class="icon iconfont icon-file-ebs"></span>
-              <span class="ebsName">{{ scope.row.ebsName }}</span>
-            </div>
+      <ClientOnly>
+        <ElTable :data="tableData">
+          <template #empty>
+            <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
           </template>
-        </ElTableColumn>
-        <ElTableColumn label="编码" width="120" prop="ebsCode"></ElTableColumn>
-        <ElTableColumn label="类型" width="120" prop="type">
-          <template #default="scope">
-            <span>
-              {{ EbsTypeList.find((type) => type.value === scope.row.type)?.label }}
-            </span>
-          </template>
-        </ElTableColumn>
-        <ElTableColumn label="权限" width="120" prop="auth">
-          <template #default="scope">
-            <span>
-              {{ EbsAuthList.find((auth) => auth.value === scope.row.auth)?.label }}
-            </span>
-          </template>
-        </ElTableColumn>
-        <ElTableColumn label="状态" width="120" prop="auth">
-          <template #default="scope">
-            <ElTag>
-              {{ EbsAuthList.find((auth) => auth.value === scope.row.auth)?.label }}
-            </ElTag>
-          </template>
-        </ElTableColumn>
-        <ElTableColumn label="创建人" width="120" prop="modifyUser"></ElTableColumn>
-        <ElTableColumn label="来源" width="120" prop="source"></ElTableColumn>
-        <ElTableColumn align="right" label="操作">
-          <template #default="scope">
-            <ElButton primary type="text" @click="editRow(scope.row.id)"></ElButton>
-          </template>
-        </ElTableColumn>
-      </ElTable>
+          <ElTableColumn label="单位工程名称" width="360" prop="ebsName">
+            <template #default="scope">
+              <div class="ebsName-content" @click="viewRow(scope.row.id)">
+                <span class="icon iconfont icon-file-ebs ebs-icon"></span>
+                <span class="ebsName">{{ scope.row.ebsName }}</span>
+              </div>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="编码" width="140" prop="ebsCode"></ElTableColumn>
+          <ElTableColumn label="类型" width="140" prop="type">
+            <template #default="scope">
+              <span>
+                {{ EbsTypeList.find((type) => type.value === scope.row.type)?.label }}
+              </span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="权限" width="140" prop="auth">
+            <template #default="scope">
+              <span>
+                {{ EbsAuthList.find((auth) => auth.value === scope.row.auth)?.label }}
+              </span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="状态" width="140" prop="auth">
+            <template #default="scope">
+              <ElTag :type="scope.row.ebsStatus === 1 ? 'success' : 'info'">
+                {{ scope.row.ebsStatus === 1 ? '已发布' : '未发布' }}
+              </ElTag>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="创建人" width="200" prop="modifyUser"></ElTableColumn>
+          <ElTableColumn label="来源" width="140" prop="source">
+            <template #default="scope">
+              <label>{{ scope.row.source === 'user' ? '用户' : 'SmartLink' }}</label>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn align="right" label="操作">
+            <template #default="scope">
+              <ElButton primary link @click="editRow(scope.row.id)">编辑</ElButton>
+              <ElPopconfirm
+                width="220"
+                confirm-button-text="确认"
+                cancel-button-text="取消"
+                icon="InfoFilled"
+                icon-color="#626AEF"
+                title="是否确认删除？"
+                @confirm="deleteEbs(scope.row.id)"
+              >
+                >
+                <template #reference>
+                  <ElButton primary type="danger" link>删除</ElButton>
+                </template>
+              </ElPopconfirm>
+            </template>
+          </ElTableColumn>
+        </ElTable>
+      </ClientOnly>
     </div>
     <div class="table-footer">
       <ElPagination
@@ -126,53 +146,55 @@
         @current-change="loadTableData"
       />
     </div>
+    <ClientOnly>
+      <ElDialog v-model="visible" title="新增EBS字典" width="500">
+        <ElForm
+          :model="currentEbsItem"
+          size="default"
+          label-width="auto"
+          :rules="rules"
+          ref="formRef"
+        >
+          <ElFormItem label="单位工程名称" prop="ebsName">
+            <ElInput v-model="currentEbsItem.ebsName" />
+          </ElFormItem>
+          <ElFormItem label="编码" prop="ebsCode">
+            <ElInput v-model="currentEbsItem.ebsCode" />
+          </ElFormItem>
+          <ElFormItem label="类型" prop="type">
+            <ElSelect v-model="currentEbsItem.type" placeholder="请选择">
+              <ElOption
+                v-for="type in EbsTypeList"
+                :label="type.label"
+                :value="type.value"
+              ></ElOption>
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="创建人" prop="modifyUser">
+            <ElInput v-model="currentEbsItem.modifyUser" />
+          </ElFormItem>
+          <ElFormItem label="权限" prop="auth">
+            <ElSelect v-model="currentEbsItem.auth" placeholder="请选择">
+              <ElOption
+                v-for="auth in EbsAuthList"
+                :label="auth.label"
+                :value="auth.value"
+              ></ElOption>
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="备注" prop="detail">
+            <ElInput v-model="currentEbsItem.detail" type="textarea" :rows="2" />
+          </ElFormItem>
+        </ElForm>
+        <template #footer>
+          <div class="dialog-footer">
+            <ElButton @click="visible = false">取消</ElButton>
+            <ElButton type="primary" @click="createEbs">确认</ElButton>
+          </div>
+        </template>
+      </ElDialog>
+    </ClientOnly>
   </div>
-  <ElDialog v-model="visible" title="新增EBS字典" width="500">
-    <ElForm
-      :model="currentEbsItem"
-      size="default"
-      label-width="auto"
-      :rules="rules"
-      ref="formRef"
-    >
-      <ElFormItem label="单位工程名称" prop="ebsName">
-        <ElInput v-model="currentEbsItem.ebsName" />
-      </ElFormItem>
-      <ElFormItem label="编码" prop="ebsCode">
-        <ElInput v-model="currentEbsItem.ebsCode" />
-      </ElFormItem>
-      <ElFormItem label="类型" prop="type">
-        <ElSelect v-model="currentEbsItem.type" placeholder="请选择">
-          <ElOption
-            v-for="type in EbsTypeList"
-            :label="type.label"
-            :value="type.value"
-          ></ElOption>
-        </ElSelect>
-      </ElFormItem>
-      <ElFormItem label="创建人" prop="modifyUser">
-        <ElInput v-model="currentEbsItem.modifyUser" />
-      </ElFormItem>
-      <ElFormItem label="权限" prop="auth">
-        <ElSelect v-model="currentEbsItem.auth" placeholder="请选择">
-          <ElOption
-            v-for="auth in EbsAuthList"
-            :label="auth.label"
-            :value="auth.value"
-          ></ElOption>
-        </ElSelect>
-      </ElFormItem>
-      <ElFormItem label="备注" prop="detail">
-        <ElInput v-model="currentEbsItem.detail" type="textarea" :rows="2" />
-      </ElFormItem>
-    </ElForm>
-    <template #footer>
-      <div class="dialog-footer">
-        <ElButton @click="visible = false">取消</ElButton>
-        <ElButton type="primary" @click="createEbs">确认</ElButton>
-      </div>
-    </template>
-  </ElDialog>
 </template>
 <script setup lang="ts">
 import {
@@ -189,16 +211,18 @@ import {
   ElDivider,
   ElTag,
   ElPagination,
-  ElEmpty
+  ElEmpty,
+  ElPopconfirm
 } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { EbsTypeList, EbsAuthList, EbsSourceList, EbsStaus } from '../enum'
-import { addEbs, getEbsList } from '~~/lib/auth/services/ebs'
+import { addEbs, getEbsList, deleteEbsById } from '~~/lib/auth/services/ebs'
 interface filterCondition {
-  ebsNameOrCode?: string
+  ebsName?: string
+  ebsCode?: string
   type?: string
   source?: string
-  status?: string
+  ebsStatus?: number | string
   auth?: string
 }
 
@@ -207,8 +231,8 @@ interface EbsItem {
   ebsCode: string
   type: string
   auth: string
-  status: string
-  source: string
+  ebsStatus?: number
+  source?: string
   modifyUser?: string
   detail?: string
 }
@@ -221,10 +245,11 @@ interface Pagination {
 }
 
 const filterParams = reactive<filterCondition>({
-  ebsNameOrCode: '',
+  ebsName: '',
+  ebsCode: '',
   type: '',
   source: '',
-  status: '',
+  ebsStatus: '',
   auth: ''
 })
 const tableData = ref<Array<EbsItem>>([])
@@ -234,8 +259,6 @@ const currentEbsItem = reactive<EbsItem>({
   ebsCode: '',
   type: '',
   auth: '',
-  status: '',
-  source: '',
   detail: ''
 })
 const visible = ref<boolean>(false)
@@ -264,7 +287,9 @@ const rules = reactive<FormRules<EbsItem>>({
   source: [{ required: true, trigger: 'change', message: '请输入' }],
   modifyUser: [{ required: true, trigger: 'change', message: '请输入' }]
 })
-onMounted(() => {})
+onMounted(() => {
+  loadTableData()
+})
 
 const editRow = (rowId: number) => {
   router.push(`/resourceSpace/ebs/${rowId}?isEdit=true`)
@@ -289,11 +314,22 @@ const createEbs = () => {
     }
   })
 }
+
+const deleteEbs = async (id: string) => {
+  const res = await deleteEbsById(id)
+  if (res) {
+    loadTableData()
+  }
+}
 </script>
 <style lang="scss" scoped>
 .ebs-table {
   padding: 12px 0;
   height: 100%;
+
+  * {
+    font-size: 14px;
+  }
   .table-header {
     display: flex;
     justify-content: space-between;
@@ -329,6 +365,16 @@ const createEbs = () => {
   .table-content {
     height: calc(100% - 68px);
     overflow-y: auto;
+
+    .ebsName-content {
+      line-height: 48px;
+      cursor: pointer;
+
+      .ebs-icon {
+        font-size: 32px;
+        color: #d1edc4;
+      }
+    }
   }
 
   .table-footer {

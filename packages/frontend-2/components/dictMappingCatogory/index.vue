@@ -1,29 +1,31 @@
 <template>
-  <ElDialog v-model="visible" width="860" title="字典映射Category">
-    <div class="area">
-      <div class="tree">
-        <ElTree
-          :current-node-key="currentKey"
-          :data="dicData"
-          @node-click="nodeClick"
-          highlight-current
-          @current-change="loadNodeMapping"
-        ></ElTree>
+  <ClientOnly>
+    <ElDialog v-model="visible" width="860" title="字典映射Category">
+      <div class="area">
+        <div class="tree">
+          <ElTree
+            :current-node-key="currentKey"
+            :data="dicData"
+            @node-click="nodeClick"
+            highlight-current
+            @current-change="loadNodeMapping"
+          ></ElTree>
+        </div>
+        <div class="operation"></div>
+        <div class="list">
+          <h4>选择Category分类</h4>
+          <ElInput v-model="catogoryKeyword" placeholder="搜索名称"></ElInput>
+          <ElCheckboxGroup v-model="selectedList">
+            <ElCheckbox
+              v-for="catogory in shownCatogoryList"
+              :value="catogory.value"
+              :label="catogory.label"
+            ></ElCheckbox>
+          </ElCheckboxGroup>
+        </div>
       </div>
-      <div class="operation"></div>
-      <div class="list">
-        <h4>选择Category分类</h4>
-        <ElInput v-model="catogoryKeyword" placeholder="搜索名称"></ElInput>
-        <ElCheckboxGroup v-model="selectedList">
-          <ElCheckbox
-            v-for="catogory in shownCatogoryList"
-            :value="catogory.value"
-            :label="catogory.label"
-          ></ElCheckbox>
-        </ElCheckboxGroup>
-      </div>
-    </div>
-  </ElDialog>
+    </ElDialog>
+  </ClientOnly>
 </template>
 <script lang="ts" setup>
 import { ElDialog, ElTree, ElButton, ElCheckboxGroup, ElCheckbox } from 'element-plus'
@@ -64,6 +66,10 @@ const shownCatogoryList = computed(() => {
 
 const open = () => {
   visible.value = true
+}
+
+const relate = () => {
+  const nodeId = currentKey.value
 }
 
 onMounted(async () => {
