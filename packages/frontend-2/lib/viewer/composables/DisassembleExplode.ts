@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-08-09 14:07:49
- * @lastTime : 2024-08-17 14:24:07
+ * @lastTime : 2024-08-20 14:30:08
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/DisassembleExplode.ts
  */
@@ -24,7 +24,9 @@ import {
   ConeGeometry,
   MeshBasicMaterial,
   Mesh,
-  BoxGeometry
+  BoxGeometry,
+  BufferAttribute,
+  LineDashedMaterial
 } from 'three'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls'
 import { transformList } from './transform'
@@ -38,6 +40,13 @@ export class DisassembleExplode extends SelectionExtension {
 
   protected transformChangeObjList: any[] = []
   private objClones = new Map()
+  private rvsLines = new Map()
+
+  private lineMaterial = new LineDashedMaterial({
+    color: 0xff0000, // 线条颜色
+    dashSize: 0.5, // 虚线中的短划线长度
+    gapSize: 0.2 // 虚线中的间隔长度
+  })
 
   public clickEventBool = false
   public startCenter: Vector3 = new Vector3()
@@ -366,6 +375,22 @@ export class DisassembleExplode extends SelectionExtension {
       _v3.add(item.localOrigin as Vector3)
       batch.transformTRS(_v3, undefined, undefined, undefined)
     }
+
+    const box = new Box3()
+    for (const k in this.selectionRvs) {
+      if (this.objClones.has(k)) {
+        const cube = this.objClones.get(k)
+        const cubeBox = new Box3()
+        cubeBox.setFromObject(cube)
+        box.union(cubeBox)
+        const moves = cubeBox.clone()
+        const currentCenter = moves.getCenter(new Vector3())
+        const offset = this.dummyAnchor.position.clone().sub(currentCenter)
+        moves.min.add(offset)
+        moves.max.add(offset)
+        this.markingLine(k, cubeBox, moves)
+      }
+    }
     this.viewer.requestRender()
   }
 
@@ -385,5 +410,133 @@ export class DisassembleExplode extends SelectionExtension {
     this.viewer.getRenderer().scene.add(cube)
     cube.layers.set(ObjectLayers.PROPS)
     return cube
+  }
+
+  private markingLine(id: string, b1: Box3, b2: Box3) {
+    const faces1 = this.getBoxFacesFromBox3(b1)
+    const faces2 = this.getBoxFacesFromBox3(b2)
+    const facesBE = this.getBoxClosestFace(faces1, faces2)
+    if (this.rvsLines.has(id)) {
+      // 更新逻辑
+      const linesed = this.rvsLines.get(id)
+      for (let index = 0; index < facesBE.faceBegin.length; index++) {
+        const start = facesBE.faceBegin[index]
+        const end = facesBE.faceEnd[index]
+        const line = linesed[index]
+
+        // 确保几何体存在且是 BufferGeometry 类型
+        if (!line.geometry || !(line.geometry instanceof BufferGeometry)) {
+          line.geometry = new BufferGeometry()
+        }
+
+        // 更新几何体的顶点位置
+        const positions = new Float32Array([
+          start.x,
+          start.y,
+          start.z,
+          end.x,
+          end.y,
+          end.z
+        ])
+        line.geometry.setAttribute('position', new BufferAttribute(positions, 3))
+        line.geometry.attributes.position.needsUpdate = true
+        // 重新计算线段距离
+        line.computeLineDistances()
+        line.layers.set(ObjectLayers.PROPS)
+      }
+    } else {
+      const lines = []
+      for (let index = 0; index < facesBE.faceBegin.length; index++) {
+        const start = facesBE.faceBegin[index]
+        const end = facesBE.faceEnd[index]
+        const geometry = new BufferGeometry().setFromPoints([start, end])
+        // const material = new LineBasicMaterial({ color: 0x0000ff })
+        const line = new Line(geometry, this.lineMaterial)
+        line.computeLineDistances()
+        this.viewer.getRenderer().scene.add(line)
+        geometry.attributes.position.needsUpdate = true
+        line.layers.set(ObjectLayers.PROPS)
+        lines.push(line)
+      }
+      this.rvsLines.set(id, lines)
+    }
+  }
+
+  private getBoxFacesFromBox3(box3: Box3) {
+    // 获取包围盒的最小和最大点
+    const min = box3.min
+    const max = box3.max
+
+    // 生成包围盒的 8 个顶点
+    const vertices = [
+      new Vector3(min.x, min.y, min.z), // 0
+      new Vector3(max.x, min.y, min.z), // 1
+      new Vector3(max.x, max.y, min.z), // 2
+      new Vector3(min.x, max.y, min.z), // 3
+      new Vector3(min.x, min.y, max.z), // 4
+      new Vector3(max.x, min.y, max.z), // 5
+      new Vector3(max.x, max.y, max.z), // 6
+      new Vector3(min.x, max.y, max.z) // 7
+    ]
+
+    // 定义 6 个面，每个面由 4 个顶点组成
+    const faces = [
+      // 前面
+      [vertices[0], vertices[1], vertices[2], vertices[3]],
+      // 后面
+      [vertices[4], vertices[5], vertices[6], vertices[7]],
+      // 左面
+      [vertices[0], vertices[3], vertices[7], vertices[4]],
+      // 右面
+      [vertices[1], vertices[2], vertices[6], vertices[5]],
+      // 上面
+      [vertices[3], vertices[2], vertices[6], vertices[7]],
+      // 下面
+      [vertices[0], vertices[1], vertices[5], vertices[4]]
+    ]
+
+    return faces
+  }
+
+  private getBoxClosestFace(faces1: Array<Vector3[]>, faces2: Array<Vector3[]>) {
+    let closestDistance = Infinity
+    let closestFaceVertices1: Vector3[] = []
+    let closestFaceVertices2: Vector3[] = []
+    for (const face1 of faces1) {
+      const center1 = this.getFaceCenter(face1)
+      for (const face2 of faces2) {
+        const center2 = this.getFaceCenter(face2)
+        // 计算两个面中心点之间的距离
+        const distance = center1.distanceTo(center2)
+        // 找到最小距离的面
+        if (distance < closestDistance) {
+          closestDistance = distance
+          closestFaceVertices1 = face1
+          closestFaceVertices2 = face2
+        }
+      }
+    }
+    return {
+      faceBegin: closestFaceVertices1,
+      faceEnd: closestFaceVertices2
+    }
+  }
+  private getFaceCenter(vertices: Vector3[]) {
+    if (vertices.length !== 4) {
+      throw new Error('输入必须包含 4 个顶点')
+    }
+
+    // 初始化中心点
+    const center = new Vector3(0, 0, 0)
+
+    // 计算所有顶点的总和
+    for (const vertex of vertices) {
+      center.add(vertex)
+    }
+
+    // 计算平均值
+    center.divideScalar(vertices.length)
+
+    return center
   }
 }

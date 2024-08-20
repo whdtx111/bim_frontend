@@ -12,6 +12,8 @@ import Materials, {
   RenderMaterial
 } from '../materials/Materials'
 import { TreeNode } from '../tree/WorldTree'
+import { SpeckleType } from '../loaders/GeometryConverter'
+
 export interface SelectionExtensionOptions {
   selectionMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
   testMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
@@ -206,34 +208,45 @@ export class SelectionExtension extends Extension {
     } else {
       this.selectedNodes = [selectNode]
     }
-
     //修改父子节点关联逻辑
-    // if (selectNode.hasChildren() && !selectNode.model.renderView) {
-    //   const nodes = []
-    //   for (const cnode of selectNode.children) {
-    //     const rv = cnode.model.renderView
-    //     if (rv && rv.aabb && rv.aabb.distanceToPoint(selection.hits[0].point) < 0.15) {
-    //       nodes.push(cnode)
-    //     }
-    //   }
-    //   if (nodes.length === 0) {
-    //     this.selectedNodes = [selectNode.children[0]]
-    //   } else {
-    //     this.selectedNodes = nodes
-    //   }
+    if (selectNode.hasChildren()) {
+      const nodes = []
+      selectNode.walk((snodes: TreeNode) => {
+        if (snodes.model.renderView?.speckleType === SpeckleType.Mesh) {
+          const rv = snodes.model.renderView
+          if (
+            rv &&
+            rv.aabb &&
+            rv.aabb.distanceToPoint(selection.hits[0].point) < 0.15
+          ) {
+            nodes.push(snodes)
+          }
+        }
+        return true
+      })
 
-    //   // // selectNode.children[0].children = []
-    //   // // selectNode.children[0].atomic = true
-    //   // this.selectedNodes = [selectNode.children[0]]
-    //   // // const selectNodess = this.getAllChildren(selectNode)
-    //   // // for (const node of selectNodess) {
-    //   // //   this.selectedNodes.push(node)
-    //   // // }
-    // } else {
-    //   this.selectedNodes = [selectNode]
-    // }
+      // for (const cnode of selectNode.children) {
+      //   const rv = cnode.model.renderView
+      //   if (rv && rv.aabb && rv.aabb.distanceToPoint(selection.hits[0].point) < 0.15) {
+      //     nodes.push(cnode)
+      //   }
+      // }
+      if (nodes.length === 0) {
+        this.selectedNodes = [selectNode.children[0]]
+      } else {
+        this.selectedNodes = nodes
+      }
 
-    console.log(selectNode)
+      // // selectNode.children[0].children = []
+      // // selectNode.children[0].atomic = true
+      // this.selectedNodes = [selectNode.children[0]]
+      // // const selectNodess = this.getAllChildren(selectNode)
+      // // for (const node of selectNodess) {
+      // //   this.selectedNodes.push(node)
+      // // }
+    } else {
+      this.selectedNodes = [selectNode]
+    }
 
     const rvsNodes = this.viewer
       .getWorldTree()
@@ -241,17 +254,11 @@ export class SelectionExtension extends Extension {
       .getRenderViewNodesForNode(this.selectedNodes[0], this.selectedNodes[0])
       .map((rvNode) => rvNode.model.renderView)
     const _material = this.viewer.getRenderer().getMaterial(rvsNodes[0])
-    console.log(rvsNodes)
 
     this.selectObjColor = {
       color: this.rgbFromFractionToHex((_material as any).color),
       opacity: _material.opacity
     }
-    // console.log(_material)
-
-    // console.log(this.selectObjColor)
-    // console.log(rvsNodes, this.selectedNodes)
-
     this.applySelection()
   }
 
