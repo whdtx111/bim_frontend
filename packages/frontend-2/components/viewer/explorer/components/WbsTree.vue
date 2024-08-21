@@ -17,6 +17,7 @@
           show-checkbox
           node-key="wbsCode"
           :filter-node-method="filterNode"
+          @current-change="handleCurrentChange"
         >
           <template #default="{ node }">
              <span class="custom-tree-node">
@@ -89,8 +90,13 @@ const route = useRoute()
 
 const {
   viewer: {instance},
+  ui: {
+    treeData,
+    treeNodeDict,
+    revitData
+  },
 } = useInjectedViewerState()
-
+debugger;
 const {setSelectionFromObjectIds} = useSelectionUtilities()
 
 const {
@@ -108,6 +114,7 @@ const tree = ref({
   },
   templateId : '',
   selectedIds: [],
+  currentNode : {},
   isIsolate: false,
 })
 
@@ -179,6 +186,18 @@ const filterNode = (value: string, data: any) => {
   if (!value) return true
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return data.wbsName.includes(value)
+}
+
+const getProjectIdByElementId = (elementIds : any ) => {
+
+}
+
+const handleCurrentChange = (data,node) => {
+  tree.value = {
+    ...unref(tree),
+    currentNode : data
+  }
+  getProjectIdByElementId(data.elementId ?? [])
 }
 
 const handleIsAddColor = (isAdd: boolean) => {

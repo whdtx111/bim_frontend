@@ -121,6 +121,7 @@ const {
     response: { resourceItems, project }
   }
 } = useInjectedViewerState()
+
 const { setSelectionFromObjectIds } = useSelectionUtilities()
 const {
   filters: { isolatedObjectIds, hiddenObjectIds }
@@ -265,6 +266,7 @@ const modelNames = computed(() => {
 const selectedIds = ref([] as string[])
 
 emit.on(MessageType.FOCUS_TREE, () => {
+  debugger;
   if (selectedObjects.value && selectedObjects.value.length > 0) {
     const id = selectedObjects.value[selectedObjects.value.length - 1].id as string
     const nodeId = elemntList[id] ? elemntList[id].id : null
@@ -468,6 +470,7 @@ const setIsolate = () => {
 
 //当tree的node被点击时触发
 const handleNodeClick = (node: TreeNode, _TreeNode: any, _a: any, _b: any) => {
+  debugger;
   //判断当前状态是选中还是取消选中
   if (setSaveCheck === node) {
     selectedIds.value = []
