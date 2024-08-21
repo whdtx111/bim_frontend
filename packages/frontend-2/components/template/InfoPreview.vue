@@ -55,15 +55,16 @@ defineExpose({
 @mixin tab-content {
   content: '';
   position: absolute;
-  top: 0;
+  top: 1px;
   left: -5px;
   right: 0;
   bottom: 0;
   z-index: 1;
   background-color: #fff;
   box-shadow: 0px -2px 4px 0px rgba(0, 0, 0, 0.1) inset;
-  border: 1px solid var(---8, rgba(208, 213, 221, 1));
+  border: 1px solid rgba(208, 213, 221, 1);
   transform: skew(17deg);
+  height: 34px;
 }
 
 .info-preview {
@@ -86,14 +87,27 @@ defineExpose({
     }
 
     &__item {
-      /*clip-path: polygon(0 0, 111px 0, 160px 200px, 0 200px);*/
-      border: 1px solid rgba(208, 213, 221, 1);
-      background: rgba(245, 247, 250, 1);
+      border: none;
+      background: transparent;
       box-shadow: 0px -2px 4px 0px rgba(0, 0, 0, 0.1) inset;
       height: 36px;
-
       &:first-child {
-        clip-path: polygon(0 0, 86px 0, 160px 200px, 0 200px);
+        /*clip-path: polygon(0 0, 86px 0, 160px 200px, 0 200px);
+        border: 1px solid rgba(208, 213, 221, 1);*/
+        width: 100px;
+
+        &::before {
+          content: '项目信息';
+          z-index: 2;
+          position: absolute;
+          left: 18px;
+        }
+
+        &::after {
+          @include tab-content;
+          transform: skew(0deg);
+          left: 1px;
+        }
       }
 
       &:nth-child(2) {

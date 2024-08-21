@@ -28,7 +28,6 @@
                 <img
                   src="~~/assets/images/filter.svg"
                   class="h-3 w-3 mr-2 cursor-pointer"
-                  style="width: 15px; height: 15px; padding-top: 2px; margin-right: 3px"
                   alt="unfold"
                 />
               </button>

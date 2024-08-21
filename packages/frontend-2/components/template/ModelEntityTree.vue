@@ -27,6 +27,7 @@
             node-key="id"
             class="pl-3 py-3 !bg-transparent max-h-full"
             show-checkbox
+            check-on-click-node
             :filter-method="filterLeftNode"
             :empty-text="'未搜索到匹配结果'"
             :height = "370"

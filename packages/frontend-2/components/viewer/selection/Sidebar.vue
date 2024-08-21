@@ -90,7 +90,7 @@
                 : '-translate-x-[100%] opacity-0'
             }`"
           >
-            <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
+            <div class="h-full" v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
               <KeepAlive>
                 <ViewerExplorerNew
                   class="pointer-events-auto"
