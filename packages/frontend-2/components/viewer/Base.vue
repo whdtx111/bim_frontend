@@ -50,26 +50,19 @@ const {
 } = useInjectedViewerState()
 const selectIds = computed(() => selectedObjects.value.map((obj) => String(obj.id)))
 
-let currentRightClick = {
-  x: 0,
-  y: 0
-}
 const onContextMenu = (e: MouseEvent) => {
   console.log('rightClick', e)
-  currentRightClick = { x: e.x, y: e.y }
-}
-const vjShow = ref(false)
-const onRightClick = () => {
-  console.log('onRightClick', currentRightClick)
   const ids = selectIds.value
   rightButton.value &&
     rightButton.value.setState({
-      optionsComponentX: currentRightClick.x,
-      optionsComponentY: currentRightClick.y,
+      optionsComponentX: e.x,
+      optionsComponentY: e.y,
       rightMenushow: true,
       ids
     })
 }
+const vjShow = ref(false)
+
 const halfStyle = ref({ width: '100%' })
 
 useViewerEventListener(ViewerEvent.LoadComplete, () => {
@@ -128,7 +121,6 @@ watch(
 
 onMounted(async () => {
   if (!process.client) return
-  viewer.on(ViewerEvent.Contextmenu, onRightClick)
   await isInitializedPromise
   container.style.display = 'block'
   rendererparent.value?.appendChild(container)
@@ -144,7 +136,6 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   if (!process.client) return
-  viewer.removeListener(ViewerEvent.Contextmenu, onRightClick)
 
   container.style.display = 'none'
   //模型退出时候, 重置装箱状态
