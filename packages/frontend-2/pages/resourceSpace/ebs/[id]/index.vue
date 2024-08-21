@@ -23,9 +23,7 @@
       </div>
     </div>
     <div class="body">
-      <div class="operation">
-        <label>编辑工具</label>
-        <ElDivider direction="vertical"></ElDivider>
+      <div class="operation" v-if="editMode">
         <ElButton @click="addItem" icon="CirclePlus" size="default">新增</ElButton>
         <ElButton
           @click="addChildrenItem"
@@ -100,7 +98,9 @@
         </ElTableColumn>
         <ElTableColumn label="操作">
           <template #default="scope">
-            <ElButton @click="publishOrUpdateRow(scope.row)">发布</ElButton>
+            <ElButton @click="publishOrUpdateRow(scope.row)" v-if="editMode">
+              保存
+            </ElButton>
             <ElPopconfirm
               width="220"
               confirm-button-text="确认"
@@ -126,7 +126,15 @@
           <label>在本地文件中，按照模板提示完善模版数据信息</label>
           <br />
           <h4>2.上传填写完的Excel模版</h4>
-          <ElUpload class="upload-demo" drag :limit="1" accept=".xls, .xlsx,">
+          <ElUpload
+            class="upload-demo"
+            ref="uploadRef"
+            :auto-upload="false"
+            drag
+            :limit="1"
+            accept=".xls, .xlsx,"
+            :on-change="handleFilesChange"
+          >
             <ElIcon class="el-icon--upload"><UploadFilled /></ElIcon>
             <div class="el-upload__text">
               点击
@@ -137,8 +145,15 @@
             <span>支持XLS、XLSX格式，仅可上传 1 个文件</span>
           </ElUpload>
         </div>
+        <template #footer>
+          <div class="dialog-footer">
+            <ElButton @click="uploadVisible = false" size="default">取消</ElButton>
+            <ElButton type="primary" @click="uploadExcel" size="default">导入</ElButton>
+          </div>
+        </template>
       </ElDialog>
     </ClientOnly>
+    <DictMappingCatogory :dictId="ebsId" type="ebs" ref="mappingRef" />
   </div>
 </template>
 <script setup lang="ts">
@@ -166,7 +181,12 @@ import type { EbsItem } from '~~/lib/auth/services/ebs'
 import { EbsTypeList } from '~~/pages/resourceSpace/enum'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
+import type { UploadInstance } from 'element-plus'
 
+const uploadRef = ref<UploadInstance>()
+const uploadExcel = () => {
+  uploadRef.value?.submit()
+}
 interface rule {
   pid: string
   ebsId: string
@@ -177,8 +197,10 @@ interface rule {
   ebsStatus: 0 | 1
   children?: Array<rule>
   id?: string
+  catogory?: Array<string>
 }
 const { activeUser } = useActiveUser()
+const mappingRef = ref()
 
 const route = useRoute()
 const router = useRouter()
@@ -201,7 +223,9 @@ const goBack = () => {
 }
 const uploadVisible = ref<boolean>(false)
 const exportExcel = () => {}
-const mapping = () => {}
+const mapping = () => {
+  mappingRef.value.open()
+}
 const handleCurrentChange = (val: rule | undefined) => {
   currentRow.value = val
 }
@@ -229,6 +253,27 @@ const addItem = () => {
     ebsStatus: 0,
     pid: '0',
     ebsId: ''
+  })
+}
+
+const handleFilesChange = async (file: any) => {
+  // 单独处理rvt文件
+  const formData = new FormData()
+  formData.append('file', file.raw)
+  formData.append('ebsId', ebsId.value)
+  fetch('/wbe/sp/backend/uploadEbs2.do', {
+    method: 'POST',
+    body: formData
+  }).then((res: any) => {
+    debugger
+    if (res.ok === true) {
+      ElMessage({
+        type: 'success',
+        message: '文件上传成功'
+      })
+      uploadVisible.value = false
+      loadTableData()
+    }
   })
 }
 
@@ -285,7 +330,7 @@ const addChildrenItem = () => {
     currentRow.value.children.push({
       ebsCode: '',
       ebsName: '',
-      ebsLv: currentRow.value.ebsLv + 1,
+      ebsLv: Number(currentRow.value.ebsLv) + 1,
       detail: '',
       ebsStatus: 0,
       pid: currentRow.value.id
@@ -295,7 +340,7 @@ const addChildrenItem = () => {
       {
         ebsCode: '',
         ebsName: '',
-        ebsLv: currentRow.value.ebsLv + 1,
+        ebsLv: Number(currentRow.value.ebsLv) + 1,
         detail: '',
         ebsStatus: 0,
         pid: currentRow.value.id,
@@ -347,6 +392,7 @@ const deleteRule = async (row: rule) => {
 .ebs-content {
   width: 100%;
   height: 100%;
+  overflow-y: auto;
   background: #fff;
   padding: 12px;
   .header {

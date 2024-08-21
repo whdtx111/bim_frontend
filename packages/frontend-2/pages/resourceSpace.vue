@@ -22,7 +22,7 @@
           </ElMenu>
         </ClientOnly>
       </ElCol>
-      <ElCol :span="23">
+      <ElCol :span="23" style="height: 100%">
         <NuxtPage />
       </ElCol>
     </ElRow>
@@ -64,7 +64,8 @@ const menus = ref([
 ])
 
 onMounted(() => {
-  const matchMenu = menus.value.find((menu) => route.path.includes(menu.path))
+  const matchMenu =
+    menus.value.find((menu) => route.path.includes(menu.path)) || menus.value[3]
   matchMenu && router.push(matchMenu.path)
 })
 

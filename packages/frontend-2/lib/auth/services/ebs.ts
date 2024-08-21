@@ -13,6 +13,18 @@ interface EbsItem {
   id?: number
 }
 
+interface WbsItem {
+  wbsName: string
+  wbsCode: string
+  type: string
+  auth: string
+  wbsStatus?: number | string
+  source: string
+  modifyUser?: string
+  detail?: string
+  id?: number
+}
+
 interface FilterCondition {
   [x: string]: any
 }
@@ -24,14 +36,46 @@ interface Response<T> {
   success: boolean
 }
 
-interface Catogory {
-  label: string
-  value: string
+interface Category {
+  nameCh: string
+  id: string
 }
 
 export async function getEbsList(params: FilterCondition) {
   const url = `/sp/backend/filterEbs.do`
   const res = await fetchService.get<Response<Array<EbsItem>>>(url, params)
+  if (res.data) {
+    const data = res.data
+    return data
+  } else {
+    return []
+  }
+}
+
+export async function getWbsList(params: FilterCondition) {
+  const url = `/sp/backend/filterWbs.do`
+  const res = await fetchService.get<Response<Array<WbsItem>>>(url, params)
+  if (res.data) {
+    const data = res.data
+    return data
+  } else {
+    return []
+  }
+}
+
+export async function getAllEbsList() {
+  const url = `/sp/backend/getAllEbs.do`
+  const res = await fetchService.get<Response<Array<EbsItem>>>(url)
+  if (res.data) {
+    const data = res.data
+    return data
+  } else {
+    return []
+  }
+}
+export async function getAllWbsList() {
+  const url = `/sp/backend/getAllWbs.do`
+  const res = await fetchService.get<Response<Array<WbsItem>>>(url)
   if (res.data) {
     const data = res.data
     return data
@@ -51,9 +95,20 @@ export async function getEbsDetail(id: string) {
   }
 }
 
+export async function getWbsDetail(id: string) {
+  const url = `/sp/backend/getWbsById.do?id=${id}`
+  const res = await fetchService.get<Response<WbsItem>>(url)
+  if (res.data) {
+    const data = res.data
+    return data
+  } else {
+    return null
+  }
+}
+
 export async function getCatorogyList() {
-  const url = `/sp/backend/getAllEbs.do`
-  const res = await fetchService.get<Response<Array<Catogory>>>(url)
+  const url = `/sp/library/getRevitRefsByGroup.do?group=revit`
+  const res = await fetchService.get<Response<Array<Category>>>(url)
   if (res.data) {
     const data = res.data
     return data
@@ -72,15 +127,36 @@ export async function getEbsRules(id: string) {
     return []
   }
 }
+export async function getWbsRules(id: string) {
+  const url = `/sp/backend/getAllWbsParametersByEbsId.do?wbsId=${id}`
+  const res = await fetchService.get<Response<Array<any>>>(url)
+  if (res.data) {
+    const data = res.data
+    return data
+  } else {
+    return []
+  }
+}
 
 export async function addEbs(params: EbsItem) {
   const url = '/sp/backend/addEbs.do'
-  const res = await fetchService.post<Response<number>>(url, params)
+  const res = await fetchService.post<Response<string>>(url, params)
+  return res.data
+}
+
+export async function addWbs(params: WbsItem) {
+  const url = '/sp/backend/addWbs.do'
+  const res = await fetchService.post<Response<string>>(url, params)
   return res.data
 }
 
 export async function addEbsRuleItem(params: any) {
   const url = '/sp/backend/addEbsParameters.do'
+  const res = await fetchService.post<Response<string>>(url, params)
+  return res.data
+}
+export async function addWbsRuleItem(params: any) {
+  const url = '/sp/backend/addWbsParameters.do'
   const res = await fetchService.post<Response<string>>(url, params)
   return res.data
 }
@@ -90,15 +166,30 @@ export async function updateEbsRuleItem(params: any) {
   const res = await fetchService.post<Response<string>>(url, params)
   return res.data
 }
+export async function updateWbsRuleItem(params: any) {
+  const url = '/sp/backend/updateWbsParameters.do'
+  const res = await fetchService.post<Response<string>>(url, params)
+  return res.data
+}
 
 export async function updateEbs(params: EbsItem) {
   const url = '/sp/backend/updateEbs.do'
   const res = await fetchService.post<Response<EbsItem>>(url, params)
   return res.success
 }
+export async function updateWbs(params: WbsItem) {
+  const url = '/sp/backend/updateWbs.do'
+  const res = await fetchService.post<Response<WbsItem>>(url, params)
+  return res.success
+}
 export async function deleteEbsById(id: string) {
   const url = `/sp/backend/deleteEbs.do?id=${id}`
   const res = await fetchService.post<Response<EbsItem>>(url, {})
+  return res.success
+}
+export async function deleteWbsById(id: string) {
+  const url = `/sp/backend/deleteWbs.do?id=${id}`
+  const res = await fetchService.post<Response<WbsItem>>(url, {})
   return res.success
 }
 
@@ -107,13 +198,83 @@ export async function deleteEbsRuleById(ids: Array<string>) {
   const res = await fetchService.post<Response<EbsItem>>(url, { ids: ids })
   return res.success
 }
+export async function deleteWbsRuleById(ids: Array<string>) {
+  const url = `/sp/backend/deleteWbsParameters.do`
+  const res = await fetchService.post<Response<WbsItem>>(url, { ids: ids })
+  return res.success
+}
 
 export async function publishByEbsId(id: string) {
   const url = `/sp/backend/updateEbsStatus.do?ebsId=${id}`
   const res = await fetchService.post<Response<boolean>>(url, {})
   return res.success
 }
+export async function publishByWbsId(id: string) {
+  const url = `/sp/backend/updateWbsStatus.do?wbsId=${id}`
+  const res = await fetchService.post<Response<boolean>>(url, {})
+  return res.success
+}
 
-export async function relateCatogory(params: any) {}
+interface relateParams {
+  id: string
+  categories: Array<string>
+}
 
-export type { EbsItem, Catogory }
+interface rule {
+  pid: string
+  ebsId: string
+  ebsCode: string
+  ebsName: string
+  ebsLv: number | string
+  detail: string
+  ebsStatus: 0 | 1
+  children?: Array<rule>
+  id?: string
+  category?: Array<string>
+}
+
+export async function relateEbsCategory(params: relateParams) {
+  const url = '/sp/backend/linkEbsParametersCategory.do'
+  const res = await fetchService.post<Response<boolean>>(url, params)
+  return res.success
+}
+
+export async function relateWbsCategory(params: relateParams) {
+  const url = '/sp/backend/linkWbsParametersCategory.do'
+  const res = await fetchService.post<Response<boolean>>(url, params)
+  return res.success
+}
+
+export async function unRelateEbsCategory(params: relateParams) {
+  const url = '/sp/backend/unlinkEbsParametersCategory.do'
+  const res = await fetchService.post<Response<boolean>>(url, params)
+  return res.success
+}
+export async function unRelateWbsCategory(params: relateParams) {
+  const url = '/sp/backend/unlinkWbsParametersCategory.do'
+  const res = await fetchService.post<Response<boolean>>(url, params)
+  return res.success
+}
+
+export async function getEbsRuleCategoryByRuleId(id: string) {
+  const url = `/sp/backend/getEbsParametersById.do?id=${id}`
+  const res = await fetchService.get<Response<rule>>(url)
+  if (res.data) {
+    const data = res.data
+    return data
+  } else {
+    return null
+  }
+}
+export async function getWbsRuleCategoryByRuleId(id: string) {
+  const url = `/sp/backend/getWbsParametersById.do?id=${id}`
+  const res = await fetchService.get<Response<rule>>(url)
+  if (res.data) {
+    const data = res.data
+    return data
+  } else {
+    return null
+  }
+}
+
+export type { EbsItem, Category, WbsItem }

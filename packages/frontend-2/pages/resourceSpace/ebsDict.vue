@@ -28,15 +28,20 @@
 <script setup lang="ts">
 import { Component as Comp, onMounted, Ref, ref } from 'vue'
 import { ElTag, ElTabs, ElTabPane } from 'element-plus'
+import { getAllEbsList, getAllWbsList } from '~~/lib/auth/services/ebs'
+
 const route = useRoute()
 const ebsCount = ref(0)
 const wbsCount = ref(0)
 const activeTab = ref('')
 const router = useRouter()
-onMounted(() => {
+onMounted(async () => {
   const pane = route.path.includes('ebsDict/wbs') ? 'wbs' : 'ebs'
-  console.warn(pane)
   activeTab.value = pane
+  const ebsData = await getAllEbsList()
+  const wbsData = await getAllWbsList()
+  ebsCount.value = ebsData.length
+  wbsCount.value = wbsData.length
 })
 
 watch(
@@ -54,6 +59,7 @@ const handleClick = () => {}
 .ebs-dict-content {
   width: 100%;
   height: 100%;
+  overflow-y: auto;
   padding: 12px;
   background: #fff;
 

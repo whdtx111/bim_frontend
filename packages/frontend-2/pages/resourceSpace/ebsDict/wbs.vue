@@ -26,12 +26,12 @@
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="状态">
-            <ElSelect v-model="filterParams.status" placeholder="请选择" clearable>
+            <ElSelect v-model="filterParams.wbsStatus" placeholder="请选择" clearable>
               <ElOption
-                v-for="status in EbsStaus"
-                :label="status.label"
-                :value="status.value"
-                :index="status.value"
+                v-for="wbsStatus in EbsStaus"
+                :label="wbsStatus.label"
+                :value="wbsStatus.value"
+                :index="wbsStatus.value"
               />
             </ElSelect>
           </ElFormItem>
@@ -50,7 +50,7 @@
       <div class="operation-area">
         <ElInput
           placeholder="搜索字典名称或编码"
-          v-model="filterParams.ebsNameOrCode"
+          v-model="filterParams.wbsName"
           style="width: 200px"
           size="default"
         >
@@ -59,58 +59,88 @@
           </template>
         </ElInput>
         <ElDivider direction="vertical"></ElDivider>
-        <ElButton icon="UploadFilled" size="default">上传</ElButton>
+        <ElPopover placement="bottom-start" :width="80" trigger="hover">
+          <template #reference>
+            <ElButton icon="UploadFilled" size="default">上传</ElButton>
+          </template>
+          <template #default>
+            <div class="slot-buttons">
+              <ElButton type="text">导入Excel文件</ElButton>
+              <ElButton type="text" style="margin-left: 0" @click="ebsVisible = true">
+                从EBS字典导入
+              </ElButton>
+            </div>
+          </template>
+        </ElPopover>
         <ElButton
           icon="CirclePlus"
           type="primary"
           size="default"
           @click="visible = true"
         >
-          新增EBS字典
+          新增WBS字典
         </ElButton>
       </div>
     </div>
     <div class="table-content">
       <ClientOnly>
-        <ElTable :data="tableData" border>
+        <ElTable :data="tableData">
           <template #empty>
             <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
           </template>
-          <ElTableColumn label="单位工程名称" width="250" prop="ebsName">
+          <ElTableColumn label="单位工程名称" width="360" prop="wbsName">
             <template #default="scope">
-              <div class="ebsName-content" @click="viewRow(scope.row.id)">
-                <span class="icon iconfont icon-file-wbs"></span>
-                <span class="ebsName">{{ scope.row.ebsName }}</span>
+              <div class="wbsName-content" @click="viewRow(scope.row.id)">
+                <span class="icon iconfont icon-file-wbs wbs-icon"></span>
+                <span class="wbsName">{{ scope.row.wbsName }}</span>
               </div>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="编码" width="120" prop="ebsCode"></ElTableColumn>
-          <ElTableColumn label="类型" width="120" prop="type">
+          <ElTableColumn label="编码" width="140" prop="wbsCode"></ElTableColumn>
+          <ElTableColumn label="类型" width="140" prop="type">
             <template #default="scope">
               <span>
                 {{ EbsTypeList.find((type) => type.value === scope.row.type)?.label }}
               </span>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="权限" width="120" prop="auth">
+          <ElTableColumn label="权限" width="140" prop="auth">
             <template #default="scope">
               <span>
                 {{ EbsAuthList.find((auth) => auth.value === scope.row.auth)?.label }}
               </span>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="状态" width="120" prop="auth">
+          <ElTableColumn label="状态" width="140" prop="auth">
             <template #default="scope">
-              <ElTag>
-                {{ EbsAuthList.find((auth) => auth.value === scope.row.auth)?.label }}
+              <ElTag :type="scope.row.wbsStatus === 1 ? 'success' : 'info'">
+                {{ scope.row.wbsStatus === 1 ? '已发布' : '未发布' }}
               </ElTag>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="创建人" width="120" prop="modifyUser"></ElTableColumn>
-          <ElTableColumn label="来源" width="120" prop="source"></ElTableColumn>
+          <ElTableColumn label="创建人" width="200" prop="modifyUser"></ElTableColumn>
+          <ElTableColumn label="来源" width="140" prop="source">
+            <template #default="scope">
+              <label>{{ scope.row.source === 'user' ? '用户' : 'SmartLink' }}</label>
+            </template>
+          </ElTableColumn>
           <ElTableColumn align="right" label="操作">
             <template #default="scope">
-              <ElButton primary type="text" @click="editRow(scope.row.id)"></ElButton>
+              <ElButton primary link @click="editRow(scope.row.id)">编辑</ElButton>
+              <ElPopconfirm
+                width="220"
+                confirm-button-text="确认"
+                cancel-button-text="取消"
+                icon="InfoFilled"
+                icon-color="#626AEF"
+                title="是否确认删除？"
+                @confirm="deleteWbs(scope.row.id)"
+              >
+                >
+                <template #reference>
+                  <ElButton primary type="danger" link>删除</ElButton>
+                </template>
+              </ElPopconfirm>
             </template>
           </ElTableColumn>
         </ElTable>
@@ -129,22 +159,22 @@
       />
     </div>
     <ClientOnly>
-      <ElDialog v-model="visible" title="新增EBS字典" width="500">
+      <ElDialog v-model="visible" title="新增WBS字典" width="500">
         <ElForm
-          :model="currentEbsItem"
+          :model="currentWbsItem"
           size="default"
           label-width="auto"
           :rules="rules"
           ref="formRef"
         >
-          <ElFormItem label="单位工程名称" prop="ebsName">
-            <ElInput v-model="currentEbsItem.ebsName" />
+          <ElFormItem label="单位工程名称" prop="wbsName">
+            <ElInput v-model="currentWbsItem.wbsName" />
           </ElFormItem>
-          <ElFormItem label="编码" prop="ebsCode">
-            <ElInput v-model="currentEbsItem.ebsCode" />
+          <ElFormItem label="编码" prop="wbsCode">
+            <ElInput v-model="currentWbsItem.wbsCode" />
           </ElFormItem>
           <ElFormItem label="类型" prop="type">
-            <ElSelect v-model="currentEbsItem.type" placeholder="请选择">
+            <ElSelect v-model="currentWbsItem.type" placeholder="请选择">
               <ElOption
                 v-for="type in EbsTypeList"
                 :label="type.label"
@@ -153,10 +183,10 @@
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="创建人" prop="modifyUser">
-            <ElInput v-model="currentEbsItem.modifyUser" />
+            <ElInput v-model="currentWbsItem.modifyUser" />
           </ElFormItem>
           <ElFormItem label="权限" prop="auth">
-            <ElSelect v-model="currentEbsItem.auth" placeholder="请选择">
+            <ElSelect v-model="currentWbsItem.auth" placeholder="请选择">
               <ElOption
                 v-for="auth in EbsAuthList"
                 :label="auth.label"
@@ -165,13 +195,68 @@
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="备注" prop="detail">
-            <ElInput v-model="currentEbsItem.detail" type="textarea" :rows="2" />
+            <ElInput v-model="currentWbsItem.detail" type="textarea" :rows="2" />
           </ElFormItem>
         </ElForm>
         <template #footer>
           <div class="dialog-footer">
-            <ElButton @click="visible = false">取消</ElButton>
-            <ElButton type="primary" @click="createEbs">确认</ElButton>
+            <ElButton @click="visible = false" size="default">取消</ElButton>
+            <ElButton type="primary" @click="createWbs" size="default">确认</ElButton>
+          </div>
+        </template>
+      </ElDialog>
+    </ClientOnly>
+    <ClientOnly>
+      <ElDialog v-model="ebsVisible" title="选择EBS字典导入" width="400">
+        <h4 style="margin: 12px 0">从EBS字典导入WBS需要配置层级类型</h4>
+        <ElFormItem label="选择EBS字典" placeholder="选择EBS">
+          <ElSelect v-model="selectedEbs" size="default">
+            <ElOption v-for="ebs in ebsList" :label="ebs.ebsName" :value="ebs.id">
+              <span style="float: left">{{ ebs.ebsName }}</span>
+              <span style="float: right; font-size: 14px">
+                {{ ebs.ebsCode }}
+              </span>
+            </ElOption>
+          </ElSelect>
+        </ElFormItem>
+        <template #footer>
+          <div class="dialog-footer">
+            <ElButton @click="ebsVisible = false">取消</ElButton>
+            <ElButton type="primary" @click="copyWbs">确认</ElButton>
+          </div>
+        </template>
+      </ElDialog>
+    </ClientOnly>
+    <ClientOnly>
+      <ElDialog v-model="uploadVisible" title="导入Excel文件" width="800">
+        <div class="upload-content">
+          <h4>1.下载模板</h4>
+          <label>在本地文件中，按照模板提示完善模版数据信息</label>
+          <br />
+          <h4>2.上传填写完的Excel模版</h4>
+          <ElUpload
+            class="upload-demo"
+            ref="uploadRef"
+            drag
+            :limit="1"
+            accept=".xls, .xlsx,"
+            :auto-upload="false"
+            :http-request="handleFilesChange"
+          >
+            <ElIcon class="el-icon--upload"><UploadFilled /></ElIcon>
+            <div class="el-upload__text">
+              点击
+              <em>上传</em>
+              或拖拽文件到此区域上传
+            </div>
+            <br />
+            <span>支持XLS、XLSX格式，仅可上传 1 个文件</span>
+          </ElUpload>
+        </div>
+        <template #footer>
+          <div class="dialog-footer">
+            <ElButton @click="uploadVisible = false" size="default">取消</ElButton>
+            <ElButton type="primary" @click="uploadExcel" size="default">导入</ElButton>
           </div>
         </template>
       </ElDialog>
@@ -193,28 +278,46 @@ import {
   ElDivider,
   ElTag,
   ElPagination,
-  ElEmpty
+  ElEmpty,
+  ElPopconfirm
 } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { EbsTypeList, EbsAuthList, EbsSourceList, EbsStaus } from '../enum'
-import { addEbs, getEbsList } from '~~/lib/auth/services/ebs'
+import {
+  addWbs,
+  getWbsList,
+  getAllWbsList,
+  deleteWbsById,
+  getAllEbsList
+} from '~~/lib/auth/services/ebs'
+import type { UploadInstance } from 'element-plus'
+const ebsList = ref<Array<EBS>>([])
+
+const uploadRef = ref<UploadInstance>()
 interface filterCondition {
-  ebsNameOrCode?: string
+  wbsName?: string
+  wbsCode?: string
   type?: string
   source?: string
-  status?: string
+  wbsStatus?: number | string
   auth?: string
 }
 
-interface EbsItem {
-  ebsName: string
-  ebsCode: string
+interface WbsItem {
+  wbsName: string
+  wbsCode: string
   type: string
   auth: string
-  status: string
-  source: string
+  wbsStatus?: number
+  source?: string
   modifyUser?: string
   detail?: string
+}
+
+interface EBS {
+  id: string
+  ebsName: string
+  ebsCode: string
 }
 
 interface Pagination {
@@ -223,23 +326,59 @@ interface Pagination {
   pageSizes: Array<number>
   total: number
 }
+const ebsVisible = ref<boolean>(false)
+const selectedEbs = ref<string>('')
 
 const filterParams = reactive<filterCondition>({
-  ebsNameOrCode: '',
+  wbsName: '',
+  wbsCode: '',
   type: '',
   source: '',
-  status: '',
+  wbsStatus: '',
   auth: ''
 })
-const tableData = ref<Array<EbsItem>>([])
+const uploadVisible = ref<boolean>(false)
+const uploadExcel = () => {
+  uploadRef.value?.submit()
+}
+const handleFilesChange = async (file: any) => {
+  const formData = new FormData()
+  formData.append('file', file.file)
+  fetch('/wbe/sp/backend/uploadWbs.do', {
+    method: 'POST',
+    body: formData
+  }).then((res: any) => {
+    if (res.ok === true) {
+      ElMessage({
+        type: 'success',
+        message: '文件上传成功'
+      })
+      uploadVisible.value = false
+      loadTableData()
+    }
+  })
+}
+const copyWbs = () => {}
+const loadEbsList = async () => {
+  const data = await getAllEbsList()
+  debugger
+  ebsList.value = data
+}
+watch(
+  () => ebsVisible.value,
+  (newVal) => {
+    if (newVal) {
+      loadEbsList()
+    }
+  }
+)
+const tableData = ref<Array<WbsItem>>([])
 const router = useRouter()
-const currentEbsItem = reactive<EbsItem>({
-  ebsName: '',
-  ebsCode: '',
+const currentWbsItem = reactive<WbsItem>({
+  wbsName: '',
+  wbsCode: '',
   type: '',
   auth: '',
-  status: '',
-  source: '',
   detail: ''
 })
 const visible = ref<boolean>(false)
@@ -253,36 +392,39 @@ const pagination = ref<Pagination>({
 })
 const loadTableData = async () => {
   const { pageSize, currentPage } = pagination.value
-  const list = await getEbsList({
-    ...filterParams,
-    pageSize,
-    currentPage
-  })
+  // const list = await getWbsList({
+  //   ...filterParams,
+  //   pageSize,
+  //   currentPage
+  // })
+  const list = await getAllWbsList()
   tableData.value = list
 }
-const rules = reactive<FormRules<EbsItem>>({
-  ebsName: [{ required: true, trigger: 'change', message: '请输入' }],
-  ebsCode: [{ required: true, trigger: 'change', message: '请输入' }],
+const rules = reactive<FormRules<WbsItem>>({
+  wbsName: [{ required: true, trigger: 'change', message: '请输入' }],
+  wbsCode: [{ required: true, trigger: 'change', message: '请输入' }],
   type: [{ required: true, trigger: 'change', message: '请输入' }],
   auth: [{ required: true, trigger: 'change', message: '请输入' }],
   source: [{ required: true, trigger: 'change', message: '请输入' }],
   modifyUser: [{ required: true, trigger: 'change', message: '请输入' }]
 })
-onMounted(() => {})
+onMounted(() => {
+  loadTableData()
+})
 
-const editRow = (rowId: number) => {
+const editRow = (rowId: string) => {
   router.push(`/resourceSpace/wbs/${rowId}?isEdit=true`)
 }
 
-const viewRow = (rowId: number) => {
+const viewRow = (rowId: string) => {
   router.push(`/resourceSpace/wbs/${rowId}`)
 }
 
-const createEbs = () => {
+const createWbs = () => {
   formRef.value?.validate(async (valid) => {
     if (valid) {
       try {
-        const res = await addEbs(currentEbsItem)
+        const res = await addWbs(currentWbsItem)
         if (res) {
           visible.value = false
           editRow(res)
@@ -293,11 +435,22 @@ const createEbs = () => {
     }
   })
 }
+
+const deleteWbs = async (id: string) => {
+  const res = await deleteWbsById(id)
+  if (res) {
+    loadTableData()
+  }
+}
 </script>
 <style lang="scss" scoped>
 .wbs-table {
   padding: 12px 0;
   height: 100%;
+
+  * {
+    font-size: 14px;
+  }
   .table-header {
     display: flex;
     justify-content: space-between;
@@ -333,6 +486,16 @@ const createEbs = () => {
   .table-content {
     height: calc(100% - 68px);
     overflow-y: auto;
+
+    .wbsName-content {
+      line-height: 48px;
+      cursor: pointer;
+
+      .wbs-icon {
+        font-size: 32px;
+        color: #4080ff;
+      }
+    }
   }
 
   .table-footer {

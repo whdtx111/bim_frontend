@@ -3,23 +3,40 @@
     <ElDialog v-model="visible" width="860" title="字典映射Category">
       <div class="area">
         <div class="tree">
+          <h3>EBS字典</h3>
+          <ElInput
+            v-model="treeKeyword"
+            size="default"
+            placeholder="搜索名称"
+          ></ElInput>
           <ElTree
             :current-node-key="currentKey"
             :data="dicData"
             @node-click="nodeClick"
             highlight-current
-            @current-change="loadNodeMapping"
+            :props="defaultProps"
+            :filter-node-method="filterNode"
+            ref="treeRef"
+            size="default"
           ></ElTree>
         </div>
-        <div class="operation"></div>
+        <div class="operation">
+          <ElButton @click="relate" type="primary" size="default">绑定</ElButton>
+          <ElButton @click="unRelate" type="danger" size="default">解绑</ElButton>
+        </div>
         <div class="list">
-          <h4>选择Category分类</h4>
-          <ElInput v-model="catogoryKeyword" placeholder="搜索名称"></ElInput>
-          <ElCheckboxGroup v-model="selectedList">
+          <h3>选择Category分类</h3>
+          <ElInput
+            size="default"
+            v-model="categoryKeyword"
+            placeholder="搜索名称"
+          ></ElInput>
+          <ElCheckboxGroup v-model="selectedList" :disabled="disabled">
             <ElCheckbox
-              v-for="catogory in shownCatogoryList"
-              :value="catogory.value"
-              :label="catogory.label"
+              v-for="category in shownCategoryList"
+              size="default"
+              :value="category.id"
+              :label="category.nameCh"
             ></ElCheckbox>
           </ElCheckboxGroup>
         </div>
@@ -28,63 +45,176 @@
   </ClientOnly>
 </template>
 <script lang="ts" setup>
-import { ElDialog, ElTree, ElButton, ElCheckboxGroup, ElCheckbox } from 'element-plus'
-import { getEbsDetail, getCatorogyList } from '~~/lib/auth/services/ebs'
-import type { EbsItem, Catogory } from '~~/lib/auth/services/ebs'
+import {
+  ElDialog,
+  ElTree,
+  ElButton,
+  ElCheckboxGroup,
+  ElCheckbox,
+  ElMessage
+} from 'element-plus'
+import {
+  getEbsRules,
+  getWbsRules,
+  getCatorogyList,
+  relateEbsCategory,
+  unRelateEbsCategory,
+  getEbsRuleCategoryByRuleId
+} from '~~/lib/auth/services/ebs'
+import type { EbsItem, Category } from '~~/lib/auth/services/ebs'
 import type Node from 'element-plus/es/components/tree/src/model/node'
 import { TreeNodeData } from 'element-plus/es/components/tree/src/tree.type'
+import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
+
+const treeRef = ref<InstanceType<typeof ElTree>>()
+interface Tree {
+  [key: string]: any
+}
 const props = defineProps<{
-  dictId: number
+  dictId: string
+  type: 'wbs' | 'ebs'
 }>()
 
-const visible = ref<boolean>(false)
-const dicData: EbsItem[] | unknown[] = []
-const treeKeyword = ref<string>('')
-const catogoryKeyword = ref<string>('')
-const catogoryList = ref<Array<Catogory>>([])
-const currentKey = ref<string>()
-const selectedList = ref<Array<string>>([])
+const isEbs = computed(() => {
+  return props.type === 'ebs'
+})
 
-const nodeClick = (nodeData: TreeNodeData, node: Node) => {
-  currentKey.value = (nodeData.children || []).length ? nodeData.key : ''
+const visible = ref<boolean>(false)
+const disabled = ref<boolean>(true)
+const dicData = ref<any[]>([])
+const treeKeyword = ref<string>('')
+const categoryKeyword = ref<string>('')
+const categoryList = ref<Array<Category>>([])
+const currentKey = ref<string>('')
+const selectedList = ref<Array<string>>([])
+const defaultProps = computed(() => {
+  return {
+    children: 'children',
+    label: isEbs ? 'ebsCode' : 'ebsCode'
+  }
+})
+const nodeClick = async (nodeData: TreeNodeData, node: Node) => {
+  const flag = (nodeData.children || []).length === 0
+  disabled.value = !flag
+
+  currentKey.value = flag ? nodeData.id : ''
+  if (flag) {
+    const ruleDetail = await getEbsRuleCategoryByRuleId(nodeData.id)
+    selectedList.value = ruleDetail ? ruleDetail.category || [] : []
+  } else {
+    selectedList.value = []
+  }
 }
 
 const loadNodeMapping = (nodeData: TreeNodeData, node: Node) => {}
-
+const filterNode = (value: string, data: Tree) => {
+  if (!value) return true
+  return data.label.includes(value)
+}
+const loadRuleMapping = async () => {
+  const data = isEbs ? await getEbsRules(props.dictId) : await getWbsRules(props.dictId)
+  const treeData = listToTree(data)
+  dicData.value = treeData
+}
 watch(
-  () => visible,
-  async (newVal) => {
+  () => visible.value,
+  (newVal) => {
     if (newVal && props.dictId) {
-      const data = await getEbsDetail(props.dictId)
+      loadRuleMapping()
     }
   }
 )
 
-const shownCatogoryList = computed(() => {
-  return catogoryList.value.filter((item) => item.value.includes(catogoryKeyword.value))
+watch(treeKeyword, (val) => {
+  treeRef.value!.filter(val)
+})
+
+const shownCategoryList = computed(() => {
+  return categoryList.value.filter((item) =>
+    item.nameCh.includes(categoryKeyword.value)
+  )
 })
 
 const open = () => {
   visible.value = true
 }
 
-const relate = () => {
+const relate = async () => {
   const nodeId = currentKey.value
+  const params = {
+    id: nodeId,
+    categories: selectedList.value
+  }
+  const res = await relateEbsCategory(params)
+  if (res) {
+    ElMessage({
+      message: '绑定成功',
+      type: 'success'
+    })
+  }
+}
+
+const unRelate = async () => {
+  const nodeId = currentKey.value
+  const params = {
+    id: nodeId,
+    categories: selectedList.value
+  }
+  const res = await unRelateEbsCategory(params)
+  if (res) {
+    ElMessage({
+      message: '解绑成功',
+      type: 'success'
+    })
+    loadRuleMapping()
+  }
 }
 
 onMounted(async () => {
   const data = await getCatorogyList()
-  catogoryList.value = data
+  categoryList.value = data
 })
+
+defineExpose({ open })
 </script>
 <style lang="scss" scoped>
 .area {
   display: flex;
 
+  h3 {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 24px;
+  }
+
+  .el-input {
+    margin: 8px 0;
+  }
+
   .tree {
-    width: 400px;
-    background: #f2f4f7;
+    width: 340px;
     overflow-x: auto;
+  }
+
+  .operation {
+    display: flex;
+    flex-direction: column;
+    width: 120px;
+    align-items: center;
+    justify-content: center;
+
+    .el-button + .el-button {
+      margin: 12px 0 0 0;
+    }
+  }
+
+  .list {
+    width: 340px;
+
+    .el-checkbox-group {
+      display: flex;
+      flex-direction: column;
+    }
   }
 }
 </style>

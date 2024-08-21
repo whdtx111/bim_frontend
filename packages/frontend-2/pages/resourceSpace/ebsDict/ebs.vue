@@ -59,7 +59,9 @@
           </template>
         </ElInput>
         <ElDivider direction="vertical"></ElDivider>
-        <ElButton icon="UploadFilled" size="default">上传</ElButton>
+        <ElButton icon="UploadFilled" size="default" @click="uploadVisible = true">
+          上传
+        </ElButton>
         <ElButton
           icon="CirclePlus"
           type="primary"
@@ -114,10 +116,19 @@
           </ElTableColumn>
           <ElTableColumn align="right" label="操作">
             <template #default="scope">
-              <ElButton primary link @click="editRow(scope.row.id)">编辑</ElButton>
+              <ElButton
+                type="primary"
+                link
+                @click="editRow(scope.row.id)"
+                v-if="scope.row.source === 'user'"
+              >
+                编辑
+              </ElButton>
+              <ElButton type="primary" link>复制引用</ElButton>
               <ElPopconfirm
                 width="220"
                 confirm-button-text="确认"
+                v-if="scope.row.source === 'user'"
                 cancel-button-text="取消"
                 icon="InfoFilled"
                 icon-color="#626AEF"
@@ -126,7 +137,7 @@
               >
                 >
                 <template #reference>
-                  <ElButton primary type="danger" link>删除</ElButton>
+                  <ElButton type="danger" link>删除</ElButton>
                 </template>
               </ElPopconfirm>
             </template>
@@ -188,8 +199,42 @@
         </ElForm>
         <template #footer>
           <div class="dialog-footer">
-            <ElButton @click="visible = false">取消</ElButton>
-            <ElButton type="primary" @click="createEbs">确认</ElButton>
+            <ElButton @click="visible = false" size="default">取消</ElButton>
+            <ElButton type="primary" @click="createEbs" size="default">确认</ElButton>
+          </div>
+        </template>
+      </ElDialog>
+    </ClientOnly>
+    <ClientOnly>
+      <ElDialog v-model="uploadVisible" title="导入Excel文件" width="800">
+        <div class="upload-content">
+          <h4>1.下载模板</h4>
+          <label>在本地文件中，按照模板提示完善模版数据信息</label>
+          <br />
+          <h4>2.上传填写完的Excel模版</h4>
+          <ElUpload
+            class="upload-demo"
+            ref="uploadRef"
+            drag
+            :limit="1"
+            accept=".xls, .xlsx,"
+            :auto-upload="false"
+            :http-request="handleFilesChange"
+          >
+            <ElIcon class="el-icon--upload"><UploadFilled /></ElIcon>
+            <div class="el-upload__text">
+              点击
+              <em>上传</em>
+              或拖拽文件到此区域上传
+            </div>
+            <br />
+            <span>支持XLS、XLSX格式，仅可上传 1 个文件</span>
+          </ElUpload>
+        </div>
+        <template #footer>
+          <div class="dialog-footer">
+            <ElButton @click="uploadVisible = false" size="default">取消</ElButton>
+            <ElButton type="primary" @click="uploadExcel" size="default">导入</ElButton>
           </div>
         </template>
       </ElDialog>
@@ -217,6 +262,9 @@ import {
 import type { FormInstance, FormRules } from 'element-plus'
 import { EbsTypeList, EbsAuthList, EbsSourceList, EbsStaus } from '../enum'
 import { addEbs, getEbsList, deleteEbsById } from '~~/lib/auth/services/ebs'
+import type { UploadInstance } from 'element-plus'
+
+const uploadRef = ref<UploadInstance>()
 interface filterCondition {
   ebsName?: string
   ebsCode?: string
@@ -252,6 +300,27 @@ const filterParams = reactive<filterCondition>({
   ebsStatus: '',
   auth: ''
 })
+const uploadVisible = ref<boolean>(false)
+const uploadExcel = () => {
+  uploadRef.value?.submit()
+}
+const handleFilesChange = async (file: any) => {
+  const formData = new FormData()
+  formData.append('file', file.file)
+  fetch('/wbe/sp/backend/uploadEbs.do', {
+    method: 'POST',
+    body: formData
+  }).then((res: any) => {
+    if (res.ok === true) {
+      ElMessage({
+        type: 'success',
+        message: '文件上传成功'
+      })
+      uploadVisible.value = false
+      loadTableData()
+    }
+  })
+}
 const tableData = ref<Array<EbsItem>>([])
 const router = useRouter()
 const currentEbsItem = reactive<EbsItem>({
