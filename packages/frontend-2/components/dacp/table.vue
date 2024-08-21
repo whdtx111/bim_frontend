@@ -885,15 +885,16 @@ const columns = computed(() => {
   form.value = []
   return tableData.filterHeader.map((item: any, index: number) => {
     // 每次Header改变时都重新计算form
+
+    //适配 模型弹窗表格  wbs动态表格
+    item.value = item.value || item.prop
+    item.name = item.name || item.title
+
     form.value[item.value] = JSON.parse(JSON.stringify(formItem))
     groupList.value[item.value] = []
     isIndeterminate.value[item.value] = false
     checkAll.value[item.value] = false
-    // form.value[`${item.value}-${index}`] = {
-    //   sortType: '',
-    //   keyword: '',
-    //   inputType:''
-    // }
+
     return {
       title: item.name,
       key: item.value,

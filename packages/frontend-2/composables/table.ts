@@ -11,7 +11,7 @@ export const useModelTableData = () =>
       }
     })
     return {
-      tableHadel: [] as any,
+      tableHeader: [] as any,
       tableList: [] as any,
       tableCellEditable : [],
       filterHeader : [],

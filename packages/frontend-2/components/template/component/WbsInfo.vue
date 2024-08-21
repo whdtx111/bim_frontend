@@ -1,6 +1,6 @@
 <template>
   <div class = "wbs-info">
-      <section class = "info-header flex items-center gap-4 p-3">
+      <section class = "info-header flex items-center gap-4">
         <span class="info-header-title">选择末级部位查看</span>
         <ElCascader
           v-model="select.wbsCode"
@@ -112,12 +112,14 @@
       font-weight: 500;
       line-height: 22px;
       color: #606266;
+      height : 60px;
+      padding : 0 16px;
       &-title{
 
       }
     }
     .table {
-      height: calc(100% - 56px);
+      height: calc(100% - 60px);
     }
   }
 </style>

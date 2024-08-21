@@ -1,6 +1,6 @@
 <template>
   <div class="system-info">
-    <section class="flex items-center gap-4 p-3 filter">
+    <section class="flex items-center gap-4 filter">
       <span class="view-level-title">选择层级查看</span>
       <span class="view-level">
          <el-segmented v-model="segment.active" :options="segment.options"/>
@@ -76,6 +76,8 @@ defineExpose({
   .filter {
     border-top: 1px solid #D0D5DD;
     border-bottom: 1px solid #D0D5DD;
+    height : 60px;
+    padding : 0 16px;
   }
 
   .view-level {
