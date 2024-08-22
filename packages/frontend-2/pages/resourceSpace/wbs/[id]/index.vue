@@ -26,7 +26,7 @@
       </div>
     </div>
     <div class="body">
-      <div class="operation">
+      <div class="operation" v-if="editMode">
         <ElButton @click="addItem" icon="CirclePlus" size="default">新增</ElButton>
         <ElButton
           @click="addChildrenItem"
@@ -59,6 +59,7 @@
           <template #default="scope">
             <ElInput
               v-model="scope.row.wbsCode"
+              @blur="publishOrUpdateRow(scope.row)"
               v-if="editMode"
               size="default"
               style="width: 180px"
@@ -71,6 +72,7 @@
           <template #default="scope">
             <ElInput
               v-model="scope.row.wbsName"
+              @blur="publishOrUpdateRow(scope.row)"
               size="default"
               v-if="editMode"
             ></ElInput>
@@ -86,6 +88,7 @@
           <template #default="scope">
             <ElInput
               v-model="scope.row.detail"
+              @blur="publishOrUpdateRow(scope.row)"
               size="default"
               v-if="editMode"
             ></ElInput>
@@ -101,7 +104,6 @@
         </ElTableColumn>
         <ElTableColumn label="操作">
           <template #default="scope">
-            <ElButton @click="publishOrUpdateRow(scope.row)">保存</ElButton>
             <ElPopconfirm
               width="220"
               confirm-button-text="确认"
@@ -416,6 +418,13 @@ const publishOrUpdateRow = async (row: rule) => {
     return
   }
   const { wbsCode, detail, wbsLv, wbsName, wbsStatus } = row
+  if (wbsCode.trim().length === 0 || wbsName.trim().length === 0) {
+    ElMessage({
+      type: 'error',
+      message: '请检查编码和名称是否完整'
+    })
+    return
+  }
   const params = {
     pid: row.pid || '0',
     wbsId: wbsId.value,
@@ -432,30 +441,9 @@ const publishOrUpdateRow = async (row: rule) => {
 }
 
 function hasDuplicateNamesExcludingItem(arr: Array<rule>, item: rule) {
-  function checkDuplicates(items: Array<rule>) {
-    for (const currentItem of items) {
-      // 跳过检查传入的 item
-      if (currentItem === item) {
-        continue
-      }
-
-      // 检查当前项的 code 是否已经存在于 codeSet 中
-      if (item.wbsCode === currentItem.wbsCode) {
-        return true // 存在重复的 code
-      }
-      // 将当前项的 code 添加到 codeSet 中
-
-      // 如果有 children 属性，递归检查子数组
-      if (currentItem.children && currentItem.children.length > 0) {
-        if (checkDuplicates(currentItem.children)) {
-          return true // 子数组中存在重复的 code
-        }
-      }
-    }
-    return false
-  }
-
-  return checkDuplicates(arr)
+  const listData = (treeToList(arr) as Array<rule>).map((item) => item.wbsCode)
+  const matchArr = listData.filter((code) => code === item.wbsCode)
+  return matchArr.length > 1
 }
 
 const addChildrenItem = () => {
