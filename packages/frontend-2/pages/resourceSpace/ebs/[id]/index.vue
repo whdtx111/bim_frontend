@@ -12,7 +12,7 @@
           </span>
         </div>
         <div class="operation" v-if="editMode">
-          <ElButton icon="Document" @click="exportExcel" size="default">导出</ElButton>
+          <ElButton icon="Document" @click="exportRules" size="default">导出</ElButton>
           <ElButton icon="Operation" @click="mapping" size="default">
             字段关系映射
           </ElButton>
@@ -178,6 +178,8 @@ import {
   publishByEbsId
 } from '~~/lib/auth/services/ebs'
 import type { EbsItem } from '~~/lib/auth/services/ebs'
+import { exportExcel } from '~~/components/Mine/excel'
+
 import { EbsTypeList } from '~~/pages/resourceSpace/enum'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
@@ -222,7 +224,23 @@ const goBack = () => {
   router.replace('/resourceSpace/ebsDict/ebs')
 }
 const uploadVisible = ref<boolean>(false)
-const exportExcel = () => {}
+const exportRules = async () => {
+  const columns = [
+    { header: 'EBS分解编码', key: 'ebsCode' },
+    { header: '层级', key: 'ebsLv' },
+    { header: '名称', key: 'ebsName' },
+    { header: '描述', key: 'detail' }
+  ]
+  const file = await exportExcel(columns, treeToList(tableData.value))
+  const url = URL.createObjectURL(file)
+  const aLink = document.createElement('a')
+  aLink.setAttribute('download', ebsItem.ebsName + '.xlsx')
+  aLink.setAttribute('href', url)
+  document.body.appendChild(aLink)
+  aLink.click()
+  document.body.removeChild(aLink)
+  URL.revokeObjectURL(url)
+}
 const mapping = () => {
   mappingRef.value.open()
 }
@@ -265,7 +283,6 @@ const handleFilesChange = async (file: any) => {
     method: 'POST',
     body: formData
   }).then((res: any) => {
-    debugger
     if (res.ok === true) {
       ElMessage({
         type: 'success',
@@ -279,6 +296,13 @@ const handleFilesChange = async (file: any) => {
 
 const publishOrUpdateRow = async (row: rule) => {
   const flag = hasDuplicateNamesExcludingItem(tableData.value, row)
+  if (flag) {
+    ElMessage({
+      type: 'error',
+      message: 'EBS编码重复'
+    })
+    return
+  }
   const { ebsCode, detail, ebsLv, ebsName, ebsStatus } = row
   const params = {
     pid: row.pid || '0',
@@ -293,11 +317,13 @@ const publishOrUpdateRow = async (row: rule) => {
   if (!row.id) {
     row.id = res
   }
+  ElMessage({
+    type: 'success',
+    message: '保存成功'
+  })
 }
 
 function hasDuplicateNamesExcludingItem(arr: Array<rule>, item: rule) {
-  const ebsCodeSet = new Set()
-
   function checkDuplicates(items: Array<rule>) {
     for (const currentItem of items) {
       // 跳过检查传入的 item
@@ -306,11 +332,10 @@ function hasDuplicateNamesExcludingItem(arr: Array<rule>, item: rule) {
       }
 
       // 检查当前项的 code 是否已经存在于 codeSet 中
-      if (ebsCodeSet.has(currentItem.ebsCode)) {
+      if (item.ebsCode === currentItem.ebsCode) {
         return true // 存在重复的 code
       }
       // 将当前项的 code 添加到 codeSet 中
-      ebsCodeSet.add(currentItem.ebsCode)
 
       // 如果有 children 属性，递归检查子数组
       if (currentItem.children && currentItem.children.length > 0) {
@@ -380,7 +405,6 @@ const openUpload = () => {
 }
 
 const deleteRule = async (row: rule) => {
-  debugger
   const ids = treeToList([row]).map((item: rule) => item.id)
   const res = await deleteEbsRuleById(ids)
   if (res) {

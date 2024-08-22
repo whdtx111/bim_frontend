@@ -58,8 +58,11 @@ import {
   getWbsRules,
   getCatorogyList,
   relateEbsCategory,
+  relateWbsCategory,
   unRelateEbsCategory,
-  getEbsRuleCategoryByRuleId
+  unRelateWbsCategory,
+  getEbsRuleCategoryByRuleId,
+  getWbsRuleCategoryByRuleId
 } from '~~/lib/auth/services/ebs'
 import type { EbsItem, Category } from '~~/lib/auth/services/ebs'
 import type Node from 'element-plus/es/components/tree/src/model/node'
@@ -90,7 +93,7 @@ const selectedList = ref<Array<string>>([])
 const defaultProps = computed(() => {
   return {
     children: 'children',
-    label: isEbs ? 'ebsCode' : 'ebsCode'
+    label: isEbs.value ? 'ebsName' : 'wbsName'
   }
 })
 const nodeClick = async (nodeData: TreeNodeData, node: Node) => {
@@ -99,7 +102,9 @@ const nodeClick = async (nodeData: TreeNodeData, node: Node) => {
 
   currentKey.value = flag ? nodeData.id : ''
   if (flag) {
-    const ruleDetail = await getEbsRuleCategoryByRuleId(nodeData.id)
+    const ruleDetail = isEbs.value
+      ? await getEbsRuleCategoryByRuleId(nodeData.id)
+      : await getWbsRuleCategoryByRuleId(nodeData.id)
     selectedList.value = ruleDetail ? ruleDetail.category || [] : []
   } else {
     selectedList.value = []
@@ -109,10 +114,17 @@ const nodeClick = async (nodeData: TreeNodeData, node: Node) => {
 const loadNodeMapping = (nodeData: TreeNodeData, node: Node) => {}
 const filterNode = (value: string, data: Tree) => {
   if (!value) return true
-  return data.label.includes(value)
+  const keyName = isEbs.value ? 'ebsName' : 'wbsName'
+
+  return data[keyName].includes(value)
 }
 const loadRuleMapping = async () => {
-  const data = isEbs ? await getEbsRules(props.dictId) : await getWbsRules(props.dictId)
+  var data
+  if (isEbs.value) {
+    data = await getEbsRules(props.dictId)
+  } else {
+    data = await getWbsRules(props.dictId)
+  }
   const treeData = listToTree(data)
   dicData.value = treeData
 }
@@ -126,7 +138,7 @@ watch(
 )
 
 watch(treeKeyword, (val) => {
-  treeRef.value!.filter(val)
+  treeRef.value?.filter(val)
 })
 
 const shownCategoryList = computed(() => {
@@ -145,7 +157,9 @@ const relate = async () => {
     id: nodeId,
     categories: selectedList.value
   }
-  const res = await relateEbsCategory(params)
+  const res = isEbs.value
+    ? await relateEbsCategory(params)
+    : await relateWbsCategory(params)
   if (res) {
     ElMessage({
       message: '绑定成功',
@@ -160,7 +174,9 @@ const unRelate = async () => {
     id: nodeId,
     categories: selectedList.value
   }
-  const res = await unRelateEbsCategory(params)
+  const res = isEbs.value
+    ? await unRelateEbsCategory(params)
+    : await unRelateWbsCategory(params)
   if (res) {
     ElMessage({
       message: '解绑成功',

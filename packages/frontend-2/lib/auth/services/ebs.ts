@@ -128,7 +128,7 @@ export async function getEbsRules(id: string) {
   }
 }
 export async function getWbsRules(id: string) {
-  const url = `/sp/backend/getAllWbsParametersByEbsId.do?wbsId=${id}`
+  const url = `/sp/backend/getAllWbsParametersByWbsId.do?wbsId=${id}`
   const res = await fetchService.get<Response<Array<any>>>(url)
   if (res.data) {
     const data = res.data
@@ -253,6 +253,12 @@ export async function unRelateEbsCategory(params: relateParams) {
 export async function unRelateWbsCategory(params: relateParams) {
   const url = '/sp/backend/unlinkWbsParametersCategory.do'
   const res = await fetchService.post<Response<boolean>>(url, params)
+  return res.success
+}
+
+export async function copyFromEbs(id: string) {
+  const url = `/sp/backend/addWbsParametersByEbs.do?ebsId=${id}`
+  const res = await fetchService.post<Response<boolean>>(url, {})
   return res.success
 }
 

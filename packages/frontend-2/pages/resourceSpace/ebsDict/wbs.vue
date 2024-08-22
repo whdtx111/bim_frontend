@@ -59,14 +59,21 @@
           </template>
         </ElInput>
         <ElDivider direction="vertical"></ElDivider>
-        <ElPopover placement="bottom-start" :width="80" trigger="hover">
+        <ElPopover placement="bottom-start" :width="72" trigger="hover">
           <template #reference>
             <ElButton icon="UploadFilled" size="default">上传</ElButton>
           </template>
           <template #default>
             <div class="slot-buttons">
-              <ElButton type="text">导入Excel文件</ElButton>
-              <ElButton type="text" style="margin-left: 0" @click="ebsVisible = true">
+              <ElButton link size="default" @click="uploadVisible = true">
+                导入Excel文件
+              </ElButton>
+              <ElButton
+                link
+                style="margin-left: 0; margin-top: 8px"
+                size="default"
+                @click="ebsVisible = true"
+              >
                 从EBS字典导入
               </ElButton>
             </div>
@@ -221,8 +228,8 @@
         </ElFormItem>
         <template #footer>
           <div class="dialog-footer">
-            <ElButton @click="ebsVisible = false">取消</ElButton>
-            <ElButton type="primary" @click="copyWbs">确认</ElButton>
+            <ElButton @click="ebsVisible = false" size="default">取消</ElButton>
+            <ElButton type="primary" @click="copyWbs" size="default">确认</ElButton>
           </div>
         </template>
       </ElDialog>
@@ -285,7 +292,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { EbsTypeList, EbsAuthList, EbsSourceList, EbsStaus } from '../enum'
 import {
   addWbs,
-  getWbsList,
+  copyFromEbs,
   getAllWbsList,
   deleteWbsById,
   getAllEbsList
@@ -358,10 +365,19 @@ const handleFilesChange = async (file: any) => {
     }
   })
 }
-const copyWbs = () => {}
+const copyWbs = async () => {
+  const res = await copyFromEbs(selectedEbs.value)
+  if (res) {
+    ElMessage({
+      type: 'success',
+      message: '复制成功'
+    })
+    ebsVisible.value = false
+    loadTableData()
+  }
+}
 const loadEbsList = async () => {
   const data = await getAllEbsList()
-  debugger
   ebsList.value = data
 }
 watch(

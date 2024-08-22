@@ -12,7 +12,7 @@
           </span>
         </div>
         <div class="operation" v-if="editMode">
-          <ElButton icon="Document" @click="exportExcel" size="default">导出</ElButton>
+          <ElButton icon="Document" @click="exportRules" size="default">导出</ElButton>
           <ElButton icon="Operation" @click="mapping" size="default">
             字段关系映射
           </ElButton>
@@ -79,7 +79,7 @@
         </ElTableColumn>
         <ElTableColumn label="层级">
           <template #default="scope">
-            {{ scope.row.wbsLv }}
+            {{ getWbsLevelText(scope.row.wbsLv) }}
           </template>
         </ElTableColumn>
         <ElTableColumn label="描述">
@@ -210,6 +210,14 @@
         >
           新增
         </ElButton>
+        <template #footer>
+          <div class="dialog-footer">
+            <ElButton @click="levelVisible = false" size="default">取消</ElButton>
+            <ElButton type="primary" @click="updateLevelConfig" size="default">
+              确认
+            </ElButton>
+          </div>
+        </template>
       </ElDialog>
     </ClientOnly>
     <DictMappingCatogory :dictId="wbsId" type="wbs" ref="mappingRef" />
@@ -241,6 +249,7 @@ import { EbsTypeList } from '~~/pages/resourceSpace/enum'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
 import type { UploadInstance } from 'element-plus'
+import { exportExcel } from '~~/components/Mine/excel'
 
 const uploadRef = ref<UploadInstance>()
 const uploadExcel = () => {
@@ -252,8 +261,11 @@ interface levelConfig {
   type: string
 }
 const levelConfigList = reactive<Array<levelConfig>>([
-  { level: 1, type: '建筑' },
-  { level: 2, type: '耗材' }
+  { level: 1, type: 'segment' },
+  { level: 2, type: 'subsegment' },
+  { level: 3, type: 'subitem' },
+  { level: 4, type: 'position' },
+  { level: 5, type: 'process' }
 ])
 const typeList = [
   { label: '分部', value: 'segment' },
@@ -262,6 +274,18 @@ const typeList = [
   { label: '位置', value: 'position' },
   { label: '工序', value: 'process' }
 ]
+
+const getWbsLevelText = (lv: string) => {
+  if (Number(lv) === 0) {
+    return ''
+  }
+  const matchConfig = levelConfigList.find((config) => config.level === Number(lv))
+  if (matchConfig) {
+    const matchType = matchConfig.type
+    return typeList.find((type) => type.value === matchType)?.label
+  }
+  return '请检查层级配置'
+}
 
 const upper = (index: number) => {
   const matchItem = levelConfigList[index]
@@ -326,8 +350,9 @@ const wbsItem = reactive<WbsItem>({
 const goBack = () => {
   router.replace('/resourceSpace/ebsDict/wbs')
 }
+
+const updateLevelConfig = () => {}
 const uploadVisible = ref<boolean>(false)
-const exportExcel = () => {}
 const mapping = () => {
   mappingRef.value.open()
 }
@@ -383,6 +408,13 @@ const handleFilesChange = async (file: any) => {
 
 const publishOrUpdateRow = async (row: rule) => {
   const flag = hasDuplicateNamesExcludingItem(tableData.value, row)
+  if (flag) {
+    ElMessage({
+      type: 'error',
+      message: 'WBS编码重复'
+    })
+    return
+  }
   const { wbsCode, detail, wbsLv, wbsName, wbsStatus } = row
   const params = {
     pid: row.pid || '0',
@@ -400,8 +432,6 @@ const publishOrUpdateRow = async (row: rule) => {
 }
 
 function hasDuplicateNamesExcludingItem(arr: Array<rule>, item: rule) {
-  const ebsCodeSet = new Set()
-
   function checkDuplicates(items: Array<rule>) {
     for (const currentItem of items) {
       // 跳过检查传入的 item
@@ -410,11 +440,10 @@ function hasDuplicateNamesExcludingItem(arr: Array<rule>, item: rule) {
       }
 
       // 检查当前项的 code 是否已经存在于 codeSet 中
-      if (ebsCodeSet.has(currentItem.wbsCode)) {
+      if (item.wbsCode === currentItem.wbsCode) {
         return true // 存在重复的 code
       }
       // 将当前项的 code 添加到 codeSet 中
-      ebsCodeSet.add(currentItem.wbsCode)
 
       // 如果有 children 属性，递归检查子数组
       if (currentItem.children && currentItem.children.length > 0) {
@@ -483,6 +512,24 @@ const openUpload = () => {
   uploadVisible.value = true
 }
 
+const exportRules = async () => {
+  const columns = [
+    { header: 'WBS分解编码', key: 'wbsCode' },
+    { header: '层级', key: 'wbsLv' },
+    { header: '名称', key: 'wbsName' },
+    { header: '描述', key: 'detail' }
+  ]
+  const file = await exportExcel(columns, treeToList(tableData.value))
+  const url = URL.createObjectURL(file)
+  const aLink = document.createElement('a')
+  aLink.setAttribute('download', wbsItem.wbsName + '.xlsx')
+  aLink.setAttribute('href', url)
+  document.body.appendChild(aLink)
+  aLink.click()
+  document.body.removeChild(aLink)
+  URL.revokeObjectURL(url)
+}
+
 const deleteRule = async (row: rule) => {
   const ids = treeToList([row]).map((item: rule) => item.id)
   const res = await deleteWbsRuleById(ids)
@@ -516,6 +563,8 @@ const deleteRule = async (row: rule) => {
   }
 
   .body {
+    height: calc(100% - 80px);
+    overflow-y: auto;
     .operation {
       display: flex;
       margin: 12px 0;

@@ -4,7 +4,7 @@
       <ElTabs v-model="activeTab" class="demo-tabs" @tab-click="handleClick">
         <ElTabPane label="ebs" name="ebs">
           <template #label>
-            <span :class="['title', activeTab === 'ebs' ? 'on' : '']">ebs字典</span>
+            <span :class="['title', activeTab === 'ebs' ? 'on' : '']">EBS字典</span>
             <ElTag :type="activeTab === 'ebs' ? 'primary' : 'info'">
               {{ ebsCount }}
             </ElTag>
@@ -12,7 +12,7 @@
         </ElTabPane>
         <ElTabPane label="wbs" name="wbs">
           <template #label>
-            <span :class="['title', activeTab === 'wbs' ? 'on' : '']">wbs字典</span>
+            <span :class="['title', activeTab === 'wbs' ? 'on' : '']">WBS字典</span>
             <ElTag :type="activeTab === 'wbs' ? 'primary' : 'info'">
               {{ wbsCount }}
             </ElTag>
@@ -70,6 +70,11 @@ const handleClick = () => {}
       font-size: 20px;
       margin-right: 8px;
     }
+  }
+
+  .content {
+    height: calc(100% - 40px);
+    overflow-y: auto;
   }
 }
 </style>
