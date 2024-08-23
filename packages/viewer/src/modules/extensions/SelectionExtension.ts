@@ -188,6 +188,49 @@ export class SelectionExtension extends Extension {
       return
     }
 
+    // let selectNode = selection.hits[0].node
+    // const hideNodes = this.getNodesByIds(this.hideObjectList)
+
+    // const _res = hideNodes.find((item) => {
+    //   return item.model.id === selectNode?.model?.id
+    // })
+
+    // if (_res)
+    //   selectNode = selection.hits.find((item) => {
+    //     return item.node.model.id !== selection.hits[0].node.model.id
+    //   })?.node
+    // if (!selectNode) {
+    //   this.selectedNodes = []
+    //   return
+    // }
+    // if (selection.multiple) {
+    //   this.selectedNodes.push(selectNode)
+    // } else {
+    //   this.selectedNodes = [selectNode]
+    // }
+    // //修改父子节点关联逻辑
+    // if (!selection.multiple && selectNode.hasChildren()) {
+    //   const nodes = []
+    //   selectNode.walk((snodes: TreeNode) => {
+    //     if (snodes.model.renderView?.speckleType === SpeckleType.Mesh) {
+    //       const rv = snodes.model.renderView
+    //       if (
+    //         rv &&
+    //         rv.aabb &&
+    //         rv.aabb.distanceToPoint(selection.hits[0].point) < 0.15
+    //       ) {
+    //         nodes.push(snodes)
+    //       }
+    //     }
+    //     return true
+    //   })
+    //   if (nodes.length === 0) {
+    //     this.selectedNodes = [selectNode.children[0]]
+    //   } else {
+    //     this.selectedNodes = nodes
+    //   }
+    // }
+
     let selectNode = selection.hits[0].node
     const hideNodes = this.getNodesByIds(this.hideObjectList)
 
@@ -208,45 +251,6 @@ export class SelectionExtension extends Extension {
     } else {
       this.selectedNodes = [selectNode]
     }
-    //修改父子节点关联逻辑
-    if (selectNode.hasChildren()) {
-      const nodes = []
-      selectNode.walk((snodes: TreeNode) => {
-        if (snodes.model.renderView?.speckleType === SpeckleType.Mesh) {
-          const rv = snodes.model.renderView
-          if (
-            rv &&
-            rv.aabb &&
-            rv.aabb.distanceToPoint(selection.hits[0].point) < 0.15
-          ) {
-            nodes.push(snodes)
-          }
-        }
-        return true
-      })
-
-      // for (const cnode of selectNode.children) {
-      //   const rv = cnode.model.renderView
-      //   if (rv && rv.aabb && rv.aabb.distanceToPoint(selection.hits[0].point) < 0.15) {
-      //     nodes.push(cnode)
-      //   }
-      // }
-      if (nodes.length === 0) {
-        this.selectedNodes = [selectNode.children[0]]
-      } else {
-        this.selectedNodes = nodes
-      }
-
-      // // selectNode.children[0].children = []
-      // // selectNode.children[0].atomic = true
-      // this.selectedNodes = [selectNode.children[0]]
-      // // const selectNodess = this.getAllChildren(selectNode)
-      // // for (const node of selectNodess) {
-      // //   this.selectedNodes.push(node)
-      // // }
-    } else {
-      this.selectedNodes = [selectNode]
-    }
 
     const rvsNodes = this.viewer
       .getWorldTree()
@@ -260,6 +264,8 @@ export class SelectionExtension extends Extension {
       opacity: _material.opacity
     }
     this.applySelection()
+
+    console.log(this.selectedNodes)
   }
 
   protected onObjectDoubleClick(selectionInfo: SelectionEvent) {
