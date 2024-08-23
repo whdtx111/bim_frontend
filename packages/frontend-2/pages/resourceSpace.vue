@@ -64,9 +64,13 @@ const menus = ref([
 ])
 
 onMounted(() => {
-  const matchMenu =
-    menus.value.find((menu) => route.path.includes(menu.path)) || menus.value[3]
-  matchMenu && router.push(matchMenu.path)
+  var matchMenu
+  if (route.path === '/resourceSpace') {
+    matchMenu = menus.value[3]
+  } else {
+    matchMenu = menus.value.find((menu) => route.path.includes(menu.path))
+    matchMenu && router.push(matchMenu.path)
+  }
 })
 
 const changePath = (key: { index: string }) => {

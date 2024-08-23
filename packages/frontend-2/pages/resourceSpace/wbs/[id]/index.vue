@@ -5,7 +5,7 @@
         <ElIcon><Back /></ElIcon>
         <label>{{ `单位工程名称：${wbsItem.wbsName}` }}</label>
       </div>
-      <div class="ebs-detail">
+      <div class="wbs-detaill">
         <div class="detail">
           <span v-for="item in detailKeys" style="margin-right: 12px">
             {{ `${item.label}：${wbsItem[item.key as keyof WbsItem] || '/'}` }}
@@ -42,6 +42,7 @@
         @current-change="handleCurrentChange"
         highlight-current-row
         size="default"
+        v-if="tableVisible"
         row-key="id"
         default-expand-all
       >
@@ -187,7 +188,7 @@
                 icon="Delete"
                 @click="deleteRow(scope.$index)"
               ></ElButton>
-              <ElButton
+              <!-- <ElButton
                 type="text"
                 size="default"
                 icon="Top"
@@ -200,7 +201,7 @@
                 icon="Bottom"
                 v-if="scope.$index !== levelConfigList.length - 1"
                 @click="downer(scope.$index)"
-              ></ElButton>
+              ></ElButton> -->
             </template>
           </ElTableColumn>
         </ElTable>
@@ -258,6 +259,7 @@ const uploadExcel = () => {
   uploadRef.value?.submit()
 }
 const levelVisible = ref<boolean>(false)
+const tableVisible = ref<boolean>(true)
 interface levelConfig {
   level: number
   type: string
@@ -353,7 +355,13 @@ const goBack = () => {
   router.replace('/resourceSpace/ebsDict/wbs')
 }
 
-const updateLevelConfig = () => {}
+const updateLevelConfig = () => {
+  // tableVisible.value = false
+  levelVisible.value = false
+  // nextTick(() => {
+  //   tableVisible.value = true
+  // })
+}
 const uploadVisible = ref<boolean>(false)
 const mapping = () => {
   mappingRef.value.open()
@@ -451,7 +459,7 @@ const addChildrenItem = () => {
     currentRow.value.children.push({
       wbsCode: '',
       wbsName: '',
-      wbsLv: Number(currentRow.value.ebsLv) + 1,
+      wbsLv: Number(currentRow.value.wbsLv) + 1,
       detail: '',
       wbsStatus: 0,
       pid: currentRow.value.id
@@ -461,7 +469,7 @@ const addChildrenItem = () => {
       {
         wbsCode: '',
         wbsName: '',
-        wbsLv: Number(currentRow.value.ebsLv) + 1,
+        wbsLv: Number(currentRow.value.wbsLv) + 1,
         detail: '',
         wbsStatus: 0,
         pid: currentRow.value.id,
@@ -543,7 +551,7 @@ const deleteRule = async (row: rule) => {
         font-size: 24px;
       }
     }
-    .ebs-detail {
+    .wbs-detaill {
       display: flex;
       justify-content: space-between;
       margin: 12px 0;
