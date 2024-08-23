@@ -339,13 +339,26 @@ const pagination = ref<Pagination>({
   pageSizes: [20, 50, 100],
   total: 0
 })
+watch(
+  filterParams,
+  (newVal) => {
+    loadTableData()
+  },
+  { deep: true }
+)
 const loadTableData = async () => {
   const { pageSize, currentPage } = pagination.value
-  const list = await getEbsList({
+  const params = {
     ...filterParams,
     pageSize,
     currentPage
-  })
+  }
+  for (const key in params) {
+    if (params[key] === undefined) {
+      params[key] = ''
+    }
+  }
+  const list = await getEbsList(params)
   tableData.value = list
 }
 const rules = reactive<FormRules<EbsItem>>({
@@ -442,6 +455,10 @@ const deleteEbs = async (id: string) => {
       .ebs-icon {
         font-size: 32px;
         color: #d1edc4;
+      }
+
+      .ebsName {
+        color: #4080ff;
       }
     }
   }

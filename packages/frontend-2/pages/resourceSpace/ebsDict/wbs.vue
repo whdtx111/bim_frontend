@@ -294,6 +294,7 @@ import {
   addWbs,
   copyFromEbs,
   getAllWbsList,
+  getWbsList,
   deleteWbsById,
   getAllEbsList
 } from '~~/lib/auth/services/ebs'
@@ -408,14 +409,28 @@ const pagination = ref<Pagination>({
 })
 const loadTableData = async () => {
   const { pageSize, currentPage } = pagination.value
-  // const list = await getWbsList({
-  //   ...filterParams,
-  //   pageSize,
-  //   currentPage
-  // })
+  const params = {
+    ...filterParams,
+    pageSize,
+    currentPage
+  }
+  for (const key in params) {
+    if (params[key] === undefined) {
+      params[key] = ''
+    }
+  }
+  // const list = await getWbsList(params)
   const list = await getAllWbsList()
   tableData.value = list
 }
+
+watch(
+  filterParams,
+  (newVal) => {
+    loadTableData()
+  },
+  { deep: true }
+)
 const rules = reactive<FormRules<WbsItem>>({
   wbsName: [{ required: true, trigger: 'change', message: '请输入' }],
   wbsCode: [{ required: true, trigger: 'change', message: '请输入' }],
@@ -509,6 +524,10 @@ const deleteWbs = async (id: string) => {
 
       .wbs-icon {
         font-size: 32px;
+        color: #4080ff;
+      }
+
+      .wbsName {
         color: #4080ff;
       }
     }

@@ -137,7 +137,7 @@
             drag
             :limit="1"
             accept=".xls, .xlsx,"
-            :on-change="handleFilesChange"
+            :http-request="handleFilesChange"
           >
             <ElIcon class="el-icon--upload"><UploadFilled /></ElIcon>
             <div class="el-upload__text">
@@ -399,7 +399,7 @@ const addItem = () => {
 const handleFilesChange = async (file: any) => {
   // 单独处理rvt文件
   const formData = new FormData()
-  formData.append('file', file.raw)
+  formData.append('file', file.file)
   formData.append('wbsId', wbsId.value)
   fetch('/wbe/sp/backend/uploadWbs2.do', {
     method: 'POST',
