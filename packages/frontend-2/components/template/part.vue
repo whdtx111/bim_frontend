@@ -2,7 +2,7 @@
   <div class="w-full h-full part">
     <div class="part-top">
       <div class="w-full flex flex-row justify-between items-center p-3">
-        <span class="card-title">{{ wbsContext.wbsTreeCurrent.type + '列表' }}</span>
+        <span class="card-title">{{ wbsContext.nameCn + '列表' }}</span>
         <span class="icon-text" @click="handlePart">
             <i class="iconfont icon-plus-circle align-middle icon"></i>
             <span class="text">新增</span>
@@ -28,7 +28,7 @@
     </div>
     <div class="h-[420px] part-bottom">
       <div class="w-full p-3 flex flex-row justify-between items-center">
-        <span class="card-title">{{ wbsContext.wbsTreeCurrent.type + '属性' }}</span>
+        <span class="card-title">{{ wbsContext.nameCn + '属性' }}</span>
         <div>
             <span class="icon-text mr-3" @click="handlePropShow({})">
                 <i class="iconfont icon-plus-circle align-middle icon"></i>
@@ -117,6 +117,7 @@ const handlePartClick = async (...data: any) => {
   wbsContext.wbsIndex = data[1];
   wbsContext.partIsLeaf = node.isLeaf;
   wbsContext.nodeId = object.id;
+  wbsContext.wbsId = object.wbsId;
   wbsContext.wbsTreeCurrent = object
   if (node.isLeaf) {
     try {
@@ -248,16 +249,24 @@ const getAllElementProp = (data: any) => {
 const projectId = computed(() => (route.params.id || '') as string);
 const modelId = computed(() => (route.params.modelId || '') as string);
 
-const getLinks = async (wbsCode: string) => {
+const getLinks = async (wbsCodes: any) => {
+  const params = {
+    tempId: store.templateId,
+    wbsCodes
+  }
+  const {data} = await fetchService.post('/sp/library/getlinks.do', params) as any
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return data
+}
+
+const getLink = async (wbsCode: any) => {
   const params = {
     tempId: store.templateId,
     wbsCode
   }
-  const {data: {librarys = [], parameters = []}} = await fetchService.get('/sp/library/getlink.do', params) as any
-  return {
-    librarys,
-    parameters
-  }
+  const {data} = await fetchService.get('/sp/library/getlink.do', params) as any
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return data
 }
 
 const getHeadSetByAttrs = ({librarys = [], parameters = []}: any) => {
@@ -285,8 +294,8 @@ const getHeadSetByAttrs = ({librarys = [], parameters = []}: any) => {
     attributes
   }
 }
-const handleGetTableColumnByLink = async (wbsCode: string) => {
-  const {librarys, parameters} = await getLinks(wbsCode)
+const handleGetTableColumnByLink = async (wbsCode : any) => {
+  const {librarys, parameters} = await getLink(wbsCode)
   const {columns, attributes} = getHeadSetByAttrs({librarys, parameters})
   return {
     columns,
@@ -299,8 +308,8 @@ const handleGetTableColumnByCode = async (partData: any) => {
   const allWbsLeaf = getAllWbsCode(partData);
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   const allWbsCode = allWbsLeaf.map((item: any) => item.wbsCode || '');
-  const columnsRaw = await Promise.all(allWbsCode.map((code: string) => getLinks(code)));
 
+  const columnsRaw = await getLinks(allWbsCode);
   const {librarys, parameters} = columnsRaw.reduce((acc: any, cur: any) => {
     if (isEmpty(acc)) {
       acc = cur
@@ -396,7 +405,7 @@ const handleGetLibParametersList = async () => {
 onMounted(() => {
   $eventBus.on('partTree-change', async (partData: any) => {
     // TODO: 目前wbs是预置的，没有id暂时使用静态id代替
-    wbsContext.wbsId = 1;
+    debugger;
     const extractData = treeWalk(partData);
     treeData.value = extractData;
     wbsContext.wbsTree = extractData;

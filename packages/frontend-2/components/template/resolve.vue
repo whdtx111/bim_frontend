@@ -1,6 +1,6 @@
 <template>
     <div class="w-full h-full overflow-hidden">
-        <div v-if="!treeData.length" class="w-full h-full">
+        <div v-if="!tree.data.length" class="w-full h-full">
             <el-empty description="还没有关联WBS" class="mt-40">
                 <template #image>
                     <img src="~~/assets/images/empty-box.png" alt="">
@@ -9,16 +9,16 @@
         </div>
         <el-scrollbar class="w-full h-full py-2" v-else>
             <el-tree
-                :data="treeData"
+                :data="tree.data"
                 class="px-3 text-black tree-line"
-                node-key="id"
-                :default-expanded-keys="[0]"
+                node-key="wbsCode"
+                :default-expanded-keys="[appStore.wbsGroupCode || '']"
                 empty-text="暂无数据"
                 @node-click="handleNodeClick"
             >
                 <template #default="scope">
                     <div
-                        :class="['text-black', 'w-[130px]', 'truncate']"
+                        :class="['text-black', 'truncate']"
                         :title="scope.data.wbsName"
                     >
                         <span>{{ scope.data.wbsName }}</span>
@@ -30,6 +30,10 @@
 </template>
 <script setup lang="ts">
     import { FetchService } from '~~/lib/server/fetch/service';
+    import {useAppStore} from "~/lib/core/helpers/pinia";
+    import {listToTreeChangeLevelElement} from "~/lib/core/helpers/tree";
+
+    const appStore = useAppStore()
 
     const wbsContext = useWbsContext().value;
     const emit = defineEmits<{
@@ -41,7 +45,9 @@
     const fetchService = new FetchService();
     const { $eventBus } = useNuxtApp();
 
-    const treeData = ref([])
+    const tree = ref({
+      data : [],
+    })
 
     // 获取最后一个层级的父节点
     const getElementParent = (arr: any = []) => {
@@ -57,12 +63,16 @@
         return res;
     }
 
-    const handleNodeClick = (...data: any) => {
-        console.log('node data:', data);
+    const handleNodeClick = async (...data: any) => {
         const [ object, node ] = data;
         if(node.level === 1){
             return;
         }
+        //根据层级获取对应的 名字
+       const {data : [{nameCn}]} =  await fetchService.get('/sp/backend/filterWbsLv.do', {
+          code : object.wbsLv,
+          wbsId : object.wbsId
+        })
         emit('part-collapse');
 
         wbsContext.wbsCode = object.wbsCode;
@@ -70,6 +80,8 @@
         wbsContext.wbsIndex = data[1];
         wbsContext.partIsLeaf = !(object.children || object.elements);
         wbsContext.nodeId = object.id;
+        wbsContext.wbsId = object.wbsId;
+        wbsContext.nameCn = nameCn;
         wbsContext.wbsTreeCurrent = object
         // 由于part组件是通过v-if控制的，首次渲染时无法监听到事件，所以在下一个节点进行事件发送
         nextTick(() => {
@@ -82,10 +94,10 @@
     const extractData = (data: any) => {
         const res: any = [];
         let wbsLvOne = [], wbsLvTwo = [], wbsLvThree = [], wbsLvFour = [];
-        wbsLvOne = data.filter((item: any) => item.wbsLv === 1);
-        wbsLvTwo = data.filter((item: any) => item.wbsLv === 2);
-        wbsLvThree = data.filter((item: any) => item.wbsLv === 3);
-        wbsLvFour = data.filter((item: any) => item.wbsLv === 4);
+        wbsLvOne = data.filter((item: any) => item.wbsLv === '1');
+        wbsLvTwo = data.filter((item: any) => item.wbsLv === '2');
+        wbsLvThree = data.filter((item: any) => item.wbsLv === '3');
+        wbsLvFour = data.filter((item: any) => item.wbsLv === '4');
 
         // WBS最下级的节点不需要在这个树上显示，但是需要和部位有关联。故将最下级节点全部存放到children以外的数组中，以便后续使用
         for(let i = 0; i < wbsLvFour.length; ++i){
@@ -132,27 +144,30 @@
                 }
             }
         }
-
-        res.push({ wbsName: '长沙涌北闸', id: 0, children: wbsLvOne });
-        console.log('extract tree:', res);
+        res.push({
+          ...data.find((item : any)=>item.wbsLv === '0'),
+          children : wbsLvOne
+        })
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
         return res;
     }
 
-    const init = () => {
-        fetchService
-            .get('/sp/backend/getAllWbs.do')
-            .then((res: any) => {
-                if(res.code === 200){
-                    const data = res.data;
-                    treeData.value = extractData(data);
-                }
-            })
+    const init = async () => {
+      const wbsTree =  await appStore.getWbsTree()
+      //treeData.value = listToTreeChangeLevelElement(wbsTree)
+      tree.value = {
+        ...unref(tree),
+        data : extractData(wbsTree)
+      }
     }
 
     onMounted(() => {
         init();
         ($eventBus as any).on('wbs-bind', (data: any) => {
-            treeData.value = data;
+          tree.value = {
+            ...unref(tree),
+            data
+          }
         })
     });
 

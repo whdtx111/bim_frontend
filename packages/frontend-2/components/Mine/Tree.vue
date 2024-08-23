@@ -261,6 +261,8 @@ const handleClick = (node: any) => {
   //如果 node 的 type 是 template 则赋值 store.templateId
   if (node.type === 'template') {
     store.templateId = node.id
+    store.wbsGroup = node.wbsGroup
+    store.getWbsById(node.wbsGroup)
   }
 }
 // 初始化树组件的数据

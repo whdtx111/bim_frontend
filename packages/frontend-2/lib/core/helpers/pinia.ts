@@ -14,6 +14,8 @@ export const useAppStore = defineStore('SMART_LINKS', {
       templateId: '',
       wbsSelect: {},
       wbsCode: '',
+      wbsGroup : '',
+      wbsGroupCode : '',
       elementTree : [],
       wbsTree : [],
       projectInfo : {},
@@ -95,11 +97,19 @@ export const useAppStore = defineStore('SMART_LINKS', {
         branchId: this.modelId
       })
     },
-    async getAllElementWbsHandle(){
-      const {data : allWbs} : any = await this.getAllWbs()
+    async getWbsById(id : any) {
+      const {success,data} =  await fetchService.get('/sp/backend/getWbsById.do', {
+        id
+      }) as any
+      if(success) {
+        this.wbsGroupCode = data?.wbsCode
+      }
+    },
+    async getWbsTree()  {
+      const {data : wbsList} = await this.getWbsTreeByWbsId(this.wbsGroup)
       const {data : allWbsElement} : any = await this.getAllElementWbs()
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      return allWbs.map((item: any) => {
+      return wbsList.map((item: any) => {
         const data = { ...item }
         for (const wbs of allWbsElement) {
           if (item.wbsCode === wbs.wbsCode) {
@@ -111,8 +121,14 @@ export const useAppStore = defineStore('SMART_LINKS', {
         return data
       })
     },
+    async getAllElementWbsHandle(){
+
+    },
     async getAllWbs() {
       return await fetchService.get('/sp/backend/getAllWbs.do')
+    },
+    async getWbsTreeByWbsId(wbsId : string) {
+      return await fetchService.get('/sp/backend/getAllWbsParametersByWbsId.do',{wbsId})
     },
     async getAllElementWbs(){
      return await fetchService.get('/sp/library/getAllElementWbs.do', {

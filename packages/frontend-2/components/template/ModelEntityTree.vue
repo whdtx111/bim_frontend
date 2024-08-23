@@ -95,7 +95,7 @@
                 node-key="wbsCode"
                 class = "!bg-transparent w-full"
                 :filter-node-method="filterRightNode"
-                :default-expanded-keys="[checkedLeaf || 0]"
+                :default-expanded-keys="[checkedLeaf || store.wbsGroupCode]"
                 :empty-text="'未搜索到匹配结果'"
               >
                 <template #default="scope">
@@ -130,7 +130,7 @@
                     </div>
                   </template>
                   <template v-else>
-                    <div class="w-[140px] truncate">
+                    <div class="truncate">
                       {{ scope.data.wbsName }}
                     </div>
                   </template>
@@ -149,7 +149,7 @@ import { subData } from '../dialog/project'
 import { FetchService } from '~~/lib/server/fetch/service'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 import cubeOutline from '~~/assets/images/cube-outline.png'
-import { listToTreeWith, treeToList } from '~~/lib/core/helpers/tree'
+import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
 
 interface SubItem {
   value: string
@@ -166,6 +166,7 @@ interface Tree {
 const modelTable = useModelTableData().value
 const wbsContext = useWbsContext().value
 const store = useAppStore()
+
 const { $eventBus } = useNuxtApp()
 const fetchService = new FetchService()
 const route = useRoute()
@@ -366,8 +367,9 @@ const handleCollapseRight = (expand : boolean) => {
 
 
 const getWbsTree = async () => {
-  const wbsTree =  await store.getAllElementWbsHandle()
-  rightTreeData.value = listToTreeWith(wbsTree)
+  const wbsTree =  await store.getWbsTree()
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  rightTreeData.value = listToTree(wbsTree)
 }
 
 const handleExpandTree = () => {
