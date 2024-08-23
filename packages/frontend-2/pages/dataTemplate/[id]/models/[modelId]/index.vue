@@ -78,10 +78,10 @@
               :active="activeName"
               @tab-change="handleTabChange"
             >
-              <div v-show="activeName === 'first'" style="height: calc(100% - 52px);">
+              <div v-if="activeName === 'first'" style="height: calc(100% - 52px);">
                 <TemplateMenu />
               </div>
-              <div v-show="activeName === 'second'" style="height: calc(100% - 52px);">
+              <div v-if="activeName === 'second'" style="height: calc(100% - 52px);">
                 <TemplateResolve @part-collapse="handlePartCollapse" />
               </div>
             </MineTab>

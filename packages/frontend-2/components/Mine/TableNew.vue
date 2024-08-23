@@ -1,6 +1,6 @@
 <template>
   <div class="page-table h-full p-3">
-    <div v-show="showTable" class = "h-full page-table-container">
+    <div v-if="showTable" class = "h-full page-table-container">
       <div class="page-table-setting">
         <MineComponentToolBar
           v-model:active-row = "activeRow"
@@ -32,7 +32,7 @@
 
       </div>
     </div>
-    <MineComponentEmptyWbs v-show = "!showTable"/>
+    <MineComponentEmptyWbs v-else/>
 
     <DialogClassDialog
       ref="dialogClass"

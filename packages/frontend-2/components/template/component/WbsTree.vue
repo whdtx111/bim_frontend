@@ -17,7 +17,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import {listToTreeWith} from '~/lib/core/helpers/tree'
+import {listToTree} from '~/lib/core/helpers/tree'
 import {useAppStore} from '~/lib/core/helpers/pinia'
 import {cloneDeep} from 'lodash-es'
 
@@ -29,7 +29,7 @@ const emits = defineEmits(['current-change'])
 const wbsTreeRef = ref()
 const tree = ref({
   data: [],
-  defaultExpandKeys: [0],
+  defaultExpandKeys: [appStore.wbsGroupCode],
   currentNodeKey : '',
   props: {
     label: 'wbsName'
@@ -37,10 +37,12 @@ const tree = ref({
   prevNodeData: {}
 })
 const handleGetWbsTree = async () => {
-  const wbsTree = await appStore.getAllElementWbsHandle()
+  const wbsTree  =  await appStore.getWbsTree()
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   tree.value = {
     ...unref(tree),
-    data: listToTreeWith(wbsTree)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    data: listToTree(wbsTree)
   }
 }
 const handleNodeCurrentChange = (data: any, node: any) => {

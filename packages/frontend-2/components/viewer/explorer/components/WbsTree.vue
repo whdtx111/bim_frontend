@@ -17,7 +17,10 @@
           show-checkbox
           node-key="wbsCode"
           :filter-node-method="filterNode"
+          :default-expanded-keys="[appStore.wbsGroupCode]"
+          :default-checked-keys="tree.defaultCheckedKeys"
           @current-change="handleCurrentChange"
+          @check="handleGetCheckedKeys"
         >
           <template #default="{ node }">
              <span class="custom-tree-node">
@@ -70,14 +73,15 @@
 </template>
 
 <script lang="ts" setup>
-import {listToTreeWith} from "~/lib/core/helpers/tree";
+import {listToTree} from "~/lib/core/helpers/tree";
 import {useAppStore} from "~/lib/core/helpers/pinia";
 import type Node from "element-plus/es/components/tree/src/model/node";
 import {TreeNode} from "~/lib/common/helpers/sceneExplorer";
 import {useFilterUtilities, useSelectionUtilities} from "~/lib/viewer/composables/ui";
 import {useInjectedViewerState} from "~/lib/viewer/composables/setup";
 import {getTemplateList} from "~/lib/auth/services/template";
-import {sample} from 'lodash-es'
+import {cloneDeep, sample} from 'lodash-es'
+import {getAllIds} from "~/lib/viewer/helpers/comments";
 
 const props : any = defineProps({
   data : {
@@ -112,6 +116,7 @@ const tree = ref({
   props: {
     label: 'wbsName'
   },
+  defaultCheckedKeys : [],
   templateId : '',
   selectedIds: [],
   currentNode : {},
@@ -200,6 +205,17 @@ const handleCurrentChange = (data,node) => {
   getProjectIdByElementId(data.elementId ?? [])
 }
 
+const handleGetCheckedKeys = (_,checked: any) => {
+  debugger;
+  const {checkedKeys} = checked
+  const {defaultCheckedKeys} = unref(tree)
+  const hiddenWbsCode = cloneDeep((defaultCheckedKeys).filter((key : any) => !checkedKeys.includes(key)))
+  hiddenObjectIds.value = getBothArrays(
+    setAllobjId.value,
+    getAllIds(checkedKeys.checkedNodes, 'objId')
+  )
+}
+
 const handleIsAddColor = (isAdd: boolean) => {
   if (isAdd) {
     handleAddRandomColor(unref(tree).data)
@@ -236,10 +252,13 @@ const handleAddRandomColor = (data: any) => {
 }
 
 const handleGetWbsTree = async () => {
-  const wbsTree = await appStore.getAllElementWbsHandle()
+  const wbsTree  =  await appStore.getWbsTree()
   tree.value = {
     ...unref(tree),
-    data: listToTreeWith(wbsTree)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    data: listToTree(wbsTree),
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    defaultCheckedKeys : wbsTree.map((item:any) => item.wbsCode)
   }
 }
 
@@ -254,7 +273,7 @@ const handleGetTemplate = async () => {
   const {success, data} = await getTemplateList({branchId})
   if (success) {
     const templateList = data.filter((item: any) => item.type === 'template')
-    const [{id: templateId}] = templateList
+    const [{id: templateId,wbsGroup}] = templateList
     if (!templateId) {
       ElMessage.error('请先创建模板')
       return false
@@ -268,6 +287,9 @@ const handleGetTemplate = async () => {
       templateId
     }
     appStore.templateId = templateId;
+    appStore.wbsGroup = wbsGroup
+    await appStore.getElementTree()
+    await appStore.getWbsById(wbsGroup)
     await handleGetWbsTree()
   }
 }

@@ -34,7 +34,7 @@
 </template>
 
 <script lang="ts" setup>
-  import {listToTreeWith} from "~/lib/core/helpers/tree";
+  import {listToTree} from "~/lib/core/helpers/tree";
   import {useAppStore} from "~/lib/core/helpers/pinia";
   import {spanMethod} from "~/lib/common/helpers/utils";
 
@@ -84,10 +84,10 @@
   }
 
   const handleGetWbsTree = async () => {
-    const wbsTree =  await appStore.getAllElementWbsHandle()
+    const wbsTree =  await appStore.getWbsTree()
     select.value = {
       ...unref(select),
-      options : listToTreeWith(wbsTree)
+      options : listToTree(wbsTree)
     }
   }
   onMounted(()=>{

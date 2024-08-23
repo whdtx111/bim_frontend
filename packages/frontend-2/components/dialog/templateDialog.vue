@@ -36,7 +36,7 @@
       <ElRow v-if="active === 0" class="px-24">
         <ElForm
           ref="formRef"
-          :model="formValue"
+          :model="form"
           label-width="auto"
           :rules="rules"
           size="default"
@@ -44,14 +44,14 @@
         >
           <ElFormItem label="模板名称" prop="name">
             <ElInput
-              v-model="formValue.name"
+              v-model="form.name"
               placeholder="请输入模板名称"
               clearable
             />
           </ElFormItem>
           <ElFormItem label="模板位置" prop="location">
             <ElTreeSelect
-              v-model="formValue.location"
+              v-model="form.location"
               :data="select.locations"
               :props="{label : 'name'}"
               check-strictly
@@ -59,29 +59,29 @@
               placeholder="选择位置" clearable filterable></ElTreeSelect>
           </ElFormItem>
           <ElFormItem label="绑定WBS" prop="wbsGroup">
-            <ElSelect v-model="formValue.wbsGroup" placeholder="选择WBS" clearable filterable>
+            <ElSelect v-model="form.wbsGroup" placeholder="选择WBS" clearable filterable>
               <ElOption v-for="item in select.wbsGroup" :key="item.label" :label="item.label" :value="item.value" />
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="权限设置" required>
-            <ElRadioGroup v-model="formValue.setting">
+            <ElRadioGroup v-model="form.setting">
               <ElRadio label="公开" value="public"/>
               <ElRadio label="私有" value="privite"/>
             </ElRadioGroup>
           </ElFormItem>
           <ElFormItem label="添加描述" prop="desc">
             <ElInput
-              v-model="formValue.desc"
+              v-model="form.desc"
               type="textarea"
               placeholder="请输入描述内容"
               size="default"
               clearable
-              rows="3"
+              :rows="3"
             />
           </ElFormItem>
           <ElFormItem label="创建模板人" prop="modifyUser">
             <ElInput
-              v-model="formValue.modifyUser"
+              v-model="form.modifyUser"
               placeholder="输入创建人名称"
             />
           </ElFormItem>
@@ -123,14 +123,14 @@
                 <template v-if="row.value === 'template_publishDate'">
                   <ElDatePicker
                     :ref="setRef"
-                    v-model="formValue[row.value]"
+                    v-model="form[row.value]"
                     value-format="YYYY-MM-DD"
                     @blur="row.isEdit = false"
                   ></ElDatePicker>
                 </template>
                 <template v-else-if="row.value === 'useable'">
                   <ElSelect
-                    :ref="setRef" v-model="formValue[row.value]" @blur="row.isEdit = false"
+                    :ref="setRef" v-model="form[row.value]" @blur="row.isEdit = false"
                   >
                     <ElOption
                       v-for="item in select.useable"
@@ -140,11 +140,11 @@
                     />
                   </ElSelect>
                 </template>
-                <ElInput :ref="setRef" v-model="formValue[row.value]" placeholder="输入元数据信息" clearable
+                <ElInput :ref="setRef" v-model="form[row.value]" placeholder="输入元数据信息" clearable
                          @blur="row.isEdit = false" v-else/>
               </div>
               <div v-else class="edit-trigger" @click="row.isEdit = true">
-                <span v-if="formValue[row.value]">{{ formValue[row.value] }}</span>
+                <span v-if="form[row.value]">{{ form[row.value] }}</span>
                 <span v-else class="placeholder">请输入</span>
               </div>
             </template>
@@ -248,16 +248,17 @@ const loading = ref<boolean>(false)
 
 const active = ref<number>(0)
 
-const formValue: any = reactive({
+const initForm = {
   name: '',
   location: '',
   wbsGroup: '',
   setting: 'privite',
   desc: '',
   modifyUser: ''
-})
+}
+const form: any = ref(initForm)
 
-const rules = ref<FormRules<typeof formValue>>({
+const rules = ref<FormRules<typeof form>>({
   name: [{required: true, trigger: 'change', message: '必填'}],
   location: [{required: true, trigger: 'change', message: '必填'}],
   wbsGroup: [{required: true, trigger: 'change', message: '必填'}],
@@ -417,10 +418,10 @@ const handleFinish = () => {
 
 const submitForm = async () => {
   //元数据就扔 template 里面好了~~~
-  const {modifyUser, name,location,wbsGroup,desc} = unref(formValue)
+  const {modifyUser, name,location,wbsGroup,desc} = unref(form)
   const detail: any = {desc}
   for (const one of originData) {
-    detail[one.value] = formValue[one.value] ? formValue[one.value] : ''
+    detail[one.value] = unref(form)[one.value] || ''
   }
   const addOptions: any = {
     branchId: store.modelId,
@@ -435,9 +436,11 @@ const submitForm = async () => {
   const res: any = await addTemplate(addOptions)
   if (res.code === 200) {
     const id = res?.msg.split(':')[1].trim()
+    store.wbsGroup = wbsGroup
     store.templateId = id
     store.templateSelect = {id}
     active.value++
+    await store.getWbsById(wbsGroup)
     await nextTick(async () => {
       await templateModelEntityTreeRef.value.getList()
     })
@@ -454,13 +457,16 @@ emit.on(MessageType.SHOW_TEMPLATE_DIALOG_0, () => {
 
 emit.on(MessageType.SHOW_META_DIALOG, () => {
   active.value = 1
-  // store.templateSelect 回写到 formValue 里面
+  // store.templateSelect 回写到 form 里面
   if (store.templateSelect?.detail) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     const detailObj = JSON.parse(store.templateSelect.detail)
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     for (const key of Object.keys(detailObj)) {
-      formValue[key] = detailObj[key]
+      form.value = {
+        ...unref(form),
+        [key] : detailObj[key]
+      }
     }
   }
 })
@@ -492,6 +498,10 @@ const handleSave = async (active : any) => {
 }
 
 const handleResetForm = () => {
+  form.value = {
+    ...unref(form),
+    ...initForm
+  }
   formRef.value?.resetFields()
 }
 
@@ -505,7 +515,7 @@ const handleEditMeta = async () => {
   const {templateSelect: {id,modifyUser}, modelId: branchId} = store as any
   const descObj: any = {}
   for (const one of originData) {
-    descObj[one.value] = formValue[one.value] ? formValue[one.value] : ''
+    descObj[one.value] = unref(form)[one.value] || ''
   }
   const editOptions : any = {
     id,
@@ -553,25 +563,16 @@ const handleGetTemplateLocation = () => {
   }
 }
 
-const getWbsTree = async () => {
-  const wbsTree = await store.getAllElementWbsHandle()
-  const wbs = listToTreeWith(wbsTree)
-  select.value = {
-    ...unref(select),
-    wbs
-  }
-}
-
 const getWbsGroup = async () => {
-  const {success,data} = await fetchService.get('/sp/backend/getAllWbsGroups.do') as any
+  const {success,data} = await fetchService.get('/sp/backend/getAllWbs.do') as any
   if(success) {
     select.value = {
       ...unref(select),
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      wbsGroup : [...new Set((data ?? [])?.filter(Boolean))]?.map((wbsGroupName : any) => {
+      wbsGroup : data.map((item : any) => {
         return {
-          value : wbsGroupName,
-          label : wbsGroupName
+          value : item.id,
+          label : item.wbsName
         }
       })
     }
@@ -580,7 +581,6 @@ const getWbsGroup = async () => {
 
 onMounted(() => {
   tableData.value = originData
-  getWbsTree()
   getWbsGroup()
 })
 

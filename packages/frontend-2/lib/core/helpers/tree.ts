@@ -74,13 +74,33 @@ export const listToTreeWith = (data : any) => {
   return res
 }
 
+export function listToTreeChangeLevelElement <T = any>(list: any[], config: Partial<TreeHelperConfig> = {}): T[] {
+  const conf = getConfig(config) as TreeHelperConfig;
+  const nodeMap = new Map();
+  const result: T[] = [];
+  const { id, children, pid } = conf;
+  for (const node of list) {
+    node[children] = node[children] || [];
+    nodeMap.set(node[id], node);
+  }
+  for (const node of list) {
+    const parent = nodeMap.get(node[pid]);
+    if(parent) {
+      parent[children].push(node)
+    }else{
+      result.push(node)
+    }
+    //(parent ? parent[children] : result).push(node);
+  }
+  debugger;
+  return result;
+}
 
 export function listToTree<T = any>(list: any[], config: Partial<TreeHelperConfig> = {}): T[] {
   const conf = getConfig(config) as TreeHelperConfig;
   const nodeMap = new Map();
   const result: T[] = [];
   const { id, children, pid } = conf;
-
   for (const node of list) {
     node[children] = node[children] || [];
     nodeMap.set(node[id], node);
