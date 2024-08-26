@@ -188,26 +188,26 @@ export class SelectionExtension extends Extension {
       return
     }
 
-    // let selectNode = selection.hits[0].node
-    // const hideNodes = this.getNodesByIds(this.hideObjectList)
+    let selectNode = selection.hits[0].node
+    const hideNodes = this.getNodesByIds(this.hideObjectList)
 
-    // const _res = hideNodes.find((item) => {
-    //   return item.model.id === selectNode?.model?.id
-    // })
+    const _res = hideNodes.find((item) => {
+      return item.model.id === selectNode?.model?.id
+    })
 
-    // if (_res)
-    //   selectNode = selection.hits.find((item) => {
-    //     return item.node.model.id !== selection.hits[0].node.model.id
-    //   })?.node
-    // if (!selectNode) {
-    //   this.selectedNodes = []
-    //   return
-    // }
-    // if (selection.multiple) {
-    //   this.selectedNodes.push(selectNode)
-    // } else {
-    //   this.selectedNodes = [selectNode]
-    // }
+    if (_res)
+      selectNode = selection.hits.find((item) => {
+        return item.node.model.id !== selection.hits[0].node.model.id
+      })?.node
+    if (!selectNode) {
+      this.selectedNodes = []
+      return
+    }
+    if (selection.multiple) {
+      this.selectedNodes.push(selectNode)
+    } else {
+      this.selectedNodes = [selectNode]
+    }
     // //修改父子节点关联逻辑
     // if (!selection.multiple && selectNode.hasChildren()) {
     //   const nodes = []
@@ -231,25 +231,60 @@ export class SelectionExtension extends Extension {
     //   }
     // }
 
-    let selectNode = selection.hits[0].node
-    const hideNodes = this.getNodesByIds(this.hideObjectList)
+    // let selectNode = selection.hits[0].node
+    // const hideNodes = this.getNodesByIds(this.hideObjectList)
 
-    const _res = hideNodes.find((item) => {
-      return item.model.id === selectNode?.model?.id
-    })
+    // const _res = hideNodes.find((item) => {
+    //   return item.model.id === selectNode?.model?.id
+    // })
 
-    if (_res)
-      selectNode = selection.hits.find((item) => {
-        return item.node.model.id !== selection.hits[0].node.model.id
-      })?.node
-    if (!selectNode) {
-      this.selectedNodes = []
-      return
-    }
-    if (selection.multiple) {
-      this.selectedNodes.push(selectNode)
-    } else {
-      this.selectedNodes = [selectNode]
+    // if (_res)
+    //   selectNode = selection.hits.find((item) => {
+    //     return item.node.model.id !== selection.hits[0].node.model.id
+    //   })?.node
+    // if (!selectNode) {
+    //   this.selectedNodes = []
+    //   return
+    // }
+    // if (selection.multiple) {
+    //   this.selectedNodes.push(selectNode)
+    // } else {
+    //   this.selectedNodes = [selectNode]
+    // }
+
+    //修改父子节点关联逻辑
+    if (!selection.multiple && selectNode.hasChildren()) {
+      const nodes = []
+      selectNode.walk((snodes: TreeNode) => {
+        if (snodes.model.renderView?.speckleType === SpeckleType.Mesh) {
+          const rv: NodeRenderView = snodes.model.renderView
+          if (rv && rv.aabb) {
+            const moves = rv.aabb.clone()
+            if (rv.movePosition) {
+              moves.min.add(rv.movePosition)
+              moves.max.add(rv.movePosition)
+              if (moves.distanceToPoint(selection.hits[0].point) < 0.1) {
+                nodes.push(snodes)
+              }
+            } else {
+              if (moves.distanceToPoint(selection.hits[0].point) < 0.1) {
+                nodes.push(snodes)
+              }
+            }
+          }
+          // if (rv && rv.aabb && rv.aabb.distanceToPoint(selection.hits[0].point) < 0.1) {
+          //   nodes.push(snodes)
+          // }
+        }
+        return true
+      })
+      console.log('meshNodes:')
+      console.log(nodes)
+      if (nodes.length === 0) {
+        this.selectedNodes = [selectNode.children[0]]
+      } else {
+        this.selectedNodes = nodes
+      }
     }
 
     const rvsNodes = this.viewer

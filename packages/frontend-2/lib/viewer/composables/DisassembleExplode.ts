@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-08-09 14:07:49
- * @lastTime : 2024-08-23 11:06:23
+ * @lastTime : 2024-08-26 14:58:35
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/DisassembleExplode.ts
  */
@@ -68,7 +68,10 @@ export class DisassembleExplode extends SelectionExtension {
     this.viewer.selection.clickEventBool = !visible
     this.clickEventBool = visible
 
-    const size = this.viewer.World.worldSize
+    if (!visible) {
+      this.updateGizmo(false)
+      this.resetAllObject()
+    }
   }
 
   public selectObjects(ids: Array<string>, multiSelect = false) {
@@ -178,6 +181,7 @@ export class DisassembleExplode extends SelectionExtension {
     for (const k in this.selectionRvs) {
       box.union(this.selectionRvs[k].aabb)
     }
+
     /** We get the center of the accumulated box */
     const center = box.getCenter(new Vector3())
 
@@ -430,5 +434,9 @@ export class DisassembleExplode extends SelectionExtension {
     this.objClones.clear()
     this.rvsLines.clear()
     this.isDisassemble = false
+
+    this.transformControls.showX = true
+    this.transformControls.showY = true
+    this.transformControls.showZ = true
   }
 }

@@ -1,4 +1,4 @@
-import { Box3 } from 'three'
+import { Box3, Vector3 } from 'three'
 import { GeometryType } from '../batching/Batch'
 import { GeometryData } from '../converter/Geometry'
 import Materials, { DisplayStyle, RenderMaterial } from '../materials/Materials'
@@ -26,6 +26,17 @@ export class NodeRenderView {
   private _guid: string = null
 
   private _aabb: Box3 = null
+  private _movePosition: Vector3 = null
+
+  /**
+   * get _movePosition
+   */
+  public get movePosition() {
+    return this._movePosition
+  }
+  public set movePosition(v: Vector3) {
+    this._movePosition = v
+  }
 
   public get guid() {
     if (!this._guid) {

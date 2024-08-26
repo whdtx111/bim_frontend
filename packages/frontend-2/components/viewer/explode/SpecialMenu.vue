@@ -2,8 +2,8 @@
     <Popover as="div" class="relative z-30">
         <PopoverButton v-slot="{ open }" as="template">
             <ViewerControlsButtonToggle flat secondary :active="open" @click="isOpen = !open">
-                <img v-show="!open" src="~~/assets/images/model/measure1.svg" class="h-4" alt="Projection" />
-                <img v-show="open" src="~~/assets/images/model/measure2.svg" class="h-4" alt="Projection" />
+                <img v-show="!open" src="~~/assets/images/model/disassemble1.svg" class="h-4" alt="Projection" />
+                <img v-show="open" src="~~/assets/images/model/disassemble2.svg" class="h-4" alt="Projection" />
             </ViewerControlsButtonToggle>
         </PopoverButton>
         <Transition enter-active-class="transform ease-out duration-300 transition"
