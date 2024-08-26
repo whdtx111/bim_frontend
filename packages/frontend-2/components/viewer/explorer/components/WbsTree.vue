@@ -6,31 +6,32 @@
         <ElOption v-for="({id,name}) in select.templateList" :key="id" :value="id" :label="name"></ElOption>
       </ElSelect>
     </section>
-    <section>
-      <ElScrollbar>
-        <ElTree
-          ref="treeRef"
-          :data="tree.data"
-          :props="tree.props"
-          highlight-current
-          expand-on-click-node
-          show-checkbox
-          node-key="wbsCode"
-          :filter-node-method="filterNode"
-          :default-expanded-keys="[appStore.wbsGroupCode]"
-          :default-checked-keys="tree.defaultCheckedKeys"
-          @current-change="handleCurrentChange"
-          @check="handleGetCheckedKeys"
-        >
-          <template #default="{ node }">
+    <section class="template-tree">
+      <ElAutoResizer>
+        <template #default="{ height }">
+          <ElTreeV2
+            ref="treeRef"
+            :data="tree.data"
+            :props="tree.props"
+            highlight-current
+            expand-on-click-node
+            show-checkbox
+            :filter-node-method="filterNode"
+            :default-expanded-keys="defaultExpandKeys"
+            :default-checked-keys="defaultCheckedKeys"
+            :height = "height"
+            @current-change="handleCurrentChange"
+            @check="handleGetCheckedKeys"
+          >
+            <template #default="{ node }">
              <span class="custom-tree-node">
               <span v-if="node.data.color" class="color-container">
-                <ElColorPicker v-model="node.data.color"></ElColorPicker>
+                <ElColorPicker v-model="node.data.color" @change = "handleColorChange(node)"></ElColorPicker>
               </span>
               <span class="label-container">
                 <span @dblclick="zoomElement(node)">{{ node.data.wbsName }}</span>
               </span>
-              <span class="button-container">
+              <span class="button-container" v-if = "!node.isLeaf">
                 <button @click.stop="setTreeVisible(node)" class="flex">
                     <img
                       src="~~/assets/images/filter.svg"
@@ -58,9 +59,10 @@
                 </template>
               </span>
             </span>
-          </template>
-        </ElTree>
-      </ElScrollbar>
+            </template>
+          </ElTreeV2>
+        </template>
+      </ElAutoResizer>
     </section>
     <DialogTreeIDialog
       v-model:visible="dialog.visible"
@@ -73,7 +75,7 @@
 </template>
 
 <script lang="ts" setup>
-import {listToTree} from "~/lib/core/helpers/tree";
+import {listToTree, treeToList, listToTreeWithPushElementIdToChild, findNodeAll} from "~/lib/core/helpers/tree";
 import {useAppStore} from "~/lib/core/helpers/pinia";
 import type Node from "element-plus/es/components/tree/src/model/node";
 import {TreeNode} from "~/lib/common/helpers/sceneExplorer";
@@ -114,9 +116,9 @@ const treeRef = ref()
 const tree = ref({
   data: [],
   props: {
-    label: 'wbsName'
+    label: 'wbsName',
+    value : 'wbsCode'
   },
-  defaultCheckedKeys : [],
   templateId : '',
   selectedIds: [],
   currentNode : {},
@@ -144,20 +146,46 @@ watch(() => props?.data.isAddColor, (val : boolean) => {
   handleIsAddColor(val)
 })
 
+const treeList = computed(()=>{
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return treeToList(unref(tree).data)
+})
+const defaultExpandKeys = computed(()=>{
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return [unref(treeList).find((item:any) => item.wbsLv === '0')?.wbsCode]
+})
+const defaultCheckedKeys = computed(()=>{
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return unref(treeList).map((item : any) => item.wbsCode)
+})
+
+const handleGetProjectIdsByElementIds = (elementIds : any) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+ return Object.values(appStore.elementList).filter((item : any) => elementIds.includes(item.label)).map((item:any) => item.objId)
+}
+
+const handleColorChange = (node : any) => {
+  const {isLeaf,key} = node
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  const findAllElementItem = findNodeAll([node],(item : any)=>item.data.elementId)
+  const elementIds = isLeaf ? [key] : findAllElementItem.reduce((acc,cur) => {
+    acc.push(...cur.data.elementId)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return acc
+  },[])
+  const projectIds = handleGetProjectIdsByElementIds(elementIds)
+ // instance.selection.changeOpacity(Object.keys(appStore.elementList), 1)
+  instance.selection.setUserObjectColors([
+    { objectIds: projectIds, color: node.data.color, alpha: 1 }
+  ])
+}
+
 const zoomElement = (node: Node) => {
-  if (node.childNodes && node.childNodes.length > 0) {
-    return
-  }
-  const objId = (node.data as TreeNode).objId
-  if (objId) {
-    setSelectionFromObjectIds([objId])
-    instance.zoom([objId])
-    /*else {
-     ElMessage({
-       message: '改元素三维模型中无对应=> objId: ' + objId,
-       type: 'warning'
-     })
-   }*/
+  if(node.isLeaf){
+    const projectIds = handleGetProjectIdsByElementIds([node.label])
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    setSelectionFromObjectIds(projectIds)
+    instance.zoom(projectIds)
   }
 }
 
@@ -208,7 +236,6 @@ const handleCurrentChange = (data,node) => {
 const handleGetCheckedKeys = (_,checked: any) => {
   debugger;
   const {checkedKeys} = checked
-  const {defaultCheckedKeys} = unref(tree)
   const hiddenWbsCode = cloneDeep((defaultCheckedKeys).filter((key : any) => !checkedKeys.includes(key)))
   hiddenObjectIds.value = getBothArrays(
     setAllobjId.value,
@@ -256,16 +283,19 @@ const handleGetWbsTree = async () => {
   tree.value = {
     ...unref(tree),
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    data: listToTree(wbsTree),
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    defaultCheckedKeys : wbsTree.map((item:any) => item.wbsCode)
+    data: listToTreeWithPushElementIdToChild(wbsTree),
   }
+  await nextTick(() => {
+    treeRef.value.setExpandedKeys(unref(defaultExpandKeys))
+  })
 }
 
-const handleTemplateChange = () => {
+const handleTemplateChange = async () => {
   const {templateId} = unref(tree)
   appStore.templateId = templateId;
-  handleGetWbsTree()
+  //获取所有关联过的wbs
+  await appStore.getAllElementWbs()
+  await handleGetWbsTree()
 }
 
 const handleGetTemplate = async () => {
@@ -288,7 +318,10 @@ const handleGetTemplate = async () => {
     }
     appStore.templateId = templateId;
     appStore.wbsGroup = wbsGroup
+    //获取所有关联过的wbs
+    await appStore.getAllElementWbs()
     await appStore.getElementTree()
+    //得到 wbsCode 给树默认展开第一级
     await appStore.getWbsById(wbsGroup)
     await handleGetWbsTree()
   }
@@ -317,7 +350,9 @@ onMounted(() => {
       padding-right: 16px;
     }
   }
-
+  .template-tree{
+    height : calc(100vh - 333px);
+  }
   .custom-tree-node {
     width: 100%;
     display: flex;

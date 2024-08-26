@@ -16,12 +16,121 @@ export const useAppStore = defineStore('SMART_LINKS', {
       wbsCode: '',
       wbsGroup : '',
       wbsGroupCode : '',
+      //关联过的wbs
+      wbsAllRelated : [],
+      elementList : {},
       elementTree : [],
       wbsTree : [],
       projectInfo : {},
       modelInfo : {},
       dict : [],
       dictSelect : {},
+      metaData : [
+        {
+          notion: '模板元数据',
+          name: '模板名称',
+          value: 'template_name',
+          range: '/',
+          type: '字符串',
+          unit: '/'
+        },
+        {
+          notion: '模板元数据',
+          name: '模板类型',
+          value: 'template_type',
+          range: '数据交换模板',
+          type: '枚举',
+          unit: '/'
+        },
+        {
+          notion: '模板元数据',
+          name: '模板版本',
+          value: 'template_version',
+          range: 'V1-',
+          type: '字符串',
+          unit: '/'
+        },
+        {
+          notion: '模板元数据',
+          name: '批准单位',
+          value: 'template_unit',
+          range: '/',
+          type: '字符串',
+          unit: '/'
+        },
+        {
+          notion: '模板元数据',
+          name: '发布时间',
+          value: 'template_publishDate',
+          range: '时间范围',
+          type: '时间',
+          unit: '年月日'
+        },
+        {
+          notion: '模板元数据',
+          name: '类别描述',
+          value: 'type_desc',
+          range: '/',
+          type: '字符串',
+          unit: '/'
+        },
+        {
+          notion: '模板元数据',
+          name: '类型系统',
+          value: 'type_system',
+          range: '/',
+          type: '字符串',
+          unit: '/'
+        },
+        {
+          notion: '模板元数据',
+          name: '类型',
+          value: 'type',
+          range: '/',
+          type: '字符串',
+          unit: '/'
+        },
+        {
+          notion: '模板元数据',
+          name: '是否能使用',
+          value: 'useable',
+          range: '/',
+          type: '枚举',
+          unit: '/'
+        },
+        {
+          notion: '模板元数据',
+          name: '模板提供者',
+          value: 'template_provider',
+          range: '/',
+          type: '字符串',
+          unit: '/'
+        },
+        {
+          notion: '模板元数据',
+          name: '模板提供者联系方式',
+          value: 'provider_contact',
+          range: '/',
+          type: '字符串',
+          unit: '/'
+        },
+        {
+          notion: '模板元数据',
+          name: '模板管理者',
+          value: 'template_manager',
+          range: '/',
+          type: '字符串',
+          unit: '/'
+        },
+        {
+          notion: '模板元数据',
+          name: 'CN-IFC信息',
+          value: 'cn-ifc_info',
+          range: '/',
+          type: '字符串',
+          unit: '/'
+        }
+      ]
     }
   },
   getters: {
@@ -79,6 +188,7 @@ export const useAppStore = defineStore('SMART_LINKS', {
       }
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
+      this.elementList = elementList
       this.elementTree = items
       return items
     },
@@ -131,10 +241,12 @@ export const useAppStore = defineStore('SMART_LINKS', {
       return await fetchService.get('/sp/backend/getAllWbsParametersByWbsId.do',{wbsId})
     },
     async getAllElementWbs(){
-     return await fetchService.get('/sp/library/getAllElementWbs.do', {
+     const result = await fetchService.get('/sp/library/getAllElementWbs.do', {
         branchId: this.modelId,
         tempId: this.templateId
       })
+      this.wbsAllRelated = result?.data ?? []
+      return result
     },
     async handleGetAllDict(){
       const {success, data} = await fetchService.get('/sp/library/getAllLibrary.do') as any
@@ -151,24 +263,38 @@ export const useAppStore = defineStore('SMART_LINKS', {
         parameterType: 'parameterType',
         lod: 'lod',
         parameters: 'parameters',
-        revitParameters: 'revitParameters',
+        revitParameters: 'revitParametersEn',
         category: 'category',
         tag : 'tag'
       }
+
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       Object.keys(selectDictMap).forEach(key => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument,@typescript-eslint/no-unsafe-return
-        const targetList = [...new Set(this.dict?.map((item: any) => item[selectDictMap[key]]))]
-        const selectOption = targetList.map((item: any) => {
-          return {
-            value: item,
-            label: item
+        const dictMap = this.dict.reduce((acc: any ,cur:any)=>{
+          if(acc[key]) { //移除空值
+            const isExist = acc[key].some((item : any) => item.label === cur[key]) // 不存在当前值
+            if(cur[key] && !isExist){
+              acc[key].push({label : cur[key],value : cur[selectDictMap[key]]})
+            }
+          }else {
+            if(cur[key]){     //移除空值
+              acc[key] = [
+                {label : cur[key],value : cur[selectDictMap[key]]}
+              ]
+            }
           }
-        })
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+          return acc
+        },{})
         // eslint-disable-next-line @typescript-eslint/ban-ts-comment
         // @ts-ignore
-        this.dictSelect[key] = selectOption
+        this.dictSelect = {
+          ...this.dictSelect,
+          ...dictMap
+        }
       })
+      console.log('this.dictSelect ',this.dictSelect )
     },
   }
 })

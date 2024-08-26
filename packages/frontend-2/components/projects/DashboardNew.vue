@@ -1,5 +1,5 @@
 <template>
-  <div class="h-full">
+  <div class="h-full my-4 px-10 pb-20 mt-20">
     <Portal to="primary-actions"></Portal>
     <div
       class="w-[calc(100vw-8px)] ml-[calc(50%-50vw+4px)] mr-[calc(50%-50vw+4px)] -mt-6 mb-10 rounded-b-xl bg-foundation transition shadow-md hover:shadow-xl divide-y divide-outline-3"

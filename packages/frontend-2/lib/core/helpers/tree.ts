@@ -1,3 +1,8 @@
+import {MathUtils} from "three";
+import {useAppStore} from "~/lib/core/helpers/pinia";
+import app from "@imengyu/vue3-context-menu/examples/App.vue";
+const appStore = useAppStore()
+
 interface TreeHelperConfig {
   id: string;
   children: string;
@@ -14,65 +19,6 @@ const DEFAULT_CONFIG: TreeHelperConfig = {
 // 获取配置。  Object.assign 从一个或多个源对象复制到目标对象
 const getConfig = (config: Partial<TreeHelperConfig>) => Object.assign({}, DEFAULT_CONFIG, config);
 
-export const listToTreeWith = (data : any) => {
-  const res: any = []
-  let wbsLvOne = [],
-    wbsLvTwo = [],
-    wbsLvThree = [],
-    wbsLvFour = []
-  wbsLvOne = data.filter((item: any) => item.wbsLv === 1)
-  wbsLvTwo = data.filter((item: any) => item.wbsLv === 2)
-  wbsLvThree = data.filter((item: any) => item.wbsLv === 3)
-  wbsLvFour = data.filter((item: any) => item.wbsLv === 4)
-
-  for (let i = 0; i < wbsLvFour.length; ++i) {
-    const four = wbsLvFour[i]
-    for (let j = 0; j < wbsLvThree.length; ++j) {
-      const three = wbsLvThree[j]
-      if (four.wbsCode.includes(three.wbsCode)) {
-        if (three.children) {
-          wbsLvThree[j].children.push(four)
-        } else {
-          wbsLvThree[j].children = [four]
-        }
-        break
-      }
-    }
-  }
-
-  for (let i = 0; i < wbsLvThree.length; ++i) {
-    const three = wbsLvThree[i]
-    for (let j = 0; j < wbsLvTwo.length; ++j) {
-      const two = wbsLvTwo[j]
-      if (three.wbsCode.includes(two.wbsCode)) {
-        if (two.children) {
-          wbsLvTwo[j].children.push(three)
-        } else {
-          wbsLvTwo[j].children = [three]
-        }
-        break
-      }
-    }
-  }
-
-  for (let i = 0; i < wbsLvTwo.length; ++i) {
-    const two = wbsLvTwo[i]
-    for (let j = 0; j < wbsLvOne.length; ++j) {
-      const one = wbsLvOne[j]
-      if (two.wbsCode.includes(one.wbsCode)) {
-        if (one.children) {
-          wbsLvOne[j].children.push(two)
-        } else {
-          wbsLvOne[j].children = [two]
-        }
-        break
-      }
-    }
-  }
-  res.push({ wbsName: '长沙涌北闸', id: 0, wbsCode : 0, children: wbsLvOne })
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return res
-}
 
 export function listToTreeChangeLevelElement <T = any>(list: any[], config: Partial<TreeHelperConfig> = {}): T[] {
   const conf = getConfig(config) as TreeHelperConfig;
@@ -85,14 +31,72 @@ export function listToTreeChangeLevelElement <T = any>(list: any[], config: Part
   }
   for (const node of list) {
     const parent = nodeMap.get(node[pid]);
+    (parent ? parent[children] : result).push(node);
+  }
+  return result;
+}
+
+export function listToTreeWithPushElementIdToChild  <T = any>(list: any[], config: Partial<TreeHelperConfig> = {}): T[]{
+  const conf = getConfig(config) as TreeHelperConfig;
+  const nodeMap = new Map();
+  const result: T[] = [];
+  const { id, children, pid } = conf;
+  const wbsAllRelatedElementIdList = appStore.wbsAllRelated.reduce((acc : any,cur: any) => {
+    acc.push(...cur.elementId)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return acc
+  },[])
+  const allElementIdList = Object.values(appStore.elementList)?.map((item:any) => item.label)
+  const unRelatedElementIdList = allElementIdList.filter((id : string) => !wbsAllRelatedElementIdList.includes(id))
+  const generateUnRelatedElementIdToList = () => {
+    const uuidParent = MathUtils.generateUUID()
+    return {
+      id : uuidParent,
+      pid : list.find((item:any) => item.wbsLv === '0')?.id,
+      wbsCode : uuidParent,
+      wbsName : '未关联',
+      children : [
+        ...unRelatedElementIdList.map((elementId : string) => {
+          const uuid = MathUtils.generateUUID()
+          return {
+            id : uuid,
+            pid : uuidParent,
+            wbsCode : uuid,
+            wbsName : elementId
+          }
+        })
+      ]
+    }
+  }
+  //加入到 list 末级
+  list.push(generateUnRelatedElementIdToList())
+
+  for (const node of list) {
+    if(node.elementId?.length){
+      node.children = [
+        ...node.elementId.map((elementId : string) => {
+          const uuid = MathUtils.generateUUID()
+          return {
+            id : uuid,
+            pid : node.id,
+            wbsCode : uuid,
+            wbsName : elementId
+          }
+        })
+      ]
+    }
+    node[children] = node[children] || [];
+    nodeMap.set(node[id], node);
+  }
+  for (const node of list) {
+    const parent = nodeMap.get(node[pid]);
+    console.log('parent',parent)
     if(parent) {
       parent[children].push(node)
-    }else{
+    }else {
       result.push(node)
     }
-    //(parent ? parent[children] : result).push(node);
   }
-  debugger;
   return result;
 }
 

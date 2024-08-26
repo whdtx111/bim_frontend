@@ -56,13 +56,11 @@
 <script setup lang="ts">
 import type {VNode, VNodeProps} from 'vue'
 import {TtreeItem} from '~~/lib/common/helpers/sceneExplorer'
-import {
-  getObjParameterList,
-  getObjParameterListWithBff
-} from '~~/lib/auth/services/model'
+import {getObjParameterListWithBff} from '~~/lib/auth/services/model'
 import {isEmpty} from "lodash-es";
 import {FetchService} from "~/lib/server/fetch/service";
 import {useAppStore} from "~/lib/core/helpers/pinia";
+import {treeToList} from "~/lib/core/helpers/tree";
 
 const route = useRoute()
 const tourStage = useTourStageState()
@@ -193,9 +191,11 @@ const confirm = () => {
   loading.value = true
   const headerVOList = tableData.tableHeader
   const selectValue = SelectValue.value
+
   // 过滤后的表头
-  const filterHeader = selectValue.map((item: any) => {
-    return headerVOList.find((item1: any) => item1.value === item)
+  const filterHeader : any = selectValue.map((item: any) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return headerVOList.find((head: any) => head.value === item || head.prop === item)
   })
   tableData.filterHeader = filterHeader
   tourStage.value.isShowTable = true
@@ -208,15 +208,6 @@ watch(category, (val) => {
   }
 })
 
-const handleGetTableColumnByLink = async (wbsCode: string) => {
-  const {librarys, parameters} = await getLinks(wbsCode)
-  const {columns, attributes} = getHeadSetByAttrs({librarys, parameters})
-  return {
-    columns,
-    attributes
-  }
-}
-
 const handleModelPropertyList = async () => {
   loading.value = true
   SelectValue.value = []
@@ -228,7 +219,6 @@ const handleModelPropertyList = async () => {
       streamId: projectId.value
     })
     // const { headerVOList, parameterData } = gpcData.data
-    debugger;
     tableData.tableHeader = headerVOList
     tableData.tableList = parameterData
 
@@ -248,55 +238,33 @@ const handleGetWbsPropertyList = async () => {
     loading.value = true
     SelectValue.value = []
     selectArr.value = []
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    const {attributes, columns} = await handleGetTableColumnByCode(toRaw(unref(treeItem)))
 
-    if (treeItem.isLeaf) {
-      const {wbsCode} = treeItem.data
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      const {attributes, columns} = await handleGetTableColumnByLink(wbsCode)
-      if (attributes) {
-        const link: any = await fetchService.get('/sp/library/getElementWbs.do', {
-          branchId: store.modelId,
-          tempId: store.templateId,
-          wbsCode
-        })
-        const elementIds = link?.data?.elementId || [];
-        const {tableData} = await handleGetTableDataByElements(elementIds, attributes) as any
-        tableData.filterHeader = columns
-        tableData.tableList = tableData;
-      } else {
-        const {attributes, columns} = await handleGetTableColumnByCode(treeItem)
-        const {tableData} = await handleGetTableDataByHeaderProp(attributes)
-        tableData.filterHeader = columns;
-        tableData.tableList = tableData;
-      }
-
-      SelectValue.value = ['family', 'type']
-
+    if (attributes) {
+      const {tableData : tableList} = await handleGetTableDataByHeaderProp(attributes)
+      tableData.tableHeader = columns;
+      tableData.tableList = tableList;
     }
+    data.value = columns.map((item: any) => {
+      return {
+        key: item.prop,
+        label: item.label
+      }
+    })
+    SelectValue.value = ['elementId', 'category','type']
   } finally {
     loading.value = false
   }
 }
 
-const getAllWbsCode = (arr: any, res = []) => {
-  if (Array.isArray(arr)) {
-    for (const item of arr) {
-      if ((!item.children || !item.children.length) && (!item.elements || !item.elements.length)) {
-        res.push(item);
-      }
-      if (item.elements && item.elements.length) {
-        getAllWbsCode(item.elements, res);
-      }
-      if (item.children && item.children.length) {
-        getAllWbsCode(item.children, res);
-      }
-
-    }
-  }
-  return res;
+const getAllWbsCode = (treeItem: any) => {
+  const treeList = treeToList([treeItem])
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return treeList.filter((item: any) => !item.isLeaf).map((item: any) => item.key);
 }
 
-const getLinks = async (wbsCode: string) => {
+const getLink = async (wbsCode: string) => {
   const params = {
     tempId: store.templateId,
     wbsCode
@@ -306,6 +274,16 @@ const getLinks = async (wbsCode: string) => {
     librarys,
     parameters
   }
+}
+
+const getLinks = async (wbsCodes: any) => {
+  const params = {
+    tempId: store.templateId,
+    wbsCodes
+  }
+  const {data} = await fetchService.post('/sp/library/getlinks.do', params) as any
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return data
 }
 
 const getHeadSetByAttrs = ({librarys = [], parameters = []}: any) => {
@@ -335,11 +313,10 @@ const getHeadSetByAttrs = ({librarys = [], parameters = []}: any) => {
 }
 
 const handleGetTableColumnByCode = async (partData: any) => {
-  const allWbsLeaf = getAllWbsCode(partData);
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  const allWbsCode = allWbsLeaf.map((item: any) => item.wbsCode || '');
-  const columnsRaw = await Promise.all(allWbsCode.map((code: string) => getLinks(code)));
 
+  const allWbsCode = getAllWbsCode(partData);
+
+  const columnsRaw = await getLinks(allWbsCode);
   const {librarys, parameters} = columnsRaw.reduce((acc: any, cur: any) => {
     if (isEmpty(acc)) {
       acc = cur

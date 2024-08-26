@@ -87,8 +87,8 @@
             </MineTab>
           </div>
           <div v-show = "activeName === 'first'"  class = "page-template-template">
-            <MineComponentEmptyTemplate v-if = "isCreate"/>
-            <TemplateInfoPreview v-else ref = "infoPreviewRef" @go-wbs-tab = "handleGoWbsGab"/>
+            <MineComponentEmptyTemplate v-show = "isCreate"/>
+            <TemplateInfoPreview v-show = "!isCreate" ref = "infoPreviewRef" @go-wbs-tab = "handleGoWbsGab"/>
           </div>
           <div v-show = "activeName === 'second'" class = "page-template-part">
             <Transition name="fade">
