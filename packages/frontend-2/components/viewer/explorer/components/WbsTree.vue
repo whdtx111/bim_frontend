@@ -78,35 +78,35 @@
 import {listToTree, treeToList, listToTreeWithPushElementIdToChild, findNodeAll} from "~/lib/core/helpers/tree";
 import {useAppStore} from "~/lib/core/helpers/pinia";
 import type Node from "element-plus/es/components/tree/src/model/node";
-import {TreeNode} from "~/lib/common/helpers/sceneExplorer";
-import {useFilterUtilities, useSelectionUtilities} from "~/lib/viewer/composables/ui";
-import {useInjectedViewerState} from "~/lib/viewer/composables/setup";
-import {getTemplateList} from "~/lib/auth/services/template";
-import {cloneDeep, sample} from 'lodash-es'
-import {getAllIds} from "~/lib/viewer/helpers/comments";
+import { TreeNode } from "~/lib/common/helpers/sceneExplorer";
+import { useFilterUtilities, useSelectionUtilities } from "~/lib/viewer/composables/ui";
+import { useInjectedViewerState } from "~/lib/viewer/composables/setup";
+import { getTemplateList } from "~/lib/auth/services/template";
+import { cloneDeep, sample } from 'lodash-es'
+import { getAllIds } from "~/lib/viewer/helpers/comments";
 
-const props : any = defineProps({
-  data : {
-    type : Object
-  }
+const props: any = defineProps({
+    data: {
+        type: Object
+    }
 })
 
 const appStore = useAppStore()
 const route = useRoute()
 
 const {
-  viewer: {instance},
-  ui: {
-    treeData,
-    treeNodeDict,
-    revitData
-  },
+    viewer: { instance },
+    ui: {
+        treeData,
+        treeNodeDict,
+        revitData
+    },
 } = useInjectedViewerState()
-debugger;
-const {setSelectionFromObjectIds} = useSelectionUtilities()
+// debugger;
+const { setSelectionFromObjectIds } = useSelectionUtilities()
 
 const {
-  filters: {isolatedObjectIds, hiddenObjectIds}
+    filters: { isolatedObjectIds, hiddenObjectIds }
 } = useFilterUtilities()
 
 const randomColorList = ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399', '#303133', '#CDD0D6']
@@ -126,24 +126,24 @@ const tree = ref({
 })
 
 const dialog: any = ref({
-  visible: false,
-  resourceID: '',
-  category: '',
-  treeItem: {}
+    visible: false,
+    resourceID: '',
+    category: '',
+    treeItem: {}
 })
 
 const select: any = ref({
-  templateList: []
+    templateList: []
 })
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
 watch(() => props?.data.wbsName, (val) => {
-  treeRef.value?.filter(val)
+    treeRef.value?.filter(val)
 })
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-watch(() => props?.data.isAddColor, (val : boolean) => {
-  handleIsAddColor(val)
+watch(() => props?.data.isAddColor, (val: boolean) => {
+    handleIsAddColor(val)
 })
 
 const treeList = computed(()=>{
@@ -190,51 +190,50 @@ const zoomElement = (node: Node) => {
 }
 
 const setTreeVisible = (node: Node) => {
-  dialog.value = {
-    ...unref(dialog),
-    category: node.label,
-    resourceID: node.data.resourceId,
-    treeItem: node,
-    visible: true
-  }
+    dialog.value = {
+        ...unref(dialog),
+        category: node.label,
+        resourceID: node.data.resourceId,
+        treeItem: node,
+        visible: true
+    }
 }
 
 const setIsolate = () => {
-  // eslint-disable-next-line prefer-const
-  let {selectedIds, isIsolate} = unref(tree)
-  if (selectedIds.length) {
-    if (isIsolate) {
-      isolatedObjectIds.value = []
-    } else {
-      isolatedObjectIds.value = selectedIds
+    // eslint-disable-next-line prefer-const
+    let { selectedIds, isIsolate } = unref(tree)
+    if (selectedIds.length) {
+        if (isIsolate) {
+            isolatedObjectIds.value = []
+        } else {
+            isolatedObjectIds.value = selectedIds
+        }
     }
-  }
-  tree.value = {
-    ...unref(tree),
-    isIsolate: !isIsolate
-  }
+    tree.value = {
+        ...unref(tree),
+        isIsolate: !isIsolate
+    }
 }
 
 const filterNode = (value: string, data: any) => {
-  if (!value) return true
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return data.wbsName.includes(value)
+    if (!value) return true
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return data.wbsName.includes(value)
 }
 
-const getProjectIdByElementId = (elementIds : any ) => {
+const getProjectIdByElementId = (elementIds: any) => {
 
 }
 
-const handleCurrentChange = (data,node) => {
-  tree.value = {
-    ...unref(tree),
-    currentNode : data
-  }
-  getProjectIdByElementId(data.elementId ?? [])
+const handleCurrentChange = (data, node) => {
+    tree.value = {
+        ...unref(tree),
+        currentNode: data
+    }
+    getProjectIdByElementId(data.elementId ?? [])
 }
 
-const handleGetCheckedKeys = (_,checked: any) => {
-  debugger;
+const handleGetCheckedKeys = (_, checked: any) => {
   const {checkedKeys} = checked
   const hiddenWbsCode = cloneDeep((defaultCheckedKeys).filter((key : any) => !checkedKeys.includes(key)))
   hiddenObjectIds.value = getBothArrays(
@@ -244,38 +243,38 @@ const handleGetCheckedKeys = (_,checked: any) => {
 }
 
 const handleIsAddColor = (isAdd: boolean) => {
-  if (isAdd) {
-    handleAddRandomColor(unref(tree).data)
-  } else {
-    handleDeleteRandomColor(unref(tree).data)
-  }
+    if (isAdd) {
+        handleAddRandomColor(unref(tree).data)
+    } else {
+        handleDeleteRandomColor(unref(tree).data)
+    }
 }
 
 const handleDeleteRandomColor = (data: any) => {
-  data.forEach((treeItem: any) => {
-    if (treeItem.children) {
-      delete treeItem.color
-      handleAddRandomColor(treeItem.children)
+    data.forEach((treeItem: any) => {
+        if (treeItem.children) {
+            delete treeItem.color
+            handleAddRandomColor(treeItem.children)
+        }
+        delete treeItem.color
+    })
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    tree.value = {
+        ...unref(tree),
+        data
     }
-    delete treeItem.color
-  })
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  tree.value = {
-    ...unref(tree),
-    data
-  }
 }
 
 const handleAddRandomColor = (data: any) => {
-  data.forEach((treeItem: any) => {
-    if (treeItem.children) {
-      treeItem.color = sample(randomColorList)
-      handleAddRandomColor(treeItem.children)
-    }
-    treeItem.color = sample(randomColorList)
-  })
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return data
+    data.forEach((treeItem: any) => {
+        if (treeItem.children) {
+            treeItem.color = sample(randomColorList)
+            handleAddRandomColor(treeItem.children)
+        }
+        treeItem.color = sample(randomColorList)
+    })
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return data
 }
 
 const handleGetWbsTree = async () => {
@@ -335,8 +334,8 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .template {
-  &-select {
-    display: flex;
+    &-select {
+        display: flex;
 
     .text {
       font-size: 14px;
@@ -359,36 +358,44 @@ onMounted(() => {
     align-items: center;
     position: relative; /* 添加相对定位 */
 
-    :deep .color-container {
-      .el-color-picker {
-        &__trigger {
-          border: none;
+        :deep .color-container {
+            .el-color-picker {
+                &__trigger {
+                    border: none;
 
-          .el-color-picker__icon {
-            display: none;
-          }
+                    .el-color-picker__icon {
+                        display: none;
+                    }
+                }
+            }
         }
-      }
-    }
 
-    .label-container {
-      flex: 1;
-      overflow: hidden; /* 超出部分隐藏 */
-      white-space: nowrap; /* 防止文字换行 */
-      text-overflow: ellipsis; /* 超出显示省略号 */
-      position: relative; /* 添加相对定位 */
-      z-index: 1; /* 提高层级，确保文字在上方 */
-      padding-right: 4px;
-      width: 100px;
-    }
+        .label-container {
+            flex: 1;
+            overflow: hidden;
+            /* 超出部分隐藏 */
+            white-space: nowrap;
+            /* 防止文字换行 */
+            text-overflow: ellipsis;
+            /* 超出显示省略号 */
+            position: relative;
+            /* 添加相对定位 */
+            z-index: 1;
+            /* 提高层级，确保文字在上方 */
+            padding-right: 4px;
+            width: 100px;
+        }
 
-    .button-container {
-      margin-top: 4px;
-      margin-left: auto; /* 靠右对齐 */
-      position: relative; /* 添加相对定位 */
-      z-index: 2; /* 提高层级，确保按钮在上方 */
-      display: flex;
+        .button-container {
+            margin-top: 4px;
+            margin-left: auto;
+            /* 靠右对齐 */
+            position: relative;
+            /* 添加相对定位 */
+            z-index: 2;
+            /* 提高层级，确保按钮在上方 */
+            display: flex;
+        }
     }
-  }
 }
 </style>

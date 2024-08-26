@@ -1,0 +1,433 @@
+<template>
+  <div class="ebs-content">
+    <div class="header">
+      <div class="back" @click="goBack">
+        <ElIcon><Back /></ElIcon>
+        <label>{{ `单位工程名称：${ebsItem.ebsName}` }}</label>
+      </div>
+      <div class="ebs-detail">
+        <div class="detail">
+          <span v-for="item in detailKeys" style="margin-right: 12px">
+            {{ `${item.label}：${ebsItem[item.key as keyof EbsItem] || '/'}` }}
+          </span>
+        </div>
+        <div class="operation" v-if="editMode">
+          <ElButton icon="Document" @click="exportRules" size="default">导出</ElButton>
+          <ElButton icon="Operation" @click="mapping" size="default">
+            字段关系映射
+          </ElButton>
+          <ElButton icon="check" @click="publish" type="primary" size="default">
+            发布
+          </ElButton>
+        </div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="operation" v-if="editMode">
+        <ElButton @click="addItem" icon="CirclePlus" size="default">新增</ElButton>
+        <ElButton
+          @click="addChildrenItem"
+          icon="CirclePlus"
+          size="default"
+          :disabled="!currentRow || !currentRow.id"
+        >
+          下级新增
+        </ElButton>
+      </div>
+      <ElTable
+        :data="tableData"
+        @current-change="handleCurrentChange"
+        highlight-current-row
+        size="default"
+        row-key="id"
+        default-expand-all
+      >
+        <template #empty="scope" v-if="editMode">
+          <ElEmpty detail="还没有EBS字典数据">
+            <ElButton icon="CirclePlus" size="default" @click="addItem">
+              手动创建
+            </ElButton>
+            <ElButton icon="Document" size="default" type="primary" @click="openUpload">
+              导入Excel文件
+            </ElButton>
+          </ElEmpty>
+        </template>
+        <ElTableColumn label="编码" width="360">
+          <template #default="scope">
+            <ElInput
+              v-model="scope.row.ebsCode"
+              @blur="publishOrUpdateRow(scope.row)"
+              v-if="editMode"
+              size="default"
+              style="width: 180px"
+              maxlength="30"
+            ></ElInput>
+            <span v-else>{{ scope.row.ebsCode }}</span>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn label="名称">
+          <template #default="scope">
+            <ElInput
+              v-model="scope.row.ebsName"
+              @blur="publishOrUpdateRow(scope.row)"
+              size="default"
+              v-if="editMode"
+            ></ElInput>
+            <span v-else>{{ scope.row.ebsName }}</span>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn label="层级">
+          <template #default="scope">
+            {{ scope.row.ebsLv }}
+          </template>
+        </ElTableColumn>
+        <ElTableColumn label="描述">
+          <template #default="scope">
+            <ElInput
+              v-model="scope.row.detail"
+              @blur="publishOrUpdateRow(scope.row)"
+              size="default"
+              v-if="editMode"
+            ></ElInput>
+            <span v-else>{{ scope.row.detail }}</span>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn label="状态" prop="ebsStatus">
+          <template #default="scope">
+            <ElTag :type="scope.row.ebsStatus === 1 ? 'primary' : 'info'">
+              {{ scope.row.ebsStatus === 1 ? '已发布' : '待发布' }}
+            </ElTag>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn label="操作">
+          <template #default="scope">
+            <ElPopconfirm
+              width="220"
+              confirm-button-text="确认"
+              cancel-button-text="取消"
+              icon="InfoFilled"
+              icon-color="#626AEF"
+              title="是否确认删除？"
+              @confirm="deleteRule(scope.row)"
+            >
+              >
+              <template #reference>
+                <ElButton primary type="danger" link>删除</ElButton>
+              </template>
+            </ElPopconfirm>
+          </template>
+        </ElTableColumn>
+      </ElTable>
+    </div>
+    <ClientOnly>
+      <ElDialog v-model="uploadVisible" title="导入Excel文件" width="800">
+        <div class="upload-content">
+          <h4>1.下载模板</h4>
+          <label>在本地文件中，按照模板提示完善模版数据信息</label>
+          <br />
+          <h4>2.上传填写完的Excel模版</h4>
+          <ElUpload
+            class="upload-demo"
+            ref="uploadRef"
+            :auto-upload="false"
+            drag
+            :limit="1"
+            accept=".xls, .xlsx,"
+            :http-request="handleFilesChange"
+          >
+            <ElIcon class="el-icon--upload"><UploadFilled /></ElIcon>
+            <div class="el-upload__text">
+              点击
+              <em>上传</em>
+              或拖拽文件到此区域上传
+            </div>
+            <br />
+            <span>支持XLS、XLSX格式，仅可上传 1 个文件</span>
+          </ElUpload>
+        </div>
+        <template #footer>
+          <div class="dialog-footer">
+            <ElButton @click="uploadVisible = false" size="default">取消</ElButton>
+            <ElButton type="primary" @click="uploadExcel" size="default">导入</ElButton>
+          </div>
+        </template>
+      </ElDialog>
+    </ClientOnly>
+    <DictMappingCatogory :dictId="ebsId" type="ebs" ref="mappingRef" />
+  </div>
+</template>
+<script setup lang="ts">
+import {
+  ElPageHeader,
+  ElButton,
+  ElTableColumn,
+  ElTable,
+  ElTag,
+  ElDivider,
+  ElEmpty,
+  ElUpload,
+  ElIcon,
+  ElPopconfirm
+} from 'element-plus'
+import {
+  getEbsDetail,
+  addEbsRuleItem,
+  updateEbsRuleItem,
+  getEbsRules,
+  deleteEbsRuleById,
+  publishByEbsId
+} from '~~/lib/auth/services/ebs'
+import type { EbsItem } from '~~/lib/auth/services/ebs'
+import { exportExcel } from '~~/components/Mine/excel'
+
+import { EbsTypeList } from '~~/pages/resourceSpace/enum'
+import { useActiveUser } from '~~/lib/auth/composables/activeUser'
+import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
+import type { UploadInstance } from 'element-plus'
+
+const uploadRef = ref<UploadInstance>()
+const uploadExcel = () => {
+  uploadRef.value?.submit()
+}
+interface rule {
+  pid: string
+  ebsId: string
+  ebsCode: string
+  ebsName: string
+  ebsLv: number | string
+  detail: string
+  ebsStatus: 0 | 1
+  children?: Array<rule>
+  id?: string
+  catogory?: Array<string>
+}
+const { activeUser } = useActiveUser()
+const mappingRef = ref()
+
+const route = useRoute()
+const router = useRouter()
+let currentRow = ref()
+const editMode = ref<boolean>(false)
+const tableData = ref<Array<rule>>([])
+const ebsId = computed(() => route.params.id as string)
+const ebsItem = reactive<EbsItem>({
+  ebsName: '',
+  ebsCode: '',
+  type: '',
+  auth: '',
+  ebsStatus: 0,
+  source: '',
+  modifyUser: '',
+  detail: ''
+})
+const goBack = () => {
+  router.replace('/resourceSpace/ebsDict/ebs')
+}
+const uploadVisible = ref<boolean>(false)
+const exportRules = async () => {
+  const columns = [
+    { header: 'EBS分解编码', key: 'ebsCode' },
+    { header: '层级', key: 'ebsLv' },
+    { header: '名称', key: 'ebsName' },
+    { header: '描述', key: 'detail' }
+  ]
+  const file = await exportExcel(columns, treeToList(tableData.value))
+  const url = URL.createObjectURL(file)
+  const aLink = document.createElement('a')
+  aLink.setAttribute('download', ebsItem.ebsName + '.xlsx')
+  aLink.setAttribute('href', url)
+  document.body.appendChild(aLink)
+  aLink.click()
+  document.body.removeChild(aLink)
+  URL.revokeObjectURL(url)
+}
+const mapping = () => {
+  mappingRef.value.open()
+}
+const handleCurrentChange = (val: rule | undefined) => {
+  currentRow.value = val
+}
+const publish = async () => {
+  const res = await publishByEbsId(ebsId.value)
+  if (res) {
+    loadTableData()
+  }
+}
+const detailKeys = [
+  { label: '编码', key: 'ebsCode' },
+  { label: '状态', key: 'ebsStatus' },
+  { label: '分类', key: 'type' },
+  { label: '创建人', key: 'modifyUser' },
+  { label: '备注', key: 'detail' }
+]
+
+const addItem = () => {
+  const ebsCode = tableData.value.length === 0 ? ebsItem.ebsCode : ''
+  tableData.value.push({
+    ebsCode,
+    ebsName: '',
+    ebsLv: 1,
+    detail: '',
+    ebsStatus: 0,
+    pid: '0',
+    ebsId: ''
+  })
+}
+
+const handleFilesChange = async (file: any) => {
+  // 单独处理rvt文件
+  const formData = new FormData()
+  formData.append('file', file.file)
+  formData.append('ebsId', ebsId.value)
+  fetch('/wbe/sp/backend/uploadEbs2.do', {
+    method: 'POST',
+    body: formData
+  }).then((res: any) => {
+    if (res.ok === true) {
+      ElMessage({
+        type: 'success',
+        message: '文件上传成功'
+      })
+      uploadVisible.value = false
+      loadTableData()
+    }
+  })
+}
+
+const publishOrUpdateRow = async (row: rule) => {
+  const flag = hasDuplicateNamesExcludingItem(tableData.value, row)
+  if (flag) {
+    ElMessage({
+      type: 'error',
+      message: 'EBS编码重复'
+    })
+    return
+  }
+  const { ebsCode, detail, ebsLv, ebsName, ebsStatus } = row
+  if (ebsCode.trim().length === 0 || ebsName.trim().length === 0) {
+    ElMessage({
+      type: 'error',
+      message: '请检查编码和名称是否完整'
+    })
+    return
+  }
+  const params = {
+    pid: row.pid || '0',
+    ebsId: ebsId.value,
+    ebsCode: ebsCode,
+    ebsName: ebsName,
+    ebsLv: ebsLv,
+    detail: detail,
+    modifyUser: activeUser.value.name
+  }
+  const res = row.id ? await updateEbsRuleItem(params) : await addEbsRuleItem(params)
+  if (!row.id) {
+    row.id = res
+  }
+  ElMessage({
+    type: 'success',
+    message: '保存成功'
+  })
+}
+
+function hasDuplicateNamesExcludingItem(arr: Array<rule>, item: rule) {
+  const listData = (treeToList(arr) as Array<rule>).map((item) => item.ebsCode)
+  const matchArr = listData.filter((code) => code === item.ebsCode)
+  return matchArr.length > 1
+}
+
+const addChildrenItem = () => {
+  if (currentRow.value?.children) {
+    currentRow.value.children.push({
+      ebsCode: '',
+      ebsName: '',
+      ebsLv: Number(currentRow.value.ebsLv) + 1,
+      detail: '',
+      ebsStatus: 0,
+      pid: currentRow.value.id
+    })
+  } else {
+    ;(currentRow.value as rule).children = [
+      {
+        ebsCode: '',
+        ebsName: '',
+        ebsLv: Number(currentRow.value.ebsLv) + 1,
+        detail: '',
+        ebsStatus: 0,
+        pid: currentRow.value.id,
+        ebsId: ''
+      }
+    ]
+  }
+}
+const checkDuplicate = (val: string) => {
+  if (val.trim().length === 0) {
+  }
+}
+onMounted(async () => {
+  const { isEdit } = route.query
+  editMode.value = isEdit === 'true'
+  if (ebsId.value) {
+    const res = (await getEbsDetail(ebsId.value)) as EbsItem
+    const { auth, ebsCode, ebsName, ebsStatus, source, type, modifyUser } = res
+    ebsItem.auth = auth || ebsItem.auth
+    ebsItem.ebsCode = ebsCode || ebsItem.ebsCode
+    ebsItem.ebsName = ebsName || ebsItem.ebsName
+    ebsItem.ebsStatus = ebsStatus === 0 ? '未发布' : '已发布'
+    ebsItem.source = source || ebsItem.source
+    ebsItem.type = EbsTypeList.find((typeItem) => typeItem.value === type)?.label || ''
+    ebsItem.modifyUser = modifyUser || ebsItem.modifyUser
+    loadTableData()
+  }
+})
+
+const loadTableData = async () => {
+  const rules = await getEbsRules(ebsId.value)
+  const modifiedRules = listToTree(rules)
+  tableData.value = modifiedRules
+}
+const openUpload = () => {
+  uploadVisible.value = true
+}
+
+const deleteRule = async (row: rule) => {
+  const ids = treeToList([row]).map((item: rule) => item.id)
+  const res = await deleteEbsRuleById(ids)
+  if (res) {
+    loadTableData()
+  }
+}
+</script>
+<style lang="scss" scoped>
+.ebs-content {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  background: #fff;
+  padding: 12px;
+  .header {
+    .back {
+      cursor: pointer;
+      display: flex;
+      line-height: 32px;
+      align-items: center;
+      label {
+        margin-left: 8px;
+        font-size: 24px;
+      }
+    }
+    .ebs-detail {
+      display: flex;
+      justify-content: space-between;
+      margin: 12px 0;
+    }
+  }
+
+  .body {
+    .operation {
+      display: flex;
+      margin: 12px 0;
+    }
+  }
+}
+</style>

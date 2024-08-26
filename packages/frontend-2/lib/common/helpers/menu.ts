@@ -9,12 +9,12 @@ export const topNavigation = [
   },
   {
     index: 3,
-    to: '/',
-    disabled: false,
+    to: '/resourceSpace',
+    disabled: true,
     title: '资源空间',
     activeIcon: '#icon-gongchengzhushuju-xuanzhong',
     icon: '#icon-gongchengzhushuju-moren'
-  },
+  }
   // {
   //   index: 4,
   //   to: '/mainProject',

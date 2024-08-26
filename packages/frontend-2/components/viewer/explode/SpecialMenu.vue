@@ -2,8 +2,8 @@
     <Popover as="div" class="relative z-30">
         <PopoverButton v-slot="{ open }" as="template">
             <ViewerControlsButtonToggle flat secondary :active="open" @click="isOpen = !open">
-                <img v-show="!open" src="~~/assets/images/model/measure1.svg" class="h-4" alt="Projection" />
-                <img v-show="open" src="~~/assets/images/model/measure2.svg" class="h-4" alt="Projection" />
+                <img v-show="!open" src="~~/assets/images/model/disassemble1.svg" class="h-4" alt="Projection" />
+                <img v-show="open" src="~~/assets/images/model/disassemble2.svg" class="h-4" alt="Projection" />
             </ViewerControlsButtonToggle>
         </PopoverButton>
         <Transition enter-active-class="transform ease-out duration-300 transition"
@@ -15,22 +15,16 @@
                 class="w-80 bg-white absolute translate-x-0 bottom-20 max-h-64 simple-scrollbar overflow-y-auto outline outline-2 outline-primary-muted rounded-lg shadow-lg overflow-hidden flex flex-col divide-y divide-slate-200">
                 <div style="margin-top: 20px; margin-right: 30px">
                     <ElForm label-width="80px" class="pt-2">
-                        <ElFormItem label="选项">
+                        <ElFormItem label="拆解方向">
                             <ElRadioGroup v-model="opt">
-                                <ElRadio value="x">x</ElRadio>
-                                <ElRadio value="y">y</ElRadio>
-                                <ElRadio value="z">z</ElRadio>
+                                <ElRadio value="x">x轴</ElRadio>
+                                <ElRadio value="y">y轴</ElRadio>
+                                <ElRadio value="z">z轴</ElRadio>
                             </ElRadioGroup>
                         </ElFormItem>
 
-                        <ElFormItem label="拖动">
-                            <div class="flex items-center">
-                                <label>
-                                    <input id="intensity" v-model="precision" class="h-2 mr-2 w-44" type="range" min="0"
-                                        max="1" step="0.01" />
-                                </label>
-                                <div class="ml-2 mt-1">{{ precision }}</div>
-                            </div>
+                        <ElFormItem label="拆解确认">
+                            <ElButton @click="startDisassemble" type="primary">开始拆解</ElButton>
                         </ElFormItem>
                     </ElForm>
                 </div>
@@ -52,21 +46,22 @@ const {
 } = useInjectedViewerState()
 
 const opt = ref('x')
-const precision = ref(0)
 const isOpen = ref(false)
 
 watch(isOpen, (val) => {
     instance.disassembleExplode.toggleGizmo(val)
 })
 
-watch(precision, (val) => {
-    instance.disassembleExplode.setExplode(val)
-})
 watch(opt, (val) => {
     console.log('选项:', val)
-    instance.disassembleExplode.setExplodeDiretion(val)
+    instance.disassembleExplode.setGizmoDirection(val)
 })
+const startDisassemble = () => {
+    instance.disassembleExplode.confirmDisassemble()
+}
+
 </script>
+
 
 <style scoped>
 @import '~~/assets/css/public.css';

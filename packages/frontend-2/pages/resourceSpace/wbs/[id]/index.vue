@@ -1,0 +1,570 @@
+<template>
+  <div class="wbs-content">
+    <div class="header">
+      <div class="back" @click="goBack">
+        <ElIcon><Back /></ElIcon>
+        <label>{{ `单位工程名称：${wbsItem.wbsName}` }}</label>
+      </div>
+      <div class="wbs-detaill">
+        <div class="detail">
+          <span v-for="item in detailKeys" style="margin-right: 12px">
+            {{ `${item.label}：${wbsItem[item.key as keyof WbsItem] || '/'}` }}
+          </span>
+        </div>
+        <div class="operation" v-if="editMode">
+          <ElButton icon="Document" @click="exportRules" size="default">导出</ElButton>
+          <ElButton icon="Operation" @click="mapping" size="default">
+            字段关系映射
+          </ElButton>
+          <ElButton icon="Notification" @click="openLevel" size="default">
+            层级配置
+          </ElButton>
+          <ElButton icon="check" @click="publish" type="primary" size="default">
+            发布
+          </ElButton>
+        </div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="operation" v-if="editMode">
+        <ElButton @click="addItem" icon="CirclePlus" size="default">新增</ElButton>
+        <ElButton
+          @click="addChildrenItem"
+          icon="CirclePlus"
+          size="default"
+          :disabled="!currentRow || !currentRow.id"
+        >
+          下级新增
+        </ElButton>
+      </div>
+      <ElTable
+        :data="tableData"
+        @current-change="handleCurrentChange"
+        highlight-current-row
+        size="default"
+        v-if="tableVisible"
+        row-key="id"
+        default-expand-all
+      >
+        <template #empty="scope" v-if="editMode">
+          <ElEmpty detail="还没有WBS字典数据">
+            <ElButton icon="CirclePlus" size="default" @click="addItem">
+              手动创建
+            </ElButton>
+            <ElButton icon="Document" size="default" type="primary" @click="openUpload">
+              导入Excel文件
+            </ElButton>
+          </ElEmpty>
+        </template>
+        <ElTableColumn label="编码" width="360">
+          <template #default="scope">
+            <ElInput
+              v-model="scope.row.wbsCode"
+              @blur="publishOrUpdateRow(scope.row)"
+              v-if="editMode"
+              size="default"
+              style="width: 180px"
+              maxlength="30"
+            ></ElInput>
+            <span v-else>{{ scope.row.wbsCode }}</span>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn label="名称">
+          <template #default="scope">
+            <ElInput
+              v-model="scope.row.wbsName"
+              @blur="publishOrUpdateRow(scope.row)"
+              size="default"
+              v-if="editMode"
+            ></ElInput>
+            <span v-else>{{ scope.row.wbsName }}</span>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn label="层级">
+          <template #default="scope">
+            {{ getWbsLevelText(scope.row.wbsLv) }}
+          </template>
+        </ElTableColumn>
+        <ElTableColumn label="描述">
+          <template #default="scope">
+            <ElInput
+              v-model="scope.row.detail"
+              @blur="publishOrUpdateRow(scope.row)"
+              size="default"
+              v-if="editMode"
+            ></ElInput>
+            <span v-else>{{ scope.row.detail }}</span>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn label="状态" prop="wbsStatus">
+          <template #default="scope">
+            <ElTag :type="scope.row.wbsStatus === 1 ? 'primary' : 'info'">
+              {{ scope.row.wbsStatus === 1 ? '已发布' : '待发布' }}
+            </ElTag>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn label="操作">
+          <template #default="scope">
+            <ElPopconfirm
+              width="220"
+              confirm-button-text="确认"
+              cancel-button-text="取消"
+              icon="InfoFilled"
+              icon-color="#626AEF"
+              title="是否确认删除？"
+              @confirm="deleteRule(scope.row)"
+            >
+              >
+              <template #reference>
+                <ElButton primary type="danger" link>删除</ElButton>
+              </template>
+            </ElPopconfirm>
+          </template>
+        </ElTableColumn>
+      </ElTable>
+    </div>
+    <ClientOnly>
+      <ElDialog v-model="uploadVisible" title="导入Excel文件" width="800">
+        <div class="upload-content">
+          <h4>1.下载模板</h4>
+          <label>在本地文件中，按照模板提示完善模版数据信息</label>
+          <br />
+          <h4>2.上传填写完的Excel模版</h4>
+          <ElUpload
+            class="upload-demo"
+            ref="uploadRef"
+            :auto-upload="false"
+            drag
+            :limit="1"
+            accept=".xls, .xlsx,"
+            :http-request="handleFilesChange"
+          >
+            <ElIcon class="el-icon--upload"><UploadFilled /></ElIcon>
+            <div class="el-upload__text">
+              点击
+              <em>上传</em>
+              或拖拽文件到此区域上传
+            </div>
+            <br />
+            <span>支持XLS、XLSX格式，仅可上传 1 个文件</span>
+          </ElUpload>
+        </div>
+        <template #footer>
+          <div class="dialog-footer">
+            <ElButton @click="uploadVisible = false" size="default">取消</ElButton>
+            <ElButton type="primary" @click="uploadExcel" size="default">导入</ElButton>
+          </div>
+        </template>
+      </ElDialog>
+    </ClientOnly>
+    <ClientOnly>
+      <ElDialog v-model="levelVisible" title="层级配置" width="600">
+        <h4>根据项目配置层级结构，可编辑层级顺序，调整后请校对内容与层级匹配</h4>
+        <!-- <draggable v-model="levelConfigList" item-key="level">
+				<template #item="{ element }">
+				<div class="drag-item">
+					<label>{{ element.type }}</label>
+				</div>
+				</template>
+			</draggable> -->
+        <ElTable :data="levelConfigList">
+          <ElTableColumn label="层级" prop="level"></ElTableColumn>
+          <ElTableColumn label="层级" prop="type">
+            <template #default="scope">
+              <ElSelect v-model="scope.row.type" size="default">
+                <ElOption
+                  v-for="item in typeList"
+                  :label="item.label"
+                  :value="item.value"
+                ></ElOption>
+              </ElSelect>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="操作">
+            <template #default="scope">
+              <ElButton
+                type="danger"
+                size="default"
+                icon="Delete"
+                @click="deleteRow(scope.$index)"
+              ></ElButton>
+              <!-- <ElButton
+                type="text"
+                size="default"
+                icon="Top"
+                v-if="scope.$index !== 0"
+                @click="upper(scope.$index)"
+              ></ElButton>
+              <ElButton
+                type="text"
+                size="default"
+                icon="Bottom"
+                v-if="scope.$index !== levelConfigList.length - 1"
+                @click="downer(scope.$index)"
+              ></ElButton> -->
+            </template>
+          </ElTableColumn>
+        </ElTable>
+        <ElButton
+          type="text"
+          @click="addRow"
+          :disabled="levelConfigList.length >= 5"
+          icon="CirclePlus"
+        >
+          新增
+        </ElButton>
+        <template #footer>
+          <div class="dialog-footer">
+            <ElButton @click="levelVisible = false" size="default">取消</ElButton>
+            <ElButton type="primary" @click="updateLevelConfig" size="default">
+              确认
+            </ElButton>
+          </div>
+        </template>
+      </ElDialog>
+    </ClientOnly>
+    <DictMappingCatogory :dictId="wbsId" type="wbs" ref="mappingRef" />
+  </div>
+</template>
+<script setup lang="ts">
+import {
+  ElPageHeader,
+  ElButton,
+  ElTableColumn,
+  ElTable,
+  ElTag,
+  ElDivider,
+  ElEmpty,
+  ElUpload,
+  ElIcon,
+  ElPopconfirm
+} from 'element-plus'
+import {
+  getWbsDetail,
+  addWbsRuleItem,
+  updateWbsRuleItem,
+  getWbsRules,
+  deleteWbsRuleById,
+  publishByWbsId
+} from '~~/lib/auth/services/ebs'
+import type { EbsItem, WbsItem } from '~~/lib/auth/services/ebs'
+import { EbsTypeList } from '~~/pages/resourceSpace/enum'
+import { useActiveUser } from '~~/lib/auth/composables/activeUser'
+import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
+import type { UploadInstance } from 'element-plus'
+import { exportExcel } from '~~/components/Mine/excel'
+
+const uploadRef = ref<UploadInstance>()
+const uploadExcel = () => {
+  uploadRef.value?.submit()
+}
+const levelVisible = ref<boolean>(false)
+const tableVisible = ref<boolean>(true)
+interface levelConfig {
+  level: number
+  type: string
+}
+const levelConfigList = reactive<Array<levelConfig>>([
+  { level: 1, type: 'segment' },
+  { level: 2, type: 'subsegment' },
+  { level: 3, type: 'subitem' },
+  { level: 4, type: 'position' },
+  { level: 5, type: 'process' }
+])
+const typeList = [
+  { label: '分部', value: 'segment' },
+  { label: '子分部', value: 'subsegment' },
+  { label: '分项', value: 'subitem' },
+  { label: '位置', value: 'position' },
+  { label: '工序', value: 'process' }
+]
+
+const getWbsLevelText = (lv: string) => {
+  if (Number(lv) === 0) {
+    return ''
+  }
+  const matchConfig = levelConfigList.find((config) => config.level === Number(lv))
+  if (matchConfig) {
+    const matchType = matchConfig.type
+    return typeList.find((type) => type.value === matchType)?.label
+  }
+  return '请检查层级配置'
+}
+
+const upper = (index: number) => {
+  const matchItem = levelConfigList[index]
+
+  const matchItemType = matchItem.type
+  const preItem = levelConfigList[index - 1]
+  const preItemType = preItem.type
+  levelConfigList[index].type = preItemType
+  levelConfigList[index - 1].type = matchItemType
+}
+const downer = (index: number) => {
+  const matchItem = levelConfigList[index]
+  const matchItemType = matchItem.type
+  const nextItem = levelConfigList[index + 1]
+  const nextItemType = nextItem.type
+  levelConfigList[index].type = nextItemType
+  levelConfigList[index + 1].type = matchItemType
+}
+const deleteRow = (index: number) => {
+  levelConfigList.splice(index, 1)
+  levelConfigList.forEach((item, index) => {
+    item.level = index + 1
+  })
+}
+const addRow = () => {
+  levelConfigList.push({ level: levelConfigList.length + 1, type: '' })
+}
+const openLevel = () => {
+  levelVisible.value = true
+}
+interface rule {
+  pid: string
+  wbsId: string
+  wbsCode: string
+  wbsName: string
+  wbsLv: number | string
+  detail: string
+  wbsStatus: 0 | 1
+  children?: Array<rule>
+  id?: string
+  catogory?: Array<string>
+}
+const { activeUser } = useActiveUser()
+const mappingRef = ref()
+
+const route = useRoute()
+const router = useRouter()
+let currentRow = ref()
+const editMode = ref<boolean>(false)
+const tableData = ref<Array<rule>>([])
+const wbsId = computed(() => route.params.id as string)
+const wbsItem = reactive<WbsItem>({
+  wbsName: '',
+  wbsCode: '',
+  type: '',
+  auth: '',
+  wbsStatus: 0,
+  source: '',
+  modifyUser: '',
+  detail: ''
+})
+const goBack = () => {
+  router.replace('/resourceSpace/ebsDict/wbs')
+}
+
+const updateLevelConfig = () => {
+  // tableVisible.value = false
+  levelVisible.value = false
+  // nextTick(() => {
+  //   tableVisible.value = true
+  // })
+}
+const uploadVisible = ref<boolean>(false)
+const mapping = () => {
+  mappingRef.value.open()
+}
+const handleCurrentChange = (val: rule | undefined) => {
+  currentRow.value = val
+}
+const publish = async () => {
+  const res = await publishByWbsId(wbsId.value)
+  if (res) {
+    loadTableData()
+  }
+}
+const detailKeys = [
+  { label: '编码', key: 'wbsCode' },
+  { label: '状态', key: 'wbsStatus' },
+  { label: '分类', key: 'type' },
+  { label: '创建人', key: 'modifyUser' },
+  { label: '备注', key: 'detail' }
+]
+
+const addItem = () => {
+  const wbsCode = tableData.value.length === 0 ? wbsItem.wbsCode : ''
+  tableData.value.push({
+    wbsCode,
+    wbsName: '',
+    wbsLv: 1,
+    detail: '',
+    wbsStatus: 0,
+    pid: '0',
+    wbsId: ''
+  })
+}
+
+const handleFilesChange = async (file: any) => {
+  // 单独处理rvt文件
+  const formData = new FormData()
+  formData.append('file', file.file)
+  formData.append('wbsId', wbsId.value)
+  fetch('/wbe/sp/backend/uploadWbs2.do', {
+    method: 'POST',
+    body: formData
+  }).then((res: any) => {
+    if (res.ok === true) {
+      ElMessage({
+        type: 'success',
+        message: '文件上传成功'
+      })
+      uploadVisible.value = false
+      loadTableData()
+    }
+  })
+}
+
+const publishOrUpdateRow = async (row: rule) => {
+  const flag = hasDuplicateNamesExcludingItem(tableData.value, row)
+  if (flag) {
+    ElMessage({
+      type: 'error',
+      message: 'WBS编码重复'
+    })
+    return
+  }
+  const { wbsCode, detail, wbsLv, wbsName, wbsStatus } = row
+  if (wbsCode.trim().length === 0 || wbsName.trim().length === 0) {
+    ElMessage({
+      type: 'error',
+      message: '请检查编码和名称是否完整'
+    })
+    return
+  }
+  const params = {
+    pid: row.pid || '0',
+    wbsId: wbsId.value,
+    wbsCode: wbsCode,
+    wbsName: wbsName,
+    wbsLv: wbsLv,
+    detail: detail,
+    modifyUser: activeUser.value.name
+  }
+  const res = row.id ? await updateWbsRuleItem(params) : await addWbsRuleItem(params)
+  if (!row.id) {
+    row.id = res
+  }
+}
+
+function hasDuplicateNamesExcludingItem(arr: Array<rule>, item: rule) {
+  const listData = (treeToList(arr) as Array<rule>).map((item) => item.wbsCode)
+  const matchArr = listData.filter((code) => code === item.wbsCode)
+  return matchArr.length > 1
+}
+
+const addChildrenItem = () => {
+  if (currentRow.value?.children) {
+    currentRow.value.children.push({
+      wbsCode: '',
+      wbsName: '',
+      wbsLv: Number(currentRow.value.wbsLv) + 1,
+      detail: '',
+      wbsStatus: 0,
+      pid: currentRow.value.id
+    })
+  } else {
+    ;(currentRow.value as rule).children = [
+      {
+        wbsCode: '',
+        wbsName: '',
+        wbsLv: Number(currentRow.value.wbsLv) + 1,
+        detail: '',
+        wbsStatus: 0,
+        pid: currentRow.value.id,
+        wbsId: ''
+      }
+    ]
+  }
+}
+const checkDuplicate = (val: string) => {
+  if (val.trim().length === 0) {
+  }
+}
+onMounted(async () => {
+  const { isEdit } = route.query
+  editMode.value = isEdit === 'true'
+  if (wbsId.value) {
+    const res = (await getWbsDetail(wbsId.value)) as WbsItem
+    const { auth, wbsCode, wbsName, wbsStatus, source, type, modifyUser } = res
+    wbsItem.auth = auth || wbsItem.auth
+    wbsItem.wbsCode = wbsCode || wbsItem.wbsCode
+    wbsItem.wbsName = wbsName || wbsItem.wbsName
+    wbsItem.wbsStatus = wbsStatus === 0 ? '未发布' : '已发布'
+    wbsItem.source = source || wbsItem.source
+    wbsItem.type = EbsTypeList.find((typeItem) => typeItem.value === type)?.label || ''
+    wbsItem.modifyUser = modifyUser || wbsItem.modifyUser
+    loadTableData()
+  }
+})
+
+const loadTableData = async () => {
+  const rules = await getWbsRules(wbsId.value)
+  const modifiedRules = listToTree(rules)
+  tableData.value = modifiedRules
+}
+const openUpload = () => {
+  uploadVisible.value = true
+}
+
+const exportRules = async () => {
+  const columns = [
+    { header: 'WBS分解编码', key: 'wbsCode' },
+    { header: '层级', key: 'wbsLv' },
+    { header: '名称', key: 'wbsName' },
+    { header: '描述', key: 'detail' }
+  ]
+  const file = await exportExcel(columns, treeToList(tableData.value))
+  const url = URL.createObjectURL(file)
+  const aLink = document.createElement('a')
+  aLink.setAttribute('download', wbsItem.wbsName + '.xlsx')
+  aLink.setAttribute('href', url)
+  document.body.appendChild(aLink)
+  aLink.click()
+  document.body.removeChild(aLink)
+  URL.revokeObjectURL(url)
+}
+
+const deleteRule = async (row: rule) => {
+  const ids = treeToList([row]).map((item: rule) => item.id)
+  const res = await deleteWbsRuleById(ids)
+  if (res) {
+    loadTableData()
+  }
+}
+</script>
+<style lang="scss" scoped>
+.wbs-content {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  padding: 12px;
+  .header {
+    .back {
+      cursor: pointer;
+      display: flex;
+      line-height: 32px;
+      align-items: center;
+      label {
+        margin-left: 8px;
+        font-size: 24px;
+      }
+    }
+    .wbs-detaill {
+      display: flex;
+      justify-content: space-between;
+      margin: 12px 0;
+    }
+  }
+
+  .body {
+    height: calc(100% - 80px);
+    overflow-y: auto;
+    .operation {
+      display: flex;
+      margin: 12px 0;
+    }
+  }
+}
+</style>

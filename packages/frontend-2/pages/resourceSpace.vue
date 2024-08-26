@@ -1,0 +1,133 @@
+<template>
+  <div class="content">
+    <ElRow :gutter="24" class="row">
+      <ElCol :span="1" class="col">
+        <ClientOnly>
+          <ElMenu default-active="resourceSpace-ebsDict">
+            <el-menu-item
+              :index="menu.id"
+              v-for="menu in menus"
+              :disabled="!menu.enable"
+              @click="changePath"
+            >
+              <template #default>
+                <div class="menu-item">
+                  <div class="icon-content">
+                    <span :class="['icon', 'iconfont', menu.icon]"></span>
+                  </div>
+                  <label>{{ menu.name }}</label>
+                </div>
+              </template>
+            </el-menu-item>
+          </ElMenu>
+        </ClientOnly>
+      </ElCol>
+      <ElCol :span="23" style="height: 100%">
+        <NuxtPage />
+      </ElCol>
+    </ElRow>
+  </div>
+</template>
+<script setup lang="ts">
+import { ElMenu, ElMenuItem } from 'element-plus'
+const route = useRoute()
+const router = useRouter()
+const menus = ref([
+  {
+    name: '资源空间',
+    path: '/resourceSpace/home',
+    id: 'resourceSpace-home',
+    icon: 'icon-shujuziyuan',
+    enable: false
+  },
+  {
+    name: '属性字典',
+    path: '/resourceSpace/property',
+    id: 'resourceSpace-property',
+    icon: 'icon-shuxingzidian',
+    enable: true
+  },
+  {
+    name: '编码系统',
+    path: '/resourceSpace/code',
+    id: 'resourceSpace-code',
+    icon: 'icon-fenleibianma',
+    enable: false
+  },
+  {
+    name: 'EBS字典',
+    path: '/resourceSpace/ebsDict',
+    id: 'resourceSpace-ebsDict',
+    icon: 'icon-EBSzidian',
+    enable: true
+  }
+])
+
+onMounted(() => {
+  var matchMenu
+  if (route.path === '/resourceSpace') {
+    matchMenu = menus.value[3]
+  } else {
+    matchMenu = menus.value.find((menu) => route.path.includes(menu.path))
+    matchMenu && router.push(matchMenu.path)
+  }
+})
+
+const changePath = (key: { index: string }) => {
+  const matchMenu = menus.value.find((menu) => menu.id === key.index)
+  matchMenu && router.push(matchMenu.path)
+}
+</script>
+<style lang="scss">
+::deep {
+  main {
+    padding: 0;
+  }
+}
+.content {
+  width: 100%;
+  height: calc(100% - 28px);
+
+  .row {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+
+    .col {
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      padding: 0 !important;
+    }
+  }
+
+  .el-menu {
+    width: 100%;
+    height: 100%;
+
+    .el-menu-item {
+      padding: 4px !important;
+      width: 100%;
+      height: fit-content;
+      text-align: center;
+      display: block;
+    }
+
+    .menu-item {
+      display: flex;
+      flex-direction: column;
+
+      .icon-content {
+        line-height: 32px;
+        span {
+          font-size: 24px;
+        }
+      }
+
+      label {
+        line-height: 24px;
+      }
+    }
+  }
+}
+</style>

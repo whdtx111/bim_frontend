@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "@apollo/client": "^3.7.0",
+    "@dnd-kit/core": "^6.1.0",
     "@element-plus/icons-vue": "^2.1.0",
     "@headlessui/vue": "^1.7.13",
     "@heroicons/vue": "^2.0.12",
@@ -91,6 +92,7 @@
     "vue-tippy": "^6.0.0",
     "vue3-colorpicker": "^2.3",
     "vue3-histogram-slider": "^0.4.16",
+    "vuedraggable": "^4.0.1",
     "ws": "^8.9.0"
   },
   "devDependencies": {
