@@ -1,65 +1,97 @@
 <template>
-    <div>
-        <!-- 面包屑导航条 -->
-        <div :style="[styleComputed]"
-            :class="`absolute z-20 flex flex-row items-center bg-white px-2 top-14 left-0 h-10 rounded-b-md justify-between`">
-            <div class="flex flex-row items-center">
-                <NuxtLink :to="'/'" class="flex items-center text-sm ml-2.5" active-class="text-primary font-bold">
-                    <ElIcon class="mt-0.5">
-                        <Folder />
-                    </ElIcon>
-                    <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
-                        <div>项目库</div>
-                    </div>
-                    <ElIcon class="mt-0.5">
-                        <ArrowRight />
-                    </ElIcon>
-                </NuxtLink>
-                <NuxtLink :to="link" class="flex items-center text-sm ml-2.5" active-class="text-primary font-bold">
-                    <ElIcon class="mt-0.5">
-                        <Folder />
-                    </ElIcon>
-                    <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
-                        <div>{{ projectPageResult?.project?.name }}</div>
-                    </div>
-                    <ElIcon class="mt-0.5">
-                        <ArrowRight />
-                    </ElIcon>
-                </NuxtLink>
-                <NuxtLink class="flex items-center text-sm ml-2.5" active-class="text-primary font-bold">
-                    <ElIcon class="mt-0.5">
-                        <View />
-                    </ElIcon>
-                    <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
-                        <div v-if="props.preview">文件预览</div>
-                        <div v-else>模型查看器</div>
-                    </div>
-                </NuxtLink>
-            </div>
-            <div class="flex flex-row items-center">
-                <img v-tippy="'模型隐藏反转'" src="~~/assets/images/model/reversal.svg"
-                    class="h-6 w-6 mx-2 cursor-pointer hover:text-primary" alt="模型隐藏反转" @click="reversal" />
-                <ElIcon v-tippy="'保存模型快照'" class="h-6 mx-2 cursor-pointer hover:text-primary" size="24"
-                    @click="saveTint">
-                    <CameraFilled />
-                </ElIcon>
-                <ElIcon v-tippy="'分享'" class="h-6 mx-2 cursor-pointer hover:text-primary" size="24" @click="copyUrl">
-                    <Share />
-                </ElIcon>
-                <!-- <ElButton type="danger" :icon="User" />
+  <div>
+    <!-- 面包屑导航条 -->
+    <div
+      :style="[styleComputed]"
+      :class="`absolute z-20 flex flex-row items-center bg-white px-2 top-14 left-0 h-10 rounded-b-md justify-between`"
+    >
+      <div class="flex flex-row items-center">
+        <NuxtLink
+          :to="'/'"
+          class="flex items-center text-sm ml-2.5"
+          active-class="text-primary font-bold"
+        >
+          <ElIcon class="mt-0.5">
+            <Folder />
+          </ElIcon>
+          <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
+            <div>项目库</div>
+          </div>
+          <ElIcon class="mt-0.5">
+            <ArrowRight />
+          </ElIcon>
+        </NuxtLink>
+        <NuxtLink
+          :to="link"
+          class="flex items-center text-sm ml-2.5"
+          active-class="text-primary font-bold"
+        >
+          <ElIcon class="mt-0.5">
+            <Folder />
+          </ElIcon>
+          <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
+            <div>{{ projectPageResult?.project?.name }}</div>
+          </div>
+          <ElIcon class="mt-0.5">
+            <ArrowRight />
+          </ElIcon>
+        </NuxtLink>
+        <NuxtLink
+          class="flex items-center text-sm ml-2.5"
+          active-class="text-primary font-bold"
+        >
+          <ElIcon class="mt-0.5">
+            <View />
+          </ElIcon>
+          <div class="max-w-[120px] md:max-w-[200px] lg:max-w-[300px] truncate pl-1">
+            <div v-if="props.preview">文件预览</div>
+            <div v-else>模型查看器</div>
+          </div>
+        </NuxtLink>
+      </div>
+      <div class="flex flex-row items-center">
+        <img
+          v-tippy="'模型隐藏反转'"
+          src="~~/assets/images/model/reversal.svg"
+          class="h-6 w-6 mx-2 cursor-pointer hover:text-primary"
+          alt="模型隐藏反转"
+          @click="reversal"
+        />
+        <ElIcon
+          v-tippy="'保存模型快照'"
+          class="h-6 mx-2 cursor-pointer hover:text-primary"
+          size="24"
+          @click="saveTint"
+        >
+          <CameraFilled />
+        </ElIcon>
+        <ElIcon
+          v-tippy="'分享'"
+          class="h-6 mx-2 cursor-pointer hover:text-primary"
+          size="24"
+          @click="copyUrl"
+        >
+          <Share />
+        </ElIcon>
+        <!-- <ElButton type="danger" :icon="User" />
         <ElButton type="info" :icon="Star" />
         <ElButton type="info" :icon="Share" /> -->
-            </div>
-        </div>
-        <div v-if="!props.split">
-            <!-- 左侧按钮 -->
-            <div class="absolute z-20 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[7.2rem]">
-                <!-- 视图 -->
-                <ViewerControlsButtonToggle v-tippy="modelsShortcut" :active="activeControl === 'models'"
-                    @click="toggleActiveControl('models')">
-                    <CubeIcon class="h-5 w-5" />
-                </ViewerControlsButtonToggle>
-                <!-- <ViewerControlsButtonToggle
+      </div>
+    </div>
+    <div v-if="!props.split">
+      <!-- 左侧按钮 -->
+      <div
+        class="absolute z-20 flex h-screen flex-col space-y-2 bg-green-300/0 px-2 pt-[7.2rem]"
+      >
+        <!-- 视图 -->
+        <ViewerControlsButtonToggle
+          v-tippy="modelsShortcut"
+          :active="activeControl === 'models'"
+          @click="toggleActiveControl('models')"
+        >
+          <CubeIcon class="h-5 w-5" />
+        </ViewerControlsButtonToggle>
+        <!-- <ViewerControlsButtonToggle
         v-tippy="explorerShortcut"
         :active="activeControl === 'explorer'"
         @click="toggleActiveControl('explorer')"
@@ -67,196 +99,313 @@
         <IconFileExplorer class="h-5 w-5" />
       </ViewerControlsButtonToggle> -->
 
-                <!-- TODO -->
-                <!-- <ViewerControlsButtonToggle
+        <!-- TODO -->
+        <!-- <ViewerControlsButtonToggle
         :active="activeControl === 'filters'"
         @click="toggleActiveControl('filters')"
       >
         <FunnelIcon class="w-5 h-5" />
       </ViewerControlsButtonToggle> -->
 
-                <!-- Comment threads -->
-                <ViewerControlsButtonToggle v-tippy="discussionsShortcut" :active="activeControl === 'discussions'"
-                    @click="toggleActiveControl('discussions')">
-                    <ChatBubbleLeftRightIcon class="h-5 w-5" />
-                </ViewerControlsButtonToggle>
-                <!-- 点击右边树收缩 -->
-                <ViewerControlsButtonToggle v-tippy="structureShortcut" :active="tourStage.isStructure"
-                    @click="clickIsStructure()">
-                    <img v-if="tourStage.isStructure" src="~~/assets/images/model/structure1.svg" class="h-6 w-6"
-                        alt="unfold" />
-                    <img v-else src="~~/assets/images/model/structure2.svg" class="h-6 w-6" alt="unfold" />
-                </ViewerControlsButtonToggle>
-                <!-- 点击下方表格收缩 -->
-                <ViewerControlsButtonToggle v-if="!IsMobileDevice" v-tippy="tableShortcut"
-                    :active="tourStage.isShowTable" @click="clickIsTable()">
-                    <ElIcon :size="20">
-                        <Tickets />
-                    </ElIcon>
-                </ViewerControlsButtonToggle>
+        <!-- Comment threads -->
+        <ViewerControlsButtonToggle
+          v-tippy="discussionsShortcut"
+          :active="activeControl === 'discussions'"
+          @click="toggleActiveControl('discussions')"
+        >
+          <ChatBubbleLeftRightIcon class="h-5 w-5" />
+        </ViewerControlsButtonToggle>
+        <!-- 点击右边树收缩 -->
+        <ViewerControlsButtonToggle
+          v-tippy="structureShortcut"
+          :active="tourStage.isStructure"
+          @click="clickIsStructure()"
+        >
+          <img
+            v-if="tourStage.isStructure"
+            src="~~/assets/images/model/structure1.svg"
+            class="h-6 w-6"
+            alt="unfold"
+          />
+          <img
+            v-else
+            src="~~/assets/images/model/structure2.svg"
+            class="h-6 w-6"
+            alt="unfold"
+          />
+        </ViewerControlsButtonToggle>
+        <!-- 点击下方表格收缩 -->
+        <ViewerControlsButtonToggle
+          v-if="!IsMobileDevice"
+          v-tippy="tableShortcut"
+          :active="tourStage.isShowTable"
+          @click="clickIsTable()"
+        >
+          <ElIcon :size="20">
+            <Tickets />
+          </ElIcon>
+        </ViewerControlsButtonToggle>
 
-                <ViewerControlsButtonToggle v-tippy="'模型快照配置'" :active="activeControl === 'coloer'"
-                    @click="toggleActiveControl('coloer')">
-                    <ElIcon :size="20">
-                        <BrushFilled />
-                    </ElIcon>
-                </ViewerControlsButtonToggle>
-                <!-- TODO: direct add comment -->
-                <!-- <ViewerCommentsDirectAddComment v-show="activeControl === 'comments'" /> -->
-                <ViewerControlsButtonToggle v-if="!IsMobileDevice && !preview" v-tippy="'显示 / 隐藏图纸'"
-                    :active="tourStage.isShowDWG" @click="clickIsShowDWG()">
-                    <ElIcon :size="20">
-                        <i class="iconfont icon-tuzhiziliao"></i>
-                    </ElIcon>
-                </ViewerControlsButtonToggle>
-                <ViewerControlsButtonToggle v-if="!IsMobileDevice && !preview" v-tippy="'碰撞检测'"
-                    :active="activeControl === 'collision'" @click="toggleActiveControl('collision')">
-                    <SunIcon class="h-5 w-5" />
-                </ViewerControlsButtonToggle>
+        <ViewerControlsButtonToggle
+          v-tippy="'模型快照配置'"
+          :active="activeControl === 'coloer'"
+          @click="toggleActiveControl('coloer')"
+        >
+          <ElIcon :size="20">
+            <BrushFilled />
+          </ElIcon>
+        </ViewerControlsButtonToggle>
+        <!-- TODO: direct add comment -->
+        <!-- <ViewerCommentsDirectAddComment v-show="activeControl === 'comments'" /> -->
+        <ViewerControlsButtonToggle
+          v-if="!IsMobileDevice && !preview"
+          v-tippy="'显示 / 隐藏图纸'"
+          :active="tourStage.isShowDWG"
+          @click="clickIsShowDWG()"
+        >
+          <ElIcon :size="20">
+            <i class="iconfont icon-tuzhiziliao"></i>
+          </ElIcon>
+        </ViewerControlsButtonToggle>
+        <ViewerControlsButtonToggle
+          v-if="!IsMobileDevice && !preview"
+          v-tippy="'碰撞检测'"
+          :active="activeControl === 'collision'"
+          @click="toggleActiveControl('collision')"
+        >
+          <img
+            v-show="activeControl === 'collision'"
+            style="width: 17px"
+            src="~~/assets/images/model/collisionOn.svg"
+            alt="Projection"
+          />
+          <img
+            v-show="activeControl !== 'collision'"
+            style="width: 17px"
+            src="~~/assets/images/model/collisionOff.svg"
+            alt="Projection"
+          />
+        </ViewerControlsButtonToggle>
+      </div>
+      <!-- 底部按钮组 -->
+      <div :class="`absolute -translate-x-1/2 z-20`" :style="[styleBottom]">
+        <!-- Standard viewer controls -->
+        <ViewerControlsButtonGroup>
+          <!-- Zoom extents -->
+          <ViewerControlsButtonToggle
+            v-tippy="zoomExtentsShortcut"
+            flat
+            secondary
+            @click="trackAndzoomExtentsOrSelection()"
+          >
+            <ArrowsPointingOutIcon class="h-4 w-4 mt-2" />
+          </ViewerControlsButtonToggle>
+
+          <!-- Projection type -->
+          <!-- TODO (Question for fabs): How to persist state between page navigation? e.g., swap to iso mode, move out, move back, iso mode is still on in viewer but not in ui -->
+          <ViewerControlsButtonToggle
+            v-tippy="projectionShortcut"
+            flat
+            secondary
+            :active="!isOrthoProjection"
+            @click="trackAndtoggleProjection()"
+          >
+            <!-- <IconPerspective v-if="isOrthoProjection" class="h-4 w-4" /> -->
+            <!-- <IconPerspectiveMore class="h-4 w-4" /> -->
+            <img
+              v-if="!isOrthoProjection"
+              src="~~/assets/images/model/Projection1.svg"
+              class="h-4"
+              alt="Projection"
+            />
+            <img
+              v-else
+              src="~~/assets/images/model/Projection2.svg"
+              class="h-4"
+              alt="Projection"
+            />
+          </ViewerControlsButtonToggle>
+
+          <!-- Section Box -->
+          <ViewerControlsButtonToggle
+            v-tippy="sectionBoxShortcut"
+            flat
+            secondary
+            :active="isSectionBoxEnabled"
+            @click="sectionBoxClick()"
+          >
+            <ScissorsIcon class="h-5 w-5" />
+          </ViewerControlsButtonToggle>
+
+          <!-- Sun and lights -->
+          <ViewerSunMenu v-tippy="'光照'" />
+
+          <!-- Explosion -->
+          <ViewerExplodeMenu v-tippy="'爆炸'" />
+
+          <ViewerExplodeSpecialMenu v-tippy="'拆解'" />
+
+          <!-- 移动 -->
+          <ViewerControlsButtonToggle
+            v-tippy="movingBoxShortcut"
+            flat
+            secondary
+            :active="isMoveEnabled"
+            @click="toggleMove()"
+          >
+            <img
+              v-show="!isMoveEnabled"
+              src="~~/assets/images/model/moving1.svg"
+              class="h-4"
+              alt="Projection"
+            />
+            <img
+              v-show="isMoveEnabled"
+              src="~~/assets/images/model/moving2.svg"
+              class="h-4"
+              alt="Projection"
+            />
+          </ViewerControlsButtonToggle>
+
+          <!-- 测量 -->
+          <ViewerMeasureMenu v-tippy="'测量'" />
+
+          <!-- 装箱 -->
+          <ViewerControlsButtonToggle
+            v-tippy="rectPackShortcut"
+            flat
+            secondary
+            :active="isPackEnabled"
+            @click="togglePack()"
+          >
+            <img
+              v-show="!isPackEnabled"
+              src="~~/assets/images/model/pack1.svg"
+              alt="Projection"
+            />
+            <img
+              v-show="isPackEnabled"
+              src="~~/assets/images/model/pack2.svg"
+              alt="Projection"
+            />
+          </ViewerControlsButtonToggle>
+
+          <!-- Views -->
+          <ViewerViewsMenu v-tippy="'摄像机'" />
+
+          <!-- Settings -->
+          <ViewerSettingsMenu v-tippy="'设置'" />
+          <!-- 开启/关闭评论 -->
+          <div
+            class="w-10 h-10 flex items-center justify-center rounded-full mr-2 cursor-pointer bg-blue-500"
+            @click="setReview"
+          >
+            <ElIcon v-show="!tourStage.isReview" color="#ffffff">
+              <Comment />
+            </ElIcon>
+            <ElIcon v-show="tourStage.isReview" color="#ffffff">
+              <CloseBold />
+            </ElIcon>
+          </div>
+        </ViewerControlsButtonGroup>
+      </div>
+      <div
+        ref="scrollableControlsContainer"
+        :class="`simple-scrollbar absolute z-20 mx-14 mt-[4rem] mb-4 w-72 overflow-y-auto px-[2px] py-[2px] top-12 transition ${
+          activeControl !== 'none'
+            ? 'translate-x-0 opacity-100'
+            : '-translate-x-[100%] opacity-0'
+        }`"
+        :style="{
+          maxHeight: maxHeight
+        }"
+      >
+        <div v-show="resourceItems.length !== 0 && activeControl === 'models'">
+          <KeepAlive>
+            <div :class="`ax-h-80 `">
+              <ViewerResourcesList
+                v-if="!enabled"
+                class="pointer-events-auto"
+                @loaded-more="scrollControlsToBottom"
+                @close="activeControl = 'none'"
+              />
+              <ViewerCompareChangesPanel v-else @close="activeControl = 'none'" />
             </div>
-            <!-- 底部按钮组 -->
-            <div :class="`absolute -translate-x-1/2 z-20`" :style="[styleBottom]">
-                <!-- Standard viewer controls -->
-                <ViewerControlsButtonGroup>
-                    <!-- Zoom extents -->
-                    <ViewerControlsButtonToggle v-tippy="zoomExtentsShortcut" flat secondary
-                        @click="trackAndzoomExtentsOrSelection()">
-                        <ArrowsPointingOutIcon class="h-4 w-4 mt-2" />
-                    </ViewerControlsButtonToggle>
-
-                    <!-- Projection type -->
-                    <!-- TODO (Question for fabs): How to persist state between page navigation? e.g., swap to iso mode, move out, move back, iso mode is still on in viewer but not in ui -->
-                    <ViewerControlsButtonToggle v-tippy="projectionShortcut" flat secondary :active="!isOrthoProjection"
-                        @click="trackAndtoggleProjection()">
-                        <!-- <IconPerspective v-if="isOrthoProjection" class="h-4 w-4" /> -->
-                        <!-- <IconPerspectiveMore class="h-4 w-4" /> -->
-                        <img v-if="!isOrthoProjection" src="~~/assets/images/model/Projection1.svg" class="h-4"
-                            alt="Projection" />
-                        <img v-else src="~~/assets/images/model/Projection2.svg" class="h-4" alt="Projection" />
-                    </ViewerControlsButtonToggle>
-
-                    <!-- Section Box -->
-                    <ViewerControlsButtonToggle v-tippy="sectionBoxShortcut" flat secondary
-                        :active="isSectionBoxEnabled" @click="sectionBoxClick()">
-                        <ScissorsIcon class="h-5 w-5" />
-                    </ViewerControlsButtonToggle>
-
-                    <!-- Sun and lights -->
-                    <ViewerSunMenu v-tippy="'光照'" />
-
-                    <!-- Explosion -->
-                    <ViewerExplodeMenu v-tippy="'爆炸'" />
-
-                    <ViewerExplodeSpecialMenu v-tippy="'拆解'" />
-
-                    <!-- 移动 -->
-                    <ViewerControlsButtonToggle v-tippy="movingBoxShortcut" flat secondary :active="isMoveEnabled"
-                        @click="toggleMove()">
-                        <img v-show="!isMoveEnabled" src="~~/assets/images/model/moving1.svg" class="h-4"
-                            alt="Projection" />
-                        <img v-show="isMoveEnabled" src="~~/assets/images/model/moving2.svg" class="h-4"
-                            alt="Projection" />
-                    </ViewerControlsButtonToggle>
-
-                    <!-- 测量 -->
-                    <ViewerMeasureMenu v-tippy="'测量'" />
-
-                    <!-- 装箱 -->
-                    <ViewerControlsButtonToggle v-tippy="rectPackShortcut" flat secondary :active="isPackEnabled"
-                        @click="togglePack()">
-                        <img v-show="!isPackEnabled" src="~~/assets/images/model/pack1.svg" alt="Projection" />
-                        <img v-show="isPackEnabled" src="~~/assets/images/model/pack2.svg" alt="Projection" />
-                    </ViewerControlsButtonToggle>
-
-                    <!-- Views -->
-                    <ViewerViewsMenu v-tippy="'摄像机'" />
-
-                    <!-- Settings -->
-                    <ViewerSettingsMenu v-tippy="'设置'" />
-                    <!-- 开启/关闭评论 -->
-                    <div class="w-10 h-10 flex items-center justify-center rounded-full mr-2 cursor-pointer bg-blue-500"
-                        @click="setReview">
-                        <ElIcon v-show="!tourStage.isReview" color="#ffffff">
-                            <Comment />
-                        </ElIcon>
-                        <ElIcon v-show="tourStage.isReview" color="#ffffff">
-                            <CloseBold />
-                        </ElIcon>
-                    </div>
-                </ViewerControlsButtonGroup>
-            </div>
-            <div ref="scrollableControlsContainer" :class="`simple-scrollbar absolute z-20 mx-14 mt-[4rem] mb-4 w-72 overflow-y-auto px-[2px] py-[2px] top-12 transition ${activeControl !== 'none'
-                ? 'translate-x-0 opacity-100'
-                : '-translate-x-[100%] opacity-0'
-            }`" :style="{
-            maxHeight: maxHeight
-        }">
-                <div v-show="resourceItems.length !== 0 && activeControl === 'models'">
-                    <KeepAlive>
-                        <div :class="`ax-h-80 `">
-                            <ViewerResourcesList v-if="!enabled" class="pointer-events-auto"
-                                @loaded-more="scrollControlsToBottom" @close="activeControl = 'none'" />
-                            <ViewerCompareChangesPanel v-else @close="activeControl = 'none'" />
-                        </div>
-                    </KeepAlive>
-                </div>
-                <!-- <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
+          </KeepAlive>
+        </div>
+        <!-- <div v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
         <KeepAlive>
           <ViewerExplorer class="pointer-events-auto" @close="activeControl = 'none'" />
         </KeepAlive>
       </div> -->
-                <ViewerComments v-if="resourceItems.length !== 0 && activeControl === 'discussions'"
-                    class="pointer-events-auto" @close="activeControl = 'none'" />
-                <ViewerFilters v-if="resourceItems.length !== 0 && activeControl === 'filters'"
-                    class="pointer-events-auto" />
-                <!-- 着色配置列表 -->
-                <ViewerColoerList v-if="resourceItems.length !== 0 && activeControl === 'coloer'"
-                    class="pointer-events-auto" @close="activeControl = 'none'" />
-                <!-- 碰撞检测列表 -->
-                <ViewerCollision v-if="resourceItems.length !== 0 && activeControl === 'collision'"
-                    class="pointer-events-auto" @close="activeControl = 'none'" />
+        <ViewerComments
+          v-if="resourceItems.length !== 0 && activeControl === 'discussions'"
+          class="pointer-events-auto"
+          @close="activeControl = 'none'"
+        />
+        <ViewerFilters
+          v-if="resourceItems.length !== 0 && activeControl === 'filters'"
+          class="pointer-events-auto"
+        />
+        <!-- 着色配置列表 -->
+        <ViewerColoerList
+          v-if="resourceItems.length !== 0 && activeControl === 'coloer'"
+          class="pointer-events-auto"
+          @close="activeControl = 'none'"
+        />
+        <!-- 碰撞检测列表 -->
+        <ViewerCollision
+          v-if="resourceItems.length !== 0 && activeControl === 'collision'"
+          class="pointer-events-auto"
+          @close="activeControl = 'none'"
+        />
 
-                <!-- Empty state -->
-                <div v-if="resourceItems.length === 0">
-                    <div class="flex items-center py-3 px-2">
-                        <div class="text-sm text-foreground-2">没有加载的模型</div>
-                        <div>
-                            <FormButton size="xs" text :icon-left="PlusIcon" @click="openAddModel = true">
-                                添加
-                            </FormButton>
-                            <ViewerResourcesAddModelDialog v-model:open="openAddModel" />
-                        </div>
-                    </div>
-                </div>
+        <!-- Empty state -->
+        <div v-if="resourceItems.length === 0">
+          <div class="flex items-center py-3 px-2">
+            <div class="text-sm text-foreground-2">没有加载的模型</div>
+            <div>
+              <FormButton
+                size="xs"
+                text
+                :icon-left="PlusIcon"
+                @click="openAddModel = true"
+              >
+                添加
+              </FormButton>
+              <ViewerResourcesAddModelDialog v-model:open="openAddModel" />
             </div>
+          </div>
         </div>
-        <DialogTintDialog v-model:visible="showTintDialog" />
+      </div>
     </div>
+    <DialogTintDialog v-model:visible="showTintDialog" />
+  </div>
 </template>
 
 <script setup lang="ts">
 import {
-    CubeIcon,
-    ChatBubbleLeftRightIcon,
-    ArrowsPointingOutIcon,
-    ScissorsIcon,
-    PlusIcon,
-    SunIcon
+  CubeIcon,
+  ChatBubbleLeftRightIcon,
+  ArrowsPointingOutIcon,
+  ScissorsIcon,
+  PlusIcon,
+  SunIcon
 } from '@heroicons/vue/24/outline'
 import { Nullable } from '@speckle/shared'
 import {
-    useCameraUtilities,
-    useSectionBoxUtilities
+  useCameraUtilities,
+  useSectionBoxUtilities
 } from '~~/lib/viewer/composables/ui'
 import {
-    onKeyboardShortcut,
-    ModifierKeys,
-    getKeyboardShortcutTitle
+  onKeyboardShortcut,
+  ModifierKeys,
+  getKeyboardShortcutTitle
 } from '@speckle/ui-components'
 
 import {
-    useInjectedViewerLoadedResources,
-    useInjectedViewerInterfaceState
+  useInjectedViewerLoadedResources,
+  useInjectedViewerInterfaceState
 } from '~~/lib/viewer/composables/setup'
 import { useClipboard } from '@vueuse/core'
 import { useMixpanel } from '~~/lib/core/composables/mp'
@@ -266,79 +415,79 @@ import { useFilterUtilities } from '~~/lib/viewer/composables/ui'
 import { getAllIds } from '~~/lib/viewer/helpers/comments'
 import { useQuery, useQueryLoading } from '@vue/apollo-composable'
 import {
-    projectPageQuery,
-    latestModelsPaginationQuery,
-    latestModelsQuery
+  projectPageQuery,
+  latestModelsPaginationQuery,
+  latestModelsQuery
 } from '~~/lib/projects/graphql/queries'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 const route = useRoute()
 const props = withDefaults(
-    defineProps<{
-        split: boolean
-        preview: boolean
-    }>(),
-    {
-        split: false,
-        preview: false
-    }
+  defineProps<{
+    split: boolean
+    preview: boolean
+  }>(),
+  {
+    split: false,
+    preview: false
+  }
 )
 
 watch(
-    () => props.split,
-    (newVal, oldVal) => {
-        if (newVal === false) {
-            emit.emit(MessageType.REFRESH_CATEGORY_TREE)
-        }
+  () => props.split,
+  (newVal, oldVal) => {
+    if (newVal === false) {
+      emit.emit(MessageType.REFRESH_CATEGORY_TREE)
     }
+  }
 )
 
 const IsMobileDevice = isMobileDevice()
 const {
-    ui: {
-        categoryTreeWidth,
-        vjWidth,
-        tableHeight,
-        treeData,
-        isMeasure,
-        isMoveEnabled,
-        isPackEnabled,
-        decomposeObjectIds
-    },
-    viewer: { instance }
+  ui: {
+    categoryTreeWidth,
+    vjWidth,
+    tableHeight,
+    treeData,
+    isMeasure,
+    isMoveEnabled,
+    isPackEnabled,
+    decomposeObjectIds
+  },
+  viewer: { instance }
 } = useInjectedViewerState()
 const {
-    filters: { isolatedObjectIds, hiddenObjectIds }
+  filters: { isolatedObjectIds, hiddenObjectIds }
 } = useFilterUtilities()
 
 // import { Share, Star, User } from '@element-plus/icons-vue'
 let lastCategoryTreeWidth = 0
 const tourStage = useTourStageState()
 const {
-    zoomExtentsOrSelection,
-    toggleProjection,
-    camera: { isOrthoProjection }
+  zoomExtentsOrSelection,
+  toggleProjection,
+  camera: { isOrthoProjection }
 } = useCameraUtilities()
 const { resourceItems } = useInjectedViewerLoadedResources()
 
 const { toggleSectionBox, isSectionBoxEnabled } = useSectionBoxUtilities()
 
 type ActiveControl =
-    | 'none'
-    | 'models'
-    | 'explorer'
-    | 'filters'
-    | 'discussions'
-    | 'tree'
-    | 'isStructure'
-    | 'showTable'
-    | 'coloer'
-    | 'collision'
+  | 'none'
+  | 'models'
+  | 'explorer'
+  | 'filters'
+  | 'discussions'
+  | 'tree'
+  | 'isStructure'
+  | 'showTable'
+  | 'coloer'
+  | 'collision'
 const openAddModel = ref(false)
 
 const activeControl = ref<ActiveControl>('models')
 const scrollableControlsContainer = ref(null as Nullable<HTMLDivElement>)
 const {
-    diff: { enabled }
+  diff: { enabled }
 } = useInjectedViewerInterfaceState()
 
 const showTintDialog = ref(false)
@@ -346,225 +495,225 @@ const showTintDialog = ref(false)
 const projectId = computed(() => route.params.id as string)
 const link = computed(() => `/dacp/${route.params.id}`)
 const { result: projectPageResult } = useQuery(
-    projectPageQuery,
-    () => ({
-        id: projectId.value,
-        token: (route.query.token as Optional<string>) || null
-    }),
-    () => ({
-        errorPolicy: 'all'
-    })
+  projectPageQuery,
+  () => ({
+    id: projectId.value,
+    token: (route.query.token as Optional<string>) || null
+  }),
+  () => ({
+    errorPolicy: 'all'
+  })
 )
 
 const toggleMove = () => {
-    isMoveEnabled.value = !isMoveEnabled.value
-    instance.selection.toggleGizmo(isMoveEnabled.value)
-    isMeasure.value = false
+  isMoveEnabled.value = !isMoveEnabled.value
+  instance.selection.toggleGizmo(isMoveEnabled.value)
+  isMeasure.value = false
 }
 
 const togglePack = () => {
-    if (isPackEnabled.value) {
-        instance.categorize.compose()
-        isPackEnabled.value = false
-    } else {
-        instance.categorize.decompose(decomposeObjectIds.value['all'])
-        isPackEnabled.value = true
-    }
+  if (isPackEnabled.value) {
+    instance.categorize.compose()
+    isPackEnabled.value = false
+  } else {
+    instance.categorize.decompose(decomposeObjectIds.value['all'])
+    isPackEnabled.value = true
+  }
 }
 
 const testShortcut = ref(
-    `测试 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'q'])})`
+  `测试 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'q'])})`
 )
 
 const modelsShortcut = ref(
-    `视图 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'm'])})`
+  `视图 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'm'])})`
 )
 const discussionsShortcut = ref(
-    `讨论 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 't'])})`
+  `讨论 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 't'])})`
 )
 const zoomExtentsShortcut = ref(
-    `缩放 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'Space'])})`
+  `缩放 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'Space'])})`
 )
 const projectionShortcut = ref(
-    `正交视角 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'p'])})`
+  `正交视角 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'p'])})`
 )
 const sectionBoxShortcut = ref(
-    `剖切 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'b'])})`
+  `剖切 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'b'])})`
 )
 const tableShortcut = ref(
-    `显示/隐藏表格 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'l'])})`
+  `显示/隐藏表格 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'l'])})`
 )
 const rectPackShortcut = ref(`装箱开关`)
 
 const movingBoxShortcut = ref(`移动开关`)
 
 const structureShortcut = ref(
-    `显示/隐藏结构树 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'k'])})`
+  `显示/隐藏结构树 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'k'])})`
 )
 
 const toggleActiveControl = (control: ActiveControl) => {
-    let type = 'none' as ActiveControl
-    if (activeControl.value === control) {
-        type = 'none'
-    } else {
-        type = control
-    }
-    activeControl.value = type
-    isMeasure.value = false
-    instance.getRenderer().resetMaterials()
-    instance.requestRender()
+  let type = 'none' as ActiveControl
+  if (activeControl.value === control) {
+    type = 'none'
+  } else {
+    type = control
+  }
+  activeControl.value = type
+  isMeasure.value = false
+  instance.getRenderer().resetMaterials()
+  instance.requestRender()
 }
 
 const copyUrl = () => {
-    const { copy } = useClipboard({ legacy: true })
-    const url = new URL(window.location.href).toString()
-    copy(url)
-    ElMessage({
-        message: '分享链接已复制，即可一键粘贴分享',
-        type: 'success'
-    })
+  const { copy } = useClipboard({ legacy: true })
+  const url = new URL(window.location.href).toString()
+  copy(url)
+  ElMessage({
+    message: '分享链接已复制，即可一键粘贴分享',
+    type: 'success'
+  })
 }
 
 // 反转
 const reversal = () => {
-    if (hiddenObjectIds.value.length <= 0 || !treeData.value) return
-    const hiddenList = hiddenObjectIds.value
-    const data: any = getAllIds(treeData.value, 'objId')
-    hiddenObjectIds.value = data.filter((item: any) => {
-        return !hiddenList.includes(item)
-    })
+  if (hiddenObjectIds.value.length <= 0 || !treeData.value) return
+  const hiddenList = hiddenObjectIds.value
+  const data: any = getAllIds(treeData.value, 'objId')
+  hiddenObjectIds.value = data.filter((item: any) => {
+    return !hiddenList.includes(item)
+  })
 }
 
 // 保存模型快照
 const saveTint = () => {
-    showTintDialog.value = true
+  showTintDialog.value = true
 }
 
 const setReview = () => {
-    tourStage.value.isReview = !tourStage.value.isReview
+  tourStage.value.isReview = !tourStage.value.isReview
 }
 
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'm', () => {
-    toggleActiveControl('models')
+  toggleActiveControl('models')
 })
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'e', () => {
-    clickIsStructure()
+  clickIsStructure()
 })
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'f', () => {
-    toggleActiveControl('filters')
+  toggleActiveControl('filters')
 })
 onKeyboardShortcut([ModifierKeys.AltOrOpt], ['t'], () => {
-    toggleActiveControl('discussions')
+  toggleActiveControl('discussions')
 })
 
 // Viewer actions kbd shortcuts
 onKeyboardShortcut([ModifierKeys.AltOrOpt], ' ', () => {
-    trackAndzoomExtentsOrSelection()
+  trackAndzoomExtentsOrSelection()
 })
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'p', () => {
-    toggleProjection()
+  toggleProjection()
 })
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'b', () => {
-    sectionBoxClick()
+  sectionBoxClick()
 })
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'l', () => {
-    clickIsTable()
+  clickIsTable()
 })
 
 const mp = useMixpanel()
 watch(activeControl, (newVal) => {
-    mp.track('Viewer Action', { type: 'action', name: 'controls-toggle', action: newVal })
+  mp.track('Viewer Action', { type: 'action', name: 'controls-toggle', action: newVal })
 })
 
 const trackAndzoomExtentsOrSelection = () => {
-    zoomExtentsOrSelection()
-    mp.track('Viewer Action', { type: 'action', name: 'zoom', source: 'button' })
+  zoomExtentsOrSelection()
+  mp.track('Viewer Action', { type: 'action', name: 'zoom', source: 'button' })
 }
 
 const sectionBoxClick = () => {
-    toggleSectionBox()
-    isMeasure.value = false
+  toggleSectionBox()
+  isMeasure.value = false
 }
 
 const trackAndtoggleProjection = () => {
-    toggleProjection()
-    mp.track('Viewer Action', {
-        type: 'action',
-        name: 'camera',
-        camera: isOrthoProjection ? 'ortho' : 'perspective'
-    })
+  toggleProjection()
+  mp.track('Viewer Action', {
+    type: 'action',
+    name: 'camera',
+    camera: isOrthoProjection ? 'ortho' : 'perspective'
+  })
 }
 
 watch(isSectionBoxEnabled, (val) => {
-    mp.track('Viewer Action', {
-        type: 'action',
-        name: 'section-box',
-        status: val
-    })
+  mp.track('Viewer Action', {
+    type: 'action',
+    name: 'section-box',
+    status: val
+  })
 })
 
 const scrollControlsToBottom = () => {
-    // TODO: Currently this will scroll to the very bottom, which doesn't make sense when there are multiple models loaded
-    // if (scrollableControlsContainer.value)
-    //   scrollToBottom(scrollableControlsContainer.value)
+  // TODO: Currently this will scroll to the very bottom, which doesn't make sense when there are multiple models loaded
+  // if (scrollableControlsContainer.value)
+  //   scrollToBottom(scrollableControlsContainer.value)
 }
 const clickIsTable = () => {
-    tourStage.value.isShowTable = !tourStage.value.isShowTable
+  tourStage.value.isShowTable = !tourStage.value.isShowTable
 }
 const clickIsStructure = () => {
-    if (!IsMobileDevice) {
-        if (tourStage.value.isStructure) {
-            lastCategoryTreeWidth = categoryTreeWidth.value
-            categoryTreeWidth.value = 9
-        } else {
-            categoryTreeWidth.value = lastCategoryTreeWidth
-            // tourStage.value.isShowDWG = false
-        }
-        console.log(categoryTreeWidth.value)
-        emit.emit(MessageType.REFRESH_VJ)
+  if (!IsMobileDevice) {
+    if (tourStage.value.isStructure) {
+      lastCategoryTreeWidth = categoryTreeWidth.value
+      categoryTreeWidth.value = 9
+    } else {
+      categoryTreeWidth.value = lastCategoryTreeWidth
+      // tourStage.value.isShowDWG = false
     }
-    tourStage.value.isStructure = !tourStage.value.isStructure
+    console.log(categoryTreeWidth.value)
+    emit.emit(MessageType.REFRESH_VJ)
+  }
+  tourStage.value.isStructure = !tourStage.value.isStructure
 }
 
 const clickIsShowDWG = () => {
-    tourStage.value.isShowDWG = !tourStage.value.isShowDWG
-    if (tourStage.value.isShowDWG) {
-        if (tourStage.value.isStructure) {
-            // lastCategoryTreeWidth = categoryTreeWidth.value
-            // categoryTreeWidth.value = 9
-            // tourStage.value.isStructure = !tourStage.value.isStructure
-        }
+  tourStage.value.isShowDWG = !tourStage.value.isShowDWG
+  if (tourStage.value.isShowDWG) {
+    if (tourStage.value.isStructure) {
+      // lastCategoryTreeWidth = categoryTreeWidth.value
+      // categoryTreeWidth.value = 9
+      // tourStage.value.isStructure = !tourStage.value.isStructure
     }
+  }
 }
 
 const maxHeight = computed(() => {
-    const offsetHeight = document.body.offsetHeight
-    if (tourStage.value.isShowTable) {
-        return offsetHeight - tableHeight.value - 130 + 'px'
-    } else {
-        return offsetHeight - 130 + 'px'
-    }
+  const offsetHeight = document.body.offsetHeight
+  if (tourStage.value.isShowTable) {
+    return offsetHeight - tableHeight.value - 130 + 'px'
+  } else {
+    return offsetHeight - 130 + 'px'
+  }
 })
 
 const styleComputed = computed(() => {
-    if (tourStage.value.isMobileDevice || !tourStage.value.isStructure) {
-        return {
-            right: '0'
-        }
-    }
-    const right = categoryTreeWidth.value + 12
+  if (tourStage.value.isMobileDevice || !tourStage.value.isStructure) {
     return {
-        right: right < 0 ? 0 : right + 'px'
+      right: '0'
     }
+  }
+  const right = categoryTreeWidth.value + 12
+  return {
+    right: right < 0 ? 0 : right + 'px'
+  }
 })
 
 const styleBottom = computed(() => {
-    return {
-        left:
-            tourStage.value.isShowDWG || props.preview
-                ? String((100 - vjWidth.value) / 2) + 'vw'
-                : '50vw',
-        bottom: tourStage.value.isShowTable ? tableHeight.value + 10 + 'px' : '60px'
-    }
+  return {
+    left:
+      tourStage.value.isShowDWG || props.preview
+        ? String((100 - vjWidth.value) / 2) + 'vw'
+        : '50vw',
+    bottom: tourStage.value.isShowTable ? tableHeight.value + 10 + 'px' : '60px'
+  }
 })
 </script>
