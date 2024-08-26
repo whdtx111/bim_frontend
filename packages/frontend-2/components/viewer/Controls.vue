@@ -173,18 +173,15 @@
           :active="activeControl === 'collision'"
           @click="toggleActiveControl('collision')"
         >
-          <img
-            v-show="activeControl === 'collision'"
-            style="width: 17px"
-            src="~~/assets/images/model/collisionOn.svg"
-            alt="Projection"
-          />
-          <img
-            v-show="activeControl !== 'collision'"
-            style="width: 17px"
-            src="~~/assets/images/model/collisionOff.svg"
-            alt="Projection"
-          />
+          <SunIcon class="h-5 w-5" />
+        </ViewerControlsButtonToggle>
+        <ViewerControlsButtonToggle
+          v-if="!IsMobileDevice && !preview"
+          v-tippy="'过滤器'"
+          :active="activeControl === 'modelFilter'"
+          @click="toggleActiveControl('modelFilter')"
+        >
+          <FunnelIcon class="h-5 w-5" />
         </ViewerControlsButtonToggle>
       </div>
       <!-- 底部按钮组 -->
@@ -360,6 +357,13 @@
           @close="activeControl = 'none'"
         />
 
+        <!-- modelfilter列表 -->
+        <ViewerFiltersModelFilter
+          v-if="resourceItems.length !== 0 && activeControl === 'modelFilter'"
+          class="pointer-events-auto"
+          @close="activeControl = 'none'"
+        />
+
         <!-- Empty state -->
         <div v-if="resourceItems.length === 0">
           <div class="flex items-center py-3 px-2">
@@ -482,6 +486,7 @@ type ActiveControl =
   | 'showTable'
   | 'coloer'
   | 'collision'
+  | 'modelFilter'
 const openAddModel = ref(false)
 
 const activeControl = ref<ActiveControl>('models')
