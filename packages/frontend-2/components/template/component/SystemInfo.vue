@@ -29,6 +29,11 @@
 
 <script lang="ts" setup>
 import {spanMethod} from '~~/lib/common/helpers/utils'
+import {FetchService} from "~/lib/server/fetch/service";
+
+const { $eventBus } = useNuxtApp()
+
+const fetchService = new FetchService();
 
 const segment = ref({
   active: '1',
@@ -44,19 +49,10 @@ const table: any = ref({
     {prop : 'wbsName',label : '分部工程名称'},
     {prop : 'name',label : '属性名称'},
     {prop : 'value',label : '属性值'},
-    {prop : 'units',label : '单位'},
-    {prop : 'parameterType',label : '参数类型'},
+    {prop : 'unit',label : '单位'},
+    {prop : 'dataType',label : '参数类型'},
   ],
-  data: [
-    {wbsName: '地基', name: '分布工程名称', value: 'A01', units: '/', parameterType: '系统专业参数'},
-    {wbsName: '地基', name: '分布工程编号', value: '地基', units: '/', parameterType: '系统专业参数'},
-    {wbsName: '基坑', name: '分布工程编号', value: 'A02', units: '/', parameterType: '系统专业参数'},
-    {wbsName: '基坑', name: '分布工程编号', value: '', units: 'm3', parameterType: '系统专业参数'},
-    {wbsName: '基坑', name: '分布工程编号', value: '', units: 'm3', parameterType: '系统专业参数'},
-    {wbsName: '基坑', name: '分布工程编号', value: '', units: 'm3', parameterType: '系统专业参数'},
-    {wbsName: '基坑', name: '分布工程编号', value: '', units: 'm3', parameterType: '系统专业参数'},
-    {wbsName: '基坑', name: '分布工程编号', value: '', units: 'm3', parameterType: '系统专业参数'},
-  ],
+  data: [],
   loading: false
 })
 
@@ -64,6 +60,43 @@ const handleSpanMethod = (params: any) => {
   const fields = ['wbsName']
   return spanMethod(params, fields, unref(table).data)
 }
+
+const handleGetListById = async(tempId : string) => {
+  try{
+    table.value = {
+      ...unref(table),
+      loading : true
+    }
+    const {success,data} = await fetchService.get('/sp/revit/getAllLibParametersByTempId.do', {
+      tempId
+    })
+    if(success) {
+      table.value = {
+        ...unref(table),
+        data
+      }
+    }
+  }finally {
+    table.value = {
+      ...unref(table),
+      loading : false
+    }
+  }
+}
+
+const handleListenerTemplateChange = () => {
+  ($eventBus as any).on('template-change', (node : any) => {
+    if(node.type === 'template') {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      handleGetListById(node.id)
+    }
+  })
+}
+
+onMounted(()=>{
+  handleListenerTemplateChange()
+})
+
 defineExpose({
   table
 })

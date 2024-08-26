@@ -888,7 +888,7 @@ const columns = computed(() => {
 
     //适配 模型弹窗表格  wbs动态表格
     item.value = item.value || item.prop
-    item.name = item.name || item.title
+    item.name = item.name || item.label
 
     form.value[item.value] = JSON.parse(JSON.stringify(formItem))
     groupList.value[item.value] = []

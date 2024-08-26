@@ -18,7 +18,6 @@
         class="px-3"
         empty-text="暂无数据"
         @node-contextmenu="handleContextMenu"
-        @node-click="handleNodeSelect"
       />
     </ElScrollbar>
     <TemplatePropNew />
@@ -52,10 +51,5 @@ const handleContextMenu = (...args: any) => {
       ev,
       object
     })
-}
-
-const handleNodeSelect = (node: any) => {
-  const label = node.label || ''
-  ;($eventBus as any).emit('template-change', { label })
 }
 </script>

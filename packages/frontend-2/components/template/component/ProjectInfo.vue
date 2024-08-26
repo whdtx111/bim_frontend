@@ -20,14 +20,20 @@
 
 <script lang="ts" setup>
 import {spanMethod} from "~/lib/common/helpers/utils";
+import {FetchService} from "~/lib/server/fetch/service";
+
+const { $eventBus } = useNuxtApp()
+
+const fetchService = new FetchService();
 
 const table: any = ref({
   data: [],
   columns : [
     {prop : 'category',label : '属性组'},
     {prop : 'name',label : '属性名称'},
-    {prop : 'units',label : '单位'},
-    {prop : 'parameterType',label : '参数类型'},
+    {prop : 'value',label : '属性值'},
+    {prop : 'unit',label : '单位'},
+    {prop : 'dataType',label : '参数类型'},
   ],
   loading: false
 })
@@ -35,6 +41,42 @@ const handleSpanMethod = (params: any) => {
   const fields = ['category']
   return spanMethod(params, fields, unref(table).data)
 }
+
+const handleGetListById = async(tempId : string) => {
+  try{
+    table.value = {
+      ...unref(table),
+      loading : true
+    }
+    const {success,data} = await fetchService.get('/sp/library/getAllMetaData.do', {
+      tempId
+    })
+    if(success) {
+      table.value = {
+        ...unref(table),
+        data
+      }
+    }
+  }finally {
+    table.value = {
+      ...unref(table),
+      loading : false
+    }
+  }
+}
+
+const handleListenerTemplateChange = () => {
+  ($eventBus as any).on('template-change', (node : any) => {
+    if(node.type === 'template') {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      handleGetListById(node.id)
+    }
+  })
+}
+
+onMounted(()=>{
+  handleListenerTemplateChange()
+})
 
 defineExpose({
   table

@@ -203,7 +203,13 @@ const rules = ref({
   ],
   units: [
     {required: true, message: '选择一个单位', trigger: 'change'}
-  ]
+  ],
+  dataType: [
+    {required: true, message: '选择一个数据类型', trigger: 'change'}
+  ],
+  revitParameters: [
+    {required: true, message: '选择一个参数组', trigger: 'change'}
+  ],
 })
 
 const checkbox: any = ref({
@@ -246,15 +252,13 @@ const handleConfirm = async () => {
   const {wbsTreeCurrent : {wbsCode}} = wbsContext
   const modifyUser = unref(activeUser).name
   const params = {
-    librarys : [{
-        ...unref(form),
-        category : checked.join(','),
-        modifyUser
-    }],
+    ...unref(form),
+    category : checked.join(','),
+    modifyUser,
     tempId,
     wbsCode
   }
-  const {success,data : id} = await fetchService.post('/sp/library/addLibrary2.do',params) as any
+  const {success,data : id} = await fetchService.post('/sp/library/addLibrary.do',params) as any
   if(success){
     ElMessage.success('操作成功')
     dialog.value = {

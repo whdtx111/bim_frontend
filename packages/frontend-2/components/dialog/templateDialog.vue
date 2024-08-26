@@ -219,7 +219,7 @@ import {
   editTemplate
 } from '~~/lib/auth/services/template'
 import {useAppStore} from '~~/lib/core/helpers/pinia'
-import {listToTree, listToTreeWith} from '~~/lib/core/helpers/tree'
+import {listToTree} from '~~/lib/core/helpers/tree'
 import {FetchService} from "~/lib/server/fetch/service";
 
 const store: any = useAppStore()
@@ -304,112 +304,6 @@ const templateModelEntityTreeRef = ref()
 const templateWbsPropertyRelatedRef = ref()
 const tableData: any = ref([])
 
-const originData = [
-  {
-    notion: '模板元数据',
-    name: '模板名称',
-    value: 'template_name',
-    range: '/',
-    type: '字符串',
-    unit: '/'
-  },
-  {
-    notion: '模板元数据',
-    name: '模板类型',
-    value: 'template_type',
-    range: '数据交换模板',
-    type: '枚举',
-    unit: '/'
-  },
-  {
-    notion: '模板元数据',
-    name: '模板版本',
-    value: 'template_version',
-    range: 'V1-',
-    type: '字符串',
-    unit: '/'
-  },
-  {
-    notion: '模板元数据',
-    name: '批准单位',
-    value: 'template_unit',
-    range: '/',
-    type: '字符串',
-    unit: '/'
-  },
-  {
-    notion: '模板元数据',
-    name: '发布时间',
-    value: 'template_publishDate',
-    range: '时间范围',
-    type: '时间',
-    unit: '年月日'
-  },
-  {
-    notion: '模板元数据',
-    name: '类别描述',
-    value: 'type_desc',
-    range: '/',
-    type: '字符串',
-    unit: '/'
-  },
-  {
-    notion: '模板元数据',
-    name: '类型系统',
-    value: 'type_system',
-    range: '/',
-    type: '字符串',
-    unit: '/'
-  },
-  {
-    notion: '模板元数据',
-    name: '类型',
-    value: 'type',
-    range: '/',
-    type: '字符串',
-    unit: '/'
-  },
-  {
-    notion: '模板元数据',
-    name: '是否能使用',
-    value: 'useable',
-    range: '/',
-    type: '枚举',
-    unit: '/'
-  },
-  {
-    notion: '模板元数据',
-    name: '模板提供者',
-    value: 'template_provider',
-    range: '/',
-    type: '字符串',
-    unit: '/'
-  },
-  {
-    notion: '模板元数据',
-    name: '模板提供者联系方式',
-    value: 'provider_contact',
-    range: '/',
-    type: '字符串',
-    unit: '/'
-  },
-  {
-    notion: '模板元数据',
-    name: '模板管理者',
-    value: 'template_manager',
-    range: '/',
-    type: '字符串',
-    unit: '/'
-  },
-  {
-    notion: '模板元数据',
-    name: 'CN-IFC信息',
-    value: 'cn-ifc_info',
-    range: '/',
-    type: '字符串',
-    unit: '/'
-  }
-]
 
 const handleFinish = () => {
   emitter('update:templateVisible', false)
@@ -420,7 +314,7 @@ const submitForm = async () => {
   //元数据就扔 template 里面好了~~~
   const {modifyUser, name,location,wbsGroup,desc} = unref(form)
   const detail: any = {desc}
-  for (const one of originData) {
+  for (const one of store.metaData) {
     detail[one.value] = unref(form)[one.value] || ''
   }
   const addOptions: any = {
@@ -514,7 +408,7 @@ const handleResetStep = () => {
 const handleEditMeta = async () => {
   const {templateSelect: {id,modifyUser}, modelId: branchId} = store as any
   const descObj: any = {}
-  for (const one of originData) {
+  for (const one of store.metaData) {
     descObj[one.value] = unref(form)[one.value] || ''
   }
   const editOptions : any = {
@@ -580,7 +474,7 @@ const getWbsGroup = async () => {
 }
 
 onMounted(() => {
-  tableData.value = originData
+  tableData.value = store.metaData
   getWbsGroup()
 })
 

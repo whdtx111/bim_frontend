@@ -184,7 +184,7 @@ import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 const store = useAppStore()
 const route = useRoute()
 const isCreate = computed(() =>
-  store.templateSelect.type === 'template' ? false : true
+  store.templateSelect.type !== 'template'
 )
 const currentSelectTemplate = computed(() => {
   if (store.templateSelect) {
@@ -264,6 +264,7 @@ const handleClick = (node: any) => {
     store.wbsGroup = node.wbsGroup
     store.getWbsById(node.wbsGroup)
   }
+  ($eventBus as any).emit('template-change', node)
 }
 // 初始化树组件的数据
 const initTree = (tree: Tree[]) => {
