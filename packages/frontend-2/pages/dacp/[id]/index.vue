@@ -1,5 +1,5 @@
 <template>
-  <div class="page-dacp">
+  <div class="page-dacp my-4 px-10 pb-20 mt-20">
     <div v-if="project">
       <ProjectsInviteBanner v-if="invite" :invite="invite" :show-stream-name="false" />
       <!-- Heading text w/ actions -->
