@@ -72,9 +72,9 @@
         </ElButton>
       </div>
     </div>
-    <div class="table-content">
+    <div class="table-content table">
       <ClientOnly>
-        <ElTable :data="tableData">
+        <ElTable :data="tableData" :max-height="tableHight">
           <template #empty>
             <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
           </template>
@@ -263,6 +263,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { EbsTypeList, EbsAuthList, EbsSourceList, EbsStaus } from '../enum'
 import { addEbs, getEbsList, deleteEbsById } from '~~/lib/auth/services/ebs'
 import type { UploadInstance } from 'element-plus'
+import '~/assets/css/common.scss'
 
 const uploadRef = ref<UploadInstance>()
 interface filterCondition {
@@ -304,6 +305,10 @@ const uploadVisible = ref<boolean>(false)
 const uploadExcel = () => {
   uploadRef.value?.submit()
 }
+const tableHight = computed(() => {
+  const contentH = document.getElementsByClassName('ebs-table')[0].clientHeight
+  return `${contentH - 108}`
+})
 const handleFilesChange = async (file: any) => {
   const formData = new FormData()
   formData.append('file', file.file)
@@ -446,7 +451,7 @@ const deleteEbs = async (id: string) => {
 
   .table-content {
     height: calc(100% - 68px);
-    overflow-y: auto;
+    // overflow-y: auto;
 
     .ebsName-content {
       line-height: 48px;

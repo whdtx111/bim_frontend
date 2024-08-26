@@ -1,6 +1,6 @@
 <template>
   <div class="ebs-dict-content">
-    <div class="header">
+    <div class="header tab">
       <ElTabs v-model="activeTab" class="demo-tabs" @tab-click="handleClick">
         <ElTabPane label="ebs" name="ebs">
           <template #label>
@@ -29,6 +29,7 @@
 import { Component as Comp, onMounted, Ref, ref } from 'vue'
 import { ElTag, ElTabs, ElTabPane } from 'element-plus'
 import { getAllEbsList, getAllWbsList } from '~~/lib/auth/services/ebs'
+import '~/assets/css/common.scss'
 
 const route = useRoute()
 const ebsCount = ref(0)

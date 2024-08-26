@@ -1,5 +1,5 @@
 <template>
-  <div class="content">
+  <div class="asd-content">
     <ElRow :gutter="24" class="row">
       <ElCol :span="1" class="col">
         <ClientOnly>
@@ -78,20 +78,23 @@ const changePath = (key: { index: string }) => {
   matchMenu && router.push(matchMenu.path)
 }
 </script>
-<style lang="scss">
-::deep {
-  main {
-    padding: 0;
+<style lang="scss" scoped>
+.asd-content {
+  :global(.px-10) {
+    padding-left: 1rem;
+    padding-right: 1rem;
   }
-}
-.content {
+
   width: 100%;
   height: calc(100% - 28px);
+  box-shadow: 0px -2px 4px 0px rgba(0, 0, 0, 0.1) inset;
 
   .row {
     width: 100%;
     height: 100%;
     overflow-y: auto;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
 
     .col {
       padding: 0;
