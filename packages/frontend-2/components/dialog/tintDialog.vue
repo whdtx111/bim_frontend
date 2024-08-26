@@ -41,6 +41,7 @@ import {
   useInjectedViewer
 } from '~~/lib/viewer/composables/setup'
 import { getSnapshot } from '~~/lib/auth/services/model'
+import { WorldTree } from '@speckle/viewer/dist/modules/tree/WorldTree'
 
 const { instance } = useInjectedViewer()
 const route = useRoute()
@@ -87,9 +88,7 @@ const closeDialog = () => {
 const setSnapshotDetail = async (formData: TFormData) => {
   const { name } = formData
   const getChangedColorObj = instance.selection.getChangedColorObj()
-
   const getResetObject = instance.selection.getResetObject()
-
   if (getChangedColorObj.length <= 0 && getResetObject.length <= 0) {
     ElMessage({
       message: '未检测模型更改数据，请更改再保存快照',
@@ -104,8 +103,65 @@ const setSnapshotDetail = async (formData: TFormData) => {
       alpha: item.alpha
     }
   })
-  for (let index = 0; index < resourceItems.value.length; index++) {
-    const resouceID = resourceItems.value[index].versionId as string
+  let isAllOK = true
+  if (resourceItems.value.length > 1) {
+    const worldTree = instance.getWorldTree()
+    const colorDict = {} //改色数据
+    const moveDict = {} //移动数据
+    for (const oneColor of snapshotList) {
+      const objId = oneColor.objectIds[0]
+      const commitObjId = getCommitObjIdFromObjId(objId, worldTree)
+      const commitId = resourceItems.value.find(
+        (x) => x.objectId === commitObjId
+      )?.versionId
+      if (colorDict[commitId]) {
+        colorDict[commitId].push(oneColor)
+      } else {
+        colorDict[commitId] = [oneColor]
+      }
+    }
+    for (const oneMove of getResetObject) {
+      const objId = oneMove.objectId
+      const commitObjId = getCommitObjIdFromObjId(objId, worldTree)
+      const commitId = resourceItems.value.find(
+        (x) => x.objectId === commitObjId
+      )?.versionId
+      if (moveDict[commitId]) {
+        moveDict[commitId].push(oneMove)
+      } else {
+        moveDict[commitId] = [oneMove]
+      }
+    }
+    for (const resourceItem of resourceItems.value) {
+      const commitId = resourceItem.versionId as string
+      if (moveDict[commitId] || colorDict[commitId]) {
+        const res = await setSnapshot({
+          snapshotName: name,
+          commitId,
+          streamId: projectId.value,
+          userId: user?.value?.id,
+          colorData: JSON.stringify(colorDict[commitId] ? colorDict[commitId] : []),
+          modelData: JSON.stringify(moveDict[commitId] ? moveDict[commitId] : [])
+        })
+        if (res.code !== 200) {
+          isAllOK = false
+        }
+      }
+    }
+    if (isAllOK) {
+      ElMessage({
+        message: '快照保存成功',
+        type: 'success'
+      })
+      getList()
+    } else {
+      ElMessage({
+        message: '快照保存失败',
+        type: 'warning'
+      })
+    }
+  } else {
+    const resouceID = resourceItems.value[0].versionId as string
     const res = await setSnapshot({
       snapshotName: name,
       commitId: resouceID,
@@ -116,17 +172,18 @@ const setSnapshotDetail = async (formData: TFormData) => {
     })
     if (res.code === 200) {
       ElMessage({
-        message: '保存成功',
+        message: '快照保存成功',
         type: 'success'
       })
       getList()
     } else {
       ElMessage({
-        message: res.msg || '保存失败',
+        message: res.msg || '快照保存失败',
         type: 'warning'
       })
     }
   }
+
   if (!formRef) return
   formRef?.value?.resetFields()
 }
@@ -154,6 +211,19 @@ const getList = async () => {
     list = [...list, ...res]
   }
   colorTableData.value = list
+}
+
+const getCommitObjIdFromObjId = (
+  objId: string,
+  worldTree: WorldTree
+): string | false => {
+  for (const one of Object.values(worldTree.nodeMaps)) {
+    if (one.all[objId]) {
+      const commitObjId = one.subtreeRoot.model.id.split('/objects/')[1]
+      return commitObjId
+    }
+  }
+  return false
 }
 
 // 暴露方法
