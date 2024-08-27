@@ -43,16 +43,17 @@ export const LoggingMiddleware = pinoHttp({
     res: ServerResponse,
     error: Error | undefined
   ) => {
-    if (res.statusCode >= 400 && res.statusCode < 500) {
-      return 'info'
-    } else if (res.statusCode >= 500 || error) {
+    // if (res.statusCode >= 400 && res.statusCode < 500) {
+    //   return 'info'
+    // } else
+    if (res.statusCode >= 500 || error) {
       return 'error'
-    } else if (res.statusCode >= 300 && res.statusCode < 400) {
-      return 'silent'
     }
-    return 'info'
+    // else if (res.statusCode >= 300 && res.statusCode < 400) {
+    //   return 'silent'
+    // }
+    return 'silent'
   },
-
   // we need to redact any potential sensitive data from being logged.
   // as we do not know what headers may be sent in a request by a user or client
   // we have to allow list selected headers

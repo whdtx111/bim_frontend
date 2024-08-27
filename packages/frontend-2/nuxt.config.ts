@@ -30,6 +30,9 @@ export default defineNuxtConfig({
     shim: false,
     strict: true
   },
+  nitro: {
+    minify: true
+  },
   modules: [
     '@nuxt/devtools',
     '@nuxtjs/tailwindcss',
@@ -53,7 +56,7 @@ export default defineNuxtConfig({
       apiOrigin: API_ORIGIN,
       mixpanelApiHost: 'UNDEFINED',
       mixpanelTokenId: 'UNDEFINED',
-      logLevel: 'info',
+      logLevel: 'error',
       logPretty: false,
       logClientApiToken: '',
       logClientApiEndpoint: '',
@@ -148,9 +151,15 @@ export default defineNuxtConfig({
         }
       },
       // older chrome version for CEF 65 support. all identifiers except the chrome one are default ones.
-      target: ['es2020', 'edge88', 'firefox78', 'chrome65', 'safari14']
+      target: ['es2020', 'edge88', 'firefox78', 'chrome65', 'safari14'],
       // optionally disable minification for debugging
       // minify: false
+      minify: 'terser',
+      terserOptions: {
+        compress: {
+          drop_console: true
+        }
+      }
     },
     plugins: [
       // again - only for CEF 65

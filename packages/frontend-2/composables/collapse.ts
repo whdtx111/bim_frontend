@@ -1,8 +1,6 @@
-export const useCollapseContext = () => useState('collapseContext', () => ({
+export const useCollapseContext = () =>
+  useState('collapseContext', () => ({
     model: true,
     drawing: true,
-    document: true,
-    $reset(){
-        
-    }
-}))
+    document: true
+  }))
