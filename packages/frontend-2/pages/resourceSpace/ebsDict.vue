@@ -60,7 +60,7 @@ const handleClick = () => {}
 .ebs-dict-content {
   width: 100%;
   height: 100%;
-  overflow-y: auto;
+  // overflow-y: auto;
   padding: 12px;
   background: #fff;
 
@@ -75,7 +75,7 @@ const handleClick = () => {}
 
   .content {
     height: calc(100% - 40px);
-    overflow-y: auto;
+    // overflow-y: auto;
   }
 }
 </style>

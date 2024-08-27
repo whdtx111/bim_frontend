@@ -59,8 +59,11 @@
           </template>
         </ElInput>
         <ElDivider direction="vertical"></ElDivider>
-        <ElButton icon="UploadFilled" size="default" @click="uploadVisible = true">
-          上传
+        <ElButton size="default" @click="uploadVisible = true">
+          <template #default>
+            <span class="icon iconfont icon-wenjian-daoru"></span>
+            <span style="margin-left: 6px">上传</span>
+          </template>
         </ElButton>
         <ElButton
           icon="CirclePlus"
@@ -81,7 +84,9 @@
           <ElTableColumn label="单位工程名称" width="360" prop="ebsName">
             <template #default="scope">
               <div class="ebsName-content" @click="viewRow(scope.row.id)">
-                <span class="icon iconfont icon-file-ebs ebs-icon"></span>
+                <svg class="icon svg-icon ebs-icon" aria-hidden="true">
+                  <use xlink:href="#icon-file-ebs"></use>
+                </svg>
                 <span class="ebsName">{{ scope.row.ebsName }}</span>
               </div>
             </template>
@@ -206,12 +211,21 @@
       </ElDialog>
     </ClientOnly>
     <ClientOnly>
-      <ElDialog v-model="uploadVisible" title="导入Excel文件" width="800">
+      <ElDialog
+        v-model="uploadVisible"
+        title="导入Excel文件"
+        width="800"
+        class="dialog"
+      >
         <div class="upload-content">
-          <h4>1.下载模板</h4>
-          <label>在本地文件中，按照模板提示完善模版数据信息</label>
+          <label class="title">1.下载模板</label>
+          <label class="tips">在本地文件中，按照模板提示完善模版数据信息</label>
           <br />
-          <h4>2.上传填写完的Excel模版</h4>
+          <ElButton icon="Download" size="default">下载模板</ElButton>
+          <br />
+          <br />
+          <label class="title">2.上传填写完的Excel模版</label>
+          <br />
           <ElUpload
             class="upload-demo"
             ref="uploadRef"
@@ -221,14 +235,15 @@
             :auto-upload="false"
             :http-request="handleFilesChange"
           >
-            <ElIcon class="el-icon--upload"><UploadFilled /></ElIcon>
-            <div class="el-upload__text">
+            <ElIcon class="el-icon--upload" size="64">
+              <UploadFilled style="font-size: 64px; color: #499df2" />
+            </ElIcon>
+            <div class="el-upload__text title">
               点击
-              <em>上传</em>
+              <em style="font-size: 16px">上传</em>
               或拖拽文件到此区域上传
             </div>
-            <br />
-            <span>支持XLS、XLSX格式，仅可上传 1 个文件</span>
+            <span class="tips">支持XLS、XLSX格式，仅可上传 1 个文件</span>
           </ElUpload>
         </div>
         <template #footer>
@@ -306,8 +321,8 @@ const uploadExcel = () => {
   uploadRef.value?.submit()
 }
 const tableHight = computed(() => {
-  const contentH = document.getElementsByClassName('ebs-table')[0].clientHeight
-  return `${contentH - 108}`
+  const contentH = window.innerHeight
+  return `${contentH - 210}`
 })
 const handleFilesChange = async (file: any) => {
   const formData = new FormData()
@@ -411,7 +426,7 @@ const deleteEbs = async (id: string) => {
 </script>
 <style lang="scss" scoped>
 .ebs-table {
-  padding: 12px 0;
+  padding-top: 12px;
   height: 100%;
 
   * {
@@ -450,10 +465,13 @@ const deleteEbs = async (id: string) => {
   }
 
   .table-content {
-    height: calc(100% - 68px);
+    height: calc(100% - 92px);
+    box-shadow: 0px -2px 4px 0px rgba(0, 0, 0, 0.1) inset;
     // overflow-y: auto;
 
     .ebsName-content {
+      display: flex;
+      align-items: center;
       line-height: 48px;
       cursor: pointer;
 
@@ -470,8 +488,35 @@ const deleteEbs = async (id: string) => {
 
   .table-footer {
     position: fixed;
-    bottom: 36px;
+    bottom: 12px;
     height: 32px;
+  }
+}
+
+:deep(.dialog) {
+  label {
+    display: block;
+  }
+  .upload-content {
+    .title {
+      line-height: 22px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #4e5969;
+    }
+
+    .tips {
+      font-family: PingFang SC;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 22px;
+      text-align: left;
+      color: #86909c;
+    }
+
+    .el-upload-dragger {
+      background: #f7f8fa;
+    }
   }
 }
 </style>

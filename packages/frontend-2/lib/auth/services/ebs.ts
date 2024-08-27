@@ -41,6 +41,12 @@ interface Category {
   id: string
 }
 
+interface List<T> {
+  total: number
+  pageEbs?: T
+  pageWbs?: T
+}
+
 export async function getEbsList(params: FilterCondition) {
   const url = `/sp/backend/filterEbs.do`
   const res = await fetchService.get<Response<Array<EbsItem>>>(url, params)
@@ -54,12 +60,15 @@ export async function getEbsList(params: FilterCondition) {
 
 export async function getWbsList(params: FilterCondition) {
   const url = `/sp/backend/filterWbs.do`
-  const res = await fetchService.get<Response<Array<WbsItem>>>(url, params)
+  const res = await fetchService.get<Response<List<Array<WbsItem>>>>(url, params)
   if (res.data) {
     const data = res.data
     return data
   } else {
-    return []
+    return {
+      pageWbs: [],
+      total: 0
+    }
   }
 }
 

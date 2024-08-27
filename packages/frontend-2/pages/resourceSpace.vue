@@ -1,9 +1,9 @@
 <template>
-  <div class="asd-content">
+  <div class="content">
     <ElRow :gutter="24" class="row">
       <ElCol :span="1" class="col">
         <ClientOnly>
-          <ElMenu default-active="resourceSpace-ebsDict">
+          <ElMenu :default-active="activeIndex">
             <el-menu-item
               :index="menu.id"
               v-for="menu in menus"
@@ -31,6 +31,7 @@
 <script setup lang="ts">
 import { ElMenu, ElMenuItem } from 'element-plus'
 const route = useRoute()
+const activeIndex = ref<string>('')
 const router = useRouter()
 const menus = ref([
   {
@@ -66,12 +67,28 @@ const menus = ref([
 onMounted(() => {
   var matchMenu
   if (route.path === '/resourceSpace') {
-    matchMenu = menus.value[3]
+    matchMenu = menus.value[1]
   } else {
     matchMenu = menus.value.find((menu) => route.path.includes(menu.path))
-    matchMenu && router.push(matchMenu.path)
   }
+
+  matchMenu && router.push(matchMenu.path)
 })
+
+watch(
+  () => route.path,
+  (newPath) => {
+    if (newPath.includes('ebs')) {
+      activeIndex.value = 'resourceSpace-ebsDict'
+    } else if (newPath.includes('property')) {
+      activeIndex.value = 'resourceSpace-property'
+    }
+  },
+  {
+    deep: true,
+    immediate: true
+  }
+)
 
 const changePath = (key: { index: string }) => {
   const matchMenu = menus.value.find((menu) => menu.id === key.index)
@@ -79,14 +96,10 @@ const changePath = (key: { index: string }) => {
 }
 </script>
 <style lang="scss" scoped>
-.asd-content {
-  :global(.px-10) {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-
+.content {
   width: 100%;
-  height: calc(100% - 28px);
+  height: calc(100% - 56px);
+  margin-top: 56px;
   box-shadow: 0px -2px 4px 0px rgba(0, 0, 0, 0.1) inset;
 
   .row {

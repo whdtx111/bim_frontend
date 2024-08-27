@@ -16,7 +16,7 @@
           <ElButton icon="Operation" @click="mapping" size="default">
             字段关系映射
           </ElButton>
-          <ElButton icon="check" @click="publish" type="primary" size="default">
+          <ElButton icon="Position" @click="publish" type="primary" size="default">
             发布
           </ElButton>
         </div>
@@ -120,12 +120,21 @@
       </ElTable>
     </div>
     <ClientOnly>
-      <ElDialog v-model="uploadVisible" title="导入Excel文件" width="800">
+      <ElDialog
+        v-model="uploadVisible"
+        title="导入Excel文件"
+        width="800"
+        class="dialog"
+      >
         <div class="upload-content">
-          <h4>1.下载模板</h4>
-          <label>在本地文件中，按照模板提示完善模版数据信息</label>
+          <label class="title">1.下载模板</label>
+          <label class="tips">在本地文件中，按照模板提示完善模版数据信息</label>
           <br />
-          <h4>2.上传填写完的Excel模版</h4>
+          <ElButton icon="Download" size="default">下载模板</ElButton>
+          <br />
+          <br />
+          <label class="title">2.上传填写完的Excel模版</label>
+          <br />
           <ElUpload
             class="upload-demo"
             ref="uploadRef"
@@ -135,14 +144,15 @@
             accept=".xls, .xlsx,"
             :http-request="handleFilesChange"
           >
-            <ElIcon class="el-icon--upload"><UploadFilled /></ElIcon>
-            <div class="el-upload__text">
+            <ElIcon class="el-icon--upload" size="64">
+              <UploadFilled style="font-size: 64px; color: #499df2" />
+            </ElIcon>
+            <div class="el-upload__text title">
               点击
-              <em>上传</em>
+              <em style="font-size: 16px">上传</em>
               或拖拽文件到此区域上传
             </div>
-            <br />
-            <span>支持XLS、XLSX格式，仅可上传 1 个文件</span>
+            <span class="tips">支持XLS、XLSX格式，仅可上传 1 个文件</span>
           </ElUpload>
         </div>
         <template #footer>
@@ -179,6 +189,7 @@ import {
 } from '~~/lib/auth/services/ebs'
 import type { EbsItem } from '~~/lib/auth/services/ebs'
 import { exportExcel } from '~~/components/Mine/excel'
+import '~/assets/css/common.scss'
 
 import { EbsTypeList } from '~~/pages/resourceSpace/enum'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
@@ -324,10 +335,6 @@ const publishOrUpdateRow = async (row: rule) => {
   if (!row.id) {
     row.id = res
   }
-  ElMessage({
-    type: 'success',
-    message: '保存成功'
-  })
 }
 
 function hasDuplicateNamesExcludingItem(arr: Array<rule>, item: rule) {
@@ -427,6 +434,33 @@ const deleteRule = async (row: rule) => {
     .operation {
       display: flex;
       margin: 12px 0;
+    }
+  }
+}
+
+:deep(.dialog) {
+  label {
+    display: block;
+  }
+  .upload-content {
+    .title {
+      line-height: 22px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #4e5969;
+    }
+
+    .tips {
+      font-family: PingFang SC;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 22px;
+      text-align: left;
+      color: #86909c;
+    }
+
+    .el-upload-dragger {
+      background: #f7f8fa;
     }
   }
 }

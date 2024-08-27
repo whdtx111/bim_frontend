@@ -1,6 +1,11 @@
 <template>
   <ClientOnly>
-    <ElDialog v-model="visible" width="860" title="字典映射Category">
+    <ElDialog
+      v-model="visible"
+      width="860"
+      title="字典映射Category"
+      class="dialog mapping-dialog"
+    >
       <div class="area">
         <div class="tree">
           <h3>EBS字典</h3>
@@ -68,6 +73,7 @@ import type { EbsItem, Category } from '~~/lib/auth/services/ebs'
 import type Node from 'element-plus/es/components/tree/src/model/node'
 import { TreeNodeData } from 'element-plus/es/components/tree/src/tree.type'
 import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
+import '~/assets/css/common.scss'
 
 const treeRef = ref<InstanceType<typeof ElTree>>()
 interface Tree {
@@ -182,7 +188,11 @@ const unRelate = async () => {
       message: '解绑成功',
       type: 'success'
     })
-    loadRuleMapping()
+    // loadRuleMapping()
+    const ruleDetail = isEbs.value
+      ? await getEbsRuleCategoryByRuleId(nodeId)
+      : await getWbsRuleCategoryByRuleId(nodeId)
+    selectedList.value = ruleDetail ? ruleDetail.category || [] : []
   }
 }
 
@@ -194,6 +204,10 @@ onMounted(async () => {
 defineExpose({ open })
 </script>
 <style lang="scss" scoped>
+.dialog {
+  height: 70vh;
+  overflow-y: auto;
+}
 .area {
   display: flex;
 
@@ -209,13 +223,15 @@ defineExpose({ open })
 
   .tree {
     width: 340px;
-    overflow-x: auto;
+    overflow: auto;
+    height: calc(70vh - 52px);
   }
 
   .operation {
     display: flex;
     flex-direction: column;
     width: 120px;
+    height: calc(70vh - 52px);
     align-items: center;
     justify-content: center;
 
@@ -226,7 +242,8 @@ defineExpose({ open })
 
   .list {
     width: 340px;
-
+    overflow: auto;
+    height: calc(70vh - 52px);
     .el-checkbox-group {
       display: flex;
       flex-direction: column;
