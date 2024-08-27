@@ -1,68 +1,81 @@
-import {MathUtils} from "three";
-import {useAppStore} from "~/lib/core/helpers/pinia";
-import app from "@imengyu/vue3-context-menu/examples/App.vue";
+import { MathUtils } from 'three'
+import { useAppStore } from '~/lib/core/helpers/pinia'
+import app from '@imengyu/vue3-context-menu/examples/App.vue'
 const appStore = useAppStore()
 
 interface TreeHelperConfig {
-  id: string;
-  children: string;
-  pid: string;
+  id: string
+  children: string
+  pid: string
 }
 
 // 默认配置
 const DEFAULT_CONFIG: TreeHelperConfig = {
   id: 'id',
   children: 'children',
-  pid: 'pid',
-};
-
-// 获取配置。  Object.assign 从一个或多个源对象复制到目标对象
-const getConfig = (config: Partial<TreeHelperConfig>) => Object.assign({}, DEFAULT_CONFIG, config);
-
-
-export function listToTreeChangeLevelElement <T = any>(list: any[], config: Partial<TreeHelperConfig> = {}): T[] {
-  const conf = getConfig(config) as TreeHelperConfig;
-  const nodeMap = new Map();
-  const result: T[] = [];
-  const { id, children, pid } = conf;
-  for (const node of list) {
-    node[children] = node[children] || [];
-    nodeMap.set(node[id], node);
-  }
-  for (const node of list) {
-    const parent = nodeMap.get(node[pid]);
-    (parent ? parent[children] : result).push(node);
-  }
-  return result;
+  pid: 'pid'
 }
 
-export function listToTreeWithPushElementIdToChild  <T = any>(list: any[], config: Partial<TreeHelperConfig> = {}): T[]{
-  const conf = getConfig(config) as TreeHelperConfig;
-  const nodeMap = new Map();
-  const result: T[] = [];
-  const { id, children, pid } = conf;
-  const wbsAllRelatedElementIdList = appStore.wbsAllRelated.reduce((acc : any,cur: any) => {
-    acc.push(...cur.elementId)
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return acc
-  },[])
-  const allElementIdList = Object.values(appStore.elementList)?.map((item:any) => item.label)
-  const unRelatedElementIdList = allElementIdList.filter((id : string) => !wbsAllRelatedElementIdList.includes(id))
+// 获取配置。  Object.assign 从一个或多个源对象复制到目标对象
+const getConfig = (config: Partial<TreeHelperConfig>) =>
+  Object.assign({}, DEFAULT_CONFIG, config)
+
+export function listToTreeChangeLevelElement<T = any>(
+  list: any[],
+  config: Partial<TreeHelperConfig> = {}
+): T[] {
+  const conf = getConfig(config) as TreeHelperConfig
+  const nodeMap = new Map()
+  const result: T[] = []
+  const { id, children, pid } = conf
+  for (const node of list) {
+    node[children] = node[children] || []
+    nodeMap.set(node[id], node)
+  }
+  for (const node of list) {
+    const parent = nodeMap.get(node[pid])
+    ;(parent ? parent[children] : result).push(node)
+  }
+  return result
+}
+
+export function listToTreeWithPushElementIdToChild<T = any>(
+  list: any[],
+  config: Partial<TreeHelperConfig> = {}
+): T[] {
+  const conf = getConfig(config) as TreeHelperConfig
+  const nodeMap = new Map()
+  const result: T[] = []
+  const { id, children, pid } = conf
+  const wbsAllRelatedElementIdList = appStore.wbsAllRelated.reduce(
+    (acc: any, cur: any) => {
+      acc.push(...cur.elementId)
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return acc
+    },
+    []
+  )
+  const allElementIdList = Object.values(appStore.elementList)?.map(
+    (item: any) => item.label
+  )
+  const unRelatedElementIdList = allElementIdList.filter(
+    (id: string) => !wbsAllRelatedElementIdList.includes(id)
+  )
   const generateUnRelatedElementIdToList = () => {
     const uuidParent = MathUtils.generateUUID()
     return {
-      id : uuidParent,
-      pid : list.find((item:any) => item.wbsLv === '0')?.id,
-      wbsCode : uuidParent,
-      wbsName : '未关联',
-      children : [
-        ...unRelatedElementIdList.map((elementId : string) => {
+      id: uuidParent,
+      pid: list.find((item: any) => item.wbsLv === '0')?.id,
+      wbsCode: uuidParent,
+      wbsName: '未关联',
+      children: [
+        ...unRelatedElementIdList.map((elementId: string) => {
           const uuid = MathUtils.generateUUID()
           return {
-            id : uuid,
-            pid : uuidParent,
-            wbsCode : uuid,
-            wbsName : elementId
+            id: uuid,
+            pid: uuidParent,
+            wbsCode: uuid,
+            wbsName: elementId
           }
         })
       ]
@@ -72,95 +85,100 @@ export function listToTreeWithPushElementIdToChild  <T = any>(list: any[], confi
   list.push(generateUnRelatedElementIdToList())
 
   for (const node of list) {
-    if(node.elementId?.length){
+    if (node.elementId?.length) {
       node.children = [
-        ...node.elementId.map((elementId : string) => {
+        ...node.elementId.map((elementId: string) => {
           const uuid = MathUtils.generateUUID()
           return {
-            id : uuid,
-            pid : node.id,
-            wbsCode : uuid,
-            wbsName : elementId
+            id: uuid,
+            pid: node.id,
+            wbsCode: uuid,
+            wbsName: elementId
           }
         })
       ]
     }
-    node[children] = node[children] || [];
-    nodeMap.set(node[id], node);
+    node[children] = node[children] || []
+    nodeMap.set(node[id], node)
   }
   for (const node of list) {
-    const parent = nodeMap.get(node[pid]);
-    console.log('parent',parent)
-    if(parent) {
+    const parent = nodeMap.get(node[pid])
+    if (parent) {
       parent[children].push(node)
-    }else {
+    } else {
       result.push(node)
     }
   }
-  return result;
+  return result
 }
 
-export function listToTree<T = any>(list: any[], config: Partial<TreeHelperConfig> = {}): T[] {
-  const conf = getConfig(config) as TreeHelperConfig;
-  const nodeMap = new Map();
-  const result: T[] = [];
-  const { id, children, pid } = conf;
+export function listToTree<T = any>(
+  list: any[],
+  config: Partial<TreeHelperConfig> = {}
+): T[] {
+  const conf = getConfig(config) as TreeHelperConfig
+  const nodeMap = new Map()
+  const result: T[] = []
+  const { id, children, pid } = conf
   for (const node of list) {
-    node[children] = node[children] || [];
-    nodeMap.set(node[id], node);
+    node[children] = node[children] || []
+    nodeMap.set(node[id], node)
   }
   for (const node of list) {
-    const parent = nodeMap.get(node[pid]);
-    (parent ? parent[children] : result).push(node);
+    const parent = nodeMap.get(node[pid])
+    ;(parent ? parent[children] : result).push(node)
   }
-  return result;
+  return result
 }
 
-export function treeToList<T = any>(tree: any, config: Partial<TreeHelperConfig> = {}): T {
-  config = getConfig(config);
-  const { children } = config;
-  const result: any = [...tree];
+export function treeToList<T = any>(
+  tree: any,
+  config: Partial<TreeHelperConfig> = {}
+): T {
+  config = getConfig(config)
+  const { children } = config
+  const result: any = [...tree]
   for (let i = 0; i < result.length; i++) {
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    if (!result[i][children!]) continue;
+    if (!result[i][children!]) continue
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    result.splice(i + 1, 0, ...result[i][children!]);
+    result.splice(i + 1, 0, ...result[i][children!])
   }
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return result;
+  return result
 }
 
 export function findNode<T = any>(
   tree: any,
   func: (arg: any) => any,
-  config: Partial<TreeHelperConfig> = {},
+  config: Partial<TreeHelperConfig> = {}
 ): T | null {
-  config = getConfig(config);
-  const { children } = config;
-  const list = [...tree];
+  config = getConfig(config)
+  const { children } = config
+  const list = [...tree]
   for (const node of list) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    if (func(node)) return node;
+    if (func(node)) return node
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion,@typescript-eslint/no-unsafe-argument
-    node[children!] && list.push(...node[children!]);
+    node[children!] && list.push(...node[children!])
   }
-  return null;
+  return null
 }
 
 export function findNodeAll<T = any>(
   tree: any,
   func: (arg: any) => any,
-  config: Partial<TreeHelperConfig> = {},
+  config: Partial<TreeHelperConfig> = {}
 ): T[] {
-  config = getConfig(config);
-  const { children } = config;
-  const list = [...tree];
-  const result: T[] = [];
+  config = getConfig(config)
+  const { children } = config
+  const list = [...tree]
+  const result: T[] = []
   for (const node of list) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    func(node) && result.push(node);
+    func(node) && result.push(node)
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion,@typescript-eslint/no-unsafe-argument
-    node[children!] && list.push(...node[children!]);
+    node[children!] && list.push(...node[children!])
   }
-  return result;
+  return result
 }

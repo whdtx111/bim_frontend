@@ -394,7 +394,8 @@ import {
   ArrowsPointingOutIcon,
   ScissorsIcon,
   PlusIcon,
-  SunIcon
+  SunIcon,
+  FunnelIcon
 } from '@heroicons/vue/24/outline'
 import { Nullable } from '@speckle/shared'
 import {
