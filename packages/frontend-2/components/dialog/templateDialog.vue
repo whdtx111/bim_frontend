@@ -60,7 +60,7 @@
           </ElFormItem>
           <ElFormItem label="绑定WBS" prop="wbsGroup">
             <ElSelect v-model="form.wbsGroup" placeholder="选择WBS" clearable filterable>
-              <ElOption v-for="item in select.wbsGroup" :key="item.label" :label="item.label" :value="item.value" />
+              <ElOption v-for="item in select.wbsGroup" :key="item.label" :label="item.label" :value="item.value"/>
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="权限设置" required>
@@ -140,8 +140,8 @@
                     />
                   </ElSelect>
                 </template>
-                <ElInput :ref="setRef" v-model="form[row.value]" placeholder="输入元数据信息" clearable
-                         @blur="row.isEdit = false" v-else/>
+                <ElInput v-else :ref="setRef" v-model="form[row.value]" placeholder="输入元数据信息"
+                         clearable @blur="row.isEdit = false"/>
               </div>
               <div v-else class="edit-trigger" @click="row.isEdit = true">
                 <span v-if="form[row.value]">{{ form[row.value] }}</span>
@@ -172,11 +172,11 @@
           <TemplateModelEntityTree ref="templateModelEntityTreeRef"/>
         </template>
         <template v-else>
-          <TemplateWbsPropertyRelated ref = "templateWbsPropertyRelatedRef"/>
+          <TemplateWbsPropertyRelated ref="templateWbsPropertyRelatedRef"/>
         </template>
       </ElRow>
       <ElRow v-if="active ===3">
-        <TemplateWbsPropertyRelated ref = "templateWbsPropertyRelatedRef"/>
+        <TemplateWbsPropertyRelated ref="templateWbsPropertyRelatedRef"/>
       </ElRow>
       <template #footer>
         <div class="float-right">
@@ -241,7 +241,6 @@ const emitter = defineEmits<{
 
 const wbsContext = useWbsContext().value
 
-const {$eventBus} = useNuxtApp()
 
 const loading = ref<boolean>(false)
 
@@ -312,14 +311,14 @@ const handleFinish = () => {
 
 const submitForm = async () => {
   //元数据就扔 template 里面好了~~~
-  const {modifyUser, name,location,wbsGroup,desc} = unref(form)
+  const {modifyUser, name, location, wbsGroup, desc} = unref(form)
   const detail: any = {desc}
   for (const one of store.metaData) {
     detail[one.value] = unref(form)[one.value] || ''
   }
   const addOptions: any = {
     branchId: store.modelId,
-    pid : location || store.templateSelect?.id || 0,
+    pid: location || store.templateSelect?.id || 0,
     type: 'template',
     detail: JSON.stringify(detail),
     name,
@@ -359,7 +358,7 @@ emit.on(MessageType.SHOW_META_DIALOG, () => {
     for (const key of Object.keys(detailObj)) {
       form.value = {
         ...unref(form),
-        [key] : detailObj[key]
+        [key]: detailObj[key]
       }
     }
   }
@@ -379,14 +378,14 @@ const handleNext = async () => {
   }
 }
 
-const handleSave = async (active : any) => {
+const handleSave = async (active: any) => {
   if (active === 1) {
     await handleEditMeta()
   }
-  if(active === 3){
-   const success : boolean = await templateWbsPropertyRelatedRef.value.handleSavePropertyRelated()
-    if(success){
-        closeDialog()
+  if (active === 3) {
+    const success: boolean = await templateWbsPropertyRelatedRef.value.handleSavePropertyRelated()
+    if (success) {
+      closeDialog()
     }
   }
 }
@@ -400,18 +399,18 @@ const handleResetForm = () => {
 }
 
 const handleResetStep = () => {
-  nextTick(()=>{
+  nextTick(() => {
     active.value = 0
   })
 }
 
 const handleEditMeta = async () => {
-  const {templateSelect: {id,modifyUser}, modelId: branchId} = store as any
+  const {templateSelect: {id, modifyUser}, modelId: branchId} = store as any
   const descObj: any = {}
   for (const one of store.metaData) {
     descObj[one.value] = unref(form)[one.value] || ''
   }
-  const editOptions : any = {
+  const editOptions: any = {
     id,
     branchId,
     detail: JSON.stringify(descObj),
@@ -426,6 +425,7 @@ const handleEditMeta = async () => {
       type: 'success'
     })
     closeDialog()
+    emit.emit('template-change')
   }
 }
 
@@ -458,15 +458,15 @@ const handleGetTemplateLocation = () => {
 }
 
 const getWbsGroup = async () => {
-  const {success,data} = await fetchService.get('/sp/backend/getAllWbs.do') as any
-  if(success) {
+  const {success, data} = await fetchService.get('/sp/backend/getAllWbs.do') as any
+  if (success) {
     select.value = {
       ...unref(select),
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      wbsGroup : data.map((item : any) => {
+      wbsGroup: data.map((item: any) => {
         return {
-          value : item.id,
-          label : item.wbsName
+          value: item.id,
+          label: item.wbsName
         }
       })
     }

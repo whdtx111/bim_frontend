@@ -11,7 +11,12 @@
           border
           show-overflow-tooltip
         >
-          <ElTableColumn :prop="prop" :label="label" v-for = "({prop,label}) in table.columns" :key = "prop"/>
+          <ElTableColumn v-for="({prop,label}) in table.columns" :prop="prop" :label="label" :key="prop">
+            <template #default="{row,column}">
+              <span v-if="column.property === 'value'">{{ form[row[column.property]] }}</span>
+              <span v-else>{{ row[column.property] }}</span>
+            </template>
+          </ElTableColumn>
         </ElTable>
       </template>
     </ElAutoResizer>
@@ -21,60 +26,72 @@
 <script lang="ts" setup>
 import {spanMethod} from "~/lib/common/helpers/utils";
 import {FetchService} from "~/lib/server/fetch/service";
+import {useAppStore} from "~/lib/core/helpers/pinia";
+import {emit} from "~/lib/common/helpers/emitter";
 
-const { $eventBus } = useNuxtApp()
-
+const appStore = useAppStore()
 const fetchService = new FetchService();
 
+const form = ref({})
 const table: any = ref({
   data: [],
-  columns : [
-    {prop : 'category',label : '属性组'},
-    {prop : 'name',label : '属性名称'},
-    {prop : 'value',label : '属性值'},
-    {prop : 'unit',label : '单位'},
-    {prop : 'dataType',label : '参数类型'},
+  columns: [
+    {prop: 'group', label: '属性组'},
+    {prop: 'name', label: '属性名称'},
+    {prop: 'value', label: '属性值'},
+    {prop: 'unit', label: '单位'},
+    {prop: 'type', label: '参数类型'},
   ],
   loading: false
 })
 const handleSpanMethod = (params: any) => {
-  const fields = ['category']
+  const fields = ['group']
   return spanMethod(params, fields, unref(table).data)
 }
 
-const handleGetListById = async(tempId : string) => {
-  try{
+const handleGetListById = async (tempId: string) => {
+  try {
     table.value = {
       ...unref(table),
-      loading : true
+      loading: true
     }
-    const {success,data} = await fetchService.get('/sp/library/getAllMetaData.do', {
+    const {success, data} = await fetchService.get('/sp/template/getAllMetaData.do', {
       tempId
-    })
-    if(success) {
+    }) as any
+    if (success) {
+      form.value = {
+        ...unref(form),
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+        ...JSON.parse(data ?? '{}')
+      }
       table.value = {
         ...unref(table),
-        data
+        data: appStore.metaData.map((item: any) => {
+          item.group = '元数据'
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+          return item
+        })
       }
     }
-  }finally {
+  } finally {
     table.value = {
       ...unref(table),
-      loading : false
+      loading: false
     }
   }
 }
 
 const handleListenerTemplateChange = () => {
-  ($eventBus as any).on('template-change', (node : any) => {
-    if(node.type === 'template') {
+  emit.on('template-change', () => {
+    const node: any = appStore.templateSelect
+    if (node.type === 'template') {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       handleGetListById(node.id)
     }
   })
 }
 
-onMounted(()=>{
+onMounted(() => {
   handleListenerTemplateChange()
 })
 

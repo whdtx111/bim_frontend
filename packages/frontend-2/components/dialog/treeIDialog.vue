@@ -319,10 +319,12 @@ const handleGetTableColumnByCode = async (partData: any) => {
   const columnsRaw = await getLinks(allWbsCode);
   const {librarys, parameters} = columnsRaw.reduce((acc: any, cur: any) => {
     if (isEmpty(acc)) {
+      cur.librarys = cur.librarys.filter(Boolean)
+      cur.parameters = cur.parameters.filter(Boolean)
       acc = cur
     } else {
-      acc?.librarys.push(...cur.librarys)
-      acc?.parameters.push(...cur.parameters)
+      acc?.librarys.push(...cur.librarys.filter(Boolean))
+      acc?.parameters.push(...cur.parameters.filter(Boolean))
     }
     return acc
   }, {})

@@ -198,7 +198,6 @@ const props = defineProps<{ data: Tree[]; icons: string[] }>()
 const emits = defineEmits<{
   (e: 'selectNode', val: any): void
 }>()
-const { $eventBus } = useNuxtApp()
 
 interface Tree {
   label: string
@@ -264,7 +263,7 @@ const handleClick = (node: any) => {
     store.wbsGroup = node.wbsGroup
     store.getWbsById(node.wbsGroup)
   }
-  ($eventBus as any).emit('template-change', node)
+  emit.emit('template-change')
 }
 // 初始化树组件的数据
 const initTree = (tree: Tree[]) => {
