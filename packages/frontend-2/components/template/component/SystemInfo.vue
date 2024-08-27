@@ -3,7 +3,7 @@
     <section class="flex items-center gap-4 filter">
       <span class="view-level-title">选择层级查看</span>
       <span class="view-level">
-         <el-segmented v-model="segment.active" :options="segment.options"/>
+         <el-segmented v-model="segment.active" :options="segment.options" @change = "handleGetListById"/>
       </span>
     </section>
     <section class="table">
@@ -30,19 +30,15 @@
 <script lang="ts" setup>
 import {spanMethod} from '~~/lib/common/helpers/utils'
 import {FetchService} from "~/lib/server/fetch/service";
+import {useAppStore} from "~/lib/core/helpers/pinia";
+import {emit} from "~/lib/common/helpers/emitter";
 
-const { $eventBus } = useNuxtApp()
-
+const appStore = useAppStore()
 const fetchService = new FetchService();
 
 const segment = ref({
-  active: '1',
-  options: [
-    {label: '1-分部工程', value: '1'},
-    {label: '2-子分部工程', value: '2'},
-    {label: '3-分项工程', value: '3'},
-    {label: '4-位置', value: '4'},
-  ]
+  active: '',
+  options: []
 })
 const table: any = ref({
   columns : [
@@ -61,14 +57,15 @@ const handleSpanMethod = (params: any) => {
   return spanMethod(params, fields, unref(table).data)
 }
 
-const handleGetListById = async(tempId : string) => {
+const handleGetListById = async(wbsLv : string) => {
   try{
     table.value = {
       ...unref(table),
       loading : true
     }
-    const {success,data} = await fetchService.get('/sp/revit/getAllLibParametersByTempId.do', {
-      tempId
+    const {success,data} = await fetchService.get('/sp/revit/getPage02.do', {
+      tempId : appStore.templateId,
+      wbsLv
     })
     if(success) {
       table.value = {
@@ -84,11 +81,36 @@ const handleGetListById = async(tempId : string) => {
   }
 }
 
+const handleGetWbsLvByWbsId = async (wbsId : string) => {
+  const {success,data} = await fetchService.get('/sp/backend/getWbsLvByWbsId.do', {
+    wbsId
+  }) as any
+  if(success) {
+    const result =  data.filter((item:any)=>item.code !== '0').sort((a : string,b : string) => Number(a.code) - Number(b.code)) ?? []
+    const [{code}] = result
+    const options = result.map((item : any) => {
+      return {
+        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+        label : `${item.code}-${item.nameCn}`,
+        value : item.code
+      }
+    })
+    segment.value = {
+      ...unref(segment),
+      active : code,
+      options
+    }
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    await handleGetListById(code)
+  }
+}
+
 const handleListenerTemplateChange = () => {
-  ($eventBus as any).on('template-change', (node : any) => {
+  emit.on('template-change', () => {
+    const node : any = appStore.templateSelect
     if(node.type === 'template') {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      handleGetListById(node.id)
+      handleGetWbsLvByWbsId(node.wbsGroup)
     }
   })
 }

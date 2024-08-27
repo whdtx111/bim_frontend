@@ -68,8 +68,9 @@ export function listToTreeWithPushElementIdToChild  <T = any>(list: any[], confi
       ]
     }
   }
+  const unRelatedTree = generateUnRelatedElementIdToList()
   //加入到 list 末级
-  list.push(generateUnRelatedElementIdToList())
+  list.push(unRelatedTree)
 
   for (const node of list) {
     if(node.elementId?.length){
@@ -97,7 +98,7 @@ export function listToTreeWithPushElementIdToChild  <T = any>(list: any[], confi
       result.push(node)
     }
   }
-  return result;
+  return {tree : result, unRelatedTree};
 }
 
 export function listToTree<T = any>(list: any[], config: Partial<TreeHelperConfig> = {}): T[] {

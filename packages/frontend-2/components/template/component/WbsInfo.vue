@@ -6,8 +6,10 @@
           v-model="select.wbsCode"
           :options="select.options"
           :props="select.props"
+          :show-all-levels = "false"
           size = "default"
           class = "w-[300px]"
+          @change = "handleWbsCodeChange"
         ></ElCascader>
         <span>更多详细信息可前往</span>
         <ElButton type = "text" size = "default" @click = "handleToWbsTab">工程分解结构</ElButton>
@@ -37,9 +39,13 @@
   import {listToTree} from "~/lib/core/helpers/tree";
   import {useAppStore} from "~/lib/core/helpers/pinia";
   import {spanMethod} from "~/lib/common/helpers/utils";
+  import {emit} from "~/lib/common/helpers/emitter";
+  import {last} from 'lodash-es'
+  import {FetchService} from "~/lib/server/fetch/service";
 
   const emits = defineEmits(['go-wbs-tab'])
   const appStore = useAppStore()
+  const fetchService = new FetchService();
 
   const select : any = ref({
     wbsCode : '',
@@ -61,16 +67,7 @@
       {prop : 'units',label : '单位'},
       {prop : 'category',label : '类别'},
     ],
-    data: [
-      {wbsName: '地基', name: '分布工程名称', value: 'A01', units: '/', parameterType: '系统专业参数'},
-      {wbsName: '地基', name: '分布工程编号', value: '地基', units: '/', parameterType: '系统专业参数'},
-      {wbsName: '基坑', name: '分布工程编号', value: 'A02', units: '/', parameterType: '系统专业参数'},
-      {wbsName: '基坑', name: '分布工程编号', value: '', units: 'm3', parameterType: '系统专业参数'},
-      {wbsName: '基坑', name: '分布工程编号', value: '', units: 'm3', parameterType: '系统专业参数'},
-      {wbsName: '基坑', name: '分布工程编号', value: '', units: 'm3', parameterType: '系统专业参数'},
-      {wbsName: '基坑', name: '分布工程编号', value: '', units: 'm3', parameterType: '系统专业参数'},
-      {wbsName: '基坑', name: '分布工程编号', value: '', units: 'm3', parameterType: '系统专业参数'},
-    ],
+    data: [],
     loading: false
   })
 
@@ -83,15 +80,62 @@
     emits('go-wbs-tab')
   }
 
+  const handleWbsCodeChange = (wbsCodes : any) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    const wbsCode : any = last(wbsCodes)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    handleGetListById(wbsCode)
+  }
+  const handleGetListById = async(wbsCode : string) => {
+    try{
+      table.value = {
+        ...unref(table),
+        loading : true
+      }
+      const {data : commitId} = await appStore.getResourceId()
+      const {success,data} = await fetchService.get('/sp/revit/getPage03.do', {
+        tempId : appStore.templateId,
+        commitId,
+        branchId : appStore.modelId,
+        streamId : appStore.projectId,
+        wbsCode
+      }) as any
+      if(success) {
+        table.value = {
+          ...unref(table),
+          data
+        }
+      }
+    }finally {
+      table.value = {
+        ...unref(table),
+        loading : false
+      }
+    }
+  }
+
   const handleGetWbsTree = async () => {
     const wbsTree =  await appStore.getWbsTree()
     select.value = {
       ...unref(select),
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       options : listToTree(wbsTree)
     }
   }
+
+  const handleListenerTemplateChange = () => {
+    emit.on('template-change', () => {
+      const node : any = appStore.templateSelect
+      if(node.type === 'template') {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+        handleGetWbsTree()
+        handleGetListById('')
+      }
+    })
+  }
+
   onMounted(()=>{
-    handleGetWbsTree()
+    handleListenerTemplateChange()
   })
 
   defineExpose({
