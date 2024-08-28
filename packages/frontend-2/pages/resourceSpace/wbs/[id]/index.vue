@@ -353,10 +353,6 @@ function clearTableCurrent() {
   currentRow.value = undefined
 }
 
-const bindTableEvent = () => {
-  window.addEventListener('click', clearTableCurrent)
-}
-
 const route = useRoute()
 const router = useRouter()
 let currentRow = ref()
