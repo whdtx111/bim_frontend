@@ -65,7 +65,7 @@
 
       </div>
     </section>
-    <TemplateComponentAddPropertyDialog ref="addPropertyDialogRef" />
+    <TemplateComponentAddPropertyDialog ref="addPropertyDialogRef" @success = "handleSuccess"/>
   </article>
 </template>
 
@@ -192,6 +192,10 @@ const handleSetTabActive = (active = 'modelProperty') => {
     ...unref(tabs),
     active
   }
+}
+
+const handleSuccess = () => {
+  handleTabChange()
 }
 
 defineExpose({

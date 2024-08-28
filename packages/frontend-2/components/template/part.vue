@@ -386,7 +386,7 @@ const handleGetLibParametersList = async () => {
       wbsCode,
       tempId: store.templateId
     }
-    const {success, data} = await fetchService.get('/sp/revit/getLibparametersList.do', params) as any
+    const {success, data} = await fetchService.get('/sp/revit/filterLibParameters.do', params) as any
     if (success) {
       table.value = {
         ...unref(table),

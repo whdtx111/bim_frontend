@@ -60,11 +60,11 @@
     columns : [
       {prop : 'wbsName',label : '位置分解'},
       {prop : 'wbsCode',label : '位置WBS编码'},
-      {prop : 'value',label : '构建ID'},
+      {prop : 'elementId',label : '构建ID'},
       {prop : 'type',label : '类型'},
       {prop : 'name',label : '属性名称'},
       {prop : 'value',label : '属性值'},
-      {prop : 'units',label : '单位'},
+      {prop : 'unit',label : '单位'},
       {prop : 'category',label : '类别'},
     ],
     data: [],
@@ -72,7 +72,7 @@
   })
 
   const handleSpanMethod = (params: any) => {
-    const fields = ['wbsName']
+    const fields = ['wbsName','wbsCode','elementId','type']
     return spanMethod(params, fields, unref(table).data)
   }
 
@@ -104,6 +104,11 @@
         table.value = {
           ...unref(table),
           data
+        }
+      }else {
+        table.value = {
+          ...unref(table),
+          data : []
         }
       }
     }finally {

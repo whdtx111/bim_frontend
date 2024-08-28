@@ -28,7 +28,7 @@
               <ElInput v-model="form.detail" placeholder="添加一个描述" clearable></ElInput>
             </ElFormItem>
             <ElFormItem label="数据类型" prop="dataType">
-              <ElSelect v-model="form.dataType" placeholder="选择数据类型" clearable filterable>
+              <ElSelect v-model="form.dataType" placeholder="选择数据类型" clearable filterable @change="handleAddEnValues('dataType')">
                 <ElOption
                   v-for="{value,label} in select.dataType"
                   :key="value"
@@ -48,7 +48,8 @@
               </ElSelect>
             </ElFormItem>
             <ElFormItem label="参数类型" prop="parameterType">
-              <ElSelect v-model="form.parameterType" placeholder="选择参数类型" clearable filterable :disabled = "form.parameterTypeDisabled">
+              <ElSelect v-model="form.parameterType" placeholder="选择参数类型" clearable filterable
+                        :disabled="form.parameterTypeDisabled">
                 <ElOption
                   v-for="{value,label} in select.parameterType"
                   :key="value"
@@ -78,7 +79,7 @@
               </ElSelect>
             </ElFormItem>
             <ElFormItem label="Revit参数组" prop="revitParameters">
-              <ElSelect v-model="form.revitParameters" placeholder="选择业务参数组" clearable filterable>
+              <ElSelect v-model="form.revitParameters" placeholder="选择业务参数组" clearable filterable @change="handleAddEnValues('revitParameters')">
                 <ElOption
                   v-for="{value,label} in select.revitParameters"
                   :key="value"
@@ -110,14 +111,15 @@
               <span class="search-title">筛选</span>
               <span class="search-category flex-1 pl-4">
                 <ElInput
-                  v-model="form.groupSearch" placeholder="搜索名称" clearable :prefix-icon="Search" @input = "handleGroupSearch"/>
+                  v-model="form.groupSearch" placeholder="搜索名称" clearable :prefix-icon="Search"
+                  @input="handleGroupSearch"/>
             </span>
             </section>
 
             <section>
               <ElScrollbar>
                 <section class="h-[337px] pt-2">
-                  <template v-if = "checkbox.list.length">
+                  <template v-if="checkbox.list.length">
                     <ElCheckbox
                       v-model="checkbox.checkAll"
                       :indeterminate="checkbox.isIndeterminate"
@@ -165,15 +167,15 @@ import {useActiveUser} from "~/lib/auth/composables/activeUser";
 const emits = defineEmits(['success'])
 const fetchService = new FetchService()
 
-const { activeUser } = useActiveUser()
+const {activeUser} = useActiveUser() as any
 const appStore = useAppStore()
 const wbsContext = useWbsContext().value;
 
-const select : any = computed(()=>{
+const select: any = computed(() => {
   return {
     ...appStore.dictSelect,
-    group : [
-      {value : 'revit',label : 'Revit'}
+    group: [
+      {value: 'revit', label: 'Revit'}
     ]
   }
 })
@@ -183,19 +185,19 @@ const dialog = ref({
   loading: false
 })
 
-const form = ref({
+const form : any = ref({
   name: '',
   units: '',
   detail: '',
   dataType: '',
   type: '',
   parameterType: '',
-  parameterTypeDisabled : false,
+  parameterTypeDisabled: false,
   lod: '',
   parameters: '',
   revitParameters: '',
-  group : 'revit',
-  groupSearch : '',
+  group: 'revit',
+  groupSearch: '',
 })
 const rules = ref({
   name: [
@@ -217,8 +219,16 @@ const checkbox: any = ref({
   isIndeterminate: false,
   checked: [],
   list: [],
-  listClone : [],
+  listClone: [],
 })
+
+const handleAddEnValues = (field : string) => {
+  const {dictSelectMap, dictSelect} = appStore as any
+  if (dictSelectMap[field] !== field) {
+    const valueEn = dictSelect[field].find((item: any) => item.value === unref(form)[field])?.valueEn
+    form.value[dictSelectMap[field]] = valueEn
+  }
+}
 
 const handleClose = () => {
   dialog.value = {
@@ -248,24 +258,24 @@ const handleSetForm = () => {
 
 const handleConfirm = async () => {
   const {checked} = unref(checkbox)
-  const {templateId : tempId} = appStore
-  const {wbsTreeCurrent : {wbsCode}} = wbsContext
+  const {templateId: tempId} = appStore
+  const {wbsTreeCurrent: {wbsCode}} = wbsContext
   const modifyUser = unref(activeUser).name
   const params = {
     ...unref(form),
-    category : checked.join(','),
+    category: checked.join(','),
     modifyUser,
     tempId,
     wbsCode
   }
-  const {success,data : id} = await fetchService.post('/sp/library/addLibrary.do',params) as any
-  if(success){
+  const {success, data: id} = await fetchService.post('/sp/library/addLibrary.do', params) as any
+  if (success) {
     ElMessage.success('操作成功')
     dialog.value = {
       ...unref(dialog),
       visible: false
     }
-    emits('success',{...unref(form),id})
+    emits('success', {...unref(form), id})
     handleResetForm()
   }
 }
@@ -290,13 +300,13 @@ const handleCheckedChange = (value: string[]) => {
   }
 }
 
-const handleGroupSearch = (value : string) => {
+const handleGroupSearch = (value: string) => {
   const {listClone} = unref(checkbox)
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  const list = listClone.filter((item : string) =>item?.nameCh.toUpperCase()?.includes(value.toUpperCase()))
+  const list = listClone.filter((item: string) => item?.nameCh.toUpperCase()?.includes(value.toUpperCase()))
   checkbox.value = {
     ...unref(checkbox),
-    list : value ? list : listClone
+    list: value ? list : listClone
   }
 }
 
@@ -305,17 +315,17 @@ const handleGetAllCategory = async () => {
   const params = {
     group
   }
-  const {success, data : list} = await fetchService.get('/sp/library/getRevitRefsByGroup.do',params) as any
+  const {success, data: list} = await fetchService.get('/sp/library/getRevitRefsByGroup.do', params) as any
   if (success) {
     checkbox.value = {
       ...unref(checkbox),
       list,
-      listClone : cloneDeep(list)
+      listClone: cloneDeep(list)
     }
   }
 }
 
-onMounted(()=>{
+onMounted(() => {
   handleGetAllCategory()
 })
 

@@ -25,6 +25,17 @@ export const useAppStore = defineStore('SMART_LINKS', {
       modelInfo : {},
       dict : [],
       dictSelect : {},
+      dictSelectMap : {
+        units: 'units',
+        dataType: 'dataTypeEn',
+        type: 'type',
+        parameterType: 'parameterType',
+        lod: 'lod',
+        parameters: 'parameters',
+        revitParameters: 'revitParametersEn',
+        category: 'category',
+        tag : 'tag'
+      },
       metaData : [
         {
           notion: '模板元数据',
@@ -256,31 +267,21 @@ export const useAppStore = defineStore('SMART_LINKS', {
       }
     },
     handleGetDictSelect(){
-      const selectDictMap : any = {
-        units: 'units',
-        dataType: 'dataType',
-        type: 'type',
-        parameterType: 'parameterType',
-        lod: 'lod',
-        parameters: 'parameters',
-        revitParameters: 'revitParametersEn',
-        category: 'category',
-        tag : 'tag'
-      }
-
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      Object.keys(selectDictMap).forEach(key => {
+      Object.keys(this.dictSelectMap).forEach(key => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument,@typescript-eslint/no-unsafe-return
         const dictMap = this.dict.reduce((acc: any ,cur:any)=>{
           if(acc[key]) { //移除空值
             const isExist = acc[key].some((item : any) => item.label === cur[key]) // 不存在当前值
             if(cur[key] && !isExist){
-              acc[key].push({label : cur[key],value : cur[selectDictMap[key]]})
+              // acc[key].push({label : cur[key],value : cur[this.dictSelectMap[key]]})  //改用中文key 对中文值
+              acc[key].push({label : cur[key],value : cur[key],valueEn : cur[this.dictSelectMap[key]]})
             }
           }else {
             if(cur[key]){     //移除空值
               acc[key] = [
-                {label : cur[key],value : cur[selectDictMap[key]]}
+                //{label : cur[key],value : cur[this.dictSelectMap[key]]}
+                {label : cur[key],value : cur[key],valueEn : cur[this.dictSelectMap[key]]}
               ]
             }
           }

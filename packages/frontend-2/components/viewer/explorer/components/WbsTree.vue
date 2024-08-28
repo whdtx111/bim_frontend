@@ -75,15 +75,13 @@
 </template>
 
 <script lang="ts" setup>
-import {listToTree, treeToList, listToTreeWithPushElementIdToChild, findNodeAll} from "~/lib/core/helpers/tree";
+import {findNodeAll, listToTreeWithPushElementIdToChild, treeToList} from "~/lib/core/helpers/tree";
 import {useAppStore} from "~/lib/core/helpers/pinia";
 import type Node from "element-plus/es/components/tree/src/model/node";
-import {TreeNode} from "~/lib/common/helpers/sceneExplorer";
 import {useFilterUtilities, useSelectionUtilities} from "~/lib/viewer/composables/ui";
 import {useInjectedViewerState} from "~/lib/viewer/composables/setup";
 import {getTemplateList} from "~/lib/auth/services/template";
-import {cloneDeep, sample} from 'lodash-es'
-import {getAllIds} from "~/lib/viewer/helpers/comments";
+import {sample} from 'lodash-es'
 
 const props: any = defineProps({
   data: {
@@ -121,7 +119,7 @@ const tree = ref({
   },
   templateId: '',
   currentNode: {},
-  unRelatedTree : {}
+  unRelatedTree: {}
 })
 
 const dialog: any = ref({
@@ -221,33 +219,46 @@ const filterNode = (value: string, data: any) => {
   return data.wbsName.includes(value)
 }
 
-const handleCurrentChange = (data, node) => {
+const handleCurrentChange = (data: any, node: any) => {
   tree.value = {
     ...unref(tree),
     currentNode: data
   }
-  const elementIds = handleGetNodeAllElementIds(node)
-  const projectIds = handleGetProjectIdsByElementIds(elementIds)
-  setSelectionFromObjectIds(projectIds)
+  const {unRelatedTree} = unref(tree)
+  if (node.key === unRelatedTree.wbsCode) {
+    const unRelatedElementIds = unRelatedTree.children.map((item: any) => item.wbsName)
+    const unRelatedProjectIds = handleGetProjectIdsByElementIds(unRelatedElementIds)
+    setSelectionFromObjectIds(unRelatedProjectIds)
+  } else {
+    const elementIds = handleGetNodeAllElementIds(node)
+    const projectIds = handleGetProjectIdsByElementIds(elementIds)
+    setSelectionFromObjectIds(projectIds)
+  }
 }
 
-const handleGetCheckedKeys = (node: any, checked: any) => {
-  const {checkedKeys} = checked
-  const {unRelatedTree} = unref(tree)
+const handleGetCheckedElementIds = (checkedKeys: any) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  const checkedElementIds = appStore.wbsAllRelated.filter((relatedItem: any) => checkedKeys.includes(relatedItem.wbsCode)).reduce((acc: any, cur: any) => {
+  return appStore.wbsAllRelated.filter((relatedItem: any) => checkedKeys.includes(relatedItem.wbsCode)).reduce((acc: any, cur: any) => {
     acc = acc.concat(cur.elementId)
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return acc
   }, [])
+}
+const handleGetUnRelatedElementIds = (checkedKeys: any) => {
+  const {unRelatedTree} = unref(tree)
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return unRelatedTree.children.filter((item: any) => checkedKeys.includes(item.wbsCode)).map((item: any) => item.wbsName)
+}
 
-  const checkedProjectIds = handleGetProjectIdsByElementIds(checkedElementIds)
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  const unRelatedElementIds = unRelatedTree.children.filter((item:any) => checkedKeys.includes(item.wbsCode)).map((item:any)=>item.wbsName)
-
+const handleGetCheckedKeys = (node: any, checked: any) => {
+  const {checkedKeys} = checked
+  const unRelatedElementIds = handleGetUnRelatedElementIds(checkedKeys)
   const unRelatedProjectIds = handleGetProjectIdsByElementIds(unRelatedElementIds)
-  const omitUnRelatedProjectIds = Object.keys(appStore.elementList).filter((projectId:any) => !unRelatedProjectIds.includes(projectId))
+
+  const checkedElementIds = handleGetCheckedElementIds(checkedKeys)
+  const checkedProjectIds = handleGetProjectIdsByElementIds(checkedElementIds)
+
+  const omitUnRelatedProjectIds = Object.keys(appStore.elementList).filter((projectId: any) => !unRelatedProjectIds.includes(projectId))
   const hideObjetIds = omitUnRelatedProjectIds.filter((projectId: any) => !checkedProjectIds.includes(projectId))
   hiddenObjectIds.value = hideObjetIds
 }
@@ -290,7 +301,7 @@ const handleAddRandomColor = (data: any) => {
 const handleGetWbsTree = async () => {
   const wbsTree = await appStore.getWbsTree()
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  const {tree : data,unRelatedTree} = listToTreeWithPushElementIdToChild(wbsTree) as any
+  const {tree: data, unRelatedTree} = listToTreeWithPushElementIdToChild(wbsTree) as any
   tree.value = {
     ...unref(tree),
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
