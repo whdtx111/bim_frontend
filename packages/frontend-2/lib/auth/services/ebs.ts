@@ -49,7 +49,7 @@ interface List<T> {
 
 export async function getEbsList(params: FilterCondition) {
   const url = `/sp/backend/filterEbs.do`
-  const res = await fetchService.get<Response<Array<EbsItem>>>(url, params)
+  const res = await fetchService.get<Response<List<Array<EbsItem>>>>(url, params)
   if (res.data) {
     const data = res.data
     return data

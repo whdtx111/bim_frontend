@@ -379,7 +379,8 @@ const loadTableData = async () => {
     }
   }
   const list = await getEbsList(params)
-  tableData.value = list
+  tableData.value = list.pageEbs
+  pagination.value.total = list.total
 }
 const rules = reactive<FormRules<EbsItem>>({
   ebsName: [{ required: true, trigger: 'change', message: '请输入' }],
