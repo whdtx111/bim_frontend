@@ -129,7 +129,9 @@
               >
                 编辑
               </ElButton>
-              <ElButton type="primary" link>复制引用</ElButton>
+              <ElButton type="primary" link @click="copyEbs(scope.row.id)">
+                复制引用
+              </ElButton>
               <ElPopconfirm
                 width="220"
                 confirm-button-text="确认"
@@ -276,7 +278,12 @@ import {
 } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { EbsTypeList, EbsAuthList, EbsSourceList, EbsStaus } from '../enum'
-import { addEbs, getEbsList, deleteEbsById } from '~~/lib/auth/services/ebs'
+import {
+  addEbs,
+  getEbsList,
+  deleteEbsById,
+  copyInnnerEbs
+} from '~~/lib/auth/services/ebs'
 import type { UploadInstance } from 'element-plus'
 import '~/assets/css/common.scss'
 
@@ -340,6 +347,13 @@ const handleFilesChange = async (file: any) => {
       loadTableData()
     }
   })
+}
+
+const copyEbs = async (id: string) => {
+  const res = await copyInnnerEbs(id)
+  if (res) {
+    loadTableData()
+  }
 }
 const tableData = ref<Array<EbsItem>>([])
 const router = useRouter()

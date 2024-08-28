@@ -292,4 +292,16 @@ export async function getWbsRuleCategoryByRuleId(id: string) {
   }
 }
 
+export async function copyInnerWbs(id: string) {
+  const url = `/sp/backend/addWbsCopy.do?wbsId=${id}`
+  const res = await fetchService.post<Response<boolean>>(url, {})
+  return res.success
+}
+
+export async function copyInnnerEbs(id: string) {
+  const url = `/sp/backend/addEbsCopy.do?ebsId=${id}`
+  const res = await fetchService.post<Response<boolean>>(url, {})
+  return res.success
+}
+
 export type { EbsItem, Category, WbsItem }
