@@ -29,7 +29,6 @@ import {
 } from 'three'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls'
 import { transformList } from './transform'
-import { fa } from 'element-plus/es/locale'
 
 export class DisassembleExplode extends SelectionExtension {
   /** This object will recieve the TransformControls translation */

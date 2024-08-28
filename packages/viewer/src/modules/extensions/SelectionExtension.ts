@@ -4,7 +4,7 @@ import { ICameraProvider } from './core-extensions/Providers'
 import { NodeRenderView } from '../tree/NodeRenderView'
 import { Material } from 'three'
 import { InputEvent } from '../input/Input'
-import { MathUtils } from 'three'
+import { MathUtils, Vector3 } from 'three'
 import { IViewer, ObjectLayers, SelectionEvent, ViewerEvent } from '../../IViewer'
 import Materials, {
   DisplayStyle,
@@ -208,82 +208,39 @@ export class SelectionExtension extends Extension {
     } else {
       this.selectedNodes = [selectNode]
     }
-    // //修改父子节点关联逻辑
-    // if (!selection.multiple && selectNode.hasChildren()) {
-    //   const nodes = []
-    //   selectNode.walk((snodes: TreeNode) => {
-    //     if (snodes.model.renderView?.speckleType === SpeckleType.Mesh) {
-    //       const rv = snodes.model.renderView
-    //       if (
-    //         rv &&
-    //         rv.aabb &&
-    //         rv.aabb.distanceToPoint(selection.hits[0].point) < 0.15
-    //       ) {
-    //         nodes.push(snodes)
-    //       }
-    //     }
-    //     return true
-    //   })
-    //   if (nodes.length === 0) {
-    //     this.selectedNodes = [selectNode.children[0]]
-    //   } else {
-    //     this.selectedNodes = nodes
-    //   }
-    // }
 
-    // let selectNode = selection.hits[0].node
-    // const hideNodes = this.getNodesByIds(this.hideObjectList)
-
-    // const _res = hideNodes.find((item) => {
-    //   return item.model.id === selectNode?.model?.id
-    // })
-
-    // if (_res)
-    //   selectNode = selection.hits.find((item) => {
-    //     return item.node.model.id !== selection.hits[0].node.model.id
-    //   })?.node
-    // if (!selectNode) {
-    //   this.selectedNodes = []
-    //   return
-    // }
-    // if (selection.multiple) {
-    //   this.selectedNodes.push(selectNode)
-    // } else {
-    //   this.selectedNodes = [selectNode]
-    // }
-
-    //修改父子节点关联逻辑
+    //单次逻辑 单node 单选逻辑
     if (!selection.multiple && selectNode.hasChildren()) {
-      const nodes = []
+      let nerNode: TreeNode = null
+      let closestDistance = Infinity
       selectNode.walk((snodes: TreeNode) => {
         if (snodes.model.renderView?.speckleType === SpeckleType.Mesh) {
           const rv: NodeRenderView = snodes.model.renderView
-          if (rv && rv.aabb) {
+          if (
+            rv &&
+            rv.aabb &&
+            rv.aabb.clone().distanceToPoint(selection.hits[0].point) < 0.1
+          ) {
             const moves = rv.aabb.clone()
+            let center = moves.getCenter(new Vector3())
             if (rv.movePosition) {
               moves.min.add(rv.movePosition)
               moves.max.add(rv.movePosition)
-              if (moves.distanceToPoint(selection.hits[0].point) < 0.1) {
-                nodes.push(snodes)
-              }
-            } else {
-              if (moves.distanceToPoint(selection.hits[0].point) < 0.1) {
-                nodes.push(snodes)
-              }
+              center = moves.getCenter(new Vector3())
+            }
+            const distance = center.distanceTo(selection.hits[0].point)
+            if (distance < closestDistance) {
+              closestDistance = distance
+              nerNode = snodes
             }
           }
-          // if (rv && rv.aabb && rv.aabb.distanceToPoint(selection.hits[0].point) < 0.1) {
-          //   nodes.push(snodes)
-          // }
         }
         return true
       })
-      console.log('meshNodes:')
-      console.log(nodes)
-      if (nodes.length === 0) {
+      if (!nerNode) {
         this.selectedNodes = [selectNode.children[0]]
       } else {
-        this.selectedNodes = nodes
+        this.selectedNodes = [nerNode]
       }
     }
 
@@ -299,8 +256,6 @@ export class SelectionExtension extends Extension {
       opacity: _material.opacity
     }
     this.applySelection()
-
-    console.log(this.selectedNodes)
   }
 
   protected onObjectDoubleClick(selectionInfo: SelectionEvent) {

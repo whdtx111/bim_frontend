@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2024-08-23 10:03:43
+ * @lastTime : 2024-08-28 09:43:42
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
@@ -107,7 +107,7 @@ export class ExtendedSelection extends SelectionExtension {
     this.transformChangeObjList.forEach((item) => {
       _res.push({
         objectId: item.objectId,
-        translation: item.batchObject.translation
+        translation: new Vector3().copy(item.batchObject.translation)
       })
     })
     const batchs = this.viewer.getRenderer().batcher.getBatches()
@@ -122,6 +122,8 @@ export class ExtendedSelection extends SelectionExtension {
     if (!objList) objList = transformList
     objList.forEach((item) => {
       const nodes = this.viewer.getWorldTree().findId(item.objectId)
+      console.log(nodes)
+
       nodes.forEach((node) => {
         const rvsNodes = this.viewer
           .getWorldTree()
@@ -135,6 +137,8 @@ export class ExtendedSelection extends SelectionExtension {
             item.translation.y,
             item.translation.z
           )
+          console.log(batchObject, v3)
+
           batchObject.transformTRS(v3, undefined, undefined, undefined)
         })
       })
@@ -225,10 +229,10 @@ export class ExtendedSelection extends SelectionExtension {
     for (const k in this.selectionRvs) {
       const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
       if (!batchObject) continue
-      //   if (!this.objClones.has(k)) {
-      //     const cube = this.creatBox(batchObject.aabb)
-      //     this.objClones.set(k, cube)
-      //   }
+      if (!this.objClones.has(k)) {
+        const cube = this.creatBox(batchObject.aabb)
+        this.objClones.set(k, cube)
+      }
       box.union(batchObject.aabb)
     }
     const center = box.getCenter(new Vector3())
@@ -252,8 +256,6 @@ export class ExtendedSelection extends SelectionExtension {
     /** We get the center of the accumulated box */
     const center = box.getCenter(new Vector3())
 
-    console.log(this.selectedNodes)
-
     for (const k in this.selectionRvs) {
       const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
 
@@ -261,6 +263,8 @@ export class ExtendedSelection extends SelectionExtension {
         const _res = this.transformChangeObjList.find((_item) => {
           return _item.objectId === item.model.raw.id
         })
+        console.log(batchObject, item.model.raw.id)
+
         if (!_res) {
           this.transformChangeObjList.push({
             batchObject,
