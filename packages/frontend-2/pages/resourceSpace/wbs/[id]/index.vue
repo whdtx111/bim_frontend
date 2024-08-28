@@ -261,7 +261,7 @@ import type { EbsItem, WbsItem } from '~~/lib/auth/services/ebs'
 import { EbsTypeList } from '~~/pages/resourceSpace/enum'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
-import type { UploadInstance } from 'element-plus'
+import type { UploadInstance, TableInstance } from 'element-plus'
 import { exportExcel } from '~~/components/Mine/excel'
 import '~/assets/css/common.scss'
 
@@ -325,6 +325,8 @@ const deleteRow = (index: number) => {
     item.level = index + 1
   })
 }
+const tableRef = ref<TableInstance>()
+
 const addRow = () => {
   levelConfigList.push({ level: levelConfigList.length + 1, type: '' })
 }
@@ -345,6 +347,15 @@ interface rule {
 }
 const { activeUser } = useActiveUser()
 const mappingRef = ref()
+
+function clearTableCurrent() {
+  tableRef.value?.setCurrentRow(null)
+  currentRow.value = undefined
+}
+
+const bindTableEvent = () => {
+  window.addEventListener('click', clearTableCurrent)
+}
 
 const route = useRoute()
 const router = useRouter()
@@ -378,8 +389,15 @@ const mapping = () => {
   mappingRef.value.open()
 }
 const handleCurrentChange = (val: rule | undefined) => {
-  currentRow.value = val
+  setTimeout(() => {
+    tableRef.value?.setCurrentRow(val)
+    currentRow.value = val
+  })
 }
+const bindTableEvent = () => {
+  window.addEventListener('click', clearTableCurrent)
+}
+
 const publish = async () => {
   const res = await publishByWbsId(wbsId.value)
   if (res) {
@@ -507,6 +525,7 @@ onMounted(async () => {
     wbsItem.type = EbsTypeList.find((typeItem) => typeItem.value === type)?.label || ''
     wbsItem.modifyUser = modifyUser || wbsItem.modifyUser
     loadTableData()
+    bindTableEvent()
   }
 })
 

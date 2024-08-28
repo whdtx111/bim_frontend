@@ -20,7 +20,7 @@ const EbsAuthList: Array<LabelEnum> = [
 ]
 
 const EbsSourceList: Array<LabelEnum> = [
-  { label: 'SMARTLINK', value: 'smartLink' },
+  { label: 'SMARTLINK', value: 'SMARTLINK' },
   { label: '用户', value: 'user' }
 ]
 

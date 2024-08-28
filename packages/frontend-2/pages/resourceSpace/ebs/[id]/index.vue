@@ -36,8 +36,9 @@
       </div>
       <ElTable
         :data="tableData"
-        @current-change="handleCurrentChange"
+        @row-click="handleCurrentChange"
         highlight-current-row
+        ref="tableRef"
         size="default"
         row-key="id"
         default-expand-all
@@ -194,9 +195,10 @@ import '~/assets/css/common.scss'
 import { EbsTypeList } from '~~/pages/resourceSpace/enum'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
-import type { UploadInstance } from 'element-plus'
+import type { UploadInstance, TableInstance } from 'element-plus'
 
 const uploadRef = ref<UploadInstance>()
+const tableRef = ref<TableInstance>()
 const uploadExcel = () => {
   uploadRef.value?.submit()
 }
@@ -214,7 +216,7 @@ interface rule {
 }
 const { activeUser } = useActiveUser()
 const mappingRef = ref()
-
+const tableClickEventId = ref<number>()
 const route = useRoute()
 const router = useRouter()
 let currentRow = ref()
@@ -255,8 +257,12 @@ const exportRules = async () => {
 const mapping = () => {
   mappingRef.value.open()
 }
+
 const handleCurrentChange = (val: rule | undefined) => {
-  currentRow.value = val
+  setTimeout(() => {
+    tableRef.value?.setCurrentRow(val)
+    currentRow.value = val
+  })
 }
 const publish = async () => {
   const res = await publishByEbsId(ebsId.value)
@@ -316,10 +322,6 @@ const publishOrUpdateRow = async (row: rule) => {
   }
   const { ebsCode, detail, ebsLv, ebsName, ebsStatus } = row
   if (ebsCode.trim().length === 0 || ebsName.trim().length === 0) {
-    ElMessage({
-      type: 'error',
-      message: '请检查编码和名称是否完整'
-    })
     return
   }
   const params = {
@@ -385,8 +387,18 @@ onMounted(async () => {
     ebsItem.type = EbsTypeList.find((typeItem) => typeItem.value === type)?.label || ''
     ebsItem.modifyUser = modifyUser || ebsItem.modifyUser
     loadTableData()
+    bindTableEvent()
   }
 })
+
+function clearTableCurrent() {
+  tableRef.value?.setCurrentRow(null)
+  currentRow.value = undefined
+}
+
+const bindTableEvent = () => {
+  window.addEventListener('click', clearTableCurrent)
+}
 
 const loadTableData = async () => {
   const rules = await getEbsRules(ebsId.value)
@@ -404,6 +416,10 @@ const deleteRule = async (row: rule) => {
     loadTableData()
   }
 }
+
+onBeforeUnmount(() => {
+  window.removeEventListener('click', clearTableCurrent)
+})
 </script>
 <style lang="scss" scoped>
 .ebs-content {
