@@ -77,6 +77,42 @@
         <template #empty>
           <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
         </template>
+        <ElTableColumn type="selection" width="55" />
+        <ElTableColumn label="参数组" prop="parameters" width="120"></ElTableColumn>
+        <ElTableColumn label="专业分类" prop="type" width="120"></ElTableColumn>
+        <ElTableColumn label="Catogory" prop="Catogory" width="120"></ElTableColumn>
+        <ElTableColumn label="名称" prop="name" width="120"></ElTableColumn>
+        <ElTableColumn label="单位" prop="units" width="120"></ElTableColumn>
+        <ElTableColumn label="LOD" prop="version" width="120"></ElTableColumn>
+        <ElTableColumn label="版本" prop="version" width="120"></ElTableColumn>
+        <ElTableColumn label="数据类型" prop="version" width="120"></ElTableColumn>
+        <ElTableColumn label="参数类型" prop="version" width="120"></ElTableColumn>
+        <ElTableColumn
+          label="Revit参数组"
+          prop="revitParameters"
+          width="120"
+        ></ElTableColumn>
+        <ElTableColumn label="描述" prop="revitParameters" width="120"></ElTableColumn>
+        <ElTableColumn
+          prop="tag"
+          label="Tag"
+          width="100"
+          :filters="[
+            { text: 'Home', value: 'Home' },
+            { text: 'Office', value: 'Office' }
+          ]"
+          :filter-method="filterTag"
+          filter-placement="bottom-end"
+        >
+          <template #default="scope">
+            <el-tag
+              :type="scope.row.tag === 'Home' ? 'primary' : 'success'"
+              disable-transitions
+            >
+              {{ scope.row.tag }}
+            </el-tag>
+          </template>
+        </ElTableColumn>
         <ElTableColumn align="right" label="操作">
           <template #default="scope">
             <ElButton
@@ -197,7 +233,9 @@ const select: any = computed(() => {
 })
 const tableData = ref<Array<UserProperty>>([])
 const uploadRef = ref<UploadInstance>()
-
+const filterTag = (value: string, row: UserProperty) => {
+  return row.tag === value
+}
 const uploadVisible = ref<boolean>(false)
 const uploadExcel = () => {
   uploadRef.value?.submit()
