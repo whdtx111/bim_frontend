@@ -91,7 +91,18 @@
         </ElTableColumn>
       </ElTable>
     </div>
-    <div class="table-footer"></div>
+    <div class="table-footer">
+      <ElPagination
+        v-model:current-page="pagination.currentPage"
+        v-model:page-size="pagination.pageSize"
+        :page-sizes="pagination.pageSizes"
+        size="default"
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="pagination.total"
+        @size-change="loadTableData"
+        @current-change="loadTableData"
+      />
+    </div>
     <TemplateComponentAddPropertyDialog
       ref="addPropertyDialogRef"
       @success="loadTableData"
@@ -165,9 +176,19 @@ import type { UploadInstance } from 'element-plus'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 
 import type { UserProperty, FilterCondition } from '~~/lib/auth/services/property'
-
+interface Pagination {
+  currentPage: number
+  pageSize: number
+  pageSizes: Array<number>
+  total: number
+}
 const appStore = useAppStore()
-
+const pagination = ref<Pagination>({
+  currentPage: 1,
+  pageSize: 20,
+  pageSizes: [20, 50, 100],
+  total: 0
+})
 const select: any = computed(() => {
   return {
     ...appStore.dictSelect,
