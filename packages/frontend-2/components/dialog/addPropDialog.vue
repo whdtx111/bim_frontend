@@ -183,7 +183,7 @@ const handleSubmit = (formEl: FormInstance | undefined) => {
 }
 
 const handleSuccess = async (row : any) => {
-  const {id : libId,name,unit,category} = row
+  const {id : libId,name,units : unit,category} = row
   await handleGetSystemProps()
   form.value = {
     ...unref(form),

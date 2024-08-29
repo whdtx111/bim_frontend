@@ -52,23 +52,13 @@ export function listToTreeWithPushElementIdToChild  <T = any>(list: any[], confi
   const allElementIdList = Object.values(appStore.elementList)?.map((item:any) => item.label)
   const unRelatedElementIdList = allElementIdList.filter((id : string) => !wbsAllRelatedElementIdList.includes(id))
   const generateUnRelatedElementIdToList = () => {
-    const uuidParent = MathUtils.generateUUID()
+    const uuid = MathUtils.generateUUID()
     return {
-      id : uuidParent,
+      id : uuid,
       pid : list.find((item:any) => item.wbsLv === '0')?.id,
-      wbsCode : uuidParent,
+      wbsCode : uuid,
       wbsName : '未关联',
-      children : [
-        ...unRelatedElementIdList.map((elementId : string) => {
-          const uuid = MathUtils.generateUUID()
-          return {
-            id : uuid,
-            pid : uuidParent,
-            wbsCode : uuid,
-            wbsName : elementId
-          }
-        })
-      ]
+      elementId : unRelatedElementIdList
     }
   }
   const unRelatedTree = generateUnRelatedElementIdToList()

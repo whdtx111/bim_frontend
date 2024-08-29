@@ -100,8 +100,9 @@
       </ContextMenu>
       <ElDialog
         v-model="visible"
+        class = "dialog"
         :title="actionTitle[action]"
-        width="500px"
+        width="480px"
         @close="handleDialogClose"
       >
         <div v-if="action === 'add'">
@@ -109,13 +110,12 @@
             ref="form"
             :model="ruleForm"
             label-width="auto"
-            style="max-width: 600px"
             :rules="rules"
+            size = "default"
           >
             <ElFormItem label="节点名称" prop="name">
               <ElInput
                 v-model="ruleForm.name"
-                style="width: 240px"
                 placeholder="请输入新建节点名称"
               />
             </ElFormItem>
@@ -126,38 +126,44 @@
             ref="form"
             :model="ruleForm"
             label-width="auto"
-            style="max-width: 600px"
             :rules="rules"
+            size = "default"
           >
             <ElFormItem label="节点名称" prop="name">
               <ElInput
                 v-model="ruleForm.name"
-                style="width: 240px"
                 placeholder="请输入新的名称"
               />
             </ElFormItem>
           </ElForm>
         </div>
         <div v-if="action === 'move'">
-          <div class="m-4">
-            <p>请选择要移动的位置</p>
-            <ElSelect v-model="parentNode" placeholder="" style="width: 240px">
-              <ElOption
-                v-for="item in parentNodes"
-                :key="item.key"
-                :label="item.label"
-                :value="item.label"
-              />
-            </ElSelect>
-          </div>
+          <ElForm
+            ref="form"
+            :model="ruleForm"
+            label-width="auto"
+            :rules="rules"
+            size = "default"
+          >
+            <ElFormItem label="请选择要移动的位置" prop="name">
+              <ElSelect v-model="parentNode" placeholder="">
+                <ElOption
+                  v-for="item in parentNodes"
+                  :key="item.key"
+                  :label="item.label"
+                  :value="item.label"
+                />
+              </ElSelect>
+            </ElFormItem>
+          </ElForm>
         </div>
         <div v-if="action === 'delete'">
           是否删除节点【{{ checkedNode?.label }}】以及它的所有子节点
         </div>
         <template #footer>
           <div class="dialog-footer">
-            <ElButton @click="visible = false">取消</ElButton>
-            <ElButton type="primary" @click="handleConfirm[action]">确定</ElButton>
+            <ElButton size = "default" @click="visible = false">取消</ElButton>
+            <ElButton size = "default" type="primary" @click="handleConfirm[action]">确定</ElButton>
           </div>
         </template>
       </ElDialog>

@@ -204,6 +204,7 @@ const setTreeVisible = (node: Node) => {
 const setIsolate = (node: any) => {
   const elementIds = handleGetNodeAllElementIds(node)
   const projectIds = handleGetProjectIdsByElementIds(elementIds)
+  debugger;
   // eslint-disable-next-line prefer-const
   if (node.data.isIsolate) {
     isolatedObjectIds.value = []
@@ -224,16 +225,9 @@ const handleCurrentChange = (data: any, node: any) => {
     ...unref(tree),
     currentNode: data
   }
-  const {unRelatedTree} = unref(tree)
-  if (node.key === unRelatedTree.wbsCode) {
-    const unRelatedElementIds = unRelatedTree.children.map((item: any) => item.wbsName)
-    const unRelatedProjectIds = handleGetProjectIdsByElementIds(unRelatedElementIds)
-    setSelectionFromObjectIds(unRelatedProjectIds)
-  } else {
-    const elementIds = handleGetNodeAllElementIds(node)
-    const projectIds = handleGetProjectIdsByElementIds(elementIds)
-    setSelectionFromObjectIds(projectIds)
-  }
+  const elementIds = handleGetNodeAllElementIds(node)
+  const projectIds = handleGetProjectIdsByElementIds(elementIds)
+  setSelectionFromObjectIds(projectIds)
 }
 
 const handleGetCheckedElementIds = (checkedKeys: any) => {
@@ -244,22 +238,14 @@ const handleGetCheckedElementIds = (checkedKeys: any) => {
     return acc
   }, [])
 }
-const handleGetUnRelatedElementIds = (checkedKeys: any) => {
-  const {unRelatedTree} = unref(tree)
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return unRelatedTree.children.filter((item: any) => checkedKeys.includes(item.wbsCode)).map((item: any) => item.wbsName)
-}
 
 const handleGetCheckedKeys = (node: any, checked: any) => {
   const {checkedKeys} = checked
-  const unRelatedElementIds = handleGetUnRelatedElementIds(checkedKeys)
-  const unRelatedProjectIds = handleGetProjectIdsByElementIds(unRelatedElementIds)
 
   const checkedElementIds = handleGetCheckedElementIds(checkedKeys)
   const checkedProjectIds = handleGetProjectIdsByElementIds(checkedElementIds)
 
-  const omitUnRelatedProjectIds = Object.keys(appStore.elementList).filter((projectId: any) => !unRelatedProjectIds.includes(projectId))
-  const hideObjetIds = omitUnRelatedProjectIds.filter((projectId: any) => !checkedProjectIds.includes(projectId))
+  const hideObjetIds = Object.keys(appStore.elementList).filter((projectId: any) => !checkedProjectIds.includes(projectId))
   hiddenObjectIds.value = hideObjetIds
 }
 
