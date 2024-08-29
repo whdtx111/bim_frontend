@@ -92,7 +92,7 @@ export class SelectionExtension extends Extension {
   public hideObjectList: string[] = []
 
   public selectObjColor: any
-  public selectGroup: TreeNode[]
+  public selectGroup: TreeNode[] = []
 
   public get enabled() {
     return this._enabled
