@@ -13,7 +13,6 @@ import Materials, {
 } from '../materials/Materials'
 import { TreeNode } from '../tree/WorldTree'
 import { SpeckleType } from '../loaders/GeometryConverter'
-
 export interface SelectionExtensionOptions {
   selectionMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
   testMaterialData: RenderMaterial & DisplayStyle & MaterialOptions
@@ -93,6 +92,7 @@ export class SelectionExtension extends Extension {
   public hideObjectList: string[] = []
 
   public selectObjColor: any
+  public selectGroup: TreeNode[]
 
   public get enabled() {
     return this._enabled
@@ -201,14 +201,48 @@ export class SelectionExtension extends Extension {
       })?.node
     if (!selectNode) {
       this.selectedNodes = []
+      this.selectGroup = []
       return
     }
     if (selection.multiple) {
       this.selectedNodes.push(selectNode)
+      this.selectGroup.push(selectNode)
     } else {
       this.selectedNodes = [selectNode]
+      this.selectGroup = [selectNode]
     }
 
+    //修改父子节点关联逻辑  单次pick 返回 符合条件的合集
+    // if (!selection.multiple && selectNode.hasChildren()) {
+    //   const nodes = []
+    //   selectNode.walk((snodes: TreeNode) => {
+    //     if (snodes.model.renderView?.speckleType === SpeckleType.Mesh) {
+    //       const rv: NodeRenderView = snodes.model.renderView
+    //       if (rv && rv.aabb) {
+    //         const moves = rv.aabb.clone()
+    //         if (rv.movePosition) {
+    //           moves.min.add(rv.movePosition)
+    //           moves.max.add(rv.movePosition)
+    //           if (moves.distanceToPoint(selection.hits[0].point) < 0.1) {
+    //             nodes.push(snodes)
+    //           }
+    //         } else {
+    //           if (moves.distanceToPoint(selection.hits[0].point) < 0.1) {
+    //             nodes.push(snodes)
+    //           }
+    //         }
+    //       }
+    //     }
+    //     return true
+    //   })
+    //   console.log('meshNodes:')
+    //   console.log(nodes)
+    //   if (nodes.length === 0) {
+    //     this.selectedNodes = [selectNode.children[0]]
+    //   } else {
+    //     this.selectedNodes = nodes
+    //   }
+    // }
     //单次逻辑 单node 单选逻辑
     if (!selection.multiple && selectNode.hasChildren()) {
       let nerNode: TreeNode = null
