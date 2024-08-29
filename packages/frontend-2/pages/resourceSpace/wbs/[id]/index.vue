@@ -51,9 +51,9 @@
             <ElButton icon="CirclePlus" size="default" @click="addItem">
               手动创建
             </ElButton>
-            <ElButton icon="Document" size="default" type="primary" @click="openUpload">
+            <!-- <ElButton icon="Document" size="default" type="primary" @click="openUpload">
               导入Excel文件
-            </ElButton>
+            </ElButton> -->
           </ElEmpty>
         </template>
         <ElTableColumn label="编码" width="360">
@@ -529,6 +529,11 @@ const loadTableData = async () => {
   const rules = await getWbsRules(wbsId.value)
   const modifiedRules = listToTree(rules)
   tableData.value = modifiedRules
+  nextTick(() => {
+    if (rules.length === 0) {
+      addItem()
+    }
+  })
 }
 const openUpload = () => {
   uploadVisible.value = true
