@@ -81,6 +81,7 @@ import type {FormInstance} from 'element-plus'
 import {useAppStore} from '~~/lib/core/helpers/pinia'
 import {FetchService} from "~/lib/server/fetch/service";
 import {InfoFilled} from "@element-plus/icons-vue";
+import {emit} from "~/lib/common/helpers/emitter";
 
 const emits = defineEmits(['success'])
 const appStore = useAppStore();
@@ -174,6 +175,8 @@ const handleSubmit = (formEl: FormInstance | undefined) => {
       if(success) {
         ElMessage.success('保存成功')
         emits('success')
+        //刷新总表
+        emit.emit('template-change')
       }
 
     } else {

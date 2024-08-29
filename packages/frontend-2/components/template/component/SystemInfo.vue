@@ -68,9 +68,10 @@ const handleGetListById = async(wbsLv : string) => {
       wbsLv
     })
     if(success) {
+      debugger;
       table.value = {
         ...unref(table),
-        data
+        data : data.sort((a, b) => a.wbsName.localeCompare(b.wbsName))
       }
     }
   }finally {
