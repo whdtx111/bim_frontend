@@ -159,10 +159,10 @@ export const useAppStore = defineStore('SMART_LINKS', {
       //TODO: 这里可能有取出几个resourceID的情况, 之后考虑
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
-      const {data : resourceId} = await this.getResourceId()
+      const {data : commitId} = await this.getResourceId()
       const elementId = await this.getAllElementId()
       const params = {
-        resourceId,
+        commitId,
         streamId: this.projectId
       }
       console.log('params:', params)
@@ -176,7 +176,7 @@ export const useAppStore = defineStore('SMART_LINKS', {
 
       for (const one of data) {
         nodeList[one.id] = one
-        one.resourceId = resourceId
+        one.resourceId = commitId
         one.isRelation = elementId.includes(one.label)
         const parent = data.find((x) => x.id === one.parentId)
         if (parent) {

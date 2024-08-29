@@ -230,10 +230,17 @@ const handleCurrentChange = (data: any, node: any) => {
   setSelectionFromObjectIds(projectIds)
 }
 
-const handleGetCheckedElementIds = (checkedKeys: any) => {
+const handleGetAllElements = () => {
+  const {data} = unref(tree)
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return appStore.wbsAllRelated.filter((relatedItem: any) => checkedKeys.includes(relatedItem.wbsCode)).reduce((acc: any, cur: any) => {
-    acc = acc.concat(cur.elementId)
+  return findNodeAll(data,(treeItem)=> !treeItem.children)
+}
+
+const handleGetCheckedElementIds = (checkedKeys: any) => {
+  const allElements = handleGetAllElements()
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return allElements.filter((allElementsItem: any) => checkedKeys.includes(allElementsItem.wbsCode)).reduce((acc: any, cur: any) => {
+    acc = acc.concat(cur.wbsName)
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return acc
   }, [])
