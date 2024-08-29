@@ -5,43 +5,43 @@
         <ElForm :inline="true" :model="filterParams" class="form-inline" size="default">
           <ElButton text icon="Filter" @click="loadTableData">筛选</ElButton>
           <ElDivider direction="vertical"></ElDivider>
-          <ElFormItem label="类型">
+          <ElFormItem label="参数组">
+            <ElSelect v-model="filterParams.parameters" placeholder="请选择" clearable>
+              <ElOption
+                v-for="{ value, label } in select.parameters"
+                :key="value"
+                :label="label"
+                :value="value"
+              />
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="专业">
             <ElSelect v-model="filterParams.type" placeholder="请选择" clearable>
               <ElOption
-                v-for="type in EbsTypeList"
-                :label="type.label"
-                :value="type.value"
-                :index="type.value"
+                v-for="{ value, label } in select.type"
+                :key="value"
+                :label="label"
+                :value="value"
+              />
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="category">
+            <ElSelect v-model="filterParams.group" placeholder="请选择" clearable>
+              <ElOption
+                v-for="{ value, label } in select.group"
+                :key="value"
+                :label="label"
+                :value="value"
               />
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="来源">
-            <ElSelect v-model="filterParams.source" placeholder="请选择" clearable>
+            <ElSelect v-model="filterParams.group" placeholder="请选择" clearable>
               <ElOption
-                v-for="source in EbsSourceList"
-                :label="source.label"
-                :value="source.value"
-                :index="source.value"
-              />
-            </ElSelect>
-          </ElFormItem>
-          <ElFormItem label="状态">
-            <ElSelect v-model="filterParams.ebsStatus" placeholder="请选择" clearable>
-              <ElOption
-                v-for="ebsStatus in EbsStaus"
-                :label="ebsStatus.label"
-                :value="ebsStatus.value"
-                :index="ebsStatus.value"
-              />
-            </ElSelect>
-          </ElFormItem>
-          <ElFormItem label="权限">
-            <ElSelect v-model="filterParams.auth" placeholder="请选择" clearable>
-              <ElOption
-                v-for="type in EbsAuthList"
-                :label="type.label"
-                :value="type.value"
-                :index="type.value"
+                v-for="{ value, label } in select.group"
+                :key="value"
+                :label="label"
+                :value="value"
               />
             </ElSelect>
           </ElFormItem>
@@ -49,8 +49,8 @@
       </div>
       <div class="operation-area">
         <ElInput
-          placeholder="搜索字典名称或编码"
-          v-model="filterParams.ebsName"
+          placeholder="搜索名称"
+          v-model="filterParams.name"
           style="width: 200px"
           size="default"
         >
@@ -65,6 +65,8 @@
             <span style="margin-left: 6px">上传</span>
           </template>
         </ElButton>
+        <ElButton icon="Document" @click="exportRules" size="default">导出</ElButton>
+
         <ElButton icon="CirclePlus" type="primary" size="default" @click="newProperty">
           新增属性
         </ElButton>
@@ -162,7 +164,7 @@ import {
 import type { UploadInstance } from 'element-plus'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 
-import type { UserProperty } from '~~/lib/auth/services/property'
+import type { UserProperty, FilterCondition } from '~~/lib/auth/services/property'
 
 const appStore = useAppStore()
 
@@ -190,6 +192,14 @@ const tableHight = computed(() => {
   return `${contentH - 210}`
 })
 
+const filterParams = reactive<FilterCondition>({
+  parameters: '',
+  type: '',
+  category: '',
+  source: '',
+  name: ''
+})
+const exportRules = () => {}
 const editRow = (id: string) => {}
 const handleFilesChange = async (file: any) => {
   const formData = new FormData()
