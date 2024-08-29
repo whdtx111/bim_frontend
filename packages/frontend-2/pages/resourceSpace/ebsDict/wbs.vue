@@ -140,7 +140,12 @@
           </ElTableColumn>
           <ElTableColumn align="right" label="操作">
             <template #default="scope">
-              <ElButton primary link @click="editRow(scope.row.id)">编辑</ElButton>
+              <ElButton type="primary" link @click="editRow(scope.row.id)">
+                编辑
+              </ElButton>
+              <ElButton type="primary" link @click="copyWbsFromWbs(scope.row.id)">
+                复制引用
+              </ElButton>
               <ElPopconfirm
                 width="220"
                 confirm-button-text="确认"
@@ -236,7 +241,9 @@
         <template #footer>
           <div class="dialog-footer">
             <ElButton @click="ebsVisible = false" size="default">取消</ElButton>
-            <ElButton type="primary" @click="copyWbs" size="default">确认</ElButton>
+            <ElButton type="primary" @click="copyWbsFromEbs" size="default">
+              确认
+            </ElButton>
           </div>
         </template>
       </ElDialog>
@@ -313,7 +320,8 @@ import {
   getAllWbsList,
   getWbsList,
   deleteWbsById,
-  getAllEbsList
+  getAllEbsList,
+  copyInnerWbs
 } from '~~/lib/auth/services/ebs'
 import type { UploadInstance } from 'element-plus'
 import '~/assets/css/common.scss'
@@ -384,7 +392,7 @@ const handleFilesChange = async (file: any) => {
     }
   })
 }
-const copyWbs = async () => {
+const copyWbsFromEbs = async () => {
   const res = await copyFromEbs(selectedEbs.value)
   if (res) {
     ElMessage({
@@ -394,6 +402,15 @@ const copyWbs = async () => {
     ebsVisible.value = false
     loadTableData()
   }
+}
+
+const copyWbsFromWbs = async (id: string) => {
+  const res = await copyInnerWbs(id)
+  ElMessage({
+    type: 'success',
+    message: '复制成功'
+  })
+  viewRow(res)
 }
 const loadEbsList = async () => {
   const data = await getAllEbsList()

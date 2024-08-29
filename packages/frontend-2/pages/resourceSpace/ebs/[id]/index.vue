@@ -283,7 +283,7 @@ const addItem = () => {
   tableData.value.push({
     ebsCode,
     ebsName: '',
-    ebsLv: 1,
+    ebsLv: 0,
     detail: '',
     ebsStatus: 0,
     pid: '0',

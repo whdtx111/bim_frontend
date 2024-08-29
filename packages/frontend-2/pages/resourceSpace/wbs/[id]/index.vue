@@ -413,7 +413,7 @@ const addItem = () => {
   tableData.value.push({
     wbsCode,
     wbsName: '',
-    wbsLv: 1,
+    wbsLv: 0,
     detail: '',
     wbsStatus: 0,
     pid: '0',

@@ -351,9 +351,11 @@ const handleFilesChange = async (file: any) => {
 
 const copyEbs = async (id: string) => {
   const res = await copyInnnerEbs(id)
-  if (res) {
-    loadTableData()
-  }
+  ElMessage({
+    type: 'success',
+    message: '复制成功'
+  })
+  viewRow(res)
 }
 const tableData = ref<Array<EbsItem>>([])
 const router = useRouter()
@@ -408,11 +410,11 @@ onMounted(() => {
   loadTableData()
 })
 
-const editRow = (rowId: number) => {
+const editRow = (rowId: string) => {
   router.push(`/resourceSpace/ebs/${rowId}?isEdit=true`)
 }
 
-const viewRow = (rowId: number) => {
+const viewRow = (rowId: string) => {
   router.push(`/resourceSpace/ebs/${rowId}`)
 }
 
