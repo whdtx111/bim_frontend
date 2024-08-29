@@ -1,8 +1,143 @@
 <template>
   <div class="user-table">
-    <div class="table-header"></div>
-    <div class="table-content table"></div>
+    <div class="table-header">
+      <div class="filter-area">
+        <ElForm :inline="true" :model="filterParams" class="form-inline" size="default">
+          <ElButton text icon="Filter" @click="loadTableData">筛选</ElButton>
+          <ElDivider direction="vertical"></ElDivider>
+          <ElFormItem label="类型">
+            <ElSelect v-model="filterParams.type" placeholder="请选择" clearable>
+              <ElOption
+                v-for="type in EbsTypeList"
+                :label="type.label"
+                :value="type.value"
+                :index="type.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="来源">
+            <ElSelect v-model="filterParams.source" placeholder="请选择" clearable>
+              <ElOption
+                v-for="source in EbsSourceList"
+                :label="source.label"
+                :value="source.value"
+                :index="source.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="状态">
+            <ElSelect v-model="filterParams.ebsStatus" placeholder="请选择" clearable>
+              <ElOption
+                v-for="ebsStatus in EbsStaus"
+                :label="ebsStatus.label"
+                :value="ebsStatus.value"
+                :index="ebsStatus.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="权限">
+            <ElSelect v-model="filterParams.auth" placeholder="请选择" clearable>
+              <ElOption
+                v-for="type in EbsAuthList"
+                :label="type.label"
+                :value="type.value"
+                :index="type.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+        </ElForm>
+      </div>
+      <div class="operation-area">
+        <ElInput
+          placeholder="搜索字典名称或编码"
+          v-model="filterParams.ebsName"
+          style="width: 200px"
+          size="default"
+        >
+          <template #prefix>
+            <ElIcon><Search /></ElIcon>
+          </template>
+        </ElInput>
+        <ElDivider direction="vertical"></ElDivider>
+        <ElButton size="default" @click="uploadVisible = true">
+          <template #default>
+            <span class="icon iconfont icon-wenjian-daoru"></span>
+            <span style="margin-left: 6px">上传</span>
+          </template>
+        </ElButton>
+        <ElButton icon="CirclePlus" type="primary" size="default" @click="newProperty">
+          新增属性
+        </ElButton>
+      </div>
+    </div>
+    <div class="table-content table">
+      <ElTable :data="tableData" :max-height="tableHight">
+        <template #empty>
+          <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
+        </template>
+        <ElTableColumn align="right" label="操作">
+          <template #default="scope">
+            <ElButton
+              type="primary"
+              link
+              @click="editRow(scope.row.id)"
+              v-if="scope.row.source === 'user'"
+            >
+              编辑
+            </ElButton>
+          </template>
+        </ElTableColumn>
+      </ElTable>
+    </div>
     <div class="table-footer"></div>
+    <TemplateComponentAddPropertyDialog
+      ref="addPropertyDialogRef"
+      @success="loadTableData"
+    />
+    <ClientOnly>
+      <ElDialog
+        v-model="uploadVisible"
+        title="导入Excel文件"
+        width="800"
+        class="dialog"
+      >
+        <div class="upload-content">
+          <label class="title">1.下载模板</label>
+          <label class="tips">在本地文件中，按照模板提示完善模版数据信息</label>
+          <br />
+          <ElButton icon="Download" size="default">下载模板</ElButton>
+          <br />
+          <br />
+          <label class="title">2.上传填写完的Excel模版</label>
+          <br />
+          <ElUpload
+            class="upload-demo"
+            ref="uploadRef"
+            drag
+            :limit="1"
+            accept=".xls, .xlsx,"
+            :auto-upload="false"
+            :http-request="handleFilesChange"
+          >
+            <ElIcon class="el-icon--upload" size="64">
+              <UploadFilled style="font-size: 64px; color: #499df2" />
+            </ElIcon>
+            <div class="el-upload__text title">
+              点击
+              <em style="font-size: 16px">上传</em>
+              或拖拽文件到此区域上传
+            </div>
+            <span class="tips">支持XLS、XLSX格式，仅可上传 1 个文件</span>
+          </ElUpload>
+        </div>
+        <template #footer>
+          <div class="dialog-footer">
+            <ElButton @click="uploadVisible = false" size="default">取消</ElButton>
+            <ElButton type="primary" @click="uploadExcel" size="default">导入</ElButton>
+          </div>
+        </template>
+      </ElDialog>
+    </ClientOnly>
   </div>
 </template>
 <script setup lang="ts">
@@ -24,9 +159,55 @@ import {
   ElEmpty,
   ElPopconfirm
 } from 'element-plus'
+import type { UploadInstance } from 'element-plus'
+import { useAppStore } from '~/lib/core/helpers/pinia'
+
 import type { UserProperty } from '~~/lib/auth/services/property'
 
+const appStore = useAppStore()
+
+const select: any = computed(() => {
+  return {
+    ...appStore.dictSelect,
+    group: [{ value: 'revit', label: 'Revit' }]
+  }
+})
 const tableData = ref<Array<UserProperty>>([])
+const uploadRef = ref<UploadInstance>()
+
+const uploadVisible = ref<boolean>(false)
+const uploadExcel = () => {
+  uploadRef.value?.submit()
+}
+const addPropertyDialogRef = ref()
+const newProperty = () => {
+  addPropertyDialogRef.value.handleOpen()
+  addPropertyDialogRef.value.handleSetForm()
+}
+const loadTableData = async () => {}
+const tableHight = computed(() => {
+  const contentH = window.innerHeight
+  return `${contentH - 210}`
+})
+
+const editRow = (id: string) => {}
+const handleFilesChange = async (file: any) => {
+  const formData = new FormData()
+  formData.append('file', file.file)
+  fetch('/wbe/sp/backend/uploadEbs.do', {
+    method: 'POST',
+    body: formData
+  }).then((res: any) => {
+    if (res.ok === true) {
+      ElMessage({
+        type: 'success',
+        message: '文件上传成功'
+      })
+      uploadVisible.value = false
+      loadTableData()
+    }
+  })
+}
 </script>
 <style lang="scss" scoped>
 .user-table {

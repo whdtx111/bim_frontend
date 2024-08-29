@@ -15,6 +15,7 @@ interface Response<T> {
 interface UserProperty {
   category: string
   id?: string
+  name?: string
   parameterType: string
   parameters: string
   revitParameters: string
