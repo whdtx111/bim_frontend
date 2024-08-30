@@ -3,10 +3,11 @@
     <ElInput v-model="filterText" type="text" placeholder="请输入搜索内容" />
   </div>
   <div class="transition simple-scrollbar overflow-y-auto w-full flex-1 mt-1 bg-white">
-    <ElTree
+    <ElTreeV2
       ref="treeRef"
       :data="treeData"
       :props="defaultProps"
+      :height="treeHeight"
       :highlight-current="true"
       :expand-on-click-node="true"
       :show-checkbox="true"
@@ -69,7 +70,7 @@
           </span>
         </span>
       </template>
-    </ElTree>
+    </ElTreeV2>
   </div>
 
   <DialogTreeIDialog
@@ -90,11 +91,10 @@ import {
 
 import type Node from 'element-plus/es/components/tree/src/model/node'
 import { ref, watch } from 'vue'
-import { ElTree } from 'element-plus'
+import { ElTreeV2 } from 'element-plus'
 import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
 import { getAllIds } from '~~/lib/viewer/helpers/comments'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
-import { getCategoryTreeList } from '~~/lib/auth/services/model'
 import { componentTree } from '~~/lib/auth/services/template'
 
 import { getNodeAllObjId } from '~~/lib/viewer/helpers/comments'
@@ -130,7 +130,7 @@ const route = useRoute()
 const projectId = computed(() => route.params.id as string)
 
 const filterText = ref('')
-const treeRef = ref<InstanceType<typeof ElTree>>()
+const treeRef = ref<InstanceType<typeof ElTreeV2>>()
 const dialogTreeVisible = ref(false)
 const elementVisible = ref(false)
 const isIsolate = ref(false)
@@ -139,6 +139,9 @@ const category = ref('')
 const defaultExpandedKeys = ref<string[]>([])
 const setDefaultCheckedKeys = ref<string[]>([])
 const setAllobjId = ref<string[]>([])
+const treeHeight = computed(() => {
+  return window.innerHeight * 0.75
+})
 let currentResourceIDs = <string[]>[]
 
 let flagSet: { [key: string]: string } = {}
@@ -238,7 +241,8 @@ const refresh = async () => {
   }
   //如果treeData.value list只有一个对象 则默认展开
   if (treeData.value.length === 1) {
-    defaultExpandedKeys.value = [treeData.value[0].id]
+    // treeRef.value?.setExpandedKeys([treeData.value[0].id])
+    treeRef.value?.setExpandedKeys(['e8c25c4ed7', 'e8c25c4ed7|家具'])
   } else {
     defaultExpandedKeys.value = []
   }
@@ -266,51 +270,54 @@ const modelNames = computed(() => {
 const selectedIds = ref([] as string[])
 
 emit.on(MessageType.FOCUS_TREE, () => {
-  debugger;
   if (selectedObjects.value && selectedObjects.value.length > 0) {
     const id = selectedObjects.value[selectedObjects.value.length - 1].id as string
     const nodeId = elemntList[id] ? elemntList[id].id : null
     if (nodeId) {
+      treeRef.value?.setExpandedKeys(generateArray(nodeId))
+      treeRef.value?.scrollToNode(nodeId, 'center')
       treeRef.value?.setCurrentKey(nodeId)
-      nextTick().then(() => {
-        setTimeout(() => {
-          const node = document.querySelector(`[data-key="${nodeId}"]`)
-          if (node) {
-            node.scrollIntoView({ block: 'center', behavior: 'smooth' }) // 通过scrollIntoView方法将对应的dom元素定位到可见区域 【block: 'center'】这个属性是在垂直方向居中显示
-          }
-        }, 500)
-      })
-      selectedIds.value = selectedObjects.value.map((o) => o.id).filter(isNonNullable)
     }
   }
 })
 
-// watch(
-//   selectedObjects,
-//   () => {
-//     if (selectedObjects.value && selectedObjects.value.length > 0) {
-//       const id = selectedObjects.value[selectedObjects.value.length - 1].id as string
-//       const nodeId = elemntList[id] ? elemntList[id].id : null
-//       if (nodeId) {
-//         treeRef.value?.setCurrentKey(nodeId)
-//         nextTick().then(() => {
-//           setTimeout(() => {
-//             const node = document.querySelector(`[data-key="${nodeId}"]`)
-//             if (node) {
-//               node.scrollIntoView({ block: 'center', behavior: 'smooth' }) // 通过scrollIntoView方法将对应的dom元素定位到可见区域 【block: 'center'】这个属性是在垂直方向居中显示
-//             }
-//           }, 500)
-//         })
-//         // console.log('selectedObjects watch toggle')
-//         selectedIds.value = selectedObjects.value.map((o) => o.id).filter(isNonNullable)
-//       } else {
-//         //TODO: 先保留这个debug
-//         // console.log('id为:  ' + id + '  的元素在结构树中不存在')
-//       }
-//     }
-//   },
-//   { immediate: true, flush: 'sync' }
-// )
+watch(
+  selectedObjects,
+  () => {
+    if (selectedObjects.value && selectedObjects.value.length > 0) {
+      const id = selectedObjects.value[selectedObjects.value.length - 1].id as string
+      const nodeId = elemntList[id] ? elemntList[id].id : null
+      if (nodeId) {
+        treeRef.value?.setExpandedKeys(generateArray(nodeId))
+        treeRef.value?.scrollToNode(nodeId, 'center')
+        treeRef.value?.setCurrentKey(nodeId)
+      } else {
+        //TODO: 先保留这个debug
+        // console.log('id为:  ' + id + '  的元素在结构树中不存在')
+      }
+    }
+  },
+  { immediate: true, flush: 'sync' }
+)
+
+const generateArray = (str: string) => {
+  // 先用 | 分割字符串
+  const parts = str.split('|')
+  // 初始化结果数组
+  const result = []
+  // 遍历分割后的部分，但不包括最后一个元素
+  for (let i = 0; i < parts.length - 1; i++) {
+    if (i === 0) {
+      // 第一个元素直接添加
+      result.push(parts[0])
+    }
+    // 使用 slice 和 join 方法组合元素，但不包括最后一个
+    if (i > 0) {
+      result.push(parts.slice(0, i + 1).join('|'))
+    }
+  }
+  return result
+}
 
 watch(filterText, (val) => {
   treeRef.value?.filter(val)
@@ -503,6 +510,7 @@ const zoomElement = (node: Node) => {
 }
 
 const defaultProps = {
+  id: 'id',
   children: 'children',
   label: 'label'
 }
