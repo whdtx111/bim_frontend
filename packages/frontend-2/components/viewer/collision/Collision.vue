@@ -246,8 +246,6 @@ const boxCheck = (
   render.setMaterial([...t_Collided], materialData)
   materialData.color = 0x4cb050
   materialData.opacity = 1
-  materialData.roughness = 0
-  materialData.metalness = 1
   render.setMaterial([...c_Collided], materialData)
   instance.requestRender()
   //id匹配id模式
