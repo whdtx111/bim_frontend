@@ -1,6 +1,6 @@
 <template>
   <div class="template px-4">
-    <section class="template-select py-3">
+    <section class="template-select pb-2">
       <span class="text">数据模板</span>
       <ElSelect v-model="tree.templateId" @change="handleTemplateChange">
         <ElOption v-for="({id,name}) in select.templateList" :key="id" :value="id" :label="name"></ElOption>

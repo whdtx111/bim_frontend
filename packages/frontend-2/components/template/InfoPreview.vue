@@ -61,7 +61,7 @@ defineExpose({
   bottom: 0;
   z-index: 1;
   background-color: #fff;
-  box-shadow: 0px -2px 4px 0px rgba(0, 0, 0, 0.1) inset;
+  box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.1215686275);
   border: 1px solid rgba(208, 213, 221, 1);
   transform: skew(17deg);
   height: 34px;
@@ -154,6 +154,29 @@ defineExpose({
 
   .content {
     height: calc(100% - 36px);
+  }
+  :deep .el-table--enable-row-hover .el-table__body tr{
+    &:hover{
+      >td.el-table__cell{
+        background-color: transparent;
+      }
+      >td.hover-cell{
+        background-color: transparent;
+      }
+    }
+    &.hover-row{
+      >td.el-table__cell{
+        background-color: transparent;
+      }
+    }
+    >td.hover-cell{
+      background-color: transparent;
+    }
+    >td.el-table__cell{
+      &:hover{
+        background-color : var(--el-fill-color-light);
+      }
+    }
   }
 }
 </style>

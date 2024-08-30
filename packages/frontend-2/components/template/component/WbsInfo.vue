@@ -12,8 +12,12 @@
           @change = "handleWbsCodeChange"
         ></ElCascader>
         <span>更多详细信息可前往</span>
-        <ElButton type = "text" size = "default" @click = "handleToWbsTab">工程分解结构</ElButton>
-        <span>查看</span>
+        <ElButton class = "flex items-center" type = "text" size = "default" @click = "handleToWbsTab">
+          <span>工程分解结构</span>
+          <span class = "px-1">
+            <el-icon class="inline-block"><Right /></el-icon>
+          </span>
+        </ElButton>
       </section>
     <section class="table">
       <ElAutoResizer>
@@ -36,6 +40,7 @@
 </template>
 
 <script lang="ts" setup>
+  import {Right} from '@element-plus/icons-vue'
   import {listToTree} from "~/lib/core/helpers/tree";
   import {useAppStore} from "~/lib/core/helpers/pinia";
   import {spanMethod} from "~/lib/common/helpers/utils";
@@ -72,7 +77,7 @@
   })
 
   const handleSpanMethod = (params: any) => {
-    const fields = ['wbsName','wbsCode','elementId','type']
+    const fields = ['wbsName','wbsCode','elementId']
     return spanMethod(params, fields, unref(table).data)
   }
 
@@ -124,7 +129,7 @@
     select.value = {
       ...unref(select),
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      options : listToTree(wbsTree)
+      options : listToTree(wbsTree.filter((item:any)=>item.wbsLv !== '0'))
     }
   }
 
@@ -163,6 +168,7 @@
       color: #606266;
       height : 60px;
       padding : 0 16px;
+      background-color: #fff;
       &-title{
 
       }
