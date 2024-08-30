@@ -134,6 +134,7 @@ defineExpose({
     border-bottom: 1px solid #D0D5DD;
     height : 60px;
     padding : 0 16px;
+    background-color: #fff;
   }
 
   .view-level {

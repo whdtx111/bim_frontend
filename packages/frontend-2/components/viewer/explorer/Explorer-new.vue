@@ -1,6 +1,9 @@
 <template>
   <div class="h-full">
     <section class="px-4">
+      <ElRow class = "pt-4">
+        <ElInput v-model="form.wbsName" placeholder="请输入搜索内容" size="default" clearable></ElInput>
+      </ElRow>
       <ElRow class="flex items-center gap-2 py-2">
            <span class="flex">
               <ElImage :src="addColor" class="w-[18px] flex"></ElImage>
@@ -10,13 +13,10 @@
             <ElSwitch v-model="form.isAddColor" size="default"></ElSwitch>
         </span>
       </ElRow>
-      <ElRow>
-        <ElInput v-model="form.wbsName" placeholder="请输入搜索内容" size="default" clearable></ElInput>
-      </ElRow>
     </section>
     <section>
       <ElRow>
-        <ElDivider class="!my-5"/>
+        <ElDivider class="!my-0"/>
       </ElRow>
     </section>
     <section class="py-3 px-4">

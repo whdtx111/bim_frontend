@@ -19,7 +19,7 @@
         </div>
       </div>
       <div
-        class="inline-block float-right text-primary cursor-pointer py-3 pr-5"
+        class="inline-block float-right text-primary cursor-pointer py-3 pr-5 text-sm leading-6"
         :class="{
           'disabled-icon': !isCreate
         }"

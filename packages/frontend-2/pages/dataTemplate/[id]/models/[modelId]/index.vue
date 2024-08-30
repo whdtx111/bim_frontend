@@ -66,7 +66,7 @@
                 <span class="pl-1 title">下载</span>
             </span>
             <span class="icon-title" @click="copyUrl">
-                <i class="iconfont icon-fenxiang-m icon" style="font-size: 24px;"></i>
+                <i class="iconfont icon-fenxiang-m icon"></i>
                 <span class="pl-1 title">分享</span>
             </span>
           </div>
@@ -298,7 +298,7 @@ onMounted(() => {
 .page-toolbar {
   display: flex;
   align-items: center;
-  gap : 6px;
+  gap : 10px;
   .icon-title {
     cursor: pointer;
     color : #182230;
