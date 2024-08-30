@@ -15,7 +15,6 @@
       node-key="id"
       :filter-method="filterLeftNode"
       :default-expanded-keys="defaultExpandedKeys"
-      :filter-node-method="filterNode"
       @node-click="handleNodeClick"
       @check="getCheckedKeys"
     >
@@ -158,11 +157,6 @@ watch(resourceItems, async () => {
     await refresh()
   }
 })
-
-const filterLeftNode = (query: string, node: any) => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return query ? node.label.includes(query) : true
-}
 
 const refresh = async () => {
   const list = resourceItems.value.map((x) => x.versionId as string)
