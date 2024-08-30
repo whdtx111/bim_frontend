@@ -520,18 +520,28 @@ onMounted(async () => {
     wbsItem.source = source || wbsItem.source
     wbsItem.type = EbsTypeList.find((typeItem) => typeItem.value === type)?.label || ''
     wbsItem.modifyUser = modifyUser || wbsItem.modifyUser
-    loadTableData()
+    loadTableData(true)
     bindTableEvent()
   }
 })
 
-const loadTableData = async () => {
+const loadTableData = async (isInit?: boolean) => {
   const rules = await getWbsRules(wbsId.value)
   const modifiedRules = listToTree(rules)
   tableData.value = modifiedRules
-  nextTick(() => {
-    if (rules.length === 0) {
-      addItem()
+  nextTick(async () => {
+    if (rules.length === 0 && isInit && editMode) {
+      const params = {
+        pid: '0',
+        wbsId: wbsId.value,
+        wbsCode: wbsItem.wbsCode,
+        wbsName: wbsItem.wbsName,
+        wbsLv: '0',
+        detail: '',
+        modifyUser: activeUser.value.name
+      }
+      await addWbsRuleItem(params)
+      loadTableData()
     }
   })
 }

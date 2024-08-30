@@ -386,7 +386,7 @@ onMounted(async () => {
     ebsItem.source = source || ebsItem.source
     ebsItem.type = EbsTypeList.find((typeItem) => typeItem.value === type)?.label || ''
     ebsItem.modifyUser = modifyUser || ebsItem.modifyUser
-    loadTableData()
+    loadTableData(true)
     bindTableEvent()
   }
 })
@@ -400,14 +400,24 @@ const bindTableEvent = () => {
   window.addEventListener('click', clearTableCurrent)
 }
 
-const loadTableData = async () => {
+const loadTableData = async (isInit?: boolean) => {
   const rules = await getEbsRules(ebsId.value)
 
   const modifiedRules = listToTree(rules)
   tableData.value = modifiedRules
-  nextTick(() => {
-    if (rules.length === 0) {
-      addItem()
+  nextTick(async () => {
+    if (rules.length === 0 && isInit && editMode) {
+      const params = {
+        pid: '0',
+        ebsId: ebsId.value,
+        ebsCode: ebsItem.ebsCode,
+        ebsName: ebsItem.ebsName,
+        ebsLv: 0,
+        detail: '',
+        modifyUser: activeUser.value.name
+      }
+      await addEbsRuleItem(params)
+      loadTableData()
     }
   })
 }
