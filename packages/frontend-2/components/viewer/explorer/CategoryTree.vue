@@ -13,6 +13,7 @@
       :show-checkbox="true"
       :default-checked-keys="setDefaultCheckedKeys"
       node-key="id"
+      :filter-method="filterLeftNode"
       :default-expanded-keys="defaultExpandedKeys"
       :filter-node-method="filterNode"
       @node-click="handleNodeClick"
@@ -158,11 +159,17 @@ watch(resourceItems, async () => {
   }
 })
 
+const filterLeftNode = (query: string, node: any) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return query ? node.label.includes(query) : true
+}
+
 const refresh = async () => {
   const list = resourceItems.value.map((x) => x.versionId as string)
   if (!isEqual(currentResourceIDs, list)) {
     currentResourceIDs = [...list]
     const trees = <TreeNode[]>[]
+    elemntList = {}
     for (let index = 0; index < resourceItems.value.length; index++) {
       const resouceID = resourceItems.value[index].versionId as string
       const temp = await getTreeList(resouceID)
@@ -358,7 +365,6 @@ async function getTreeList(resourceId: string) {
     commitId: resourceId,
     streamId: projectId.value
   }
-  elemntList = {}
   const body = await componentTree(params)
   const data: TreeNode[] = body.data
 
