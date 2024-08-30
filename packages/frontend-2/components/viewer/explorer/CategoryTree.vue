@@ -13,7 +13,6 @@
       :show-checkbox="true"
       :default-checked-keys="setDefaultCheckedKeys"
       node-key="id"
-      :filter-method="filterLeftNode"
       :default-expanded-keys="defaultExpandedKeys"
       @node-click="handleNodeClick"
       @check="getCheckedKeys"
@@ -323,22 +322,6 @@ const generateArray = (str: string) => {
 watch(filterText, (val) => {
   treeRef.value?.filter(val)
 })
-
-const filterNode = (
-  value: string,
-  data: TreeNode,
-  node: { parent: any; label: any; level: number }
-) => {
-  let parentNode = node.parent // 父级node
-  let labels = [node.label] // 当前node的名字
-  let level = 1 // 层级
-  while (level < node.level) {
-    labels = [...labels, parentNode.label] // 当前node名字，父级node的名字
-    parentNode = parentNode.parent
-    level++
-  }
-  return labels.some((d) => d.indexOf(value) !== -1)
-}
 
 const isObjectIdsexisted = (objectIds: string[]) => {
   const res = worldTree.value
