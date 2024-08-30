@@ -108,6 +108,7 @@
       ref="partDialog"
       v-model:part-visible="partVisible"
     />
+    <TemplateSyncDataToRevit ref = "syncDataToRevitRef"/>
   </ClientOnly>
 </template>
 <script setup lang="ts">
@@ -140,6 +141,7 @@ const route = useRoute()
 const router = useRouter()
 
 const infoPreviewRef = ref()
+const syncDataToRevitRef = ref()
 
 const isCreate = computed(() =>
   appStore.templateSelect.type !== 'template'
@@ -197,7 +199,7 @@ const copyUrl = () => {
 }
 
 const handleRequest = () => {
-  console.log('handleRequest...')
+  syncDataToRevitRef.value.handleOpen()
 }
 
 const handlePartShow = () => {
