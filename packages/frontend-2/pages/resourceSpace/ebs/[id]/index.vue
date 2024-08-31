@@ -482,6 +482,7 @@ onBeforeUnmount(() => {
       display: flex;
       padding: 12px 0 12px 12px;
       border-bottom: 1px solid var(---8, #d0d5dd);
+      background: #fff;
 
       .el-button.is-link {
         color: var(---2, #101828);
