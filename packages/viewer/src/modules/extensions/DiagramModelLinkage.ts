@@ -689,7 +689,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       const _v3Plane = intersectedObjects[0].point
       const _v3Batch = batchObjects[0].point
       const distance = _v3Plane.distanceTo(_v3Batch)
-      if (distance < 0.2) {
+      if (distance < 0.4) {
         this.selectPoint.position.copy(_v3Plane)
         ;(
           this.selectPoint.material as SpeckleBasicMaterial
