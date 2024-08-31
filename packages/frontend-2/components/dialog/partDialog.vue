@@ -4,11 +4,12 @@
             v-model="getVisible"
             append-to-body
             align-center
+            draggable
             @open="openDialog"
             @close="closeDialog"
             v-loading="loading"
             :show-close="false"
-            class="page-dialog-part"
+            class="page-dialog-part dialog"
         >
             <template #header>
                 <div class="page-dialog-part-title">
@@ -22,18 +23,18 @@
              :rules="rules"
              ref="form"
              size="default"
-             class="text-black flex flex-col justify-center items-center"
+             class="text-black"
              >
                 <el-form-item label="名称" prop="name">
-                    <el-input v-model="formValue.name" placeholder="输入名称" style="width: 300px;"/>
+                    <el-input v-model="formValue.name" placeholder="输入名称" clearable/>
                 </el-form-item>
                 <el-form-item label="所属层级" prop="level">
-                    <el-select v-model="formValue.level" placeholder="选择层级" style="width: 300px;">
+                    <el-select v-model="formValue.level" placeholder="选择层级" clearable>
                         <el-option v-for="(item, index) in levels" :key="item.id" :label="item.wbsName" :value="index" />
                     </el-select>
                 </el-form-item>
             </el-form>
-            <div class="float-right py-5">
+            <div class="float-right">
                 <el-button size="default" @click="closeDialog">取消</el-button>
                 <el-button size="default" type="primary" @click="submitForm(form)">创建</el-button>
             </div>
