@@ -14,6 +14,7 @@
       :default-checked-keys="setDefaultCheckedKeys"
       node-key="id"
       :default-expanded-keys="defaultExpandedKeys"
+      :filter-method="filterMethod"
       @node-click="handleNodeClick"
       @check="getCheckedKeys"
     >
@@ -157,6 +158,11 @@ watch(resourceItems, async () => {
   }
 })
 
+const filterMethod = (query: string, node: any) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return query ? node.label.includes(query) : true
+}
+
 const refresh = async () => {
   const list = resourceItems.value.map((x) => x.versionId as string)
   if (!isEqual(currentResourceIDs, list)) {
@@ -241,8 +247,8 @@ const refresh = async () => {
   }
   //如果treeData.value list只有一个对象 则默认展开
   if (treeData.value.length === 1) {
-    // treeRef.value?.setExpandedKeys([treeData.value[0].id])
-    treeRef.value?.setExpandedKeys(['e8c25c4ed7', 'e8c25c4ed7|家具'])
+    treeRef.value?.setExpandedKeys([treeData.value[0].id])
+    // treeRef.value?.setExpandedKeys(['e8c25c4ed7', 'e8c25c4ed7|家具'])
   } else {
     defaultExpandedKeys.value = []
   }
