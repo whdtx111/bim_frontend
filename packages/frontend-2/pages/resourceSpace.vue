@@ -1,31 +1,29 @@
 <template>
   <div class="content">
-    <ElRow :gutter="24" class="row">
-      <ElCol :span="1" class="col">
-        <ClientOnly>
-          <ElMenu :default-active="activeIndex">
-            <el-menu-item
-              :index="menu.id"
-              v-for="menu in menus"
-              :disabled="!menu.enable"
-              @click="changePath"
-            >
-              <template #default>
-                <div class="menu-item">
-                  <div class="icon-content">
-                    <span :class="['icon', 'iconfont', menu.icon]"></span>
-                  </div>
-                  <label>{{ menu.name }}</label>
+    <div class="menu-content">
+      <ClientOnly>
+        <ElMenu :default-active="activeIndex">
+          <el-menu-item
+            :index="menu.id"
+            v-for="menu in menus"
+            :disabled="!menu.enable"
+            @click="changePath"
+          >
+            <template #default>
+              <div class="menu-item">
+                <div class="icon-content">
+                  <span :class="['icon', 'iconfont', menu.icon]"></span>
                 </div>
-              </template>
-            </el-menu-item>
-          </ElMenu>
-        </ClientOnly>
-      </ElCol>
-      <ElCol :span="23" style="height: 100%">
-        <NuxtPage />
-      </ElCol>
-    </ElRow>
+                <label>{{ menu.name }}</label>
+              </div>
+            </template>
+          </el-menu-item>
+        </ElMenu>
+      </ClientOnly>
+    </div>
+    <div class="page-content">
+      <NuxtPage />
+    </div>
   </div>
 </template>
 <script setup lang="ts">
@@ -101,6 +99,16 @@ const changePath = (key: { index: string }) => {
   height: calc(100% - 56px);
   margin-top: 56px;
   box-shadow: 0px -2px 4px 0px rgba(0, 0, 0, 0.1) inset;
+  display: flex;
+
+  .menu-content {
+    width: 64px;
+  }
+
+  .page-content {
+    flex-grow: 1;
+    height: 100%;
+  }
 
   .row {
     width: 100%;
@@ -143,6 +151,7 @@ const changePath = (key: { index: string }) => {
 
       label {
         line-height: 24px;
+        font-size: 12px;
       }
     }
   }

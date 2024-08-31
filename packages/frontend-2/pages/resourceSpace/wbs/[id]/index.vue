@@ -93,6 +93,7 @@
               <ElInput
                 v-model="scope.row.detail"
                 @blur="publishOrUpdateRow(scope.row)"
+                placeholder="输入描述，非必填"
                 size="default"
                 v-if="editMode"
               ></ElInput>
