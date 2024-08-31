@@ -7,7 +7,7 @@
       </div>
       <div class="ebs-detail">
         <div class="detail">
-          <span v-for="item in detailKeys" style="margin-right: 12px">
+          <span v-for="item in detailKeys" style="margin-right: 24px">
             {{ `${item.label}：${ebsItem[item.key as keyof EbsItem] || '/'}` }}
           </span>
         </div>
@@ -34,91 +34,95 @@
           下级新增
         </ElButton>
       </div>
-      <ElTable
-        :data="tableData"
-        @row-click="handleCurrentChange"
-        highlight-current-row
-        ref="tableRef"
-        size="default"
-        row-key="id"
-        default-expand-all
-      >
-        <template #empty="scope" v-if="editMode">
-          <ElEmpty detail="还没有EBS字典数据">
-            <ElButton icon="CirclePlus" size="default" @click="addItem">
-              手动创建
-            </ElButton>
-            <!-- <ElButton icon="Document" size="default" type="primary" @click="openUpload">
+      <div class="table">
+        <ElTable
+          :data="tableData"
+          @row-click="handleCurrentChange"
+          highlight-current-row
+          ref="tableRef"
+          size="default"
+          row-key="id"
+          :max-height="tableHeight"
+          default-expand-all
+          class="table-shadow"
+        >
+          <template #empty="scope" v-if="editMode">
+            <ElEmpty detail="还没有EBS字典数据">
+              <ElButton icon="CirclePlus" size="default" @click="addItem">
+                手动创建
+              </ElButton>
+              <!-- <ElButton icon="Document" size="default" type="primary" @click="openUpload">
               导入Excel文件
             </ElButton> -->
-          </ElEmpty>
-        </template>
-        <ElTableColumn label="编码" width="360">
-          <template #default="scope">
-            <ElInput
-              v-model="scope.row.ebsCode"
-              @blur="publishOrUpdateRow(scope.row)"
-              v-if="editMode"
-              size="default"
-              style="width: 180px"
-              maxlength="30"
-            ></ElInput>
-            <span v-else>{{ scope.row.ebsCode }}</span>
+            </ElEmpty>
           </template>
-        </ElTableColumn>
-        <ElTableColumn label="名称">
-          <template #default="scope">
-            <ElInput
-              v-model="scope.row.ebsName"
-              @blur="publishOrUpdateRow(scope.row)"
-              size="default"
-              v-if="editMode"
-            ></ElInput>
-            <span v-else>{{ scope.row.ebsName }}</span>
-          </template>
-        </ElTableColumn>
-        <ElTableColumn label="层级">
-          <template #default="scope">
-            {{ scope.row.ebsLv }}
-          </template>
-        </ElTableColumn>
-        <ElTableColumn label="描述">
-          <template #default="scope">
-            <ElInput
-              v-model="scope.row.detail"
-              @blur="publishOrUpdateRow(scope.row)"
-              size="default"
-              v-if="editMode"
-            ></ElInput>
-            <span v-else>{{ scope.row.detail }}</span>
-          </template>
-        </ElTableColumn>
-        <ElTableColumn label="状态" prop="ebsStatus">
-          <template #default="scope">
-            <ElTag :type="scope.row.ebsStatus === 1 ? 'primary' : 'info'">
-              {{ scope.row.ebsStatus === 1 ? '已发布' : '待发布' }}
-            </ElTag>
-          </template>
-        </ElTableColumn>
-        <ElTableColumn label="操作">
-          <template #default="scope">
-            <ElPopconfirm
-              width="220"
-              confirm-button-text="确认"
-              cancel-button-text="取消"
-              icon="InfoFilled"
-              icon-color="#626AEF"
-              title="是否确认删除？"
-              @confirm="deleteRule(scope.row)"
-            >
+          <ElTableColumn label="编码" width="320">
+            <template #default="scope">
+              <ElInput
+                v-model="scope.row.ebsCode"
+                @blur="publishOrUpdateRow(scope.row)"
+                v-if="editMode"
+                size="default"
+                style="width: 180px"
+                maxlength="30"
+              ></ElInput>
+              <span v-else>{{ scope.row.ebsCode }}</span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="名称" width="400">
+            <template #default="scope">
+              <ElInput
+                v-model="scope.row.ebsName"
+                @blur="publishOrUpdateRow(scope.row)"
+                size="default"
+                v-if="editMode"
+              ></ElInput>
+              <span v-else>{{ scope.row.ebsName }}</span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="层级" width="150">
+            <template #default="scope">
+              {{ scope.row.ebsLv }}
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="描述">
+            <template #default="scope">
+              <ElInput
+                v-model="scope.row.detail"
+                @blur="publishOrUpdateRow(scope.row)"
+                size="default"
+                v-if="editMode"
+              ></ElInput>
+              <span v-else>{{ scope.row.detail }}</span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="状态" prop="ebsStatus" width="150">
+            <template #default="scope">
+              <ElTag :type="scope.row.ebsStatus === 1 ? 'primary' : 'info'">
+                {{ scope.row.ebsStatus === 1 ? '已发布' : '待发布' }}
+              </ElTag>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="操作" width="150">
+            <template #default="scope">
+              <ElPopconfirm
+                width="220"
+                confirm-button-text="确认"
+                cancel-button-text="取消"
+                icon="InfoFilled"
+                icon-color="#626AEF"
+                title="是否确认删除？"
+                @confirm="deleteRule(scope.row)"
               >
-              <template #reference>
-                <ElButton primary type="danger" link>删除</ElButton>
-              </template>
-            </ElPopconfirm>
-          </template>
-        </ElTableColumn>
-      </ElTable>
+                >
+                <template #reference>
+                  <ElButton primary type="danger" link>删除</ElButton>
+                </template>
+              </ElPopconfirm>
+            </template>
+          </ElTableColumn>
+        </ElTable>
+      </div>
     </div>
     <ClientOnly>
       <ElDialog
@@ -406,7 +410,7 @@ const loadTableData = async (isInit?: boolean) => {
   const modifiedRules = listToTree(rules)
   tableData.value = modifiedRules
   nextTick(async () => {
-    if (rules.length === 0 && isInit && editMode) {
+    if (rules.length === 0 && isInit && editMode.value) {
       const params = {
         pid: '0',
         ebsId: ebsId.value,
@@ -425,6 +429,14 @@ const openUpload = () => {
   uploadVisible.value = true
 }
 
+const tableHeight = computed(() => {
+  const contentH = window.innerHeight
+  const h = editMode.value ? 240 : 184
+  const pageH = contentH - h
+  console.log(pageH)
+  return `${pageH}`
+})
+
 const deleteRule = async (row: rule) => {
   const ids = treeToList([row]).map((item: rule) => item.id)
   const res = await deleteEbsRuleById(ids)
@@ -441,8 +453,6 @@ onBeforeUnmount(() => {
 .ebs-content {
   width: 100%;
   height: 100%;
-  overflow-y: auto;
-  background: #fff;
   padding: 12px;
   .header {
     .back {
@@ -450,6 +460,7 @@ onBeforeUnmount(() => {
       display: flex;
       line-height: 32px;
       align-items: center;
+      margin: 12px 0;
       label {
         margin-left: 8px;
         font-size: 24px;
@@ -463,9 +474,20 @@ onBeforeUnmount(() => {
   }
 
   .body {
+    height: calc(100% - 116px);
+    box-shadow: 0px 0px 12px 0px #0000001f;
     .operation {
       display: flex;
-      margin: 12px 0;
+      padding: 12px 0 12px 12px;
+      border-bottom: 1px solid var(---8, #d0d5dd);
+
+      .el-button.is-link {
+        color: var(---2, #101828);
+      }
+
+      .el-button.is-link.is-disabled {
+        color: var(--el-button-disabled-text-color);
+      }
     }
   }
 }

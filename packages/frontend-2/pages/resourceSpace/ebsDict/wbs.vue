@@ -175,6 +175,7 @@
         :total="pagination.total"
         @size-change="loadTableData"
         @current-change="loadTableData"
+        background
       />
     </div>
     <ClientOnly>
@@ -427,7 +428,7 @@ watch(
 const tableData = ref<Array<WbsItem>>([])
 const tableHight = computed(() => {
   const contentH = window.innerHeight
-  return `${contentH - 210}`
+  return `${contentH - 222}`
 })
 const router = useRouter()
 const currentWbsItem = reactive<WbsItem>({
@@ -556,8 +557,7 @@ const deleteWbs = async (id: string) => {
 
   .table-content {
     height: calc(100% - 92px);
-    box-shadow: 0px -2px 4px 0px rgba(0, 0, 0, 0.1) inset;
-    // overflow-y: auto;
+    box-shadow: 0px 0px 12px 0px #0000001f;
 
     .wbsName-content {
       display: flex;

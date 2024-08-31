@@ -114,6 +114,7 @@ const changePath = (key: { index: string }) => {
       height: 100%;
       width: 100%;
       padding: 0 !important;
+      box-shadow: 0px 4px 12.6px -1px #00000040;
     }
   }
 

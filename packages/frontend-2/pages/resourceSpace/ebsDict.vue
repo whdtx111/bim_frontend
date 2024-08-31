@@ -5,7 +5,11 @@
         <ElTabPane label="ebs" name="ebs">
           <template #label>
             <span :class="['title', activeTab === 'ebs' ? 'on' : '']">EBS字典</span>
-            <ElTag :type="activeTab === 'ebs' ? 'primary' : 'info'">
+            <ElTag
+              :type="activeTab === 'ebs' ? 'primary' : 'info'"
+              round
+              effect="light"
+            >
               {{ ebsCount }}
             </ElTag>
           </template>
@@ -13,7 +17,11 @@
         <ElTabPane label="wbs" name="wbs">
           <template #label>
             <span :class="['title', activeTab === 'wbs' ? 'on' : '']">WBS字典</span>
-            <ElTag :type="activeTab === 'wbs' ? 'primary' : 'info'">
+            <ElTag
+              :type="activeTab === 'wbs' ? 'primary' : 'info'"
+              round
+              effect="light"
+            >
               {{ wbsCount }}
             </ElTag>
           </template>
@@ -62,7 +70,6 @@ const handleClick = () => {}
   height: 100%;
   // overflow-y: auto;
   padding: 12px;
-  background: #fff;
 
   .header {
     height: 40px;

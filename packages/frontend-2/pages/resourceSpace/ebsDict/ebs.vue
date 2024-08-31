@@ -162,6 +162,7 @@
         :total="pagination.total"
         @size-change="loadTableData"
         @current-change="loadTableData"
+        background
       />
     </div>
     <ClientOnly>
@@ -329,7 +330,7 @@ const uploadExcel = () => {
 }
 const tableHight = computed(() => {
   const contentH = window.innerHeight
-  return `${contentH - 210}`
+  return `${contentH - 222}`
 })
 const handleFilesChange = async (file: any) => {
   const formData = new FormData()
@@ -483,7 +484,8 @@ const deleteEbs = async (id: string) => {
 
   .table-content {
     height: calc(100% - 92px);
-    box-shadow: 0px -2px 4px 0px rgba(0, 0, 0, 0.1) inset;
+    box-shadow: 0px 0px 12px 0px #0000001f;
+
     // overflow-y: auto;
 
     .ebsName-content {

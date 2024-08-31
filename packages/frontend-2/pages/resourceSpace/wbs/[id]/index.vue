@@ -7,7 +7,7 @@
       </div>
       <div class="wbs-detaill">
         <div class="detail">
-          <span v-for="item in detailKeys" style="margin-right: 12px">
+          <span v-for="item in detailKeys" style="margin-right: 24px">
             {{ `${item.label}：${wbsItem[item.key as keyof WbsItem] || '/'}` }}
           </span>
         </div>
@@ -27,101 +27,105 @@
     </div>
     <div class="body">
       <div class="operation" v-if="editMode">
-        <ElButton @click="addItem" icon="CirclePlus" size="default">新增</ElButton>
+        <ElButton @click="addItem" icon="CirclePlus" size="large" link>新增</ElButton>
         <ElButton
           @click="addChildrenItem"
           icon="CirclePlus"
-          size="default"
+          size="large"
+          link
           :disabled="!currentRow || !currentRow.id"
         >
           下级新增
         </ElButton>
       </div>
-      <ElTable
-        :data="tableData"
-        @current-change="handleCurrentChange"
-        highlight-current-row
-        size="default"
-        v-if="tableVisible"
-        row-key="id"
-        default-expand-all
-      >
-        <template #empty="scope" v-if="editMode">
-          <ElEmpty detail="还没有WBS字典数据">
-            <ElButton icon="CirclePlus" size="default" @click="addItem">
-              手动创建
-            </ElButton>
-            <!-- <ElButton icon="Document" size="default" type="primary" @click="openUpload">
-              导入Excel文件
-            </ElButton> -->
-          </ElEmpty>
-        </template>
-        <ElTableColumn label="编码" width="360">
-          <template #default="scope">
-            <ElInput
-              v-model="scope.row.wbsCode"
-              @blur="publishOrUpdateRow(scope.row)"
-              v-if="editMode"
-              size="default"
-              style="width: 180px"
-              maxlength="30"
-            ></ElInput>
-            <span v-else>{{ scope.row.wbsCode }}</span>
+      <div class="table">
+        <ElTable
+          :data="tableData"
+          @current-change="handleCurrentChange"
+          highlight-current-row
+          size="default"
+          v-if="tableVisible"
+          row-key="id"
+          default-expand-all
+          :max-height="tableHeight"
+        >
+          <template #empty="scope" v-if="editMode">
+            <ElEmpty detail="还没有WBS字典数据">
+              <ElButton icon="CirclePlus" size="default" @click="addItem">
+                手动创建
+              </ElButton>
+              <!-- <ElButton icon="Document" size="default" type="primary" @click="openUpload">
+                导入Excel文件
+              </ElButton> -->
+            </ElEmpty>
           </template>
-        </ElTableColumn>
-        <ElTableColumn label="名称">
-          <template #default="scope">
-            <ElInput
-              v-model="scope.row.wbsName"
-              @blur="publishOrUpdateRow(scope.row)"
-              size="default"
-              v-if="editMode"
-            ></ElInput>
-            <span v-else>{{ scope.row.wbsName }}</span>
-          </template>
-        </ElTableColumn>
-        <ElTableColumn label="层级">
-          <template #default="scope">
-            {{ getWbsLevelText(scope.row.wbsLv) }}
-          </template>
-        </ElTableColumn>
-        <ElTableColumn label="描述">
-          <template #default="scope">
-            <ElInput
-              v-model="scope.row.detail"
-              @blur="publishOrUpdateRow(scope.row)"
-              size="default"
-              v-if="editMode"
-            ></ElInput>
-            <span v-else>{{ scope.row.detail }}</span>
-          </template>
-        </ElTableColumn>
-        <ElTableColumn label="状态" prop="wbsStatus">
-          <template #default="scope">
-            <ElTag :type="scope.row.wbsStatus === 1 ? 'primary' : 'info'">
-              {{ scope.row.wbsStatus === 1 ? '已发布' : '待发布' }}
-            </ElTag>
-          </template>
-        </ElTableColumn>
-        <ElTableColumn label="操作">
-          <template #default="scope">
-            <ElPopconfirm
-              width="220"
-              confirm-button-text="确认"
-              cancel-button-text="取消"
-              icon="InfoFilled"
-              icon-color="#626AEF"
-              title="是否确认删除？"
-              @confirm="deleteRule(scope.row)"
-            >
+          <ElTableColumn label="编码" width="360">
+            <template #default="scope">
+              <ElInput
+                v-model="scope.row.wbsCode"
+                @blur="publishOrUpdateRow(scope.row)"
+                v-if="editMode"
+                size="default"
+                style="width: 180px"
+                maxlength="30"
+              ></ElInput>
+              <span v-else>{{ scope.row.wbsCode }}</span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="名称">
+            <template #default="scope">
+              <ElInput
+                v-model="scope.row.wbsName"
+                @blur="publishOrUpdateRow(scope.row)"
+                size="default"
+                v-if="editMode"
+              ></ElInput>
+              <span v-else>{{ scope.row.wbsName }}</span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="层级">
+            <template #default="scope">
+              {{ getWbsLevelText(scope.row.wbsLv) }}
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="描述">
+            <template #default="scope">
+              <ElInput
+                v-model="scope.row.detail"
+                @blur="publishOrUpdateRow(scope.row)"
+                size="default"
+                v-if="editMode"
+              ></ElInput>
+              <span v-else>{{ scope.row.detail }}</span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="状态" prop="wbsStatus">
+            <template #default="scope">
+              <ElTag :type="scope.row.wbsStatus === 1 ? 'primary' : 'info'">
+                {{ scope.row.wbsStatus === 1 ? '已发布' : '待发布' }}
+              </ElTag>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="操作">
+            <template #default="scope">
+              <ElPopconfirm
+                width="220"
+                confirm-button-text="确认"
+                cancel-button-text="取消"
+                icon="InfoFilled"
+                icon-color="#626AEF"
+                title="是否确认删除？"
+                @confirm="deleteRule(scope.row)"
               >
-              <template #reference>
-                <ElButton primary type="danger" link>删除</ElButton>
-              </template>
-            </ElPopconfirm>
-          </template>
-        </ElTableColumn>
-      </ElTable>
+                >
+                <template #reference>
+                  <ElButton primary type="danger" link>删除</ElButton>
+                </template>
+              </ElPopconfirm>
+            </template>
+          </ElTableColumn>
+        </ElTable>
+      </div>
     </div>
     <ClientOnly>
       <ElDialog
@@ -549,6 +553,13 @@ const openUpload = () => {
   uploadVisible.value = true
 }
 
+const tableHeight = computed(() => {
+  const contentH = window.innerHeight
+  const h = editMode.value ? 240 : 184
+  const pageH = contentH - h
+  return `${pageH}`
+})
+
 const exportRules = async () => {
   const columns = [
     { header: 'WBS分解编码', key: 'wbsCode' },
@@ -579,7 +590,6 @@ const deleteRule = async (row: rule) => {
 .wbs-content {
   width: 100%;
   height: 100%;
-  background: #fff;
   padding: 12px;
   .header {
     .back {
@@ -587,6 +597,7 @@ const deleteRule = async (row: rule) => {
       display: flex;
       line-height: 32px;
       align-items: center;
+      margin: 12px 0;
       label {
         margin-left: 8px;
         font-size: 24px;
@@ -600,11 +611,21 @@ const deleteRule = async (row: rule) => {
   }
 
   .body {
-    height: calc(100% - 80px);
-    overflow-y: auto;
+    height: calc(100% - 116px);
+    box-shadow: 0px 0px 12px 0px #0000001f;
+
     .operation {
       display: flex;
-      margin: 12px 0;
+      padding: 12px 0 12px 12px;
+      border-bottom: 1px solid var(---8, #d0d5dd);
+
+      .el-button.is-link {
+        color: var(---2, #101828);
+      }
+
+      .el-button.is-link.is-disabled {
+        color: var(--el-button-disabled-text-color);
+      }
     }
   }
 }
