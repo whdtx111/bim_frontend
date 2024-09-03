@@ -40,7 +40,7 @@
             <ElCheckbox
               v-for="category in shownCategoryList"
               size="default"
-              :value="category.id"
+              :value="category.nameCh"
               :label="category.nameCh"
             ></ElCheckbox>
           </ElCheckboxGroup>
