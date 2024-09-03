@@ -107,6 +107,7 @@ defineExpose({
           @include tab-content;
           transform: skew(0deg);
           left: 1px;
+          border-bottom: none;
         }
       }
 
@@ -121,7 +122,8 @@ defineExpose({
         }
 
         &::after {
-          @include tab-content
+          @include tab-content;
+          border-bottom: none;
         }
       }
 
@@ -138,15 +140,21 @@ defineExpose({
         }
 
         &::after {
-          @include tab-content
+          @include tab-content;
+          border-bottom: none;
         }
       }
 
       &.is-active {
         background: linear-gradient(180deg, #D6E4FF 0%, #FFFFFF 100%);
-
+        &:first-child {
+          &::after {
+            border: 1px solid rgba(208, 213, 221, 1);
+          }
+        }
         &::after {
           background: linear-gradient(180deg, #D6E4FF 0%, #FFFFFF 100%);
+          border-bottom: none;
         }
       }
     }

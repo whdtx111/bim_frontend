@@ -21,36 +21,17 @@
           </ElInput>
           <CommonCollapse @collapse = "handleCollapseLeft"/>
         </div>
-          <ElTreeV2
-            ref="leftTree"
-            :data="leftTreeData"
-            node-key="id"
-            class="pl-3 py-3 !bg-transparent max-h-full"
-            show-checkbox
-            check-on-click-node
-            :filter-method="filterLeftNode"
-            :empty-text="'未搜索到匹配结果'"
-            :height = "370"
-            @check-change="handleLeftCheck"
-          >
-            <template #default="scope">
-              <div
-                class="flex flex-row justify-between items-center"
-                @click="handleNodeClick(scope)"
-              >
-                <div class="w-[180px] truncate" :title="scope.node.label">
-                  {{ scope.node.label }}
-                </div>
-                <span
-                  v-if="scope.data.isRelation && scope.node.isLeaf"
-                  class="page-dialog-project-relation"
-                >
-                      已关联
-                    </span>
-              </div>
-            </template>
-          </ElTreeV2>
-
+          <TemplateComponentDividerModelTree
+            v-if = "checkCategoryRelated.length"
+            ref = "dividerModelTreeRef"
+            :data = "dividerModelTree"
+            @check-change = "handleCheckChange" />
+          <TemplateComponentModelTree
+            v-else
+            ref = "modelTreeRef"
+            class = "!h-[390px] pt-2"
+            :tree-data = "leftTreeData"
+            @check-change = "handleCheckChange" />
       </div>
     </div>
     <div class="page-dialog-project-center flex flex-col justify-center items-center px-4 gap-2">
@@ -88,7 +69,7 @@
         </div>
         <ElScrollbar>
           <div class="page-dialog-project-tree py-3">
-            <ElRadioGroup v-model="checkedLeaf" class = "w-full">
+            <ElRadioGroup v-model="checkedLeaf" class = "w-full" @change = "handleWbsChange">
               <ElTree
                 ref="rightTree"
                 :data="rightTreeData"
@@ -181,9 +162,14 @@ const subItem = ref<SubItem[]>(subData)
 const leftTreeData = ref<Tree[]>([])
 const rightTreeData = ref<Tree[]>([])
 
-
-const leftTree = ref()
+const dividerModelTreeRef = ref()
+const modelTreeRef = ref()
 const rightTree = ref()
+
+const dividerModelTree : any = ref([
+  {title : '映射关系匹配' ,name : 'related',tree : []},
+  {title : '无映射关系' ,name : 'unrelated',tree : []},
+])
 
 const parseTree = (arr: any) => {
   const res: any = []
@@ -198,64 +184,17 @@ const parseTree = (arr: any) => {
   return res
 }
 
-const handleLeftCheck = (...data: any) => {
-  console.log('checked data:', data)
-  const node = data[0]
-  const typeNode = leftTree.value
+const handleCheckChange = (...data: any) => {
+  const typeNode = (modelTreeRef.value || dividerModelTreeRef.value)
     .getCheckedNodes()
     .filter((item: any) => item.level === 'elementId')
   leftCheckedCount.value = typeNode?.length || 0
 }
 
-const handleRightCheck = (...data: any) => {
-  const typeNode = rightTree.value
-    .getCheckedNodes()
-    .filter((item: any) => !item.children || !item.children.length)
-  console.log('right typeNode:', typeNode)
-}
-
-const handleNodeClick = (scope: any) => {
-  console.log('scope:', scope)
-}
-
-
-const getLibrary = (code = '') => {
-  const tempId = store.templateId
-  return new Promise((resolve, reject) => {
-    fetchService
-      .get('/sp/library/getLibrarysByWbs.do', { wbsCode: code, tempId })
-      .then((res: any) => {
-        if (res.code === 200) {
-          resolve(res.data)
-        } else {
-          resolve(res.msg)
-        }
-      })
-  }).catch((err) => {
-    console.error('err:', err)
-  })
-}
-
-const getAllElementProp = (data: any) => {
-  return new Promise((resolve, reject) => {
-    fetchService.post('/bff/psql/elements', data).then((res: any) => {
-      // resolve(res);
-      if (res.code === 200) {
-        resolve(res.data)
-      } else {
-        ElMessage({
-          type: 'warning',
-          message: res.msg
-        })
-        reject(res.msg)
-      }
-    })
-  })
-}
 
 // 将模型属性和实体关联
 const handleRelation = async (isRelate : boolean) => {
-  const leftCheckedNode = leftTree.value
+  const leftCheckedNode = modelTreeRef.value
     .getCheckedNodes()
     .filter((item: any) => item.level === 'elementId')
   if (!leftCheckedNode.length || !checkedLeaf.value) {
@@ -279,7 +218,7 @@ const handleRelation = async (isRelate : boolean) => {
     leftCheckedNode.map((item: any) => {
       item.isRelation = isRelate
     })
-    leftTree.value.setCheckedKeys([])
+    modelTreeRef.value.setCheckedKeys([])
   }
   ElMessage({
     type: 'success',
@@ -304,10 +243,6 @@ const handleUnRelation = () => {
   handleRelation(false)
 }
 
-const handleNode = (scope: any) => {
-  console.log('scope:', scope)
-}
-
 const handleRemoveBinding = (item: any, index: any) => {
   const elementId = [...item.elementId]
   elementId.splice(index, 1)
@@ -327,11 +262,6 @@ const handleRemoveBinding = (item: any, index: any) => {
 }
 
 
-const filterLeftNode = (query: string, node: any) => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return query ? node.label.includes(query) : true
-}
-
 const filterRightNode = (query: string, node: any) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return query ? node.wbsName.includes(query) : true
@@ -340,9 +270,20 @@ const filterRightNode = (query: string, node: any) => {
 const projectId = computed(() => (route.params.id || '') as string)
 const modelId = computed(() => (route.params.modelId || '') as string)
 
+const checkedCategory = computed(()=>{
+  const checkedWbsCode = checkedLeaf.value
+  if(checkedWbsCode) {
+    return store.wbsTree.find(item=>item.wbsCode === checkedWbsCode)?.category
+  }
+  return []
+})
+
+const checkCategoryRelated = computed(()=>{
+  return dividerModelTree.value.find((item : any)=>item.name === 'related')?.tree
+})
 
 watch(subitemName, (query) => {
-  leftTree.value.filter(query)
+  (modelTreeRef.value || dividerModelTreeRef.value).filter(query)
 })
 
 watch(entityName, (query) => {
@@ -353,8 +294,8 @@ const handleCollapseLeft = (expand : boolean) => {
   const elementTree = store.elementTree
   const listTree : any = treeToList(elementTree,{pid: 'parentId',})
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  const expandIds = expand ? listTree.map((item : any)=>item.id) : []
-  leftTree.value.setExpandedKeys(expandIds)
+  const expandIds = expand ? listTree.map((item : any)=>item.id) : [];
+  (modelTreeRef.value || dividerModelTreeRef.value).setExpandedKeys(expandIds)
 }
 
 const handleCollapseRight = (expand : boolean) => {
@@ -364,6 +305,21 @@ const handleCollapseRight = (expand : boolean) => {
   })
 }
 
+const handleWbsChange = () => {
+  const relatedTree : any = []
+  const unRelatedTree : any = []
+  leftTreeData.value.forEach((topItem :any) => {
+    if(checkedCategory.value.includes(topItem.label)){
+      relatedTree.push(topItem)
+    }else {
+      unRelatedTree.push(topItem)
+    }
+  })
+  dividerModelTree.value = [
+    {title : '映射关系匹配' ,name : 'related',tree : relatedTree},
+    {title : '无映射关系' ,name : 'unrelated',tree : unRelatedTree},
+  ]
+}
 
 
 const getWbsTree = async () => {

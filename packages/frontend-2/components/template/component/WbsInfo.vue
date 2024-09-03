@@ -43,7 +43,6 @@
   import {Right} from '@element-plus/icons-vue'
   import {listToTree} from "~/lib/core/helpers/tree";
   import {useAppStore} from "~/lib/core/helpers/pinia";
-  import {spanMethod} from "~/lib/common/helpers/utils";
   import {emit} from "~/lib/common/helpers/emitter";
   import {last} from 'lodash-es'
   import {FetchService} from "~/lib/server/fetch/service";
@@ -77,12 +76,45 @@
   })
 
   const handleSpanMethod = (params: any) => {
-    const fields = ['wbsName','wbsCode','elementId']
+    const fields = ['wbsName','wbsCode','elementId','type']
     return spanMethod(params, fields, unref(table).data)
   }
 
   const handleToWbsTab = () => {
     emits('go-wbs-tab')
+  }
+
+  //合并单元格
+  const spanMethod = ({row, column, rowIndex, columnIndex} : any,fields : any, tableData : any) => {
+    const cellValue = row[column.property]
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    if (cellValue && fields.includes(column.property)) {
+      const prevRow = tableData[rowIndex - 1]
+      // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
+      let nextRow = tableData[rowIndex + 1]
+      if (prevRow && prevRow[column.property] === cellValue) {
+        return { rowspan: 0, colspan: 0 }
+      } else {
+        let countRowspan = 1
+        if(column.property === 'type'){
+          console.log('nextRow',nextRow)
+          console.log('row',row)
+          while (nextRow?.elementId === row?.elementId) {
+            // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
+            nextRow = tableData[++countRowspan + rowIndex]
+          }
+        }else {
+          while (nextRow && nextRow[column.property] === cellValue) {
+            // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
+            nextRow = tableData[++countRowspan + rowIndex]
+          }
+        }
+
+        if (countRowspan > 1) {
+          return { rowspan: countRowspan, colspan: 1 }
+        }
+      }
+    }
   }
 
   const handleWbsCodeChange = (wbsCodes : any) => {

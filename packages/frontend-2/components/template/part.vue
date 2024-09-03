@@ -131,11 +131,12 @@ const handlePartClick = async (...data: any) => {
           wbsCode: object.wbsCode
         })
         const elementIds = link?.data?.elementId || [];
-        const {header, tableData, editable} = await handleGetTableDataByElements(elementIds, attributes) as any
+        const {header, tableData, editable,isTemp} = await handleGetTableDataByElements(elementIds, attributes) as any
         modelTable.filterHeader = columns
         modelTable.tableList = tableData;
         modelTable.header = header;
         modelTable.tableCellEditable = editable;
+        modelTable.tableCellIsTemp = isTemp;
       } else {
         modelTable.tableList = [];
       }
@@ -354,6 +355,9 @@ const handleGetTableDataByHeaderProp = async (attributes: any) => {
       if (!acc.editable) {
         acc.editable = cur.editable
       }
+      if (!acc.isTemp) {
+        acc.isTemp = cur.isTemp
+      }
       if (!acc.tableData) {
         acc.tableData = cur.tableData
       } else {
@@ -405,7 +409,6 @@ const handleGetLibParametersList = async () => {
 onMounted(() => {
   $eventBus.on('partTree-change', async (partData: any) => {
     // TODO: 目前wbs是预置的，没有id暂时使用静态id代替
-    debugger;
     const extractData = treeWalk(partData);
     treeData.value = extractData;
     wbsContext.wbsTree = extractData;
@@ -415,11 +418,12 @@ onMounted(() => {
     try {
       modelTable.loading = true
       const {attributes, columns} = await handleGetTableColumnByCode(partData)
-      const {tableData, header, editable} = await handleGetTableDataByHeaderProp(attributes)
+      const {tableData, header, editable,isTemp} = await handleGetTableDataByHeaderProp(attributes)
       modelTable.filterHeader = columns;
       modelTable.tableList = tableData;
       modelTable.header = header;
       modelTable.tableCellEditable = editable;
+      modelTable.tableCellIsTemp = isTemp;
     } finally {
       modelTable.loading = false
     }

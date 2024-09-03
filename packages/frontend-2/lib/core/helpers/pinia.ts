@@ -230,17 +230,18 @@ export const useAppStore = defineStore('SMART_LINKS', {
       const {data : wbsList} = await this.getWbsTreeByWbsId(this.wbsGroup)
       const {data : allWbsElement} : any = await this.getAllElementWbs()
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      return wbsList.map((item: any) => {
+      const treeList = wbsList.map((item: any) => {
         const data = { ...item }
         for (const wbs of allWbsElement) {
           if (item.wbsCode === wbs.wbsCode) {
             data.elementId = wbs.elementId
           }
         }
-        this.wbsTree = data
         // eslint-disable-next-line @typescript-eslint/no-unsafe-return
         return data
       })
+      this.wbsTree = treeList
+      return treeList
     },
     async getAllElementWbsHandle(){
 

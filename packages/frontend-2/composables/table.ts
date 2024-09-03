@@ -14,6 +14,7 @@ export const useModelTableData = () =>
       tableHeader: [] as any,
       tableList: [] as any,
       tableCellEditable : [],
+      tableCellIsTemp : [],
       filterHeader : [],
       disabledEditColumnProps,
       disabledEditColumns,
