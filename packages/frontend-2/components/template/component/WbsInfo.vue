@@ -97,8 +97,6 @@
       } else {
         let countRowspan = 1
         if(column.property === 'type'){
-          console.log('nextRow',nextRow)
-          console.log('row',row)
           while (nextRow?.elementId === row?.elementId) {
             // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
             nextRow = tableData[++countRowspan + rowIndex]

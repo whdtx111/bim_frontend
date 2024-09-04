@@ -28,8 +28,13 @@ import {spanMethod} from "~/lib/common/helpers/utils";
 import {FetchService} from "~/lib/server/fetch/service";
 import {useAppStore} from "~/lib/core/helpers/pinia";
 import {emit} from "~/lib/common/helpers/emitter";
+import {useQuery} from "@vue/apollo-composable";
+import {projectPageQuery} from "~/lib/projects/graphql/queries";
+import {Optional} from "@speckle/shared";
+import {useGeneralProjectPageUpdateTracking} from "~/lib/projects/composables/projectPages";
 
 const appStore = useAppStore()
+const route = useRoute()
 const fetchService = new FetchService();
 
 const form = ref({})
@@ -44,6 +49,9 @@ const table: any = ref({
   ],
   loading: false
 })
+
+const projectInfo = computed(() => projectPageResult.value?.project)
+
 const handleSpanMethod = (params: any) => {
   const fields = ['group']
   return spanMethod(params, fields, unref(table).data)
@@ -62,15 +70,22 @@ const handleGetListById = async (tempId: string) => {
       form.value = {
         ...unref(form),
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-        ...JSON.parse(data ?? '{}')
+        ...JSON.parse(data ?? '{}'),
+        ...(projectInfo.value.description ? JSON.parse(projectInfo.value.description) : {})
       }
+      const projectInfoMetaData = appStore.projectInfoMetaData.map((item: any) => {
+        item.group = '项目信息-基本信息'
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        return item
+      })
+      const metaData = appStore.metaData.map((item: any) => {
+        item.group = '标识属性-元数据'
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        return item
+      })
       table.value = {
         ...unref(table),
-        data: appStore.metaData.map((item: any) => {
-          item.group = '元数据'
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-          return item
-        })
+        data : projectInfoMetaData.concat(metaData)
       }
     }
   } finally {
@@ -90,6 +105,21 @@ const handleListenerTemplateChange = () => {
     }
   })
 }
+
+
+const { result: projectPageResult } = useQuery(
+  projectPageQuery,
+  () => ({
+    id: appStore.projectId,
+    token: (route.query.token as Optional<string>) || null
+  }),
+  () => ({
+    // Custom error policy so that a failing invitedTeam resolver (due to access rights)
+    // doesn't kill the entire query
+    errorPolicy: 'all'
+  })
+)
+
 
 onMounted(() => {
   handleListenerTemplateChange()
