@@ -70,53 +70,17 @@
         <ElScrollbar>
           <div class="page-dialog-project-tree py-3">
             <ElRadioGroup v-model="checkedLeaf" class = "w-full" @change = "handleWbsChange">
-              <ElTree
-                ref="rightTree"
-                :data="rightTreeData"
-                node-key="wbsCode"
-                class = "!bg-transparent w-full"
-                :filter-node-method="filterRightNode"
-                :default-expanded-keys="[checkedLeaf || store.wbsGroupCode]"
-                :empty-text="'未搜索到匹配结果'"
-              >
-                <template #default="scope">
-                  <template v-if="scope.node.isLeaf">
-                    <ElRadio
-                      :label="scope.data.wbsName"
-                      :value="scope.data.wbsCode"
-                    />
-                    <div v-if="scope.data.elementId?.length">
-                      <ElTooltip placement="right" effect="light" trigger="click">
-                        <template #content>
-                          <ElScrollbar class="max-h-[500px]">
-                            <div
-                              v-for="(item, index) in scope.data.elementId"
-                              :key="item.id"
-                              class="bg-slate-200 px-3 py-1 my-1 rounded flex items-center"
-                            >
-                              <span>{{ item }}</span>
-                              <i
-                                class="iconfont icon-guanbi pl-1 cursor-pointer hover:text-primary"
-                                @click="handleRemoveBinding(scope.data, index)"
-                              ></i>
-                            </div>
-                          </ElScrollbar>
-                        </template>
-                        <span
-                          class="inline-block rounded-full bg-slate-200 w-5 h-5 text-center hover:bg-blue-500 hover:text-white cursor-pointer"
-                        >
-                              {{ scope.data.elementId?.length }}
-                            </span>
-                      </ElTooltip>
-                    </div>
-                  </template>
-                  <template v-else>
-                    <div class="truncate">
-                      {{ scope.data.wbsName }}
-                    </div>
-                  </template>
-                </template>
-              </ElTree>
+              <TemplateComponentDividerEntityTree
+                v-if = "relatedWbsNode.length"
+                ref = "dividerEntityTreeRef"
+                :data = "dividerModelTree"
+                @check-change = "handleCheckChange" />
+              <TemplateComponentEntityTree
+                v-else
+                ref = "entityTreeRef"
+                class = "!h-[390px] pt-2"
+                :tree-data = "rightTreeData"
+                @check-change = "handleCheckChange" />
             </ElRadioGroup>
           </div>
         </ElScrollbar>
@@ -164,9 +128,17 @@ const rightTreeData = ref<Tree[]>([])
 
 const dividerModelTreeRef = ref()
 const modelTreeRef = ref()
+const dividerEntityTreeRef = ref()
+const entityTreeRef = ref()
+
 const rightTree = ref()
 
 const dividerModelTree : any = ref([
+  {title : '映射关系匹配' ,name : 'related',tree : []},
+  {title : '无映射关系' ,name : 'unrelated',tree : []},
+])
+
+const dividerEntityTree : any = ref([
   {title : '映射关系匹配' ,name : 'related',tree : []},
   {title : '无映射关系' ,name : 'unrelated',tree : []},
 ])
@@ -282,6 +254,20 @@ const checkCategoryRelated = computed(()=>{
   return dividerModelTree.value.find((item : any)=>item.name === 'related')?.tree
 })
 
+const topNodeNames = computed(()=>{
+  const checkedNodes = (modelTreeRef.value || dividerModelTreeRef.value).getCheckedNodes()
+  return checkedNodes.filter((item:any) => item.parentId === '0')?.map((item:any) => item.label)
+})
+
+const relatedWbsNode = computed(()=>{
+  const result = store.wbsTree.map((wbsTreeItem:any) => {
+    if(wbsTreeItem.category?.some((categoryItem : string) => topNodeNames.includes(categoryItem))){
+      return wbsTreeItem
+    }
+  })
+  debugger;
+})
+
 watch(subitemName, (query) => {
   (modelTreeRef.value || dividerModelTreeRef.value).filter(query)
 })
@@ -289,6 +275,28 @@ watch(subitemName, (query) => {
 watch(entityName, (query) => {
   rightTree.value.filter(query)
 })
+
+//data：要遍历的数据， target：查找目标， result用于装查找结果的数组
+const findParent = (data, target, result) =>{
+  for (let i in data) {
+    let item = data[i]
+    if (item.id === target.id) {
+      //将查找到的目标数据加入结果数组中
+      //可根据需求unshift(item.id)或unshift(item)
+      result.unshift(item.label)
+      return true
+    }
+    if (item.children && item.children.length > 0) {
+      let ok = this.findParent(item.children, target, result)
+      if (ok) {
+        result.unshift(item.label)
+        return true
+      }
+    }
+  }
+  //走到这说明没找到目标
+  return false
+}
 
 const handleCollapseLeft = (expand : boolean) => {
   const elementTree = store.elementTree
