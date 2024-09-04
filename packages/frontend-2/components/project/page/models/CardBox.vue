@@ -133,7 +133,6 @@ const handleEdit = () => {
   :deep(&-tabs) {
     height: calc(680px - 281px);
     display: flex;
-    flex-flow: column nowrap;
 
     .el-tabs__nav-scroll {
       padding: 0 30px;
