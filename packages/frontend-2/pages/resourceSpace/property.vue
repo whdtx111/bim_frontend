@@ -70,7 +70,6 @@ const handleClick = () => {}
   height: 100%;
   // overflow-y: auto;
   padding: 12px;
-  background: #fff;
 
   .header {
     height: 40px;

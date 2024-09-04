@@ -59,48 +59,98 @@
           </template>
         </ElInput>
         <ElDivider direction="vertical"></ElDivider>
-        <ElButton size="default" @click="uploadVisible = true">
-          <template #default>
-            <span class="icon iconfont icon-wenjian-daoru"></span>
-            <span style="margin-left: 6px">上传</span>
-          </template>
-        </ElButton>
-        <ElButton icon="Document" @click="exportRules" size="default">导出</ElButton>
+        <template v-if="hasSelectedRows">
+          <label style="margin-right: 12px">
+            {{ `已选${selectionRows.length}项` }}
+          </label>
+          <ElPopconfirm
+            width="220"
+            confirm-button-text="确认"
+            cancel-button-text="取消"
+            icon="InfoFilled"
+            icon-color="#626AEF"
+            title="是否确认删除？"
+            @confirm="deleteSelection"
+          >
+            >
+            <template #reference>
+              <ElButton icon="Minus" type="danger" size="default" plain>
+                批量删除
+              </ElButton>
+            </template>
+          </ElPopconfirm>
+          <ElButton icon="Edit" size="default">批量修改参数</ElButton>
+          <ElButton icon="Plus" type="primary" size="default" @click="createProperties">
+            创建属性集
+          </ElButton>
+        </template>
+        <template v-else>
+          <ElPopover placement="bottom-start" :width="72" trigger="hover">
+            <template #reference>
+              <ElButton size="default">
+                <template #default>
+                  <span class="icon iconfont icon-wenjian-daoru"></span>
+                  <span style="margin-left: 6px">导入</span>
+                </template>
+              </ElButton>
+            </template>
+            <template #default>
+              <div class="slot-buttons">
+                <ElButton link size="default" @click="uploadVisible = true">
+                  导入Excel文件
+                </ElButton>
+                <ElButton link style="margin-left: 0; margin-top: 8px" size="default">
+                  导入共享文件参数
+                </ElButton>
+              </div>
+            </template>
+          </ElPopover>
+          <ElButton icon="Document" @click="exportRules" size="default">导出</ElButton>
 
-        <ElButton icon="CirclePlus" type="primary" size="default" @click="newProperty">
-          新增属性
-        </ElButton>
+          <ElButton
+            icon="CirclePlus"
+            type="primary"
+            size="default"
+            @click="newProperty"
+          >
+            新增属性
+          </ElButton>
+        </template>
       </div>
     </div>
     <div class="table-content table">
-      <ElTable :data="tableData" :max-height="tableHight">
+      <ElTable
+        :data="tableData"
+        :max-height="tableHeight"
+        @selection-change="handleSelectionChange"
+      >
         <template #empty>
           <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
         </template>
         <ElTableColumn type="selection" width="55" />
-        <ElTableColumn label="业务参数组" prop="parameters" width="120"></ElTableColumn>
-        <ElTableColumn label="专业分类" prop="type" width="120"></ElTableColumn>
-        <ElTableColumn label="类别映射" prop="category" width="120">
+        <ElTableColumn label="业务参数组" prop="parameters" width="160"></ElTableColumn>
+        <ElTableColumn label="专业分类" prop="type" width="134"></ElTableColumn>
+        <ElTableColumn label="类别映射" prop="category" width="134">
           <!-- <template #default="scope">
             {{ getGroupText(scope.row.category) }}
           </template> -->
         </ElTableColumn>
-        <ElTableColumn label="名称" prop="name" width="120"></ElTableColumn>
-        <ElTableColumn label="单位" prop="units" width="120"></ElTableColumn>
-        <ElTableColumn label="LOD" prop="lod" width="120"></ElTableColumn>
-        <ElTableColumn label="版本" prop="version" width="120"></ElTableColumn>
-        <ElTableColumn label="数据类型" prop="dataType" width="120"></ElTableColumn>
+        <ElTableColumn label="名称" prop="name" width="134"></ElTableColumn>
+        <ElTableColumn label="单位" prop="units" width="134"></ElTableColumn>
+        <ElTableColumn label="LOD" prop="lod" width="134"></ElTableColumn>
+        <ElTableColumn label="版本" prop="version" width="134"></ElTableColumn>
+        <ElTableColumn label="数据类型" prop="dataType" width="134"></ElTableColumn>
         <ElTableColumn
           label="参数类型"
           prop="parameterType"
-          width="120"
+          width="134"
         ></ElTableColumn>
         <ElTableColumn
           label="Revit参数组"
           prop="revitParameters"
-          width="120"
+          width="134"
         ></ElTableColumn>
-        <ElTableColumn label="描述" prop="detail" width="120"></ElTableColumn>
+        <ElTableColumn label="描述" prop="detail" width="134"></ElTableColumn>
         <!-- <ElTableColumn
           prop="tag"
           label="Tag"
@@ -146,6 +196,7 @@
       @success="loadTableData"
       parameterTypeEnable
     />
+
     <ClientOnly>
       <ElDialog
         v-model="uploadVisible"
@@ -190,6 +241,10 @@
         </template>
       </ElDialog>
     </ClientOnly>
+    <PropertyPropertiesForm
+      :property-id="propertyId"
+      ref="propertiesForm"
+    ></PropertyPropertiesForm>
   </div>
 </template>
 <script setup lang="ts">
@@ -217,7 +272,6 @@ import { getCatorogyList } from '~~/lib/auth/services/ebs'
 
 import type { UserProperty, FilterCondition } from '~~/lib/auth/services/property'
 import { getAllUsrPropertyList } from '~~/lib/auth/services/property'
-import { filter } from 'lodash-es'
 interface Pagination {
   currentPage: number
   pageSize: number
@@ -241,6 +295,16 @@ const catoList = ref<Array<any>>([])
 const currentId = ref<string>('')
 const tableData = ref<Array<UserProperty>>([])
 const uploadRef = ref<UploadInstance>()
+const selectionRows = ref<Array<any>>([])
+const propertyId = ref<string | undefined>()
+const deleteSelection = () => {}
+const handleSelectionChange = (val: any[]) => {
+  selectionRows.value = val
+}
+const propertiesForm = ref()
+const hasSelectedRows = computed(() => {
+  return selectionRows.value.length > 0
+})
 const filterTag = (value: string, row: UserProperty) => {
   return row.tag === value
 }
@@ -262,11 +326,15 @@ const loadTableData = async () => {
   const data = await getAllUsrPropertyList(params)
   tableData.value = data
 }
-const tableHight = computed(() => {
-  // const contentH = document.documentElement.scrollHeight
-  // return `${contentH - 210}`
-  return '670'
+const tableHeight = computed(() => {
+  const contentH = window.innerHeight
+  return `${contentH - 222}`
+  // return '670'
 })
+
+const createProperties = () => {
+  propertiesForm.value.open()
+}
 
 onMounted(() => {
   loadTableData()
@@ -343,7 +411,7 @@ const handleFilesChange = async (file: any) => {
         }
 
         .el-select {
-          --el-select-width: 120px;
+          --el-select-width: 134px;
         }
 
         .el-form-item {
