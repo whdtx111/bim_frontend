@@ -68,13 +68,13 @@ watch(
 )
 
 const emit = defineEmits<{
-  (e: 'saveSuccess'): void
+  (e: 'saveSuccess', param: any): void
 }>()
 
 const save = async () => {
-  emit('saveSuccess')
+  emit('saveSuccess', formData.value)
 }
 
-defineExpose({ open })
+defineExpose({ open, close })
 </script>
 <style lang="ssss" scoped></style>

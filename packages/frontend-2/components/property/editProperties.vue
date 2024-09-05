@@ -1,0 +1,80 @@
+<template>
+  <ClientOnly>
+    <ElDialog v-model="visible" title="编辑属性集" width="640">
+      <div class="edit-properties-content">
+        <div class="list">
+          <div
+            v-for="item in properties"
+            :class="{'item' targetProperties.id == item.id ? 'on' : ''}"
+          ></div>
+        </div>
+        <div class="table-list table">
+          <ElTable :data="tableData" height="500">
+            <ElTableColumn label="Category" prop="Category"></ElTableColumn>
+            <ElTableColumn label="名称" prop="name"></ElTableColumn>
+            <ElTableColumn label="单位" prop="units"></ElTableColumn>
+            <ElTableColumn align="right" label="操作">
+              <template #default="scope">
+                <ElPopconfirm
+                  width="220"
+                  confirm-button-text="确认"
+                  cancel-button-text="取消"
+                  icon="InfoFilled"
+                  icon-color="#626AEF"
+                  title="是否确认删除？"
+                  @confirm="unBindRow(scope.row.id)"
+                >
+                  >
+                  <template #reference>
+                    <ElButton primary type="danger" link>删除</ElButton>
+                  </template>
+                </ElPopconfirm>
+              </template>
+            </ElTableColumn>
+          </ElTable>
+        </div>
+      </div>
+    </ElDialog>
+  </ClientOnly>
+</template>
+<script lang="ts" setup>
+import '~/assets/css/common.scss'
+
+interface Properties {
+  id: string
+  name: string
+  color: string
+}
+interface Property {
+  Category: string
+  name: string
+  units: string
+  id: string
+}
+const properties = ref<Array<Properties>>([])
+const visible = ref<boolean>(false)
+const open = () => {
+  visible.value = true
+  if (props.id) {
+    targetProperties.value =
+      properties.value.find((item) => item.id === props.id) || properties.value[0]
+  } else {
+    targetProperties.value = properties.value[0]
+  }
+}
+const props = defineProps<{
+  id?: string
+}>()
+const targetProperties = ref<Properties>({
+  id: '',
+  name: '',
+  color: ''
+})
+const tableData = ref<Array<Property>>([])
+const updateProperties = (key: string, value: string) => {}
+const unBindRow = (id: string) => {}
+
+const bindPropeties = () => {}
+
+defineExpose({ open })
+</script>

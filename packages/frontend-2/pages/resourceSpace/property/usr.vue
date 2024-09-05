@@ -99,7 +99,12 @@
                 <ElButton link size="default" @click="uploadVisible = true">
                   导入Excel文件
                 </ElButton>
-                <ElButton link style="margin-left: 0; margin-top: 8px" size="default">
+                <ElButton
+                  link
+                  style="margin-left: 0; margin-top: 8px"
+                  size="default"
+                  @click="openUploadTxt"
+                >
                   导入共享文件参数
                 </ElButton>
               </div>
@@ -244,7 +249,9 @@
     <PropertyPropertiesForm
       :property-id="propertyId"
       ref="propertiesForm"
+      @saveSuccess="createPropertiesWithParams"
     ></PropertyPropertiesForm>
+    <PropertyUploadTxt ref="uploadTxtRef"></PropertyUploadTxt>
   </div>
 </template>
 <script setup lang="ts">
@@ -291,6 +298,7 @@ const select: any = computed(() => {
     group: [{ value: 'revit', label: 'Revit' }]
   }
 })
+const properties = ref<Array<any>>([])
 const catoList = ref<Array<any>>([])
 const currentId = ref<string>('')
 const tableData = ref<Array<UserProperty>>([])
@@ -302,6 +310,7 @@ const handleSelectionChange = (val: any[]) => {
   selectionRows.value = val
 }
 const propertiesForm = ref()
+const uploadTxtRef = ref()
 const hasSelectedRows = computed(() => {
   return selectionRows.value.length > 0
 })
@@ -334,6 +343,15 @@ const tableHeight = computed(() => {
 
 const createProperties = () => {
   propertiesForm.value.open()
+}
+
+const openUploadTxt = () => {
+  uploadTxtRef.value.open()
+}
+
+const createPropertiesWithParams = (params) => {
+  console.log(params)
+  propertiesForm.value.close()
 }
 
 onMounted(() => {
