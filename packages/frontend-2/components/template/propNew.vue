@@ -1,32 +1,28 @@
 <template>
   <div class="page-template-attr w-full py-3 px-5 bg-white">
-    <div class="text-slate-500" style="font-size: 14px">
-      <h3>
-        <i class="iconfont icon-subject-template"></i>
-        <span class="text-black" style="font-size: 16px">模板属性</span>
-      </h3>
-      <div class="py-1 px-2 rounded bg-slate-100 text-slate-500 my-3">模板信息</div>
-      <div class="flex flex-row flex-nowrap justify-between my-2">
+    <div class="info">
+      <div class="px-2 rounded my-3 info-title">模板信息</div>
+      <div class="flex flex-row flex-nowrap justify-between my-2 pl-2">
         <span>模板名称</span>
         <span>{{ templateInfo.name }}</span>
       </div>
       <ElDivider />
-      <div class="flex flex-row flex-nowrap justify-between my-2">
+      <div class="flex flex-row flex-nowrap justify-between my-2 pl-2">
         <span>模板位置</span>
         <span>{{ templateInfo.position }}</span>
       </div>
       <ElDivider />
-      <div class="flex flex-row flex-nowrap justify-between my-2">
+      <div class="flex flex-row flex-nowrap justify-between my-2 pl-2">
         <span>描述</span>
         <span>{{ templateInfo.content }}</span>
       </div>
       <ElDivider />
-      <div class="flex flex-row flex-nowrap justify-between my-2">
+      <div class="flex flex-row flex-nowrap justify-between my-2 pl-2 pl-2">
         <span>创建人</span>
         <span>{{ templateInfo.creator }}</span>
       </div>
-      <div class="py-1 px-2 rounded bg-slate-100 text-slate-500 my-3">其他编辑</div>
-      <div class="flex flex-row flex-nowrap justify-between my-2">
+      <div class="px-2 rounded info-title my-3">其他编辑</div>
+      <div class="flex flex-row flex-nowrap justify-between my-2 pl-2">
         <span>属性字段对应</span>
         <ElButton
           type="primary"
@@ -38,7 +34,7 @@
         </ElButton>
       </div>
       <ElDivider />
-      <div class="flex flex-row flex-nowrap justify-between my-2">
+      <div class="flex flex-row flex-nowrap justify-between my-2 pl-2">
         <span>模板元数据定义</span>
         <ElButton
           type="primary"
@@ -50,7 +46,7 @@
         </ElButton>
       </div>
       <ElDivider />
-      <div class="flex flex-row flex-nowrap justify-between my-2">
+      <div class="flex flex-row flex-nowrap justify-between my-2 pl-2">
         <span>工程分解结构关联</span>
         <ElButton
           type="primary"
@@ -149,7 +145,20 @@ onMounted(() => {
 <style lang="scss" scoped>
 .page-template-attr {
   border-top: 1px solid #eaecf0;
-  height: 420px;
+  height: 380px;
+  .info{
+    font-size: 14px;
+    font-family: Source Han Sans CN;
+    color : #344054;
+    &-title{
+      background-color: #F2F4F7;
+      font-size: 14px;
+      font-weight: 600;
+      color : #182230;
+      height : 28px;
+      line-height: 28px;
+    }
+  }
   .el-divider--horizontal {
     margin: 0;
   }

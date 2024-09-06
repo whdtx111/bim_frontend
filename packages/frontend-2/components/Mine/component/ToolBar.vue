@@ -7,35 +7,18 @@
       <ElDivider direction="vertical" class = "divider"/>
     </span>
     <span class = "toolbar-item">
-      <ElPopover
-        placement="bottom"
-        :width="140"
-        trigger="click"
-        popper-class="page-table-popper"
-      >
-      <template #reference>
+      <el-dropdown size="default">
         <span class="cursor-pointer">
           <i class="iconfont icon-tianjia"></i>
           <span>插入</span>
         </span>
-      </template>
-      <template #default>
-        <ul class="page-table-menu">
-          <li class="page-table-sub-menu">
-            <i class="iconfont icon-charuhang"></i>
-            <span>插入行</span>
-            <ul class="page-table-sub-lists">
-              <li class="hover:text-primary" @click="rowInsert(0)">
-                在上方插入一行
-              </li>
-              <li class="hover:text-primary" @click="rowInsert(1)">
-                在下方插入一行
-              </li>
-            </ul>
-          </li>
-        </ul>
-      </template>
-    </ElPopover>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item @click="rowInsert(0)">在上方插入一行</el-dropdown-item>
+            <el-dropdown-item @click="rowInsert(1)">在下方插入一行</el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
     </span>
     <span class = "toolbar-item">
        <span class="flex items-center" @click="moveTop">

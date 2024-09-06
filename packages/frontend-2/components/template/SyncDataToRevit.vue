@@ -4,7 +4,7 @@
     v-loading="dialog.loading"
     title="同步数据"
     class="dialog sync-data-dialog"
-    width="800"
+    width="600"
     destroy-on-close
     draggable
   >
@@ -71,7 +71,7 @@ defineExpose({
     }
      .dialog-footer{
       background-color: #fff;
-      padding : 2rem;
+      padding : 2rem 1rem;
       display: flex;
       flex-direction: column;
       align-items: center;

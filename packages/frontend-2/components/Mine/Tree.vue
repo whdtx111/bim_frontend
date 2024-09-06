@@ -23,7 +23,7 @@
             "
             class="icon inline-block"
             aria-hidden="true"
-            style="font-size: 24px"
+            style="font-size: 16px"
           >
             <use :xlink:href="icons[0]"></use>
           </svg>
@@ -35,7 +35,7 @@
             "
             class="icon inline-block"
             aria-hidden="true"
-            style="font-size: 24px"
+            style="font-size: 16px"
           >
             <use :xlink:href="icons[1]"></use>
           </svg>

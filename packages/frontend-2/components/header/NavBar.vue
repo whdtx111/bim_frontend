@@ -74,5 +74,6 @@ const handleSelect = (item: any) => {
     border: 1px solid #FFF;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, #FFF 100%);
     color: rgb(59 130 246 / var(--tw-bg-opacity));
+    font-weight: 600;
   }
 </style>

@@ -12,7 +12,7 @@
           @change = "handleWbsCodeChange"
         ></ElCascader>
         <span>更多详细信息可前往</span>
-        <ElButton class = "flex items-center" type = "text" size = "default" @click = "handleToWbsTab">
+        <ElButton class = "flex items-center" type = "primary" size = "default" @click = "handleToWbsTab">
           <span>工程分解结构</span>
           <span class = "px-1">
             <el-icon class="inline-block"><Right /></el-icon>
@@ -200,7 +200,7 @@
       padding : 0 16px;
       background-color: #fff;
       &-title{
-
+        font-weight: 600;
       }
     }
     .table {

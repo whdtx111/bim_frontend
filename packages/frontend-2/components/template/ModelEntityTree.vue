@@ -41,8 +41,8 @@
       </div>
       <div class = "auto">
         <ElTooltip content="通过构建编码和语义匹配关联">
-          <ElButton size="default" class = "w-full !bg-transparent !text-white">
-            <ElImage :src = "cubeOutline"></ElImage>
+          <ElButton size="default" type = "primary" class = "w-full" disabled>
+            <ElImage :src = "ai" class = "w-[24px]"></ElImage>
             <span class="ml-2">智能匹配关联</span>
           </ElButton>
         </ElTooltip>
@@ -93,7 +93,7 @@
 <script lang="ts" setup>
 import { FetchService } from '~~/lib/server/fetch/service'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
-import cubeOutline from '~~/assets/images/cube-outline.png'
+import ai from '~~/assets/images/ai.png'
 import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
 import {cloneDeep, omit} from 'lodash-es'
 
