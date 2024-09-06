@@ -13,27 +13,6 @@
       "unicode_decimal": 59057
     },
     {
-      "icon_id": "40794952",
-      "name": "FolderRemove",
-      "font_class": "FolderRemove",
-      "unicode": "e60f",
-      "unicode_decimal": 58895
-    },
-    {
-      "icon_id": "40794948",
-      "name": "FolderAdd",
-      "font_class": "FolderAdd",
-      "unicode": "e60d",
-      "unicode_decimal": 58893
-    },
-    {
-      "icon_id": "40794947",
-      "name": "edit",
-      "font_class": "edit",
-      "unicode": "e60c",
-      "unicode_decimal": 58892
-    },
-    {
       "icon_id": "40728125",
       "name": "文件夹-打开",
       "font_class": "folder-open-color",

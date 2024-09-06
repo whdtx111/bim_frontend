@@ -1,7 +1,6 @@
 .step{
   .el-steps{
     margin-bottom: 2rem;
-    padding-right: 2rem;
     .is-success, .is-process {
       .is-text {
         border: none;
@@ -10,7 +9,8 @@
 
     .is-success {
       .is-text {
-        background-color: rgb(240, 249, 235);
+        background-color: rgba(192, 196, 204, 1);
+        color: rgba(255, 255, 255, 1);
         border-width: 1px !important;
       }
     }

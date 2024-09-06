@@ -149,7 +149,7 @@ defineExpose({
     &-title {
       font-family: PingFang SC;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       line-height: 22px;
       color: #606266;
     }

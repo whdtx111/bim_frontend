@@ -185,7 +185,7 @@ defineExpose({
     }
     >td.el-table__cell{
       &:hover{
-        background-color : var(--el-fill-color-light);
+        background-color : var(--el-color-primary-light-9);
       }
     }
   }

@@ -2,7 +2,7 @@
   <div class="h-full">
     <ElScrollbar
       class="w-full py-2"
-      style="height: calc(100% - 420px)"
+      style="height: calc(100% - 380px)"
       @contextmenu="onContextMenu($event)"
     >
       <MineTree
@@ -10,8 +10,8 @@
         node-key="id"
         :default-expanded-keys="[2, 3]"
         :icons="[
-          '#icon-a-wenjianjia1',
-          '#icon-folder-open-color',
+          '#icon-wenjianjia-moren',
+          '#icon-wenjianjia-moren',
           '#icon-biaoqian101',
           '#icon-biaoqian101'
         ]"

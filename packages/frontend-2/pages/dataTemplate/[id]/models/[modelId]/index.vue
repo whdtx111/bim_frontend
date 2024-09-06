@@ -1,23 +1,21 @@
 <template>
   <ClientOnly>
     <div class="h-full">
-      <div style="height: 56px;"></div>
-      <div style="height: calc(100% - 56px);">
-        <div class="p-3 mt-1 flex flex-row flex-nowrap justify-between items-center bg-white text-black">
-          <div class="flex items-center">
-            <i
-              class="iconfont icon-arrow-narrow-left cursor-pointer"
-              style="font-size: 24px;"
-              @click="handleRoute"
-            >
-            </i>
-            <span
-              class="text-lg font-semibold ml-2 "
-              style="font-size: 24px;"
-            >
+      <div class="p-3 flex flex-row flex-nowrap justify-between items-center bg-white text-black">
+        <div class="flex items-center">
+          <i
+            class="iconfont icon-arrow-narrow-left cursor-pointer"
+            style="font-size: 24px;"
+            @click="handleRoute"
+          >
+          </i>
+          <span
+            class="text-lg font-semibold ml-2 "
+            style="font-size: 24px;"
+          >
                         模板元数据表
                     </span>
-            <span class="pl-2 cursor-pointer">
+          <span class="pl-2 cursor-pointer">
               <ElPopover title="说明-有模型情况" width="200" v-if="model?.previewUrl">
                   <template #reference>
                     <svg class="icon svg-icon text-2xl" aria-hidden="true">
@@ -43,64 +41,63 @@
                   </div>
               </ElPopover>
             </span>
-            <span
-              class="inline-block px-2 py-1 rounded ml-3"
-              :class="model?.previewUrl ? 'with-model' : 'no-model'"
-              v-if="model"
-            >
+          <span
+            class="inline-block px-2 py-1 rounded ml-3"
+            :class="model?.previewUrl ? 'with-model' : 'no-model'"
+            v-if="model"
+          >
                 <i class="iconfont icon-moxingchakan"></i>
                 <span class="pl-1 truncate">{{ model?.name }}</span>
             </span>
-          </div>
-          <div class = "page-toolbar">
+        </div>
+        <div class = "page-toolbar">
             <span class="icon-title" @click="handleRequest">
                 <i class="iconfont icon-tongbu icon"></i>
                 <span class="pl-1 title">同步数据</span>
             </span>
-            <span class="icon-title">
+          <span class="icon-title">
                 <i class="iconfont icon-wenjian-daoru icon"></i>
                 <span class="pl-1 title">导入</span>
             </span>
-            <span class="icon-title" @click="handleDownload">
+          <span class="icon-title" @click="handleDownload">
                 <i class="iconfont icon-download-cloud icon"></i>
                 <span class="pl-1 title">下载</span>
             </span>
-            <span class="icon-title" @click="copyUrl">
+          <span class="icon-title" @click="copyUrl">
                 <i class="iconfont icon-fenxiang-m icon"></i>
                 <span class="pl-1 title">分享</span>
             </span>
-          </div>
         </div>
-        <div class="w-full page-template relative flex flex-row flex-nowrap">
-          <div class="page-template-tree flex flex-col flex-nowrap h-full w-[320px]">
-            <MineTab
-              :tabs="tabs"
-              :active="activeName"
-              @tab-change="handleTabChange"
-            >
-              <div v-if="activeName === 'first'" style="height: calc(100% - 52px);">
-                <TemplateMenu />
-              </div>
-              <div v-if="activeName === 'second'" style="height: calc(100% - 52px);">
-                <TemplateResolve @part-collapse="handlePartCollapse" />
-              </div>
-            </MineTab>
-          </div>
-          <div v-show = "activeName === 'first'"  class = "page-template-template">
-            <MineComponentEmptyTemplate v-show = "isCreate"/>
-            <TemplateInfoPreview v-show = "!isCreate" ref = "infoPreviewRef" @go-wbs-tab = "handleGoWbsGab"/>
-          </div>
-          <div v-show = "activeName === 'second'" class = "page-template-part">
-            <Transition name="fade">
-              <div v-show="isPartShow" class="w-[320px] shrink-0 h-full">
-                <TemplatePart
-                  class="w-full bg-white h-full"
-                  @part-show="handlePartShow"
-                />
-              </div>
-            </Transition>
-            <MineTableNew class = "page-template-part-table" :class = "{'full-width' : !isPartShow}"/>
-          </div>
+      </div>
+      <div class="w-full page-template relative flex flex-row flex-nowrap">
+        <div class="page-template-tree flex flex-col flex-nowrap h-full w-[320px]">
+          <MineTab
+            :tabs="tabs"
+            :active="activeName"
+            @tab-change="handleTabChange"
+          >
+            <div v-if="activeName === 'first'" style="height: calc(100% - 52px);">
+              <TemplateMenu />
+            </div>
+            <div v-if="activeName === 'second'" style="height: calc(100% - 52px);">
+              <TemplateResolve @part-collapse="handlePartCollapse" />
+            </div>
+          </MineTab>
+        </div>
+        <div v-show = "activeName === 'first'"  class = "page-template-template">
+          <MineComponentEmptyTemplate v-show = "isCreate"/>
+          <TemplateInfoPreview v-show = "!isCreate" ref = "infoPreviewRef" @go-wbs-tab = "handleGoWbsGab"/>
+        </div>
+        <div v-show = "activeName === 'second'" class = "page-template-part">
+          <Transition name="fade">
+            <div v-show="isPartShow" class="w-[320px] shrink-0 h-full">
+              <TemplatePart
+                class="w-full bg-white h-full"
+                @part-show="handlePartShow"
+              />
+            </div>
+          </Transition>
+          <MineTableNew class = "page-template-part-table" :class = "{'full-width' : !isPartShow}"/>
         </div>
       </div>
     </div>
@@ -301,7 +298,7 @@ onMounted(() => {
   gap : 10px;
   .icon-title {
     cursor: pointer;
-    color : #182230;
+    color : #475467;
     &:hover{
       color : var(--el-color-primary)
     }

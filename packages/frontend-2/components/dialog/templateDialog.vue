@@ -20,9 +20,8 @@
           </ElIcon>
         </div>
       </template>
-      <ElRow class="step">
+      <ElRow v-if="isCreate" class="step justify-center mb-7">
         <ElSteps
-          v-if="isCreate"
           :active="active"
           class="page-dialog-template-step"
           finish-status="success"
