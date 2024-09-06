@@ -5,7 +5,7 @@
         ref="treeRef"
         :data="treeData"
         node-key="id"
-        class="!bg-transparent max-h-full"
+        class="!bg-transparent max-h-full pt-2"
         show-checkbox
         check-on-click-node
         :filter-method="handleFilterNode"

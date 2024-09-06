@@ -13,8 +13,7 @@
         >
           <ElTableColumn v-for="({prop,label}) in table.columns" :prop="prop" :label="label" :key="prop">
             <template #default="{row,column}">
-              <span v-if="column.property === 'value'">{{ form[row[column.property]] }}</span>
-              <span v-else>{{ row[column.property] }}</span>
+              <span>{{ row[column.property] }}</span>
             </template>
           </ElTableColumn>
         </ElTable>
@@ -32,6 +31,7 @@ import {useQuery} from "@vue/apollo-composable";
 import {projectPageQuery} from "~/lib/projects/graphql/queries";
 import {Optional} from "@speckle/shared";
 import {useGeneralProjectPageUpdateTracking} from "~/lib/projects/composables/projectPages";
+import {cloneDeep} from "lodash-es";
 
 const appStore = useAppStore()
 const route = useRoute()
@@ -83,9 +83,13 @@ const handleGetListById = async (tempId: string) => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-return
         return item
       })
+
       table.value = {
         ...unref(table),
-        data : projectInfoMetaData.concat(metaData)
+        data : cloneDeep(projectInfoMetaData.concat(metaData)).map((item:any) => {
+          item.value = unref(form)[item.value] || ''
+          return item
+        })
       }
     }
   } finally {

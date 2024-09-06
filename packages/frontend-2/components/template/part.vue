@@ -72,7 +72,9 @@
 <script setup lang="ts">
 import {FetchService} from '~~/lib/server/fetch/service';
 import {useAppStore} from '~~/lib/core/helpers/pinia';
+import {findNodeAll} from '~~/lib/core/helpers/tree';
 import {isEmpty} from 'lodash-es'
+import {emit} from "~/lib/common/helpers/emitter";
 
 const emits = defineEmits<{
   (e: 'prop-show'): void
@@ -270,6 +272,14 @@ const getLink = async (wbsCode: any) => {
   return data
 }
 
+const getClickWbsNodeLeafWbsCodeAll = () => {
+  const elementsNode = findNodeAll([wbsContext.wbsTreeCurrent],(node)=>node.elements)
+  return elementsNode.reduce((acc,cur)=> {
+    acc = acc.concat(cur.elements.map((element:any)=>element.wbsCode))
+    return acc
+  },[])
+}
+
 const getHeadSetByAttrs = ({librarys = [], parameters = []}: any) => {
   //更加name + category 去重
   const headerSet = [...parameters, ...librarys].reduce((acc, cur) => {
@@ -338,15 +348,15 @@ const handleGetTableDataByElements = async (elementIds: any, attributes: any) =>
   return await getAllElementProp(data);
 }
 const handleGetTableDataByHeaderProp = async (attributes: any) => {
-  const allLink: any = await fetchService.get('/sp/library/getAllElementWbs.do', {
+  const {data : allLink} = await fetchService.get('/sp/library/getAllElementWbs.do', {
     branchId: modelId.value,
     tempId: store.templateId
-  })
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  const elementIds = allLink.data.map((item: any) => item.elementId)
-  if (!isEmpty(attributes)) {
-    const elementProp = await Promise.all(elementIds.map((elementIds: any) => {
-      return handleGetTableDataByElements(elementIds, attributes)
+  }) as any
+  const allLeafWbsCode = getClickWbsNodeLeafWbsCodeAll()
+  const currentLink = allLink.filter((linkItem : any) => allLeafWbsCode.includes(linkItem.wbsCode))
+  if (!isEmpty(attributes) && currentLink?.length) {
+    const elementProp = await Promise.all(currentLink.map((current: any) => {
+      return handleGetTableDataByElements(current.elementId, attributes)
     }))
     const tableData: any = elementProp.reduce((acc, cur) => {
       if (!acc.header) {
@@ -407,7 +417,8 @@ const handleGetLibParametersList = async () => {
 }
 
 onMounted(() => {
-  $eventBus.on('partTree-change', async (partData: any) => {
+  emit.on('partTree-change', async (partData: any) => {
+    debugger;
     // TODO: 目前wbs是预置的，没有id暂时使用静态id代替
     const extractData = treeWalk(partData);
     treeData.value = extractData;
@@ -427,7 +438,6 @@ onMounted(() => {
     } finally {
       modelTable.loading = false
     }
-    $eventBus.emit('init-formValue');
 
   });
   ($eventBus as any).on('part-add', (data: any) => {

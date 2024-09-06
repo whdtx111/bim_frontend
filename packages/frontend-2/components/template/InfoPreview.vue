@@ -152,6 +152,9 @@ defineExpose({
             border: 1px solid rgba(208, 213, 221, 1);
           }
         }
+        &::before{
+          font-weight: 600;
+        }
         &::after {
           background: linear-gradient(180deg, #D6E4FF 0%, #FFFFFF 100%);
           border-bottom: none;

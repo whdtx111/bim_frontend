@@ -3,7 +3,7 @@
     <el-tabs v-model = "tabs.active">
       <el-tab-pane :label = "title" :name = "name" v-for = "{title,name,tree} in data" :key = "title" />
     </el-tabs>
-    <TemplateComponentEntityTree  ref = "modelTreeRef" class = "!h-[340px]" :tree-data = "treeData" v-bind = "$attrs"></TemplateComponentEntityTree>
+    <TemplateComponentEntityTree  ref = "entityTreeRef" :tree-data = "treeData" v-bind = "$attrs"></TemplateComponentEntityTree>
   </div>
 </template>
 
@@ -14,7 +14,7 @@ const props :any = defineProps({
   }
 })
 
-const modelTreeRef = ref()
+const entityTreeRef = ref()
 
 const tabs = ref({
   active : 'related'
@@ -28,8 +28,22 @@ const treeData = computed(()=>{
   return []
 })
 
+const filter = (value : any) => entityTreeRef.value.filter(value)
+const getAllNodes = () => entityTreeRef.value.getAllNodes()
+
+defineExpose({
+  filter,
+  getAllNodes
+})
+
 </script>
 
 <style scoped lang="scss">
-
+  .divider-entity-tree{
+   :deep .el-tabs{
+      &__header{
+        margin-bottom: 0;
+      }
+    }
+  }
 </style>

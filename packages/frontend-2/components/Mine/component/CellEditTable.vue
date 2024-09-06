@@ -66,7 +66,7 @@
             <ElFormItem>
               <ElScrollbar class = "w-full">
                 <div
-                  class="flex flex-col border rounded border-inherit w-full p-2 max-h-40 transition"
+                  class="flex flex-col border rounded border-inherit w-full p-2 h-auto transition"
                 >
                   <template v-if = "groupList[item.prop]?.length">
                     <ElCheckbox
@@ -141,6 +141,7 @@ import {cloneDeep, isEmpty} from 'lodash-es'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 import {FetchService} from "~/lib/server/fetch/service";
 import {useActiveUser} from "~/lib/auth/composables/activeUser";
+import {emit} from "~/lib/common/helpers/emitter";
 
 
 interface Position {
@@ -151,7 +152,6 @@ const { activeUser } = useActiveUser()
 const appStore = useAppStore()
 const fetchService = new FetchService();
 
-const {$eventBus} = useNuxtApp()
 const emits = defineEmits(['update:activeRow','update:activeColumn','update:data'])
 
 const props : any = defineProps({
@@ -233,7 +233,6 @@ const setInputRef = (el: any) => {
 const handleCellClassName = (data: { row: any, column: any, rowIndex: number, columnIndex: number }) => {
   const {tableCellIsTemp} = modelTable
   const {rowIndex,column} = data
-  debugger;
   return tableCellIsTemp[rowIndex]?.[column.property] ? 'cell-temp' : ''
 }
 
@@ -467,10 +466,8 @@ const handleInitColumnFilter = () => {
 
 
 onMounted(() => {
-  ;($eventBus as any).on('init-formValue', () => {
-    handleInitColumnFilter()
-    modelTableClone.value = cloneDeep(props.data)
-  })
+  handleInitColumnFilter()
+  modelTableClone.value = cloneDeep(props.data)
 })
 
 </script>

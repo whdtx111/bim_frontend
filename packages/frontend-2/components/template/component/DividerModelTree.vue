@@ -48,5 +48,10 @@
 <style scoped lang="scss">
   .divider-model-tree {
     height: calc(100% - 56px);
+    :deep .el-tabs{
+      &__header{
+        margin-bottom: 0;
+      }
+    }
   }
 </style>

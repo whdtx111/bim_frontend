@@ -16,6 +16,8 @@ export const useAppStore = defineStore('SMART_LINKS', {
       wbsCode: '',
       wbsGroup : '',
       wbsGroupCode : '',
+      //wbs层级
+      wbsLvList : [],
       //关联过的wbs
       wbsAllRelated : [],
       elementList : {},
@@ -405,8 +407,15 @@ export const useAppStore = defineStore('SMART_LINKS', {
       this.wbsTree = treeList
       return treeList
     },
-    async getAllElementWbsHandle(){
-
+    async getWbsLvByWbsId(){
+      const {success,data} = await fetchService.get('/sp/backend/getWbsLvByWbsId.do', {
+        wbsId : this.wbsGroup
+      }) as any
+      if(success) {
+        const result = data.filter((item: any) => item.code !== '0').sort((a: string, b: string) => Number(a.code) - Number(b.code)) ?? []
+        this.wbsLvList = result
+        return result
+      }
     },
     async getAllWbs() {
       return await fetchService.get('/sp/backend/getAllWbs.do')

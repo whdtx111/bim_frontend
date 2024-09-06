@@ -3,9 +3,9 @@
     ref="treeRef"
     :data="treeData"
     node-key="wbsCode"
-    class = "!bg-transparent w-full"
-    :filter-node-method="filterRightNode"
-    :default-expanded-keys="[checkedLeaf || store.wbsGroupCode]"
+    class = "!bg-transparent w-full pt-2"
+    :filter-node-method="filterNode"
+    :default-expanded-keys="[checkedLeaf || appStore.wbsGroupCode]"
     :empty-text="'未搜索到匹配结果'"
   >
     <template #default="scope">
@@ -34,8 +34,8 @@
             <span
               class="inline-block rounded-full bg-slate-200 w-5 h-5 text-center hover:bg-blue-500 hover:text-white cursor-pointer"
             >
-                              {{ scope.data.elementId?.length }}
-                            </span>
+              {{ scope.data.elementId?.length }}
+            </span>
           </ElTooltip>
         </div>
       </template>
@@ -49,13 +49,58 @@
 </template>
 
 <script lang="ts" setup>
+import {useAppStore} from "~/lib/core/helpers/pinia";
+import { FetchService } from '~~/lib/server/fetch/service'
+
+const fetchService = new FetchService()
+const appStore = useAppStore()
+
 defineProps({
   treeData : {
     type : Array
+  },
+  checkedLeaf : {
+    type : String
   }
 })
+
 const emits = defineEmits(['check-change'])
 const treeRef = ref()
+
+const filterNode = (query: string, node: any) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return query ? node.wbsName.includes(query) : true
+}
+
+const getAllNodes = () => treeRef.value.store._getAllNodes()
+
+const setCurrentKey = (data : any) => treeRef.value.setCurrentKey(data)
+
+const filter = (value : any) => treeRef.value.filter(value)
+
+const handleRemoveBinding = (item: any, index: any) => {
+  const elementId = [...item.elementId]
+  elementId.splice(index, 1)
+
+  const data = {
+    wbsCode: item.wbsCode,
+    branchId: appStore.modelId,
+    tempId: appStore.templateId,
+    elementId
+  }
+
+  fetchService.bodyPost('/sp/library/linkElementWbs.do', data).then((res: any) => {
+    if (res.code === 200) {
+      item.elementId.splice(index, 1)
+    }
+  })
+}
+
+defineExpose({
+  getAllNodes,
+  setCurrentKey,
+  filter
+})
 </script>
 
 <style scoped lang="scss">
