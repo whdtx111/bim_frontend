@@ -1,6 +1,6 @@
 <template>
     <div class="w-full h-full overflow-hidden">
-        <div v-if="!tree.data.length" class="w-full h-full">
+        <div v-if="!tree.data.length || isCreate" class="w-full h-full">
             <el-empty description="还没有关联WBS" class="mt-40">
                 <template #image>
                     <img src="~~/assets/images/empty-box.png" alt="">
@@ -31,16 +31,21 @@
 <script setup lang="ts">
     import { FetchService } from '~~/lib/server/fetch/service';
     import {useAppStore} from "~/lib/core/helpers/pinia";
-    import {listToTreeChangeLevelElement} from "~/lib/core/helpers/tree";
+    import {listToTree, treeMap} from "~/lib/core/helpers/tree";
+    import {emit} from "~/lib/common/helpers/emitter";
 
     const appStore = useAppStore()
 
     const wbsContext = useWbsContext().value;
-    const emit = defineEmits<{
+    const emits = defineEmits<{
         (e: 'part-collapse'): void
     }>();
 
-    let isNodeClick = false;
+    //是否是新建
+    const isCreate = computed(() => {
+      return appStore.templateSelect?.type !== 'template'
+    })
+
 
     const fetchService = new FetchService();
     const { $eventBus } = useNuxtApp();
@@ -48,6 +53,10 @@
     const tree = ref({
       data : [],
     })
+
+    const isPenultimateLevel = (node) => {
+      return appStore.wbsLvList[appStore.wbsLvList.length -2]?.code === node.wbsLv
+    }
 
     // 获取最后一个层级的父节点
     const getElementParent = (arr: any = []) => {
@@ -73,7 +82,7 @@
           code : object.wbsLv,
           wbsId : object.wbsId
         })
-        emit('part-collapse');
+        emits('part-collapse');
 
         wbsContext.wbsCode = object.wbsCode;
         wbsContext.wbsName = object.wbsName || 'file';
@@ -87,8 +96,23 @@
         nextTick(() => {
             const obj = [toRaw(object)];
             const elements = getElementParent(obj);
-            ($eventBus as any).emit('partTree-change', elements);
+            emit.emit('partTree-change', elements);
         })
+    }
+
+    const treeEach = (tree : any) => {
+      tree.forEach((node : any)=>{
+        if(node.children?.length){
+          if(isPenultimateLevel(node)) {
+            node.elements = node.children
+            delete node.children
+            treeEach(node.elements)
+          }else {
+            treeEach(node.children)
+          }
+        }
+      })
+      return tree
     }
 
     const extractData = (data: any) => {
@@ -157,7 +181,7 @@
       //treeData.value = listToTreeChangeLevelElement(wbsTree)
       tree.value = {
         ...unref(tree),
-        data : extractData(wbsTree)
+        data : treeEach(listToTree(wbsTree))
       }
     }
 

@@ -21,36 +21,17 @@
           </ElInput>
           <CommonCollapse @collapse = "handleCollapseLeft"/>
         </div>
-          <ElTreeV2
-            ref="leftTree"
-            :data="leftTreeData"
-            node-key="id"
-            class="pl-3 py-3 !bg-transparent max-h-full"
-            show-checkbox
-            check-on-click-node
-            :filter-method="filterLeftNode"
-            :empty-text="'未搜索到匹配结果'"
-            :height = "370"
-            @check-change="handleLeftCheck"
-          >
-            <template #default="scope">
-              <div
-                class="flex flex-row justify-between items-center"
-                @click="handleNodeClick(scope)"
-              >
-                <div class="w-[180px] truncate" :title="scope.node.label">
-                  {{ scope.node.label }}
-                </div>
-                <span
-                  v-if="scope.data.isRelation && scope.node.isLeaf"
-                  class="page-dialog-project-relation"
-                >
-                      已关联
-                    </span>
-              </div>
-            </template>
-          </ElTreeV2>
-
+          <TemplateComponentDividerModelTree
+            v-if = "checkCategoryRelated.length"
+            ref = "dividerModelTreeRef"
+            :data = "dividerModelTree"
+            @check-change = "handleCheckChange" />
+          <TemplateComponentModelTree
+            v-else
+            ref = "modelTreeRef"
+            class = "!h-[390px]"
+            :tree-data = "leftTreeData"
+            @check-change = "handleCheckChange" />
       </div>
     </div>
     <div class="page-dialog-project-center flex flex-col justify-center items-center px-4 gap-2">
@@ -87,55 +68,20 @@
           <CommonCollapse @collapse = "handleCollapseRight"/>
         </div>
         <ElScrollbar>
-          <div class="page-dialog-project-tree py-3">
-            <ElRadioGroup v-model="checkedLeaf" class = "w-full">
-              <ElTree
-                ref="rightTree"
-                :data="rightTreeData"
-                node-key="wbsCode"
-                class = "!bg-transparent w-full"
-                :filter-node-method="filterRightNode"
-                :default-expanded-keys="[checkedLeaf || store.wbsGroupCode]"
-                :empty-text="'未搜索到匹配结果'"
-              >
-                <template #default="scope">
-                  <template v-if="scope.node.isLeaf">
-                    <ElRadio
-                      :label="scope.data.wbsName"
-                      :value="scope.data.wbsCode"
-                    />
-                    <div v-if="scope.data.elementId?.length">
-                      <ElTooltip placement="right" effect="light" trigger="click">
-                        <template #content>
-                          <ElScrollbar class="max-h-[500px]">
-                            <div
-                              v-for="(item, index) in scope.data.elementId"
-                              :key="item.id"
-                              class="bg-slate-200 px-3 py-1 my-1 rounded flex items-center"
-                            >
-                              <span>{{ item }}</span>
-                              <i
-                                class="iconfont icon-guanbi pl-1 cursor-pointer hover:text-primary"
-                                @click="handleRemoveBinding(scope.data, index)"
-                              ></i>
-                            </div>
-                          </ElScrollbar>
-                        </template>
-                        <span
-                          class="inline-block rounded-full bg-slate-200 w-5 h-5 text-center hover:bg-blue-500 hover:text-white cursor-pointer"
-                        >
-                              {{ scope.data.elementId?.length }}
-                            </span>
-                      </ElTooltip>
-                    </div>
-                  </template>
-                  <template v-else>
-                    <div class="truncate">
-                      {{ scope.data.wbsName }}
-                    </div>
-                  </template>
-                </template>
-              </ElTree>
+          <div class="page-dialog-project-tree">
+            <ElRadioGroup v-model="checkedLeaf" class = "w-full" @change = "handleWbsChange">
+              <TemplateComponentDividerEntityTree
+                v-if = "relatedWbsNode.length"
+                ref = "dividerEntityTreeRef"
+                :data = "dividerEntityTree"
+                :checked-leaf = "checkedLeaf"
+              />
+              <TemplateComponentEntityTree
+                v-else
+                ref = "entityTreeRef"
+                :tree-data = "rightTreeData"
+                :checked-leaf = "checkedLeaf"
+              />
             </ElRadioGroup>
           </div>
         </ElScrollbar>
@@ -145,17 +91,11 @@
 </template>
 
 <script lang="ts" setup>
-import { subData } from '../dialog/project'
 import { FetchService } from '~~/lib/server/fetch/service'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 import cubeOutline from '~~/assets/images/cube-outline.png'
 import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
-
-interface SubItem {
-  value: string
-  isRelated: boolean
-  relation: string
-}
+import {cloneDeep, omit} from 'lodash-es'
 
 interface Tree {
   label: string
@@ -177,85 +117,91 @@ const entityName = ref<string>('')
 const leftCheckedCount = ref<number>(0)
 const checkedLeaf = ref<string>('')
 
-const subItem = ref<SubItem[]>(subData)
 const leftTreeData = ref<Tree[]>([])
 const rightTreeData = ref<Tree[]>([])
 
+const dividerModelTreeRef = ref()
+const modelTreeRef = ref()
+const dividerEntityTreeRef = ref()
+const entityTreeRef = ref()
 
-const leftTree = ref()
-const rightTree = ref()
 
-const parseTree = (arr: any) => {
-  const res: any = []
-  if (Array.isArray(arr)) {
-    for (const item of arr) {
-      const data = { ...item }
-      data.isRelation = false
-      data.children = parseTree(data.chilren)
-      res.push(data)
-    }
-  }
-  return res
-}
+const dividerModelTree : any = ref([
+  {title : '映射关系匹配' ,name : 'related',tree : []},
+  {title : '无映射关系' ,name : 'unrelated',tree : []},
+])
 
-const handleLeftCheck = (...data: any) => {
-  console.log('checked data:', data)
-  const node = data[0]
-  const typeNode = leftTree.value
+const dividerEntityTree : any = ref([
+  {title : '映射关系匹配' ,name : 'related',tree : []},
+  {title : '无映射关系' ,name : 'unrelated',tree : []},
+])
+
+
+const handleCheckChange = (...data: any) => {
+  const typeNode = (modelTreeRef.value || dividerModelTreeRef.value)
     .getCheckedNodes()
     .filter((item: any) => item.level === 'elementId')
   leftCheckedCount.value = typeNode?.length || 0
+  handleGetDividerEntityTree()
 }
 
-const handleRightCheck = (...data: any) => {
-  const typeNode = rightTree.value
-    .getCheckedNodes()
-    .filter((item: any) => !item.children || !item.children.length)
-  console.log('right typeNode:', typeNode)
-}
-
-const handleNodeClick = (scope: any) => {
-  console.log('scope:', scope)
-}
-
-
-const getLibrary = (code = '') => {
-  const tempId = store.templateId
-  return new Promise((resolve, reject) => {
-    fetchService
-      .get('/sp/library/getLibrarysByWbs.do', { wbsCode: code, tempId })
-      .then((res: any) => {
-        if (res.code === 200) {
-          resolve(res.data)
-        } else {
-          resolve(res.msg)
-        }
-      })
-  }).catch((err) => {
-    console.error('err:', err)
+const handleGetUnRelatedTree = (relatedWbsList : any) => {
+  const [{children : omitParentTreeData}] = cloneDeep(rightTreeData.value)
+  const omitParentTreeList = store.wbsTree.filter((item:any) => item.wbsLv !== '0')
+  let result = cloneDeep(omitParentTreeList)
+  //获取关联的叶子节点
+  const treeLeafList = relatedWbsList.filter((item:any)=>item.children?.length === 0)
+  const treeLeafIdsList = treeLeafList.map((item:any) => item.id)
+  treeLeafList.forEach((leafItem : any) => {
+    //判断该叶子节点上一级 children 是否全部关联
+    const ids = relatedWbsList.find((findItem : any) => findItem.id === leafItem.pid)?.children?.map((mapItem:any)=>mapItem.id)
+    if(ids.every((id:any)=>treeLeafIdsList.includes(id))){    //全部关联 移除所有父级
+      const parentTreeList : any = []
+      findParent(omitParentTreeData,leafItem,parentTreeList)
+      const parentTreeIds = parentTreeList.map((parentTreeItem:any) => parentTreeItem.id)
+      result = result.filter((omitParentTreeItem : any) => !parentTreeIds.includes(omitParentTreeItem.id))
+    }else {     //移除该叶子节点
+      result = result.filter((resultItem : any) => resultItem.id !== leafItem.id)
+    }
   })
+  return result
 }
 
-const getAllElementProp = (data: any) => {
-  return new Promise((resolve, reject) => {
-    fetchService.post('/bff/psql/elements', data).then((res: any) => {
-      // resolve(res);
-      if (res.code === 200) {
-        resolve(res.data)
-      } else {
-        ElMessage({
-          type: 'warning',
-          message: res.msg
-        })
-        reject(res.msg)
+const handleGetDividerEntityTree = () => {
+  const [{children : omitParentTreeData}] = cloneDeep(rightTreeData.value)
+  const relatedWbsList = relatedWbsNode.value.reduce((acc,cur) => {
+    const result : any = []
+    findParent(omitParentTreeData,cur,result)
+    //保证输出节点唯一
+    const relatedIds = acc.map((item:any)=>item.id)
+    result.forEach((item:any) => {
+      if(!relatedIds.includes(item.id)){
+        acc.unshift(item)
       }
     })
+    return acc
+  },[]).filter((item:any) => item.wbsLv !== '0')
+
+  const unRelatedWbsList = handleGetUnRelatedTree(relatedWbsList)
+
+  const unTreeLeafList = relatedWbsList.map((item:any)=>{
+    delete item.children
+    return item
   })
+
+
+  const relatedTree = listToTree(unTreeLeafList)
+  const unRelatedTree = listToTree(unRelatedWbsList)
+  dividerEntityTree.value = [
+    {title : '映射关系匹配' ,name : 'related',tree : relatedTree},
+    {title : '无映射关系' ,name : 'unrelated',tree : unRelatedTree},
+  ]
+
 }
 
 // 将模型属性和实体关联
 const handleRelation = async (isRelate : boolean) => {
-  const leftCheckedNode = leftTree.value
+  const leftCheckedNode = (modelTreeRef.value || dividerModelTreeRef.value)
     .getCheckedNodes()
     .filter((item: any) => item.level === 'elementId')
   if (!leftCheckedNode.length || !checkedLeaf.value) {
@@ -276,11 +222,12 @@ const handleRelation = async (isRelate : boolean) => {
   const apiUrl = isRelate ? '/sp/library/linkElementWbs.do': '/sp/library/unlinkElementWbs.do'
   const {success} = await fetchService.bodyPost(apiUrl, data) as never
   if(success){
-    leftCheckedNode.map((item: any) => {
+    leftCheckedNode?.map((item: any) => {
       item.isRelation = isRelate
     })
-    leftTree.value.setCheckedKeys([])
   }
+  handleReset()
+
   ElMessage({
     type: 'success',
     message: isRelate ? '关联成功' : '解绑成功'
@@ -293,10 +240,14 @@ const handleRelation = async (isRelate : boolean) => {
   // ($eventBus as any).emit('changeRow', data);
 }
 
+const handleReset = () => {
+  (modelTreeRef.value || dividerModelTreeRef.value).setCheckedKeys([])
+  leftCheckedCount.value = 0
+}
 
 const handleExpandCurrent = async () => {
   await nextTick(() => {
-    rightTree.value.setCurrentKey(checkedLeaf.value)
+    (dividerEntityTreeRef.value || entityTreeRef.value).setCurrentKey(checkedLeaf.value)
   })
 }
 
@@ -304,72 +255,100 @@ const handleUnRelation = () => {
   handleRelation(false)
 }
 
-const handleNode = (scope: any) => {
-  console.log('scope:', scope)
-}
-
-const handleRemoveBinding = (item: any, index: any) => {
-  const elementId = [...item.elementId]
-  elementId.splice(index, 1)
-
-  const data = {
-    wbsCode: item.wbsCode,
-    branchId: modelId.value,
-    tempId: store.templateId,
-    elementId
-  }
-
-  fetchService.bodyPost('/sp/library/linkElementWbs.do', data).then((res: any) => {
-    if (res.code === 200) {
-      item.elementId.splice(index, 1)
-    }
-  })
-}
-
-
-const filterLeftNode = (query: string, node: any) => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return query ? node.label.includes(query) : true
-}
-
-const filterRightNode = (query: string, node: any) => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return query ? node.wbsName.includes(query) : true
-}
 
 const projectId = computed(() => (route.params.id || '') as string)
 const modelId = computed(() => (route.params.modelId || '') as string)
 
+const checkedCategory = computed(()=>{
+  const checkedWbsCode = checkedLeaf.value
+  if(checkedWbsCode) {
+    return store.wbsTree.find(item=>item.wbsCode === checkedWbsCode)?.category
+  }
+  return []
+})
+
+const checkCategoryRelated = computed(()=>{
+  return [] //dividerModelTree.value.find((item : any)=>item.name === 'related')?.tree
+})
+
+const topNodeNames = computed(()=>{
+  const checkedNodes = (modelTreeRef.value || dividerModelTreeRef.value)?.getCheckedNodes()
+  return checkedNodes?.filter((item:any) => item.parentId === '0')?.map((item:any) => item.label) || []
+})
+
+const relatedWbsNode = computed(()=>{
+  return store.wbsTree.filter((wbsTreeItem:any) => {
+    if(wbsTreeItem.category?.some((categoryItem : string) => unref(topNodeNames).includes(categoryItem))){
+      return wbsTreeItem
+    }
+  })
+})
 
 watch(subitemName, (query) => {
-  leftTree.value.filter(query)
+  (modelTreeRef.value || dividerModelTreeRef.value).filter(query)
 })
 
 watch(entityName, (query) => {
-  rightTree.value.filter(query)
+  (dividerEntityTreeRef.value || entityTreeRef.value).filter(query)
 })
+
+//data：要遍历的数据， target：查找目标， result用于装查找结果的数组
+const findParent = (data :any, target :any, result : any) =>{
+  for (let i in data) {
+    let item = data[i]
+    if (target.id === item.id) {
+      //将查找到的目标数据加入结果数组中
+      result.unshift(item)
+      return true
+    }
+    if (item.children && item.children.length > 0) {
+      let ok = findParent(item.children, target, result)
+      if (ok) {
+        result.unshift(item)
+        return true
+      }
+    }
+  }
+  //走到这说明没找到目标
+  return false
+}
 
 const handleCollapseLeft = (expand : boolean) => {
   const elementTree = store.elementTree
   const listTree : any = treeToList(elementTree,{pid: 'parentId',})
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  const expandIds = expand ? listTree.map((item : any)=>item.id) : []
-  leftTree.value.setExpandedKeys(expandIds)
+  const expandIds = expand ? listTree.map((item : any)=>item.id) : [];
+  (modelTreeRef.value || dividerModelTreeRef.value).setExpandedKeys(expandIds)
 }
 
 const handleCollapseRight = (expand : boolean) => {
-  const nodes = rightTree.value.store._getAllNodes()
+  const nodes = (dividerEntityTreeRef.value || entityTreeRef.value).getAllNodes()
   nodes.map((item: any) => {
     item.expanded = expand
   })
 }
 
+const handleWbsChange = () => {
+  const relatedTree : any = []
+  const unRelatedTree : any = []
+  leftTreeData.value.forEach((topItem :any) => {
+    if(checkedCategory.value.includes(topItem.label)){
+      relatedTree.push(topItem)
+    }else {
+      unRelatedTree.push(topItem)
+    }
+  })
+  dividerModelTree.value = [
+    {title : '映射关系匹配' ,name : 'related',tree : relatedTree},
+    {title : '无映射关系' ,name : 'unrelated',tree : unRelatedTree},
+  ]
+}
 
 
 const getWbsTree = async () => {
   const wbsTree =  await store.getWbsTree()
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  rightTreeData.value = listToTree(wbsTree)
+  rightTreeData.value = listToTree(cloneDeep(wbsTree))
 }
 
 const handleExpandTree = () => {
@@ -397,5 +376,9 @@ defineExpose({
 </script>
 
 <style scoped lang = "scss">
-
+  .page-dialog-project-tree{
+    .el-radio-group{
+      display: block;
+    }
+  }
 </style>

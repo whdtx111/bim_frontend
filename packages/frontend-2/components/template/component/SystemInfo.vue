@@ -68,7 +68,6 @@ const handleGetListById = async(wbsLv : string) => {
       wbsLv
     })
     if(success) {
-      debugger;
       table.value = {
         ...unref(table),
         data : data.sort((a, b) => a.wbsName.localeCompare(b.wbsName))
@@ -82,28 +81,23 @@ const handleGetListById = async(wbsLv : string) => {
   }
 }
 
-const handleGetWbsLvByWbsId = async (wbsId : string) => {
-  const {success,data} = await fetchService.get('/sp/backend/getWbsLvByWbsId.do', {
-    wbsId
-  }) as any
-  if(success) {
-    const result =  data.filter((item:any)=>item.code !== '0').sort((a : string,b : string) => Number(a.code) - Number(b.code)) ?? []
-    const [{code}] = result
-    const options = result.map((item : any) => {
-      return {
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-        label : `${item.code}-${item.nameCn}`,
-        value : item.code
-      }
-    })
-    segment.value = {
-      ...unref(segment),
-      active : code,
-      options
+const handleGetWbsLvByWbsId = async () => {
+  const result = await appStore.getWbsLvByWbsId()
+  const [{code}] = result
+  const options = result.map((item : any) => {
+    return {
+      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+      label : `${item.code}-${item.nameCn}`,
+      value : item.code
     }
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    await handleGetListById(code)
+  })
+  segment.value = {
+    ...unref(segment),
+    active : code,
+    options
   }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  await handleGetListById(code)
 }
 
 const handleListenerTemplateChange = () => {
@@ -111,7 +105,7 @@ const handleListenerTemplateChange = () => {
     const node : any = appStore.templateSelect
     if(node.type === 'template') {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      handleGetWbsLvByWbsId(node.wbsGroup)
+      handleGetWbsLvByWbsId()
     }
   })
 }

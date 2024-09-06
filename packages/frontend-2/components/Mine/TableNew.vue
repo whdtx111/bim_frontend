@@ -73,7 +73,7 @@ const tableData = useModelTableData().value
 
 const showTable = computed(()=>{
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return wbsContext.wbsId && tableData.filterHeader.length > 3
+  return tableData.filterHeader.length > 3
 })
 
 emit.on(MessageType.REFRESH_TEMPLATE_TABLE, () => {

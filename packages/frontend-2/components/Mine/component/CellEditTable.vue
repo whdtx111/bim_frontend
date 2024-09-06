@@ -1,15 +1,17 @@
 <template>
   <ElTable
-    :data="data"
     v-loading = "modelTable.loading"
     ref="table"
+    :data="data"
     class = "!w-full !h-full"
     highlight-current-row
     show-overflow-tooltip
     border
+    stripe
+    :cell-class-name = "handleCellClassName"
   >
     <ElTableColumn
-      v-for="(item) in columns"
+      v-for="item in columns"
       :key="item.prop"
       :label="item.label"
       :prop="item.prop"
@@ -64,7 +66,7 @@
             <ElFormItem>
               <ElScrollbar class = "w-full">
                 <div
-                  class="flex flex-col border rounded border-inherit w-full p-2 max-h-40 transition"
+                  class="flex flex-col border rounded border-inherit w-full p-2 h-auto transition"
                 >
                   <template v-if = "groupList[item.prop]?.length">
                     <ElCheckbox
@@ -139,6 +141,7 @@ import {cloneDeep, isEmpty} from 'lodash-es'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 import {FetchService} from "~/lib/server/fetch/service";
 import {useActiveUser} from "~/lib/auth/composables/activeUser";
+import {emit} from "~/lib/common/helpers/emitter";
 
 
 interface Position {
@@ -149,7 +152,6 @@ const { activeUser } = useActiveUser()
 const appStore = useAppStore()
 const fetchService = new FetchService();
 
-const {$eventBus} = useNuxtApp()
 const emits = defineEmits(['update:activeRow','update:activeColumn','update:data'])
 
 const props : any = defineProps({
@@ -228,6 +230,12 @@ const setInputRef = (el: any) => {
   }
 }
 
+const handleCellClassName = (data: { row: any, column: any, rowIndex: number, columnIndex: number }) => {
+  const {tableCellIsTemp} = modelTable
+  const {rowIndex,column} = data
+  return tableCellIsTemp[rowIndex]?.[column.property] ? 'cell-temp' : ''
+}
+
 const handleEditTrigger = (scope : any ,item :any) => {
   const {$index} = scope
   const {disabledEditColumnProps,tableCellEditable} = modelTable
@@ -271,7 +279,7 @@ const handleEditHide = (scope : any) => {
 const handleSaveCell = async (row : any) => {
   const {elementId,type,category} = row
   const detail : any = []
-  const {filterHeader,header} = modelTable
+  const {filterHeader,header,tableList} = modelTable
   filterHeader.forEach((column : any ) => {
     if(header[column.prop]){
       detail.push(
@@ -293,7 +301,8 @@ const handleSaveCell = async (row : any) => {
     category,
     modifyUser,
     isfinished: 0,
-    detail
+    detail,
+    objId : tableList.find((item:any) => item.elementId === elementId)?.objId
   }
   debugger;
   const {success} = await fetchService.post('/sp/revit/uploadRevitAll.do', params)
@@ -457,10 +466,8 @@ const handleInitColumnFilter = () => {
 
 
 onMounted(() => {
-  ;($eventBus as any).on('init-formValue', () => {
-    handleInitColumnFilter()
-    modelTableClone.value = cloneDeep(props.data)
-  })
+  handleInitColumnFilter()
+  modelTableClone.value = cloneDeep(props.data)
 })
 
 </script>
@@ -490,6 +497,18 @@ onMounted(() => {
         font-weight: 400;
         padding-left: 4px;
         transition: font-size 300ms;
+      }
+    }
+    :deep .cell-temp{
+      &:before{
+        content: "";
+        top: 0px;
+        left: 0px;
+        position: absolute;
+        border-width: 5px;
+        border-style: solid;
+        border-color: transparent var(--el-color-danger) transparent transparent;
+        transform: rotate(45deg);
       }
     }
   }
