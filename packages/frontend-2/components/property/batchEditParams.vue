@@ -2,7 +2,7 @@
   <ElDialog v-model="visible" title="批量修改属性" width="400" append-to-body>
     <ElForm v-model="params">
       <ElFormItem label="选择参数类型" prop="key">
-        <ElSelect v-model="params.key" placeholder="请选择" clearable>
+        <ElSelect size="default" v-model="params.key" placeholder="请选择" clearable>
           <ElOption
             v-for="{ key, name } in options"
             :key="key"
@@ -12,8 +12,18 @@
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="批量定义参数" prop="value">
-        <ElInput v-model="params.value" v-if="params.key == 'detail'"></ElInput>
-        <ElSelect v-model="params.key" placeholder="请选择" clearable v-else>
+        <ElInput
+          size="default"
+          v-model="params.value"
+          v-if="params.key == 'detail'"
+        ></ElInput>
+        <ElSelect
+          size="default"
+          v-model="params.value"
+          placeholder="请选择"
+          clearable
+          v-else
+        >
           <ElOption
             v-for="{ value, label } in select[params.key]"
             :key="value"
@@ -70,6 +80,10 @@ const open = () => {
   visible.value = true
 }
 
-defineExpose({ open })
+const close = () => {
+  visible.value = false
+}
+
+defineExpose({ open, close })
 </script>
 <style lang="scss" scoped></style>

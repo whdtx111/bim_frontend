@@ -5,7 +5,8 @@
         <div class="list">
           <div
             v-for="item in properties"
-            :class="{'item' targetProperties.id == item.id ? 'on' : ''}"
+            @click="targetProperties = item"
+            :class="`item ${targetProperties.id == item.id} ? 'on' : ''`"
           ></div>
         </div>
         <div class="table-list table">
@@ -39,7 +40,7 @@
 </template>
 <script lang="ts" setup>
 import '~/assets/css/common.scss'
-
+import { ElTable, ElTableColumn, ElButton, ElPopconfirm, ElDialog } from 'element-plus'
 interface Properties {
   id: string
   name: string
@@ -53,18 +54,15 @@ interface Property {
 }
 const properties = ref<Array<Properties>>([])
 const visible = ref<boolean>(false)
-const open = () => {
+const open = (id?: string) => {
   visible.value = true
-  if (props.id) {
+  if (id) {
     targetProperties.value =
-      properties.value.find((item) => item.id === props.id) || properties.value[0]
+      properties.value.find((item) => item.id === id) || properties.value[0]
   } else {
     targetProperties.value = properties.value[0]
   }
 }
-const props = defineProps<{
-  id?: string
-}>()
 const targetProperties = ref<Properties>({
   id: '',
   name: '',
@@ -78,3 +76,22 @@ const bindPropeties = () => {}
 
 defineExpose({ open })
 </script>
+<style lang="scss" scoped>
+.edit-properties-content {
+  display: flex;
+  .list {
+    width: 180px;
+    background: var(---10, #f2f4f7);
+
+    .item {
+    }
+
+    .on {
+      background: #ffffff;
+    }
+  }
+
+  .table-list {
+  }
+}
+</style>

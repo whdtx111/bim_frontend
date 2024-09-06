@@ -5,6 +5,35 @@
         <ElForm :inline="true" :model="filterParams" class="form-inline" size="default">
           <ElButton text icon="Filter" @click="loadTableData">筛选</ElButton>
           <ElDivider direction="vertical"></ElDivider>
+          <ElFormItem label="属性集">
+            <ElSelect
+              v-model="filterParams.tag"
+              placeholder="请选择"
+              clearable
+              multiple
+              collapse-tags
+              collapse-tags-tooltip
+              :max-collapse-tags="1"
+            >
+              <ElOption
+                v-for="{ name, id, color } in properties"
+                :key="id"
+                :label="name"
+                :value="id"
+              >
+                <div class="option" style="background: #eaf4ff">
+                  <span style="float: left">{{ name }}</span>
+                  <span style="float: right">
+                    <ElButton
+                      icon="Edit"
+                      @click="EditProperties(id)"
+                      type="text"
+                    ></ElButton>
+                  </span>
+                </div>
+              </ElOption>
+            </ElSelect>
+          </ElFormItem>
           <ElFormItem label="业务参数组">
             <ElSelect v-model="filterParams.parameters" placeholder="请选择" clearable>
               <ElOption
@@ -79,7 +108,9 @@
               </ElButton>
             </template>
           </ElPopconfirm>
-          <ElButton icon="Edit" size="default">批量修改参数</ElButton>
+          <ElButton icon="Edit" size="default" @click="openBatchEditParams">
+            批量修改参数
+          </ElButton>
           <ElButton icon="Plus" type="primary" size="default" @click="createProperties">
             创建属性集
           </ElButton>
@@ -252,6 +283,11 @@
       @saveSuccess="createPropertiesWithParams"
     ></PropertyPropertiesForm>
     <PropertyUploadTxt ref="uploadTxtRef"></PropertyUploadTxt>
+    <PropertyEditProperties ref="editPropertiesRef"></PropertyEditProperties>
+    <PropertyBatchEditParams
+      ref="batchEditParamsRef"
+      @saveSuccess="batchEditParams"
+    ></PropertyBatchEditParams>
   </div>
 </template>
 <script setup lang="ts">
@@ -298,7 +334,12 @@ const select: any = computed(() => {
     group: [{ value: 'revit', label: 'Revit' }]
   }
 })
-const properties = ref<Array<any>>([])
+interface Properties {
+  name: string
+  color: string
+  id: string
+}
+const properties = ref<Array<any>>([{ name: '墙类', color: '#499df2', id: '1' }])
 const catoList = ref<Array<any>>([])
 const currentId = ref<string>('')
 const tableData = ref<Array<UserProperty>>([])
@@ -311,9 +352,18 @@ const handleSelectionChange = (val: any[]) => {
 }
 const propertiesForm = ref()
 const uploadTxtRef = ref()
+const editPropertiesRef = ref()
+const batchEditParamsRef = ref()
 const hasSelectedRows = computed(() => {
   return selectionRows.value.length > 0
 })
+const openEditProperties = () => {
+  editPropertiesRef.value.open()
+}
+const openBatchEditParams = () => {
+  batchEditParamsRef.value.open()
+}
+const loadProperties = () => {}
 const filterTag = (value: string, row: UserProperty) => {
   return row.tag === value
 }
@@ -335,6 +385,10 @@ const loadTableData = async () => {
   const data = await getAllUsrPropertyList(params)
   tableData.value = data
 }
+
+const EditProperties = (id: string) => {
+  editPropertiesRef.value.open(id)
+}
 const tableHeight = computed(() => {
   const contentH = window.innerHeight
   return `${contentH - 222}`
@@ -343,6 +397,11 @@ const tableHeight = computed(() => {
 
 const createProperties = () => {
   propertiesForm.value.open()
+}
+
+const batchEditParams = (params) => {
+  console.log(params)
+  propertiesForm.value.close()
 }
 
 const openUploadTxt = () => {
@@ -379,7 +438,8 @@ const filterParams = reactive<FilterCondition>({
   type: '',
   category: '',
   source: '',
-  name: ''
+  name: '',
+  tag: []
 })
 const exportRules = () => {}
 const editRow = (id: string) => {
@@ -409,6 +469,11 @@ const handleFilesChange = async (file: any) => {
 .user-table {
   padding-top: 12px;
   height: 100%;
+
+  :deep .option {
+    display: flex;
+    justify-content: space-between;
+  }
 
   * {
     font-size: 14px;
