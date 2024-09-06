@@ -183,6 +183,14 @@
         >
           <FunnelIcon class="h-5 w-5" />
         </ViewerControlsButtonToggle>
+        <ViewerControlsButtonToggle
+          v-if="!IsMobileDevice && !preview"
+          v-tippy="'选择集'"
+          :active="activeControl === 'modelFilter'"
+          @click="toggleActiveControl('modelFilter')"
+        >
+          <FunnelIcon class="h-5 w-5" />
+        </ViewerControlsButtonToggle>
       </div>
       <!-- 底部按钮组 -->
       <div :class="`absolute -translate-x-1/2 z-20`" :style="[styleBottom]">
