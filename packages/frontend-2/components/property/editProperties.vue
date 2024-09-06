@@ -10,6 +10,19 @@
           ></div>
         </div>
         <div class="table-list table">
+          <div class="properties-detail">
+            <ElForm v-model="targetProperties" inline>
+              <ElFormItem label="属性集名称" prop="name">
+                <ElInput
+                  v-model="targetProperties.name"
+                  @blur="($event) => updateTargetProperties('name', $event)"
+                />
+              </ElFormItem>
+              <ElFormItem label="属性集颜色">
+                <ElInput v-model="targetProperties.color" />
+              </ElFormItem>
+            </ElForm>
+          </div>
           <ElTable :data="tableData" height="500">
             <ElTableColumn label="Category" prop="Category"></ElTableColumn>
             <ElTableColumn label="名称" prop="name"></ElTableColumn>
@@ -68,6 +81,24 @@ const targetProperties = ref<Properties>({
   name: '',
   color: ''
 })
+
+const getPropertiesDetail = () => {}
+
+const loadTableData = () => {}
+
+const updateTargetProperties = (key: 'name' | 'color', value: string) => {
+  console.log()
+}
+
+watch(
+  () => targetProperties.value.id,
+  (newVal) => {
+    if (newVal) {
+      getPropertiesDetail()
+      loadTableData()
+    }
+  }
+)
 const tableData = ref<Array<Property>>([])
 const updateProperties = (key: string, value: string) => {}
 const unBindRow = (id: string) => {}
