@@ -10,7 +10,6 @@ import { projectAccessCheckQuery } from '~~/lib/projects/graphql/queries'
  */
 export default defineNuxtRouteMiddleware(async (to) => {
   const projectId = to.params.id as string
-
   const client = useApolloClientFromNuxt()
 
   const { data, errors } = await client

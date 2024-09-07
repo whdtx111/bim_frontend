@@ -11,7 +11,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const nuxt = useNuxtApp()
   const client = useApolloClientFromNuxt()
   const postAuthRedirect = usePostAuthRedirect()
-
+  debugger
   const { data } = await client
     .query({
       query: activeUserQuery

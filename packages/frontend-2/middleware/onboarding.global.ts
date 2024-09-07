@@ -8,6 +8,7 @@ import { homeRoute, onboardingRoute } from '~~/lib/common/helpers/route'
  */
 export default defineNuxtRouteMiddleware(async (to) => {
   const client = useApolloClientFromNuxt()
+
   const { data } = await client
     .query({
       query: activeUserQuery
@@ -15,8 +16,14 @@ export default defineNuxtRouteMiddleware(async (to) => {
     .catch(convertThrowIntoFetchResult)
 
   // Ignore if not logged in
-  if (!data?.activeUser?.id) return
-
+  if (!data?.activeUser?.id) {
+    return abortNavigation(
+      createError({
+        statusCode: 403,
+        message: '请登录'
+      })
+    )
+  }
   // const isOnboardingFinished = data?.activeUser?.isOnboardingFinished
   // const isGoingToOnboarding = to.path === onboardingRoute
   // if (

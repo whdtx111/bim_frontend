@@ -7,54 +7,54 @@
     </template>
     <div class="form-con">
       <div class="title">
-        <el-icon :size="20" class="left">
+        <ElIcon :size="20" class="left">
           <Filter />
-        </el-icon>
-        <div>筛选</div>
+        </ElIcon>
+        <div>结果列表</div>
       </div>
-      <el-form style="max-width: 600px" label-width="auto" class="demo-ruleForm">
-        <el-form-item label="全部模型" prop="model">
-          <el-select
-            multiple
+      <ElForm style="max-width: 600px" label-width="auto" class="demo-ruleForm">
+        <ElFormItem label="模型选择" prop="model">
+          <ElSelect
             v-model="modeSelectedValue"
+            multiple
             placeholder="模型"
             @change="modelhandleChange"
           >
-            <el-option
+            <ElOption
               v-for="item in modelSelects"
               :key="item.model.id"
               :label="item.model.name"
               :value="item.model.id"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="类型筛选" prop="type">
-          <el-select
-            multiple
-            v-model="typeSelectedValue"
-            placeholder="Category"
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="类型选择" prop="type">
+          <ElSelect
             ref="selectRef"
+            v-model="typeSelectedValue"
+            multiple
+            placeholder="Category"
             @change="typeHandleChange"
             @remove-tag="typeHandleRemove"
           >
-            <el-option
+            <ElOption
               v-for="[ttname, ids] in name_objid"
               :key="ids"
               :label="ttname"
               :value="ttname"
             />
-          </el-select>
-        </el-form-item>
-      </el-form>
+          </ElSelect>
+        </ElFormItem>
+      </ElForm>
       <div class="title">
-        <el-icon :size="20" class="left">
+        <ElIcon :size="20" class="left">
           <List />
-        </el-icon>
-        <div>筛选</div>
+        </ElIcon>
+        <div>碰撞结果</div>
       </div>
     </div>
     <div class="flex flex-col px-1">
-      <el-table
+      <ElTable
         :data="tableData"
         style="width: 100%"
         empty-text="暂无数据"
@@ -64,12 +64,12 @@
         @row-click="zoomToRow"
       >
         <!-- <el-table-column type="selection" width="55" /> -->
-        <el-table-column prop="tid" label="targetID" show-overflow-tooltip />
-        <el-table-column prop="cid" label="CollisionID" show-overflow-tooltip />
-      </el-table>
+        <ElTableColumn prop="tid" label="目标ID" show-overflow-tooltip />
+        <ElTableColumn prop="cid" label="冲突ID" show-overflow-tooltip />
+      </ElTable>
     </div>
     <div class="collbutton">
-      <el-button type="primary" @click="getCollision">开始检测</el-button>
+      <ElButton type="primary" @click="getCollision">开始检测</ElButton>
     </div>
   </ViewerLayoutPanel>
 </template>
@@ -102,7 +102,7 @@ const meshNodes = worldTree.findAll((node: TreeNode) => {
 })
 const id_Material = new Map()
 const id_rvs_collidee: Map<string, NodeRenderView[]> = new Map()
-let id_rvs_target: Map<string, NodeRenderView[]> = new Map()
+const id_rvs_target: Map<string, NodeRenderView[]> = new Map()
 const materialData = {
   id: MathUtils.generateUUID(),
   color: 0x1f87e8,
@@ -151,11 +151,9 @@ let isRemove = false
 let typeSelectedRvs: NodeRenderView[] = []
 const typeHandleChange = (value: any) => {
   if (!isRemove) {
-    if (selectRef.value) {
-      selectRef.value.blur()
-    }
     typeSelectedRvs = []
     id_rvs_target.clear()
+
     console.log('选中的值:', value)
     for (const name of value) {
       const objids = name_objid.get(name)
@@ -231,7 +229,7 @@ const boxCheck = (
             if (tid_cid.has(t_rv._renderData.id)) {
               tid_cid.get(t_rv._renderData.id)?.add(c_rv._renderData.id)
             } else {
-              let cset: Set<string> = new Set()
+              const cset: Set<string> = new Set()
               cset.add(c_rv._renderData.id)
               tid_cid.set(t_rv._renderData.id, cset)
             }
@@ -252,8 +250,8 @@ const boxCheck = (
   for (const [tid, cids] of tid_cid) {
     for (const cid of cids) {
       const obj = {
-        tid: tid,
-        cid: cid
+        tid,
+        cid
       }
       tableData.value.push(obj)
     }
@@ -281,7 +279,7 @@ const boxCheck = (
   // }
 }
 
-let tableData = ref([])
+const tableData = ref([])
 
 const modelhandleChange = (value: any) => {
   console.log(value)

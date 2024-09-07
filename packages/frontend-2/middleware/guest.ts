@@ -11,7 +11,6 @@ const exclusionList = ['authorize-app', 'reset-password']
 export default defineNuxtRouteMiddleware(async (to) => {
   const nuxt = useNuxtApp()
   const client = useApolloClientFromNuxt()
-
   // Skipping this on some auth sub-pages
   const routeName = to.name
   if (routeName && exclusionList.includes(routeName.toString())) return undefined

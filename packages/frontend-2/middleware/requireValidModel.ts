@@ -41,9 +41,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   }
 
   if (isProjectNotFound) {
-    return abortNavigation(
-      createError({ statusCode: 404, message: '项目未找到' })
-    )
+    return abortNavigation(createError({ statusCode: 404, message: '项目未找到' }))
   }
 
   if (isModelNotFound) {
