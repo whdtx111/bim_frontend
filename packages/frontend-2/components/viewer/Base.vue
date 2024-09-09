@@ -28,6 +28,7 @@ import { isNonNullable } from '~~/lib/common/helpers/utils'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { messageTypes } from 'element-plus'
 import { emitter, showConfirm } from '#vjmap/utils/ui'
+import { debounce } from 'lodash'
 
 const rendererparent = ref<HTMLElement>()
 const rightButton = ref()
@@ -50,17 +51,36 @@ const {
 } = useInjectedViewerState()
 const selectIds = computed(() => selectedObjects.value.map((obj) => String(obj.id)))
 
+const contextMenuEvent = ref<MouseEvent | null>(null)
+const viewerContextMenuEvent = ref<boolean | null>(null)
+const eventPostion = ref({ x: 0, y: 0 })
+const handleBothEvents = debounce(() => {
+  if (contextMenuEvent.value && viewerContextMenuEvent.value) {
+    const ids = selectIds.value
+    rightButton.value &&
+      rightButton.value.setState({
+        optionsComponentX: eventPostion.value.x,
+        optionsComponentY: eventPostion.value.y,
+        rightMenushow: true,
+        ids
+      })
+    // 重置事件
+    eventPostion.value = { x: 0, y: 0 }
+    contextMenuEvent.value = null
+    viewerContextMenuEvent.value = null
+  }
+}, 100)
+
 const onContextMenu = (e: MouseEvent) => {
-  console.log('rightClick', e)
-  const ids = selectIds.value
-  rightButton.value &&
-    rightButton.value.setState({
-      optionsComponentX: e.x,
-      optionsComponentY: e.y,
-      rightMenushow: true,
-      ids
-    })
+  eventPostion.value = { x: e.x, y: e.y }
+  contextMenuEvent.value = e
+  handleBothEvents()
 }
+const onRightClick = (e: boolean) => {
+  viewerContextMenuEvent.value = e
+  handleBothEvents()
+}
+
 const vjShow = ref(false)
 
 const halfStyle = ref({ width: '100%' })
@@ -132,6 +152,7 @@ onMounted(async () => {
 
   // Not needed
   // viewer.cameraHandler.onWindowResize()
+  viewer.on(ViewerEvent.Contextmenu, onRightClick)
 })
 
 onBeforeUnmount(() => {
@@ -142,5 +163,6 @@ onBeforeUnmount(() => {
   viewer.categorize.compose()
   viewer.selection.toggleGizmo(false)
   document.body.appendChild(container)
+  viewer.removeListener(ViewerEvent.Contextmenu, onRightClick)
 })
 </script>
