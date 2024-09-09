@@ -17,18 +17,21 @@
         <div v-if="scope.data.elementId?.length">
           <ElTooltip placement="right" effect="light" trigger="click">
             <template #content>
-              <ElScrollbar class="max-h-[500px]">
-                <div
-                  v-for="(item, index) in scope.data.elementId"
-                  :key="item.id"
-                  class="bg-slate-200 px-3 py-1 my-1 rounded flex items-center"
-                >
-                  <span>{{ item }}</span>
-                  <i
-                    class="iconfont icon-guanbi pl-1 cursor-pointer hover:text-primary"
-                    @click="handleRemoveBinding(scope.data, index)"
-                  ></i>
-                </div>
+              <ElScrollbar>
+                <section class="max-h-[360px]">
+                  <div
+                    v-for="(item, index) in scope.data.elementId"
+                    :key="item.id"
+                    class="bg-slate-200 px-3 py-1 my-1 rounded flex items-center"
+                  >
+                    <span>{{ item }}</span>
+                    <i
+                      class="iconfont icon-guanbi pl-1 cursor-pointer hover:text-primary"
+                      @click="handleRemoveBinding(scope.data, index)"
+                    ></i>
+                  </div>
+                </section>
+
               </ElScrollbar>
             </template>
             <span
@@ -52,6 +55,7 @@
 import {useAppStore} from "~/lib/core/helpers/pinia";
 import { FetchService } from '~~/lib/server/fetch/service'
 
+const emits = defineEmits(['refreshComponentTree'])
 const fetchService = new FetchService()
 const appStore = useAppStore()
 
@@ -64,7 +68,6 @@ defineProps({
   }
 })
 
-const emits = defineEmits(['check-change'])
 const treeRef = ref()
 
 const filterNode = (query: string, node: any) => {
@@ -92,6 +95,11 @@ const handleRemoveBinding = (item: any, index: any) => {
   fetchService.bodyPost('/sp/library/linkElementWbs.do', data).then((res: any) => {
     if (res.code === 200) {
       item.elementId.splice(index, 1)
+      emits('refreshComponentTree')
+      ElMessage({
+        type: 'success',
+        message: '解绑成功'
+      })
     }
   })
 }

@@ -75,12 +75,14 @@
                 ref = "dividerEntityTreeRef"
                 :data = "dividerEntityTree"
                 :checked-leaf = "checkedLeaf"
+                @refresh-component-tree = "getComponentsTree"
               />
               <TemplateComponentEntityTree
                 v-else
                 ref = "entityTreeRef"
                 :tree-data = "rightTreeData"
                 :checked-leaf = "checkedLeaf"
+                @refresh-component-tree = "getComponentsTree"
               />
             </ElRadioGroup>
           </div>
@@ -345,6 +347,9 @@ const handleWbsChange = () => {
 }
 
 
+const getComponentsTree = async () => {
+  leftTreeData.value = await store.getElementTree() as never
+}
 const getWbsTree = async () => {
   const wbsTree =  await store.getWbsTree()
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -360,7 +365,7 @@ const handleExpandTree = () => {
 }
 
 const getList = async () => {
-  leftTreeData.value = await store.getElementTree() as never
+  await getComponentsTree()
   await getWbsTree()
   handleExpandTree()
 }
