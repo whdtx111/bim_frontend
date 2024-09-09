@@ -100,7 +100,7 @@ console.log('tabs:', tabs)
     font-weight: 600;
   }
   &-nav {
-    border-bottom: 1px solid #eaecf0;
+
   }
 }
 

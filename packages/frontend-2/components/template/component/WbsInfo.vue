@@ -64,7 +64,7 @@
     columns : [
       {prop : 'wbsName',label : '位置分解'},
       {prop : 'wbsCode',label : '位置WBS编码'},
-      {prop : 'elementId',label : '构建ID'},
+      {prop : 'elementId',label : '构件ID'},
       {prop : 'type',label : '类型'},
       {prop : 'name',label : '属性名称'},
       {prop : 'value',label : '属性值'},
@@ -123,6 +123,7 @@
   }
   const handleGetListById = async(wbsCode : string) => {
     try{
+      if(!wbsCode) return
       table.value = {
         ...unref(table),
         loading : true

@@ -82,7 +82,6 @@ defineExpose({
         align-items: center;
         justify-content: center;
         .title{
-          font-family: Source Han Sans CN;
           font-size: 16px;
           font-weight: 500;
           line-height: 24px;
@@ -90,7 +89,6 @@ defineExpose({
           padding-bottom: 1rem;
         }
         .content{
-          font-family: Source Han Sans CN;
           font-size: 14px;
           font-weight: 400;
           line-height: 24px;
