@@ -1,7 +1,7 @@
 <template>
   <ClientOnly>
     <div class="h-full">
-      <div class="p-3 flex flex-row flex-nowrap justify-between items-center bg-white text-black">
+      <div class="page-box p-3 flex flex-row flex-nowrap justify-between items-center bg-white text-black">
         <div class="flex items-center">
           <i
             class="iconfont icon-arrow-narrow-left cursor-pointer"
@@ -292,30 +292,36 @@ onMounted(() => {
   display: flex;
   align-items: center;
 }
-.page-toolbar {
-  display: flex;
-  align-items: center;
-  gap : 10px;
-  .icon-title {
-    cursor: pointer;
-    color : #475467;
-    &:hover{
-      color : var(--el-color-primary)
-    }
-    .icon {
-      font-size: 20px;
-    }
-    .title{
-      font-family: PingFang SC;
-      font-size: 14px;
-      font-weight: 400;
-      line-height: 22px;
+.page-box {
+  border-bottom: 1px solid #D0D5DD;
+  .page-toolbar {
+    display: flex;
+    align-items: center;
+    gap : 10px;
+    .icon-title {
+      cursor: pointer;
+      color : #475467;
+      &:hover{
+        color : var(--el-color-primary)
+      }
+      .icon {
+        font-size: 20px;
+      }
+      .title{
+        font-family: PingFang SC;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 22px;
+      }
     }
   }
 }
 .page-template {
   height: calc(100% - 66px);
   margin-top : 1px;
+  &-tree{
+
+  }
   &-template{
     width : calc(100% - 320px);
     display: flex;

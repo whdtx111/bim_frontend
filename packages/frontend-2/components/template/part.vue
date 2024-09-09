@@ -479,14 +479,14 @@ onMounted(() => {
 }
 
 .part {
-  border-left: 1px solid rgba(234, 236, 240, 1);
+  border-left: 1px solid #D0D5DD;
 
   &-top {
     height: calc(100% - 420px);
   }
 
   &-bottom {
-    border-top: 1px solid rgba(234, 236, 240, 1);
+    border-top: 1px solid #D0D5DD;
 
     .table {
       height: calc(100% - 54px);

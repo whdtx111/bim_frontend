@@ -21,9 +21,8 @@
               scope.node.level === 1 &&
               !scope.node.expanded
             "
-            class="icon inline-block"
+            class="icon inline-block text-base"
             aria-hidden="true"
-            style="font-size: 16px"
           >
             <use :xlink:href="icons[0]"></use>
           </svg>
@@ -33,9 +32,8 @@
               scope.node.level === 1 &&
               scope.node.expanded
             "
-            class="icon inline-block"
+            class="icon inline-block text-base"
             aria-hidden="true"
-            style="font-size: 16px"
           >
             <use :xlink:href="icons[1]"></use>
           </svg>
@@ -45,9 +43,8 @@
               scope.node.level >= 2 &&
               scope.node.expanded
             "
-            class="icon inline-block"
+            class="icon inline-block text-base"
             aria-hidden="true"
-            style="font-size: 16px"
           >
             <use :xlink:href="icons[2]"></use>
           </svg>
@@ -57,17 +54,15 @@
               scope.node.level >= 2 &&
               !scope.node.expanded
             "
-            class="icon inline-block"
+            class="icon inline-block text-base"
             aria-hidden="true"
-            style="font-size: 16px"
           >
             <use :xlink:href="icons[3]"></use>
           </svg>
           <svg
             v-if="scope.data.type === 'template'"
-            class="icon inline-block"
+            class="icon inline-block text-base"
             aria-hidden="true"
-            style="font-size: 20px"
           >
             <use xlink:href="#icon-document-color-copy"></use>
           </svg>

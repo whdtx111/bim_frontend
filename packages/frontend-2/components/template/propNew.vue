@@ -148,7 +148,6 @@ onMounted(() => {
   height: 380px;
   .info{
     font-size: 14px;
-    font-family: Source Han Sans CN;
     color : #344054;
     &-title{
       background-color: #F2F4F7;
