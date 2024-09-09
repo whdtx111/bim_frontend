@@ -9,6 +9,7 @@
           :show-all-levels = "false"
           size = "default"
           class = "w-[300px]"
+          clearable
           @change = "handleWbsCodeChange"
         ></ElCascader>
         <span>更多详细信息可前往</span>
@@ -115,7 +116,7 @@
     }
   }
 
-  const handleWbsCodeChange = (wbsCodes : any) => {
+  const handleWbsCodeChange = (wbsCodes : any = []) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     const wbsCode : any = last(wbsCodes)
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -123,7 +124,13 @@
   }
   const handleGetListById = async(wbsCode : string) => {
     try{
-      if(!wbsCode) return
+      if(!wbsCode) {
+        table.value = {
+          ...unref(table),
+          data : []
+        }
+        return
+      }
       table.value = {
         ...unref(table),
         loading : true
@@ -170,7 +177,7 @@
       if(node.type === 'template') {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
         handleGetWbsTree()
-        handleGetListById('')
+        handleWbsCodeChange([])
       }
     })
   }

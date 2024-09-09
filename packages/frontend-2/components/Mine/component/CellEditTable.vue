@@ -502,8 +502,8 @@ onMounted(() => {
     :deep .cell-temp{
       &:before{
         content: "";
-        top: 0px;
-        left: 0px;
+        top: -5px;
+        left: -5px;
         position: absolute;
         border-width: 5px;
         border-style: solid;
