@@ -16,6 +16,7 @@ import {
 } from '~~/lib/viewer/composables/setup'
 import { ViewerEvent } from '@speckle/viewer'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
+import { debounce } from 'lodash'
 
 const rendererparent = ref<HTMLElement>()
 const rightButton = ref()
@@ -35,35 +36,36 @@ const {
 } = useInjectedViewerState()
 const selectIds = computed(() => selectedObjects.value.map((obj) => String(obj.id)))
 
-const props = defineProps({
-  rightWidth: {
-    type: Number,
-    default: 50
+const contextMenuEvent = ref<MouseEvent | null>(null)
+const viewerContextMenuEvent = ref<boolean | null>(null)
+const eventPostion = ref({ x: 0, y: 0 })
+const handleBothEvents = debounce(() => {
+  if (contextMenuEvent.value && viewerContextMenuEvent.value) {
+    const ids = selectIds.value
+    rightButton.value &&
+      rightButton.value.setState({
+        optionsComponentX: eventPostion.value.x,
+        optionsComponentY: eventPostion.value.y,
+        rightMenushow: true,
+        ids
+      })
+    // 重置事件
+    eventPostion.value = { x: 0, y: 0 }
+    contextMenuEvent.value = null
+    viewerContextMenuEvent.value = null
   }
-})
+}, 100)
 
-let currentRightClick = {
-  x: 0,
-  y: 0
-}
 const onContextMenu = (e: MouseEvent) => {
-  currentRightClick = { x: e.x, y: e.y }
+  eventPostion.value = { x: e.x, y: e.y }
+  contextMenuEvent.value = e
+  handleBothEvents()
 }
-const onRightClick = () => {
-  const ids = selectIds.value
-  // 没有选择数据时弹窗提示
-  // if (!ids || ids.length <= 0) {
-  //   return
-  // }
-  // 打开弹窗
-  rightButton.value &&
-    rightButton.value.setState({
-      optionsComponentX: currentRightClick.x,
-      optionsComponentY: currentRightClick.y,
-      rightMenushow: true,
-      ids
-    })
+const onRightClick = (e: boolean) => {
+  viewerContextMenuEvent.value = e
+  handleBothEvents()
 }
+
 const halfStyle = ref({ width: '100vw' })
 
 emit.on(MessageType.REFRESH_3DView, () => {
@@ -85,6 +87,8 @@ onMounted(async () => {
   tourStage.value.isShowDWG = false
   viewer.cameraController.setViewCanonical('3d', true)
 
+  viewer.on(ViewerEvent.Contextmenu, onRightClick)
+
   // Not needed
   // viewer.cameraHandler.onWindowResize()
 })
@@ -95,5 +99,6 @@ onBeforeUnmount(() => {
   //模型退出时候, 重置装箱状态
   viewer.categorize.compose()
   document.body.appendChild(container)
+  viewer.removeListener(ViewerEvent.Contextmenu, onRightClick)
 })
 </script>
