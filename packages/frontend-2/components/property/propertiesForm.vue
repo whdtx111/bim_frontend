@@ -5,31 +5,32 @@
       :title="props.propertyId ? '修改属性集' : '创建属性集'"
       width="386"
     >
-      <ElForm v-model="formData">
-        <ElFormItem label="属性集名称" prop="name">
-          <ElInput v-model="formData.name" size="default"></ElInput>
+      <ElForm :model="formData" ref="form" :rules="rules">
+        <ElFormItem label="属性集名称" prop="tag">
+          <ElInput v-model="formData.tag" size="default"></ElInput>
         </ElFormItem>
-        <ElFormItem label="属性集颜色" prop="color">
-          <ElColorPicker v-model="formData.color"></ElColorPicker>
+        <ElFormItem label="属性集颜色" prop="tagColor">
+          <ElColorPicker v-model="formData.tagColor"></ElColorPicker>
         </ElFormItem>
       </ElForm>
       <template #footer>
         <div class="dialog-footer">
           <ElButton @click="close" size="default">取消</ElButton>
-          <ElButton type="primary" @click="save" size="default">保存</ElButton>
+          <ElButton type="primary" @click="save(form)" size="default">保存</ElButton>
         </div>
       </template>
     </ElDialog>
   </ClientOnly>
 </template>
 <script lang="ts" setup>
-import { ElDialog, ElForm, ElColorPicker, ElFormItem } from 'element-plus'
+import { ElDialog, ElForm, ElColorPicker, ElFormItem, FormRules } from 'element-plus'
 
 interface Property {
-  name: string
-  color: string
+  tag: string
+  tagColor: string
 }
 
+const form = ref()
 const props = defineProps<{
   propertyId?: string
 }>()
@@ -38,16 +39,46 @@ const isEdit = computed(() => {
 })
 const visible = ref<boolean>(false)
 const formData = ref<Property>({
-  name: '',
-  color: ''
+  tag: '',
+  tagColor: ''
 })
 const open = () => {
   visible.value = true
 }
 
+const rules = reactive<FormRules<Property>>({
+  tag: [
+    {
+      required: true,
+      message: '请输入属性集名称',
+      validator(rule, value, callback, source, options) {
+        debugger
+        if (formData.value.tag.trim().length > 1) {
+          callback()
+        } else {
+          callback(new Error('请输入属性集名称'))
+        }
+      }
+    }
+  ],
+  tagColor: [
+    {
+      required: true,
+      message: '请选择属性集颜色',
+      validator(rule, value, callback, source, options) {
+        if (formData.value.tagColor.trim().length > 1) {
+          callback()
+        } else {
+          callback(new Error('请选择属性集颜色'))
+        }
+      }
+    }
+  ]
+})
+
 const resetForm = () => {
-  formData.value.name = ''
-  formData.value.color = ''
+  formData.value.tag = ''
+  formData.value.tagColor = ''
 }
 
 const close = () => {
@@ -71,8 +102,10 @@ const emit = defineEmits<{
   (e: 'saveSuccess', param: any): void
 }>()
 
-const save = async () => {
-  emit('saveSuccess', formData.value)
+const save = async (form) => {
+  form.validate(() => {
+    emit('saveSuccess', formData.value)
+  })
 }
 
 defineExpose({ open, close })

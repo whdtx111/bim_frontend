@@ -16,17 +16,17 @@
               :max-collapse-tags="1"
             >
               <ElOption
-                v-for="{ name, id, color } in properties"
+                v-for="{ tag, id, tagColor } in properties"
                 :key="id"
-                :label="name"
-                :value="id"
+                :label="tag"
+                :value="tag"
               >
                 <div class="option" style="background: #eaf4ff">
-                  <span style="float: left">{{ name }}</span>
+                  <span style="float: left">{{ tag }}</span>
                   <span style="float: right">
                     <ElButton
                       icon="Edit"
-                      @click="EditProperties(id)"
+                      @click.stop="EditProperties(id)"
                       type="text"
                     ></ElButton>
                   </span>
@@ -130,14 +130,15 @@
                 <ElButton link size="default" @click="uploadVisible = true">
                   导入Excel文件
                 </ElButton>
-                <ElButton
-                  link
-                  style="margin-left: 0; margin-top: 8px"
-                  size="default"
-                  @click="openUploadTxt"
+                <ElUpload
+                  action="/wbe/sp/library/uploadrevitParametersByTxt.do"
+                  :limit="1"
+                  accept=".txt,"
+                  :showFileList="false"
+                  :on-success="openUploadTxt"
                 >
-                  导入共享文件参数
-                </ElButton>
+                  <ElBUtton link size="default">导入共享参数文件</ElBUtton>
+                </ElUpload>
               </div>
             </template>
           </ElPopover>
@@ -187,26 +188,26 @@
           width="134"
         ></ElTableColumn>
         <ElTableColumn label="描述" prop="detail" width="134"></ElTableColumn>
-        <!-- <ElTableColumn
+        <ElTableColumn
           prop="tag"
           label="Tag"
           width="100"
-          :filters="[
-            { text: 'Home', value: 'Home' },
-            { text: 'Office', value: 'Office' }
-          ]"
+          :filters="propertiesFilters"
           :filter-method="filterTag"
           filter-placement="bottom-end"
         >
           <template #default="scope">
-            <el-tag
-              :type="scope.row.tag === 'Home' ? 'primary' : 'success'"
-              disable-transitions
-            >
-              {{ scope.row.tag }}
-            </el-tag>
+            <template v-for="item in scope.row.tag">
+              <el-tag
+                disable-transitions
+                v-if="item?.trim().length"
+                :color="properties.find((p) => p.tag === item)?.tagColor"
+              >
+                {{ item }}
+              </el-tag>
+            </template>
           </template>
-        </ElTableColumn> -->
+        </ElTableColumn>
         <ElTableColumn align="right" label="操作">
           <template #default="scope">
             <ElButton type="primary" link @click="editRow(scope.row.id)">编辑</ElButton>
@@ -312,9 +313,17 @@ import {
 import type { UploadInstance } from 'element-plus'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { getCatorogyList } from '~~/lib/auth/services/ebs'
-
-import type { UserProperty, FilterCondition } from '~~/lib/auth/services/property'
-import { getAllUsrPropertyList } from '~~/lib/auth/services/property'
+import type { UploadProps, UploadUserFile } from 'element-plus'
+import type {
+  UserProperty,
+  FilterCondition,
+  Properties
+} from '~~/lib/auth/services/property'
+import {
+  getAllUsrPropertyList,
+  getAllProperties,
+  bindPropertiesWithIds
+} from '~~/lib/auth/services/property'
 interface Pagination {
   currentPage: number
   pageSize: number
@@ -334,12 +343,7 @@ const select: any = computed(() => {
     group: [{ value: 'revit', label: 'Revit' }]
   }
 })
-interface Properties {
-  name: string
-  color: string
-  id: string
-}
-const properties = ref<Array<any>>([{ name: '墙类', color: '#499df2', id: '1' }])
+const properties = ref<Array<Properties>>([])
 const catoList = ref<Array<any>>([])
 const currentId = ref<string>('')
 const tableData = ref<Array<UserProperty>>([])
@@ -350,6 +354,16 @@ const deleteSelection = () => {}
 const handleSelectionChange = (val: any[]) => {
   selectionRows.value = val
 }
+const propertiesFilters = computed(() => {
+  return properties.value.map((item) => {
+    const { tag, tagColor, id } = item
+    return {
+      text: tag,
+      value: tag
+    }
+  })
+})
+const fileList = ref<UploadUserFile[]>([])
 const propertiesForm = ref()
 const uploadTxtRef = ref()
 const editPropertiesRef = ref()
@@ -363,9 +377,13 @@ const openEditProperties = () => {
 const openBatchEditParams = () => {
   batchEditParamsRef.value.open()
 }
-const loadProperties = () => {}
+const loadProperties = async () => {
+  const res = await getAllProperties()
+  properties.value = res
+}
 const filterTag = (value: string, row: UserProperty) => {
-  return row.tag === value
+  debugger
+  return row.tag.includes(value)
 }
 const uploadVisible = ref<boolean>(false)
 const uploadExcel = () => {
@@ -386,7 +404,7 @@ const loadTableData = async () => {
   tableData.value = data
 }
 
-const EditProperties = (id: string) => {
+const EditProperties = (id?: string) => {
   editPropertiesRef.value.open(id)
 }
 const tableHeight = computed(() => {
@@ -404,18 +422,25 @@ const batchEditParams = (params) => {
   propertiesForm.value.close()
 }
 
-const openUploadTxt = () => {
-  uploadTxtRef.value.open()
+const openUploadTxt = (e) => {
+  uploadTxtRef.value.open(e.data)
 }
 
-const createPropertiesWithParams = (params) => {
+const createPropertiesWithParams = async (params) => {
   console.log(params)
+  const { tag, tagColor } = params
+  const ids = selectionRows.value.map((item) => item.id)
+  const res = await bindPropertiesWithIds(ids, tag, tagColor)
+  if (res) {
+    loadProperties()
+  }
   propertiesForm.value.close()
 }
 
 onMounted(() => {
   loadTableData()
   loadRevitGroup()
+  loadProperties()
 })
 
 const getGroupText = (str: string) => {
@@ -450,7 +475,7 @@ const editRow = (id: string) => {
 const handleFilesChange = async (file: any) => {
   const formData = new FormData()
   formData.append('file', file.file)
-  fetch('/wbe/sp/backend/uploadEbs.do', {
+  fetch('/wbe/sp/library/uploadLibrary.do', {
     method: 'POST',
     body: formData
   }).then((res: any) => {

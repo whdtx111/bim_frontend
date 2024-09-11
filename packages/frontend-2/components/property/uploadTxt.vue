@@ -1,5 +1,5 @@
 <template>
-  <ElDialog v-model="visible" width="1000" title="导入共享参数文件" class="dialog">
+  <ElDialog v-model="visible" width="1200" title="导入共享参数文件" class="dialog">
     <div class="page-content">
       <div class="tips" v-if="tipVisible">
         <label>
@@ -12,19 +12,28 @@
       </div>
       <div class="operation">
         <div class="left">
-          <ElButton icon="Edit" @click="openBatchEditParam" size="default">
+          <ElButton
+            icon="Edit"
+            @click="openBatchEditParam"
+            size="default"
+            :disabled="multipleSelection.length < 1"
+          >
             批量定义参数
           </ElButton>
-          <ElButton icon="Document" @click="exportData" size="default">导出</ElButton>
-          <ElButton @click="batchEditParams" size="default">
-            <template #default>
-              <span class="icon iconfont icon-wenjian-daoru"></span>
-              <span style="margin-left: 6px">导入</span>
-            </template>
-          </ElButton>
-          <ElButton icon="CirclePlus" @click="openBatchEditParam" size="default">
-            添加属性
-          </ElButton>
+          <ElUpload
+            action="/wbe/sp/library/uploadrevitParametersByTxt.do"
+            :limit="1"
+            accept=".txt,"
+            :showFileList="false"
+            :on-success="uploadTxt"
+          >
+            <ElButton @click="batchEditParams" size="default">
+              <template #default>
+                <span class="icon iconfont icon-wenjian-daoru"></span>
+                <span style="margin-left: 6px">导入</span>
+              </template>
+            </ElButton>
+          </ElUpload>
         </div>
         <div class="right">
           <ElInput
@@ -36,12 +45,17 @@
         </div>
       </div>
       <div class="table">
-        <ElTable :data="tableData" height="400">
+        <ElTable
+          :data="tableData"
+          height="400"
+          @selection-change="handleSelectionChange"
+        >
           <ElTableColumn type="selection" width="55"></ElTableColumn>
-          <ElTableColumn label="名称" width="110" prop="name"></ElTableColumn>
+          <ElTableColumn label="名称" width="180" prop="name"></ElTableColumn>
           <ElTableColumn label="数据类型" width="110" prop="dataType">
             <template #default="scope">
               <ElSelect
+                size="default"
                 v-model="scope.row.dataType"
                 placeholder="选择数据类型"
                 clearable
@@ -59,6 +73,7 @@
           <ElTableColumn label="参数类型" width="110" prop="parameterType">
             <template #default="scope">
               <ElSelect
+                size="default"
                 v-model="scope.row.parameterType"
                 placeholder="选择数据类型"
                 clearable
@@ -73,14 +88,15 @@
               </ElSelect>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="描述" width="110" prop="detail">
+          <ElTableColumn label="描述" width="180" prop="detail">
             <template #default="scope">
-              <ElInput v-model="scope.row.detail"></ElInput>
+              <ElInput v-model="scope.row.detail" size="default"></ElInput>
             </template>
           </ElTableColumn>
           <ElTableColumn label="Revit参数组" width="110" prop="revitParameters">
             <template #default="scope">
               <ElSelect
+                size="default"
                 v-model="scope.row.revitParameters"
                 placeholder="选择数据类型"
                 clearable
@@ -98,6 +114,7 @@
           <ElTableColumn label="单位" width="110" prop="units">
             <template #default="scope">
               <ElSelect
+                size="default"
                 v-model="scope.row.units"
                 placeholder="选择单位"
                 clearable
@@ -112,16 +129,17 @@
               </ElSelect>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="数据类型" width="110" prop="dataType">
+          <ElTableColumn label="专业分类" width="110" prop="type">
             <template #default="scope">
               <ElSelect
-                v-model="scope.row.dataType"
-                placeholder="选择数据类型"
+                size="default"
+                v-model="scope.row.type"
+                placeholder="选择专业分类"
                 clearable
                 filterable
               >
                 <ElOption
-                  v-for="{ value, label } in select.dataType"
+                  v-for="{ value, label } in select.type"
                   :key="value"
                   :label="label"
                   :value="value"
@@ -129,16 +147,17 @@
               </ElSelect>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="数据类型" width="110" prop="dataType">
+          <ElTableColumn label="业务参数组" width="110" prop="parameters">
             <template #default="scope">
               <ElSelect
-                v-model="scope.row.dataType"
-                placeholder="选择数据类型"
+                size="default"
+                v-model="scope.row.parameters"
+                placeholder="选择业务参数组"
                 clearable
                 filterable
               >
                 <ElOption
-                  v-for="{ value, label } in select.dataType"
+                  v-for="{ value, label } in select.parameters"
                   :key="value"
                   :label="label"
                   :value="value"
@@ -146,47 +165,30 @@
               </ElSelect>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="数据类型" width="110" prop="dataType">
+          <ElTableColumn align="right" label="操作">
             <template #default="scope">
-              <ElSelect
-                v-model="scope.row.dataType"
-                placeholder="选择数据类型"
-                clearable
-                filterable
+              <ElButton
+                primary
+                type="danger"
+                link
+                @click="() => tableData.splice(scope.$index, 1)"
               >
-                <ElOption
-                  v-for="{ value, label } in select.dataType"
-                  :key="value"
-                  :label="label"
-                  :value="value"
-                />
-              </ElSelect>
-            </template>
-          </ElTableColumn>
-          <ElTableColumn label="数据类型" width="110" prop="dataType">
-            <template #default="scope">
-              <ElSelect
-                v-model="scope.row.dataType"
-                placeholder="选择数据类型"
-                clearable
-                filterable
-              >
-                <ElOption
-                  v-for="{ value, label } in select.dataType"
-                  :key="value"
-                  :label="label"
-                  :value="value"
-                />
-              </ElSelect>
+                删除
+              </ElButton>
             </template>
           </ElTableColumn>
         </ElTable>
       </div>
     </div>
+    <template #footer>
+      <div class="dialog-footer">
+        <ElButton size="default" type="primary" @click="submit">导入</ElButton>
+      </div>
+    </template>
   </ElDialog>
   <PropertyBatchEditParams
     ref="batchEditParamsRef"
-    @saveSuccess="openBatchEditParam"
+    @saveSuccess="changeCheckedRows"
   ></PropertyBatchEditParams>
 </template>
 
@@ -238,16 +240,35 @@ const open = (data: Array<any>) => {
   tableData.value = data
   visible.value = true
 }
+const multipleSelection = ref<any[]>([])
+const handleSelectionChange = (val: any[]) => {
+  multipleSelection.value = val
+}
 
 const close = () => {
   visible.value = false
 }
 
+const uploadTxt = (e) => {
+  tableData.value = [...tableData.value, ...e.data]
+}
+
 const batchEditParams = () => {}
 
-const openBatchEditParam = (params) => {
+const openBatchEditParam = () => {
   batchEditParamsRef.value.open()
 }
+
+const changeCheckedRows = (params: any) => {
+  console.log(params)
+  const { key, value } = params.value
+  multipleSelection.value.forEach((item) => {
+    item[key] = value
+  })
+  batchEditParamsRef.value.close()
+}
+
+const submit = () => {}
 
 watch(
   () => visible.value,
@@ -269,6 +290,10 @@ defineExpose({ open, close })
     display: flex;
     justify-content: space-between;
     margin: 12px 0;
+
+    .left {
+      display: flex;
+    }
   }
 }
 </style>
