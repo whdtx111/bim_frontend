@@ -111,7 +111,6 @@ const handlePopClose = () => {
 }
 
 const handlePartClick = async (...data: any) => {
-  debugger;
   const [object, node] = data[0];
   console.log('part node:', object, node);
   wbsContext.wbsCode = object.wbsCode;
@@ -133,12 +132,14 @@ const handlePartClick = async (...data: any) => {
           wbsCode: object.wbsCode
         })
         const elementIds = link?.data?.elementId || [];
-        const {header, tableData, editable,isTemp} = await handleGetTableDataByElements(elementIds, attributes) as any
-        modelTable.filterHeader = columns
-        modelTable.tableList = tableData;
-        modelTable.header = header;
-        modelTable.tableCellEditable = editable;
-        modelTable.tableCellIsTemp = isTemp;
+        if(elementIds?.length){
+          const {header, tableData, editable,isTemp} = await handleGetTableDataByElements(elementIds, attributes) as any
+          modelTable.filterHeader = columns
+          modelTable.tableList = tableData;
+          modelTable.header = header;
+          modelTable.tableCellEditable = editable;
+          modelTable.tableCellIsTemp = isTemp;
+        }
       } else {
         modelTable.tableList = [];
       }

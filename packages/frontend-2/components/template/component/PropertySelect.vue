@@ -39,7 +39,7 @@
           </ElFormItem>
           <ElFormItem label="属性集">
             <ElSelect v-model="form.tag" clearable filterable class="!w-[110px]" placeholder="请选择属性集" @change = "handleConditionChange">
-              <ElOption v-for="{value,label} in select.tag" :key="value" :value="value" :label="label"></ElOption>
+              <ElOption v-for="{value,label} in tag" :key="value" :value="value" :label="label"></ElOption>
             </ElSelect>
           </ElFormItem>
         </template>
@@ -74,6 +74,11 @@ import { Plus, Search, CirclePlus } from '@element-plus/icons-vue'
 import { ElIcon } from 'element-plus'
 import {useAppStore} from "~/lib/core/helpers/pinia";
 import {debounce} from 'lodash'
+
+import {FetchService} from "~/lib/server/fetch/service";
+
+const fetchService = new FetchService()
+
 const emits = defineEmits(['tab-change','condition-change'])
 const props: any = defineProps({
   data: {
@@ -88,10 +93,12 @@ const props: any = defineProps({
 
 const appStore = useAppStore()
 
+const tag = ref([])
+
 const select : any = computed(()=>{
   return {
     ...appStore.dictSelect,
-    category : props?.data.category
+    category : props?.data.category,
   }
 })
 
@@ -170,6 +177,16 @@ watch(()=>props?.data?.propertySelect,data => {
   }
 })
 
+const handleGetTagList = async () => {
+  const {success,data} = await fetchService.get('/sp/library/getAllLibraryTag.do',{}) as any
+  tag.value = data.map((item:any) => {
+    return {
+      value : item.tag,
+      label : item.tag
+    }
+  })
+}
+
 const handleConditionChange = () => {
   let {search : name,active} = unref(tabs)
   emits('condition-change',{
@@ -197,6 +214,10 @@ const handleSetTabActive = (active = 'modelProperty') => {
 const handleSuccess = () => {
   handleTabChange()
 }
+
+onMounted(()=>{
+  handleGetTagList()
+})
 
 defineExpose({
   handleSetTabActive
