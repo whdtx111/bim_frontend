@@ -104,6 +104,7 @@ function initDocEditor() {
       lang: 'zh-CN'
     }
   }
+
   if (window.DocsAPI) {
     new DocsAPI.DocEditor('placeholder', config)
   } else {

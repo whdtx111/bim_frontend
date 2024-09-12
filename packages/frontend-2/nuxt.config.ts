@@ -4,9 +4,6 @@ import { withoutLeadingSlash } from 'ufo'
 import { sanitizeFilePath } from 'mlly'
 import { filename } from 'pathe/utils'
 import legacy from '@vitejs/plugin-legacy'
-import fs from 'fs'
-import path from 'path'
-import dotenv from 'dotenv'
 
 // Copied out from nuxt vite-builder source to correctly build output chunk/entry/asset/etc file names
 const buildOutputFileName = (chunkName: string) =>
@@ -64,7 +61,9 @@ export default defineNuxtConfig({
       serverName: 'UNDEFINED',
       SMARTLINK_API_JAVA: '/wbe',
       SMARTLINK_API_BFF: '/bff',
-      SMARTLINK_ONLYOFFICE,
+      // SMARTLINK_ONLYOFFICE,
+      SMARTLINK_ONLYOFFICE: process.env.IS_DEV ? SMARTLINK_ONLYOFFICE : '/onlyoffice',
+      // SMARTLINK_MINIO: '/minio'
       SMARTLINK_MINIO
     }
   },
@@ -120,6 +119,13 @@ export default defineNuxtConfig({
           target: SMARTLINK_API_BFF,
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/bff/, '')
+        },
+        '/onlyoffice': {
+          target: SMARTLINK_ONLYOFFICE,
+          changeOrigin: true,
+          secure: false,
+          ws: true, // 如果需要代理 WebSockets
+          rewrite: (path) => path.replace(/^\/onlyoffice/, '')
         }
         // 可以添加更多的代理规则
       },

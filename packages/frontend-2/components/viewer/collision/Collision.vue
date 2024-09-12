@@ -5,72 +5,73 @@
         <span>碰撞检测</span>
       </div>
     </template>
-    <div class="form-con">
-      <div class="title">
-        <ElIcon :size="20" class="left">
-          <Filter />
-        </ElIcon>
-        <div>结果列表</div>
-      </div>
-      <ElForm style="max-width: 600px" label-width="auto" class="demo-ruleForm">
-        <ElFormItem label="模型选择" prop="model">
-          <ElSelect
-            v-model="modeSelectedValue"
-            multiple
-            placeholder="模型"
-            @change="modelhandleChange"
+
+    <ElTabs v-model="activeName" class="my-tabs" type="card">
+      <ElTabPane label="碰撞检测" name="first">
+        <div class="form-con">
+          <div class="title">
+            <ElIcon :size="20" class="left">
+              <Filter />
+            </ElIcon>
+            <div>结果列表</div>
+          </div>
+          <ElForm style="max-width: 600px" label-width="auto" class="demo-ruleForm">
+            <ElFormItem label="模型选择">
+              <ElSelect v-model="modeSelectedValue" multiple placeholder="模型">
+                <ElOption
+                  v-for="item in modelSelects"
+                  :key="item.model.id"
+                  :label="item.model.name"
+                  :value="item.model.id"
+                />
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem label="类型选择">
+              <ElSelect
+                ref="selectRef"
+                v-model="typeSelectedValue"
+                multiple
+                placeholder="Category"
+              >
+                <ElOption
+                  v-for="[ttname, ids] in name_objid"
+                  :key="ids"
+                  :label="ttname"
+                  :value="ttname"
+                />
+              </ElSelect>
+            </ElFormItem>
+          </ElForm>
+          <div class="title">
+            <ElIcon :size="20" class="left">
+              <List />
+            </ElIcon>
+            <div>碰撞结果</div>
+          </div>
+        </div>
+        <div class="flex flex-col px-1">
+          <ElTable
+            :data="tableData"
+            style="width: 100%"
+            empty-text="暂无数据"
+            size="small"
+            :show-overflow-tooltip="true"
+            highlight-current-row
+            @row-click="zoomToRow"
           >
-            <ElOption
-              v-for="item in modelSelects"
-              :key="item.model.id"
-              :label="item.model.name"
-              :value="item.model.id"
-            />
-          </ElSelect>
-        </ElFormItem>
-        <ElFormItem label="类型选择" prop="type">
-          <ElSelect
-            ref="selectRef"
-            v-model="typeSelectedValue"
-            multiple
-            placeholder="Category"
-            @change="typeHandleChange"
-            @remove-tag="typeHandleRemove"
-          >
-            <ElOption
-              v-for="[ttname, ids] in name_objid"
-              :key="ids"
-              :label="ttname"
-              :value="ttname"
-            />
-          </ElSelect>
-        </ElFormItem>
-      </ElForm>
-      <div class="title">
-        <ElIcon :size="20" class="left">
-          <List />
-        </ElIcon>
-        <div>碰撞结果</div>
-      </div>
-    </div>
-    <div class="flex flex-col px-1">
-      <ElTable
-        :data="tableData"
-        style="width: 100%"
-        empty-text="暂无数据"
-        size="small"
-        :show-overflow-tooltip="true"
-        highlight-current-row
-        @row-click="zoomToRow"
-      >
-        <!-- <el-table-column type="selection" width="55" /> -->
-        <ElTableColumn prop="tid" label="目标ID" show-overflow-tooltip />
-        <ElTableColumn prop="cid" label="冲突ID" show-overflow-tooltip />
-      </ElTable>
-    </div>
-    <div class="collbutton">
-      <ElButton type="primary" @click="getCollision">开始检测</ElButton>
-    </div>
+            <!-- <el-table-column type="selection" width="55" /> -->
+            <ElTableColumn prop="tid" label="目标ID" show-overflow-tooltip />
+            <ElTableColumn prop="cid" label="冲突ID" show-overflow-tooltip />
+          </ElTable>
+        </div>
+        <div style="display: flex; gap: 8px" class="collbutton">
+          <ElButton @click="recordCollision">生成问题</ElButton>
+          <ElButton type="primary" @click="getCollision">开始检测</ElButton>
+        </div>
+      </ElTabPane>
+
+      <ElTabPane label="问题记录" name="second"></ElTabPane>
+    </ElTabs>
   </ViewerLayoutPanel>
 </template>
 <script setup lang="ts">
@@ -87,6 +88,8 @@ import { NodeRenderView } from '@speckle/viewer'
 import { SpeckleType } from '@speckle/viewer'
 import { MathUtils } from 'three'
 import { ElSelect, ElOption, ElMessage } from 'element-plus'
+
+const activeName = ref<string>('first')
 
 const { modelsAndVersionIds } = useInjectedViewerLoadedResources()
 const modelSelects = ref(modelsAndVersionIds.value)
@@ -144,8 +147,8 @@ worldTree.walk((node: TreeNode) => {
   return node.model.raw?.renderMaterial?.name
 })
 
-const typeSelectedValue = ref('')
-const modeSelectedValue = ref('')
+const typeSelectedValue = ref([])
+const modeSelectedValue = ref([])
 
 let isRemove = false
 let typeSelectedRvs: NodeRenderView[] = []
@@ -184,6 +187,14 @@ const typeHandleRemove = (value: any) => {
 }
 
 const getCollision = () => {
+  for (const name of typeSelectedValue.value) {
+    const objids = name_objid.get(name)
+    for (const objid of objids) {
+      const rvs: NodeRenderView[] = renderTree.getRenderViewsForNodeId(objid)
+      id_rvs_target.set(objid, rvs)
+      typeSelectedRvs.push(...rvs)
+    }
+  }
   materialData.color = 0xdedede
   materialData.opacity = 0.2
   render.setMaterial(typeSelectedRvs, materialData)
@@ -283,6 +294,7 @@ const tableData = ref([])
 
 const modelhandleChange = (value: any) => {
   console.log(value)
+  console.log(modeSelectedValue.value)
 }
 </script>
 
@@ -313,6 +325,10 @@ const modelhandleChange = (value: any) => {
   padding-right: 15px;
 }
 .collbutton {
-  padding: 7px 16px 7px 197px;
+  padding: 7px 16px 7px 107px;
+}
+
+.my-tabs > .el-tabs__header {
+  padding: 12px;
 }
 </style>
