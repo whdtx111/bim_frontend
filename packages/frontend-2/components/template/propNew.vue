@@ -100,19 +100,23 @@ const hasModel = computed(()=>{
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
 watch(()=>store.templateSelect?.id,(id)=>{
   if(id){
-    const {templateSelect : {name,modifyUser,detail,pid}} = store
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    const {desc} = JSON.parse(detail || '{}')
-    templateInfo.value = {
-      ...unref(templateInfo),
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      position: handleGetPosition(pid),
-      content: desc,
-      name,
-      creator: modifyUser
-    }
+    handleSetTemplateInfo()
   }
 })
+
+const handleSetTemplateInfo = () => {
+  const {templateSelect : {name,modifyUser,detail,pid}} = store
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  const {desc} = JSON.parse(detail || '{}')
+  templateInfo.value = {
+    ...unref(templateInfo),
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    position: handleGetPosition(pid),
+    content: desc,
+    name,
+    creator: modifyUser
+  }
+}
 
 const handleGetPosition = (pid : string) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
@@ -139,7 +143,7 @@ const handleProjectDialogShow = () => {
 
 
 onMounted(() => {
-
+  handleSetTemplateInfo()
 })
 </script>
 <style lang="scss" scoped>

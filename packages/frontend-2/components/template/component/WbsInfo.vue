@@ -77,7 +77,7 @@
   })
 
   const handleSpanMethod = (params: any) => {
-    const fields = ['wbsName','wbsCode','elementId','type']
+    const fields = ['wbsName','wbsCode','elementId']
     return spanMethod(params, fields, unref(table).data)
   }
 
@@ -93,20 +93,14 @@
       const prevRow = tableData[rowIndex - 1]
       // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
       let nextRow = tableData[rowIndex + 1]
+      // 当上一行的数据等于当前行数据时，当前行单元格隐藏
       if (prevRow && prevRow[column.property] === cellValue) {
         return { rowspan: 0, colspan: 0 }
       } else {
         let countRowspan = 1
-        if(column.property === 'type'){
-          while (nextRow?.elementId === row?.elementId) {
-            // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
-            nextRow = tableData[++countRowspan + rowIndex]
-          }
-        }else {
-          while (nextRow && nextRow[column.property] === cellValue) {
-            // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
-            nextRow = tableData[++countRowspan + rowIndex]
-          }
+        while (nextRow && nextRow[column.property] === cellValue) {
+          // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
+          nextRow = tableData[++countRowspan + rowIndex]
         }
 
         if (countRowspan > 1) {
@@ -175,6 +169,10 @@
     emit.on('template-change', () => {
       const node : any = appStore.templateSelect
       if(node.type === 'template') {
+        select.value = {
+          ...unref(select),
+          wbsCode : []
+        }
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
         handleGetWbsTree()
         handleWbsCodeChange([])
