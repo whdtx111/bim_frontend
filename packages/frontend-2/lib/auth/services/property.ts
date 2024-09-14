@@ -141,12 +141,12 @@ export async function addProperties(data: Array<any>) {
 
 export async function deleteProperties(ids: Array<string>) {
   const url = `/sp/library/deleteLibrariesByIds.do`
-  const res = await fetchService.bodyPost<Response<Properties>>(url, { ids })
+  const res = await fetchService.bodyPost<Response<boolean>>(url, { ids })
   return res.success
 }
 
-export async function editProperties(ids: Array<string>, key: string, value: any) {
+export async function editProperties(libIds: Array<string>, key: string, value: any) {
   const url = `/sp/library/updateLibActivity.do`
-  const res = await fetchService.post<Response<Properties>>(url, { ids, key, value })
+  const res = await fetchService.post<Response<boolean>>(url, { libIds, key, value })
   return res.success
 }

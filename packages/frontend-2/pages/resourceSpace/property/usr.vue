@@ -445,7 +445,7 @@ const batchEditParams = async (params) => {
   if (res) {
     loadTableData()
   }
-  propertiesForm.value.close()
+  batchEditParamsRef.value.close()
 }
 
 const openUploadTxt = (e) => {

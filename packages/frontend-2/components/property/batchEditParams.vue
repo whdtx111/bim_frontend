@@ -80,8 +80,14 @@ const open = () => {
   visible.value = true
 }
 
+const resetForm = () => {
+  params.value.key = ''
+  params.value.value = ''
+}
+
 const close = () => {
   visible.value = false
+  resetForm()
 }
 
 watch(
