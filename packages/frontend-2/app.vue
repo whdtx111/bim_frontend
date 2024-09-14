@@ -14,9 +14,14 @@ import dayjs from 'dayjs'
 // 导入本地化插件
 import 'dayjs/locale/zh-cn'
 // 设置 dayjs 的语言环境为简体中文
+
+import { useAppStore } from '~/lib/core/helpers/pinia'
+
+const appStore = useAppStore()
 dayjs.locale('zh-cn')
 
 const { isDarkTheme } = useTheme()
+appStore.handleGetAllDict()
 
 useHead({
   // Title suffix

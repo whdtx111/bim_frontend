@@ -30,14 +30,25 @@ interface UserProperty {
 
 export type { UserProperty, FilterCondition }
 
-export async function getAllUsrPropertyList() {
-  const url = `sp/library/getLibrarysParams.do`
-  const res = await fetchService.get<Response<Array<UserProperty>>>(url)
+export async function getAllUsrPropertyList(params: FilterCondition) {
+  const url = `sp/library/getAllLibraryFilter.do`
+  const res = await fetchService.get<Response<Array<UserProperty>>>(url, params)
   if (res.data) {
     const data = res.data
     return data
   } else {
     return []
+  }
+}
+
+export async function getPropertyDetail(id: string) {
+  const url = `/sp/library/getLibraryById.do?id=${id}`
+  const res = await fetchService.get<Response<UserProperty>>(url)
+  if (res.data) {
+    const data = res.data
+    return data
+  } else {
+    return {}
   }
 }
 

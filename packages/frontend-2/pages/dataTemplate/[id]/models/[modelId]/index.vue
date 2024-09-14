@@ -1,94 +1,92 @@
 <template>
   <ClientOnly>
     <div class="h-full">
-      <div class="page-box p-3 flex flex-row flex-nowrap justify-between items-center bg-white text-black">
+      <div
+        class="page-box p-3 flex flex-row flex-nowrap justify-between items-center bg-white text-black"
+      >
         <div class="flex items-center">
           <i
             class="iconfont icon-arrow-narrow-left cursor-pointer"
-            style="font-size: 24px;"
+            style="font-size: 24px"
             @click="handleRoute"
-          >
-          </i>
-          <span
-            class="text-lg font-semibold ml-2 "
-            style="font-size: 24px;"
-          >
-                        模板元数据表
-                    </span>
+          ></i>
+          <span class="text-lg font-semibold ml-2" style="font-size: 24px">
+            模板元数据表
+          </span>
           <span class="pl-2 cursor-pointer">
-              <ElPopover title="说明-有模型情况" width="200" v-if="model?.previewUrl">
-                  <template #reference>
-                    <svg class="icon svg-icon text-2xl" aria-hidden="true">
-                      <use xlink:href="#icon-doubt-circle"></use>
-                    </svg>
-                  </template>
-                  <div class="flex flex-col gap-1">
-                    <div>1.创建选择数据模板</div>
-                    <div>2.关联构件与WBS部位</div>
-                    <div>3.选择属性集与WBS绑定</div>
-                  </div>
-              </ElPopover>
-              <ElPopover title="说明-无模型情况" width="200" v-else>
-                  <template #reference>
-                     <svg class="icon svg-icon text-2xl" aria-hidden="true">
-                      <use xlink:href="#icon-doubt-circle"></use>
-                    </svg>
-                  </template>
-                  <div class="flex flex-col gap-1">
-                    <div>1.创建选择数据模板</div>
-                    <div>2.选择属性集与WBS绑定</div>
-                    <div>3.下载模板用于指导建模</div>
-                  </div>
-              </ElPopover>
-            </span>
+            <ElPopover title="说明-有模型情况" width="200" v-if="model?.previewUrl">
+              <template #reference>
+                <svg class="icon svg-icon text-2xl" aria-hidden="true">
+                  <use xlink:href="#icon-doubt-circle"></use>
+                </svg>
+              </template>
+              <div class="flex flex-col gap-1">
+                <div>1.创建选择数据模板</div>
+                <div>2.关联构件与WBS部位</div>
+                <div>3.选择属性集与WBS绑定</div>
+              </div>
+            </ElPopover>
+            <ElPopover title="说明-无模型情况" width="200" v-else>
+              <template #reference>
+                <svg class="icon svg-icon text-2xl" aria-hidden="true">
+                  <use xlink:href="#icon-doubt-circle"></use>
+                </svg>
+              </template>
+              <div class="flex flex-col gap-1">
+                <div>1.创建选择数据模板</div>
+                <div>2.选择属性集与WBS绑定</div>
+                <div>3.下载模板用于指导建模</div>
+              </div>
+            </ElPopover>
+          </span>
           <span
             class="inline-block px-2 py-1 rounded ml-3"
             :class="model?.previewUrl ? 'with-model' : 'no-model'"
             v-if="model"
           >
-                <i class="iconfont icon-moxingchakan"></i>
-                <span class="pl-1 truncate">{{ model?.name }}</span>
-            </span>
+            <i class="iconfont icon-moxingchakan"></i>
+            <span class="pl-1 truncate">{{ model?.name }}</span>
+          </span>
         </div>
-        <div class = "page-toolbar">
-            <span class="icon-title" @click="handleRequest">
-                <i class="iconfont icon-tongbu icon"></i>
-                <span class="pl-1 title">同步数据</span>
-            </span>
+        <div class="page-toolbar">
+          <span class="icon-title" @click="handleRequest">
+            <i class="iconfont icon-tongbu icon"></i>
+            <span class="pl-1 title">同步数据</span>
+          </span>
           <span class="icon-title">
-                <i class="iconfont icon-wenjian-daoru icon"></i>
-                <span class="pl-1 title">导入</span>
-            </span>
+            <i class="iconfont icon-wenjian-daoru icon"></i>
+            <span class="pl-1 title">导入</span>
+          </span>
           <span class="icon-title" @click="handleDownload">
-                <i class="iconfont icon-download-cloud icon"></i>
-                <span class="pl-1 title">下载</span>
-            </span>
+            <i class="iconfont icon-download-cloud icon"></i>
+            <span class="pl-1 title">下载</span>
+          </span>
           <span class="icon-title" @click="copyUrl">
-                <i class="iconfont icon-fenxiang-m icon"></i>
-                <span class="pl-1 title">分享</span>
-            </span>
+            <i class="iconfont icon-fenxiang-m icon"></i>
+            <span class="pl-1 title">分享</span>
+          </span>
         </div>
       </div>
       <div class="w-full page-template relative flex flex-row flex-nowrap">
         <div class="page-template-tree flex flex-col flex-nowrap h-full w-[320px]">
-          <MineTab
-            :tabs="tabs"
-            :active="activeName"
-            @tab-change="handleTabChange"
-          >
-            <div v-if="activeName === 'first'" style="height: calc(100% - 52px);">
+          <MineTab :tabs="tabs" :active="activeName" @tab-change="handleTabChange">
+            <div v-if="activeName === 'first'" style="height: calc(100% - 52px)">
               <TemplateMenu />
             </div>
-            <div v-if="activeName === 'second'" style="height: calc(100% - 52px);">
+            <div v-if="activeName === 'second'" style="height: calc(100% - 52px)">
               <TemplateResolve @part-collapse="handlePartCollapse" />
             </div>
           </MineTab>
         </div>
-        <div v-show = "activeName === 'first'"  class = "page-template-template">
-          <MineComponentEmptyTemplate v-show = "isCreate"/>
-          <TemplateInfoPreview v-show = "!isCreate" ref = "infoPreviewRef" @go-wbs-tab = "handleGoWbsGab"/>
+        <div v-show="activeName === 'first'" class="page-template-template">
+          <MineComponentEmptyTemplate v-show="isCreate" />
+          <TemplateInfoPreview
+            v-show="!isCreate"
+            ref="infoPreviewRef"
+            @go-wbs-tab="handleGoWbsGab"
+          />
         </div>
-        <div v-show = "activeName === 'second'" class = "page-template-part">
+        <div v-show="activeName === 'second'" class="page-template-part">
           <Transition name="fade">
             <div v-show="isPartShow" class="w-[320px] shrink-0 h-full">
               <TemplatePart
@@ -97,15 +95,15 @@
               />
             </div>
           </Transition>
-          <MineTableNew class = "page-template-part-table" :class = "{'full-width' : !isPartShow}"/>
+          <MineTableNew
+            class="page-template-part-table"
+            :class="{ 'full-width': !isPartShow }"
+          />
         </div>
       </div>
     </div>
-    <DialogPartDialog
-      ref="partDialog"
-      v-model:part-visible="partVisible"
-    />
-    <TemplateSyncDataToRevit ref = "syncDataToRevitRef"/>
+    <DialogPartDialog ref="partDialog" v-model:part-visible="partVisible" />
+    <TemplateSyncDataToRevit ref="syncDataToRevitRef" />
   </ClientOnly>
 </template>
 <script setup lang="ts">
@@ -113,10 +111,7 @@ import { useClipboard } from '@vueuse/core'
 import { useSetupViewer } from '~~/lib/viewer/composables/setup'
 import { graphql } from '~~/lib/common/generated/gql'
 import { useQuery, useQueryLoading } from '@vue/apollo-composable'
-import {
-  projectPageQuery,
-  latestModelsQuery,
-} from '~~/lib/projects/graphql/queries'
+import { projectPageQuery, latestModelsQuery } from '~~/lib/projects/graphql/queries'
 import { Optional } from '@speckle/shared'
 import { Excel, ExcelInfo, exportExcel } from '~~/components/Mine/excel'
 import '~/assets/css/common.scss'
@@ -140,9 +135,7 @@ const router = useRouter()
 const infoPreviewRef = ref()
 const syncDataToRevitRef = ref()
 
-const isCreate = computed(() =>
-  appStore.templateSelect.type !== 'template'
-)
+const isCreate = computed(() => appStore.templateSelect.type !== 'template')
 
 const projectId = computed(() => route.params.id as string)
 
@@ -184,7 +177,6 @@ const tabs = ref<TabItem[]>([
   { id: 1, label: '工程分解结构', value: 'second' }
 ])
 
-
 const copyUrl = () => {
   const { copy } = useClipboard({ legacy: true })
   const url = new URL(window.location.href).toString()
@@ -221,7 +213,7 @@ const handleTabChange = (val: string) => {
 const handleDownload = async () => {
   const excelInfo = infoPreviewRef.value.handleGetExcelInfo()
   for (const excelName in excelInfo) {
-    const {columns,data} = excelInfo[excelName]
+    const { columns, data } = excelInfo[excelName]
     const file = await exportExcel(columns, data)
     const url = URL.createObjectURL(file)
     const aLink = document.createElement('a')
@@ -232,7 +224,6 @@ const handleDownload = async () => {
     document.body.removeChild(aLink)
     URL.revokeObjectURL(url)
   }
-
 }
 
 const handleRoute = () => {
@@ -245,34 +236,47 @@ const handleGoWbsGab = () => {
 }
 
 graphql(`
-        fragment ModelPageProject on Project {
-            id
-            createdAt
-            name
-        }
-    `)
+  fragment ModelPageProject on Project {
+    id
+    createdAt
+    name
+  }
+`)
 
 const project = computed(() => projectPageResult.value?.project || null)
-const model = computed(() => baseResult.value?.project.models.items.filter((item: any) => item.id === route.params.modelId)?.[0] || null)
+const model = computed(
+  () =>
+    baseResult.value?.project.models.items.filter(
+      (item: any) => item.id === route.params.modelId
+    )?.[0] || null
+)
 console.log('projectPageResult:', projectPageResult, 'baseResult:', baseResult)
-watch(()=>project,(data)=>{
-  appStore.$patch((state)=>{
-    state.projectInfo = data
-  })
-},{immediate :true})
+watch(
+  () => project,
+  (data) => {
+    appStore.$patch((state) => {
+      state.projectInfo = data
+    })
+  },
+  { immediate: true }
+)
 
-watch(()=>model,(data)=>{
-  appStore.$patch((state)=>{
-    state.modelInfo = data
-  })
-},{immediate :true})
+watch(
+  () => model,
+  (data) => {
+    appStore.$patch((state) => {
+      state.modelInfo = data
+    })
+  },
+  { immediate: true }
+)
 onMounted(() => {
   navActive.value = 1
   //拉取全部字典
-  appStore.handleGetAllDict()
+  // appStore.handleGetAllDict()
 })
 </script>
-<style scoped lang = "scss">
+<style scoped lang="scss">
 .with-model {
   background: rgba(232, 243, 255, 1);
   font-family: PingFang SC;
@@ -293,21 +297,21 @@ onMounted(() => {
   align-items: center;
 }
 .page-box {
-  border-bottom: 1px solid #D0D5DD;
+  border-bottom: 1px solid #d0d5dd;
   .page-toolbar {
     display: flex;
     align-items: center;
-    gap : 10px;
+    gap: 10px;
     .icon-title {
       cursor: pointer;
-      color : #475467;
-      &:hover{
-        color : var(--el-color-primary)
+      color: #475467;
+      &:hover {
+        color: var(--el-color-primary);
       }
       .icon {
         font-size: 20px;
       }
-      .title{
+      .title {
         font-family: PingFang SC;
         font-size: 14px;
         font-weight: 400;
@@ -318,23 +322,22 @@ onMounted(() => {
 }
 .page-template {
   height: calc(100% - 66px);
-  margin-top : 1px;
-  &-tree{
-
+  margin-top: 1px;
+  &-tree {
   }
-  &-template{
-    width : calc(100% - 320px);
+  &-template {
+    width: calc(100% - 320px);
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  &-part{
-    width : calc(100% - 320px);
+  &-part {
+    width: calc(100% - 320px);
     display: flex;
-    &-table{
-      width : calc(100% - 320px);
-      &.full-width{
-        width : 100%;
+    &-table {
+      width: calc(100% - 320px);
+      &.full-width {
+        width: 100%;
       }
     }
   }

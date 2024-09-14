@@ -44,7 +44,12 @@ const router = useRouter()
 onMounted(async () => {
   const pane = route.path.includes('revit') ? 'revit' : 'usr'
   activeTab.value = pane
-  const usrData = await getAllUsrPropertyList()
+  const params = {
+    name: '',
+    parameters: '',
+    tag: ''
+  }
+  const usrData = await getAllUsrPropertyList(params)
   // const revitData = await getAllRevitPropertyList()
   usrCount.value = usrData.length
   // revitCount.value = revitData.length

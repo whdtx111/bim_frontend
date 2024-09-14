@@ -5,7 +5,7 @@
         <ElForm :inline="true" :model="filterParams" class="form-inline" size="default">
           <ElButton text icon="Filter" @click="loadTableData">筛选</ElButton>
           <ElDivider direction="vertical"></ElDivider>
-          <ElFormItem label="参数组">
+          <ElFormItem label="业务参数组">
             <ElSelect v-model="filterParams.parameters" placeholder="请选择" clearable>
               <ElOption
                 v-for="{ value, label } in select.parameters"
@@ -15,7 +15,7 @@
               />
             </ElSelect>
           </ElFormItem>
-          <ElFormItem label="专业">
+          <ElFormItem label="专业分类">
             <ElSelect v-model="filterParams.type" placeholder="请选择" clearable>
               <ElOption
                 v-for="{ value, label } in select.type"
@@ -25,7 +25,7 @@
               />
             </ElSelect>
           </ElFormItem>
-          <ElFormItem label="category">
+          <ElFormItem label="类别映射">
             <ElSelect v-model="filterParams.group" placeholder="请选择" clearable>
               <ElOption
                 v-for="{ value, label } in select.group"
@@ -78,22 +78,30 @@
           <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
         </template>
         <ElTableColumn type="selection" width="55" />
-        <ElTableColumn label="参数组" prop="parameters" width="120"></ElTableColumn>
+        <ElTableColumn label="业务参数组" prop="parameters" width="120"></ElTableColumn>
         <ElTableColumn label="专业分类" prop="type" width="120"></ElTableColumn>
-        <ElTableColumn label="Catogory" prop="Catogory" width="120"></ElTableColumn>
+        <ElTableColumn label="类别映射" prop="category" width="120">
+          <!-- <template #default="scope">
+            {{ getGroupText(scope.row.category) }}
+          </template> -->
+        </ElTableColumn>
         <ElTableColumn label="名称" prop="name" width="120"></ElTableColumn>
         <ElTableColumn label="单位" prop="units" width="120"></ElTableColumn>
-        <ElTableColumn label="LOD" prop="version" width="120"></ElTableColumn>
+        <ElTableColumn label="LOD" prop="lod" width="120"></ElTableColumn>
         <ElTableColumn label="版本" prop="version" width="120"></ElTableColumn>
-        <ElTableColumn label="数据类型" prop="version" width="120"></ElTableColumn>
-        <ElTableColumn label="参数类型" prop="version" width="120"></ElTableColumn>
+        <ElTableColumn label="数据类型" prop="dataType" width="120"></ElTableColumn>
+        <ElTableColumn
+          label="参数类型"
+          prop="parameterType"
+          width="120"
+        ></ElTableColumn>
         <ElTableColumn
           label="Revit参数组"
           prop="revitParameters"
           width="120"
         ></ElTableColumn>
-        <ElTableColumn label="描述" prop="revitParameters" width="120"></ElTableColumn>
-        <ElTableColumn
+        <ElTableColumn label="描述" prop="detail" width="120"></ElTableColumn>
+        <!-- <ElTableColumn
           prop="tag"
           label="Tag"
           width="100"
@@ -112,17 +120,10 @@
               {{ scope.row.tag }}
             </el-tag>
           </template>
-        </ElTableColumn>
+        </ElTableColumn> -->
         <ElTableColumn align="right" label="操作">
           <template #default="scope">
-            <ElButton
-              type="primary"
-              link
-              @click="editRow(scope.row.id)"
-              v-if="scope.row.source === 'user'"
-            >
-              编辑
-            </ElButton>
+            <ElButton type="primary" link @click="editRow(scope.row.id)">编辑</ElButton>
           </template>
         </ElTableColumn>
       </ElTable>
@@ -141,14 +142,16 @@
     </div>
     <TemplateComponentAddPropertyDialog
       ref="addPropertyDialogRef"
+      :id="currentId"
       @success="loadTableData"
+      parameterTypeEnable
     />
     <ClientOnly>
       <ElDialog
         v-model="uploadVisible"
         title="导入Excel文件"
         width="800"
-        class="dialog"
+        class="upload-dialog dialog"
       >
         <div class="upload-content">
           <label class="title">1.下载模板</label>
@@ -210,8 +213,11 @@ import {
 } from 'element-plus'
 import type { UploadInstance } from 'element-plus'
 import { useAppStore } from '~/lib/core/helpers/pinia'
+import { getCatorogyList } from '~~/lib/auth/services/ebs'
 
 import type { UserProperty, FilterCondition } from '~~/lib/auth/services/property'
+import { getAllUsrPropertyList } from '~~/lib/auth/services/property'
+import { filter } from 'lodash-es'
 interface Pagination {
   currentPage: number
   pageSize: number
@@ -231,6 +237,8 @@ const select: any = computed(() => {
     group: [{ value: 'revit', label: 'Revit' }]
   }
 })
+const catoList = ref<Array<any>>([])
+const currentId = ref<string>('')
 const tableData = ref<Array<UserProperty>>([])
 const uploadRef = ref<UploadInstance>()
 const filterTag = (value: string, row: UserProperty) => {
@@ -245,11 +253,40 @@ const newProperty = () => {
   addPropertyDialogRef.value.handleOpen()
   addPropertyDialogRef.value.handleSetForm()
 }
-const loadTableData = async () => {}
+const loadTableData = async () => {
+  const params = {
+    name: filterParams.name || '',
+    parameters: filterParams.parameters || '',
+    tag: filterParams.tag || ''
+  }
+  const data = await getAllUsrPropertyList(params)
+  tableData.value = data
+}
 const tableHight = computed(() => {
-  const contentH = window.innerHeight
-  return `${contentH - 210}`
+  // const contentH = document.documentElement.scrollHeight
+  // return `${contentH - 210}`
+  return '670'
 })
+
+onMounted(() => {
+  loadTableData()
+  loadRevitGroup()
+})
+
+const getGroupText = (str: string) => {
+  // const arr = str.split(',')
+  // return arr
+  //   .map((a) => {
+  //     const matchCato = catoList.value.find((item) => item.nameEn === a)
+  //     return matchCato.nameCh
+  //   })
+  //   .join(',')
+}
+
+const loadRevitGroup = async () => {
+  const list = await getCatorogyList()
+  catoList.value = [...list]
+}
 
 const filterParams = reactive<FilterCondition>({
   parameters: '',
@@ -259,7 +296,11 @@ const filterParams = reactive<FilterCondition>({
   name: ''
 })
 const exportRules = () => {}
-const editRow = (id: string) => {}
+const editRow = (id: string) => {
+  currentId.value = id
+  addPropertyDialogRef.value.handleOpen()
+  addPropertyDialogRef.value.handleSetForm()
+}
 const handleFilesChange = async (file: any) => {
   const formData = new FormData()
   formData.append('file', file.file)
@@ -347,7 +388,7 @@ const handleFilesChange = async (file: any) => {
   }
 }
 
-:deep(.dialog) {
+:deep(.upload-dialog) {
   label {
     display: block;
   }
