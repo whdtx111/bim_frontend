@@ -149,7 +149,9 @@
               </div>
             </template>
           </ElPopover>
-          <ElButton icon="Document" @click="exportRules" size="default">导出</ElButton>
+          <ElButton icon="Document" @click="exportTableData" size="default">
+            导出
+          </ElButton>
 
           <ElButton
             icon="CirclePlus"
@@ -324,6 +326,10 @@ import type { UploadInstance } from 'element-plus'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { getCatorogyList } from '~~/lib/auth/services/ebs'
 import type { UploadProps, UploadUserFile } from 'element-plus'
+import { exportExcel } from '~~/components/Mine/excel'
+
+import { treeToList } from '~~/lib/core/helpers/tree'
+
 import type {
   UserProperty,
   FilterCondition,
@@ -492,7 +498,30 @@ const filterParams = reactive<FilterCondition>({
   name: '',
   tag: []
 })
-const exportRules = () => {}
+
+const exportTableData = async () => {
+  const columns = [
+    { header: '属性名称', key: 'name' },
+    { header: '单位', key: 'units' },
+    { header: '描述', key: 'detail' },
+    { header: '数据类型', key: 'dataType' },
+    { header: '专业分类', key: 'type' },
+    { header: '参数类型', key: 'parameterType' },
+    { header: 'LOD', key: 'lod' },
+    { header: '业务参数组', key: 'parameters' },
+    { header: 'Revit参数组', key: 'revitParameters' },
+    { header: '类别映射', key: 'group' }
+  ]
+  const file = await exportExcel(columns, treeToList(tableData.value))
+  const url = URL.createObjectURL(file)
+  const aLink = document.createElement('a')
+  aLink.setAttribute('download', '用户属性' + '.xlsx')
+  aLink.setAttribute('href', url)
+  document.body.appendChild(aLink)
+  aLink.click()
+  document.body.removeChild(aLink)
+  URL.revokeObjectURL(url)
+}
 const editRow = (id: string) => {
   currentId.value = id
   addPropertyDialogRef.value.handleOpen()
