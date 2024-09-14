@@ -6,7 +6,13 @@
       </div>
     </template>
 
-    <ElTabs v-model="activeName" class="my-tabs" type="card">
+    <ElTabs
+      v-show="!createIssueDialogVisible"
+      v-model="activeName"
+      class="my-tabs"
+      type="card"
+      @tab-click="tabClick"
+    >
       <ElTabPane label="碰撞检测" name="first">
         <div class="form-con">
           <div class="title">
@@ -57,7 +63,7 @@
             size="small"
             :show-overflow-tooltip="true"
             highlight-current-row
-            @row-click="zoomToRow"
+            @current-change="handleCurrentChange"
           >
             <!-- <el-table-column type="selection" width="55" /> -->
             <ElTableColumn prop="tid" label="目标ID" show-overflow-tooltip />
@@ -70,8 +76,25 @@
         </div>
       </ElTabPane>
 
-      <ElTabPane label="问题记录" name="second"></ElTabPane>
+      <ElTabPane label="问题记录" name="second">
+        <ViewerCollisionIssueList
+          ref="issueListRef"
+          :edit-issue="editOneIssue"
+          :stream-id="projectId"
+          :commit-id="commitId"
+        />
+      </ElTabPane>
     </ElTabs>
+    <ViewerCollisionCreateIssueDialog
+      v-show="createIssueDialogVisible"
+      ref="issueEditRef"
+      :on-cancel="handleIssueCancel"
+      :on-create="handleCreate"
+      :is-add="isAdd"
+      :stream-id="projectId"
+      :commit-id="commitId"
+      :current-row="currentRow"
+    />
   </ViewerLayoutPanel>
 </template>
 <script setup lang="ts">
@@ -80,26 +103,34 @@ import {
   useInjectedViewer
 } from '~~/lib/viewer/composables/setup'
 import { useInjectedViewerLoadedResources } from '~~/lib/viewer/composables/setup'
-import { ProjectLatestModelsQuery } from '~~/lib/common/generated/gql/graphql'
-import { useQuery } from '@vue/apollo-composable'
-import { latestModelsQuery } from '~~/lib/projects/graphql/queries'
 import { TreeNode } from '@speckle/viewer'
 import { NodeRenderView } from '@speckle/viewer'
 import { SpeckleType } from '@speckle/viewer'
 import { MathUtils } from 'three'
 import { ElSelect, ElOption, ElMessage } from 'element-plus'
+const {
+  resources: {
+    response: { resourceItems }
+  }
+} = useInjectedViewerState()
 
+const isAdd = ref(false)
 const activeName = ref<string>('first')
-
 const { modelsAndVersionIds } = useInjectedViewerLoadedResources()
 const modelSelects = ref(modelsAndVersionIds.value)
-console.log(modelsAndVersionIds.value)
-
+const createIssueDialogVisible = ref(false)
+const route = useRoute()
+const projectId = computed(() => route.params.id)
+//TODO: 这里先只处理不合模的情况
+const commitId = computed(() => resourceItems.value[0].versionId as string)
+const currentRow = ref({})
 const selectRef = ref<typeof ElSelect | null>(null)
 const { instance } = useInjectedViewer()
 const worldTree = instance.getWorldTree()
 const renderTree = worldTree.getRenderTree()
 const render = instance.getRenderer()
+const issueListRef = ref(null)
+const issueEditRef = ref(null)
 const meshNodes = worldTree.findAll((node: TreeNode) => {
   return node.model.renderView?.speckleType === SpeckleType.Mesh
 })
@@ -132,6 +163,7 @@ const rootNodes = worldTree.findAll((node: TreeNode) => {
 })
 
 const name_objid = new Map()
+
 worldTree.walk((node: TreeNode) => {
   if (
     node.model.renderView?.speckleType === SpeckleType.Mesh &&
@@ -152,12 +184,12 @@ const modeSelectedValue = ref([])
 
 let isRemove = false
 let typeSelectedRvs: NodeRenderView[] = []
+
 const typeHandleChange = (value: any) => {
   if (!isRemove) {
     typeSelectedRvs = []
     id_rvs_target.clear()
 
-    console.log('选中的值:', value)
     for (const name of value) {
       const objids = name_objid.get(name)
       for (const objid of objids) {
@@ -290,11 +322,44 @@ const boxCheck = (
   // }
 }
 
-const tableData = ref([])
+const tabClick = (tab: any) => {
+  if (tab.paneName === 'second') {
+    issueListRef.value.reFresh()
+  }
+}
 
-const modelhandleChange = (value: any) => {
-  console.log(value)
-  console.log(modeSelectedValue.value)
+const editOneIssue = (item) => {
+  isAdd.value = false
+  currentRow.value = item
+  issueEditRef.value.beOpen()
+  createIssueDialogVisible.value = true
+}
+
+const tableData = ref([])
+const reFreshTable = () => {
+  tableData.value = []
+}
+const handleCurrentChange = (val) => {
+  currentRow.value = {
+    targetId: val.tid,
+    collisionId: val.cid
+  }
+}
+
+const recordCollision = () => {
+  if (currentRow.value.targetId && currentRow.value.collisionId) {
+    isAdd.value = true
+    issueEditRef.value.beOpen()
+    createIssueDialogVisible.value = true
+  }
+}
+
+const handleIssueCancel = () => {
+  createIssueDialogVisible.value = false
+}
+const handleCreate = () => {
+  createIssueDialogVisible.value = false
+  issueListRef.value.reFresh()
 }
 </script>
 

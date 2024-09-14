@@ -11,22 +11,10 @@ type TData = {
   data?: any
 }
 
-type TObjParameterList = {
-  resourceId: string
-  category?: string
-}
-
-type TSnapshot = {
-  snapshotName: string
-  commitId: string
-  streamId: string
-  userId?: string
-  colorData?: string
-  modelData?: string
-}
-
 // 数据模板文件🌳
-export async function getTemplateList(params: { branchId: string | RouteParamValue[] }) {
+export async function getTemplateList(params: {
+  branchId: string | RouteParamValue[]
+}) {
   const url = `/sp/template/getTemplateList.do`
   const res = await fetchService.get<TData>(url, params)
   return res
