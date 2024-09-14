@@ -3,11 +3,25 @@
     <ElDialog
       v-model="visible"
       title="编辑属性集"
-      width="640"
+      width="1030"
       class="dialog dialog-content"
     >
       <div class="edit-properties-content">
         <div class="list">
+          <div class="list-header item">
+            <h3>属性集列表</h3>
+            <div>
+              <ElButton
+                type="text"
+                link
+                icon="CirclePlus"
+                plain
+                @click="openCreateProperties"
+                size="default"
+              />
+              <ElButton type="text" link icon="DeleteFilled" size="default" plain />
+            </div>
+          </div>
           <div
             v-for="item in properties"
             @click="targetProperties = item"
@@ -22,6 +36,7 @@
               <ElFormItem label="属性集名称" prop="tag">
                 <ElInput
                   v-model="targetProperties.tag"
+                  style="width: 120px"
                   size="default"
                   @blur="($event) => updateTargetProperties('tag', $event)"
                 />
@@ -31,12 +46,14 @@
               </ElFormItem>
             </ElForm>
           </div>
-          <label>属性项列表</label>
+          <div class="table-header">
+            <label>属性项列表</label>
+          </div>
           <ElTable :data="tableData" height="500">
-            <ElTableColumn label="Category" prop="Category"></ElTableColumn>
-            <ElTableColumn label="名称" prop="name"></ElTableColumn>
-            <ElTableColumn label="单位" prop="units"></ElTableColumn>
-            <ElTableColumn align="right" label="操作">
+            <ElTableColumn label="Category" prop="Category" width="150"></ElTableColumn>
+            <ElTableColumn label="名称" prop="name" width="150"></ElTableColumn>
+            <ElTableColumn label="单位" prop="units" width="60"></ElTableColumn>
+            <ElTableColumn align="right" label="操作" width="60">
               <template #default="scope">
                 <ElPopconfirm
                   width="220"
@@ -56,12 +73,54 @@
             </ElTableColumn>
           </ElTable>
         </div>
+        <div class="user-property-table table">
+          <h3 style="margin-left: 12px">用户字典</h3>
+          <div style="display: flex; flex-direction: row-reverse; padding-right: 12px">
+            <ElFormItem label="参数组">
+              <ElSelect
+                size="default"
+                v-model="parameterGroupKeyword"
+                placeholder="选择业务参数组"
+                clearable
+                filterable
+                style="width: 150px"
+              >
+                <ElOption
+                  v-for="{ value, label } in select.parameters"
+                  :key="value"
+                  :label="label"
+                  :value="value"
+                />
+              </ElSelect>
+            </ElFormItem>
+          </div>
+          <ElTable :data="shownUserProperty" style="width: 100%" height="500">
+            <ElTableColumn width="55">
+              <template #header></template>
+              <template #default="scope">
+                <ElButton
+                  type="text"
+                  size="default"
+                  icon="CirclePlus"
+                  @click="bindUserProperty(scope.row.id)"
+                  :disabled="checkeIsBind(scope.row.id)"
+                ></ElButton>
+              </template>
+            </ElTableColumn>
+            <ElTableColumn label="属性名称" prop="name" width="120"></ElTableColumn>
+            <ElTableColumn label="单位" prop="units" width="100"></ElTableColumn>
+            <ElTableColumn label="类别" prop="group" width="100"></ElTableColumn>
+          </ElTable>
+        </div>
       </div>
     </ElDialog>
   </ClientOnly>
+  <PropertyPropertiesForm
+    ref="propertiesForm"
+    @saveSuccess="createProperties"
+  ></PropertyPropertiesForm>
 </template>
 <script lang="ts" setup>
-import '~/assets/css/common.scss'
 import {
   ElTable,
   ElTableColumn,
@@ -70,14 +129,18 @@ import {
   ElDialog,
   ElColorPicker
 } from 'element-plus'
+
 import {
   getAllProperties,
   unBindPropertiesWithIds,
   getPropertiesDetailById,
   getBindPropertyWithPropertiesName,
-  getAllUsrPropertyList
+  getAllUsrPropertyList,
+  bindPropertiesWithIds,
+  bindPropertiesWithId
 } from '~~/lib/auth/services/property'
 import '~/assets/css/common.scss'
+import { useAppStore } from '~/lib/core/helpers/pinia'
 
 interface Properties {
   tag: string
@@ -93,6 +156,18 @@ interface Property {
 const properties = ref<Array<Properties>>([])
 const userProperty = ref<Array<Property>>([])
 const visible = ref<boolean>(false)
+const userPropertyVisible = ref<boolean>(false)
+const parameterGroupKeyword = ref<string>('')
+const appStore = useAppStore()
+console.log(appStore)
+const select: any = computed(() => {
+  return {
+    ...appStore.dictSelect,
+    group: [{ value: 'revit', label: 'Revit' }]
+  }
+})
+const propertiesForm = ref()
+
 const open = async (id?: string) => {
   const res = await getAllProperties()
   properties.value = res
@@ -127,13 +202,35 @@ const getPropertiesDetail = async (id: string) => {
   targetProperties.value.tagColor = tagColor
 }
 
+const bindUserProperty = async (id: string) => {
+  const res = await bindPropertiesWithId(id, targetProperties.value.tag)
+  if (res) {
+    loadTableData()
+  }
+}
+const createProperties = async (params) => {
+  console.log(params)
+  const { tag, tagColor } = params
+  const ids: string[] = []
+  const res = await bindPropertiesWithIds(ids, tag, tagColor)
+  if (res) {
+    open()
+  }
+  propertiesForm.value.close()
+}
+const openCreateProperties = () => {
+  propertiesForm.value.open()
+}
 const loadTableData = async () => {
   const res = await getBindPropertyWithPropertiesName(targetProperties.value.tag)
   tableData.value = res
 }
 
+const checkeIsBind = (id: string) => {
+  return !!tableData.value.find((item) => item.id === id)
+}
 const updateTargetProperties = (key: 'tag' | 'tagColor', value: string) => {
-  console.log()
+  console.log(key, value)
 }
 
 watch(
@@ -170,6 +267,14 @@ onMounted(async () => {
   userProperty.value = data
 })
 
+const shownUserProperty = computed(() => {
+  return parameterGroupKeyword.value
+    ? userProperty.value.filter(
+        (item) => item.parameters === (parameterGroupKeyword.value || '')
+      )
+    : userProperty.value
+})
+
 defineExpose({ open })
 </script>
 <style lang="scss" scoped>
@@ -182,14 +287,20 @@ defineExpose({ open })
   display: flex;
 }
 .edit-properties-content {
-  width:
   display: flex;
+  border: 1px solid var(--Color-Info-color-info-light-8, #e9e9eb);
+  border-radius: 4px;
   .list {
     width: 180px;
     background: var(---10, #f2f4f7);
 
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+    }
+
     .item {
-      width: 100%;
+      width: 180px;
       height: 42px;
       padding: 10px 16px;
       color: #4e5969;
@@ -203,6 +314,18 @@ defineExpose({ open })
   }
 
   .table-list {
+    width: 420px;
+    padding: 12px 0;
+    .properties-detail,
+    .table-header {
+      padding: 0 12px;
+    }
+  }
+
+  .user-property-table {
+    padding: 12px 0;
+    width: 420px;
+    border-left: 1px solid var(--Color-Info-color-info-light-8, #e9e9eb);
   }
 }
 </style>

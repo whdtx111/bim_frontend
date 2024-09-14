@@ -91,6 +91,12 @@ export async function bindPropertiesWithIds(
   return res.data
 }
 
+export async function bindPropertiesWithId(libId: string, tag: string) {
+  const url = `/sp/library/linkTag1V1.do?libId=${libId}&tag=${tag}`
+  const res = await fetchService.post<Response<boolean>>(url, {})
+  return res.data
+}
+
 export async function unBindPropertiesWithIds(
   ids: Array<string>,
   tag: string,
@@ -125,4 +131,22 @@ export async function getPropertiesDetailByTag(tag: string) {
   } else {
     return { tag: '', tagColor: '' }
   }
+}
+
+export async function addProperties(data: Array<any>) {
+  const url = `/sp/library/addLibrarys.do`
+  const res = await fetchService.post<Response<Properties>>(url, data)
+  return res.success
+}
+
+export async function deleteProperties(ids: Array<string>) {
+  const url = `/sp/library/deleteLibrariesByIds.do`
+  const res = await fetchService.bodyPost<Response<Properties>>(url, { ids })
+  return res.success
+}
+
+export async function editProperties(ids: Array<string>, key: string, value: any) {
+  const url = `/sp/library/updateLibActivity.do`
+  const res = await fetchService.post<Response<Properties>>(url, { ids, key, value })
+  return res.success
 }

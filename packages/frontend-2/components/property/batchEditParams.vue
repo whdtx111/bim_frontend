@@ -84,6 +84,13 @@ const close = () => {
   visible.value = false
 }
 
+watch(
+  () => params.value.key,
+  (newV) => {
+    params.value.value = ''
+  }
+)
+
 defineExpose({ open, close })
 </script>
 <style lang="scss" scoped></style>

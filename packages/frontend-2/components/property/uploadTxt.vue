@@ -23,11 +23,12 @@
           <ElUpload
             action="/wbe/sp/library/uploadrevitParametersByTxt.do"
             :limit="1"
+            ref="upload"
             accept=".txt,"
             :showFileList="false"
             :on-success="uploadTxt"
           >
-            <ElButton @click="batchEditParams" size="default">
+            <ElButton size="default" style="margin-left: 12px">
               <template #default>
                 <span class="icon iconfont icon-wenjian-daoru"></span>
                 <span style="margin-left: 6px">导入</span>
@@ -194,15 +195,19 @@
 
 <script lang="ts" setup>
 import { useAppStore } from '~/lib/core/helpers/pinia'
+import { useActiveUser } from '~~/lib/auth/composables/activeUser'
+
 import {
   ElDialog,
   ElButton,
   ElSelect,
   ElInput,
   ElTable,
-  ElTableColumn
+  ElTableColumn,
+  UploadInstance
 } from 'element-plus'
 import { InfoFilled, Search } from '@element-plus/icons-vue'
+import { addProperties } from '~~/lib/auth/services/property'
 import { exportExcel } from '~~/components/Mine/excel'
 
 const appStore = useAppStore()
@@ -211,7 +216,9 @@ const visible = ref<boolean>(false)
 const keyword = ref<string>('')
 const tableData = ref<Array<any>>([])
 const batchEditParamsRef = ref()
+const { activeUser } = useActiveUser()
 
+const upload = ref<UploadInstance>()
 const exportData = async () => {
   const columns = [
     { header: 'EBS分解编码', key: 'ebsCode' },
@@ -236,8 +243,31 @@ const select: any = computed(() => {
     group: [{ value: 'revit', label: 'Revit' }]
   }
 })
+const dataTypeMap = {
+  text: '文字',
+  integer: '整数',
+  number: '数值',
+  url: 'URL',
+  yesno: '是/否',
+  moment: '时间'
+}
 const open = (data: Array<any>) => {
-  tableData.value = data
+  tableData.value = data.map((item) => {
+    const {
+      datatype,
+      createUser,
+      createTime,
+      updateUser,
+      updateTime,
+      status,
+      isDeleted,
+      ...other
+    } = item
+    return {
+      ...other,
+      dataType: dataTypeMap[datatype.toLowerCase()]
+    }
+  })
   visible.value = true
 }
 const multipleSelection = ref<any[]>([])
@@ -249,8 +279,35 @@ const close = () => {
   visible.value = false
 }
 
+const handleAddEnValues = (field: string, rowData) => {
+  const { dictSelectMap, dictSelect } = appStore as any
+  if (dictSelectMap[field] !== field) {
+    const valueEn = dictSelect[field].find(
+      (item: any) => item.value === rowData[field]
+    )?.valueEn
+    rowData[dictSelectMap[field]] = valueEn
+  }
+}
+
 const uploadTxt = (e) => {
-  tableData.value = [...tableData.value, ...e.data]
+  const newData = e.data.map((item) => {
+    const {
+      datatype,
+      createUser,
+      createTime,
+      updateUser,
+      updateTime,
+      status,
+      isDeleted,
+      ...other
+    } = item
+    return {
+      ...other,
+      dataType: dataTypeMap[datatype.toLowerCase()]
+    }
+  })
+  tableData.value = [...tableData.value, ...newData]
+  upload.value!.clearFiles()
 }
 
 const batchEditParams = () => {}
@@ -268,7 +325,23 @@ const changeCheckedRows = (params: any) => {
   batchEditParamsRef.value.close()
 }
 
-const submit = () => {}
+const emit = defineEmits<{
+  (e: 'createSuccess'): void
+}>()
+
+const submit = async () => {
+  const arr = tableData.value.map((item) => {
+    handleAddEnValues('dataType', item)
+    handleAddEnValues('revitParameters', item)
+    item.modifyUser = activeUser.value.name
+    return item
+  })
+  const res = await addProperties(arr)
+  if (res) {
+    emit('createSuccess')
+    visible.value = false
+  }
+}
 
 watch(
   () => visible.value,

@@ -7,10 +7,12 @@
     >
       <ElForm :model="formData" ref="form" :rules="rules">
         <ElFormItem label="属性集名称" prop="tag">
-          <ElInput v-model="formData.tag" size="default"></ElInput>
+          <ElInput v-model="formData.tag" size="default" style="width: 200px"></ElInput>
         </ElFormItem>
         <ElFormItem label="属性集颜色" prop="tagColor">
-          <ElColorPicker v-model="formData.tagColor"></ElColorPicker>
+          <div class="color-picker" style="width: 200px">
+            <ElColorPicker v-model="formData.tagColor" size="default"></ElColorPicker>
+          </div>
         </ElFormItem>
       </ElForm>
       <template #footer>
@@ -24,6 +26,7 @@
 </template>
 <script lang="ts" setup>
 import { ElDialog, ElForm, ElColorPicker, ElFormItem, FormRules } from 'element-plus'
+import '~/assets/css/common.scss'
 
 interface Property {
   tag: string
@@ -52,7 +55,6 @@ const rules = reactive<FormRules<Property>>({
       required: true,
       message: '请输入属性集名称',
       validator(rule, value, callback, source, options) {
-        debugger
         if (formData.value.tag.trim().length > 1) {
           callback()
         } else {

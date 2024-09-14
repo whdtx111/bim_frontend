@@ -103,7 +103,13 @@
           >
             >
             <template #reference>
-              <ElButton icon="Minus" type="danger" size="default" plain>
+              <ElButton
+                icon="Minus"
+                type="danger"
+                size="default"
+                plain
+                @click="deleteSelected"
+              >
                 批量删除
               </ElButton>
             </template>
@@ -135,9 +141,10 @@
                   :limit="1"
                   accept=".txt,"
                   :showFileList="false"
+                  v-model:file-list="fileList"
                   :on-success="openUploadTxt"
                 >
-                  <ElBUtton link size="default">导入共享参数文件</ElBUtton>
+                  <ElButton link size="default">导入共享参数文件</ElButton>
                 </ElUpload>
               </div>
             </template>
@@ -190,7 +197,7 @@
         <ElTableColumn label="描述" prop="detail" width="134"></ElTableColumn>
         <ElTableColumn
           prop="tag"
-          label="Tag"
+          label="属性集"
           width="100"
           :filters="propertiesFilters"
           :filter-method="filterTag"
@@ -283,7 +290,10 @@
       ref="propertiesForm"
       @saveSuccess="createPropertiesWithParams"
     ></PropertyPropertiesForm>
-    <PropertyUploadTxt ref="uploadTxtRef"></PropertyUploadTxt>
+    <PropertyUploadTxt
+      ref="uploadTxtRef"
+      @createSuccess="loadTableData"
+    ></PropertyUploadTxt>
     <PropertyEditProperties ref="editPropertiesRef"></PropertyEditProperties>
     <PropertyBatchEditParams
       ref="batchEditParamsRef"
@@ -322,7 +332,9 @@ import type {
 import {
   getAllUsrPropertyList,
   getAllProperties,
-  bindPropertiesWithIds
+  bindPropertiesWithIds,
+  deleteProperties,
+  editProperties
 } from '~~/lib/auth/services/property'
 interface Pagination {
   currentPage: number
@@ -363,6 +375,14 @@ const propertiesFilters = computed(() => {
     }
   })
 })
+
+const deleteSelected = async () => {
+  const ids = selectionRows.value.map((item) => item.id)
+  const res = await deleteProperties(ids)
+  if (res) {
+    loadTableData()
+  }
+}
 const fileList = ref<UploadUserFile[]>([])
 const propertiesForm = ref()
 const uploadTxtRef = ref()
@@ -417,17 +437,23 @@ const createProperties = () => {
   propertiesForm.value.open()
 }
 
-const batchEditParams = (params) => {
-  console.log(params)
+const batchEditParams = async (params) => {
+  const ids = selectionRows.value.map((item) => item.id)
+
+  const { key, value } = params.value
+  const res = await editProperties(ids, key, value)
+  if (res) {
+    loadTableData()
+  }
   propertiesForm.value.close()
 }
 
 const openUploadTxt = (e) => {
   uploadTxtRef.value.open(e.data)
+  fileList.value = []
 }
 
 const createPropertiesWithParams = async (params) => {
-  console.log(params)
   const { tag, tagColor } = params
   const ids = selectionRows.value.map((item) => item.id)
   const res = await bindPropertiesWithIds(ids, tag, tagColor)
