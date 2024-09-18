@@ -23,7 +23,7 @@
             v-tippy="modelName.subheader ? model.name : null"
             class="font-bold truncate min-w-0"
           >
-            {{ modelName.header==='main'? '主分支': modelName.header }}
+            {{ modelName.header === 'main' ? '主分支' : modelName.header }}
           </div>
           <div class="text-foreground-2 truncate text-xs">
             <span v-tippy="createdAt" class="text-xs font-semibold">

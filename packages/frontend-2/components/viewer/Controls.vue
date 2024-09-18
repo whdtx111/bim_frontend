@@ -186,8 +186,8 @@
         <ViewerControlsButtonToggle
           v-if="!IsMobileDevice && !preview"
           v-tippy="'选择集'"
-          :active="activeControl === 'modelFilter'"
-          @click="toggleActiveControl('modelFilter')"
+          :active="activeControl === 'selectCollectiong'"
+          @click="toggleActiveControl('selectCollectiong')"
         >
           <FunnelIcon class="h-5 w-5" />
         </ViewerControlsButtonToggle>
@@ -372,6 +372,13 @@
           @close="activeControl = 'none'"
         />
 
+        <!-- modelfilter列表 -->
+        <ViewerFiltersSelectCollectiong
+          v-if="resourceItems.length !== 0 && activeControl === 'selectCollectiong'"
+          class="pointer-events-auto"
+          @close="activeControl = 'none'"
+        />
+
         <!-- Empty state -->
         <div v-if="resourceItems.length === 0">
           <div class="flex items-center py-3 px-2">
@@ -496,6 +503,7 @@ type ActiveControl =
   | 'coloer'
   | 'collision'
   | 'modelFilter'
+  | 'selectCollectiong'
 const openAddModel = ref(false)
 
 const activeControl = ref<ActiveControl>('models')
