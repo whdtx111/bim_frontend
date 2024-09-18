@@ -80,16 +80,6 @@
               />
             </ElSelect>
           </ElFormItem>
-          <ElFormItem label="来源">
-            <ElSelect v-model="filterParams.group" placeholder="请选择" clearable>
-              <ElOption
-                v-for="{ value, label } in select.group"
-                :key="value"
-                :label="label"
-                :value="value"
-              />
-            </ElSelect>
-          </ElFormItem>
         </ElForm>
       </div>
       <div class="operation-area">
@@ -98,6 +88,7 @@
           v-model="filterParams.name"
           style="width: 200px"
           size="default"
+          @blur="loadTableData"
         >
           <template #prefix>
             <ElIcon><Search /></ElIcon>
@@ -248,8 +239,8 @@
         size="default"
         layout="total, sizes, prev, pager, next, jumper"
         :total="pagination.total"
-        @size-change="loadTableData"
-        @current-change="loadTableData"
+        @size-change="loadTableData(true)"
+        @current-change="loadTableData(true)"
       />
     </div>
     <TemplateComponentAddPropertyDialog
@@ -353,6 +344,7 @@ import type {
 } from '~~/lib/auth/services/property'
 import {
   getAllUsrPropertyList,
+  getUsrPropertyList,
   getAllProperties,
   bindPropertiesWithIds,
   deleteProperties,
@@ -436,21 +428,35 @@ const newProperty = () => {
   addPropertyDialogRef.value.handleOpen()
   addPropertyDialogRef.value.handleSetForm()
 }
-const loadTableData = async () => {
-  const params = {
-    name: filterParams.name || '',
-    parameters: filterParams.parameters || '',
-    tag: filterParams.tag || ''
+const loadTableData = async (flag?: boolean) => {
+  const params: any = {}
+
+  for (const key in filterParams) {
+    if (filterParams[key]) {
+      params[key] = filterParams[key]
+    }
+    if (key === 'tag') {
+      if (filterParams[key].length > 0) {
+        params[key] = filterParams[key]
+      } else {
+        delete params.tag
+      }
+    }
   }
-  const data = await getAllUsrPropertyList(params)
-  tableData.value = data
+  if (!flag) {
+    pagination.value.currentPage = 1
+  }
+  const { pageSize, currentPage } = pagination.value
+  const data = await getUsrPropertyList({ ...params, pageSize, currentPage })
+  tableData.value = data.pageLib
+  pagination.value.total = data.total
 }
 
 const EditProperties = (id?: string) => {
   editPropertiesRef.value.open(id)
 }
 const tableHeight = computed(() => {
-  const contentH = window.innerHeight
+  const contentH = document.documentElement.clientHeight
   return `${contentH - 222}`
   // return '670'
 })

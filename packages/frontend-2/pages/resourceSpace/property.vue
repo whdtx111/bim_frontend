@@ -23,7 +23,9 @@
       </ElTabs>
     </div>
     <div class="content">
-      <NuxtPage />
+      <ClientOnly>
+        <NuxtPage />
+      </ClientOnly>
     </div>
   </div>
 </template>

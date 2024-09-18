@@ -29,7 +29,26 @@ interface UserProperty {
   [x: string]: any
 }
 
+interface Amount {
+  pageLib: Array<UserProperty>
+  total: number
+}
+
 export type { UserProperty, FilterCondition, Properties }
+
+export async function getUsrPropertyList(params: FilterCondition) {
+  const url = `/sp/library/filterLib.do`
+  const res = await fetchService.post<Response<Amount>>(url, params)
+  if (res.data) {
+    const data = res.data
+    return data
+  } else {
+    return {
+      total: 0,
+      pageLib: []
+    }
+  }
+}
 
 export async function getAllUsrPropertyList(params: FilterCondition) {
   const url = `/sp/library/getAllLibraryFilter.do`
