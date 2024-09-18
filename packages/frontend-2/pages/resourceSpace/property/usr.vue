@@ -1,14 +1,14 @@
 <template>
   <div class="user-table">
     <div class="table-header">
-      <div></div>
-      <div class="filter-area" v-show="false">
+      <div class="filter-area">
         <ElForm :inline="true" :model="filterParams" class="form-inline" size="default">
           <ElButton text icon="Filter" @click="loadTableData">筛选</ElButton>
           <ElDivider direction="vertical"></ElDivider>
           <ElFormItem label="属性集">
             <ElSelect
               v-model="filterParams.tag"
+              @change="loadTableData"
               placeholder="请选择"
               clearable
               multiple
@@ -36,7 +36,12 @@
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="业务参数组">
-            <ElSelect v-model="filterParams.parameters" placeholder="请选择" clearable>
+            <ElSelect
+              v-model="filterParams.parameters"
+              placeholder="请选择"
+              clearable
+              @change="loadTableData"
+            >
               <ElOption
                 v-for="{ value, label } in select.parameters"
                 :key="value"
@@ -46,7 +51,12 @@
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="专业分类">
-            <ElSelect v-model="filterParams.type" placeholder="请选择" clearable>
+            <ElSelect
+              v-model="filterParams.type"
+              placeholder="请选择"
+              clearable
+              @change="loadTableData"
+            >
               <ElOption
                 v-for="{ value, label } in select.type"
                 :key="value"
@@ -56,7 +66,12 @@
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="类别映射">
-            <ElSelect v-model="filterParams.group" placeholder="请选择" clearable>
+            <ElSelect
+              v-model="filterParams.group"
+              placeholder="请选择"
+              clearable
+              @change="loadTableData"
+            >
               <ElOption
                 v-for="{ value, label } in select.group"
                 :key="value"
@@ -80,7 +95,6 @@
       <div class="operation-area">
         <ElInput
           placeholder="搜索名称"
-          v-show="false"
           v-model="filterParams.name"
           style="width: 200px"
           size="default"
@@ -209,13 +223,13 @@
         >
           <template #default="scope">
             <template v-for="item in scope.row.tag">
-              <el-tag
+              <ElTag
                 disable-transitions
                 v-if="item?.trim().length"
                 :color="properties.find((p) => p.tag === item)?.tagColor"
               >
                 {{ item }}
-              </el-tag>
+              </ElTag>
             </template>
           </template>
         </ElTableColumn>

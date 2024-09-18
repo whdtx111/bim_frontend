@@ -32,7 +32,7 @@ interface UserProperty {
 export type { UserProperty, FilterCondition, Properties }
 
 export async function getAllUsrPropertyList(params: FilterCondition) {
-  const url = `sp/library/getAllLibraryFilter.do`
+  const url = `/sp/library/getAllLibraryFilter.do`
   const res = await fetchService.get<Response<Array<UserProperty>>>(url, params)
   if (res.data) {
     const data = res.data
