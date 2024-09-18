@@ -1,7 +1,8 @@
 <template>
   <div class="user-table">
     <div class="table-header">
-      <div class="filter-area">
+      <div></div>
+      <div class="filter-area" v-show="false">
         <ElForm :inline="true" :model="filterParams" class="form-inline" size="default">
           <ElButton text icon="Filter" @click="loadTableData">筛选</ElButton>
           <ElDivider direction="vertical"></ElDivider>
@@ -79,6 +80,7 @@
       <div class="operation-area">
         <ElInput
           placeholder="搜索名称"
+          v-show="false"
           v-model="filterParams.name"
           style="width: 200px"
           size="default"

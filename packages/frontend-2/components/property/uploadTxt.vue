@@ -37,12 +37,12 @@
           </ElUpload>
         </div>
         <div class="right">
-          <ElInput
+          <!-- <ElInput
             v-model="keyword"
             size="default"
             :prefix-icon="Search"
             placeholder="搜索内容"
-          ></ElInput>
+          ></ElInput> -->
         </div>
       </div>
       <div class="table">

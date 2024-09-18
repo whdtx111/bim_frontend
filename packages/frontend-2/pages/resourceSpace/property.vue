@@ -10,7 +10,7 @@
             </ElTag>
           </template>
         </ElTabPane>
-        <ElTabPane label="revit" name="revit">
+        <!-- <ElTabPane label="revit" name="revit">
           <template #label>
             <span :class="['title', activeTab === 'revit' ? 'on' : '']">
               Revit预置属性
@@ -19,7 +19,7 @@
               {{ revitCount }}
             </ElTag>
           </template>
-        </ElTabPane>
+        </ElTabPane> -->
       </ElTabs>
     </div>
     <div class="content">
