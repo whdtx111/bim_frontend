@@ -1,6 +1,7 @@
 import { LocationQueryRaw } from 'vue-router'
 import { serializeHashState } from '~~/lib/common/composables/url'
 import { ViewerHashStateKeys } from '~~/lib/viewer/composables/setup/urlHashState'
+import {isMobileDevice} from "~/lib/common/helpers/utils";
 
 export const homeRoute = '/'
 export const loginRoute = '/authn/login'
@@ -14,10 +15,13 @@ export const modelRoute = (
   projectId: string,
   resourceIdString: string,
   hashState?: Partial<Record<ViewerHashStateKeys, string>>
-) =>
-  `/dacp/${projectId}/models/${encodeURIComponent(resourceIdString)}${
+) => {
+  const modelType = isMobileDevice() ? 'modelsMobile' : 'models'
+  return `/dacp/${projectId}/${modelType}/${encodeURIComponent(resourceIdString)}${
     hashState ? serializeHashState(hashState) || '' : ''
   }`
+}
+
 export const modelVersionsRoute = (projectId: string, modelId: string) =>
   `/dacp/${projectId}/models/${modelId}/versions`
 export const allProjectModelsRoute = (projectId: string) => `/dacp/${projectId}/models`
