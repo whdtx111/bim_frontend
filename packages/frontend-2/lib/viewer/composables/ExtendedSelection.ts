@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2024-08-29 15:59:00
+ * @lastTime : 2024-09-18 14:19:39
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
@@ -326,10 +326,10 @@ export class ExtendedSelection extends SelectionExtension {
     for (const k in this.selectionRvs) {
       const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
       if (!batchObject) continue
-      if (!this.objClones.has(k)) {
-        const cube = this.creatBox(batchObject.aabb)
-        this.objClones.set(k, cube)
-      }
+      //   if (!this.objClones.has(k)) {
+      //     const cube = this.creatBox(batchObject.aabb)
+      //     this.objClones.set(k, cube)
+      //   }
       box.union(batchObject.aabb)
     }
     this.selectBoxUnion = box
