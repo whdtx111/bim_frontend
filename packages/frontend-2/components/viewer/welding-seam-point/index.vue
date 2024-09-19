@@ -1,0 +1,118 @@
+<!--
+ * @description : 
+ * @author : Chi11ax
+ * @date : 2024-09-19 09:29:19
+ * @lastTime : 2024-09-19 11:02:45
+ * @LastAuthor : Do not edit
+ * @文件路径 : /components/viewer/welding-seam-point/index.vue
+-->
+<template>
+  <div class="w-screen h-screen absolute" style="pointer-events: none">
+    <ElButton @click="getBatchObject">
+      <div class="border">
+        <div class="label">1</div>
+      </div>
+    </ElButton>
+    <ElButton @click="getBatchObject">
+      <div class="border1">
+        <div class="label">1</div>
+      </div>
+    </ElButton>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useInjectedViewer } from '~~/lib/viewer/composables/setup'
+import { Nullable } from '@speckle/shared'
+import { PointQuery } from '@speckle/viewer'
+import { round } from 'lodash-es'
+import { Vector3 } from 'three'
+import { BatchObject } from '@speckle/viewer'
+const objectIdList = ref<string[]>(['2cf827cd0e4f1387b342e8798f4df1ec'])
+const { instance } = useInjectedViewer()
+const batchObjectList = ref<any[]>([])
+const getBatchObject = () => {
+  objectIdList.value.forEach((item) => {
+    const nodes: any[] = instance.getWorldTree().findId(item)
+    nodes.forEach((node) => {
+      const rvsNodes = instance
+        .getWorldTree()
+        .getRenderTree()
+        .getRenderViewNodesForNode(node, node)
+        .map((rvNode) => rvNode.model.renderView)
+      rvsNodes.forEach((rvsNode) => {
+        const batchObject = instance.getRenderer().getObject(rvsNode)
+        console.log(batchObject)
+        if (batchObject) batchObjectList.value.push(batchObject)
+      })
+    })
+  })
+
+  if (batchObjectList && batchObjectList.value.length > 0) {
+    batchObjectList.value.forEach((batchObject: BatchObject) => {
+      const center = batchObject.aabb.getCenter(new Vector3())
+      const screenLoc = calculate(center)
+      console.log(screenLoc)
+    })
+  }
+}
+const calculate = (v3: Vector3) => {
+  let targetLoc: Nullable<{ x: number; y: number }> = null
+  const targetProjectionResult = instance.query<PointQuery>({
+    point: v3,
+    operation: 'Project'
+  })
+  targetLoc = instance.Utils.NDCToScreen(
+    targetProjectionResult.x,
+    targetProjectionResult.y,
+    document.body.clientWidth,
+    document.body.clientHeight
+  )
+
+  // round it out
+  if (targetLoc) {
+    targetLoc.x = round(targetLoc.x)
+    targetLoc.y = round(targetLoc.y)
+  }
+  return targetLoc
+}
+</script>
+<style>
+.border {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  position: absolute;
+  top: 200px;
+  left: 200px;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+.border1 {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  position: absolute;
+  top: 514px;
+  left: 876px;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+.label {
+  width: 30px;
+  height: 30px;
+  /* border: 4px solid #ffffff; */
+  background-color: #b1b1b1;
+  color: #ffffff;
+  text-align: center;
+  font-size: 24px;
+  line-height: 30px;
+  border-radius: 50%;
+}
+</style>

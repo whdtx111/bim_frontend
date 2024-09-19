@@ -180,6 +180,8 @@ export function useViewerCommentBubblesProjection(params: {
     parentEl,
     points: computed(() => Object.values(commentThreads.value)),
     pointLocationGetter: (t) => {
+      //   console.log(t)
+
       const state = t.viewerState
 
       const selection = state?.ui.selection

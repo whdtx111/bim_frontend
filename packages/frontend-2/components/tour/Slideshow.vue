@@ -72,6 +72,7 @@ const tourItems = [FirstTip, BasicViewerNavigation, OverlayModel /* , LastTip */
 // TODO: should check the other way around, but since this part is so handcrafted
 // doesn't make much sense.
 const slideshowItems = ref(slideshowItemsRaw.slice(0, tourItems.length))
+
 provide('slideshowItems', slideshowItems)
 
 const lastOpenIndex = ref(0)

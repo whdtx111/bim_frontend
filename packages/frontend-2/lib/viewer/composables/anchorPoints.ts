@@ -126,11 +126,18 @@ export function useViewerAnchoredPoints<
    */
   const updatePositions = (options?: A) => {
     const pointsArray = isArray(points.value) ? points.value : [points.value]
+    // console.log(pointsArray)
+
     for (const point of pointsArray) {
+      //   console.log(point)
+
       const location = pointLocationGetter(point)
       if (!location) continue
+      //   console.log(location)
 
       const result = calculate(location)
+      //   console.log(result)
+
       updatePositionCallback(point, result, options)
     }
   }
