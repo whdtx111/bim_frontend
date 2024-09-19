@@ -200,7 +200,18 @@
           :active="activeControl === 'selectCollectiong'"
           @click="toggleActiveControl('selectCollectiong')"
         >
-          <FunnelIcon class="h-5 w-5" />
+          <img
+            v-show="activeControl === 'selectCollectiong'"
+            style="width: 17px"
+            src="~~/assets/images/model/quick_selection_selected.svg"
+            alt="Projection"
+          />
+          <img
+            v-show="activeControl !== 'selectCollectiong'"
+            style="width: 17px"
+            src="~~/assets/images/model/quick_selection_normal.svg"
+            alt="Projection"
+          />
         </ViewerControlsButtonToggle>
       </div>
       <!-- 底部按钮组 -->

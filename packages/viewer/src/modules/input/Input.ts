@@ -98,7 +98,6 @@ export default class Input extends EventEmitter {
       ;(data as unknown as Record<string, unknown>).event = e
       this.emit('pointer-move', data)
       this.emit(InputEvent.PointerMove, data)
-      console.log(data)
     })
 
     document.addEventListener('keyup', (e) => {

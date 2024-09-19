@@ -18,7 +18,7 @@
     </template>
 
     <div class="flex flex-col px-1">
-      <ElScrollbar width="300px" height="150px" style="padding: 10px 0px">
+      <ElScrollbar width="300px" height="250px" style="padding: 10px 0px">
         <div class="relative">
           <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
           <div
@@ -59,7 +59,11 @@
                     link
                     size="default"
                   >
-                    <ElIcon><CirclePlus /></ElIcon>
+                    <img
+                      style="width: 17px"
+                      src="~~/assets/images/model/adjustment_normal.svg"
+                      alt="Projection"
+                    />
                   </ElButton>
                   <ElColorPicker
                     v-model="collectionItem.color"
