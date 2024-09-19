@@ -21,7 +21,7 @@
         </ElMenu>
       </ClientOnly>
     </div>
-    <div class="page-content">
+    <div class="page-content" v-if="showContent">
       <NuxtPage />
     </div>
   </div>
@@ -31,6 +31,7 @@ import { ElMenu, ElMenuItem } from 'element-plus'
 const route = useRoute()
 const activeIndex = ref<string>('')
 const router = useRouter()
+const showContent = ref<boolean>(true)
 const menus = ref([
   {
     name: '资源空间',
@@ -80,6 +81,9 @@ watch(
       activeIndex.value = 'resourceSpace-ebsDict'
     } else if (newPath.includes('property')) {
       activeIndex.value = 'resourceSpace-property'
+    } else {
+      activeIndex.value = menus.value.find((item) => item.enable)?.id
+      changePath({ index: activeIndex.value })
     }
   },
   {
@@ -88,9 +92,14 @@ watch(
   }
 )
 
-const changePath = (key: { index: string }) => {
+const changePath = async (key: { index: string }) => {
+  showContent.value = false
   const matchMenu = menus.value.find((menu) => menu.id === key.index)
   matchMenu && router.push(matchMenu.path)
+  if (matchMenu) {
+    await router.push(matchMenu.path)
+  }
+  showContent.value = true
 }
 </script>
 <style lang="scss" scoped>

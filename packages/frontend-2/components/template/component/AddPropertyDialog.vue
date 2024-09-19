@@ -83,7 +83,7 @@
                 placeholder="选择参数类型"
                 clearable
                 filterable
-                :disabled="!props.parameterTypeEnable || props.id"
+                :disabled="Boolean(!props.parameterTypeEnable || props.id)"
               >
                 <ElOption
                   v-for="{ value, label } in select.parameterType"

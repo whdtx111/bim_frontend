@@ -129,6 +129,9 @@
           </ElButton>
         </template>
         <template v-else>
+          <ElButton icon="Document" @click="exportTableData" size="default">
+            导出
+          </ElButton>
           <ElPopover placement="bottom-start" :width="72" trigger="hover">
             <template #reference>
               <ElButton size="default">
@@ -156,9 +159,6 @@
               </div>
             </template>
           </ElPopover>
-          <ElButton icon="Document" @click="exportTableData" size="default">
-            导出
-          </ElButton>
 
           <ElButton
             icon="CirclePlus"
@@ -614,7 +614,7 @@ const handleFilesChange = async (file: any) => {
 
   .table-content {
     height: calc(100% - 92px);
-    box-shadow: 0px -2px 4px 0px rgba(0, 0, 0, 0.1) inset;
+    box-shadow: 0px 0px 12px 0px #0000001f;
     // overflow-y: auto;
 
     .ebsName-content {

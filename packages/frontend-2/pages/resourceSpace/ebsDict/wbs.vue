@@ -411,7 +411,7 @@ const copyWbsFromWbs = async (id: string) => {
     type: 'success',
     message: '复制成功'
   })
-  viewRow(res)
+  editRow(res)
 }
 const loadEbsList = async () => {
   const data = await getAllEbsList()
