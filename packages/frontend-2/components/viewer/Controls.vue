@@ -410,7 +410,6 @@
       </div>
     </div>
     <DialogTintDialog v-model:visible="showTintDialog" />
-    <ViewerWeldingSeamPoint class="z-20" />
   </div>
 </template>
 

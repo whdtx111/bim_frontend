@@ -2,6 +2,7 @@
   <div>
     <div @contextmenu="onContextMenu($event)">
       <div ref="rendererparent" class="absolute w-full h-full" :style="halfStyle"></div>
+      <ViewerWeldingSeamPoint class="z-20" />
     </div>
   </div>
 </template>
@@ -48,12 +49,12 @@ const handleBothEvents = debounce(() => {
   if (contextMenuEvent.value && viewerContextMenuEvent.value) {
     const ids = selectIds.value
     rightButton.value &&
-    rightButton.value.setState({
-      optionsComponentX: eventPostion.value.x,
-      optionsComponentY: eventPostion.value.y,
-      rightMenushow: true,
-      ids
-    })
+      rightButton.value.setState({
+        optionsComponentX: eventPostion.value.x,
+        optionsComponentY: eventPostion.value.y,
+        rightMenushow: true,
+        ids
+      })
     // 重置事件
     eventPostion.value = { x: 0, y: 0 }
     contextMenuEvent.value = null
@@ -71,14 +72,12 @@ const onRightClick = (e: boolean) => {
   handleBothEvents()
 }
 
-
 const halfStyle = ref({ width: '100%' })
 
 useViewerEventListener(ViewerEvent.LoadComplete, () => {
   //这里重置下vjmap的大小
   emit.emit(MessageType.REFRESH_VJ)
 })
-
 
 onMounted(async () => {
   if (!process.client) return
