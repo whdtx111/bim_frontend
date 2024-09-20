@@ -22,7 +22,9 @@
       </ClientOnly>
     </div>
     <div class="page-content" v-if="showContent">
-      <NuxtPage />
+      <ClientOnly>
+        <NuxtPage />
+      </ClientOnly>
     </div>
   </div>
 </template>
@@ -93,10 +95,9 @@ watch(
 )
 
 const changePath = async (key: { index: string }) => {
-  showContent.value = false
   const matchMenu = menus.value.find((menu) => menu.id === key.index)
-  matchMenu && router.push(matchMenu.path)
   if (matchMenu) {
+    showContent.value = false
     await router.push(matchMenu.path)
   }
   showContent.value = true
@@ -145,6 +146,7 @@ const changePath = async (key: { index: string }) => {
       height: fit-content;
       text-align: center;
       display: block;
+      cursor: pointer;
     }
 
     .menu-item {

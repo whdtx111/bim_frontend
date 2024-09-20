@@ -5,6 +5,7 @@
       title="编辑属性集"
       width="1030"
       class="dialog dialog-content"
+      @close="closeDialog"
     >
       <div class="edit-properties-content">
         <div class="list">
@@ -278,6 +279,14 @@ const shownUserProperty = computed(() => {
       )
     : userProperty.value
 })
+
+const emit = defineEmits<{
+  (e: 'closeEditProperties'): void
+}>()
+
+const closeDialog = () => {
+  emit('closeEditProperties')
+}
 
 defineExpose({ open })
 </script>

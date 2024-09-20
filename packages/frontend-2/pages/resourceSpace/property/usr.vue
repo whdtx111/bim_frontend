@@ -307,7 +307,10 @@
       ref="uploadTxtRef"
       @createSuccess="loadTableData"
     ></PropertyUploadTxt>
-    <PropertyEditProperties ref="editPropertiesRef"></PropertyEditProperties>
+    <PropertyEditProperties
+      ref="editPropertiesRef"
+      @closeEditProperties="loadTableData"
+    ></PropertyEditProperties>
     <PropertyBatchEditParams
       ref="batchEditParamsRef"
       @saveSuccess="batchEditParams"

@@ -1,9 +1,9 @@
 <template>
   <div class="ebs-content">
     <div class="header">
-      <div class="back" @click="goBack">
-        <ElIcon><Back /></ElIcon>
-        <label>{{ `单位工程名称：${ebsItem.ebsName}` }}</label>
+      <div class="back">
+        <ElIcon style="font-size: 28px" @click="goBack"><Back /></ElIcon>
+        <label class="label">{{ `单位工程名称：${ebsItem.ebsName}` }}</label>
       </div>
       <div class="ebs-detail">
         <div class="detail">
@@ -53,8 +53,8 @@
                 手动创建
               </ElButton>
               <!-- <ElButton icon="Document" size="default" type="primary" @click="openUpload">
-              导入Excel文件
-            </ElButton> -->
+                导入Excel文件
+              </ElButton> -->
             </ElEmpty>
           </template>
           <ElTableColumn label="编码" width="320">
@@ -466,12 +466,24 @@ onBeforeUnmount(() => {
       label {
         margin-left: 8px;
         font-size: 24px;
+        font-weight: 500;
+        color: #1d2129;
       }
     }
     .ebs-detail {
       display: flex;
       justify-content: space-between;
       margin: 12px 0;
+
+      .detail {
+        line-height: 22px;
+
+        span {
+          font-size: 14px;
+          font-weight: 500;
+          color: #4e5969;
+        }
+      }
     }
   }
 
