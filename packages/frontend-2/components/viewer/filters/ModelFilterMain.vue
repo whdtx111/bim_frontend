@@ -245,7 +245,9 @@ defineExpose({
 })
 
 const streamId = computed(() => route.params.id as string)
-const { data: commitId } = await appStore.getResourceId()
+const commitId = resourceItems.value.map((item: any, index: number) => {
+  return resourceItems.value[index].versionId as string
+})
 //请求属性列表
 const getAttributeList = (data: any) => {
   return new Promise((resolve, reject) => {
@@ -300,7 +302,8 @@ watch(
       elementIds: elementIdList.value
     }
 
-    if (getAttributeList) attributeList.value = await getAttributeList(data)
+    if (getAttributeList && elementIdList.value.length > 0)
+      attributeList.value = await getAttributeList(data)
   },
   {
     immediate: true,

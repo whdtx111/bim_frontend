@@ -26,6 +26,9 @@ const {
     treeData,
     treeNodeDict,
     revitData
+  },
+  resources: {
+    response: { resourceItems, project }
   }
 } = useInjectedViewerState()
 const route = useRoute()
@@ -35,7 +38,9 @@ const appStore = useAppStore()
 const modelFilterMainRef = ref()
 
 const streamId = computed(() => route.params.id as string)
-const { data: commitId } = await appStore.getResourceId()
+const commitId = resourceItems.value.map((item: any, index: number) => {
+  return resourceItems.value[index].versionId as string
+})
 
 //根据所选的category family type的范围和筛选条件 请求后端拿到elementIds
 const getObjectIds = () => {
@@ -83,7 +88,6 @@ const getObjectIds = () => {
     }
   })
   if (_res) return
-  console.log(param)
   return new Promise((resolve, reject) => {
     fetchService.post('/bff/psql/filterFromParam', param).then((res: any) => {
       // resolve(res);

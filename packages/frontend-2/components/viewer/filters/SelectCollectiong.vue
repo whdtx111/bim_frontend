@@ -230,7 +230,9 @@ const moreFilledList = ref([
   { name: '删除', value: '2' }
 ])
 const streamId = computed(() => route.params.id as string)
-const { data: commitId } = await appStore.getResourceId()
+const commitId = resourceItems.value.map((item: any, index: number) => {
+  return resourceItems.value[index].versionId as string
+})
 const {
   viewer: { instance },
   ui: {
@@ -238,6 +240,9 @@ const {
     treeData,
     treeNodeDict,
     revitData
+  },
+  resources: {
+    response: { resourceItems, project }
   }
 } = useInjectedViewerState()
 

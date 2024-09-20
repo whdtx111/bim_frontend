@@ -2,7 +2,7 @@
  * @description : 
  * @author : Chi11ax
  * @date : 2024-09-19 09:29:19
- * @lastTime : 2024-09-19 11:02:45
+ * @lastTime : 2024-09-20 11:12:55
  * @LastAuthor : Do not edit
  * @文件路径 : /components/viewer/welding-seam-point/index.vue
 -->
@@ -13,7 +13,11 @@
         <div class="label">1</div>
       </div>
     </ElButton>
-    <ElButton @click="getBatchObject">
+    <ElButton
+      v-for="(item, index) in batchObjectList"
+      :key="index"
+      @click="getBatchObject"
+    >
       <div class="border1">
         <div class="label">1</div>
       </div>
@@ -28,7 +32,7 @@ import { PointQuery } from '@speckle/viewer'
 import { round } from 'lodash-es'
 import { Vector3 } from 'three'
 import { BatchObject } from '@speckle/viewer'
-const objectIdList = ref<string[]>(['2cf827cd0e4f1387b342e8798f4df1ec'])
+const objectIdList = ref<string[]>(['16512adad29a90bd52a6f28410b07915'])
 const { instance } = useInjectedViewer()
 const batchObjectList = ref<any[]>([])
 const getBatchObject = () => {
@@ -43,18 +47,19 @@ const getBatchObject = () => {
       rvsNodes.forEach((rvsNode) => {
         const batchObject = instance.getRenderer().getObject(rvsNode)
         console.log(batchObject)
-        if (batchObject) batchObjectList.value.push(batchObject)
+        if (batchObject)
+          batchObjectList.value.push({
+            batchObject,
+            top: 0,
+            left: 0
+          })
       })
     })
   })
 
-  if (batchObjectList && batchObjectList.value.length > 0) {
-    batchObjectList.value.forEach((batchObject: BatchObject) => {
-      const center = batchObject.aabb.getCenter(new Vector3())
-      const screenLoc = calculate(center)
-      console.log(screenLoc)
-    })
-  }
+  //   setInterval(() => {
+  //     updatePoisition()
+  //   }, 10)
 }
 const calculate = (v3: Vector3) => {
   let targetLoc: Nullable<{ x: number; y: number }> = null
@@ -76,6 +81,17 @@ const calculate = (v3: Vector3) => {
   }
   return targetLoc
 }
+const updatePoisition = () => {
+  if (batchObjectList && batchObjectList.value.length > 0) {
+    batchObjectList.value.forEach((item: any) => {
+      const center = item.batchObject.aabb.getCenter(new Vector3())
+      const screenLoc = calculate(center)
+      item.top = screenLoc.y
+      item.left = screenLoc.x
+    })
+    console.log(batchObjectList.value)
+  }
+}
 </script>
 <style>
 .border {
@@ -96,8 +112,8 @@ const calculate = (v3: Vector3) => {
   height: 38px;
   border-radius: 50%;
   position: absolute;
-  top: 514px;
-  left: 876px;
+  top: 300px;
+  left: 300px;
   background-color: #ffffff;
   display: flex;
   align-items: center;
@@ -107,7 +123,6 @@ const calculate = (v3: Vector3) => {
 .label {
   width: 30px;
   height: 30px;
-  /* border: 4px solid #ffffff; */
   background-color: #b1b1b1;
   color: #ffffff;
   text-align: center;
