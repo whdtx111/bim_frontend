@@ -35,7 +35,7 @@
             <template #default="{ node }">
                <span class="custom-tree-node">
                   <span class="label-container">
-                    <span @dblclick="zoomElement(node)">{{ node.data.label }}</span>
+                    <span @click="zoomElement(node)">{{ node.data.label }}</span>
                   </span>
               </span>
             </template>
@@ -62,9 +62,10 @@ const {
   viewer: {instance},
   ui: {
     treeData,
-    treeNodeDict,
-    revitData
   },
+  resources: {
+    response: { resourceItems, project }
+  }
 } = useInjectedViewerState()
 
 const {setSelectionFromObjectIds} = useSelectionUtilities()
@@ -127,13 +128,11 @@ const filterNode = (value: string, data: any) => {
 }
 
 const handleGetNodeAllObjIds = (node: any) => {
-  const {isLeaf, label} = node
+  const {isLeaf, data : {objId}} = node
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   const findAllElementItem = findNodeAll(Array.isArray(node) ? node : [node], (item: any) => item.data.objId)
-  const objIds = isLeaf ? [label] : findAllElementItem.reduce((acc, cur) => {
-    if (cur.label) {
-      acc.push(cur.label)
-    }
+  const objIds = isLeaf ? [objId] : findAllElementItem.reduce((acc, cur) => {
+    acc.push(cur.data.objId)
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return acc
   }, [])
@@ -160,7 +159,7 @@ const handleGetCheckedKeys = (node: any, checked: any) => {
 
 const zoomElement = (node: Node) => {
   if (node.isLeaf) {
-    const projectIds = [node.label]
+    const projectIds = [node.data.objId]
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     setSelectionFromObjectIds(projectIds)
     instance.zoom(projectIds)

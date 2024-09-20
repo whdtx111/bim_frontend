@@ -19,12 +19,17 @@ export const arraysEqual = (arr1: unknown[], arr2: unknown[]) => {
 
 // 判断是否为移动端
 export const isMobileDevice = () => {
-  if (process.server) return 'unknown'
-  const userAgent = window.navigator.userAgent
-  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-    userAgent
-  )
-}
+  if (process.server) return 'unknown';  // 服务端环境直接返回 unknown
+
+  const userAgent = window.navigator.userAgent || '';
+
+  const isMobile = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+
+  // 额外检测是否为 iPad 或者 iPadOS 的情况
+  const isIpad = /iPad/i.test(userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  return isMobile || isIpad ? 'mobile' : 'desktop';
+};
 
 // 公共排序
 export const onSort = (dataKey: string, existsList: any) => {
