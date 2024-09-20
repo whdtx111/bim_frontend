@@ -4,7 +4,6 @@
       v-model:file-list="form.fileList"
       list-type="picture-card"
     >
-      <slot name = "upload"></slot>
       <template #file="{ file ,index}">
         <el-image
           :src="file.url"
