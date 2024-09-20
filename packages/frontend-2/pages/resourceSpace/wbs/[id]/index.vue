@@ -1,8 +1,8 @@
 <template>
   <div class="wbs-content">
     <div class="header">
-      <div class="back" @click="goBack">
-        <ElIcon><Back /></ElIcon>
+      <div class="back">
+        <ElIcon style="font-size: 28px" @click="goBack"><Back /></ElIcon>
         <label>{{ `单位工程名称：${wbsItem.wbsName}` }}</label>
       </div>
       <div class="wbs-detaill">
@@ -602,12 +602,24 @@ const deleteRule = async (row: rule) => {
       label {
         margin-left: 8px;
         font-size: 24px;
+        font-weight: 500;
+        color: #1d2129;
       }
     }
     .wbs-detaill {
       display: flex;
       justify-content: space-between;
       margin: 12px 0;
+
+      .detail {
+        line-height: 22px;
+
+        span {
+          font-size: 14px;
+          font-weight: 500;
+          color: #4e5969;
+        }
+      }
     }
   }
 

@@ -79,7 +79,7 @@ onMounted(() => {
 watch(
   () => route.path,
   (newPath) => {
-    if (newPath.includes('ebs')) {
+    if (newPath.includes('ebs') || newPath.includes('wbs')) {
       activeIndex.value = 'resourceSpace-ebsDict'
     } else if (newPath.includes('property')) {
       activeIndex.value = 'resourceSpace-property'
