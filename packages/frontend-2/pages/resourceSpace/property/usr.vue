@@ -22,7 +22,7 @@
                 :label="tag"
                 :value="tag"
               >
-                <div class="option" style="background: #eaf4ff">
+                <div class="option">
                   <PropertyTag
                     :name="tag"
                     :color="properties.find((p) => p.tag === tag)?.tagColor"
@@ -572,10 +572,6 @@ const handleFilesChange = async (file: any) => {
 }
 </script>
 <style lang="scss" scoped>
-:deep .option {
-  background: #fff !important;
-}
-
 :deep .el-select-dropdown__item.is-hovering {
   background: #fff;
 }

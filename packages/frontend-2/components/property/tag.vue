@@ -1,9 +1,11 @@
 <template>
-  <ClientOnly>
-    <ElTag disable-transitions ref="tag">
-      {{ props.name }}
-    </ElTag>
-  </ClientOnly>
+  <ElTag
+    disable-transitions
+    ref="tag"
+    :style="`background: ${backgroundColor};color: ${rgbFormatColor}`"
+  >
+    {{ props.name }}
+  </ElTag>
 </template>
 
 <script lang="ts" setup>
@@ -30,17 +32,26 @@ const rgbFormatColor = computed(() => {
   return props.color ? hexToRgb(props.color) : ''
 })
 
-onMounted(() => {
-  if (props.color) {
-    const el = tag.value.$el
+const backgroundColor = computed(() => {
+  if (rgbFormatColor.value) {
     const rgb = rgbFormatColor.value.split(')') as Array<string>
     rgb[1] = '.2)'
     const backgroundColor = rgb.join(',')
-    nextTick(() => {
-      el.style.background = backgroundColor
-      el.style.color = rgbFormatColor.value
-    })
+    return backgroundColor
   }
+  return ''
 })
+// onMounted(() => {
+//   if (props.color) {
+//     const el = tag.value.$el
+//     const rgb = rgbFormatColor.value.split(')') as Array<string>
+//     rgb[1] = '.2)'
+//     const backgroundColor = rgb.join(',')
+//     nextTick(() => {
+//       el.style.background = backgroundColor
+//       el.style.color = rgbFormatColor.value
+//     })
+//   }
+// })
 </script>
 <style scoped lang="scss"></style>

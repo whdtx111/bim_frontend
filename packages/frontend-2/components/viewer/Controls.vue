@@ -461,7 +461,6 @@ import {
   latestModelsPaginationQuery,
   latestModelsQuery
 } from '~~/lib/projects/graphql/queries'
-import { ElIcon, ElMessage } from 'element-plus'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 const route = useRoute()
 const props = withDefaults(
