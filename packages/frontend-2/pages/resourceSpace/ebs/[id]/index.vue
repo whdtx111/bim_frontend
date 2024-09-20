@@ -12,9 +12,17 @@
           </span>
         </div>
         <div class="operation" v-if="editMode">
-          <ElButton icon="Document" @click="exportRules" size="default">导出</ElButton>
-          <ElButton icon="Operation" @click="mapping" size="default">
-            字段关系映射
+          <ElButton @click="exportRules" size="default">
+            <template #default>
+              <span class="icon iconfont icon-daoru"></span>
+              <span style="margin-left: 6px">导出</span>
+            </template>
+          </ElButton>
+          <ElButton @click="mapping" size="default">
+            <template #default>
+              <span class="icon iconfont icon-dataflow-03"></span>
+              <span style="margin-left: 6px">字段关系映射</span>
+            </template>
           </ElButton>
           <ElButton icon="Position" @click="publish" type="primary" size="default">
             发布

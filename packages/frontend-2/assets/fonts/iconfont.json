@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "41912396",
+      "name": "导出",
+      "font_class": "daoru",
+      "unicode": "e6bd",
+      "unicode_decimal": 59069
+    },
+    {
+      "icon_id": "41912394",
+      "name": "映射",
+      "font_class": "dataflow-03",
+      "unicode": "e6be",
+      "unicode_decimal": 59070
+    },
+    {
       "icon_id": "41168117",
       "name": "doubt-circle",
       "font_class": "doubt-circle",

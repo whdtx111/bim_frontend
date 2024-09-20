@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 4468658 */
-  src: url('iconfont.woff2?t=1726730826269') format('woff2'),
-       url('iconfont.woff?t=1726730826269') format('woff'),
-       url('iconfont.ttf?t=1726730826269') format('truetype');
+  src: url('iconfont.woff2?t=1726815845599') format('woff2'),
+       url('iconfont.woff?t=1726815845599') format('woff'),
+       url('iconfont.ttf?t=1726815845599') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,14 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-daoru:before {
+  content: "\e6bd";
+}
+
+.icon-dataflow-03:before {
+  content: "\e6be";
 }
 
 .icon-doubt-circle:before {
