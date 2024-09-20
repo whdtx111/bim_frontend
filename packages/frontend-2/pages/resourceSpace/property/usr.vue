@@ -23,7 +23,10 @@
                 :value="tag"
               >
                 <div class="option" style="background: #eaf4ff">
-                  <span style="float: left">{{ tag }}</span>
+                  <PropertyTag
+                    :name="tag"
+                    :color="properties.find((p) => p.tag === tag)?.tagColor"
+                  ></PropertyTag>
                   <span style="float: right">
                     <ElButton
                       icon="Edit"
@@ -216,17 +219,12 @@
         >
           <template #default="scope">
             <template v-for="item in scope.row.tag">
-              <PropertyTag
-                :name="item"
-                :color="properties.find((p) => p.tag === item)?.tagColor"
-              ></PropertyTag>
-              <ElTag
-                disable-transitions
-                v-if="item?.trim().length"
-                :color="properties.find((p) => p.tag === item)?.tagColor"
-              >
-                {{ item }}
-              </ElTag>
+              <span style="padding-right: 8px" v-if="!!item">
+                <PropertyTag
+                  :name="item"
+                  :color="properties.find((p) => p.tag === item)?.tagColor"
+                ></PropertyTag>
+              </span>
             </template>
           </template>
         </ElTableColumn>
@@ -574,14 +572,17 @@ const handleFilesChange = async (file: any) => {
 }
 </script>
 <style lang="scss" scoped>
+:deep .option {
+  background: #fff !important;
+}
+
+:deep .el-select-dropdown__item.is-hovering {
+  background: #fff;
+}
+
 .user-table {
   padding-top: 12px;
   height: 100%;
-
-  :deep .option {
-    display: flex;
-    justify-content: space-between;
-  }
 
   * {
     font-size: 14px;

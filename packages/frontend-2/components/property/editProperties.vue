@@ -196,7 +196,7 @@ const open = async (id?: string) => {
 const targetProperties = ref<Properties>({
   id: '',
   tag: '',
-  tagColor: 'rgb()'
+  tagColor: ''
 })
 
 const getPropertiesDetail = async (id: string) => {

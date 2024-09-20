@@ -1,7 +1,9 @@
 <template>
-  <ElTag disable-transitions ref="tag">
-    {{ props.name }}
-  </ElTag>
+  <ClientOnly>
+    <ElTag disable-transitions ref="tag">
+      {{ props.name }}
+    </ElTag>
+  </ClientOnly>
 </template>
 
 <script lang="ts" setup>
@@ -11,9 +13,34 @@ const props = defineProps<{
   name: string
 }>()
 const tag = ref()
+function hexToRgb(hex: string) {
+  // 去除颜色代码中的 '#' 符号
+  hex = hex.replace('#', '')
+
+  // 将十六进制颜色代码转换为RGB格式
+  const r = parseInt(hex.substring(0, 2), 16)
+  const g = parseInt(hex.substring(2, 4), 16)
+  const b = parseInt(hex.substring(4, 6), 16)
+
+  // 返回RGB格式的颜色字符串
+  return `rgb(${r}, ${g}, ${b})`
+}
+
+const rgbFormatColor = computed(() => {
+  return props.color ? hexToRgb(props.color) : ''
+})
+
 onMounted(() => {
-  const el = tag.value.$el
-  console.log(el)
+  if (props.color) {
+    const el = tag.value.$el
+    const rgb = rgbFormatColor.value.split(')') as Array<string>
+    rgb[1] = '.2)'
+    const backgroundColor = rgb.join(',')
+    nextTick(() => {
+      el.style.background = backgroundColor
+      el.style.color = rgbFormatColor.value
+    })
+  }
 })
 </script>
 <style scoped lang="scss"></style>

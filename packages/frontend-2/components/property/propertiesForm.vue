@@ -14,7 +14,6 @@
             <ElColorPicker
               :predefine="predefineColors"
               v-model="formData.tagColor"
-              color-format="rgb"
               size="default"
             ></ElColorPicker>
           </div>
@@ -48,7 +47,7 @@ const isEdit = computed(() => {
 const visible = ref<boolean>(false)
 const formData = ref<Property>({
   tag: '',
-  tagColor: 'rgb()'
+  tagColor: ''
 })
 const open = () => {
   visible.value = true
@@ -102,7 +101,7 @@ const rules = reactive<FormRules<Property>>({
 
 const resetForm = () => {
   formData.value.tag = ''
-  formData.value.tagColor = 'rgb()'
+  formData.value.tagColor = ''
 }
 
 const close = () => {
