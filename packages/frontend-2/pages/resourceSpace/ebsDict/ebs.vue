@@ -495,7 +495,7 @@ const deleteEbs = async (id: string) => {
       cursor: pointer;
 
       .ebs-icon {
-        font-size: 32px;
+        font-size: 24px;
         color: #d1edc4;
       }
 

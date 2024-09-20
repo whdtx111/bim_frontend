@@ -42,7 +42,11 @@
                 />
               </ElFormItem>
               <ElFormItem label="属性集颜色" prop="tagColor">
-                <ElColorPicker v-model="targetProperties.tagColor" size="default" />
+                <ElColorPicker
+                  v-model="targetProperties.tagColor"
+                  size="default"
+                  color-format="rgb"
+                />
               </ElFormItem>
             </ElForm>
           </div>
@@ -192,7 +196,7 @@ const open = async (id?: string) => {
 const targetProperties = ref<Properties>({
   id: '',
   tag: '',
-  tagColor: ''
+  tagColor: 'rgb()'
 })
 
 const getPropertiesDetail = async (id: string) => {

@@ -136,7 +136,9 @@
             <template #reference>
               <ElButton size="default">
                 <template #default>
-                  <span class="icon iconfont icon-wenjian-daoru"></span>
+                  <svg class="icon svg-icon ebs-icon" aria-hidden="true">
+                    <use xlink:href="#icon-wenjian-daoru"></use>
+                  </svg>
                   <span style="margin-left: 6px">导入</span>
                 </template>
               </ElButton>
@@ -183,15 +185,15 @@
         <ElTableColumn type="selection" width="55" />
         <ElTableColumn label="业务参数组" prop="parameters" width="160"></ElTableColumn>
         <ElTableColumn label="专业分类" prop="type" width="134"></ElTableColumn>
-        <ElTableColumn label="类别映射" prop="category" width="134">
+        <ElTableColumn label="类别映射" prop="category" width="180">
           <!-- <template #default="scope">
             {{ getGroupText(scope.row.category) }}
           </template> -->
         </ElTableColumn>
         <ElTableColumn label="名称" prop="name" width="134"></ElTableColumn>
-        <ElTableColumn label="单位" prop="units" width="134"></ElTableColumn>
-        <ElTableColumn label="LOD" prop="lod" width="134"></ElTableColumn>
-        <ElTableColumn label="版本" prop="version" width="134"></ElTableColumn>
+        <ElTableColumn label="单位" prop="units" width="84"></ElTableColumn>
+        <ElTableColumn label="LOD" prop="lod" width="84"></ElTableColumn>
+        <ElTableColumn label="版本" prop="version" width="84"></ElTableColumn>
         <ElTableColumn label="数据类型" prop="dataType" width="134"></ElTableColumn>
         <ElTableColumn
           label="参数类型"
@@ -207,13 +209,17 @@
         <ElTableColumn
           prop="tag"
           label="属性集"
-          width="100"
+          width="160"
           :filters="propertiesFilters"
           :filter-method="filterTag"
           filter-placement="bottom-end"
         >
           <template #default="scope">
             <template v-for="item in scope.row.tag">
+              <PropertyTag
+                :name="item"
+                :color="properties.find((p) => p.tag === item)?.tagColor"
+              ></PropertyTag>
               <ElTag
                 disable-transitions
                 v-if="item?.trim().length"

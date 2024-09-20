@@ -11,7 +11,12 @@
         </ElFormItem>
         <ElFormItem label="属性集颜色" prop="tagColor">
           <div class="color-picker" style="width: 200px">
-            <ElColorPicker v-model="formData.tagColor" size="default"></ElColorPicker>
+            <ElColorPicker
+              :predefine="predefineColors"
+              v-model="formData.tagColor"
+              color-format="rgb"
+              size="default"
+            ></ElColorPicker>
           </div>
         </ElFormItem>
       </ElForm>
@@ -43,11 +48,28 @@ const isEdit = computed(() => {
 const visible = ref<boolean>(false)
 const formData = ref<Property>({
   tag: '',
-  tagColor: ''
+  tagColor: 'rgb()'
 })
 const open = () => {
   visible.value = true
 }
+
+const predefineColors = ref([
+  '#ff4500',
+  '#ff8c00',
+  '#ffd700',
+  '#90ee90',
+  '#00ced1',
+  '#1e90ff',
+  '#c71585',
+  'rgba(255, 69, 0, 0.68)',
+  'rgb(255, 120, 0)',
+  'hsv(51, 100, 98)',
+  'hsva(120, 40, 94, 0.5)',
+  'hsl(181, 100%, 37%)',
+  'hsla(209, 100%, 56%, 0.73)',
+  '#c7158577'
+])
 
 const rules = reactive<FormRules<Property>>({
   tag: [
@@ -80,7 +102,7 @@ const rules = reactive<FormRules<Property>>({
 
 const resetForm = () => {
   formData.value.tag = ''
-  formData.value.tagColor = ''
+  formData.value.tagColor = 'rgb()'
 }
 
 const close = () => {

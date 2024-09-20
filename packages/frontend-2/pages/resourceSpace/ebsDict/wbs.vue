@@ -566,7 +566,7 @@ const deleteWbs = async (id: string) => {
       cursor: pointer;
 
       .wbs-icon {
-        font-size: 32px;
+        font-size: 24px;
         color: #4080ff;
       }
 
