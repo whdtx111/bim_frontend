@@ -7,7 +7,13 @@
     >
       <ElForm :model="formData" ref="form" :rules="rules">
         <ElFormItem label="属性集名称" prop="tag">
-          <ElInput v-model="formData.tag" size="default" style="width: 200px"></ElInput>
+          <ElInput
+            v-model="formData.tag"
+            size="default"
+            style="width: 200px"
+            :maxlength="10"
+            :minlength="1"
+          ></ElInput>
         </ElFormItem>
         <ElFormItem label="属性集颜色" prop="tagColor">
           <div class="color-picker" style="width: 200px">

@@ -322,7 +322,7 @@
     ></PropertyUploadTxt>
     <PropertyEditProperties
       ref="editPropertiesRef"
-      @closeEditProperties="loadTableData"
+      @closeEditProperties="closeEditProperties"
     ></PropertyEditProperties>
     <PropertyBatchEditParams
       ref="batchEditParamsRef"
@@ -405,6 +405,10 @@ const select: any = computed(() => {
     group: [{ value: 'revit', label: 'Revit' }]
   }
 })
+const closeEditProperties = () => {
+  loadTableData()
+  loadProperties()
+}
 const properties = ref<Array<Properties>>([])
 const catoList = ref<Array<any>>([])
 const currentId = ref<string>('')

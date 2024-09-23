@@ -20,15 +20,28 @@
                 @click="openCreateProperties"
                 size="default"
               />
-              <ElButton type="text" link icon="DeleteFilled" size="default" plain />
             </div>
           </div>
           <div
-            v-for="item in properties"
+            v-for="(item, index) in properties"
             @click="targetProperties = item"
             :class="`item ${targetProperties.id == item.id ? 'on' : ''}`"
           >
             {{ item.tag }}
+            <ElPopconfirm
+              width="220"
+              confirm-button-text="确认"
+              cancel-button-text="取消"
+              icon="InfoFilled"
+              icon-color="#626AEF"
+              title="是否确认删除？"
+              @confirm="deleteProperties(item.id, index)"
+            >
+              >
+              <template #reference>
+                <ElButton primary type="danger" icon="Delete" link></ElButton>
+              </template>
+            </ElPopconfirm>
           </div>
         </div>
         <div class="table-list table">
@@ -39,6 +52,8 @@
                   v-model="targetProperties.tag"
                   style="width: 120px"
                   size="default"
+                  :maxlength="10"
+                  :minlength="1"
                   @blur="($event) => updateTargetProperties('tag', $event)"
                 />
               </ElFormItem>
@@ -47,6 +62,7 @@
                   v-model="targetProperties.tagColor"
                   size="default"
                   color-format="rgb"
+                  @change="($event) => updateTargetProperties('tagColor', $event)"
                 />
               </ElFormItem>
             </ElForm>
@@ -142,7 +158,9 @@ import {
   getBindPropertyWithPropertiesName,
   getAllUsrPropertyList,
   bindPropertiesWithIds,
-  bindPropertiesWithId
+  bindPropertiesWithId,
+  updateProperties,
+  deletePropertiesById
 } from '~~/lib/auth/services/property'
 import '~/assets/css/common.scss'
 import { useAppStore } from '~/lib/core/helpers/pinia'
@@ -150,7 +168,7 @@ import { useAppStore } from '~/lib/core/helpers/pinia'
 interface Properties {
   tag: string
   tagColor: string
-  id?: string
+  id: string
 }
 interface Property {
   Category: string
@@ -234,8 +252,22 @@ const loadTableData = async () => {
 const checkeIsBind = (id: string) => {
   return !!tableData.value.find((item) => item.id === id)
 }
-const updateTargetProperties = (key: 'tag' | 'tagColor', value: string) => {
-  console.log(key, value)
+const updateTargetProperties = async (key: 'tag' | 'tagColor', $event: any) => {
+  const res = await updateProperties(targetProperties.value)
+  if (!res) {
+    if (targetProperties.value.id) {
+      getPropertiesDetail(targetProperties.value.id)
+      loadTableData()
+    }
+  }
+}
+
+const deleteProperties = async (id: string, index: number) => {
+  const res = await deletePropertiesById(id)
+  if (res) {
+    properties.value.splice(index, 1)
+    targetProperties.value = properties.value[0]
+  }
 }
 
 watch(
@@ -248,7 +280,6 @@ watch(
   }
 )
 const tableData = ref<Array<Property>>([])
-const updateProperties = (key: string, value: string) => {}
 const unBindRow = async (id: string) => {
   const res = await unBindPropertiesWithIds(
     [id],
@@ -313,6 +344,8 @@ defineExpose({ open })
     }
 
     .item {
+      display: flex;
+      justify-content: space-between;
       width: 180px;
       height: 42px;
       padding: 10px 16px;

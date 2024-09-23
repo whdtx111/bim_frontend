@@ -142,6 +142,25 @@ export async function getPropertiesDetailById(id: string) {
   }
 }
 
+export async function updateProperties(params: Properties) {
+  try {
+    const url = `/sp/library/updateLibraryTag.do`
+    const res = await fetchService.post<Response<boolean>>(url, params)
+    return res.success ? true : false
+  } catch (err) {
+    return false
+  }
+}
+export async function deletePropertiesById(id: string) {
+  try {
+    const url = `/sp/library/deleteLibraryTag.do?id=${id}`
+    const res = await fetchService.post<Response<boolean>>(url, {})
+    return res.success ? true : false
+  } catch (err) {
+    return false
+  }
+}
+
 export async function getPropertiesDetailByTag(tag: string) {
   const url = `/sp/library/getLibraryTag.do?tag=${tag}`
   const res = await fetchService.get<Response<Properties>>(url)
