@@ -100,7 +100,7 @@
           <template #empty>
             <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
           </template>
-          <ElTableColumn label="单位工程名称" width="360" prop="wbsName">
+          <ElTableColumn label="单位工程名称" prop="wbsName">
             <template #default="scope">
               <div class="wbsName-content" @click="viewRow(scope.row.id)">
                 <svg class="icon svg-icon wbs-icon" aria-hidden="true">
@@ -110,22 +110,22 @@
               </div>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="编码" width="140" prop="wbsCode"></ElTableColumn>
-          <ElTableColumn label="类型" width="140" prop="type">
+          <ElTableColumn label="编码" width="180" prop="wbsCode"></ElTableColumn>
+          <ElTableColumn label="类型" width="180" prop="type">
             <template #default="scope">
               <span>
                 {{ EbsTypeList.find((type) => type.value === scope.row.type)?.label }}
               </span>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="权限" width="140" prop="auth">
+          <ElTableColumn label="权限" width="180" prop="auth">
             <template #default="scope">
               <span>
                 {{ EbsAuthList.find((auth) => auth.value === scope.row.auth)?.label }}
               </span>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="状态" width="140" prop="auth">
+          <ElTableColumn label="状态" width="180" prop="auth">
             <template #default="scope">
               <ElTag :type="scope.row.wbsStatus === 1 ? 'success' : 'info'">
                 {{ scope.row.wbsStatus === 1 ? '已发布' : '未发布' }}
@@ -133,12 +133,12 @@
             </template>
           </ElTableColumn>
           <ElTableColumn label="创建人" width="200" prop="modifyUser"></ElTableColumn>
-          <ElTableColumn label="来源" width="140" prop="source">
+          <ElTableColumn label="来源" width="180" prop="source">
             <template #default="scope">
               <label>{{ scope.row.source === 'user' ? '用户' : 'SmartLink' }}</label>
             </template>
           </ElTableColumn>
-          <ElTableColumn align="right" label="操作">
+          <ElTableColumn width="200" label="操作">
             <template #default="scope">
               <ElButton type="primary" link @click="editRow(scope.row.id)">
                 编辑

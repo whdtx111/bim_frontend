@@ -3,7 +3,7 @@
     <ElDialog
       v-model="dialog.visible"
       v-loading="dialog.loading"
-      title="添加属性"
+      :title="props.id ? '编辑属性' : '添加属性'"
       class="dialog"
       width="710"
       destroy-on-close
@@ -301,8 +301,14 @@ const handleClose = () => {
     ...unref(dialog),
     visible: false
   }
-  handleResetForm()
 }
+
+watch(
+  () => dialog.value.visible,
+  () => {
+    handleResetForm()
+  }
+)
 const handleOpen = async () => {
   dialog.value = {
     ...unref(dialog),

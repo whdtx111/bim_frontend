@@ -177,63 +177,73 @@
       </div>
     </div>
     <div class="table-content table">
-      <ElTable
-        :data="tableData"
-        :max-height="tableHeight"
-        @selection-change="handleSelectionChange"
-      >
-        <template #empty>
-          <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
-        </template>
-        <ElTableColumn type="selection" width="55" />
-        <ElTableColumn label="业务参数组" prop="parameters" width="160"></ElTableColumn>
-        <ElTableColumn label="专业分类" prop="type" width="134"></ElTableColumn>
-        <ElTableColumn label="类别映射" prop="category" width="180">
-          <!-- <template #default="scope">
-            {{ getGroupText(scope.row.category) }}
-          </template> -->
-        </ElTableColumn>
-        <ElTableColumn label="名称" prop="name" width="134"></ElTableColumn>
-        <ElTableColumn label="单位" prop="units" width="84"></ElTableColumn>
-        <ElTableColumn label="LOD" prop="lod" width="84"></ElTableColumn>
-        <ElTableColumn label="版本" prop="version" width="84"></ElTableColumn>
-        <ElTableColumn label="数据类型" prop="dataType" width="134"></ElTableColumn>
-        <ElTableColumn
-          label="参数类型"
-          prop="parameterType"
-          width="134"
-        ></ElTableColumn>
-        <ElTableColumn
-          label="Revit参数组"
-          prop="revitParameters"
-          width="134"
-        ></ElTableColumn>
-        <ElTableColumn label="描述" prop="detail" width="134"></ElTableColumn>
-        <ElTableColumn
-          prop="tag"
-          label="属性集"
-          width="160"
-          :filters="propertiesFilters"
-          :filter-method="filterTag"
-          filter-placement="bottom-end"
-        >
-          <template #default="scope">
-            <template v-for="item in scope.row.tag">
-              <span style="padding-right: 8px" v-if="!!item">
-                <PropertyTag
-                  :name="item"
-                  :color="properties.find((p) => p.tag === item)?.tagColor"
-                ></PropertyTag>
-              </span>
+      <ElAutoResizer>
+        <template #default="{ height, width }">
+          <ElTable
+            :data="tableData"
+            :max-height="height"
+            style="width: 100%"
+            @selection-change="handleSelectionChange"
+          >
+            <template #empty>
+              <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
             </template>
-          </template>
-        </ElTableColumn>
-        <ElTableColumn align="right" label="操作">
-          <template #default="scope">
-            <ElButton type="primary" link @click="editRow(scope.row.id)">编辑</ElButton>
-          </template>
-        </ElTableColumn>
-      </ElTable>
+            <ElTableColumn type="selection" width="55" />
+            <ElTableColumn
+              label="业务参数组"
+              prop="parameters"
+              width="160"
+            ></ElTableColumn>
+            <ElTableColumn label="专业分类" prop="type" width="134"></ElTableColumn>
+            <ElTableColumn label="类别映射" prop="category" width="180">
+              <!-- <template #default="scope">
+                {{ getGroupText(scope.row.category) }}
+              </template> -->
+            </ElTableColumn>
+            <ElTableColumn label="名称" prop="name" width="134"></ElTableColumn>
+            <ElTableColumn label="单位" prop="units" width="84"></ElTableColumn>
+            <ElTableColumn label="LOD" prop="lod" width="84"></ElTableColumn>
+            <ElTableColumn label="版本" prop="version" width="84"></ElTableColumn>
+            <ElTableColumn label="数据类型" prop="dataType" width="134"></ElTableColumn>
+            <ElTableColumn
+              label="参数类型"
+              prop="parameterType"
+              width="134"
+            ></ElTableColumn>
+            <ElTableColumn
+              label="Revit参数组"
+              prop="revitParameters"
+              width="134"
+            ></ElTableColumn>
+            <ElTableColumn label="描述" prop="detail" width="134"></ElTableColumn>
+            <ElTableColumn
+              prop="tag"
+              label="属性集"
+              :filters="propertiesFilters"
+              :filter-method="filterTag"
+              filter-placement="bottom-end"
+            >
+              <template #default="scope">
+                <template v-for="item in scope.row.tag">
+                  <span style="padding-right: 8px" v-if="!!item">
+                    <PropertyTag
+                      :name="item"
+                      :color="properties.find((p) => p.tag === item)?.tagColor"
+                    ></PropertyTag>
+                  </span>
+                </template>
+              </template>
+            </ElTableColumn>
+            <ElTableColumn label="操作" width="120">
+              <template #default="scope">
+                <ElButton type="primary" link @click="editRow(scope.row.id)">
+                  编辑
+                </ElButton>
+              </template>
+            </ElTableColumn>
+          </ElTable>
+        </template>
+      </ElAutoResizer>
     </div>
     <div class="table-footer">
       <div>
