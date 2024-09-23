@@ -110,7 +110,22 @@ watch(()=>model,(data)=>{
   })
 },{immediate :true})
 
+
+// 进入全屏
+const requestFullscreen = (element : any) => {
+  if (element.requestFullscreen) {
+    element.requestFullscreen();
+  } else if (element.mozRequestFullScreen) {
+    element.mozRequestFullScreen();
+  } else if (element.webkitRequestFullscreen) {
+    element.webkitRequestFullscreen();
+  } else if (element.msRequestFullscreen) {
+    element.msRequestFullscreen();
+  }
+}
+
 onMounted(() => {
   navActive.value = 1
+  requestFullscreen(document.documentElement)
 })
 </script>

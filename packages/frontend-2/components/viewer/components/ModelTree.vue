@@ -98,6 +98,9 @@ watch(() => tree.value.label, (val) => {
   treeRef.value?.filter(val)
   handleOpen()
 })
+watch(() => tree.value.status, (val) => {
+  treeRef.value?.filter(val)
+})
 
 const treeList = computed(() => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
@@ -109,7 +112,7 @@ const defaultExpandKeys = computed(() => {
 })
 const defaultCheckedKeys = computed(() => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return unref(treeList).map((item: any) => item.id)
+  return [] //unref(treeList).map((item: any) => item.id)
 })
 
 const handleOpen = () => {
@@ -153,8 +156,8 @@ const handleGetCheckedKeys = (node: any, checked: any) => {
   const {checkedNodes} = checked
   const checkedProjectIds = checkedNodes.filter((item: any) => item.level === "elementId").map((item: any) => item.objId)
 
-  const hideObjetIds = Object.keys(appStore.elementList).filter((projectId: any) => !checkedProjectIds.includes(projectId))
-  hiddenObjectIds.value = hideObjetIds
+  /*const hideObjetIds = Object.keys(appStore.elementList).filter((projectId: any) => !checkedProjectIds.includes(projectId))
+  hiddenObjectIds.value = hideObjetIds*/
 }
 
 const zoomElement = (node: Node) => {
