@@ -153,12 +153,15 @@
       </ClientOnly>
     </div>
     <div class="table-footer">
+      <div>
+        {{ `${pageRange.startIndex}-${pageRange.endIndex}，共${pagination.total}项` }}
+      </div>
       <ElPagination
         v-model:current-page="pagination.currentPage"
         v-model:page-size="pagination.pageSize"
         :page-sizes="pagination.pageSizes"
         size="default"
-        layout="total, sizes, prev, pager, next, jumper"
+        layout="prev, pager, next, sizes"
         :total="pagination.total"
         @size-change="loadTableData"
         @current-change="loadTableData"
@@ -298,6 +301,11 @@ interface filterCondition {
   auth?: string
 }
 
+interface PageRange {
+  startIndex: number
+  endIndex: number
+}
+
 interface EbsItem {
   ebsName: string
   ebsCode: string
@@ -375,6 +383,17 @@ const pagination = ref<Pagination>({
   pageSize: 20,
   pageSizes: [20, 50, 100],
   total: 0
+})
+
+const pageRange = computed<PageRange>(() => {
+  const { pageSize, currentPage } = pagination.value
+  const tableLength = tableData.value.length
+  const startIndex = pageSize * (currentPage - 1) + 1
+  const endIndex = startIndex + tableLength - 1
+  return {
+    startIndex,
+    endIndex
+  }
 })
 watch(
   filterParams,
@@ -509,6 +528,9 @@ const deleteEbs = async (id: string) => {
     position: fixed;
     bottom: 12px;
     height: 32px;
+    display: flex;
+    justify-content: space-between;
+    width: calc(100% - 90px);
   }
 }
 
