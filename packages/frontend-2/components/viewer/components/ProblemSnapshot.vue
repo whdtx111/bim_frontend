@@ -57,12 +57,14 @@
           <el-form-item label="闭合日期">
             <span>{{ form.closeData }}</span>
           </el-form-item>
-          <el-form-item>
+          <el-form-item :class="{'empty-form-item' : form.fileList.length === 0}">
             <template #label>
               <div class="flex items-center gap-2 upload">
                 <span>上传图片</span>
                 <el-upload
-                  action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
+                  action="/wbe/sp/xiasan/uploadFile.do"
+                  accept="image/*"
+                  :data="handleGetUploadData"
                   :show-file-list="false"
                   :on-success="handleFileUploadSuccess"
                 >
@@ -72,7 +74,7 @@
                 </el-upload>
               </div>
             </template>
-            <ViewerComponentsUploadPicture :form="form"></ViewerComponentsUploadPicture>
+            <ViewerComponentsUploadPicture :form="form" @remove-picture = "handleRemovePicture"></ViewerComponentsUploadPicture>
           </el-form-item>
         </template>
 
@@ -99,22 +101,22 @@
               <span v-else>{{ form.problemDescription }}</span>
             </el-form-item>
             <el-form-item label="负责人">
-              <el-select v-if="dialog.isEdit" v-model="form.head" clearable filterable multiple>
-                <el-option v-for="{label,value} in select.head" :key="value" :label="label" :value='value'></el-option>
-              </el-select>
-              <span v-else>{{ handleGetSelectLabelByValue(select.head, form.head, true) }}</span>
+              <el-input v-if="dialog.isEdit" v-model="form.head" clearable></el-input>
+              <span v-else>{{ form.head }}</span>
             </el-form-item>
             <el-form-item label="检查日期">
               <el-date-picker v-if="dialog.isEdit" v-model="form.checkDate" class="!w-full"></el-date-picker>
               <span v-else>{{ form.checkDate }}</span>
             </el-form-item>
           </template>
-          <el-form-item>
+          <el-form-item :class="{'empty-form-item' : form.fileList.length === 0}">
             <template #label>
               <div class="flex items-center gap-2 upload">
                 <span>上传图片</span>
                 <el-upload
-                  action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
+                  action="/wbe/sp/xiasan/uploadFile.do"
+                  accept="image/*"
+                  :data="handleGetUploadData"
                   :show-file-list="false"
                   :on-success="handleFileUploadSuccess"
                 >
@@ -124,11 +126,11 @@
                 </el-upload>
               </div>
             </template>
-            <ViewerComponentsUploadPicture :form="form"></ViewerComponentsUploadPicture>
+            <ViewerComponentsUploadPicture :form="form" @remove-picture = "handleRemovePicture"></ViewerComponentsUploadPicture>
           </el-form-item>
 
           <el-form-item v-if="dialog.isEdit">
-            <el-button type="primary" class="w-full">发布</el-button>
+            <el-button type="primary" class="w-full" @click="handlePublish">发布</el-button>
           </el-form-item>
         </template>
 
@@ -151,20 +153,20 @@
               <el-input v-model="form.problemDescription" type="textarea" :rows="2" clearable></el-input>
             </el-form-item>
             <el-form-item label="负责人">
-              <el-select v-model="form.head" clearable filterable multiple>
-                <el-option v-for="{label,value} in select.head" :key="value" :label="label" :value='value'></el-option>
-              </el-select>
+              <el-input v-if="dialog.isEdit" v-model="form.head" clearable></el-input>
             </el-form-item>
             <el-form-item label="检查日期">
               <el-date-picker v-model="form.checkDate" class="!w-full"></el-date-picker>
             </el-form-item>
           </template>
-          <el-form-item>
+          <el-form-item :class="{'empty-form-item' : form.fileList.length === 0}">
             <template #label>
               <div class="flex items-center gap-2 upload">
                 <span>上传图片</span>
                 <el-upload
-                  action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
+                  action="/wbe/sp/xiasan/uploadFile.do"
+                  accept="image/*"
+                  :data="handleGetUploadData"
                   :show-file-list="false"
                   :on-success="handleFileUploadSuccess"
                 >
@@ -174,11 +176,11 @@
                 </el-upload>
               </div>
             </template>
-            <ViewerComponentsUploadPicture :form="form"></ViewerComponentsUploadPicture>
+            <ViewerComponentsUploadPicture :form="form" @remove-picture = "handleRemovePicture"></ViewerComponentsUploadPicture>
           </el-form-item>
 
           <el-form-item v-if="dialog.isEdit">
-            <el-button type="primary" class="w-full">发布</el-button>
+            <el-button type="primary" class="w-full" @click="handlePublish">发布</el-button>
           </el-form-item>
         </template>
       </section>
@@ -189,10 +191,12 @@
 <script lang="ts" setup>
 import {useAppStore} from "~/lib/core/helpers/pinia";
 import {useActiveUser} from "~/lib/auth/composables/activeUser";
-import {ElTag, ElAvatar, ElDatePicker} from 'element-plus'
-import {cloneDeep} from 'lodash-es'
+import {ElTag, ElAvatar, ElDatePicker,UploadFile,UploadFiles} from 'element-plus'
+import {cloneDeep, isEmpty} from 'lodash-es'
+import {FetchService} from "~/lib/server/fetch/service";
 
 const appStore = useAppStore()
+const fetchService = new FetchService();
 const {activeUser} = useActiveUser()
 
 const dialog = ref({
@@ -204,35 +208,17 @@ const dialog = ref({
 const initForm = {
   checkDate: '2024-08-30',
   closeData: '2024-09-02',
-  fileList: [
-    {
-      name: 'food1.jpeg',
-      url: 'https://fuss10.elemecdn.com/3/63/4e7f3a15429bfda99bce42a18cdd1jpeg.jpeg?imageMogr2/thumbnail/360x360/format/webp/quality/100',
-    },
-    {
-      name: 'food2.jpeg',
-      url: 'https://fuss10.elemecdn.com/3/63/4e7f3a15429bfda99bce42a18cdd1jpeg.jpeg?imageMogr2/thumbnail/360x360/format/webp/quality/100',
-    },
-    {
-      name: 'food3.jpeg',
-      url: 'https://fuss10.elemecdn.com/3/63/4e7f3a15429bfda99bce42a18cdd1jpeg.jpeg?imageMogr2/thumbnail/360x360/format/webp/quality/100',
-    },
-  ],
+  fileList: [],
   checkStatus: '1',
   problemStatus: '1',
-  problemDescription: '焊缝质检不合格，需工人针对性整改',
-  head: ['1', '2'],
+  problemDescription: '',
+  head: '',
 }
 const formRef = ref()
 const form = ref(initForm);
 
 const rules = ref({
-  libId: [
-    {required: true, message: '请选择系统专业参数', trigger: 'change'}
-  ],
-  value: [
-    {required: true, message: '请输入属性值', trigger: 'change'}
-  ]
+
 })
 
 const select: any = ref({
@@ -254,6 +240,51 @@ const handleGetSelectLabelByValue = (selectData: any, value: any, isMulti: boole
   return isMulti ?
     selectData.filter((item: any) => value.includes(item.value)).map((item: any) => item.label).join(',') :
     selectData.find((item: any) => item.value === value)?.label ?? ''
+}
+
+const handleGetUploadData = async () => {
+  const {data: commitId} = await appStore.getResourceId()
+  return {
+    objectId: 'e7877f7d080591bb3a31f925b7ffdd28',
+    branchId: appStore.modelId,
+    streamId: appStore.projectId,
+    commitId,
+    modifyUser: activeUser.value.name
+  }
+}
+
+const handleRemovePicture = async (file) => {
+  const params = {
+    id : file.id
+  }
+  const {success} = await fetchService.bodyPost('/sp/xiasan/deleteFile.do', params) as any
+  if(success) {
+    await handleGetUploadList()
+  }
+}
+
+const handleGetUploadList = async () => {
+  const params = await handleGetUploadData()
+  const {success, data} = await fetchService.get('/sp/xiasan/getXiaSanPicList.do', params) as any
+  if (success) {
+    form.value = {
+      ...unref(form),
+      fileList: data ?? []
+    }
+  }
+}
+
+const handleFileUploadSuccess = (response: any, uploadFile: UploadFile, uploadFiles: UploadFiles) => {
+  if(response.success){
+    handleGetUploadList()
+  }
+}
+
+const handlePublish = async () => {
+  const {head,checkStatus} = unref(form)
+  if(checkStatus === '2' && isEmpty(head)) {  // 状态为不合格
+    return ElMessage.warning('负责人不能为空')
+  }
 }
 
 const previewColor = computed(() => {
@@ -285,10 +316,7 @@ const handleOpen = (row: any) => {
       isEdit: true
     }
   }
-}
-
-const handleFileUploadSuccess = () => {
-
+  handleGetUploadList()
 }
 
 const handleEdit = () => {
@@ -327,6 +355,7 @@ defineExpose({
   margin-top: 80px !important;
   padding: 0 !important;
   min-width: 300px;
+
   .preview {
     height: 96px;
 
@@ -357,6 +386,12 @@ defineExpose({
   .content {
     .el-form-item {
       margin-bottom: 12px;
+      &.empty-form-item{
+        .el-form-item__content{
+          display: flex;
+          justify-content: center;
+        }
+      }
     }
 
     .el-form-item__label {
