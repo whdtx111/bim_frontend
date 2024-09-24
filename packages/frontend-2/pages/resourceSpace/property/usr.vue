@@ -3,12 +3,11 @@
     <div class="table-header">
       <div class="filter-area">
         <ElForm :inline="true" :model="filterParams" class="form-inline" size="default">
-          <ElButton text icon="Filter" @click="loadTableData">筛选</ElButton>
+          <ElButton text icon="Filter">筛选</ElButton>
           <ElDivider direction="vertical"></ElDivider>
           <ElFormItem label="属性集">
             <ElSelect
               v-model="filterParams.tag"
-              @change="loadTableData"
               placeholder="请选择"
               clearable
               multiple
@@ -39,12 +38,7 @@
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="业务参数组">
-            <ElSelect
-              v-model="filterParams.parameters"
-              placeholder="请选择"
-              clearable
-              @change="loadTableData"
-            >
+            <ElSelect v-model="filterParams.parameters" placeholder="请选择" clearable>
               <ElOption
                 v-for="{ value, label } in select.parameters"
                 :key="value"
@@ -54,12 +48,7 @@
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="专业分类">
-            <ElSelect
-              v-model="filterParams.type"
-              placeholder="请选择"
-              clearable
-              @change="loadTableData"
-            >
+            <ElSelect v-model="filterParams.type" placeholder="请选择" clearable>
               <ElOption
                 v-for="{ value, label } in select.type"
                 :key="value"
@@ -69,12 +58,7 @@
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="类别映射">
-            <ElSelect
-              v-model="filterParams.group"
-              placeholder="请选择"
-              clearable
-              @change="loadTableData"
-            >
+            <ElSelect v-model="filterParams.group" placeholder="请选择" clearable>
               <ElOption
                 v-for="{ value, label } in select.group"
                 :key="value"
@@ -91,7 +75,6 @@
           v-model="filterParams.name"
           style="width: 120px"
           size="default"
-          @blur="loadTableData"
         >
           <template #prefix>
             <ElIcon><Search /></ElIcon>
@@ -109,17 +92,11 @@
             icon="InfoFilled"
             icon-color="#626AEF"
             title="是否确认删除？"
-            @confirm="deleteSelection"
+            @confirm="deleteSelected"
           >
             >
             <template #reference>
-              <ElButton
-                icon="Minus"
-                type="danger"
-                size="default"
-                plain
-                @click="deleteSelected"
-              >
+              <ElButton icon="Minus" type="danger" size="default" plain>
                 批量删除
               </ElButton>
             </template>
@@ -132,48 +109,48 @@
           </ElButton>
         </template>
         <template v-else>
-          <ElButton icon="Document" @click="exportTableData" size="default">
-            导出
+          <ElButton @click="exportTableData" size="default">
+            <template #default>
+              <i class="iconfont icon-daoru"></i>
+              <span style="margin-left: 6px">导出</span>
+            </template>
           </ElButton>
-          <ElPopover placement="bottom-start" :width="72" trigger="hover">
-            <template #reference>
-              <ElButton size="default">
+          <ElDropdown>
+            <template #default>
+              <ElButton size="default" style="margin: 0 12px">
                 <template #default>
-                  <svg class="icon svg-icon ebs-icon" aria-hidden="true">
-                    <use xlink:href="#icon-wenjian-daoru"></use>
-                  </svg>
+                  <i class="iconfont icon-wenjian-daoru"></i>
                   <span style="margin-left: 6px">导入</span>
                 </template>
               </ElButton>
             </template>
-            <template #default>
-              <div class="slot-buttons">
-                <ElButton link size="default" @click="uploadVisible = true">
+            <template #dropdown>
+              <ElDropdownMenu>
+                <ElDropdownItem @click="uploadVisible = true">
                   导入Excel文件
-                </ElButton>
-                <ElUpload
-                  action="/wbe/sp/library/uploadrevitParametersByTxt.do"
-                  :limit="1"
-                  accept=".txt,"
-                  :showFileList="false"
-                  v-model:file-list="fileList"
-                  :on-success="openUploadTxt"
-                >
-                  <ElButton link size="default">导入共享参数文件</ElButton>
-                </ElUpload>
-              </div>
+                </ElDropdownItem>
+                <ElDropdownItem>
+                  <template #default>
+                    <ElUpload
+                      action="/wbe/sp/library/uploadrevitParametersByTxt.do"
+                      :limit="1"
+                      accept=".txt,"
+                      :showFileList="false"
+                      v-model:file-list="fileList"
+                      :on-success="openUploadTxt"
+                    >
+                      导入共享参数文件
+                    </ElUpload>
+                  </template>
+                </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </ElPopover>
-
-          <ElButton
-            icon="CirclePlus"
-            type="primary"
-            size="default"
-            @click="newProperty"
-          >
-            新增属性
-          </ElButton>
+          </ElDropdown>
         </template>
+
+        <ElButton icon="CirclePlus" type="primary" size="default" @click="newProperty">
+          新增属性
+        </ElButton>
       </div>
     </div>
     <div class="table-content table">
@@ -189,7 +166,11 @@
               <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
             </template>
             <ElTableColumn type="selection" width="55" />
-            <ElTableColumn label="业务参数组" prop="parameters"></ElTableColumn>
+            <ElTableColumn
+              label="业务参数组"
+              prop="parameters"
+              width="200"
+            ></ElTableColumn>
             <ElTableColumn label="专业分类" prop="type" width="134"></ElTableColumn>
             <ElTableColumn label="类别映射" prop="category" width="180">
               <!-- <template #default="scope">
@@ -201,11 +182,7 @@
             <ElTableColumn label="LOD" prop="lod" width="84"></ElTableColumn>
             <ElTableColumn label="版本" prop="version" width="84"></ElTableColumn>
             <ElTableColumn label="数据类型" prop="dataType" width="134"></ElTableColumn>
-            <ElTableColumn
-              label="参数类型"
-              prop="parameterType"
-              width="134"
-            ></ElTableColumn>
+            <ElTableColumn label="参数类型" prop="parameterType"></ElTableColumn>
             <ElTableColumn
               label="Revit参数组"
               prop="revitParameters"
@@ -344,7 +321,10 @@ import {
   ElTag,
   ElPagination,
   ElEmpty,
-  ElPopconfirm
+  ElPopconfirm,
+  ElDropdownMenu,
+  ElDropdown,
+  ElDropdownItem
 } from 'element-plus'
 import type { UploadInstance } from 'element-plus'
 import { useAppStore } from '~/lib/core/helpers/pinia'
@@ -558,6 +538,14 @@ const filterParams = reactive<FilterCondition>({
   tag: []
 })
 
+watch(
+  filterParams,
+  (newVal) => {
+    loadTableData()
+  },
+  { deep: true }
+)
+
 const exportTableData = async () => {
   const columns = [
     { header: '属性名称', key: 'name' },
@@ -607,6 +595,14 @@ const handleFilesChange = async (file: any) => {
 <style lang="scss" scoped>
 :deep .el-select-dropdown__item.is-hovering {
   background: #fff;
+}
+
+.hover-button {
+  padding: 4px 0;
+  &:hover {
+    background: #499df2 !important;
+    color: #fff;
+  }
 }
 
 .user-table {
