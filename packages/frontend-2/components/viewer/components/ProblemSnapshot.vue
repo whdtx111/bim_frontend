@@ -31,7 +31,7 @@
       size="default"
       :rules="rules"
     >
-      <section class="preview p-3 flex" :style="{'background-color' : previewColor}">
+      <section class="preview p-3 flex" :style="{'background-color' : form.color}">
         <div class="w-[95px] image mr-3">
           <PreviewImage :preview-url="appStore.modelInfo.previewUrl"/>
         </div>
@@ -39,7 +39,7 @@
           <div class="w-full flex justify-between preview-container-top">
             <span class="title">#7焊缝</span>
             <el-tag>
-              <span :style="{color : previewColor}">{{ form.problemLabel }}</span>
+              <span :style="{color : form.color}">{{ form.problemLabel }}</span>
             </el-tag>
           </div>
           <div class="flex items-center preview-container-bottom">
@@ -52,7 +52,7 @@
         <!--        合格-->
         <template v-if="form.problemValue === '1'">
           <el-form-item label="检查日期">
-            <span>{{ form.checkDate }}</span>
+            <span>{{ form.checkTime }}</span>
           </el-form-item>
           <el-form-item label="闭合日期">
             <span>{{ form.closeData }}</span>
@@ -89,24 +89,24 @@
           </el-form-item>
           <template v-if="form.checkStatus === '2'">
             <el-form-item label="问题状态">
-              <el-select v-if="dialog.isEdit" v-model="form.problemStatus" clearable filterable>
-                <el-option v-for="{label,value} in select.problemStatus" :key="value" :label="label"
+              <el-select v-if="dialog.isEdit" v-model="form.taskStatus" clearable filterable>
+                <el-option v-for="{label,value} in select.taskStatus" :key="value" :label="label"
                            :value='value'></el-option>
               </el-select>
-              <span v-else>{{ handleGetSelectLabelByValue(select.problemStatus, form.problemStatus) }}</span>
+              <span v-else>{{ handleGetSelectLabelByValue(select.taskStatus, form.taskStatus) }}</span>
             </el-form-item>
             <el-form-item label="问题描述">
-              <el-input v-if="dialog.isEdit" v-model="form.problemDescription" type="textarea" :rows="2"
+              <el-input v-if="dialog.isEdit" v-model="form.detail" type="textarea" :rows="2"
                         clearable></el-input>
-              <span v-else>{{ form.problemDescription }}</span>
+              <span v-else>{{ form.detail }}</span>
             </el-form-item>
             <el-form-item label="负责人">
-              <el-input v-if="dialog.isEdit" v-model="form.head" clearable></el-input>
-              <span v-else>{{ form.head }}</span>
+              <el-input v-if="dialog.isEdit" v-model="form.checkUser" clearable></el-input>
+              <span v-else>{{ form.checkUser }}</span>
             </el-form-item>
             <el-form-item label="检查日期">
-              <el-date-picker v-if="dialog.isEdit" v-model="form.checkDate" class="!w-full"></el-date-picker>
-              <span v-else>{{ form.checkDate }}</span>
+              <el-date-picker v-if="dialog.isEdit" v-model="form.checkTime" class="!w-full"></el-date-picker>
+              <span v-else>{{ form.checkTime }}</span>
             </el-form-item>
           </template>
           <el-form-item :class="{'empty-form-item' : form.fileList.length === 0}">
@@ -144,19 +144,19 @@
           </el-form-item>
           <template v-if="form.checkStatus === '2'">
             <el-form-item label="问题状态">
-              <el-select v-model="form.problemStatus" clearable filterable>
-                <el-option v-for="{label,value} in select.problemStatus" :key="value" :label="label"
+              <el-select v-model="form.taskStatus" clearable filterable>
+                <el-option v-for="{label,value} in select.taskStatus" :key="value" :label="label"
                            :value='value'></el-option>
               </el-select>
             </el-form-item>
             <el-form-item label="问题描述">
-              <el-input v-model="form.problemDescription" type="textarea" :rows="2" clearable></el-input>
+              <el-input v-model="form.detail" type="textarea" :rows="2" clearable></el-input>
             </el-form-item>
             <el-form-item label="负责人">
-              <el-input v-if="dialog.isEdit" v-model="form.head" clearable></el-input>
+              <el-input v-if="dialog.isEdit" v-model="form.checkUser" clearable></el-input>
             </el-form-item>
             <el-form-item label="检查日期">
-              <el-date-picker v-model="form.checkDate" class="!w-full"></el-date-picker>
+              <el-date-picker v-model="form.checkTime" class="!w-full"></el-date-picker>
             </el-form-item>
           </template>
           <el-form-item :class="{'empty-form-item' : form.fileList.length === 0}">
@@ -206,13 +206,13 @@ const dialog = ref({
 })
 
 const initForm = {
-  checkDate: '2024-08-30',
+  checkTime: '2024-08-30',
   closeData: '2024-09-02',
   fileList: [],
   checkStatus: '1',
-  problemStatus: '1',
-  problemDescription: '',
-  head: '',
+  taskStatus: '1',
+  detail: '',
+  checkUser: '',
 }
 const formRef = ref()
 const form = ref(initForm);
@@ -230,7 +230,7 @@ const select: any = ref({
     {label: '待处理', value: '1'},
     {label: '已处理', value: '2'},
   ],
-  head: [
+  checkUser: [
     {label: '张三', value: '1'},
     {label: '李四', value: '2'},
   ],
@@ -281,24 +281,12 @@ const handleFileUploadSuccess = (response: any, uploadFile: UploadFile, uploadFi
 }
 
 const handlePublish = async () => {
-  const {head,checkStatus} = unref(form)
-  if(checkStatus === '2' && isEmpty(head)) {  // 状态为不合格
+  const {checkUser,checkStatus} = unref(form)
+  if(checkStatus === '2' && isEmpty(checkUser)) {  // 状态为不合格
     return ElMessage.warning('负责人不能为空')
   }
 }
 
-const previewColor = computed(() => {
-  const {problemValue} = unref(form) as any
-  const bgColorMap: any = {
-    1: '#3DE9C0',
-    2: '#F5B13E',
-    3: '#B1B1B1',
-  }
-  if (problemValue) {
-    return bgColorMap[problemValue]
-  }
-  return {}
-})
 const handleOpen = (row: any) => {
   dialog.value = {
     ...unref(dialog),

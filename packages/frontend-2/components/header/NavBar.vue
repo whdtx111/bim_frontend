@@ -26,6 +26,9 @@
         </div>
         <div>
           <div class="flex items-center">
+            <div class = "text-white mr-3" v-if = "isMobileDevice()">
+              <el-icon @click = "toggle"><FullScreen /></el-icon>
+            </div>
             <div class="hidden sm:flex">
               <PortalTarget name="secondary-actions"></PortalTarget>
               <PortalTarget name="primary-actions"></PortalTarget>
@@ -45,13 +48,16 @@
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { topNavigation } from '~~/lib/common/helpers/menu'
 import { isMobileDevice } from '~~/lib/common/helpers/utils'
+import {useFullscreen} from '@vueuse/core'
+
+const { isFullscreen, enter, exit, toggle } = useFullscreen()
 
 const router = useRouter()
 const { activeUser } = useActiveUser()
 const tourState = useTourStageState()
 // const active = ref(3)
 const active = useNavActive();
-console.log(isMobileDevice())
+
 
 if (isMobileDevice()) {
   tourState.value.isMobileDevice = true

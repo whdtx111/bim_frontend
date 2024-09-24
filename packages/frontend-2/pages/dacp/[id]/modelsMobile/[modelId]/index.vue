@@ -5,7 +5,7 @@
       <ClientOnly>
         <!-- Viewer host -->
         <div class="special-gradient absolute w-screen h-screen z-10 overflow-visible">
-          <ViewerBasePad />
+          <ViewerBasePad :weld-checked-data = "weldCheckedData"/>
           <Transition
             enter-from-class="opacity-0"
             enter-active-class="transition duration-1000"
@@ -30,7 +30,7 @@
           enter-from-class="opacity-0"
           enter-active-class="transition duration-1000"
         >
-          <ViewerComponentsModelTree class="z-20" />
+          <ViewerComponentsModelTree class="z-20" @get-weld-checked-data = "handleGetWeldCheckedData"/>
         </Transition>
 
         <!-- Shows up when filters are applied for an easy return to normality -->
@@ -66,6 +66,8 @@ const projectId = computed(() => route.params.id as string)
 const state = useSetupViewer({
   projectId
 })
+
+const weldCheckedData = ref([])
 
 graphql(`
   fragment ModelPageProject on Project {
@@ -111,21 +113,12 @@ watch(()=>model,(data)=>{
 },{immediate :true})
 
 
-// 进入全屏
-const requestFullscreen = (element : any) => {
-  if (element.requestFullscreen) {
-    element.requestFullscreen();
-  } else if (element.mozRequestFullScreen) {
-    element.mozRequestFullScreen();
-  } else if (element.webkitRequestFullscreen) {
-    element.webkitRequestFullscreen();
-  } else if (element.msRequestFullscreen) {
-    element.msRequestFullscreen();
-  }
+const handleGetWeldCheckedData = (weldCheckedData : any) => {
+  console.log('weldCheckedData',weldCheckedData)
+  weldCheckedData.value = weldCheckedData
 }
 
 onMounted(() => {
   navActive.value = 1
-  requestFullscreen(document.documentElement)
 })
 </script>

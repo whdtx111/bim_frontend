@@ -37,6 +37,9 @@
                   <span class="label-container">
                     <span @click="zoomElement(node)">{{ node.data.label }}</span>
                   </span>
+                  <span class="dot-container">
+                    <span class = "w-[6px] h-[6px] rounded-full inline-block" :style = "{'background-color' : bgColorMap[node.data.taskStatus || '3']}"></span>
+                  </span>
               </span>
             </template>
           </ElTreeV2>
@@ -53,6 +56,8 @@ import {useFilterUtilities, useSelectionUtilities} from "~/lib/viewer/composable
 import {useAppStore} from "~/lib/core/helpers/pinia";
 import type Node from "element-plus/es/components/tree/src/model/node";
 import {useInjectedViewerState} from "~/lib/viewer/composables/setup";
+import {FetchService} from "~/lib/server/fetch/service";
+import {em} from "polished";
 
 const {
   filters: {isolatedObjectIds, hiddenObjectIds}
@@ -64,13 +69,16 @@ const {
     treeData,
   },
   resources: {
-    response: { resourceItems, project }
+    response: {resourceItems, project}
   }
 } = useInjectedViewerState()
 
 const {setSelectionFromObjectIds} = useSelectionUtilities()
 
+const emits = defineEmits(['getWeldCheckedData'])
 const appStore = useAppStore()
+const fetchService = new FetchService();
+
 const treeRef = ref()
 const problemSnapshotRef = ref()
 
@@ -93,10 +101,16 @@ const select: any = ref({
   ]
 })
 
+const bgColorMap: any = {
+  1: '#3DE9C0',
+  2: '#F5B13E',
+  3: '#B1B1B1',
+}
+
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
 watch(() => tree.value.label, (val) => {
   treeRef.value?.filter(val)
-  handleOpen()
+ // handleOpen()
 })
 watch(() => tree.value.status, (val) => {
   treeRef.value?.filter(val)
@@ -117,7 +131,7 @@ const defaultCheckedKeys = computed(() => {
 
 const handleOpen = () => {
   problemSnapshotRef.value.handleOpen(
-    {problemLabel: '不合格', problemValue: '2'}
+    {problemLabel: '不合格', problemValue: '2', color: '#F5B13E'}
   )
 }
 const handleFilterChange = () => {
@@ -126,12 +140,16 @@ const handleFilterChange = () => {
 
 const filterNode = (value: string, data: any) => {
   if (!value) return true
+  if(Array.isArray(value)) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return value.length ? value.includes(data.taskStatus) : true
+  }
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return data.label.includes(value)
 }
 
 const handleGetNodeAllObjIds = (node: any) => {
-  const {isLeaf, data : {objId}} = node
+  const {isLeaf, data: {objId}} = node
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   const findAllElementItem = findNodeAll(Array.isArray(node) ? node : [node], (item: any) => item.data.objId)
   const objIds = isLeaf ? [objId] : findAllElementItem.reduce((acc, cur) => {
@@ -154,15 +172,29 @@ const handleCurrentChange = (data: any, node: any) => {
 
 const handleGetCheckedKeys = (node: any, checked: any) => {
   const {checkedNodes} = checked
-  const checkedProjectIds = checkedNodes.filter((item: any) => item.level === "elementId").map((item: any) => item.objId)
+  /*const checkedProjectIds = checkedNodes.filter((item: any) => item.level === "elementId").map((item: any) => item.objId)*/
 
   /*const hideObjetIds = Object.keys(appStore.elementList).filter((projectId: any) => !checkedProjectIds.includes(projectId))
   hiddenObjectIds.value = hideObjetIds*/
+  const {status} = unref(select)
+  const objectProps = checkedNodes.map((checkedNode: any) => {
+    const {id, label, weldNum,taskStatus,checkStatus} = checkedNode
+    return {
+      objectId: id,
+      objectName: label,
+      taskStatus,
+      taskStatusLabel : status.find((statusItem : any) => statusItem.value === taskStatus)?.label,
+      color: bgColorMap[taskStatus],
+      checkStatus,
+      weldNum
+    }
+  })
+  emits('getWeldCheckedData',objectProps)
 }
 
 const zoomElement = (node: Node) => {
   if (node.isLeaf) {
-    const projectIds = [node.data.objId]
+    const projectIds = [node.data.id]
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     setSelectionFromObjectIds(projectIds)
     instance.zoom(projectIds)
@@ -170,10 +202,17 @@ const zoomElement = (node: Node) => {
 }
 
 const handleGetComponentTree = async () => {
-  const data = await appStore.getElementTree() as never
-  tree.value = {
-    ...unref(tree),
-    data
+  const {data: commitId} = await appStore.getResourceId() as any
+  const params = {
+    commitId,
+    streamId: appStore.projectId,
+  }
+  const {code, data} = await fetchService.get('/bff/psql/weldTree', params) as any
+  if (code === 200) {
+    tree.value = {
+      ...unref(tree),
+      data
+    }
   }
 }
 
@@ -225,7 +264,12 @@ onMounted(() => {
     width: 100%;
     display: flex;
     align-items: center;
-    position: relative; /* 添加相对定位 */
+    justify-content: space-between;
+    .dot-container {
+      margin-right: 10%;
+      display: flex;
+      align-items: center;
+    }
   }
 }
 </style>
