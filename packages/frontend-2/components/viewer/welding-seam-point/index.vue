@@ -2,7 +2,7 @@
  * @description : 
  * @author : Chi11ax
  * @date : 2024-09-19 09:29:19
- * @lastTime : 2024-09-20 11:12:55
+ * @lastTime : 2024-09-23 16:46:06
  * @LastAuthor : Do not edit
  * @文件路径 : /components/viewer/welding-seam-point/index.vue
 -->
@@ -18,7 +18,7 @@
       :key="index"
       @click="getBatchObject"
     >
-      <div class="border1">
+      <div class="border1" :style="{ top: item.top + 'px', left: item.left + 'px' }">
         <div class="label">1</div>
       </div>
     </ElButton>
@@ -32,7 +32,9 @@ import { PointQuery } from '@speckle/viewer'
 import { round } from 'lodash-es'
 import { Vector3 } from 'three'
 import { BatchObject } from '@speckle/viewer'
-const objectIdList = ref<string[]>(['16512adad29a90bd52a6f28410b07915'])
+import { InputEvent, UpdateFlags, CameraControllerEvent } from '@speckle/viewer'
+
+const objectIdList = ref<string[]>(['6f95d52bfe90cfc27a0e0af09948c231'])
 const { instance } = useInjectedViewer()
 const batchObjectList = ref<any[]>([])
 const getBatchObject = () => {
@@ -56,10 +58,11 @@ const getBatchObject = () => {
       })
     })
   })
-
-  //   setInterval(() => {
-  //     updatePoisition()
-  //   }, 10)
+  instance.getRenderer().input.on(InputEvent.PointerMove, updatePoisition)
+  //   instance.getRenderer().input.on(InputEvent.KeyUp, updatePoisition)
+  instance
+    .getRenderer()
+    .cameraProvider.on(CameraControllerEvent.FrameUpdate, updatePoisition)
 }
 const calculate = (v3: Vector3) => {
   let targetLoc: Nullable<{ x: number; y: number }> = null
@@ -119,6 +122,7 @@ const updatePoisition = () => {
   align-items: center;
   justify-content: center;
   pointer-events: auto;
+  transform: translate(-50%, -50%);
 }
 .label {
   width: 30px;
