@@ -2,24 +2,21 @@
  * @description : 
  * @author : Chi11ax
  * @date : 2024-09-19 09:29:19
- * @lastTime : 2024-09-23 16:46:06
+ * @lastTime : 2024-09-24 10:29:30
  * @LastAuthor : Do not edit
  * @文件路径 : /components/viewer/welding-seam-point/index.vue
 -->
 <template>
   <div class="w-screen h-screen absolute" style="pointer-events: none">
-    <ElButton @click="getBatchObject">
-      <div class="border">
-        <div class="label">1</div>
-      </div>
-    </ElButton>
     <ElButton
       v-for="(item, index) in batchObjectList"
       :key="index"
-      @click="getBatchObject"
+      @click="() => emit('label-clikc', item.data)"
     >
       <div class="border1" :style="{ top: item.top + 'px', left: item.left + 'px' }">
-        <div class="label">1</div>
+        <div :style="{ backgroundColor: item.color }" class="label">
+          {{ index + 1 }}
+        </div>
       </div>
     </ElButton>
   </div>
@@ -33,13 +30,26 @@ import { round } from 'lodash-es'
 import { Vector3 } from 'three'
 import { BatchObject } from '@speckle/viewer'
 import { InputEvent, UpdateFlags, CameraControllerEvent } from '@speckle/viewer'
+const emit = defineEmits(['label-clikc'])
+const props: any = defineProps({
+  weldCheckedData: {
+    type: Array
+  }
+})
 
-const objectIdList = ref<string[]>(['6f95d52bfe90cfc27a0e0af09948c231'])
+watch(
+  () => props.weldCheckedData,
+  (val) => {
+    getBatchObject()
+  }
+)
+
 const { instance } = useInjectedViewer()
 const batchObjectList = ref<any[]>([])
 const getBatchObject = () => {
-  objectIdList.value.forEach((item) => {
-    const nodes: any[] = instance.getWorldTree().findId(item)
+  batchObjectList.value = []
+  props.weldCheckedData.forEach((item) => {
+    const nodes: any[] = instance.getWorldTree().findId(item.objectId)
     nodes.forEach((node) => {
       const rvsNodes = instance
         .getWorldTree()
@@ -48,22 +58,19 @@ const getBatchObject = () => {
         .map((rvNode) => rvNode.model.renderView)
       rvsNodes.forEach((rvsNode) => {
         const batchObject = instance.getRenderer().getObject(rvsNode)
-        console.log(batchObject)
-        if (batchObject)
+        if (batchObject && !batchObjectList.value.includes(batchObject))
           batchObjectList.value.push({
             batchObject,
             top: 0,
-            left: 0
+            left: 0,
+            color: item.color,
+            data: item
           })
       })
     })
   })
-  instance.getRenderer().input.on(InputEvent.PointerMove, updatePoisition)
-  //   instance.getRenderer().input.on(InputEvent.KeyUp, updatePoisition)
-  instance
-    .getRenderer()
-    .cameraProvider.on(CameraControllerEvent.FrameUpdate, updatePoisition)
 }
+
 const calculate = (v3: Vector3) => {
   let targetLoc: Nullable<{ x: number; y: number }> = null
   const targetProjectionResult = instance.query<PointQuery>({
@@ -92,9 +99,13 @@ const updatePoisition = () => {
       item.top = screenLoc.y
       item.left = screenLoc.x
     })
-    console.log(batchObjectList.value)
   }
 }
+instance.getRenderer().input.on(InputEvent.PointerMove, updatePoisition)
+instance.getRenderer().input.on(InputEvent.KeyUp, updatePoisition)
+instance
+  .getRenderer()
+  .cameraProvider.on(CameraControllerEvent.FrameUpdate, updatePoisition)
 </script>
 <style>
 .border {
@@ -127,7 +138,7 @@ const updatePoisition = () => {
 .label {
   width: 30px;
   height: 30px;
-  background-color: #b1b1b1;
+  /* background-color: #b1b1b1; */
   color: #ffffff;
   text-align: center;
   font-size: 24px;
