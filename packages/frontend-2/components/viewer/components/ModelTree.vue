@@ -38,7 +38,7 @@
                     <span @click="zoomElement(node)">{{ node.data.label }}</span>
                   </span>
                   <span class="dot-container">
-                    <span class = "w-[6px] h-[6px] rounded-full inline-block" :style = "{'background-color' : bgColorMap[node.data.taskStatus || '3']}"></span>
+                    <span class = "w-[6px] h-[6px] rounded-full inline-block" :style = "{'background-color' : bgColorMap[node.data.checkStatus || '3']}"></span>
                   </span>
               </span>
             </template>
@@ -46,7 +46,7 @@
         </template>
       </ElAutoResizer>
     </section>
-    <ViewerComponentsProblemSnapshot ref="problemSnapshotRef"/>
+    <ViewerComponentsProblemSnapshot ref="problemSnapshotRef" @success = "handleSuccess"/>
   </div>
 </template>
 
@@ -110,7 +110,6 @@ const bgColorMap: any = {
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
 watch(() => tree.value.label, (val) => {
   treeRef.value?.filter(val)
-  handleOpen()
 })
 watch(() => tree.value.status, (val) => {
   treeRef.value?.filter(val)
@@ -129,10 +128,8 @@ const defaultCheckedKeys = computed(() => {
   return [] //unref(treeList).map((item: any) => item.id)
 })
 
-const handleOpen = () => {
-  problemSnapshotRef.value.handleOpen(
-    {taskStatusLabel: '不合格', checkStatus: '2', color: '#F5B13E'}
-  )
+const handleOpen = (data : any) => {
+  problemSnapshotRef.value.handleOpen(data)
 }
 const handleFilterChange = () => {
 
@@ -170,22 +167,25 @@ const handleCurrentChange = (data: any, node: any) => {
   setSelectionFromObjectIds(projectIds)*/
 }
 
-const handleGetCheckedKeys = (node: any, checked: any) => {
-  const {checkedNodes} = checked
+const handleGetWeldCheckedData = (checkedNodes : any) => {
   const {status} = unref(select)
   const objectProps = checkedNodes.map((checkedNode: any) => {
-    const {id, label, weldNum,taskStatus,checkStatus} = checkedNode
+    const {id, label, weldNum,checkStatus} = checkedNode
     return {
       objectId: id,
       objectName: label,
-      checkStatus,
-      checkStatusLabel : status.find((statusItem : any) => statusItem.value === taskStatus)?.label,
-      color: bgColorMap[taskStatus],
-      taskStatus,
+      problemStatus : checkStatus,
+      problemStatusLabel : status.find((statusItem : any) => statusItem.value === checkStatus)?.label,
+      color: bgColorMap[checkStatus],
       weldNum
     }
   })
   emits('getWeldCheckedData',objectProps)
+}
+
+const handleGetCheckedKeys = (node: any, checked: any) => {
+  const {checkedNodes} = checked
+  handleGetWeldCheckedData(checkedNodes)
 }
 
 const zoomElement = (node: Node) => {
@@ -212,8 +212,20 @@ const handleGetComponentTree = async () => {
   }
 }
 
+const handleSuccess = async () => {
+  await handleGetComponentTree()
+  await nextTick(() => {
+    handleGetWeldCheckedData(treeRef.value.getCheckedNodes())
+  })
+
+}
+
 onMounted(() => {
   handleGetComponentTree()
+})
+
+defineExpose({
+  handleOpen
 })
 
 </script>
