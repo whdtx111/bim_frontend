@@ -39,7 +39,7 @@
           <div class="w-full flex justify-between preview-container-top">
             <span class="title">#7焊缝</span>
             <el-tag>
-              <span :style="{color : form.color}">{{ form.problemLabel }}</span>
+              <span :style="{color : form.color}">{{ form.taskStatusLabel }}</span>
             </el-tag>
           </div>
           <div class="flex items-center preview-container-bottom">
@@ -50,7 +50,7 @@
       </section>
       <section class="content p-3">
         <!--        合格-->
-        <template v-if="form.problemValue === '1'">
+        <template v-if="form.taskStatus === '1'">
           <el-form-item label="检查日期">
             <span>{{ form.checkTime }}</span>
           </el-form-item>
@@ -79,7 +79,7 @@
         </template>
 
         <!--        不合格-->
-        <template v-if="form.problemValue === '2'">
+        <template v-if="form.taskStatus === '2'">
           <el-form-item label="检查状态">
             <el-radio-group v-if="dialog.isEdit" v-model="form.checkStatus">
               <el-radio v-for="{label,value} in select.checkStatus" :key="value" :label="label"
@@ -135,7 +135,7 @@
         </template>
 
         <!--        待检查-->
-        <template v-if="form.problemValue === '3'">
+        <template v-if="form.taskStatus === '3'">
           <el-form-item label="检查状态">
             <el-radio-group v-model="form.checkStatus">
               <el-radio v-for="{label,value} in select.checkStatus" :key="value" :label="label"
@@ -297,7 +297,7 @@ const handleOpen = (row: any) => {
     ...unref(form),
     ...(row ?? {})
   }
-  if (row.problemValue === '3') {      //待检查
+  if (row.taskStatus === '3') {      //待检查
     dialog.value = {
       ...unref(dialog),
       visible: true,
