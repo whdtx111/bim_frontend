@@ -113,9 +113,9 @@ watch(()=>model,(data)=>{
 },{immediate :true})
 
 
-const handleGetWeldCheckedData = (weldCheckedData : any) => {
-  console.log('weldCheckedData',weldCheckedData)
-  weldCheckedData.value = weldCheckedData
+const handleGetWeldCheckedData = (data : any) => {
+  console.log('weldCheckedData',data)
+  weldCheckedData.value = data
 }
 
 onMounted(() => {

@@ -110,7 +110,7 @@ const bgColorMap: any = {
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
 watch(() => tree.value.label, (val) => {
   treeRef.value?.filter(val)
- // handleOpen()
+  handleOpen()
 })
 watch(() => tree.value.status, (val) => {
   treeRef.value?.filter(val)
@@ -131,7 +131,7 @@ const defaultCheckedKeys = computed(() => {
 
 const handleOpen = () => {
   problemSnapshotRef.value.handleOpen(
-    {problemLabel: '不合格', problemValue: '2', color: '#F5B13E'}
+    {taskStatusLabel: '不合格', checkStatus: '2', color: '#F5B13E'}
   )
 }
 const handleFilterChange = () => {
@@ -166,26 +166,22 @@ const handleCurrentChange = (data: any, node: any) => {
     ...unref(tree),
     currentNode: data
   }
-  const projectIds = handleGetNodeAllObjIds(node)
-  setSelectionFromObjectIds(projectIds)
+  /*const projectIds = handleGetNodeAllObjIds(node)
+  setSelectionFromObjectIds(projectIds)*/
 }
 
 const handleGetCheckedKeys = (node: any, checked: any) => {
   const {checkedNodes} = checked
-  /*const checkedProjectIds = checkedNodes.filter((item: any) => item.level === "elementId").map((item: any) => item.objId)*/
-
-  /*const hideObjetIds = Object.keys(appStore.elementList).filter((projectId: any) => !checkedProjectIds.includes(projectId))
-  hiddenObjectIds.value = hideObjetIds*/
   const {status} = unref(select)
   const objectProps = checkedNodes.map((checkedNode: any) => {
     const {id, label, weldNum,taskStatus,checkStatus} = checkedNode
     return {
       objectId: id,
       objectName: label,
-      taskStatus,
-      taskStatusLabel : status.find((statusItem : any) => statusItem.value === taskStatus)?.label,
-      color: bgColorMap[taskStatus],
       checkStatus,
+      checkStatusLabel : status.find((statusItem : any) => statusItem.value === taskStatus)?.label,
+      color: bgColorMap[taskStatus],
+      taskStatus,
       weldNum
     }
   })
