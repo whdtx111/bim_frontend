@@ -1,5 +1,5 @@
 <!--
- * @description : 
+ * @description :
  * @author : Chi11ax
  * @date : 2024-09-19 09:29:19
  * @lastTime : 2024-09-24 10:29:30
@@ -11,7 +11,7 @@
     <ElButton
       v-for="(item, index) in batchObjectList"
       :key="index"
-      @click="() => emit('label-clikc', item.data)"
+      @click="() => emit('label-click', item.data)"
     >
       <div class="border1" :style="{ top: item.top + 'px', left: item.left + 'px' }">
         <div :style="{ backgroundColor: item.color }" class="label">
@@ -30,7 +30,7 @@ import { round } from 'lodash-es'
 import { Vector3 } from 'three'
 import { BatchObject } from '@speckle/viewer'
 import { InputEvent, UpdateFlags, CameraControllerEvent } from '@speckle/viewer'
-const emit = defineEmits(['label-clikc'])
+const emit = defineEmits(['label-click'])
 const props: any = defineProps({
   weldCheckedData: {
     type: Array

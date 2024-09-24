@@ -5,7 +5,7 @@
       <ClientOnly>
         <!-- Viewer host -->
         <div class="special-gradient absolute w-screen h-screen z-10 overflow-visible">
-          <ViewerBasePad :weld-checked-data = "weldCheckedData"/>
+          <ViewerBasePad :weld-checked-data = "weldCheckedData" @label-click = "handleLabelClick"/>
           <Transition
             enter-from-class="opacity-0"
             enter-active-class="transition duration-1000"
@@ -30,7 +30,7 @@
           enter-from-class="opacity-0"
           enter-active-class="transition duration-1000"
         >
-          <ViewerComponentsModelTree class="z-20" @get-weld-checked-data = "handleGetWeldCheckedData"/>
+          <ViewerComponentsModelTree ref = "modelTreeRef" class="z-20" @get-weld-checked-data = "handleGetWeldCheckedData"/>
         </Transition>
 
         <!-- Shows up when filters are applied for an easy return to normality -->
@@ -67,6 +67,7 @@ const state = useSetupViewer({
   projectId
 })
 
+const modelTreeRef = ref()
 const weldCheckedData = ref([])
 
 graphql(`
@@ -114,8 +115,11 @@ watch(()=>model,(data)=>{
 
 
 const handleGetWeldCheckedData = (data : any) => {
-  console.log('weldCheckedData',data)
   weldCheckedData.value = data
+}
+
+const handleLabelClick = (data : any) => {
+  modelTreeRef.value.handleOpen(data)
 }
 
 onMounted(() => {
