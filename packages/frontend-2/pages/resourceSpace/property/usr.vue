@@ -189,11 +189,7 @@
               <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
             </template>
             <ElTableColumn type="selection" width="55" />
-            <ElTableColumn
-              label="业务参数组"
-              prop="parameters"
-              width="160"
-            ></ElTableColumn>
+            <ElTableColumn label="业务参数组" prop="parameters"></ElTableColumn>
             <ElTableColumn label="专业分类" prop="type" width="134"></ElTableColumn>
             <ElTableColumn label="类别映射" prop="category" width="180">
               <!-- <template #default="scope">
@@ -222,6 +218,7 @@
               :filters="propertiesFilters"
               :filter-method="filterTag"
               filter-placement="bottom-end"
+              width="200"
             >
               <template #default="scope">
                 <template v-for="item in scope.row.tag">
@@ -234,7 +231,7 @@
                 </template>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="操作" width="120">
+            <ElTableColumn label="操作" width="60" fixed="right">
               <template #default="scope">
                 <ElButton type="primary" link @click="editRow(scope.row.id)">
                   编辑
