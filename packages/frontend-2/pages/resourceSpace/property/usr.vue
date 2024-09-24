@@ -173,11 +173,15 @@
             ></ElTableColumn>
             <ElTableColumn label="专业分类" prop="type" width="134"></ElTableColumn>
             <ElTableColumn label="类别映射" prop="category" width="180">
-              <!-- <template #default="scope">
-                {{ getGroupText(scope.row.category) }}
-              </template> -->
+              <template #default="scope">
+                <LongTextToolTip :text="scope.row.category" :length="18" />
+              </template>
             </ElTableColumn>
-            <ElTableColumn label="名称" prop="name" width="134"></ElTableColumn>
+            <ElTableColumn label="名称" prop="name" width="134">
+              <template #default="scope">
+                <LongTextToolTip :text="scope.row.name" :length="10" />
+              </template>
+            </ElTableColumn>
             <ElTableColumn label="单位" prop="units" width="84"></ElTableColumn>
             <ElTableColumn label="LOD" prop="lod" width="84"></ElTableColumn>
             <ElTableColumn label="版本" prop="version" width="84"></ElTableColumn>
@@ -198,14 +202,11 @@
               width="200"
             >
               <template #default="scope">
-                <template v-for="item in scope.row.tag">
-                  <span style="padding-right: 8px" v-if="!!item">
-                    <PropertyTag
-                      :name="item"
-                      :color="properties.find((p) => p.tag === item)?.tagColor"
-                    ></PropertyTag>
-                  </span>
-                </template>
+                <PropertyTableTags
+                  :tags="scope.row.tag"
+                  :length="1"
+                  :properties="properties"
+                ></PropertyTableTags>
               </template>
             </ElTableColumn>
             <ElTableColumn label="操作" width="60" fixed="right">
