@@ -26,7 +26,7 @@
         </div>
         <div>
           <div class="flex items-center">
-            <div class = "text-white mr-3" v-if = "false">
+            <div class = "text-white mr-3" v-if = "isMobileDevice()">
               <el-icon @click = "toggle"><FullScreen /></el-icon>
             </div>
             <div class="hidden sm:flex">
