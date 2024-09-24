@@ -89,7 +89,7 @@
         <ElInput
           placeholder="搜索名称"
           v-model="filterParams.name"
-          style="width: 200px"
+          style="width: 120px"
           size="default"
           @blur="loadTableData"
         >
@@ -635,7 +635,7 @@ const handleFilesChange = async (file: any) => {
         }
 
         .el-select {
-          --el-select-width: 134px;
+          --el-select-width: 120px;
         }
 
         .el-form-item {

@@ -83,7 +83,7 @@
                 placeholder="选择参数类型"
                 clearable
                 filterable
-                :disabled="Boolean(!props.parameterTypeEnable || props.id)"
+                :disabled="parameterTypeDisable"
               >
                 <ElOption
                   v-for="{ value, label } in select.parameterType"
@@ -238,6 +238,10 @@ const props = defineProps<{
 //   }
 // )
 
+const parameterTypeDisable = computed(() => {
+  return Boolean(!props.parameterTypeEnable || props.id)
+})
+
 const emits = defineEmits(['success'])
 const fetchService = new FetchService()
 
@@ -337,7 +341,7 @@ const handleResetForm = () => {
 const handleSetForm = () => {
   form.value = {
     ...unref(form),
-    parameterType: '系统专业参数',
+    parameterType: parameterTypeDisable.value ? '系统专业参数' : '',
     parameterTypeDisabled: true
   }
 }

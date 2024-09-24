@@ -46,7 +46,7 @@
         </div>
         <div class="table-list table">
           <div class="properties-detail">
-            <ElForm v-model="targetProperties" :inline="true">
+            <ElForm v-model="targetProperties" :inline="true" size="default">
               <ElFormItem label="属性集名称" prop="tag">
                 <ElInput
                   v-model="targetProperties.tag"
@@ -97,7 +97,7 @@
         <div class="user-property-table table">
           <h3 style="margin-left: 12px">用户字典</h3>
           <div style="display: flex; flex-direction: row-reverse; padding-right: 12px">
-            <ElFormItem label="参数组">
+            <ElFormItem label="参数组" size="default">
               <ElSelect
                 size="default"
                 v-model="parameterGroupKeyword"

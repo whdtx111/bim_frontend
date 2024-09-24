@@ -116,7 +116,7 @@ const changePath = async (key: { index: string }) => {
   }
 
   .page-content {
-    flex-grow: 1;
+    width: calc(100% - 64px);
     height: 100%;
   }
 
