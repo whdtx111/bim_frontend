@@ -94,7 +94,13 @@
               <ElInput v-model="scope.row.detail" size="default"></ElInput>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="Revit参数组" width="110" prop="revitParameters">
+          <ElTableColumn width="110" prop="revitParameters">
+            <template #header>
+              <div>
+                Revit参数组
+                <span style="color: red">*</span>
+              </div>
+            </template>
             <template #default="scope">
               <ElSelect
                 size="default"
@@ -113,6 +119,12 @@
             </template>
           </ElTableColumn>
           <ElTableColumn label="单位" width="110" prop="units">
+            <template #header>
+              <div>
+                单位
+                <span style="color: red">*</span>
+              </div>
+            </template>
             <template #default="scope">
               <ElSelect
                 size="default"
@@ -166,7 +178,33 @@
               </ElSelect>
             </template>
           </ElTableColumn>
-          <ElTableColumn align="right" label="操作">
+          <ElTableColumn label="category" width="160" prop="category">
+            <template #header>
+              <div>
+                Category
+                <span style="color: red">*</span>
+              </div>
+            </template>
+            <template #default="scope">
+              <ElSelect
+                v-model="scope.row.category"
+                multiple
+                size="default"
+                collapse-tags
+                collapse-tags-tooltip
+                :max-collapse-tags="1"
+              >
+                <ElOption
+                  v-for="{ nameCh, nameEn } in categoryList"
+                  :value="nameEn"
+                  :label="nameCh"
+                  clearable
+                  filterable
+                ></ElOption>
+              </ElSelect>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn fixed="right" label="操作" width="60">
             <template #default="scope">
               <ElButton
                 primary
@@ -204,11 +242,14 @@ import {
   ElInput,
   ElTable,
   ElTableColumn,
-  UploadInstance
+  UploadInstance,
+  ElBadge
 } from 'element-plus'
 import { InfoFilled, Search } from '@element-plus/icons-vue'
 import { addProperties } from '~~/lib/auth/services/property'
 import { exportExcel } from '~~/components/Mine/excel'
+import { getCatorogyList } from '~~/lib/auth/services/ebs'
+import type { EbsItem, Category } from '~~/lib/auth/services/ebs'
 
 const appStore = useAppStore()
 const tipVisible = ref<boolean>(true)
@@ -217,6 +258,7 @@ const keyword = ref<string>('')
 const tableData = ref<Array<any>>([])
 const batchEditParamsRef = ref()
 const { activeUser } = useActiveUser()
+const categoryList = ref<Array<Category>>([])
 
 const upload = ref<UploadInstance>()
 const exportData = async () => {
@@ -236,6 +278,11 @@ const exportData = async () => {
   document.body.removeChild(aLink)
   URL.revokeObjectURL(url)
 }
+
+onMounted(async () => {
+  const data = await getCatorogyList()
+  categoryList.value = data
+})
 
 const select: any = computed(() => {
   return {
@@ -264,6 +311,17 @@ const open = (data: Array<any>) => {
       ...other
     } = item
     return {
+      name: '',
+      units: '',
+      detail: '',
+      dataType: '',
+      type: '',
+      parameterType: '',
+      lod: '',
+      parameters: '',
+      revitParameters: '',
+      group: 'revit',
+      groupSearch: '',
       ...other,
       dataType: dataTypeMap[datatype.toLowerCase()]
     }
@@ -330,10 +388,22 @@ const emit = defineEmits<{
 }>()
 
 const submit = async () => {
+  const valid = tableData.value.every((item) => {
+    return item.revitParameters && item.units && item.category
+  })
+  if (!valid) {
+    ElMessage({
+      type: 'error',
+      message: '至少需要【revit参数组】【单位】【Category】信息!'
+    })
+    return
+  }
   const arr = tableData.value.map((item) => {
     handleAddEnValues('dataType', item)
     handleAddEnValues('revitParameters', item)
+    const { category } = item
     item.modifyUser = activeUser.value.name
+    item.category = category.join(',')
     return item
   })
   const res = await addProperties(arr)

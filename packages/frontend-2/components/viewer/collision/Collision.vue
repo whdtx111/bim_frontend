@@ -14,53 +14,56 @@
       @tab-click="tabClick"
     >
       <ElTabPane label="碰撞检测" name="first">
-        <div class="form-con">
-          <div class="title">
-            <ElIcon :size="20" class="left">
-              <Filter />
-            </ElIcon>
-            <div>结果列表</div>
-          </div>
-          <ElForm style="max-width: 600px" label-width="auto" class="demo-ruleForm">
-            <ElFormItem label="模型选择">
-              <ElSelect v-model="modeSelectedValue" multiple placeholder="模型">
-                <ElOption
-                  v-for="item in modelSelects"
-                  :key="item.model.id"
-                  :label="item.model.name"
-                  :value="item.model.id"
-                />
-              </ElSelect>
-            </ElFormItem>
-            <ElFormItem label="类型选择">
-              <ElSelect
-                ref="selectRef"
-                v-model="typeSelectedValue"
-                multiple
-                placeholder="Category"
-              >
-                <ElOption
-                  v-for="[ttname, ids] in name_objid"
-                  :key="ids"
-                  :label="ttname"
-                  :value="ttname"
-                />
-              </ElSelect>
-            </ElFormItem>
-          </ElForm>
-          <div class="title">
-            <ElIcon :size="20" class="left">
-              <List />
-            </ElIcon>
-            <div>碰撞结果</div>
+        <div class="tab-content">
+          <div class="form-con">
+            <div class="title">
+              <ElIcon :size="20" class="left">
+                <Filter />
+              </ElIcon>
+              <div>结果列表</div>
+            </div>
+            <ElForm style="max-width: 600px" label-width="auto" class="demo-ruleForm">
+              <ElFormItem label="模型选择">
+                <ElSelect v-model="modeSelectedValue" multiple placeholder="模型">
+                  <ElOption
+                    v-for="item in modelSelects"
+                    :key="item.model.id"
+                    :label="item.model.name"
+                    :value="item.model.id"
+                  />
+                </ElSelect>
+              </ElFormItem>
+              <ElFormItem label="类型选择">
+                <ElSelect
+                  ref="selectRef"
+                  v-model="typeSelectedValue"
+                  multiple
+                  placeholder="Category"
+                >
+                  <ElOption
+                    v-for="[ttname, ids] in name_objid"
+                    :key="ids"
+                    :label="ttname"
+                    :value="ttname"
+                  />
+                </ElSelect>
+              </ElFormItem>
+            </ElForm>
+            <div class="title">
+              <ElIcon :size="20" class="left">
+                <List />
+              </ElIcon>
+              <div>碰撞结果</div>
+            </div>
           </div>
         </div>
-        <div class="flex flex-col px-1">
+        <div class="table-container">
           <ElTable
             :data="tableData"
             style="width: 100%"
             empty-text="暂无数据"
             size="small"
+            :height="tableHeight"
             :show-overflow-tooltip="true"
             highlight-current-row
             @current-change="handleCurrentChange"
@@ -70,7 +73,7 @@
             <ElTableColumn prop="cid" label="冲突ID" show-overflow-tooltip />
           </ElTable>
         </div>
-        <div style="display: flex; gap: 8px" class="collbutton">
+        <div style="gap: 8px" class="collbutton">
           <ElButton @click="recordCollision">生成问题</ElButton>
           <ElButton type="primary" @click="getCollision">开始检测</ElButton>
         </div>
@@ -161,6 +164,16 @@ instance.requestRender()
 const rootNodes = worldTree.findAll((node: TreeNode) => {
   return node.model.id === 'ROOT'
 })
+
+// 方法
+const tableHeight = ref('400px')
+const calculateTableHeight = () => {
+  const tabContent = document.querySelector('.tab-content')
+  const formHeight = document.querySelector('.form-con').offsetHeight
+  const buttonHeight = document.querySelector('.collbutton').offsetHeight
+  const availableHeight = tabContent.clientHeight - formHeight - buttonHeight - 20 // 20px for margins
+  tableHeight.value = `${Math.max(availableHeight, 100)}px` // 确保最小高度为100px
+}
 
 const name_objid = new Map()
 
@@ -372,7 +385,8 @@ const handleCreate = () => {
   }
 }
 .form-con {
-  padding: 15px 20px 0px;
+  padding: 0 15px 5px;
+  flex-shrink: 0; /* 防止表单内容被压缩 */
 }
 .title {
   display: flex;
@@ -389,11 +403,33 @@ const handleCreate = () => {
   padding-left: 15px;
   padding-right: 15px;
 }
-.collbutton {
-  padding: 7px 16px 7px 107px;
-}
 
 .my-tabs > .el-tabs__header {
   padding: 12px;
+}
+
+.collision-detection-tab {
+  height: 100%; /* 确保标签页占满整个高度 */
+}
+
+.tab-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.table-container {
+  flex-grow: 1;
+  padding: 0px 5px 0 15px;
+  overflow-y: auto;
+  min-height: 100px; /* 设置最小高度以确保表格始终可见 */
+}
+
+.collbutton {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 10px 20px;
+  flex-shrink: 0; /* 防止按钮被压缩 */
 }
 </style>

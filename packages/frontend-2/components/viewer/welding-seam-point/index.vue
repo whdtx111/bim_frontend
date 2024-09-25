@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-09-19 09:29:19
- * @lastTime : 2024-09-24 10:29:30
+ * @lastTime : 2024-09-25 16:38:30
  * @LastAuthor : Do not edit
  * @文件路径 : /components/viewer/welding-seam-point/index.vue
 -->
@@ -13,9 +13,9 @@
       :key="index"
       @click="() => emit('label-click', item.data)"
     >
-      <div class="border1" :style="{ top: item.top + 'px', left: item.left + 'px' }">
+      <div class="border" :style="{ top: item.top + 'px', left: item.left + 'px' }">
         <div :style="{ backgroundColor: item.color }" class="label">
-          {{ index + 1 }}
+          {{ item.data.objectName }}
         </div>
       </div>
     </div>
@@ -49,6 +49,8 @@ const batchObjectList = ref<any[]>([])
 const getBatchObject = () => {
   batchObjectList.value = []
   props.weldCheckedData.forEach((item) => {
+    console.log(item)
+
     const nodes: any[] = instance.getWorldTree().findId(item.objectId)
     nodes.forEach((node) => {
       const rvsNodes = instance
@@ -109,22 +111,8 @@ instance
 </script>
 <style>
 .border {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  position: absolute;
-  top: 200px;
-  left: 200px;
-  background-color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: auto;
-}
-.border1 {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
+  padding: 2px;
+  border-radius: 6px;
   position: absolute;
   top: 300px;
   left: 300px;
@@ -136,13 +124,13 @@ instance
   transform: translate(-50%, -50%);
 }
 .label {
-  width: 30px;
-  height: 30px;
+  padding: 4px;
+
   /* background-color: #b1b1b1; */
   color: #ffffff;
   text-align: center;
-  font-size: 24px;
-  line-height: 30px;
-  border-radius: 50%;
+  font-size: 13px;
+  line-height: 22px;
+  border-radius: 4px;
 }
 </style>

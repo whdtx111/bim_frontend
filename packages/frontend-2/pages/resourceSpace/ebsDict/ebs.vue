@@ -81,7 +81,7 @@
           <template #empty>
             <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
           </template>
-          <ElTableColumn label="单位工程名称" prop="ebsName">
+          <ElTableColumn label="单位工程名称" prop="ebsName" width="300">
             <template #default="scope">
               <div class="ebsName-content" @click="viewRow(scope.row.id)">
                 <svg class="icon svg-icon ebs-icon" aria-hidden="true">
@@ -92,7 +92,7 @@
             </template>
           </ElTableColumn>
           <ElTableColumn label="编码" width="180" prop="ebsCode"></ElTableColumn>
-          <ElTableColumn label="类型" width="180" prop="type">
+          <ElTableColumn label="类型" prop="type">
             <template #default="scope">
               <span>
                 {{ EbsTypeList.find((type) => type.value === scope.row.type)?.label }}
