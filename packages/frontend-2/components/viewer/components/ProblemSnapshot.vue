@@ -310,7 +310,7 @@ const handleOpen = async (row: any) => {
     ...unref(form),
     ...(row ?? {})
   }
-  if (row.taskStatus === '3') {      //待检查
+  if (row.problemStatus === '3') {      //待检查
     dialog.value = {
       ...unref(dialog),
       visible: true,
@@ -380,7 +380,6 @@ defineExpose({
 <style lang="scss">
 .problem-snapshot {
   margin-left: 20px !important;
-  margin-top: 80px !important;
   padding: 0 !important;
   min-width: 300px;
 
@@ -413,7 +412,7 @@ defineExpose({
 
   .content {
     .el-form-item {
-      margin-bottom: 12px;
+      margin-bottom: 6px;
       &.empty-form-item{
         .el-form-item__content{
           display: flex;
