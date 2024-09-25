@@ -311,6 +311,17 @@ const open = (data: Array<any>) => {
       ...other
     } = item
     return {
+      name: '',
+      units: '',
+      detail: '',
+      dataType: '',
+      type: '',
+      parameterType: '',
+      lod: '',
+      parameters: '',
+      revitParameters: '',
+      group: 'revit',
+      groupSearch: '',
       ...other,
       dataType: dataTypeMap[datatype.toLowerCase()]
     }
