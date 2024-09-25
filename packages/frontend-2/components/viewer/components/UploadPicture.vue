@@ -42,8 +42,19 @@ const props: any = defineProps({
 
 
 const handleRemove = (file: UploadFile, index: number) => {
-  props?.form.fileList.splice(index,1)
-  emits('remove-picture',file)
+  ElMessageBox.confirm(
+    '确认删除图片？删除后，所有协同人员无法查看此图片',
+    '确认删除',
+    {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'warning',
+      buttonSize : 'default'
+    }).then(() => {
+    props?.form.fileList.splice(index, 1)
+    emits('remove-picture', file)
+  })
+
 }
 </script>
 
