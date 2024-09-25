@@ -282,7 +282,7 @@ defineExpose({
   }
 
   &-tree {
-    height: calc(100vh - 188px);
+    height: calc(100vh - 214px);
 
     .check-all {
       padding-left: 24px;
