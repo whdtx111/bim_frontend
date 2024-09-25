@@ -24,7 +24,7 @@
       </template>
       <slot name="upload"></slot>
     </el-upload>
-    <el-empty v-else description="暂无照片" :image-size="60" class="!p-4"></el-empty>
+    <el-empty v-else description="暂无照片" :image-size="60" class="!p-2"></el-empty>
   </el-scrollbar>
 </template>
 
@@ -91,10 +91,11 @@ const handleRemove = (file: UploadFile, index: number) => {
       color: #fff;
       height: 24px;
     }
-
-    /*.el-upload-list__item-status-label{
-      display: none;
-    }*/
+  }
+}
+:deep .el-empty{
+  &__description{
+    margin-top: 0.5rem;
   }
 }
 </style>

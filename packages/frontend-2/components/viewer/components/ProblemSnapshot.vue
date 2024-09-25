@@ -44,9 +44,12 @@
                 <span :style="{color : form.color}">{{ form.problemStatusLabel }}</span>
               </el-tag>
             </div>
-            <div class="flex items-center preview-container-bottom">
-              <el-avatar :src="activeUser.avatar" :size="24"></el-avatar>
-              <span class="pl-2 name">{{ activeUser.name }}</span>
+            <div class="flex items-center justify-between preview-container-bottom">
+              <span class = "flex items-center">
+                <el-avatar :src="activeUser.avatar" :size="24"></el-avatar>
+                <span class="pl-2 name">{{ activeUser.name }}</span>
+              </span>
+              <span class = "name" v-if = "['1','2'].includes(form.problemStatus)">{{handleGetLastTimeStr(form.closeTime)}}</span>
             </div>
           </div>
         </section>
@@ -61,26 +64,30 @@
               </el-radio-group>
               <span v-else>{{ form.problemStatusLabel }}</span>
             </el-form-item>
-            <el-form-item label="问题状态">
-              <el-select v-if="dialog.isEdit" v-model="form.taskStatus" clearable filterable>
-                <el-option v-for="{label,value} in select.taskStatus" :key="value" :label="label"
-                           :value='value'></el-option>
-              </el-select>
-              <span v-else>{{ handleGetSelectLabelByValue(select.taskStatus, form.taskStatus) }}</span>
-            </el-form-item>
-            <el-form-item label="问题描述">
-              <el-input v-if="dialog.isEdit" v-model="form.detail" type="textarea" :rows="2"
-                        clearable></el-input>
-              <span v-else>{{ form.detail }}</span>
-            </el-form-item>
-            <el-form-item label="负责人">
-              <el-input v-if="dialog.isEdit" v-model="form.checkUser" clearable></el-input>
-              <span v-else>{{ form.checkUser }}</span>
-            </el-form-item>
-            <el-form-item label="检查日期">
-              <el-date-picker v-if="dialog.isEdit" v-model="form.checkTime" class="!w-full" value-format="YYYY-MM-DD"></el-date-picker>
-              <span v-else>{{ form.checkTime }}</span>
-            </el-form-item>
+            <!--不合格-->
+            <template v-if = "form.checkStatus === '2'">
+              <el-form-item label="问题状态">
+                <el-select v-if="dialog.isEdit" v-model="form.taskStatus" clearable filterable>
+                  <el-option v-for="{label,value} in select.taskStatus" :key="value" :label="label"
+                             :value='value'></el-option>
+                </el-select>
+                <span v-else>{{ handleGetSelectLabelByValue(select.taskStatus, form.taskStatus) }}</span>
+              </el-form-item>
+              <el-form-item label="问题描述">
+                <el-input v-if="dialog.isEdit" v-model="form.detail" type="textarea" :rows="2"
+                          clearable></el-input>
+                <span v-else>{{ form.detail }}</span>
+              </el-form-item>
+              <el-form-item label="负责人">
+                <el-input v-if="dialog.isEdit" v-model="form.checkUser" clearable></el-input>
+                <span v-else>{{ form.checkUser }}</span>
+              </el-form-item>
+              <el-form-item label="检查日期">
+                <el-date-picker v-if="dialog.isEdit" v-model="form.checkTime" class="!w-full" value-format="YYYY-MM-DD"></el-date-picker>
+                <span v-else>{{ form.checkTime }}</span>
+              </el-form-item>
+            </template>
+
             <el-form-item label="闭合日期" v-if = "form.problemStatus === '1'">
               <span>{{ form.closeTime }}</span>
             </el-form-item>
@@ -170,6 +177,10 @@ import {useActiveUser} from "~/lib/auth/composables/activeUser";
 import {ElTag, ElAvatar, ElDatePicker,UploadFile,UploadFiles} from 'element-plus'
 import {cloneDeep, isEmpty} from 'lodash-es'
 import {FetchService} from "~/lib/server/fetch/service";
+import dayjs from "dayjs";
+import 'dayjs/locale/zh-cn';
+import relativeTime from 'dayjs/plugin/relativeTime';
+dayjs.extend(relativeTime); // 相对时间
 
 const emits = defineEmits(['success'])
 const appStore = useAppStore()
@@ -215,6 +226,13 @@ const select: any = ref({
     {label: '李四', value: '2'},
   ],
 })
+
+const handleGetLastTimeStr = (time: string) => {
+  if (time) {
+    return dayjs(new Date(time)).fromNow().replace(' ', '');
+  }
+  return dayjs(new Date()).format('YYYY-MM-DD HH:mm');
+}
 
 const handleGetSelectLabelByValue = (selectData: any, value: any, isMulti: boolean = false) => {
   return isMulti ?
