@@ -438,7 +438,6 @@ const loadProperties = async () => {
   properties.value = res
 }
 const filterTag = (value: string, row: UserProperty) => {
-  debugger
   return row.tag.includes(value)
 }
 const uploadVisible = ref<boolean>(false)
