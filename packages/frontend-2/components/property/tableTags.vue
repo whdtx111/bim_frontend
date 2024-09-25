@@ -16,7 +16,17 @@
         ></PropertyTag>
       </span>
     </template>
-    <ElTooltip :content="validTags.slice(props.length, validTags.length).join()">
+    <ElTooltip effect="light">
+      <template #content>
+        <template v-for="item in validTags.slice(props.length, validTags.length)">
+          <span style="padding-right: 8px" v-if="!!item">
+            <PropertyTag
+              :name="item"
+              :color="props.properties.find((p) => p.tag === item)?.tagColor"
+            ></PropertyTag>
+          </span>
+        </template>
+      </template>
       <ElTag type="info">{{ `+${validTags.length - props.length}` }}</ElTag>
     </ElTooltip>
   </template>

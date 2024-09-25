@@ -192,7 +192,11 @@
               prop="revitParameters"
               width="134"
             ></ElTableColumn>
-            <ElTableColumn label="描述" prop="detail" width="134"></ElTableColumn>
+            <ElTableColumn label="描述" prop="detail" width="134">
+              <template #default="scope">
+                <LongTextToolTip :text="scope.row.detail" :length="7" />
+              </template>
+            </ElTableColumn>
             <ElTableColumn
               prop="tag"
               label="属性集"
