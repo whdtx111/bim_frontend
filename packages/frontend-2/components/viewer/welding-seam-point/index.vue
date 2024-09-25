@@ -8,7 +8,7 @@
 -->
 <template>
   <div class="w-screen h-screen absolute" style="pointer-events: none">
-    <ElButton
+    <div
       v-for="(item, index) in batchObjectList"
       :key="index"
       @click="() => emit('label-click', item.data)"
@@ -18,7 +18,7 @@
           {{ index + 1 }}
         </div>
       </div>
-    </ElButton>
+    </div>
   </div>
 </template>
 

@@ -18,6 +18,7 @@
     <section class="model-list-tree">
       <ElAutoResizer>
         <template #default="{ height }">
+          <ElCheckbox v-model="tree.checkAll" class="check-all" @change="handleCheckedChange(false)">取消全选</ElCheckbox>
           <ElTreeV2
             ref="treeRef"
             :data="tree.data"
@@ -38,7 +39,8 @@
                     <span @click="zoomElement(node)">{{ node.data.label }}</span>
                   </span>
                   <span class="dot-container">
-                    <span class = "w-[6px] h-[6px] rounded-full inline-block" :style = "{'background-color' : bgColorMap[node.data.checkStatus || '3']}"></span>
+                    <span class="w-[6px] h-[6px] rounded-full inline-block"
+                          :style="{'background-color' : bgColorMap[node.data.checkStatus || '3']}"></span>
                   </span>
               </span>
             </template>
@@ -46,7 +48,7 @@
         </template>
       </ElAutoResizer>
     </section>
-    <ViewerComponentsProblemSnapshot ref="problemSnapshotRef" @success = "handleSuccess"/>
+    <ViewerComponentsProblemSnapshot ref="problemSnapshotRef" @success="handleSuccess"/>
   </div>
 </template>
 
@@ -88,6 +90,7 @@ const tree = ref({
     label: 'label',
     value: 'id'
   },
+  checkAll: false,
   label: '',
   status: [],
   currentNode: {},
@@ -110,6 +113,9 @@ const bgColorMap: any = {
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
 watch(() => tree.value.label, (val) => {
   treeRef.value?.filter(val)
+  nextTick(() => {
+    console.log('treeRef.value.getCheckedNodes()', treeRef.value.getCheckedNodes())
+  })
 })
 watch(() => tree.value.status, (val) => {
   treeRef.value?.filter(val)
@@ -125,10 +131,13 @@ const defaultExpandKeys = computed(() => {
 })
 const defaultCheckedKeys = computed(() => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return [] //unref(treeList).map((item: any) => item.id)
+  return [] // unref(treeList).map((item: any) => item.id)
 })
 
-const handleOpen = (data : any) => {
+const handleOpen = (data: any) => {
+  const projectIds = [data.objectId]
+  setSelectionFromObjectIds(projectIds)
+  instance.zoom(projectIds)
   problemSnapshotRef.value.handleOpen(data)
 }
 const handleFilterChange = () => {
@@ -137,9 +146,9 @@ const handleFilterChange = () => {
 
 const filterNode = (value: string, data: any) => {
   if (!value) return true
-  if(Array.isArray(value)) {
+  if (Array.isArray(value)) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return value.length ? value.includes(data.taskStatus) : true
+    return value.length ? value.includes(data.checkStatus) : true
   }
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return data.label.includes(value)
@@ -167,24 +176,32 @@ const handleCurrentChange = (data: any, node: any) => {
   setSelectionFromObjectIds(projectIds)*/
 }
 
-const handleGetWeldCheckedData = (checkedNodes : any) => {
+const handleGetWeldCheckedData = (checkedNodes: any) => {
   const {status} = unref(select)
   const objectProps = checkedNodes.map((checkedNode: any) => {
-    const {id, label, weldNum,checkStatus} = checkedNode
+    const {id, label, weldNum, checkStatus} = checkedNode
     return {
       objectId: id,
       objectName: label,
-      problemStatus : checkStatus,
-      problemStatusLabel : status.find((statusItem : any) => statusItem.value === checkStatus)?.label,
+      problemStatus: checkStatus,
+      problemStatusLabel: status.find((statusItem: any) => statusItem.value === checkStatus)?.label,
       color: bgColorMap[checkStatus],
       weldNum
     }
   })
-  emits('getWeldCheckedData',objectProps)
+  emits('getWeldCheckedData', objectProps)
 }
 
-const handleGetCheckedKeys = (node: any, checked: any) => {
-  const {checkedNodes} = checked
+const handleCheckedChange = (checked: boolean) => {
+  const checkedKeys = unref(tree).data.map((item: any) => item.id)
+  treeRef.value.setCheckedKeys(checked ? checkedKeys : [])
+  nextTick(() => {
+    handleGetCheckedKeys()
+  })
+}
+
+const handleGetCheckedKeys = () => {
+  const checkedNodes = treeRef.value.getCheckedNodes()
   handleGetWeldCheckedData(checkedNodes)
 }
 
@@ -266,6 +283,10 @@ defineExpose({
 
   &-tree {
     height: calc(100vh - 188px);
+
+    .check-all {
+      padding-left: 24px;
+    }
   }
 
   .custom-tree-node {
@@ -273,6 +294,7 @@ defineExpose({
     display: flex;
     align-items: center;
     justify-content: space-between;
+
     .dot-container {
       margin-right: 10%;
       display: flex;
