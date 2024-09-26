@@ -18,7 +18,8 @@
     <section class="model-list-tree">
       <ElAutoResizer>
         <template #default="{ height }">
-          <ElCheckbox v-model="tree.checkAll" class="check-all" @change="handleCheckedChange(false)">取消全选</ElCheckbox>
+          <ElButton type = "text" @click="handleCheckedChange(false)" class = "check-all">取消全选</ElButton>
+<!--          <ElCheckbox v-model="tree.checkAll" class="check-all" @change="handleCheckedChange(false)">取消全选</ElCheckbox>-->
           <ElTreeV2
             ref="treeRef"
             :data="tree.data"
@@ -282,7 +283,7 @@ defineExpose({
   }
 
   &-tree {
-    height: calc(100vh - 188px);
+    height: calc(100vh - 214px);
 
     .check-all {
       padding-left: 24px;
