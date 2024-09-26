@@ -476,11 +476,6 @@ const loadTableData = async (flag?: boolean) => {
 const EditProperties = (id?: string) => {
   editPropertiesRef.value.open(id)
 }
-const tableHeight = computed(() => {
-  const contentH = document.documentElement.clientHeight
-  return `${contentH - 222}`
-  // return '670'
-})
 
 const createProperties = () => {
   propertiesForm.value.open()
@@ -517,16 +512,6 @@ onMounted(() => {
   loadRevitGroup()
   loadProperties()
 })
-
-const getGroupText = (str: string) => {
-  // const arr = str.split(',')
-  // return arr
-  //   .map((a) => {
-  //     const matchCato = catoList.value.find((item) => item.nameEn === a)
-  //     return matchCato.nameCh
-  //   })
-  //   .join(',')
-}
 
 const loadRevitGroup = async () => {
   const list = await getCatorogyList()
