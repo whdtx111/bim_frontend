@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-09-19 09:29:19
- * @lastTime : 2024-09-25 16:38:30
+ * @lastTime : 2024-09-25 17:02:49
  * @LastAuthor : Do not edit
  * @文件路径 : /components/viewer/welding-seam-point/index.vue
 -->
@@ -29,7 +29,7 @@ import { PointQuery } from '@speckle/viewer'
 import { round } from 'lodash-es'
 import { Vector3 } from 'three'
 import { BatchObject } from '@speckle/viewer'
-import { InputEvent, UpdateFlags, CameraControllerEvent } from '@speckle/viewer'
+import { InputEvent, CameraControllerEvent } from '@speckle/viewer'
 const emit = defineEmits(['label-click'])
 const props: any = defineProps({
   weldCheckedData: {
