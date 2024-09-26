@@ -49,7 +49,6 @@
         <ScissorsIcon class="h-5 w-5" />
       </ViewerControlsButtonToggle>
 
-
       <!-- 移动 -->
       <ViewerControlsButtonToggle
         v-tippy="movingBoxShortcut"
@@ -72,9 +71,8 @@
         />
       </ViewerControlsButtonToggle>
 
-
       <!-- 装箱 -->
-      <ViewerControlsButtonToggle
+      <!-- <ViewerControlsButtonToggle
         v-tippy="rectPackShortcut"
         flat
         secondary
@@ -91,15 +89,15 @@
           src="~~/assets/images/model/pack2.svg"
           alt="Projection"
         />
-      </ViewerControlsButtonToggle>
+      </ViewerControlsButtonToggle> -->
 
       <!-- Views -->
       <ViewerViewsMenu v-tippy="'摄像机'" />
 
       <!-- Settings -->
-      <ViewerSettingsMenu v-tippy="'设置'" />
+      <!-- <ViewerSettingsMenu v-tippy="'设置'" /> -->
       <!-- 开启/关闭评论 -->
-      <div
+      <!-- <div
         class="w-10 h-10 flex items-center justify-center rounded-full mr-2 cursor-pointer bg-blue-500"
         @click="setReview"
       >
@@ -109,17 +107,21 @@
         <ElIcon v-show="tourStage.isReview" color="#ffffff">
           <CloseBold />
         </ElIcon>
-      </div>
+      </div> -->
     </ViewerControlsButtonGroup>
   </div>
 </template>
 
 <script lang="ts" setup>
-import {ArrowsPointingOutIcon, ScissorsIcon} from "@heroicons/vue/24/outline";
-import {getKeyboardShortcutTitle, ModifierKeys, onKeyboardShortcut} from "@speckle/ui-components";
-import {useCameraUtilities, useSectionBoxUtilities} from "~/lib/viewer/composables/ui";
-import {useMixpanel} from "~/lib/core/composables/mp";
-import {useInjectedViewerState} from "~/lib/viewer/composables/setup";
+import { ArrowsPointingOutIcon, ScissorsIcon } from '@heroicons/vue/24/outline'
+import {
+  getKeyboardShortcutTitle,
+  ModifierKeys,
+  onKeyboardShortcut
+} from '@speckle/ui-components'
+import { useCameraUtilities, useSectionBoxUtilities } from '~/lib/viewer/composables/ui'
+import { useMixpanel } from '~/lib/core/composables/mp'
+import { useInjectedViewerState } from '~/lib/viewer/composables/setup'
 
 const {
   zoomExtentsOrSelection,
@@ -211,12 +213,11 @@ const sectionBoxClick = () => {
 const setReview = () => {
   tourStage.value.isReview = !tourStage.value.isReview
 }
-
 </script>
 
 <style scoped lang="scss">
-  .control-button{
-    bottom: 2%;
-    left: 50%;
-  }
+.control-button {
+  bottom: 2%;
+  left: 50%;
+}
 </style>
