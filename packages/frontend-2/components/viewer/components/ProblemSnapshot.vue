@@ -102,6 +102,7 @@
                     accept="image/*"
                     :data="handleGetUploadData"
                     :show-file-list="false"
+                    :on-progress = "handleFileUploadProgress"
                     :on-success="handleFileUploadSuccess"
                   >
                     <ElIcon class="cursor-pointer">
@@ -153,6 +154,7 @@
                     accept="image/*"
                     :data="handleGetUploadData"
                     :show-file-list="false"
+                    :on-progress = "handleFileUploadProgress"
                     :on-success="handleFileUploadSuccess"
                   >
                     <ElIcon class="cursor-pointer">
@@ -274,10 +276,24 @@ const handleGetUploadList = async () => {
     }
     const params = await handleGetUploadData()
     const {success, data} = await fetchService.get('/sp/xiasan/getXiaSanPicList.do', params) as any
+
+    let fileList = data
+    const {
+      public: { apiOrigin, IS_SSL }
+    } = useRuntimeConfig()
+
+    if(IS_SSL){
+      fileList = data.map((item:any) => {
+        const origin = new URL(item.url).origin;
+        debugger;
+        item.url.replace(origin,apiOrigin)
+        return item
+      })
+    }
     if (success) {
       form.value = {
         ...unref(form),
-        fileList: data ?? []
+        fileList
       }
     }
   } finally {
@@ -288,10 +304,24 @@ const handleGetUploadList = async () => {
   }
 }
 
+const handleFileUploadProgress = () => {
+  dialog.value = {
+    ...unref(dialog),
+    loading : true
+  }
+}
+
 const handleFileUploadSuccess = (response: any, uploadFile: UploadFile, uploadFiles: UploadFiles) => {
-  if (response.success) {
-    ElMessage.success('上传成功')
-    handleGetUploadList()
+  try {
+    if (response.success) {
+      ElMessage.success('上传成功')
+      handleGetUploadList()
+    }
+  }finally {
+    dialog.value = {
+      ...unref(dialog),
+      loading : false
+    }
   }
 }
 
