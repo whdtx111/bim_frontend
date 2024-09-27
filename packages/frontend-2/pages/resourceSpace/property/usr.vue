@@ -221,7 +221,6 @@
                 <ElPopconfirm
                   width="220"
                   confirm-button-text="确认"
-                  v-if="scope.row.source === 'user'"
                   cancel-button-text="取消"
                   icon="InfoFilled"
                   icon-color="#626AEF"
@@ -468,8 +467,11 @@ const uploadExcel = () => {
 }
 const addPropertyDialogRef = ref()
 const newProperty = () => {
-  addPropertyDialogRef.value.handleOpen()
-  addPropertyDialogRef.value.handleSetForm()
+  currentId.value = ''
+  nextTick(() => {
+    addPropertyDialogRef.value.handleOpen()
+    addPropertyDialogRef.value.handleSetForm()
+  })
 }
 const loadTableData = async (flag?: boolean) => {
   const params: any = {}
@@ -582,8 +584,10 @@ const exportTableData = async () => {
 }
 const editRow = (id: string) => {
   currentId.value = id
-  addPropertyDialogRef.value.handleOpen()
-  addPropertyDialogRef.value.handleSetForm()
+  nextTick(() => {
+    addPropertyDialogRef.value.handleOpen()
+    addPropertyDialogRef.value.handleSetForm()
+  })
 }
 const handleFilesChange = async (file: any) => {
   const formData = new FormData()

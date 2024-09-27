@@ -1,15 +1,11 @@
 <template>
   <ElDialog v-model="visible" width="1200" title="导入共享参数文件" class="dialog">
     <div class="page-content">
-      <div class="tips" v-if="tipVisible">
-        <label>
-          <ElIcon class="icon">
-            <InfoFilled />
-          </ElIcon>
-          完善信息后导入属性字典，至少需要【revit参数组】【单位】【Category】信息，属性才可用
-        </label>
-        <ElButton @click="tipVisible = false" type="text" icon="Close"></ElButton>
-      </div>
+      <ElAlert
+        title="完善信息后导入属性字典，至少需要【revit参数组】【单位】【Category】信息，属性才可用"
+        type="info"
+        show-icon
+      />
       <div class="operation">
         <div class="left">
           <ElButton

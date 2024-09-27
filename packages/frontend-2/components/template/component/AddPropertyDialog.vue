@@ -344,6 +344,7 @@ const handleSetForm = () => {
     parameterType: parameterTypeDisable.value ? '系统专业参数' : '',
     parameterTypeDisabled: true
   }
+  checkbox.value.checked = []
 }
 
 const handleConfirm = async () => {
