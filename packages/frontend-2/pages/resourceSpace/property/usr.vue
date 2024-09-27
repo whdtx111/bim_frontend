@@ -213,11 +213,26 @@
                 ></PropertyTableTags>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="操作" width="60" fixed="right">
+            <ElTableColumn label="操作" width="110" fixed="right">
               <template #default="scope">
                 <ElButton type="primary" link @click="editRow(scope.row.id)">
                   编辑
                 </ElButton>
+                <ElPopconfirm
+                  width="220"
+                  confirm-button-text="确认"
+                  v-if="scope.row.source === 'user'"
+                  cancel-button-text="取消"
+                  icon="InfoFilled"
+                  icon-color="#626AEF"
+                  title="是否确认删除？"
+                  @confirm="deleteRow(scope.row.id)"
+                >
+                  >
+                  <template #reference>
+                    <ElButton type="danger" link>删除</ElButton>
+                  </template>
+                </ElPopconfirm>
               </template>
             </ElTableColumn>
           </ElTable>
@@ -415,6 +430,13 @@ const propertiesFilters = computed(() => {
 const deleteSelected = async () => {
   const ids = selectionRows.value.map((item) => item.id)
   const res = await deleteProperties(ids)
+  if (res) {
+    loadTableData()
+  }
+}
+
+const deleteRow = async (id: string) => {
+  const res = await deleteProperties([id])
   if (res) {
     loadTableData()
   }
