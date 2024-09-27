@@ -2,7 +2,6 @@
   <client-only>
     <el-dialog
       v-model="dialog.visible"
-      v-loading = "dialog.loading"
       class="problem-snapshot dialog"
       width="25%"
       append-to-body
@@ -26,6 +25,7 @@
         </div>
       </template>
       <el-form
+        v-loading="dialog.loading"
         ref="formRef"
         :model="form"
         class="w-full"
@@ -39,17 +39,18 @@
           </div>
           <div class="flex flex-1 flex-col justify-between preview-container">
             <div class="w-full flex justify-between preview-container-top">
-              <span class="title">{{form.objectName}}</span>
+              <span class="title">{{ form.objectName }}</span>
               <el-tag>
                 <span :style="{color : form.color}">{{ form.problemStatusLabel }}</span>
               </el-tag>
             </div>
             <div class="flex items-center justify-between preview-container-bottom">
-              <span class = "flex items-center">
+              <span class="flex items-center">
                 <el-avatar :src="activeUser.avatar" :size="24"></el-avatar>
                 <span class="pl-2 name">{{ activeUser.name }}</span>
               </span>
-              <span class = "name" v-if = "['1','2'].includes(form.problemStatus)">{{handleGetLastTimeStr(form.closeTime)}}</span>
+              <span class="name"
+                    v-if="['1','2'].includes(form.problemStatus)">{{ handleGetLastTimeStr(form.closeTime) }}</span>
             </div>
           </div>
         </section>
@@ -65,7 +66,7 @@
               <span v-else>{{ form.problemStatusLabel }}</span>
             </el-form-item>
             <!--不合格-->
-            <template v-if = "form.checkStatus === '2'">
+            <template v-if="form.checkStatus === '2'">
               <el-form-item label="问题状态">
                 <el-select v-if="dialog.isEdit" v-model="form.taskStatus" clearable filterable>
                   <el-option v-for="{label,value} in select.taskStatus" :key="value" :label="label"
@@ -83,12 +84,13 @@
                 <span v-else>{{ form.checkUser }}</span>
               </el-form-item>
               <el-form-item label="检查日期">
-                <el-date-picker v-if="dialog.isEdit" v-model="form.checkTime" class="!w-full" value-format="YYYY-MM-DD"></el-date-picker>
+                <el-date-picker v-if="dialog.isEdit" v-model="form.checkTime" class="!w-full"
+                                value-format="YYYY-MM-DD"></el-date-picker>
                 <span v-else>{{ form.checkTime }}</span>
               </el-form-item>
             </template>
 
-            <el-form-item label="闭合日期" v-if = "form.problemStatus === '1'">
+            <el-form-item label="闭合日期" v-if="form.problemStatus === '1'">
               <span>{{ form.closeTime }}</span>
             </el-form-item>
             <el-form-item :class="{'empty-form-item' : form.fileList.length === 0}">
@@ -100,6 +102,7 @@
                     accept="image/*"
                     :data="handleGetUploadData"
                     :show-file-list="false"
+                    :on-progress = "handleFileUploadProgress"
                     :on-success="handleFileUploadSuccess"
                   >
                     <ElIcon class="cursor-pointer">
@@ -108,7 +111,8 @@
                   </el-upload>
                 </div>
               </template>
-              <ViewerComponentsUploadPicture :form="form" @remove-picture = "handleRemovePicture"></ViewerComponentsUploadPicture>
+              <ViewerComponentsUploadPicture :form="form"
+                                             @remove-picture="handleRemovePicture"></ViewerComponentsUploadPicture>
             </el-form-item>
 
             <el-form-item v-if="dialog.isEdit">
@@ -150,6 +154,7 @@
                     accept="image/*"
                     :data="handleGetUploadData"
                     :show-file-list="false"
+                    :on-progress = "handleFileUploadProgress"
                     :on-success="handleFileUploadSuccess"
                   >
                     <ElIcon class="cursor-pointer">
@@ -158,7 +163,8 @@
                   </el-upload>
                 </div>
               </template>
-              <ViewerComponentsUploadPicture :form="form" @remove-picture = "handleRemovePicture"></ViewerComponentsUploadPicture>
+              <ViewerComponentsUploadPicture :form="form"
+                                             @remove-picture="handleRemovePicture"></ViewerComponentsUploadPicture>
             </el-form-item>
 
             <el-form-item>
@@ -174,12 +180,13 @@
 <script lang="ts" setup>
 import {useAppStore} from "~/lib/core/helpers/pinia";
 import {useActiveUser} from "~/lib/auth/composables/activeUser";
-import {ElTag, ElAvatar, ElDatePicker,UploadFile,UploadFiles} from 'element-plus'
+import {ElTag, ElAvatar, ElDatePicker, UploadFile, UploadFiles} from 'element-plus'
 import {cloneDeep, isEmpty} from 'lodash-es'
 import {FetchService} from "~/lib/server/fetch/service";
 import dayjs from "dayjs";
 import 'dayjs/locale/zh-cn';
 import relativeTime from 'dayjs/plugin/relativeTime';
+
 dayjs.extend(relativeTime); // 相对时间
 
 const emits = defineEmits(['success'])
@@ -189,7 +196,7 @@ const {activeUser} = useActiveUser()
 
 const dialog = ref({
   visible: false,
-  loading : false,
+  loading: false,
   row: null,
   isEdit: false
 })
@@ -202,15 +209,13 @@ const initForm = {
   taskStatus: '1',
   detail: '',
   checkUser: '',
-  problemStatus : '',
-  problemStatusLabel : '',
+  problemStatus: '',
+  problemStatusLabel: '',
 }
 const formRef = ref()
 const form = ref(initForm);
 
-const rules = ref({
-
-})
+const rules = ref({})
 
 const select: any = ref({
   checkStatus: [
@@ -254,65 +259,111 @@ const handleGetUploadData = async () => {
 
 const handleRemovePicture = async (file) => {
   const params = {
-    id : file.id
+    id: file.id
   }
   const {success} = await fetchService.bodyPost('/sp/xiasan/deleteFile.do', params) as any
-  if(success) {
+  if (success) {
     ElMessage.success('删除成功')
     await handleGetUploadList()
   }
 }
 
 const handleGetUploadList = async () => {
-  const params = await handleGetUploadData()
-  const {success, data} = await fetchService.get('/sp/xiasan/getXiaSanPicList.do', params) as any
-  if (success) {
-    form.value = {
-      ...unref(form),
-      fileList: data ?? []
+  try {
+    dialog.value = {
+      ...unref(dialog),
+      loading: true
     }
+    const params = await handleGetUploadData()
+    const {success, data} = await fetchService.get('/sp/xiasan/getXiaSanPicList.do', params) as any
+
+    let fileList = data
+    const {
+      public: { apiOrigin, IS_SSL }
+    } = useRuntimeConfig()
+
+    if(IS_SSL){
+      fileList = data.map((item:any) => {
+        const origin = new URL(item.url).origin;
+        debugger;
+        item.url.replace(origin,apiOrigin)
+        return item
+      })
+    }
+    if (success) {
+      form.value = {
+        ...unref(form),
+        fileList
+      }
+    }
+  } finally {
+    dialog.value = {
+      ...unref(dialog),
+      loading: false
+    }
+  }
+}
+
+const handleFileUploadProgress = () => {
+  dialog.value = {
+    ...unref(dialog),
+    loading : true
   }
 }
 
 const handleFileUploadSuccess = (response: any, uploadFile: UploadFile, uploadFiles: UploadFiles) => {
-  if(response.success){
-    ElMessage.success('上传成功')
-    handleGetUploadList()
+  try {
+    if (response.success) {
+      ElMessage.success('上传成功')
+      handleGetUploadList()
+    }
+  }finally {
+    dialog.value = {
+      ...unref(dialog),
+      loading : false
+    }
   }
 }
 
 const handlePublish = async () => {
-  const {checkUser,checkStatus,problemStatus} = unref(form)
-  if(checkStatus === '2' && isEmpty(checkUser)) {  // 状态为不合格
+  const {checkUser, checkStatus, problemStatus} = unref(form)
+  if (checkStatus === '2' && isEmpty(checkUser)) {  // 状态为不合格
     return ElMessage.warning('负责人不能为空')
   }
-  const params = {
-    ...await handleGetUploadData(),
-    ...unref(form),
-    checkUser : checkUser?.split(',').filter(Boolean)
-  }
-  if(problemStatus === '3') {     //待检查
-    const {success, data} = await fetchService.post('/sp/xiasan/addXiaSanShot.do', params) as any
-    if(success){
-      ElMessage.success('发布成功')
-      dialog.value = {
-        ...unref(dialog),
-        visible: false,
-        loading : false,
-      }
-      emits('success')
+  try {
+    dialog.value = {
+      ...unref(dialog),
+      loading: true,
     }
-  }else {
-    //更新
-    const {success, data} = await fetchService.post('/sp/xiasan/updateXiaSanShot.do', params) as any
-    if(success){
-      ElMessage.success('发布成功')
-      dialog.value = {
-        ...unref(dialog),
-        visible: false,
-        loading : false,
+    const params = {
+      ...await handleGetUploadData(),
+      ...unref(form),
+      checkUser: checkUser?.split(',').filter(Boolean)
+    }
+    if (problemStatus === '3') {     //待检查
+      const {success, data} = await fetchService.post('/sp/xiasan/addXiaSanShot.do', params) as any
+      if (success) {
+        ElMessage.success('发布成功')
+        emits('success')
       }
-      emits('success')
+    } else {
+      //更新
+      const {success, data} = await fetchService.post('/sp/xiasan/updateXiaSanShot.do', params) as any
+      if (success) {
+        ElMessage.success('发布成功')
+        dialog.value = {
+          ...unref(dialog),
+          visible: false,
+          loading: false,
+        }
+        emits('success')
+      }
+    }
+  } finally {
+    dialog.value = {
+      ...unref(dialog),
+      visible: false,
+      loading: false,
     }
   }
 
@@ -322,7 +373,8 @@ const handleOpen = async (row: any) => {
   dialog.value = {
     ...unref(dialog),
     visible: true,
-    isEdit: false
+    isEdit: false,
+    loading: true,
   }
   form.value = {
     ...unref(form),
@@ -332,33 +384,41 @@ const handleOpen = async (row: any) => {
     dialog.value = {
       ...unref(dialog),
       visible: true,
-      isEdit: true
+      isEdit: true,
+      loading: false
     }
-  }else {
-    // 合格  不合格 拿取查询字段记录
-    const params = {
-      objectId : row.objectId
-    }
-    const {success, data} = await fetchService.get('/sp/xiasan/xiaSanShotSearchFilter.do', params) as any
-    if(success) {
-      const [{
-        checkTime,
-        checkStatus,
-        taskStatus,
-        detail,
-        checkUser,
-        modifyTime : closeTime,
-        id
-      }] = data
-      form.value = {
-        ...unref(form),
-        checkTime,
-        closeTime,
-        checkStatus,
-        taskStatus,
-        detail,
-        id,
-        checkUser : checkUser.join(',')
+  } else {
+    try {
+      // 合格  不合格 拿取查询字段记录
+      const params = {
+        objectId: row.objectId
+      }
+      const {success, data} = await fetchService.get('/sp/xiasan/xiaSanShotSearchFilter.do', params) as any
+      if (success) {
+        const [{
+          checkTime,
+          checkStatus,
+          taskStatus,
+          detail,
+          checkUser,
+          modifyTime: closeTime,
+          id
+        }] = data
+        form.value = {
+          ...unref(form),
+          checkTime,
+          closeTime,
+          checkStatus,
+          taskStatus,
+          detail,
+          id,
+          checkUser: checkUser.join(',')
+        }
+      }
+    } finally {
+      dialog.value = {
+        ...unref(dialog),
+        loading: false
       }
     }
   }
@@ -431,8 +491,13 @@ defineExpose({
   .content {
     .el-form-item {
       margin-bottom: 6px;
-      &.empty-form-item{
-        .el-form-item__content{
+
+      &__label {
+        font-weight: 600;
+      }
+
+      &.empty-form-item {
+        .el-form-item__content {
           display: flex;
           justify-content: center;
         }
