@@ -18,8 +18,7 @@
     <section class="model-list-tree">
       <ElAutoResizer>
         <template #default="{ height }">
-          <ElButton type = "text" @click="handleCheckedChange(false)" class = "check-all">取消全选</ElButton>
-<!--          <ElCheckbox v-model="tree.checkAll" class="check-all" @change="handleCheckedChange(false)">取消全选</ElCheckbox>-->
+          <ElCheckbox v-model="tree.checkAll" class="check-all" @change="handleCheckedChange">全选</ElCheckbox>
           <ElTreeV2
             ref="treeRef"
             :data="tree.data"
@@ -39,10 +38,28 @@
                   <span class="label-container">
                     <span @click="zoomElement(node)">{{ node.data.label }}</span>
                   </span>
-                  <span class="dot-container">
-                    <span class="w-[6px] h-[6px] rounded-full inline-block"
-                          :style="{'background-color' : bgColorMap[node.data.checkStatus || '3']}"></span>
-                  </span>
+                 <span class = "action-container" v-if = "node.isLeaf">
+                    <button @click.stop="setIsolate(node)" class="flex">
+                    <ElIcon>
+                      <img
+                        v-if="node.data.isIsolate"
+                        src="~~/assets/images/isolated.png"
+                        class="h-3 w-3 mr-2 cursor-pointer"
+                        alt="isolated"
+                      />
+                      <img
+                        v-else
+                        src="~~/assets/images/unisolated.png"
+                        class="h-3 w-3 mr-2 cursor-pointer"
+                        alt="unisolated"
+                      />
+                    </ElIcon>
+                  </button>
+                    <span class="dot-container">
+                      <span class="w-[6px] h-[6px] rounded-full inline-block"
+                            :style="{'background-color' : bgColorMap[node.data.checkStatus || '3']}"></span>
+                    </span>
+                 </span>
               </span>
             </template>
           </ElTreeV2>
@@ -54,13 +71,14 @@
 </template>
 
 <script lang="ts" setup>
-import {findNodeAll, treeToList} from "~/lib/core/helpers/tree";
+import {findNodeAll, eachTree, treeToList} from "~/lib/core/helpers/tree";
 import {useFilterUtilities, useSelectionUtilities} from "~/lib/viewer/composables/ui";
 import {useAppStore} from "~/lib/core/helpers/pinia";
 import type Node from "element-plus/es/components/tree/src/model/node";
 import {useInjectedViewerState} from "~/lib/viewer/composables/setup";
 import {FetchService} from "~/lib/server/fetch/service";
-import {em} from "polished";
+import {emit} from "~/lib/common/helpers/emitter";
+import {isEmpty} from 'lodash-es'
 
 const {
   filters: {isolatedObjectIds, hiddenObjectIds}
@@ -89,7 +107,8 @@ const tree = ref({
   data: [],
   props: {
     label: 'label',
-    value: 'id'
+    value: 'id',
+    children : 'children'
   },
   checkAll: false,
   label: '',
@@ -206,6 +225,19 @@ const handleGetCheckedKeys = () => {
   handleGetWeldCheckedData(checkedNodes)
 }
 
+const setIsolate = (node: any) => {
+  const {data} = unref(tree)
+  const isolatedIds = data.filter((item:any) => item.id !== node.data.id).map((item:any)=>item.id)
+  debugger;
+  // eslint-disable-next-line prefer-const
+  if (node.data.isIsolate) {
+    isolatedObjectIds.value = []
+  } else {
+    isolatedObjectIds.value = [node.data.id]
+  }
+  node.data.isIsolate = !node.data.isIsolate
+}
+
 const zoomElement = (node: Node) => {
   if (node.isLeaf) {
     const projectIds = [node.data.id]
@@ -235,11 +267,21 @@ const handleSuccess = async () => {
   await nextTick(() => {
     handleGetWeldCheckedData(treeRef.value.getCheckedNodes())
   })
+}
 
+const handleListener = () => {
+  emit.on('reset-models-state',() => {
+    eachTree(unref(tree).data, (item :any, _parent :any) => {
+      if(!isEmpty(_parent)){
+        item.isIsolate = false
+      }
+    })
+  })
 }
 
 onMounted(() => {
   handleGetComponentTree()
+  handleListener()
 })
 
 defineExpose({
@@ -295,12 +337,17 @@ defineExpose({
     display: flex;
     align-items: center;
     justify-content: space-between;
-
-    .dot-container {
+    .action-container{
       margin-right: 10%;
       display: flex;
+      gap : 20px;
       align-items: center;
+      .dot-container {
+        display: flex;
+        align-items: center;
+      }
     }
+
   }
 }
 </style>
