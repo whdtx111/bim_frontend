@@ -1,33 +1,56 @@
 <template>
-  <div class='model-list'>
+  <div class="model-list">
     <section class="model-list-title">
       <span>焊缝列表</span>
     </section>
     <section class="model-list-filter pb-2">
       <div class="mb-3">
-        <ElInput v-model="tree.label" placeholder="请输入搜索内容" clearable @input = "debounceSearch"></ElInput>
+        <ElInput
+          v-model="tree.label"
+          placeholder="请输入搜索内容"
+          clearable
+          @input="debounceSearch"
+        ></ElInput>
       </div>
       <div class="flex">
         <span class="text">筛选</span>
-        <ElSelect multiple collapse-tags :max-collapse-tags="1" clearable v-model="tree.status"
-                  @change="handleFilterChange">
-          <ElOption v-for="({label,value}) in select.status" :key="value" :value="value" :label="label"></ElOption>
+        <ElSelect
+          v-model="tree.status"
+          multiple
+          collapse-tags
+          :max-collapse-tags="1"
+          clearable
+          @change="handleFilterChange"
+        >
+          <ElOption
+            v-for="{ label, value } in select.status"
+            :key="value"
+            :value="value"
+            :label="label"
+          ></ElOption>
         </ElSelect>
       </div>
     </section>
     <section class="model-list-tree">
       <ElAutoResizer>
         <template #default="{ height }">
-          <ElCheckbox v-model="tree.checkAll" class="check-all" @change="handleCheckedChange" v-if = "tree.data?.length">全选</ElCheckbox>
+          <ElCheckbox
+            v-if="tree.data?.length"
+            v-model="tree.checkAll"
+            class="check-all"
+            @change="handleCheckedChange"
+          >
+            全选
+          </ElCheckbox>
           <ElTreeV2
             ref="treeRef"
+            v-loading="tree.loading"
             :data="tree.data"
             :props="tree.props"
-            v-loading = "tree.loading"
             highlight-current
             expand-on-click-node
             show-checkbox
-            :current-node-key = "tree.currentNodeKey"
+            :current-node-key="tree.currentNodeKey"
             :filter-method="filterNode"
             :default-expanded-keys="defaultExpandKeys"
             :default-checked-keys="defaultCheckedKeys"
@@ -36,12 +59,12 @@
             @check="handleGetCheckedKeys"
           >
             <template #default="{ node }">
-               <span class="custom-tree-node">
-                  <span class="label-container">
-                    <span @click="zoomElement(node)">{{ node.data.label }}</span>
-                  </span>
-                 <span class = "action-container" v-if = "node.isLeaf">
-                    <button @click.stop="setIsolate(node)" class="flex">
+              <span class="custom-tree-node">
+                <span class="label-container">
+                  <span @click="zoomElement(node)">{{ node.data.label }}</span>
+                </span>
+                <span v-if="node.isLeaf" class="action-container">
+                  <button class="flex" @click.stop="setIsolate(node)">
                     <ElIcon>
                       <img
                         v-if="node.data.isIsolate"
@@ -57,110 +80,123 @@
                       />
                     </ElIcon>
                   </button>
-                    <span class="dot-container">
-                      <span class="w-[6px] h-[6px] rounded-full inline-block"
-                            :style="{'background-color' : bgColorMap[node.data.checkStatus || '3']}"></span>
-                    </span>
-                 </span>
+                  <span class="dot-container">
+                    <span
+                      class="w-[6px] h-[6px] rounded-full inline-block"
+                      :style="{
+                        'background-color': bgColorMap[node.data.checkStatus || '3']
+                      }"
+                    ></span>
+                  </span>
+                </span>
               </span>
             </template>
           </ElTreeV2>
         </template>
       </ElAutoResizer>
     </section>
-    <ViewerComponentsProblemSnapshot ref="problemSnapshotRef" @success="handleSuccess"/>
+    <ViewerComponentsProblemSnapshot
+      ref="problemSnapshotRef"
+      @success="handleSuccess"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
-import {findNodeAll, eachTree, treeToList} from "~/lib/core/helpers/tree";
-import {useFilterUtilities, useSelectionUtilities} from "~/lib/viewer/composables/ui";
-import {useAppStore} from "~/lib/core/helpers/pinia";
-import type Node from "element-plus/es/components/tree/src/model/node";
-import {useInjectedViewerState} from "~/lib/viewer/composables/setup";
-import {FetchService} from "~/lib/server/fetch/service";
-import {emit} from "~/lib/common/helpers/emitter";
-import {cloneDeep, isEmpty,debounce} from 'lodash-es'
+import { findNodeAll, eachTree, treeToList } from '~/lib/core/helpers/tree'
+import { useFilterUtilities, useSelectionUtilities } from '~/lib/viewer/composables/ui'
+import { useAppStore } from '~/lib/core/helpers/pinia'
+import type Node from 'element-plus/es/components/tree/src/model/node'
+import { useInjectedViewerState } from '~/lib/viewer/composables/setup'
+import { FetchService } from '~/lib/server/fetch/service'
+import { emit } from '~/lib/common/helpers/emitter'
+import { cloneDeep, isEmpty, debounce } from 'lodash-es'
 import { useSelectionEvents } from '~~/lib/viewer/composables/viewer'
 
 const {
-  filters: {isolatedObjectIds, hiddenObjectIds}
+  filters: { isolatedObjectIds, hiddenObjectIds }
 } = useFilterUtilities()
 
 const {
-  viewer: {instance},
+  viewer: { instance },
   ui: {
     columnColor,
-    filters : {
-      selectedObjects
-    }
+    filters: { selectedObjects }
   },
   resources: {
-    response: {resourceItems, project}
+    response: { resourceItems, project }
   }
 } = useInjectedViewerState()
 
-const {setSelectionFromObjectIds} = useSelectionUtilities()
+const { setSelectionFromObjectIds } = useSelectionUtilities()
 
 const emits = defineEmits(['getWeldCheckedData'])
 const appStore = useAppStore()
-const fetchService = new FetchService();
+const fetchService = new FetchService()
 
 const treeRef = ref()
 const problemSnapshotRef = ref()
 
 const tree = ref({
   data: [],
-  dataMap : {},
+  dataMap: {},
   props: {
     label: 'label',
     value: 'id',
-    children : 'children'
+    children: 'children'
   },
-  currentNodeKey : '',
-  loading : false,
+  currentNodeKey: '',
+  loading: false,
   checkAll: false,
   label: '',
   status: [],
-  currentNode: {},
+  currentNode: {}
 })
 
 const select: any = ref({
   status: [
-    {label: '合格', value: '1'},
-    {label: '不合格', value: '2'},
-    {label: '待检查', value: '3'},
+    { label: '合格', value: '1' },
+    { label: '不合格', value: '2' },
+    { label: '待检查', value: '3' }
   ]
 })
 
 const bgColorMap: any = {
   1: '#3DE9C0',
   2: '#F5B13E',
-  3: '#B1B1B1',
+  3: '#B1B1B1'
 }
 
-const debounceSearch = debounce(()=>handleGetComponentTree(),300)
+const debounceSearch = debounce(() => handleGetComponentTree(), 300)
 
-watch(()=>treeRef.value?.getCheckedKeys() ,(checkedKeys) => {
-  const {data} = unref(tree)
-  const treeList = treeToList(data)
-  if(treeList.length === checkedKeys.length) {
-    tree.value = {
-      ...unref(tree),
-      checkAll: true
-    }
-  }else{
-    tree.value = {
-      ...unref(tree),
-      checkAll: false
+watch(
+  () => treeRef.value?.getCheckedKeys(),
+  (checkedKeys) => {
+    const { data } = unref(tree)
+    const treeList = treeToList(data)
+    if (treeList.length === checkedKeys.length) {
+      tree.value = {
+        ...unref(tree),
+        checkAll: true
+      }
+    } else {
+      tree.value = {
+        ...unref(tree),
+        checkAll: false
+      }
     }
   }
-})
+)
 
-watch(()=>selectedObjects,(objs,prev) => {
-  const [{id}] = unref(objs)
-  handleGetObjInfoById(id)
-},{deep : true})
+watch(
+  () => selectedObjects,
+  (objs, prev) => {
+    const [{ id }] = unref(objs)
+
+    handleGetObjInfoById(id)
+  },
+  { deep: true }
+)
 const treeList = computed(() => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return treeToList(unref(tree).data)
@@ -175,16 +211,16 @@ const defaultCheckedKeys = computed(() => {
 })
 
 //data：要遍历的数据， target：查找目标， result用于装查找结果的数组
-const findParent = (data :any, target :any, result : any) =>{
-  for (let i in data) {
-    let item = data[i]
+const findParent = (data: any, target: any, result: any) => {
+  for (const i in data) {
+    const item = data[i]
     if (target.id === item.id) {
       //将查找到的目标数据加入结果数组中
       result.unshift(item)
       return true
     }
     if (item.children && item.children.length > 0) {
-      let ok = findParent(item.children, target, result)
+      const ok = findParent(item.children, target, result)
       if (ok) {
         result.unshift(item)
         return true
@@ -201,16 +237,18 @@ const handleOpen = (data: any) => {
   instance.zoom(projectIds)
   problemSnapshotRef.value.handleOpen(data)
   //联动树
-  const result : any = []
-  findParent(unref(tree).data,{id : data.objectId},result)
+  const result: any = []
+  findParent(unref(tree).data, { id: data.objectId }, result)
 
-  const parentIds = result.filter((item:any) => !item.isLeaf).map((item:any) => item.id)
-  if(parentIds.length) {
+  const parentIds = result
+    .filter((item: any) => !item.isLeaf)
+    .map((item: any) => item.id)
+  if (parentIds.length) {
     treeRef.value.setExpandedKeys(parentIds)
   }
   tree.value = {
     ...unref(tree),
-    currentNodeKey : data.objectId
+    currentNodeKey: data.objectId
   }
 }
 
@@ -228,7 +266,6 @@ const filterNode = (value: string, data: any) => {
   return data.label.includes(value)
 }
 
-
 const handleCurrentChange = (data: any, node: any) => {
   tree.value = {
     ...unref(tree),
@@ -236,18 +273,20 @@ const handleCurrentChange = (data: any, node: any) => {
   }
 }
 
-const handleGetObjInfoById = (objectId : any) => {
-  const {dataMap} = unref(tree) as any
-  const omitObjIds = Object.keys(dataMap).filter((id:any) =>id !== objectId)
-  if(dataMap[objectId]) {
-    const {label, checkStatus} = dataMap[objectId]
-    const {status} = unref(select)
+const handleGetObjInfoById = (objectId: any) => {
+  const { dataMap } = unref(tree) as any
+  const omitObjIds = Object.keys(dataMap).filter((id: any) => id !== objectId)
+  if (dataMap[objectId]) {
+    const { label, checkStatus } = dataMap[objectId]
+    const { status } = unref(select)
     const objectProps = {
       objectId,
       objectName: label,
       problemStatus: checkStatus,
-      problemStatusLabel: status.find((statusItem: any) => statusItem.value === checkStatus)?.label,
-      color: bgColorMap[checkStatus],
+      problemStatusLabel: status.find(
+        (statusItem: any) => statusItem.value === checkStatus
+      )?.label,
+      color: bgColorMap[checkStatus]
     }
     emits('getWeldCheckedData', [objectProps])
     treeRef.value.setCheckedKeys([objectId])
@@ -255,29 +294,42 @@ const handleGetObjInfoById = (objectId : any) => {
     instance.selection.clearChangedColorObj()
 
     instance.selection.setUserObjectColors([
-      { objectIds : [objectId], color: 'ffa500' ,opacity : 1}
+      { objectIds: [objectId], color: 'ffa500', opacity: 1 }
     ])
+  }
+  //补充逻辑  调到对应tree的位置
+  const id = selectedObjects.value[selectedObjects.value.length - 1].id as string
+  if (id) {
+    // treeRef.value?.setExpandedKeys(generateArray(id))
+    treeRef.value?.scrollToNode(id, 'center')
+    treeRef.value?.setCurrentKey(id)
   }
 }
 
 const handleGetWeldCheckedData = (checkedNodes: any) => {
-  const {status} = unref(select)
-  const objectProps = checkedNodes.filter((item:any)=>item.isLeaf).map((checkedNode: any) => {
-    const {id, label, weldNum, checkStatus} = checkedNode
-    return {
-      objectId: id,
-      objectName: label,
-      problemStatus: checkStatus,
-      problemStatusLabel: status.find((statusItem: any) => statusItem.value === checkStatus)?.label,
-      color: bgColorMap[checkStatus],
-      weldNum
-    }
-  })
+  const { status } = unref(select)
+  const objectProps = checkedNodes
+    .filter((item: any) => item.isLeaf)
+    .map((checkedNode: any) => {
+      const { id, label, weldNum, checkStatus } = checkedNode
+      return {
+        objectId: id,
+        objectName: label,
+        problemStatus: checkStatus,
+        problemStatusLabel: status.find(
+          (statusItem: any) => statusItem.value === checkStatus
+        )?.label,
+        color: bgColorMap[checkStatus],
+        weldNum
+      }
+    })
   emits('getWeldCheckedData', objectProps)
 }
 
 const handleCheckedChange = (checked: boolean) => {
-  const checkedKeys = treeToList(cloneDeep(unref(tree).data)).filter((item:any)=>item.isLeaf).map((item: any) => item.id)
+  const checkedKeys = treeToList(cloneDeep(unref(tree).data))
+    .filter((item: any) => item.isLeaf)
+    .map((item: any) => item.id)
   treeRef.value.setCheckedKeys(checked ? checkedKeys : [])
   nextTick(() => {
     handleGetCheckedKeys()
@@ -290,18 +342,21 @@ const handleGetCheckedKeys = () => {
 }
 
 const setIsolate = (node: any) => {
-  const {data} = unref(tree)
-  const isolatedNodes = [...findNodeAll(data,(nodeItem :any) => {
-    if(nodeItem.isLeaf) {
-      return nodeItem.isIsolate
-    }
-  }),{id : node.key}]
+  const { data } = unref(tree)
+  const isolatedNodes = [
+    ...findNodeAll(data, (nodeItem: any) => {
+      if (nodeItem.isLeaf) {
+        return nodeItem.isIsolate
+      }
+    }),
+    { id: node.key }
+  ]
 
   // eslint-disable-next-line prefer-const
   if (node.data.isIsolate) {
     isolatedObjectIds.value = []
   } else {
-    isolatedObjectIds.value = isolatedNodes.map((item:any) => item.id)
+    isolatedObjectIds.value = isolatedNodes.map((item: any) => item.id)
   }
   node.data.isIsolate = !node.data.isIsolate
 }
@@ -316,60 +371,62 @@ const zoomElement = (node: Node) => {
 }
 
 const handleGetComponentTree = async () => {
-  try{
+  try {
     tree.value = {
       ...unref(tree),
-      loading : true
+      loading: true
     }
-    const {data: commitId} = await appStore.getResourceId() as any
-    const {status,label} = unref(tree)
+    const { data: commitId } = (await appStore.getResourceId()) as any
+    const { status, label } = unref(tree)
     const params = {
       commitId,
       streamId: appStore.projectId,
-      checkStatus : status.join(','),
+      checkStatus: status.join(','),
       label
     }
-    const {code, data} = await fetchService.get('/bff/psql/weldTree', params) as any
+    const { code, data } = (await fetchService.get('/bff/psql/weldTree', params)) as any
     if (code === 200) {
       tree.value = {
         ...unref(tree),
-        data,
+        data
       }
     }
-  }finally {
+  } finally {
     tree.value = {
       ...unref(tree),
-      loading : false
+      loading: false
     }
   }
 }
 
 const handleGetComponentTreeMap = async () => {
-  const {data: commitId} = await appStore.getResourceId() as any
+  const { data: commitId } = (await appStore.getResourceId()) as any
   const params = {
     commitId,
-    streamId: appStore.projectId,
+    streamId: appStore.projectId
   }
-  const {code, data} = await fetchService.get('/bff/psql/allWeld', params) as any
+  const { code, data } = (await fetchService.get('/bff/psql/allWeld', params)) as any
   if (code === 200) {
     tree.value = {
       ...unref(tree),
-      dataMap : data,
+      dataMap: data
     }
   }
 }
 
 const handleSuccess = async () => {
   await handleGetComponentTree()
+  await handleGetComponentTreeMap()
+
   await nextTick(() => {
     handleGetWeldCheckedData(treeRef.value.getCheckedNodes())
   })
 }
 
 const handleListener = () => {
-  emit.on('reset-models-state',() => {
-    eachTree(unref(tree).data, (item :any, _parent :any) => {
-      if(!isEmpty(_parent)){
+  emit.on('reset-models-state', () => {
+    eachTree(unref(tree).data, (item: any, _parent: any) => {
+      if (!isEmpty(_parent)) {
         item.isIsolate = false
       }
     })
@@ -385,7 +442,6 @@ onMounted(() => {
 defineExpose({
   handleOpen
 })
-
 </script>
 
 <style scoped lang="scss">
@@ -396,12 +452,12 @@ defineExpose({
   top: 56px;
   width: 20%;
   background-color: #fff;
-  box-shadow: -8px 0px 0px 0px #E2E8F0;
+  box-shadow: -8px 0px 0px 0px #e2e8f0;
 
   &-title {
     height: 44px;
     line-height: 44px;
-    background-color: #F2F4F7;
+    background-color: #f2f4f7;
     font-size: 16px;
     text-align: center;
   }
@@ -435,17 +491,16 @@ defineExpose({
     display: flex;
     align-items: center;
     justify-content: space-between;
-    .action-container{
+    .action-container {
       margin-right: 10%;
       display: flex;
-      gap : 20px;
+      gap: 20px;
       align-items: center;
       .dot-container {
         display: flex;
         align-items: center;
       }
     }
-
   }
 }
 </style>
