@@ -5,7 +5,7 @@
     </section>
     <section class="model-list-filter pb-2">
       <div class="mb-3">
-        <ElInput v-model="tree.label" placeholder="请输入搜索内容" clearable></ElInput>
+        <ElInput v-model="tree.label" placeholder="请输入搜索内容" clearable @input = "debounceSearch"></ElInput>
       </div>
       <div class="flex">
         <span class="text">筛选</span>
@@ -18,11 +18,12 @@
     <section class="model-list-tree">
       <ElAutoResizer>
         <template #default="{ height }">
-          <ElCheckbox v-model="tree.checkAll" class="check-all" @change="handleCheckedChange">全选</ElCheckbox>
+          <ElCheckbox v-model="tree.checkAll" class="check-all" @change="handleCheckedChange" v-if = "tree.data?.length">全选</ElCheckbox>
           <ElTreeV2
             ref="treeRef"
             :data="tree.data"
             :props="tree.props"
+            v-loading = "tree.loading"
             highlight-current
             expand-on-click-node
             show-checkbox
@@ -78,7 +79,8 @@ import type Node from "element-plus/es/components/tree/src/model/node";
 import {useInjectedViewerState} from "~/lib/viewer/composables/setup";
 import {FetchService} from "~/lib/server/fetch/service";
 import {emit} from "~/lib/common/helpers/emitter";
-import {isEmpty} from 'lodash-es'
+import {cloneDeep, isEmpty,debounce} from 'lodash-es'
+import { useSelectionEvents } from '~~/lib/viewer/composables/viewer'
 
 const {
   filters: {isolatedObjectIds, hiddenObjectIds}
@@ -88,6 +90,9 @@ const {
   viewer: {instance},
   ui: {
     treeData,
+    filters : {
+      selectedObjects
+    }
   },
   resources: {
     response: {resourceItems, project}
@@ -95,6 +100,8 @@ const {
 } = useInjectedViewerState()
 
 const {setSelectionFromObjectIds} = useSelectionUtilities()
+
+
 
 const emits = defineEmits(['getWeldCheckedData'])
 const appStore = useAppStore()
@@ -105,11 +112,13 @@ const problemSnapshotRef = ref()
 
 const tree = ref({
   data: [],
+  dataMap : {},
   props: {
     label: 'label',
     value: 'id',
     children : 'children'
   },
+  loading : false,
   checkAll: false,
   label: '',
   status: [],
@@ -130,17 +139,12 @@ const bgColorMap: any = {
   3: '#B1B1B1',
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-return
-watch(() => tree.value.label, (val) => {
-  treeRef.value?.filter(val)
-  nextTick(() => {
-    console.log('treeRef.value.getCheckedNodes()', treeRef.value.getCheckedNodes())
-  })
-})
-watch(() => tree.value.status, (val) => {
-  treeRef.value?.filter(val)
-})
+const debounceSearch = debounce(()=>handleGetComponentTree(),300)
 
+watch(()=>selectedObjects,(objs) => {
+  const [{id}] = unref(objs)
+  handleGetObjInfoById(id)
+},{deep : true})
 const treeList = computed(() => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return treeToList(unref(tree).data)
@@ -160,8 +164,9 @@ const handleOpen = (data: any) => {
   instance.zoom(projectIds)
   problemSnapshotRef.value.handleOpen(data)
 }
-const handleFilterChange = () => {
 
+const handleFilterChange = () => {
+  handleGetComponentTree()
 }
 
 const filterNode = (value: string, data: any) => {
@@ -174,31 +179,35 @@ const filterNode = (value: string, data: any) => {
   return data.label.includes(value)
 }
 
-const handleGetNodeAllObjIds = (node: any) => {
-  const {isLeaf, data: {objId}} = node
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  const findAllElementItem = findNodeAll(Array.isArray(node) ? node : [node], (item: any) => item.data.objId)
-  const objIds = isLeaf ? [objId] : findAllElementItem.reduce((acc, cur) => {
-    acc.push(cur.data.objId)
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return acc
-  }, [])
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return objIds
-}
 
 const handleCurrentChange = (data: any, node: any) => {
   tree.value = {
     ...unref(tree),
     currentNode: data
   }
-  /*const projectIds = handleGetNodeAllObjIds(node)
-  setSelectionFromObjectIds(projectIds)*/
+}
+
+const handleGetObjInfoById = (objectId : any) => {
+  debugger;
+  const {dataMap} = unref(tree) as any
+  if(dataMap[objectId]) {
+    const {label, checkStatus} = dataMap[objectId]
+    const {status} = unref(select)
+    const objectProps = {
+      objectId,
+      objectName: label,
+      problemStatus: checkStatus,
+      problemStatusLabel: status.find((statusItem: any) => statusItem.value === checkStatus)?.label,
+      color: bgColorMap[checkStatus],
+    }
+    emits('getWeldCheckedData', [objectProps])
+    treeRef.value.setCheckedKeys([objectId])
+  }
 }
 
 const handleGetWeldCheckedData = (checkedNodes: any) => {
   const {status} = unref(select)
-  const objectProps = checkedNodes.map((checkedNode: any) => {
+  const objectProps = checkedNodes.filter((item:any)=>item.isLeaf).map((checkedNode: any) => {
     const {id, label, weldNum, checkStatus} = checkedNode
     return {
       objectId: id,
@@ -213,7 +222,7 @@ const handleGetWeldCheckedData = (checkedNodes: any) => {
 }
 
 const handleCheckedChange = (checked: boolean) => {
-  const checkedKeys = unref(tree).data.map((item: any) => item.id)
+  const checkedKeys = treeToList(cloneDeep(unref(tree).data)).filter((item:any)=>item.isLeaf).map((item: any) => item.id)
   treeRef.value.setCheckedKeys(checked ? checkedKeys : [])
   nextTick(() => {
     handleGetCheckedKeys()
@@ -228,7 +237,6 @@ const handleGetCheckedKeys = () => {
 const setIsolate = (node: any) => {
   const {data} = unref(tree)
   const isolatedIds = data.filter((item:any) => item.id !== node.data.id).map((item:any)=>item.id)
-  debugger;
   // eslint-disable-next-line prefer-const
   if (node.data.isIsolate) {
     isolatedObjectIds.value = []
@@ -248,16 +256,45 @@ const zoomElement = (node: Node) => {
 }
 
 const handleGetComponentTree = async () => {
+  try{
+    tree.value = {
+      ...unref(tree),
+      loading : true
+    }
+    const {data: commitId} = await appStore.getResourceId() as any
+    const {status,label} = unref(tree)
+    const params = {
+      commitId,
+      streamId: appStore.projectId,
+      checkStatus : status.join(','),
+      label
+    }
+    const {code, data} = await fetchService.get('/bff/psql/weldTree', params) as any
+    if (code === 200) {
+      tree.value = {
+        ...unref(tree),
+        data,
+      }
+    }
+  }finally {
+    tree.value = {
+      ...unref(tree),
+      loading : false
+    }
+  }
+}
+
+const handleGetComponentTreeMap = async () => {
   const {data: commitId} = await appStore.getResourceId() as any
   const params = {
     commitId,
     streamId: appStore.projectId,
   }
-  const {code, data} = await fetchService.get('/bff/psql/weldTree', params) as any
+  const {code, data} = await fetchService.get('/bff/psql/allWeld', params) as any
   if (code === 200) {
     tree.value = {
       ...unref(tree),
-      data
+      dataMap : data,
     }
   }
 }
@@ -281,6 +318,7 @@ const handleListener = () => {
 
 onMounted(() => {
   handleGetComponentTree()
+  handleGetComponentTreeMap()
   handleListener()
 })
 
