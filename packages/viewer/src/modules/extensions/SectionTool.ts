@@ -252,7 +252,9 @@ export class SectionTool extends Extension implements ISectionProvider {
       this.prevPosition = this.sphere.position.clone()
     }
     this.viewer.getRenderer().clippingPlanes = this.planes
-    this.viewer.getRenderer().clippingVolume = this.getCurrentBox()
+    this.viewer.getRenderer().clippingVolume = this.viewer
+      .getRenderer()
+      .boxFromObjects([])
     this.emit(SectionToolEvent.Updated, this.planes)
     this.viewer.requestRender()
   }
@@ -484,7 +486,9 @@ export class SectionTool extends Extension implements ISectionProvider {
     this.boxMeshHelper.box.copy(this.boxGeometry.boundingBox)
     this.emit(SectionToolEvent.Updated, this.planes)
     this.viewer.getRenderer().clippingPlanes = this.planes
-    this.viewer.getRenderer().clippingVolume = this.getCurrentBox()
+    this.viewer.getRenderer().clippingVolume = this.viewer
+      .getRenderer()
+      .boxFromObjects([])
     this.viewer.requestRender()
   }
 

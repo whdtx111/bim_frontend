@@ -1003,6 +1003,8 @@ export default class SpeckleRenderer {
   }
 
   private onClick(e) {
+    console.log(this.clippingVolume)
+
     const results: Array<Intersection> = this._intersections.intersect(
       this._scene,
       this.renderingCamera,
@@ -1019,6 +1021,7 @@ export default class SpeckleRenderer {
     let multiSelect = false
     if (e.multiSelect) multiSelect = true
     const queryResults = this.queryHits(results)
+
     if (!queryResults) {
       this.viewer.emit(
         ViewerEvent.ObjectClicked,

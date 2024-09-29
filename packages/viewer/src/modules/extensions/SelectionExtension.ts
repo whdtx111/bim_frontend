@@ -190,6 +190,8 @@ export class SelectionExtension extends Extension {
   }
 
   protected onObjectClicked(selection: SelectionEvent) {
+    console.log(selection)
+
     if (!this._enabled) return
     if (selection?.event?.button === 1 || selection?.event?.button === 2) return
 
@@ -672,37 +674,5 @@ export class SelectionExtension extends Extension {
         .map((rvNode) => rvNode.model.renderView)
       console.log(rvsNodes)
     })
-  }
-
-  public createCss3dSpritrBody = () => {
-    const labelRenderer3D = new CSS3DRenderer()
-    labelRenderer3D.setSize(window.innerWidth, window.innerHeight)
-    labelRenderer3D.domElement.style.position = 'absolute'
-    // 相对标签原位置位置偏移大小
-    labelRenderer3D.domElement.style.top = '0px'
-    labelRenderer3D.domElement.style.left = '0px'
-    // //设置.pointerEvents=none，以免模型标签HTML元素遮挡鼠标选择场景模型
-    labelRenderer3D.domElement.style.pointerEvents = 'none'
-    document.body.appendChild(labelRenderer3D.domElement)
-    labelRenderer3D.domElement.id = '3dSprite'
-  }
-
-  public createTag = () => {
-    const geometry = new BoxGeometry(10, 10, 1)
-    const material = new MeshBasicMaterial({ color: 0x00ff00 })
-    const cube = new Mesh(geometry, material)
-    this.viewer.getRenderer().scene.add(cube)
-    cube.layers.set(ObjectLayers.PROPS)
-
-    const div = document.createElement('div')
-    // div.innerHTML = `<div style="width: 20px;height: 20px;background-color: red;">1111111111111111</div>`
-    div.innerHTML = `<h1>然然我真的好喜欢你啊！</h1>`
-    const sprite = new CSS3DSprite(div)
-    sprite.layers.set(ObjectLayers.PROPS)
-    // this.viewer.getRenderer().scene.add(sprite)
-    // cube.add(sprite)
-    this.viewer.getRenderer().scene.add(sprite)
-
-    this.viewer.requestRender()
   }
 }
