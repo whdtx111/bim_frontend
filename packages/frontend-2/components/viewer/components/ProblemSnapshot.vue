@@ -81,7 +81,6 @@
                   v-if="dialog.isEdit"
                   v-model="form.taskStatus"
                   clearable
-                  filterable
                 >
                   <ElOption
                     v-for="{ label, value } in select.taskStatus"
