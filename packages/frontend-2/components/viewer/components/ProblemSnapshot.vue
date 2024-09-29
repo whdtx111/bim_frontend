@@ -2,7 +2,7 @@
   <ClientOnly>
     <ElDialog
       v-model="dialog.visible"
-      class=" dialog"
+      class="dialog"
       modal-class="problem-snapshot"
       width="25%"
       append-to-body
@@ -77,11 +77,7 @@
             <!--不合格-->
             <template v-if="form.checkStatus === '2'">
               <ElFormItem label="问题状态">
-                <ElSelect
-                  v-if="dialog.isEdit"
-                  v-model="form.taskStatus"
-                  clearable
-                >
+                <ElSelect v-if="dialog.isEdit" v-model="form.taskStatus" clearable>
                   <ElOption
                     v-for="{ label, value } in select.taskStatus"
                     :key="value"
@@ -299,9 +295,9 @@ const handleGetLastTimeStr = (time: string) => {
 const handleGetSelectLabelByValue = (selectData: any, value: any, isMulti = false) => {
   return isMulti
     ? selectData
-      .filter((item: any) => value.includes(item.value))
-      .map((item: any) => item.label)
-      .join(',')
+        .filter((item: any) => value.includes(item.value))
+        .map((item: any) => item.label)
+        .join(',')
     : selectData.find((item: any) => item.value === value)?.label ?? ''
 }
 
@@ -464,6 +460,9 @@ const handleOpen = async (row: any) => {
       isEdit: true,
       loading: false
     }
+    Object.assign(form.value, {
+      checkStatus: '1'
+    })
   } else {
     try {
       // 合格  不合格 拿取查询字段记录
