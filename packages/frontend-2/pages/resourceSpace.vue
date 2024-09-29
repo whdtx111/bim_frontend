@@ -54,10 +54,17 @@ const menus = ref([
     path: '/resourceSpace/code',
     id: 'resourceSpace-code',
     icon: 'icon-fenleibianma',
-    enable: false
+    enable: true
   },
   {
     name: 'EBS字典',
+    path: '/resourceSpace/ebsDict',
+    id: 'resourceSpace-ebsDict',
+    icon: 'icon-EBSzidian',
+    enable: true
+  },
+  {
+    name: '语义字典',
     path: '/resourceSpace/ebsDict',
     id: 'resourceSpace-ebsDict',
     icon: 'icon-EBSzidian',
@@ -83,6 +90,8 @@ watch(
       activeIndex.value = 'resourceSpace-ebsDict'
     } else if (newPath.includes('property')) {
       activeIndex.value = 'resourceSpace-property'
+    } else if (newPath.includes('code')) {
+      activeIndex.value = 'resourceSpace-code'
     } else {
       activeIndex.value = menus.value.find((item) => item.enable)?.id
       changePath({ index: activeIndex.value })
