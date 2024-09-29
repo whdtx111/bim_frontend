@@ -101,8 +101,6 @@ const {
 
 const {setSelectionFromObjectIds} = useSelectionUtilities()
 
-
-
 const emits = defineEmits(['getWeldCheckedData'])
 const appStore = useAppStore()
 const fetchService = new FetchService();
@@ -188,7 +186,6 @@ const handleCurrentChange = (data: any, node: any) => {
 }
 
 const handleGetObjInfoById = (objectId : any) => {
-  debugger;
   const {dataMap} = unref(tree) as any
   if(dataMap[objectId]) {
     const {label, checkStatus} = dataMap[objectId]
@@ -202,6 +199,9 @@ const handleGetObjInfoById = (objectId : any) => {
     }
     emits('getWeldCheckedData', [objectProps])
     treeRef.value.setCheckedKeys([objectId])
+    instance.selection.setUserObjectColors([
+      { objectIds : [objectId], color: 'ffa500' ,opacity : 1}
+    ])
   }
 }
 
