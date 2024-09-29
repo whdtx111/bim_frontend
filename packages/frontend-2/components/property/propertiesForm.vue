@@ -5,7 +5,7 @@
       :title="props.propertyId ? '修改属性集' : '创建属性集'"
       width="386"
     >
-      <ElForm :model="formData" ref="form" :rules="rules">
+      <ElForm :model="formData" ref="form" :rules="rules" label-width="auto">
         <ElFormItem label="属性集名称" prop="tag">
           <ElInput
             v-model="formData.tag"

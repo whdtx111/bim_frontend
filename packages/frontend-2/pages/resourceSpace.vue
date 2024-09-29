@@ -65,8 +65,8 @@ const menus = ref([
   },
   {
     name: '语义字典',
-    path: '/resourceSpace/ebsDict',
-    id: 'resourceSpace-ebsDict',
+    path: '/resourceSpace/simatincDic',
+    id: 'resourceSpace-simatincDic',
     icon: 'icon-EBSzidian',
     enable: true
   }
@@ -92,6 +92,8 @@ watch(
       activeIndex.value = 'resourceSpace-property'
     } else if (newPath.includes('code')) {
       activeIndex.value = 'resourceSpace-code'
+    } else if (newPath.includes('simatincDic')) {
+      activeIndex.value = 'resourceSpace-simatincDic'
     } else {
       activeIndex.value = menus.value.find((item) => item.enable)?.id
       changePath({ index: activeIndex.value })
