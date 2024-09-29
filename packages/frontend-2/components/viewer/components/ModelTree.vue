@@ -141,6 +141,22 @@ const bgColorMap: any = {
 
 const debounceSearch = debounce(()=>handleGetComponentTree(),300)
 
+watch(()=>treeRef.value?.getCheckedKeys() ,(checkedKeys) => {
+  const {data} = unref(tree)
+  const treeList = treeToList(data)
+  if(treeList.length === checkedKeys.length) {
+    tree.value = {
+      ...unref(tree),
+      checkAll: true
+    }
+  }else{
+    tree.value = {
+      ...unref(tree),
+      checkAll: false
+    }
+  }
+})
+
 watch(()=>selectedObjects,(objs,prev) => {
   const [{id}] = unref(objs)
   handleGetObjInfoById(id)
