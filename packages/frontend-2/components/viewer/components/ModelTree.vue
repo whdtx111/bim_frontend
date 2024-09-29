@@ -27,6 +27,7 @@
             highlight-current
             expand-on-click-node
             show-checkbox
+            :current-node-key = "tree.currentNodeKey"
             :filter-method="filterNode"
             :default-expanded-keys="defaultExpandKeys"
             :default-checked-keys="defaultCheckedKeys"
@@ -116,6 +117,7 @@ const tree = ref({
     value: 'id',
     children : 'children'
   },
+  currentNodeKey : '',
   loading : false,
   checkAll: false,
   label: '',
@@ -156,11 +158,44 @@ const defaultCheckedKeys = computed(() => {
   return [] // unref(treeList).map((item: any) => item.id)
 })
 
+//data：要遍历的数据， target：查找目标， result用于装查找结果的数组
+const findParent = (data :any, target :any, result : any) =>{
+  for (let i in data) {
+    let item = data[i]
+    if (target.id === item.id) {
+      //将查找到的目标数据加入结果数组中
+      result.unshift(item)
+      return true
+    }
+    if (item.children && item.children.length > 0) {
+      let ok = findParent(item.children, target, result)
+      if (ok) {
+        result.unshift(item)
+        return true
+      }
+    }
+  }
+  //走到这说明没找到目标
+  return false
+}
+
 const handleOpen = (data: any) => {
   const projectIds = [data.objectId]
   setSelectionFromObjectIds(projectIds)
   instance.zoom(projectIds)
   problemSnapshotRef.value.handleOpen(data)
+  //联动树
+  const result : any = []
+  findParent(unref(tree).data,{id : data.objectId},result)
+
+  const parentIds = result.filter((item:any) => !item.isLeaf).map((item:any) => item.id)
+  if(parentIds.length) {
+    treeRef.value.setExpandedKeys(parentIds)
+  }
+  tree.value = {
+    ...unref(tree),
+    currentNodeKey : data.objectId
+  }
 }
 
 const handleFilterChange = () => {
@@ -240,12 +275,17 @@ const handleGetCheckedKeys = () => {
 
 const setIsolate = (node: any) => {
   const {data} = unref(tree)
-  const isolatedIds = data.filter((item:any) => item.id !== node.data.id).map((item:any)=>item.id)
+  const isolatedNodes = [...findNodeAll(data,(nodeItem :any) => {
+    if(nodeItem.isLeaf) {
+      return nodeItem.isIsolate
+    }
+  }),{id : node.key}]
+
   // eslint-disable-next-line prefer-const
   if (node.data.isIsolate) {
     isolatedObjectIds.value = []
   } else {
-    isolatedObjectIds.value = [node.data.id]
+    isolatedObjectIds.value = isolatedNodes.map((item:any) => item.id)
   }
   node.data.isIsolate = !node.data.isIsolate
 }
