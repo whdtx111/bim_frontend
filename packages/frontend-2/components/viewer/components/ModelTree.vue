@@ -89,7 +89,7 @@ const {
 const {
   viewer: {instance},
   ui: {
-    treeData,
+    columnColor,
     filters : {
       selectedObjects
     }
@@ -139,7 +139,7 @@ const bgColorMap: any = {
 
 const debounceSearch = debounce(()=>handleGetComponentTree(),300)
 
-watch(()=>selectedObjects,(objs) => {
+watch(()=>selectedObjects,(objs,prev) => {
   const [{id}] = unref(objs)
   handleGetObjInfoById(id)
 },{deep : true})
@@ -187,6 +187,7 @@ const handleCurrentChange = (data: any, node: any) => {
 
 const handleGetObjInfoById = (objectId : any) => {
   const {dataMap} = unref(tree) as any
+  const omitObjIds = Object.keys(dataMap).filter((id:any) =>id !== objectId)
   if(dataMap[objectId]) {
     const {label, checkStatus} = dataMap[objectId]
     const {status} = unref(select)
@@ -199,6 +200,9 @@ const handleGetObjInfoById = (objectId : any) => {
     }
     emits('getWeldCheckedData', [objectProps])
     treeRef.value.setCheckedKeys([objectId])
+    instance.selection.resetColor()
+    instance.selection.clearChangedColorObj()
+
     instance.selection.setUserObjectColors([
       { objectIds : [objectId], color: 'ffa500' ,opacity : 1}
     ])
