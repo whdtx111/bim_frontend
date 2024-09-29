@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-09-19 09:29:19
- * @lastTime : 2024-09-25 17:02:49
+ * @lastTime : 2024-09-29 10:08:28
  * @LastAuthor : Do not edit
  * @文件路径 : /components/viewer/welding-seam-point/index.vue
 -->
@@ -49,8 +49,6 @@ const batchObjectList = ref<any[]>([])
 const getBatchObject = () => {
   batchObjectList.value = []
   props.weldCheckedData.forEach((item) => {
-    console.log(item)
-
     const nodes: any[] = instance.getWorldTree().findId(item.objectId)
     nodes.forEach((node) => {
       const rvsNodes = instance

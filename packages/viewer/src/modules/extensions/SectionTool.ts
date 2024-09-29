@@ -505,4 +505,26 @@ export class SectionTool extends Extension implements ISectionProvider {
   public displayOn() {
     this.display.visible = true
   }
+
+  public monitorObjectsContains(objectIds: string[]) {
+    // objectIds = ['e5da8bc3f62c9597f8f8d4aa6d53cc61', '9ee4990e10c4077b3443254472e0d295']
+    if (!this.enabled) return []
+    const result = []
+    objectIds.forEach((id) => {
+      const nodes = this.viewer.getWorldTree().findId(id)
+      nodes.forEach((node) => {
+        const rvsNodes = this.viewer
+          .getWorldTree()
+          .getRenderTree()
+          .getRenderViewNodesForNode(node, node)
+          .map((rvNode) => rvNode.model.renderView)
+        rvsNodes.forEach((rv) => {
+          const batchObject = this.viewer.getRenderer().getObject(rv)
+          if (!batchObject) return
+          if (this.getCurrentBox().containsBox(batchObject.aabb)) result.push(id)
+        })
+      })
+    })
+    return Array.from(new Set(result))
+  }
 }
