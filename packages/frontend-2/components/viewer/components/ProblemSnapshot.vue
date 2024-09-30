@@ -62,7 +62,7 @@
           </div>
         </section>
         <section class="content p-3">
-          <!--  合格      不合格-->
+          <!--  合格      不合格  整改后合格-->
           <template v-if="['1', '2', '4'].includes(form.problemStatus)">
             <ElFormItem label="检查状态">
               <ElRadioGroup v-if="dialog.isEdit" v-model="form.checkStatus">
@@ -76,34 +76,32 @@
               <span v-else>{{ form.problemStatusLabel }}</span>
             </ElFormItem>
             <!--不合格  整改后合格 -->
-            <template v-if="['2', '4'].includes(form.problemStatus)">
-              <template v-if="form.checkStatus === '2'">
-                <ElFormItem :label="dialog.isEdit ? '问题描述' : '问题记录'">
-                  <ElInput
-                    v-if="dialog.isEdit"
-                    v-model="form.detail"
-                    type="textarea"
-                    :rows="2"
-                    clearable
-                  ></ElInput>
-                  <span v-else>{{ form.detail }}</span>
-                </ElFormItem>
-              </template>
-              <template v-else>
-                <ElFormItem label="问题记录" v-if="!dialog.isEdit">
-                  <span>{{ form.detail }}</span>
-                </ElFormItem>
-                <ElFormItem :label="dialog.isEdit ? '整改描述' : '整改记录'">
-                  <ElInput
-                    v-if="dialog.isEdit"
-                    v-model="form.detailModify"
-                    type="textarea"
-                    :rows="2"
-                    clearable
-                  ></ElInput>
-                  <span v-else>{{ form.detailModify }}</span>
-                </ElFormItem>
-              </template>
+            <template v-if="form.checkStatus === '2'">
+              <ElFormItem :label="dialog.isEdit ? '问题描述' : '问题记录'">
+                <ElInput
+                  v-if="dialog.isEdit"
+                  v-model="form.detail"
+                  type="textarea"
+                  :rows="2"
+                  clearable
+                ></ElInput>
+                <span v-else>{{ form.detail }}</span>
+              </ElFormItem>
+            </template>
+            <template v-if="form.checkStatus === '4'">
+              <ElFormItem label="问题记录" v-if="!dialog.isEdit">
+                <span>{{ form.detail }}</span>
+              </ElFormItem>
+              <ElFormItem :label="dialog.isEdit ? '整改描述' : '整改记录'">
+                <ElInput
+                  v-if="dialog.isEdit"
+                  v-model="form.detailModify"
+                  type="textarea"
+                  :rows="2"
+                  clearable
+                ></ElInput>
+                <span v-else>{{ form.detailModify }}</span>
+              </ElFormItem>
             </template>
 
             <ElFormItem label="负责人">
