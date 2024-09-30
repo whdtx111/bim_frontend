@@ -260,6 +260,7 @@ export type InjectableViewerState = Readonly<{
     explodeFactor: Ref<number>
     isMeasure: Ref<boolean>
     isMoveEnabled: Ref<boolean>
+    isOnlyWeld: Ref<boolean>
     vjData: Ref<{
       vjId2RevitId: { [key: string]: number }
       revitId2VjId: { [key: number]: string }
@@ -864,6 +865,7 @@ function setupInterfaceState(
   const lightConfig = ref(DefaultLightConfiguration)
   const isMeasure = ref(false)
   const isMoveEnabled = ref(false)
+  const isOnlyWeld = ref(false)
   const vjData = ref({
     section: '',
     vjId2RevitId: {},
@@ -891,6 +893,8 @@ function setupInterfaceState(
     if (explodeFactor.value !== 0) return true
     if (Object.keys(columnColor.value).length !== 0) return true
     if (isMoveEnabled.value) return true
+    if (isOnlyWeld.value) return true
+
     if (isPackEnabled.value) return true
     return false
   })
@@ -924,6 +928,7 @@ function setupInterfaceState(
       explodeFactor,
       isMeasure,
       isMoveEnabled,
+      isOnlyWeld,
       vjData,
       isPackEnabled,
       spotlightUserSessionId,

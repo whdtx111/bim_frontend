@@ -109,10 +109,9 @@ import { useAppStore } from '~/lib/core/helpers/pinia'
 import type Node from 'element-plus/es/components/tree/src/model/node'
 import { useInjectedViewerState } from '~/lib/viewer/composables/setup'
 import { FetchService } from '~/lib/server/fetch/service'
-import { emit } from '~/lib/common/helpers/emitter'
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { cloneDeep, isEmpty, debounce } from 'lodash-es'
 import { useSelectionEvents } from '~~/lib/viewer/composables/viewer'
-
 const {
   filters: { isolatedObjectIds, hiddenObjectIds }
 } = useFilterUtilities()
@@ -121,6 +120,7 @@ const {
   viewer: { instance },
   ui: {
     columnColor,
+    isOnlyWeld,
     filters: { selectedObjects }
   },
   resources: {
@@ -231,6 +231,23 @@ const findParent = (data: any, target: any, result: any) => {
   return false
 }
 
+emit.on(MessageType.ISOLATE_WELD, (current) => {
+  if (current) {
+    eachTree(unref(tree).data, (item: any, _parent: any) => {
+      if (!isEmpty(_parent)) {
+        item.isIsolate = true
+      }
+    })
+    isolatedObjectIds.value = Object.keys(tree.value.dataMap)
+  } else {
+    eachTree(unref(tree).data, (item: any, _parent: any) => {
+      if (!isEmpty(_parent)) {
+        item.isIsolate = false
+      }
+    })
+    isolatedObjectIds.value = []
+  }
+})
 const handleOpen = (data: any) => {
   const projectIds = [data.objectId]
   setSelectionFromObjectIds(projectIds)

@@ -71,6 +71,27 @@
         />
       </ViewerControlsButtonToggle>
 
+      <ViewerControlsButtonToggle
+        v-tippy="onlyWeldhortcut"
+        flat
+        secondary
+        :active="isOnlyWeld"
+        @click="toggleWeld()"
+      >
+        <img
+          v-show="!isOnlyWeld"
+          src="~~/assets/images/model/onlyWeld1.svg"
+          class="h-4"
+          alt="Projection"
+        />
+        <img
+          v-show="isOnlyWeld"
+          src="~~/assets/images/model/onlyWeld2.svg"
+          class="h-4"
+          alt="Projection"
+        />
+      </ViewerControlsButtonToggle>
+
       <!-- 装箱 -->
       <!-- <ViewerControlsButtonToggle
         v-tippy="rectPackShortcut"
@@ -122,6 +143,7 @@ import {
 import { useCameraUtilities, useSectionBoxUtilities } from '~/lib/viewer/composables/ui'
 import { useMixpanel } from '~/lib/core/composables/mp'
 import { useInjectedViewerState } from '~/lib/viewer/composables/setup'
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 
 const {
   zoomExtentsOrSelection,
@@ -130,16 +152,7 @@ const {
 } = useCameraUtilities()
 
 const {
-  ui: {
-    categoryTreeWidth,
-    vjWidth,
-    tableHeight,
-    treeData,
-    isMeasure,
-    isMoveEnabled,
-    isPackEnabled,
-    decomposeObjectIds
-  },
+  ui: { isOnlyWeld, isMeasure, isMoveEnabled, isPackEnabled, decomposeObjectIds },
   viewer: { instance }
 } = useInjectedViewerState()
 
@@ -171,6 +184,8 @@ const rectPackShortcut = ref(`装箱开关`)
 
 const movingBoxShortcut = ref(`移动开关`)
 
+const onlyWeldhortcut = ref(`仅看焊缝`)
+
 const trackAndzoomExtentsOrSelection = () => {
   zoomExtentsOrSelection()
   mp.track('Viewer Action', { type: 'action', name: 'zoom', source: 'button' })
@@ -179,6 +194,11 @@ const trackAndzoomExtentsOrSelection = () => {
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'b', () => {
   sectionBoxClick()
 })
+
+const toggleWeld = () => {
+  isOnlyWeld.value = !isOnlyWeld.value
+  emit.emit(MessageType.ISOLATE_WELD, isOnlyWeld.value)
+}
 
 const toggleMove = () => {
   isMoveEnabled.value = !isMoveEnabled.value
