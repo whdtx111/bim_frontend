@@ -372,6 +372,13 @@ const setIsolate = (node: any) => {
   // eslint-disable-next-line prefer-const
   if (node.data.isIsolate) {
     isolatedObjectIds.value = []
+
+    isOnlyWeld.value = false
+    eachTree(unref(tree).data, (item: any, _parent: any) => {
+      if (!isEmpty(_parent)) {
+        item.isIsolate = false
+      }
+    })
   } else {
     isolatedObjectIds.value = isolatedNodes.map((item: any) => item.id)
   }

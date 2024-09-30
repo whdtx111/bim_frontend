@@ -28,14 +28,22 @@ import {
   useInjectedViewerState,
   useInjectedViewer
 } from '~~/lib/viewer/composables/setup'
-import {emit} from "~/lib/common/helpers/emitter";
+import { emit } from '~/lib/common/helpers/emitter'
 
 const {
   resetFilters,
   filters: { hasAnyFiltersApplied, hiddenObjectIds }
 } = useFilterUtilities()
 const {
-  ui: { tableHeight, columnColor, isMeasure, isMoveEnabled, isPackEnabled, vjWidth }
+  ui: {
+    tableHeight,
+    columnColor,
+    isMeasure,
+    isMoveEnabled,
+    isPackEnabled,
+    vjWidth,
+    isOnlyWeld
+  }
 } = useInjectedViewerState()
 const { instance } = useInjectedViewer()
 const tourStage = useTourStageState()
@@ -61,6 +69,7 @@ const trackAndResetFilters = () => {
   isMeasure.value = false
   isMoveEnabled.value = false
   isPackEnabled.value = false
+  isOnlyWeld.value = false
   mp.track('Viewer Action', { type: 'action', name: 'filters', action: 'reset' })
   emit.emit('reset-models-state')
 }
