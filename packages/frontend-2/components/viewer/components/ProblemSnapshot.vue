@@ -65,7 +65,11 @@
           <!--  合格      不合格  整改后合格-->
           <template v-if="['1', '2', '4'].includes(form.problemStatus)">
             <ElFormItem label="检查状态">
-              <ElRadioGroup v-if="dialog.isEdit" v-model="form.checkStatus">
+              <ElRadioGroup
+                v-if="dialog.isEdit"
+                v-model="form.checkStatus"
+                @change="handleGetUploadList"
+              >
                 <ElRadio
                   v-for="{ label, value } in checkStatusList"
                   :key="value"
@@ -168,7 +172,7 @@
           <!--        待检查-->
           <template v-if="form.problemStatus === '3'">
             <ElFormItem label="检查状态">
-              <ElRadioGroup v-model="form.checkStatus">
+              <ElRadioGroup v-model="form.checkStatus" @change="handleGetUploadList">
                 <ElRadio
                   v-for="{ label, value } in checkStatusList"
                   :key="value"
