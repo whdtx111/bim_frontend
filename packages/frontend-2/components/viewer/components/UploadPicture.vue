@@ -1,12 +1,9 @@
 <template>
   <el-scrollbar>
-    <el-upload
-      v-if="form.fileList.length"
-      v-model:file-list="form.fileList"
-      list-type="picture-card"
-    >
-      <template #file="{ file ,index}">
+    <div v-if="form.fileList.length" class="file-list">
+      <div v-for="(file, index) in form.fileList" :key="file.id" class="file-list-item">
         <el-image
+          v-if="isImage(file.name)"
           :src="file.url"
           :zoom-rate="1.2"
           :max-scale="7"
@@ -14,23 +11,29 @@
           :preview-src-list="[file.url]"
           :initial-index="4"
           fit="cover"
-          class="w-full"
+          class="w-full h-full image"
         />
+        <video
+          v-else
+          :src="file.url"
+          controls
+          class="w-full h-full video"
+          height="100%"
+        ></video>
         <div class="remove">
-          <ElIcon class="cursor-pointer" @click="handleRemove(file,index)">
-            <DeleteFilled/>
+          <ElIcon class="cursor-pointer" @click="handleRemove(file, index)">
+            <DeleteFilled />
           </ElIcon>
         </div>
-      </template>
-      <slot name="upload"></slot>
-    </el-upload>
+      </div>
+    </div>
     <el-empty v-else description="暂无照片" :image-size="60" class="!p-2"></el-empty>
   </el-scrollbar>
 </template>
 
 <script lang="ts" setup>
-import type {UploadFile} from 'element-plus'
-import {DeleteFilled} from "@element-plus/icons-vue";
+import type { UploadFile } from 'element-plus'
+import { DeleteFilled } from '@element-plus/icons-vue'
 
 const emits = defineEmits(['remove-picture'])
 
@@ -40,44 +43,37 @@ const props: any = defineProps({
   }
 })
 
+const isImage = (filename: string) =>
+  /\.(gif|jpe?g|tiff?|png|webp|bmp)$/i.test(filename)
 
 const handleRemove = (file: UploadFile, index: number) => {
-  ElMessageBox.confirm(
-    '确认删除图片？删除后，所有协同人员无法查看此图片',
-    '确认删除',
-    {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'warning',
-      buttonSize : 'default'
-    }).then(() => {
+  ElMessageBox.confirm('确认删除？删除后，所有协同人员无法查看', '确认删除', {
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    type: 'warning',
+    buttonSize: 'default'
+  }).then(() => {
+    // eslint-disable-next-line vue/no-mutating-props
     props?.form.fileList.splice(index, 1)
     emits('remove-picture', file)
   })
-
 }
 </script>
 
 <style scoped lang="scss">
-:deep .el-upload-list--picture-card {
-  flex-wrap: nowrap;
+:deep .file-list {
+  display: flex;
   gap: 8px;
 
-  .el-upload {
-    display: none;
-  }
-
-  .el-upload-list__item-thumbnail {
-    object-fit: cover;
-  }
-
-  .el-upload-list__item {
+  .file-list-item {
+    position: relative;
     border-radius: 0;
     width: 120px;
     height: 100px;
     border: none;
     margin: 0;
-
+    flex-shrink: 0;
+    display: flex;
     .remove {
       position: absolute;
       width: 100%;
@@ -85,7 +81,7 @@ const handleRemove = (file: UploadFile, index: number) => {
       justify-content: center;
       align-items: center;
       bottom: 0;
-      background: #0000006B;
+      background: #0000006b;
       z-index: 1;
       font-size: 16px;
       color: #fff;
@@ -93,8 +89,8 @@ const handleRemove = (file: UploadFile, index: number) => {
     }
   }
 }
-:deep .el-empty{
-  &__description{
+:deep .el-empty {
+  &__description {
     margin-top: 0.5rem;
   }
 }

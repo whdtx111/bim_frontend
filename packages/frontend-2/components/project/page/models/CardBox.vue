@@ -68,6 +68,10 @@ import {
   ProjectPageModelsCardProjectFragment
 } from '~~/lib/common/generated/gql/graphql'
 import { modelRoute, modelVersionsRoute } from '~~/lib/common/helpers/route'
+import { FetchService } from '~/lib/server/fetch/service'
+import { useAppStore } from '~/lib/core/helpers/pinia'
+import { useActiveUser } from '~/lib/auth/composables/activeUser'
+const fetchService = new FetchService()
 
 const props = defineProps<{
   model: ProjectPageLatestItemsModelsFragment
@@ -78,7 +82,10 @@ const emit = defineEmits<{
   (e: 'close'): void
 }>()
 
+const appStore = useAppStore()
 const router = useRouter()
+
+const { activeUser } = useActiveUser()
 
 const activeName = ref<string>('first')
 
@@ -94,8 +101,20 @@ const updatedAt = computed(() =>
 const templateRoute = (projectId: string, resourceIdString: string) =>
   `/dataTemplate/${projectId}/models/${encodeURIComponent(resourceIdString)}`
 
-const handleModel = () => {
-  const path = modelRoute(project.value.id, model.value.id)
+const handleModel = async () => {
+  let isVip = false
+  const { data: commitId } = await appStore.getResourceId()
+  const projectId = project.value.id
+  const modelId = model.value.id
+  const params = {
+    streamId: projectId,
+    commitId
+  }
+  const { code, data } = (await fetchService.get('/bff/psql/vipUser', params)) as any
+  if (code === 200) {
+    isVip = data?.includes(activeUser.value.id)
+  }
+  const path = modelRoute(projectId, modelId, '', isVip)
   router.push(path)
 }
 

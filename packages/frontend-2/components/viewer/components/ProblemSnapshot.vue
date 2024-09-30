@@ -38,7 +38,8 @@
       >
         <section class="preview p-3 flex" :style="{ 'background-color': form.color }">
           <div class="w-[95px] image mr-3">
-            <PreviewImage :preview-url="appStore.modelInfo.previewUrl" />
+            <img v-if="imgSrc" :src="imgSrc" class="h-full" />
+            <PreviewImage v-else :preview-url="appStore.modelInfo.previewUrl" />
           </div>
           <div class="flex flex-1 flex-col justify-between preview-container">
             <div class="w-full flex justify-between preview-container-top">
@@ -54,7 +55,7 @@
                 <ElAvatar :src="activeUser.avatar" :size="24"></ElAvatar>
                 <span class="pl-2 name">{{ activeUser.name }}</span>
               </span>
-              <span v-if="['1', '2'].includes(form.problemStatus)" class="name">
+              <span v-if="['1', '2', '4'].includes(form.problemStatus)" class="name">
                 {{ handleGetLastTimeStr(form.closeTime) }}
               </span>
             </div>
@@ -62,11 +63,11 @@
         </section>
         <section class="content p-3">
           <!--  合格      不合格-->
-          <template v-if="['1', '2'].includes(form.problemStatus)">
+          <template v-if="['1', '2', '4'].includes(form.problemStatus)">
             <ElFormItem label="检查状态">
               <ElRadioGroup v-if="dialog.isEdit" v-model="form.checkStatus">
                 <ElRadio
-                  v-for="{ label, value } in select.checkStatus"
+                  v-for="{ label, value } in checkStatusList"
                   :key="value"
                   :label="label"
                   :value="value"
@@ -74,68 +75,77 @@
               </ElRadioGroup>
               <span v-else>{{ form.problemStatusLabel }}</span>
             </ElFormItem>
-            <!--不合格-->
-            <template v-if="form.checkStatus === '2'">
-              <ElFormItem label="问题状态">
-                <ElSelect v-if="dialog.isEdit" v-model="form.taskStatus" clearable>
-                  <ElOption
-                    v-for="{ label, value } in select.taskStatus"
-                    :key="value"
-                    :label="label"
-                    :value="value"
-                  ></ElOption>
-                </ElSelect>
-                <span v-else>
-                  {{ handleGetSelectLabelByValue(select.taskStatus, form.taskStatus) }}
-                </span>
-              </ElFormItem>
-              <ElFormItem label="问题描述">
-                <ElInput
-                  v-if="dialog.isEdit"
-                  v-model="form.detail"
-                  type="textarea"
-                  :rows="2"
-                  clearable
-                ></ElInput>
-                <span v-else>{{ form.detail }}</span>
-              </ElFormItem>
-              <ElFormItem label="负责人">
-                <ElInput
-                  v-if="dialog.isEdit"
-                  v-model="form.checkUser"
-                  clearable
-                ></ElInput>
-                <span v-else>{{ form.checkUser }}</span>
-              </ElFormItem>
-              <ElFormItem label="检查日期">
-                <ElDatePicker
-                  v-if="dialog.isEdit"
-                  v-model="form.checkTime"
-                  class="!w-full"
-                  value-format="YYYY-MM-DD"
-                ></ElDatePicker>
-                <span v-else>{{ form.checkTime }}</span>
-              </ElFormItem>
+            <!--不合格  整改后合格 -->
+            <template v-if="form.problemStatus === '4'">
+              <template v-if="form.checkStatus === '2'">
+                <ElFormItem :label="dialog.isEdit ? '问题描述' : '问题记录'">
+                  <ElInput
+                    v-if="dialog.isEdit"
+                    v-model="form.detail"
+                    type="textarea"
+                    :rows="2"
+                    clearable
+                  ></ElInput>
+                  <span v-else>{{ form.detail }}</span>
+                </ElFormItem>
+              </template>
+              <template v-else>
+                <ElFormItem label="问题记录" v-if="!dialog.isEdit">
+                  <span>{{ form.detail }}</span>
+                </ElFormItem>
+                <ElFormItem :label="dialog.isEdit ? '整改描述' : '整改记录'">
+                  <ElInput
+                    v-if="dialog.isEdit"
+                    v-model="form.detailModify"
+                    type="textarea"
+                    :rows="2"
+                    clearable
+                  ></ElInput>
+                  <span v-else>{{ form.detailModify }}</span>
+                </ElFormItem>
+              </template>
             </template>
 
-            <ElFormItem v-if="form.problemStatus === '1'" label="闭合日期">
+            <ElFormItem label="负责人">
+              <ElInput
+                v-if="dialog.isEdit"
+                v-model="form.checkUser"
+                clearable
+              ></ElInput>
+              <span v-else>{{ form.checkUser }}</span>
+            </ElFormItem>
+            <ElFormItem label="检查日期" v-if="form.problemStatus !== '4'">
+              <ElDatePicker
+                v-if="dialog.isEdit"
+                v-model="form.checkTime"
+                :editable="false"
+                class="!w-full"
+                value-format="YYYY-MM-DD"
+              ></ElDatePicker>
+              <span v-else>{{ form.checkTime }}</span>
+            </ElFormItem>
+
+            <ElFormItem v-if="['1', '4'].includes(form.problemStatus)" label="闭合日期">
               <span>{{ form.closeTime }}</span>
             </ElFormItem>
+
             <ElFormItem :class="{ 'empty-form-item': form.fileList.length === 0 }">
               <template #label>
                 <div class="flex items-center gap-2 upload">
                   <span>上传图片</span>
                   <ElUpload
                     action="/wbe/sp/xiasan/uploadFile.do"
-                    accept="image/*"
+                    accept="image/*,video/*"
                     :data="handleGetUploadData"
                     :show-file-list="false"
                     :on-progress="handleFileUploadProgress"
                     :on-success="handleFileUploadSuccess"
                   >
-                    <ElIcon class="cursor-pointer">
-                      <CirclePlus size="18" />
-                    </ElIcon>
+                    <ElButton
+                      type="text"
+                      :disabled="!form.checkStatus"
+                      :icon="CirclePlus"
+                    ></ElButton>
                   </ElUpload>
                 </div>
               </template>
@@ -146,7 +156,12 @@
             </ElFormItem>
 
             <ElFormItem v-if="dialog.isEdit">
-              <ElButton type="primary" class="w-full" @click="handlePublish">
+              <ElButton
+                type="primary"
+                class="w-full"
+                :disabled="!form.checkStatus"
+                @click="handlePublish"
+              >
                 发布
               </ElButton>
             </ElFormItem>
@@ -157,7 +172,7 @@
             <ElFormItem label="检查状态">
               <ElRadioGroup v-model="form.checkStatus">
                 <ElRadio
-                  v-for="{ label, value } in select.checkStatus"
+                  v-for="{ label, value } in checkStatusList"
                   :key="value"
                   :label="label"
                   :value="value"
@@ -165,16 +180,6 @@
               </ElRadioGroup>
             </ElFormItem>
             <template v-if="form.checkStatus === '2'">
-              <ElFormItem label="问题状态">
-                <ElSelect v-model="form.taskStatus" clearable filterable>
-                  <ElOption
-                    v-for="{ label, value } in select.taskStatus"
-                    :key="value"
-                    :label="label"
-                    :value="value"
-                  ></ElOption>
-                </ElSelect>
-              </ElFormItem>
               <ElFormItem label="问题描述">
                 <ElInput
                   v-model="form.detail"
@@ -190,6 +195,7 @@
                 <ElDatePicker
                   v-model="form.checkTime"
                   class="!w-full"
+                  :editable="false"
                   value-format="YYYY-MM-DD"
                 ></ElDatePicker>
               </ElFormItem>
@@ -200,15 +206,17 @@
                   <span>上传图片</span>
                   <ElUpload
                     action="/wbe/sp/xiasan/uploadFile.do"
-                    accept="image/*"
+                    accept="image/*,video/*"
                     :data="handleGetUploadData"
                     :show-file-list="false"
                     :on-progress="handleFileUploadProgress"
                     :on-success="handleFileUploadSuccess"
                   >
-                    <ElIcon class="cursor-pointer">
-                      <CirclePlus size="18" />
-                    </ElIcon>
+                    <ElButton
+                      type="text"
+                      :disabled="!form.checkStatus"
+                      :icon="CirclePlus"
+                    ></ElButton>
                   </ElUpload>
                 </div>
               </template>
@@ -219,7 +227,12 @@
             </ElFormItem>
 
             <ElFormItem>
-              <ElButton type="primary" class="w-full" @click="handlePublish">
+              <ElButton
+                type="primary"
+                class="w-full"
+                :disabled="!form.checkStatus"
+                @click="handlePublish"
+              >
                 发布
               </ElButton>
             </ElFormItem>
@@ -234,6 +247,7 @@
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { ElTag, ElAvatar, ElDatePicker, UploadFile, UploadFiles } from 'element-plus'
+import { CirclePlus } from '@element-plus/icons-vue'
 import { cloneDeep, isEmpty } from 'lodash-es'
 import { FetchService } from '~/lib/server/fetch/service'
 import dayjs from 'dayjs'
@@ -258,9 +272,9 @@ const initForm = {
   checkTime: '',
   closeTime: '',
   fileList: [],
-  checkStatus: '1',
-  taskStatus: '1',
+  checkStatus: '',
   detail: '',
+  detailModify: '',
   checkUser: '',
   problemStatus: '',
   problemStatusLabel: ''
@@ -273,17 +287,43 @@ const rules = ref({})
 const select: any = ref({
   checkStatus: [
     { label: '合格', value: '1' },
-    { label: '不合格', value: '2' }
-  ],
-  taskStatus: [
-    { label: '待处理', value: '1' },
-    { label: '已处理', value: '2' }
+    { label: '不合格', value: '2' },
+    { label: '整改后合格', value: '4' }
   ],
   checkUser: [
     { label: '张三', value: '1' },
     { label: '李四', value: '2' }
   ]
 })
+
+const imgSrc = computed(() => {
+  // eslint-disable-next-line no-unsafe-optional-chaining
+  const [{ url = '' } = {}] = unref(form)?.fileList.filter((file: any) =>
+    isImage(file.name)
+  )
+  return url
+})
+
+const checkStatusList = computed(() => {
+  const { checkStatus } = unref(select)
+  const { problemStatus } = unref(form)
+  let statusList: any = checkStatus.filter((item: any) => item.value !== '4')
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  if (problemStatus === '2') {
+    statusList = checkStatus.filter((item: any) => item.value !== '1')
+  }
+  if (problemStatus === '1') {
+    statusList = checkStatus.filter((item: any) => item.value !== '4')
+  }
+  if (problemStatus === '4') {
+    statusList = checkStatus.filter((item: any) => item.value !== '1')
+  }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return statusList
+})
+
+const isImage = (filename: string) =>
+  /\.(gif|jpe?g|tiff?|png|webp|bmp)$/i.test(filename)
 
 const handleGetLastTimeStr = (time: string) => {
   if (time) {
@@ -303,12 +343,13 @@ const handleGetSelectLabelByValue = (selectData: any, value: any, isMulti = fals
 
 const handleGetUploadData = async () => {
   const { data: commitId } = await appStore.getResourceId()
-  const { objectId } = unref(form)
+  const { objectId, checkStatus } = unref(form)
   return {
     objectId,
     branchId: appStore.modelId,
     streamId: appStore.projectId,
     commitId,
+    checkStatus,
     modifyUser: activeUser.value.name
   }
 }
@@ -348,6 +389,7 @@ const handleGetUploadList = async () => {
       fileList = data.map((item: any) => {
         const origin = new URL(item.url).origin
         item.url = item.url.replace(origin, apiOrigin)
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
         return item
       })
     }
@@ -401,10 +443,16 @@ const handlePublish = async () => {
       ...unref(dialog),
       loading: true
     }
+    const { checkStatus, checkTime, checkUser, detail, detailModify, id } = unref(form)
     const params = {
       ...(await handleGetUploadData()),
-      ...unref(form),
-      checkUser: checkUser?.split(',').filter(Boolean)
+      checkStatus,
+      data: {
+        checkUser: checkUser?.split(',').filter(Boolean),
+        checkTime,
+        detail,
+        detailModify
+      }
     }
     if (problemStatus === '3') {
       //待检查
@@ -420,7 +468,10 @@ const handlePublish = async () => {
       //更新
       const { success, data } = (await fetchService.post(
         '/sp/xiasan/updateXiaSanShot.do',
-        params
+        {
+          ...params,
+          id
+        }
       )) as any
       if (success) {
         ElMessage.success('发布成功')
@@ -460,9 +511,6 @@ const handleOpen = async (row: any) => {
       isEdit: true,
       loading: false
     }
-    Object.assign(form.value, {
-      checkStatus: '1'
-    })
   } else {
     try {
       // 合格  不合格 拿取查询字段记录
@@ -476,22 +524,19 @@ const handleOpen = async (row: any) => {
       if (success) {
         const [
           {
-            checkTime,
             checkStatus,
-            taskStatus,
-            detail,
-            checkUser,
             modifyTime: closeTime,
-            id
+            id,
+            data: { checkTime, detail, detailModify, checkUser }
           }
         ] = data
         form.value = {
           ...unref(form),
+          checkStatus,
           checkTime,
           closeTime,
-          checkStatus,
-          taskStatus,
           detail,
+          detailModify,
           id,
           checkUser: checkUser.join(',')
         }
