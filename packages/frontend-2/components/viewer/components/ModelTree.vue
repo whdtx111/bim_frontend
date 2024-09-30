@@ -157,14 +157,16 @@ const select: any = ref({
   status: [
     { label: '合格', value: '1' },
     { label: '不合格', value: '2' },
-    { label: '待检查', value: '3' }
+    { label: '待检查', value: '3' },
+    { label: '整改后合格', value: '4' }
   ]
 })
 
 const bgColorMap: any = {
   1: '#3DE9C0',
   2: '#F5B13E',
-  3: '#B1B1B1'
+  3: '#B1B1B1',
+  4: '#3E9DF5'
 }
 
 const debounceSearch = debounce(() => handleGetComponentTree(), 300)
@@ -515,11 +517,13 @@ defineExpose({
     display: flex;
     align-items: center;
     justify-content: space-between;
+
     .action-container {
       margin-right: 10%;
       display: flex;
       gap: 20px;
       align-items: center;
+
       .dot-container {
         display: flex;
         align-items: center;
