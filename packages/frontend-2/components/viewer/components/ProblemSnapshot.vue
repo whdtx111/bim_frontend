@@ -112,7 +112,7 @@
               ></ElInput>
               <span v-else>{{ form.checkUser }}</span>
             </ElFormItem>
-            <ElFormItem label="检查日期" v-if="form.problemStatus !== '4'">
+            <ElFormItem label="检查日期">
               <ElDatePicker
                 v-if="dialog.isEdit"
                 v-model="form.checkTime"
