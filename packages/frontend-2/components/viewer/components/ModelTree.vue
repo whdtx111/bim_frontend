@@ -313,13 +313,13 @@ const handleGetObjInfoById = (objectId: any) => {
     instance.selection.setUserObjectColors([
       { objectIds: [objectId], color: 'ffa500', opacity: 1 }
     ])
-  }
-  //补充逻辑  调到对应tree的位置
-  const id = selectedObjects.value[selectedObjects.value.length - 1].id as string
-  if (id) {
-    // treeRef.value?.setExpandedKeys(generateArray(id))
-    treeRef.value?.scrollToNode(id, 'center')
-    treeRef.value?.setCurrentKey(id)
+    //补充逻辑  调到对应tree的位置
+    const parent = label.substring(0, label.indexOf('Y'))
+    if (objectId) {
+      treeRef.value?.setExpandedKeys([parent])
+      treeRef.value?.scrollToNode(objectId, 'center')
+      treeRef.value?.setCurrentKey(objectId)
+    }
   }
 }
 
@@ -381,8 +381,8 @@ const setIsolate = (node: any) => {
     })
   } else {
     isolatedObjectIds.value = isolatedNodes.map((item: any) => item.id)
+    node.data.isIsolate = !node.data.isIsolate
   }
-  node.data.isIsolate = !node.data.isIsolate
 }
 
 const zoomElement = (node: Node) => {
