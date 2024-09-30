@@ -76,7 +76,7 @@
               <span v-else>{{ form.problemStatusLabel }}</span>
             </ElFormItem>
             <!--不合格  整改后合格 -->
-            <template v-if="form.problemStatus === '4'">
+            <template v-if="['2', '4'].includes(form.problemStatus)">
               <template v-if="form.checkStatus === '2'">
                 <ElFormItem :label="dialog.isEdit ? '问题描述' : '问题记录'">
                   <ElInput
