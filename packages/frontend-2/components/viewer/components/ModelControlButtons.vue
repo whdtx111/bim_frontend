@@ -101,13 +101,13 @@
       >
         <img
           v-show="!store.isBoxSelect"
-          src="~~/assets/images/model/onlyWeld1.svg"
+          src="~~/assets/images/model/isBoxSelect2.svg"
           class="h-4"
           alt="Projection"
         />
         <img
           v-show="store.isBoxSelect"
-          src="~~/assets/images/model/onlyWeld2.svg"
+          src="~~/assets/images/model/isBoxSelect1.svg"
           class="h-4"
           alt="Projection"
         />
