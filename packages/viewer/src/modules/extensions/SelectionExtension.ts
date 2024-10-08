@@ -265,7 +265,7 @@ export class SelectionExtension extends Extension {
           if (
             rv &&
             rv.aabb &&
-            rv.aabb.clone().distanceToPoint(selection.hits[0].point) < 0.1
+            rv.aabb.clone().distanceToPoint(selection.hits[0].point) < 1
           ) {
             const moves = rv.aabb.clone()
             let center = moves.getCenter(new Vector3())
