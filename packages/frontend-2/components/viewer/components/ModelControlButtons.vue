@@ -92,6 +92,27 @@
         />
       </ViewerControlsButtonToggle>
 
+      <ViewerControlsButtonToggle
+        v-tippy="isBoxSelecthortcut"
+        flat
+        secondary
+        :active="store.isBoxSelect"
+        @click="toggleBoxSelect()"
+      >
+        <img
+          v-show="!store.isBoxSelect"
+          src="~~/assets/images/model/onlyWeld1.svg"
+          class="h-4"
+          alt="Projection"
+        />
+        <img
+          v-show="store.isBoxSelect"
+          src="~~/assets/images/model/onlyWeld2.svg"
+          class="h-4"
+          alt="Projection"
+        />
+      </ViewerControlsButtonToggle>
+
       <!-- 装箱 -->
       <!-- <ViewerControlsButtonToggle
         v-tippy="rectPackShortcut"
@@ -144,6 +165,8 @@ import { useCameraUtilities, useSectionBoxUtilities } from '~/lib/viewer/composa
 import { useMixpanel } from '~/lib/core/composables/mp'
 import { useInjectedViewerState } from '~/lib/viewer/composables/setup'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
+import { useAppStore } from '~~/lib/core/helpers/pinia'
+const store = useAppStore()
 
 const {
   zoomExtentsOrSelection,
@@ -185,6 +208,7 @@ const rectPackShortcut = ref(`装箱开关`)
 const movingBoxShortcut = ref(`移动开关`)
 
 const onlyWeldhortcut = ref(`仅看焊缝`)
+const isBoxSelecthortcut = ref(`框选`)
 
 const trackAndzoomExtentsOrSelection = () => {
   zoomExtentsOrSelection()
@@ -194,6 +218,10 @@ const trackAndzoomExtentsOrSelection = () => {
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'b', () => {
   sectionBoxClick()
 })
+
+const toggleBoxSelect = () => {
+  store.isBoxSelect = !store.isBoxSelect
+}
 
 const toggleWeld = () => {
   isOnlyWeld.value = !isOnlyWeld.value

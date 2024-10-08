@@ -193,9 +193,16 @@ watch(
 watch(
   () => selectedObjects,
   (objs, prev) => {
-    const [{ id }] = unref(objs)
-
-    handleGetObjInfoById(id)
+    if (objs.value.length > 0) {
+      const [{ id }] = unref(objs)
+      if (objs.value.length === 1) {
+        handleGetObjInfoById(id)
+      }
+    } else {
+      instance.selection.resetColor()
+      instance.selection.clearChangedColorObj()
+      // emits('getWeldCheckedData', [])
+    }
   },
   { deep: true }
 )
@@ -232,6 +239,35 @@ const findParent = (data: any, target: any, result: any) => {
   //走到这说明没找到目标
   return false
 }
+
+const weldSelectDeb = debounce((objectIds) => {
+  const objectPropArray = []
+  instance.selection.resetColor()
+  instance.selection.clearChangedColorObj()
+  for (const objectId of objectIds) {
+    const { dataMap } = unref(tree) as any
+    if (dataMap[objectId]) {
+      const { label, checkStatus } = dataMap[objectId]
+      const { status } = unref(select)
+      const objectProps = {
+        objectId,
+        objectName: label,
+        problemStatus: checkStatus,
+        problemStatusLabel: status.find(
+          (statusItem: any) => statusItem.value === checkStatus
+        )?.label,
+        color: bgColorMap[checkStatus]
+      }
+      objectPropArray.push(objectProps)
+      instance.selection.setUserObjectColors([
+        { objectIds: [objectId], color: 'ffa500', opacity: 1 }
+      ])
+    }
+  }
+  treeRef.value.setCheckedKeys(objectIds)
+  emits('getWeldCheckedData', objectPropArray)
+}, 100) // 300ms 的防抖时间
+emit.on(MessageType.ONLY_WELD, weldSelectDeb)
 
 emit.on(MessageType.ISOLATE_WELD, (current) => {
   if (current) {
@@ -293,8 +329,8 @@ const handleCurrentChange = (data: any, node: any) => {
 }
 
 const handleGetObjInfoById = (objectId: any) => {
+  debugger
   const { dataMap } = unref(tree) as any
-  const omitObjIds = Object.keys(dataMap).filter((id: any) => id !== objectId)
   if (dataMap[objectId]) {
     const { label, checkStatus } = dataMap[objectId]
     const { status } = unref(select)
@@ -311,7 +347,6 @@ const handleGetObjInfoById = (objectId: any) => {
     treeRef.value.setCheckedKeys([objectId])
     instance.selection.resetColor()
     instance.selection.clearChangedColorObj()
-
     instance.selection.setUserObjectColors([
       { objectIds: [objectId], color: 'ffa500', opacity: 1 }
     ])
@@ -437,6 +472,7 @@ const handleGetComponentTreeMap = async () => {
       ...unref(tree),
       dataMap: data
     }
+    appStore.weldIds = new Set(Object.keys(data))
   }
 }
 

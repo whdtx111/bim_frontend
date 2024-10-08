@@ -23,6 +23,10 @@ import {
   Box3,
   Vector4
 } from 'three'
+import { useAppStore } from '~~/lib/core/helpers/pinia'
+const store = useAppStore()
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
+import { isMobileDevice } from '~/lib/common/helpers/utils'
 
 export class BoxSelection extends Extension {
   get inject() {
@@ -40,7 +44,7 @@ export class BoxSelection extends Extension {
   public constructor(viewer: IViewer, private cameraController: ICameraProvider) {
     super(viewer)
     /** Get the SelectionExtension. We'll need it to remotely enable/disable it */
-    this.selectionExtension = this.viewer.getExtension(SelectionExtension)
+    this.selectionExtension = this.viewer.selection
 
     /** Create the drag box */
     this.makeNDCBox()
@@ -70,6 +74,11 @@ export class BoxSelection extends Extension {
       /** Copy pointer's starting point */
       this.ndcFrom.copy(e)
     }
+    if (isMobileDevice() && store.isBoxSelect) {
+      this.cameraController.enabled = false
+      this.dragging = true
+      this.ndcFrom.copy(e)
+    }
   }
 
   private onPointerUp() {
@@ -84,8 +93,16 @@ export class BoxSelection extends Extension {
   }
 
   private onPointerMove(e) {
+    console.log(store.isBoxSelect)
+    console.log(this.dragging)
+    console.log(this.frameLock)
+
+    if (isMobileDevice()) {
+      if (!store.isBoxSelect || !this.dragging || this.frameLock) return
+    } else {
+      if (!e.event.altKey || !this.dragging || this.frameLock) return
+    }
     /** Selection box only when holding the alt key */
-    if (!e.event.altKey || !this.dragging || this.frameLock) return
     /** Copy the current point */
     this.ndcTo.copy(e)
     /** Coompute transform */
@@ -101,7 +118,11 @@ export class BoxSelection extends Extension {
     this.ndcBox.applyMatrix4(ndcTransform)
 
     /** Get the ids of objects that fall withing the selection box */
-    this.idsToSelect = this.getSelectionIds(this.ndcBox)
+    this.idsToSelect = this.getSelectionIds(this.ndcBox).filter((id) =>
+      store.weldIds.has(id)
+    )
+    emit.emit(MessageType.ONLY_WELD, this.idsToSelect)
+
     this.frameLock = true
   }
 

@@ -8,26 +8,26 @@ const fetchService = new FetchService()
 export const useAppStore = defineStore('SMART_LINKS', {
   state: () => {
     return {
-      templateTree : [],
-      templateTreeList : [],
+      templateTree: [],
+      templateTreeList: [],
       templateSelect: {},
       templateId: '',
       wbsSelect: {},
       wbsCode: '',
-      wbsGroup : '',
-      wbsGroupCode : '',
+      wbsGroup: '',
+      wbsGroupCode: '',
       //wbs层级
-      wbsLvList : [],
+      wbsLvList: [],
       //关联过的wbs
-      wbsAllRelated : [],
-      elementList : {},
-      elementTree : [],
-      wbsTree : [],
-      projectInfo : {},
-      modelInfo : {},
-      dict : [],
-      dictSelect : {},
-      dictSelectMap : {
+      wbsAllRelated: [],
+      elementList: {},
+      elementTree: [],
+      wbsTree: [],
+      projectInfo: {},
+      modelInfo: {},
+      dict: [],
+      dictSelect: {},
+      dictSelectMap: {
         units: 'units',
         dataType: 'dataTypeEn',
         type: 'type',
@@ -36,9 +36,9 @@ export const useAppStore = defineStore('SMART_LINKS', {
         parameters: 'parameters',
         revitParameters: 'revitParametersEn',
         category: 'category',
-        tag : 'tag'
+        tag: 'tag'
       },
-      projectInfoMetaData : [
+      projectInfoMetaData: [
         {
           notion: '模板元数据',
           name: '项目名称',
@@ -200,7 +200,7 @@ export const useAppStore = defineStore('SMART_LINKS', {
           unit: '/'
         }
       ],
-      metaData : [
+      metaData: [
         {
           notion: '模板元数据',
           name: '模板名称',
@@ -305,25 +305,27 @@ export const useAppStore = defineStore('SMART_LINKS', {
           type: '字符串',
           unit: '/'
         }
-      ]
+      ],
+      weldIds: Set<string>,
+      isBoxSelect: false
     }
   },
   getters: {
-    projectId(){
+    projectId() {
       const route = useRoute()
       return (route.params.id || '') as string
     },
-    modelId(){
+    modelId() {
       const route = useRoute()
       return (route.params.modelId || '') as string
-    },
+    }
   },
   actions: {
-    async getElementTree(){
+    async getElementTree() {
       //TODO: 这里可能有取出几个resourceID的情况, 之后考虑
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
-      const {data : commitId} = await this.getResourceId()
+      const { data: commitId } = await this.getResourceId()
       const elementId = await this.getAllElementId()
       const params = {
         commitId,
@@ -367,8 +369,8 @@ export const useAppStore = defineStore('SMART_LINKS', {
       this.elementTree = items
       return items
     },
-    async getAllElementId(){
-      const {data : allWbsElement} : any = await this.getAllElementWbs()
+    async getAllElementId() {
+      const { data: allWbsElement }: any = await this.getAllElementWbs()
       const allElementId: string[] = []
       allWbsElement.forEach((item: any) => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -382,17 +384,17 @@ export const useAppStore = defineStore('SMART_LINKS', {
         branchId: this.modelId
       })
     },
-    async getWbsById(id : any) {
-      const {success,data} =  await fetchService.get('/sp/backend/getWbsById.do', {
+    async getWbsById(id: any) {
+      const { success, data } = (await fetchService.get('/sp/backend/getWbsById.do', {
         id
-      }) as any
-      if(success) {
+      })) as any
+      if (success) {
         this.wbsGroupCode = data?.wbsCode
       }
     },
-    async getWbsTree()  {
-      const {data : wbsList} = await this.getWbsTreeByWbsId(this.wbsGroup)
-      const {data : allWbsElement} : any = await this.getAllElementWbs()
+    async getWbsTree() {
+      const { data: wbsList } = await this.getWbsTreeByWbsId(this.wbsGroup)
+      const { data: allWbsElement }: any = await this.getAllElementWbs()
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       const treeList = wbsList.map((item: any) => {
         const data = { ...item }
@@ -407,12 +409,18 @@ export const useAppStore = defineStore('SMART_LINKS', {
       this.wbsTree = treeList
       return treeList
     },
-    async getWbsLvByWbsId(){
-      const {success,data} = await fetchService.get('/sp/backend/getWbsLvByWbsId.do', {
-        wbsId : this.wbsGroup
-      }) as any
-      if(success) {
-        const result = data.filter((item: any) => item.code !== '0').sort((a: string, b: string) => Number(a.code) - Number(b.code)) ?? []
+    async getWbsLvByWbsId() {
+      const { success, data } = (await fetchService.get(
+        '/sp/backend/getWbsLvByWbsId.do',
+        {
+          wbsId: this.wbsGroup
+        }
+      )) as any
+      if (success) {
+        const result =
+          data
+            .filter((item: any) => item.code !== '0')
+            .sort((a: string, b: string) => Number(a.code) - Number(b.code)) ?? []
         this.wbsLvList = result
         return result
       }
@@ -420,46 +428,60 @@ export const useAppStore = defineStore('SMART_LINKS', {
     async getAllWbs() {
       return await fetchService.get('/sp/backend/getAllWbs.do')
     },
-    async getWbsTreeByWbsId(wbsId : string) {
-      return await fetchService.get('/sp/backend/getAllWbsParametersByWbsId.do',{wbsId})
+    async getWbsTreeByWbsId(wbsId: string) {
+      return await fetchService.get('/sp/backend/getAllWbsParametersByWbsId.do', {
+        wbsId
+      })
     },
-    async getAllElementWbs(){
-     const result = await fetchService.get('/sp/library/getAllElementWbs.do', {
+    async getAllElementWbs() {
+      const result = await fetchService.get('/sp/library/getAllElementWbs.do', {
         branchId: this.modelId,
         tempId: this.templateId
       })
       this.wbsAllRelated = result?.data ?? []
       return result
     },
-    async handleGetAllDict(){
-      const {success, data} = await fetchService.get('/sp/library/getAllLibrary.do') as any
-      if(success){
+    async handleGetAllDict() {
+      const { success, data } = (await fetchService.get(
+        '/sp/library/getAllLibrary.do'
+      )) as any
+      if (success) {
         this.dict = data ?? []
         this.handleGetDictSelect()
       }
     },
-    handleGetDictSelect(){
+    handleGetDictSelect() {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      Object.keys(this.dictSelectMap).forEach(key => {
+      Object.keys(this.dictSelectMap).forEach((key) => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument,@typescript-eslint/no-unsafe-return
-        const dictMap = this.dict.reduce((acc: any ,cur:any)=>{
-          if(acc[key]) { //移除空值
-            const isExist = acc[key].some((item : any) => item.label === cur[key]) // 不存在当前值
-            if(cur[key] && !isExist){
+        const dictMap = this.dict.reduce((acc: any, cur: any) => {
+          if (acc[key]) {
+            //移除空值
+            const isExist = acc[key].some((item: any) => item.label === cur[key]) // 不存在当前值
+            if (cur[key] && !isExist) {
               // acc[key].push({label : cur[key],value : cur[this.dictSelectMap[key]]})  //改用中文key 对中文值
-              acc[key].push({label : cur[key],value : cur[key],valueEn : cur[this.dictSelectMap[key]]})
+              acc[key].push({
+                label: cur[key],
+                value: cur[key],
+                valueEn: cur[this.dictSelectMap[key]]
+              })
             }
-          }else {
-            if(cur[key]){     //移除空值
+          } else {
+            if (cur[key]) {
+              //移除空值
               acc[key] = [
                 //{label : cur[key],value : cur[this.dictSelectMap[key]]}
-                {label : cur[key],value : cur[key],valueEn : cur[this.dictSelectMap[key]]}
+                {
+                  label: cur[key],
+                  value: cur[key],
+                  valueEn: cur[this.dictSelectMap[key]]
+                }
               ]
             }
           }
           // eslint-disable-next-line @typescript-eslint/no-unsafe-return
           return acc
-        },{})
+        }, {})
         // eslint-disable-next-line @typescript-eslint/ban-ts-comment
         // @ts-ignore
         this.dictSelect = {
@@ -467,7 +489,6 @@ export const useAppStore = defineStore('SMART_LINKS', {
           ...dictMap
         }
       })
-      console.log('this.dictSelect ',this.dictSelect )
-    },
+    }
   }
 })
