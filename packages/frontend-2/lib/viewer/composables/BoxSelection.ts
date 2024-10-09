@@ -89,6 +89,9 @@ export class BoxSelection extends Extension {
 
     this.dragging = false
     this.viewer.requestRender()
+    if (isMobileDevice() && store.isBoxSelect) {
+      store.isBoxSelect = false
+    }
   }
 
   private onPointerMove(e) {
