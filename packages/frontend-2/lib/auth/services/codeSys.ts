@@ -16,13 +16,13 @@ interface ClassifyCode {
   name: string
   id?: string
   version?: string
-  creator?: string
   auth?: string
   detail?: string
   status?: string
   source?: string
   isfinished?: string
   modifyUser?: string
+  user?: string
 }
 
 interface Code {
@@ -40,7 +40,7 @@ export type { ClassifyCode }
 
 export async function getClassifyCodeList(params: FilterCondition) {
   const url = `/sp/encoding/filterEncoding.do`
-  const res = await fetchService.post<Response<Amount>>(url, params)
+  const res = await fetchService.get<Response<Amount>>(url, params)
   if (res.data) {
     const data = res.data
     return data

@@ -435,9 +435,6 @@ const loadTableData = async (isInit?: boolean) => {
     }
   })
 }
-const openUpload = () => {
-  uploadVisible.value = true
-}
 
 const tableHeight = computed(() => {
   const contentH = window.innerHeight

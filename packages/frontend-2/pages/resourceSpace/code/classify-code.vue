@@ -5,9 +5,9 @@
         <ElForm :inline="true" :model="filterParams" class="form-inline" size="default">
           <ElButton text icon="Filter">筛选</ElButton>
           <ElDivider direction="vertical"></ElDivider>
-          <ElFormItem label="属性集">
+          <ElFormItem label="来源">
             <ElSelect
-              v-model="filterParams.tag"
+              v-model="filterParams.source"
               placeholder="请选择"
               clearable
               multiple
@@ -16,51 +16,43 @@
               :max-collapse-tags="1"
             >
               <ElOption
-                v-for="{ tag, id, tagColor } in properties"
-                :key="id"
-                :label="tag"
-                :value="tag"
-              >
-                <div class="option">
-                  <PropertyTag
-                    :name="tag"
-                    :color="properties.find((p) => p.tag === tag)?.tagColor"
-                  ></PropertyTag>
-                  <span style="float: right">
-                    <ElButton
-                      icon="Edit"
-                      @click.stop="EditProperties(id)"
-                      type="text"
-                    ></ElButton>
-                  </span>
-                </div>
-              </ElOption>
-            </ElSelect>
-          </ElFormItem>
-          <ElFormItem label="业务参数组">
-            <ElSelect v-model="filterParams.parameters" placeholder="请选择" clearable>
-              <ElOption
-                v-for="{ value, label } in select.parameters"
+                v-for="{ value, label } in sourceList"
                 :key="value"
                 :label="label"
                 :value="value"
               />
             </ElSelect>
           </ElFormItem>
-          <ElFormItem label="专业分类">
-            <ElSelect v-model="filterParams.type" placeholder="请选择" clearable>
+          <ElFormItem label="状态">
+            <ElSelect
+              v-model="filterParams.status"
+              placeholder="请选择"
+              clearable
+              multiple
+              collapse-tags
+              collapse-tags-tooltip
+              :max-collapse-tags="1"
+            >
               <ElOption
-                v-for="{ value, label } in select.type"
+                v-for="{ value, label } in statusList"
                 :key="value"
                 :label="label"
                 :value="value"
               />
             </ElSelect>
           </ElFormItem>
-          <ElFormItem label="类别映射">
-            <ElSelect v-model="filterParams.group" placeholder="请选择" clearable>
+          <ElFormItem label="权限">
+            <ElSelect
+              v-model="filterParams.auth"
+              placeholder="请选择"
+              clearable
+              multiple
+              collapse-tags
+              collapse-tags-tooltip
+              :max-collapse-tags="1"
+            >
               <ElOption
-                v-for="{ value, label } in select.group"
+                v-for="{ value, label } in authList"
                 :key="value"
                 :label="label"
                 :value="value"
@@ -81,83 +73,142 @@
           </template>
         </ElInput>
         <ElDivider direction="vertical"></ElDivider>
-        <template v-if="hasSelectedRows">
-          <label style="margin-right: 12px">
-            {{ `已选${selectionRows.length}项` }}
-          </label>
-          <ElPopconfirm
-            width="220"
-            confirm-button-text="确认"
-            cancel-button-text="取消"
-            icon="InfoFilled"
-            icon-color="#626AEF"
-            title="是否确认删除？"
-            @confirm="deleteSelected"
-          >
-            >
-            <template #reference>
-              <ElButton icon="Minus" type="danger" size="default" plain>
-                批量删除
-              </ElButton>
-            </template>
-          </ElPopconfirm>
-          <ElButton icon="Edit" size="default" @click="openBatchEditParams">
-            批量修改参数
-          </ElButton>
-          <ElButton icon="Plus" type="primary" size="default" @click="createProperties">
-            创建属性集
-          </ElButton>
-        </template>
-        <template v-else>
-          <ElButton @click="exportTableData" size="default">
-            <template #default>
-              <i class="iconfont icon-daoru"></i>
-              <span style="margin-left: 6px">导出</span>
-            </template>
-          </ElButton>
-          <ElDropdown>
-            <template #default>
-              <ElButton size="default" style="margin: 0 12px">
-                <template #default>
-                  <i class="iconfont icon-wenjian-daoru"></i>
-                  <span style="margin-left: 6px">导入</span>
-                </template>
-              </ElButton>
-            </template>
-            <template #dropdown>
-              <ElDropdownMenu>
-                <ElDropdownItem @click="uploadVisible = true">
-                  导入Excel文件
-                </ElDropdownItem>
-                <ElDropdownItem>
-                  <template #default>
-                    <ElUpload
-                      action="/wbe/sp/library/uploadrevitParametersByTxt.do"
-                      :limit="1"
-                      accept=".txt,"
-                      :showFileList="false"
-                      v-model:file-list="fileList"
-                      :on-success="openUploadTxt"
-                    >
-                      导入共享参数文件
-                    </ElUpload>
-                  </template>
-                </ElDropdownItem>
-              </ElDropdownMenu>
-            </template>
-          </ElDropdown>
-        </template>
+        <ElButton size="default" style="margin: 0 12px" @click="uploadVisible = true">
+          <template #default>
+            <i class="iconfont icon-wenjian-daoru"></i>
+            <span style="margin-left: 6px">导入</span>
+          </template>
+        </ElButton>
 
-        <ElButton icon="CirclePlus" type="primary" size="default" @click="newProperty">
+        <ElButton icon="CirclePlus" type="primary" size="default" @click="newCode">
           新增属性
         </ElButton>
       </div>
     </div>
-    <div class="table-content"></div>
-    <div class="table-footer"></div>
+    <div class="table-content table">
+      <ElAutoResizer>
+        <template #default="{ height, width }">
+          <ElTable :data="tableData" :max-height="height" style="width: 100%">
+            <ElTableColumn prop="name" label="分类系统名称"></ElTableColumn>
+            <ElTableColumn prop="version" width="60" label="版本"></ElTableColumn>
+            <ElTableColumn width="100" label="权限">
+              <template #default="scope">
+                {{ authList.find((item) => item.value === scope.row.auth)?.label }}
+              </template>
+            </ElTableColumn>
+            <ElTableColumn prop="modifyUser" width="260" label="创建人"></ElTableColumn>
+            <ElTableColumn width="100" label="来源">
+              <template #default="scope">
+                {{ sourceList.find((item) => item.value === scope.row.source)?.label }}
+              </template>
+            </ElTableColumn>
+            <ElTableColumn label="操作" width="110" fixed="right">
+              <template #default="scope">
+                <template v-if="scope.row.source === 'smartLink'">
+                  <ElButton type="primary" link @click="downLoadRow(scope.row.id)">
+                    下载
+                  </ElButton>
+                  <ElButton type="primary" link @click="copyRow(scope.row.id)">
+                    复制引用
+                  </ElButton>
+                </template>
+                <template v-else>
+                  <ElButton type="primary" link @click="editRow(scope.row.id)">
+                    编辑
+                  </ElButton>
+                  <ElPopconfirm
+                    width="220"
+                    confirm-button-text="确认"
+                    cancel-button-text="取消"
+                    icon="InfoFilled"
+                    icon-color="#626AEF"
+                    title="是否确认删除？"
+                    @confirm="deleteRow(scope.row.id)"
+                  >
+                    >
+                    <template #reference>
+                      <ElButton type="danger" link>删除</ElButton>
+                    </template>
+                  </ElPopconfirm>
+                  <ElButton type="primary" link @click="viewMore(scope.row.id)">
+                    更多
+                  </ElButton>
+                </template>
+              </template>
+            </ElTableColumn>
+          </ElTable>
+        </template>
+      </ElAutoResizer>
+    </div>
+    <div class="table-footer">
+      <div>
+        {{ `${pageRange.startIndex}-${pageRange.endIndex}，共${pagination.total}项` }}
+      </div>
+      <ElPagination
+        v-model:current-page="pagination.currentPage"
+        v-model:page-size="pagination.pageSize"
+        :page-sizes="pagination.pageSizes"
+        size="default"
+        layout="prev, pager, next, sizes"
+        :total="pagination.total"
+        @size-change="loadTableData"
+        @current-change="loadTableData"
+        background
+      />
+    </div>
+    <CodeClassifyForm :id="targetId" ref="form" @submitSuccess="loadTableData" />
+    <ClientOnly>
+      <ElDialog
+        v-model="uploadVisible"
+        title="导入Excel文件"
+        width="800"
+        class="dialog"
+      >
+        <div class="upload-content">
+          <label class="title">1.下载模板</label>
+          <label class="tips">在本地文件中，按照模板提示完善模版数据信息</label>
+          <br />
+          <ElButton icon="Download" size="default">下载模板</ElButton>
+          <br />
+          <br />
+          <label class="title">2.上传填写完的Excel模版</label>
+          <br />
+          <ElUpload
+            class="upload-demo"
+            ref="uploadRef"
+            drag
+            :limit="1"
+            accept=".xls, .xlsx,"
+            :auto-upload="false"
+            :http-request="handleFilesChange"
+          >
+            <ElIcon class="el-icon--upload" size="64">
+              <UploadFilled style="font-size: 64px; color: #499df2" />
+            </ElIcon>
+            <div class="el-upload__text title">
+              点击
+              <em style="font-size: 16px">上传</em>
+              或拖拽文件到此区域上传
+            </div>
+            <span class="tips">支持XLS、XLSX格式，仅可上传 1 个文件</span>
+          </ElUpload>
+        </div>
+        <template #footer>
+          <div class="dialog-footer">
+            <ElButton @click="uploadVisible = false" size="default">取消</ElButton>
+            <ElButton type="primary" @click="uploadExcel" size="default">导入</ElButton>
+          </div>
+        </template>
+      </ElDialog>
+    </ClientOnly>
   </div>
 </template>
 <script setup lang="ts">
+import { ElAutoResizer, ElPagination, UploadInstance } from 'element-plus'
+import type { ClassifyCode } from '~~/lib/auth/services/codeSys'
+import { getClassifyCodeList } from '~~/lib/auth/services/codeSys'
+import '~/assets/css/common.scss'
+
 interface FilterCondition {
   source?: string
   status?: string
@@ -166,11 +217,64 @@ interface FilterCondition {
 }
 
 const filterParams = reactive<FilterCondition>({
-  source: '',
-  status: '',
-  auth: '',
-  name: ''
+  source: undefined,
+  status: undefined,
+  auth: undefined,
+  name: undefined
 })
+
+const form = ref<any>()
+const uploadVisible = ref<boolean>(false)
+
+const tableData = ref<Array<ClassifyCode>>([])
+
+type List = {
+  label: string
+  value: string
+}
+type Source = List
+type Auth = List
+type Status = List
+
+const sourceList = ref<Array<Source>>([])
+const authList = ref<Array<Auth>>([])
+const statusList = ref<Array<Status>>([])
+
+interface Pagination {
+  currentPage: number
+  pageSize: number
+  pageSizes: Array<number>
+  total: number
+}
+
+interface PageRange {
+  startIndex: number
+  endIndex: number
+}
+
+const targetId = ref<string>()
+
+const pagination = ref<Pagination>({
+  currentPage: 1,
+  pageSize: 20,
+  pageSizes: [20, 50, 100],
+  total: 0
+})
+const pageRange = computed<PageRange>(() => {
+  const { pageSize, currentPage } = pagination.value
+  const tableLength = (tableData.value || []).length
+  const startIndex = pageSize * (currentPage - 1) + 1
+  const endIndex = startIndex + tableLength - 1
+  return {
+    startIndex,
+    endIndex
+  }
+})
+const uploadRef = ref<UploadInstance>()
+
+const uploadExcel = () => {
+  uploadRef.value?.submit()
+}
 
 watch(
   filterParams,
@@ -180,11 +284,39 @@ watch(
   { deep: true }
 )
 
-const loadTableData = () => {}
+const loadTableData = async () => {
+  const { pageSize, currentPage } = pagination.value
+  const params = {
+    ...filterParams,
+    pageSize,
+    currentPage
+  }
+  for (const key in params) {
+    if (params[key] === undefined) {
+      params[key] = ''
+    }
+  }
+  const list = await getClassifyCodeList(params)
+  tableData.value = list.pageLib
+  pagination.value.total = list.total
+}
 
 const editRow = (id: string) => {}
 
+const viewMore = (id: string) => {}
+
 const copyRow = (id: string) => {}
+
+const downLoadRow = (id: string) => {}
+
+const deleteRow = (id: string) => {}
+
+const newCode = () => {
+  targetId.value = ''
+  nextTick(() => {
+    form.value.open()
+  })
+}
 
 const handleFilesChange = async (file: any) => {
   const formData = new FormData()
@@ -211,5 +343,44 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .tab-content {
+  height: calc(100% - 56px);
+  width: 100%;
+
+  .table-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+
+    .filter-area {
+      .form-inline {
+        .el-button {
+          padding: 0;
+        }
+
+        .el-select {
+          --el-select-width: 120px;
+        }
+
+        .el-form-item {
+          margin: 0 12px 0 0;
+        }
+      }
+    }
+  }
+
+  .table-content {
+    height: calc(100% - 72px);
+    box-shadow: 0px 0px 12px 0px #0000001f;
+    margin-top: 12px;
+  }
+
+  .table-footer {
+    position: fixed;
+    bottom: 12px;
+    height: 32px;
+    display: flex;
+    justify-content: space-between;
+    width: calc(100% - 90px);
+  }
 }
 </style>
