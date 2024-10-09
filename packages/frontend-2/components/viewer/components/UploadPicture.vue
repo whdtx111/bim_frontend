@@ -15,10 +15,10 @@
         />
         <video
           v-else
+          :ref="(el) => videoRef(el, file)"
           :src="file.url"
-          controls
-          class="w-full h-full video"
-          height="100%"
+          class="video w-full h-full"
+          @click="handleVideoClick(file)"
         ></video>
         <div class="remove">
           <ElIcon class="cursor-pointer" @click="handleRemove(file, index)">
@@ -37,6 +37,10 @@ import { DeleteFilled } from '@element-plus/icons-vue'
 
 const emits = defineEmits(['remove-picture'])
 
+const videoRefs: any = ref({})
+const videoRef = (el: any, file: any) => {
+  videoRefs.value[file.id] = el
+}
 const props: any = defineProps({
   form: {
     type: Object
@@ -58,6 +62,12 @@ const handleRemove = (file: UploadFile, index: number) => {
     emits('remove-picture', file)
   })
 }
+
+const handleVideoClick = (file: any) => {
+  const videoRef = videoRefs.value[file.id]
+  videoRef.requestFullscreen()
+  videoRef.play()
+}
 </script>
 
 <style scoped lang="scss">
@@ -74,6 +84,9 @@ const handleRemove = (file: UploadFile, index: number) => {
     margin: 0;
     flex-shrink: 0;
     display: flex;
+    video {
+      background-color: black;
+    }
     .remove {
       position: absolute;
       width: 100%;
