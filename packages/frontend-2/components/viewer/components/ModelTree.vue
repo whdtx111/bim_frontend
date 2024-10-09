@@ -266,7 +266,7 @@ const weldSelectDeb = debounce((objectIds) => {
   }
   treeRef.value.setCheckedKeys(objectIds)
   emits('getWeldCheckedData', objectPropArray)
-}, 100) // 300ms 的防抖时间
+}, 30) // 300ms 的防抖时间
 emit.on(MessageType.ONLY_WELD, weldSelectDeb)
 
 emit.on(MessageType.ISOLATE_WELD, (current) => {
@@ -320,7 +320,6 @@ const handleCurrentChange = (data: any, node: any) => {
 }
 
 const handleGetObjInfoById = (objectId: any) => {
-  debugger
   const { dataMap } = unref(tree) as any
   if (dataMap[objectId]) {
     const { label, checkStatus } = dataMap[objectId]

@@ -93,7 +93,7 @@
               </ElFormItem>
             </template>
             <template v-if="form.checkStatus === '4'">
-              <ElFormItem label="问题记录" v-if="!dialog.isEdit">
+              <ElFormItem v-if="!dialog.isEdit" label="问题记录">
                 <span>{{ form.detail }}</span>
               </ElFormItem>
               <ElFormItem :label="dialog.isEdit ? '整改描述' : '整改记录'">
@@ -500,7 +500,6 @@ const handlePublish = async () => {
 }
 
 const handleOpen = async (row: any) => {
-  debugger
   dialog.value = {
     ...unref(dialog),
     visible: true,

@@ -95,10 +95,6 @@ export class BoxSelection extends Extension {
   }
 
   private onPointerMove(e) {
-    console.log(store.isBoxSelect)
-    console.log(this.dragging)
-    console.log(this.frameLock)
-
     if (isMobileDevice()) {
       if (!store.isBoxSelect || !this.dragging || this.frameLock) return
     } else {
@@ -120,9 +116,13 @@ export class BoxSelection extends Extension {
     this.ndcBox.applyMatrix4(ndcTransform)
 
     /** Get the ids of objects that fall withing the selection box */
-    this.idsToSelect = this.getSelectionIds(this.ndcBox).filter((id) =>
-      store.weldIds.has(id)
-    )
+    if (isMobileDevice()) {
+      this.idsToSelect = this.getSelectionIds(this.ndcBox).filter((id) =>
+        store.weldIds.has(id)
+      )
+    } else {
+      this.idsToSelect = this.getSelectionIds(this.ndcBox)
+    }
     emit.emit(MessageType.ONLY_WELD, this.idsToSelect)
 
     this.frameLock = true
