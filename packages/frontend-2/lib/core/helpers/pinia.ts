@@ -305,7 +305,9 @@ export const useAppStore = defineStore('SMART_LINKS', {
           type: '字符串',
           unit: '/'
         }
-      ]
+      ],
+      weldIds: Set<string>,
+      isBoxSelect: false
     }
   },
   getters: {
