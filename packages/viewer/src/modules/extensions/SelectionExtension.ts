@@ -98,9 +98,6 @@ export class SelectionExtension extends Extension {
 
   public hideObjectList: string[] = []
 
-  public selectObjColor: any
-  public selectGroup: TreeNode[] = []
-
   public get enabled() {
     return this._enabled
   }
@@ -153,9 +150,6 @@ export class SelectionExtension extends Extension {
     for (let k = 0; k < ids.length; k++) {
       this.selectedNodes.push(...this.viewer.getWorldTree().findId(ids[k]))
     }
-
-    console.log(ids, 'idsidsids')
-
     this.applySelection()
   }
 
@@ -190,8 +184,6 @@ export class SelectionExtension extends Extension {
   }
 
   protected onObjectClicked(selection: SelectionEvent) {
-    console.log(selection)
-
     if (!this._enabled) return
     if (selection?.event?.button === 1 || selection?.event?.button === 2) return
 
@@ -213,15 +205,12 @@ export class SelectionExtension extends Extension {
       })?.node
     if (!selectNode) {
       this.selectedNodes = []
-      this.selectGroup = []
       return
     }
     if (selection.multiple) {
       this.selectedNodes.push(selectNode)
-      this.selectGroup.push(selectNode)
     } else {
       this.selectedNodes = [selectNode]
-      this.selectGroup = [selectNode]
     }
 
     //修改父子节点关联逻辑  单次pick 返回 符合条件的合集
@@ -290,17 +279,6 @@ export class SelectionExtension extends Extension {
       }
     }
 
-    const rvsNodes = this.viewer
-      .getWorldTree()
-      .getRenderTree()
-      .getRenderViewNodesForNode(this.selectedNodes[0], this.selectedNodes[0])
-      .map((rvNode) => rvNode.model.renderView)
-    const _material = this.viewer.getRenderer().getMaterial(rvsNodes[0])
-
-    this.selectObjColor = {
-      color: this.rgbFromFractionToHex((_material as any).color),
-      opacity: _material.opacity
-    }
     this.applySelection()
   }
 

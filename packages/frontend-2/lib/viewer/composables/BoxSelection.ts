@@ -45,7 +45,6 @@ export class BoxSelection extends Extension {
     super(viewer)
     /** Get the SelectionExtension. We'll need it to remotely enable/disable it */
     this.selectionExtension = this.viewer.selection
-
     /** Create the drag box */
     this.makeNDCBox()
 
@@ -159,7 +158,7 @@ export class BoxSelection extends Extension {
           const ndcBox = this.worldBoxToNDC(objectBox, clipMatrix)
           /** We consider an object selected only it's NDC AABB is contained in the selection box */
           //   if (selectionBox.containsBox(ndcBox))
-          if (selectionBox.intersectsBox(ndcBox))
+          if (selectionBox.containsBox(ndcBox))
             selectionRvs.push(batchObject.renderView)
           return false
         },
