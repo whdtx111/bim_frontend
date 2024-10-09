@@ -38,7 +38,7 @@
       >
         <section class="preview p-3 flex" :style="{ 'background-color': form.color }">
           <div class="w-[95px] image mr-3">
-            <img v-if="imgSrc" :src="imgSrc" class="h-full" />
+            <img v-if="imgSrc" :src="imgSrc" class="h-full w-full" />
             <PreviewImage v-else :preview-url="appStore.modelInfo.previewUrl" />
           </div>
           <div class="flex flex-1 flex-col justify-between preview-container">
@@ -140,6 +140,7 @@
                     accept="image/*,video/*"
                     :data="handleGetUploadData"
                     :show-file-list="false"
+                    :before-upload="handleFileBeforeUpload"
                     :on-progress="handleFileUploadProgress"
                     :on-success="handleFileUploadSuccess"
                   >
@@ -211,6 +212,7 @@
                     accept="image/*,video/*"
                     :data="handleGetUploadData"
                     :show-file-list="false"
+                    :before-upload="handleFileBeforeUpload"
                     :on-progress="handleFileUploadProgress"
                     :on-success="handleFileUploadSuccess"
                   >
@@ -255,6 +257,7 @@ import { FetchService } from '~/lib/server/fetch/service'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 import relativeTime from 'dayjs/plugin/relativeTime'
+import { emit } from '~/lib/common/helpers/emitter'
 
 dayjs.extend(relativeTime) // 相对时间
 
@@ -409,6 +412,10 @@ const handleGetUploadList = async () => {
   }
 }
 
+const handleFileBeforeUpload = (file) => {
+  //解决上传退出全屏
+  emit.emit('file-upload-mobile')
+}
 const handleFileUploadProgress = () => {
   dialog.value = {
     ...unref(dialog),
@@ -479,7 +486,6 @@ const handlePublish = async () => {
         ElMessage.success('发布成功')
         dialog.value = {
           ...unref(dialog),
-          visible: false,
           loading: false
         }
         emits('success')
@@ -488,13 +494,13 @@ const handlePublish = async () => {
   } finally {
     dialog.value = {
       ...unref(dialog),
-      visible: false,
       loading: false
     }
   }
 }
 
 const handleOpen = async (row: any) => {
+  debugger
   dialog.value = {
     ...unref(dialog),
     visible: true,
@@ -527,7 +533,7 @@ const handleOpen = async (row: any) => {
         const [
           {
             checkStatus,
-            modifyTime: closeTime,
+            modifyTime,
             id,
             data: { checkTime, detail, detailModify, checkUser }
           }
@@ -536,7 +542,8 @@ const handleOpen = async (row: any) => {
           ...unref(form),
           checkStatus,
           checkTime,
-          closeTime,
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+          closeTime: dayjs(new Date(modifyTime)).format('YYYY-MM-DD'),
           detail,
           detailModify,
           id,
@@ -597,6 +604,9 @@ defineExpose({
 
     .image {
       background-color: #9e9e9e;
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
 
     &-container {

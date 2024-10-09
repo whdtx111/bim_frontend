@@ -50,7 +50,6 @@
             highlight-current
             expand-on-click-node
             show-checkbox
-            :current-node-key="tree.currentNodeKey"
             :filter-method="filterNode"
             :default-expanded-keys="defaultExpandKeys"
             :default-checked-keys="defaultCheckedKeys"
@@ -145,11 +144,11 @@ const tree = ref({
     value: 'id',
     children: 'children'
   },
-  currentNodeKey: '',
   loading: false,
   checkAll: false,
   label: '',
   status: [],
+  currentTag: {},
   currentNode: {}
 })
 
@@ -255,19 +254,10 @@ const handleOpen = (data: any) => {
   setSelectionFromObjectIds(projectIds)
   instance.zoom(projectIds)
   problemSnapshotRef.value.handleOpen(data)
-  //联动树
-  const result: any = []
-  findParent(unref(tree).data, { id: data.objectId }, result)
 
-  const parentIds = result
-    .filter((item: any) => !item.isLeaf)
-    .map((item: any) => item.id)
-  if (parentIds.length) {
-    treeRef.value.setExpandedKeys(parentIds)
-  }
   tree.value = {
     ...unref(tree),
-    currentNodeKey: data.objectId
+    currentTag: data
   }
 }
 
@@ -316,9 +306,14 @@ const handleGetObjInfoById = (objectId: any) => {
       { objectIds: [objectId], color: 'ffa500', opacity: 1 }
     ])
     //补充逻辑  调到对应tree的位置
-    const parent = label.substring(0, label.indexOf('Y'))
+    const result: any = []
+    findParent(unref(tree).data, { id: objectId }, result)
+    const parentIds = result
+      .filter((item: any) => !item.isLeaf)
+      .map((item: any) => item.id)
+
     if (objectId) {
-      treeRef.value?.setExpandedKeys([parent])
+      treeRef.value?.setExpandedKeys(parentIds)
       treeRef.value?.scrollToNode(objectId, 'center')
       treeRef.value?.setCurrentKey(objectId)
     }
@@ -343,6 +338,8 @@ const handleGetWeldCheckedData = (checkedNodes: any) => {
       }
     })
   emits('getWeldCheckedData', objectProps)
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return objectProps
 }
 
 const handleCheckedChange = (checked: boolean) => {
@@ -445,7 +442,12 @@ const handleSuccess = async () => {
   await handleGetComponentTreeMap()
 
   await nextTick(() => {
-    handleGetWeldCheckedData(treeRef.value.getCheckedNodes())
+    const checkedNodes = treeRef.value.getCheckedNodes()
+    const [objectProps] = handleGetWeldCheckedData(checkedNodes)
+    setTimeout(() => {
+      //保持窗口开着
+      handleOpen(objectProps)
+    }, 50)
   })
 }
 
