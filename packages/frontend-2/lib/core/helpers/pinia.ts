@@ -378,10 +378,10 @@ export const useAppStore = defineStore('SMART_LINKS', {
       })
       return [...new Set(allElementId)]
     },
-    async getResourceId() {
+    async getResourceId(modelId = '') {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       return await fetchService.get('/sp/library/searchResouceId.do', {
-        branchId: this.modelId
+        branchId: this.modelId || modelId
       })
     },
     async getWbsById(id: any) {

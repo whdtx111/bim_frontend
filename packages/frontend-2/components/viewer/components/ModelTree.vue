@@ -110,7 +110,7 @@ import { useInjectedViewerState } from '~/lib/viewer/composables/setup'
 import { FetchService } from '~/lib/server/fetch/service'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { cloneDeep, isEmpty, debounce } from 'lodash-es'
-import { useSelectionEvents } from '~~/lib/viewer/composables/viewer'
+
 const {
   filters: { isolatedObjectIds, hiddenObjectIds }
 } = useFilterUtilities()
@@ -130,6 +130,7 @@ const {
 const { setSelectionFromObjectIds } = useSelectionUtilities()
 
 const emits = defineEmits(['getWeldCheckedData'])
+const route = useRoute()
 const appStore = useAppStore()
 const fetchService = new FetchService()
 
@@ -434,7 +435,9 @@ const handleGetComponentTree = async () => {
       ...unref(tree),
       loading: true
     }
-    const { data: commitId } = (await appStore.getResourceId()) as any
+    const { data: commitId } = (await appStore.getResourceId(
+      route.params?.modelId as string
+    )) as any
     const { status, label } = unref(tree)
     const params = {
       commitId,
@@ -458,7 +461,9 @@ const handleGetComponentTree = async () => {
 }
 
 const handleGetComponentTreeMap = async () => {
-  const { data: commitId } = (await appStore.getResourceId()) as any
+  const { data: commitId } = (await appStore.getResourceId(
+    route.params?.modelId as string
+  )) as any
   const params = {
     commitId,
     streamId: appStore.projectId
