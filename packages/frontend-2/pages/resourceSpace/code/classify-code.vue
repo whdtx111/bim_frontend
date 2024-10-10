@@ -16,7 +16,7 @@
               :max-collapse-tags="1"
             >
               <ElOption
-                v-for="{ value, label } in sourceList"
+                v-for="{ value, label } in EbsSourceList"
                 :key="value"
                 :label="label"
                 :value="value"
@@ -34,7 +34,7 @@
               :max-collapse-tags="1"
             >
               <ElOption
-                v-for="{ value, label } in statusList"
+                v-for="{ value, label } in EbsStaus"
                 :key="value"
                 :label="label"
                 :value="value"
@@ -52,7 +52,7 @@
               :max-collapse-tags="1"
             >
               <ElOption
-                v-for="{ value, label } in authList"
+                v-for="{ value, label } in EbsAuthList"
                 :key="value"
                 :label="label"
                 :value="value"
@@ -93,16 +93,18 @@
             <ElTableColumn prop="version" width="60" label="版本"></ElTableColumn>
             <ElTableColumn width="100" label="权限">
               <template #default="scope">
-                {{ authList.find((item) => item.value === scope.row.auth)?.label }}
+                {{ EbsAuthList.find((item) => item.value === scope.row.auth)?.label }}
               </template>
             </ElTableColumn>
             <ElTableColumn prop="modifyUser" width="260" label="创建人"></ElTableColumn>
             <ElTableColumn width="100" label="来源">
               <template #default="scope">
-                {{ sourceList.find((item) => item.value === scope.row.source)?.label }}
+                {{
+                  EbsSourceList.find((item) => item.value === scope.row.source)?.label
+                }}
               </template>
             </ElTableColumn>
-            <ElTableColumn label="操作" width="110" fixed="right">
+            <ElTableColumn label="操作" width="210" fixed="right">
               <template #default="scope">
                 <template v-if="scope.row.source === 'smartLink'">
                   <ElButton type="primary" link @click="downLoadRow(scope.row.id)">
@@ -208,7 +210,7 @@ import { ElAutoResizer, ElPagination, UploadInstance } from 'element-plus'
 import type { ClassifyCode } from '~~/lib/auth/services/codeSys'
 import { getClassifyCodeList } from '~~/lib/auth/services/codeSys'
 import '~/assets/css/common.scss'
-
+import { EbsSourceList, EbsAuthList, EbsStaus } from '~~/pages/resourceSpace/enum'
 interface FilterCondition {
   source?: string
   status?: string
@@ -222,6 +224,7 @@ const filterParams = reactive<FilterCondition>({
   auth: undefined,
   name: undefined
 })
+const router = useRouter()
 
 const form = ref<any>()
 const uploadVisible = ref<boolean>(false)
@@ -297,11 +300,13 @@ const loadTableData = async () => {
     }
   }
   const list = await getClassifyCodeList(params)
-  tableData.value = list.pageLib
+  tableData.value = list.page
   pagination.value.total = list.total
 }
 
-const editRow = (id: string) => {}
+const editRow = (id: string) => {
+  router.push(`/resourceSpace/code/${id}?isEdit=true`)
+}
 
 const viewMore = (id: string) => {}
 

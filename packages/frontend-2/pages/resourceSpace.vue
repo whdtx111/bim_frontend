@@ -51,7 +51,7 @@ const menus = ref([
   },
   {
     name: '编码系统',
-    path: '/resourceSpace/code',
+    path: '/resourceSpace/classify-code',
     id: 'resourceSpace-code',
     icon: 'icon-fenleibianma',
     enable: true

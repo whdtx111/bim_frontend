@@ -21,6 +21,13 @@
         <ElInput v-model="formData.modifyUser" width="200"></ElInput>
       </ElFormItem>
       <ElFormItem label="权限" prop="auth">
+        <ElSelect v-model="formData.auth" placeholder="请选择">
+          <ElOption
+            v-for="auth in EbsAuthList"
+            :label="auth.label"
+            :value="auth.value"
+          ></ElOption>
+        </ElSelect>
         <ElInput v-model="formData.auth" width="200"></ElInput>
       </ElFormItem>
       <ElFormItem label="备注" prop="detail">
@@ -38,6 +45,7 @@
 
 <script lang="ts" setup>
 import type { ClassifyCode } from '~~/lib/auth/services/codeSys'
+import { EbsAuthList } from '~~/pages/resourceSpace/enum'
 import {
   ElDialog,
   ElForm,

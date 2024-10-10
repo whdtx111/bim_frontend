@@ -18,25 +18,31 @@ interface ClassifyCode {
   version?: string
   auth?: string
   detail?: string
-  status?: string
+  status?: number | string
   source?: string
   isfinished?: string
   modifyUser?: string
   user?: string
 }
 
-interface Code {
-  code: string
-  id: string
+interface rule {
   pid: string
+  encodingId: string
+  name: string
+  editMode?: boolean
+  code?: string
+  encodingStatus?: boolean
+  children?: Array<rule>
+  id?: string
+  modifyUser?: string
 }
 
 interface Amount {
-  pageLib: Array<ClassifyCode>
+  page: Array<ClassifyCode>
   total: number
 }
 
-export type { ClassifyCode }
+export type { ClassifyCode, rule }
 
 export async function getClassifyCodeList(params: FilterCondition) {
   const url = `/sp/encoding/filterEncoding.do`
@@ -47,7 +53,7 @@ export async function getClassifyCodeList(params: FilterCondition) {
   } else {
     return {
       total: 0,
-      pageLib: []
+      page: []
     }
   }
 }
@@ -66,18 +72,36 @@ export async function getAllClassifyCodeList() {
 export async function getClassifyCodeDetailById(id: string) {
   const url = `/sp/encoding/getEncodingById.do?id=${id}`
   const res = await fetchService.get<Response<ClassifyCode>>(url)
-  return res.code
+  return res.data
 }
 
 export async function getClassifyCodeConfigById(id: string) {
-  const url = ``
-  const res = await fetchService.get<Response<Array<Code>>>(url)
-  return res.code
+  const url = `/sp/encoding/getEncodingParametersById.do?id=${id}`
+  const res = await fetchService.get<Response<Array<rule>>>(url)
+  return res.data
 }
 
 export async function addClassifyCode(data: ClassifyCode) {
   const url = `/sp/encoding/addEncoding.do`
   const res = await fetchService.post<Response<ClassifyCode>>(url, data)
+  return res.success
+}
+
+export async function addEncodingParameters(data: rule) {
+  const url = `/sp/encoding/addEncodingParameters.do`
+  const res = await fetchService.post<Response<ClassifyCode>>(url, data)
+  return res.success
+}
+
+export async function updateEncodingParameters(data: rule) {
+  const url = `/sp/encoding/updateEncodingParameters.do`
+  const res = await fetchService.post<Response<ClassifyCode>>(url, data)
+  return res.success
+}
+
+export async function deleteEncodingParameters(id: string) {
+  const url = `/sp/encoding/deleteEncodingParametersById.do?id=${id}`
+  const res = await fetchService.post<Response<ClassifyCode>>(url, {})
   return res.success
 }
 
