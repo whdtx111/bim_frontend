@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-09-19 09:29:19
- * @lastTime : 2024-09-29 10:08:28
+ * @lastTime : 2024-10-10 15:30:39
  * @LastAuthor : Do not edit
  * @文件路径 : /components/viewer/welding-seam-point/index.vue
 -->
@@ -27,7 +27,7 @@ import { useInjectedViewer } from '~~/lib/viewer/composables/setup'
 import { Nullable } from '@speckle/shared'
 import { PointQuery } from '@speckle/viewer'
 import { round } from 'lodash-es'
-import { Vector3 } from 'three'
+import { Vector3, Vector2 } from 'three'
 import { BatchObject } from '@speckle/viewer'
 import { InputEvent, CameraControllerEvent } from '@speckle/viewer'
 const emit = defineEmits(['label-click'])
@@ -93,11 +93,22 @@ const calculate = (v3: Vector3) => {
 }
 const updatePoisition = () => {
   if (batchObjectList && batchObjectList.value.length > 0) {
+    console.log(batchObjectList)
+
+    let locList: any[] = []
     batchObjectList.value.forEach((item: any) => {
       const center = item.batchObject.aabb.getCenter(new Vector3())
       const screenLoc = calculate(center)
-      item.top = screenLoc.y
-      item.left = screenLoc.x
+      const res = locList.find((loc) => {
+        const dis = loc.distanceTo(new Vector2(screenLoc.x, screenLoc.y))
+        console.log(dis)
+        if (dis < 5) return true
+      })
+      const x = screenLoc.x + (res ? 50 : 0)
+      const y = screenLoc.y + (res ? 50 : 0)
+      locList.push(new Vector2(x, y))
+      item.top = y
+      item.left = x
     })
   }
 }
