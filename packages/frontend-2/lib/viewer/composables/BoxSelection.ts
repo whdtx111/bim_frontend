@@ -123,8 +123,7 @@ export class BoxSelection extends Extension {
     } else {
       this.idsToSelect = this.getSelectionIds(this.ndcBox)
     }
-    console.log(this.idsToSelect)
-
+    this.idsToSelect = [...new Set(this.idsToSelect)]
     emit.emit(MessageType.ONLY_WELD, this.idsToSelect)
 
     this.frameLock = true

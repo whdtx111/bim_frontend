@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-09-19 09:29:19
- * @lastTime : 2024-10-10 15:30:39
+ * @lastTime : 2024-10-10 16:08:18
  * @LastAuthor : Do not edit
  * @文件路径 : /components/viewer/welding-seam-point/index.vue
 -->
@@ -102,9 +102,9 @@ const updatePoisition = () => {
       const res = locList.find((loc) => {
         const dis = loc.distanceTo(new Vector2(screenLoc.x, screenLoc.y))
         console.log(dis)
-        if (dis < 5) return true
+        if (dis < 10) return true
       })
-      const x = screenLoc.x + (res ? 50 : 0)
+      const x = screenLoc.x
       const y = screenLoc.y + (res ? 50 : 0)
       locList.push(new Vector2(x, y))
       item.top = y
