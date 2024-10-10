@@ -79,6 +79,7 @@ export function useViewerUserActivityBroadcasting(
   const apollo = useApolloClient().client
 
   const invokeMutation = async (message: ViewerUserActivityMessageInput) => {
+    return false
     if (!isLoggedIn.value) return false
     const result = await apollo
       .mutate({
