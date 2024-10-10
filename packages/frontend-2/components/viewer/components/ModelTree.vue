@@ -276,7 +276,7 @@ emit.on(MessageType.ISOLATE_WELD, (current) => {
         item.isIsolate = true
       }
     })
-    isolatedObjectIds.value = Object.keys(tree.value.dataMap)
+    isolatedObjectIds.value = [...appStore.grids, ...Object.keys(tree.value.dataMap)]
   } else {
     eachTree(unref(tree).data, (item: any, _parent: any) => {
       if (!isEmpty(_parent)) {
@@ -414,7 +414,10 @@ const setIsolate = (node: any) => {
       }
     })
   } else {
-    isolatedObjectIds.value = isolatedNodes.map((item: any) => item.id)
+    isolatedObjectIds.value = [
+      ...appStore.grids,
+      ...isolatedNodes.map((item: any) => item.id)
+    ]
     node.data.isIsolate = !node.data.isIsolate
   }
 }
@@ -469,9 +472,18 @@ const handleGetComponentTreeMap = async () => {
   }
   const { code, data } = (await fetchService.get('/bff/psql/allWeld', params)) as any
   if (code === 200) {
+    const dataMap = {}
+    appStore.grids = []
+    for (const key of Object.keys(data)) {
+      if (!data[key].isGrid) {
+        dataMap[key] = data[key]
+      } else {
+        appStore.grids.push(key)
+      }
+    }
     tree.value = {
       ...unref(tree),
-      dataMap: data
+      dataMap
     }
     appStore.weldIds = new Set(Object.keys(data))
   }
