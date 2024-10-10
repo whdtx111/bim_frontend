@@ -13,13 +13,18 @@
           fit="cover"
           class="w-full h-full image"
         />
-        <video
-          v-else
-          :ref="(el) => videoRef(el, file)"
-          :src="file.url"
-          class="video w-full h-full"
-          @click="handleVideoClick(file)"
-        ></video>
+        <template v-else>
+          <video
+            :ref="(el) => videoRef(el, file)"
+            :src="file.url"
+            class="video w-full h-full"
+          ></video>
+          <div class="video-play" @click="handleVideoClick(file)">
+            <ElIcon class="!text-white !text-3xl cursor-pointer">
+              <VideoPlay />
+            </ElIcon>
+          </div>
+        </template>
         <div class="remove">
           <ElIcon class="cursor-pointer" @click="handleRemove(file, index)">
             <DeleteFilled />
@@ -84,8 +89,20 @@ const handleVideoClick = (file: any) => {
     margin: 0;
     flex-shrink: 0;
     display: flex;
+    justify-content: center;
+    align-items: center;
     video {
       background-color: black;
+    }
+    .video-play {
+      position: absolute;
+      background-color: rgba(0, 0, 0, 0.4196078431);
+      width: 100%;
+      height: calc(100% - 24px);
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
     .remove {
       position: absolute;
