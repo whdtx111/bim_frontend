@@ -160,7 +160,7 @@
         </ElForm>
         <template #footer>
           <ElButton type="primary" @click="submitTabDetail" size="default">
-            导入
+            提交
           </ElButton>
         </template>
       </ElDialog>
@@ -213,7 +213,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ClassifyCode, rule } from '~~/lib/auth/services/codeSys'
+import type { ClassifyCode, rule, Project } from '~~/lib/auth/services/codeSys'
 import {
   ElPageHeader,
   ElButton,
@@ -261,7 +261,6 @@ const activeTab = ref<string>('')
 const uploadExcel = () => {
   uploadRef.value?.submit()
 }
-
 const tableData = ref<Array<rule> | undefined>([])
 const route = useRoute()
 const tabFormVisible = ref<boolean>(false)

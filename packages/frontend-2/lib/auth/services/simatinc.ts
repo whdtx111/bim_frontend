@@ -14,17 +14,28 @@ interface Response<T> {
 
 interface Simatincs {
   name: string
+  code: string
   detail: string
-  projectId: string
-  level: number
+  lv: number
   id?: string
+  modifyUser?: string
 }
 
-export type { Simatincs }
+export type { Simatincs, Project }
+interface Project {
+  name: string
+  id: string
+}
+
+export async function getAllProjects() {
+  const url = `/sp/modelMain/getAllStreams.do`
+  const res = await fetchService.get<Response<Array<Project>>>(url)
+  return res.data
+}
 
 export async function getSimatincsList(data: FilterCondition) {
-  const url = ``
-  const res = await fetchService.post<Response<Array<Simatincs>>>(url, data)
+  const url = `/sp/encoding/getAllEncodingLibrary.do`
+  const res = await fetchService.get<Response<Array<Simatincs>>>(url, data)
   if (res.success) {
     return res.data
   } else {
@@ -33,19 +44,19 @@ export async function getSimatincsList(data: FilterCondition) {
 }
 
 export async function addSimatincs(data: Simatincs) {
-  const url = ``
+  const url = `/sp/encoding/addEncodingLibrary.do`
   const res = await fetchService.post<Response<string>>(url, data)
   return res.success
 }
 
-export async function deleteSimtincsByIds(ids: Array<string>) {
-  const url = ``
-  const res = await fetchService.post<Response<string>>(url, { ids })
+export async function deleteSimtincsByIds(id: string) {
+  const url = `/sp/encoding/deleteEncodingLibraryById.do?id=${id}`
+  const res = await fetchService.post<Response<string>>(url, {})
   return res.success
 }
 
 export async function updateSimatincs(data: Simatincs) {
-  const url = ``
+  const url = `/sp/encoding/updateEncodingLibrary.do`
   const res = await fetchService.post<Response<string>>(url, data)
   return res.success
 }

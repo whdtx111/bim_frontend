@@ -9,80 +9,53 @@
             :model="filterParams"
             class="form-inline"
             size="default"
+            :rules="rules"
           >
             <ElButton text icon="Filter" @click="loadTableData">筛选</ElButton>
             <ElDivider direction="vertical"></ElDivider>
             <ElFormItem label="项目">
-              <ElSelect v-model="filterParams.projectId" placeholder="请选择" clearable>
+              <ElSelect v-model="filterParams.code" placeholder="请选择" clearable>
                 <ElOption
                   v-for="project in projects"
-                  :label="project.label"
+                  :label="project.name"
                   :value="project.id"
                   :index="project.id"
                 />
               </ElSelect>
             </ElFormItem>
             <ElFormItem label="层级">
-              <ElSelect v-model="filterParams.level" placeholder="请选择" clearable>
-                <ElOption
-                  v-for="level in levelList"
-                  :label="level"
-                  :value="level"
-                  :index="level"
-                />
+              <ElSelect v-model="filterParams.lv" placeholder="请选择" clearable>
+                <ElOption v-for="lv in levelList" :label="lv" :value="lv" :index="lv" />
               </ElSelect>
             </ElFormItem>
           </ElForm>
         </div>
         <div class="right">
-          <template v-if="hasSelectedRows">
-            <label style="margin-right: 12px">
-              {{ `已选${selectionRows.length}项` }}
-            </label>
-            <ElPopconfirm
-              width="220"
-              confirm-button-text="确认"
-              cancel-button-text="取消"
-              icon="InfoFilled"
-              icon-color="#626AEF"
-              title="是否确认删除？"
-              @confirm="deleteSelected"
-            >
-              >
-              <template #reference>
-                <ElButton icon="Minus" type="danger" size="default" plain>
-                  批量删除
-                </ElButton>
-              </template>
-            </ElPopconfirm>
-          </template>
-          <template v-else>
-            <ElInput
-              placeholder="搜索字典名称或编码"
-              v-model="filterParams.name"
-              style="width: 200px"
-              size="default"
-            >
-              <template #prefix>
-                <ElIcon><Search /></ElIcon>
-              </template>
-            </ElInput>
-            <ElDivider direction="vertical"></ElDivider>
-            <ElButton size="default" @click="uploadVisible = true">
-              <template #default>
-                <span class="icon iconfont icon-wenjian-daoru"></span>
-                <span style="margin-left: 6px">上传</span>
-              </template>
-            </ElButton>
-            <ElButton
-              icon="CirclePlus"
-              type="primary"
-              size="default"
-              @click="formVisible = true"
-            >
-              新增语义字典
-            </ElButton>
-          </template>
+          <ElInput
+            placeholder="搜索字典名称或编码"
+            v-model="filterParams.name"
+            style="width: 200px"
+            size="default"
+          >
+            <template #prefix>
+              <ElIcon><Search /></ElIcon>
+            </template>
+          </ElInput>
+          <ElDivider direction="vertical"></ElDivider>
+          <ElButton size="default" @click="uploadVisible = true">
+            <template #default>
+              <span class="icon iconfont icon-wenjian-daoru"></span>
+              <span style="margin-left: 6px">上传</span>
+            </template>
+          </ElButton>
+          <ElButton
+            icon="CirclePlus"
+            type="primary"
+            size="default"
+            @click="formVisible = true"
+          >
+            新增语义字典
+          </ElButton>
         </div>
       </div>
       <div class="table table-content">
@@ -90,6 +63,7 @@
           <template #default="{ height, width }">
             <ElTable
               :data="tableData"
+              border
               :max-height="height"
               style="width: 100%"
               @selection-change="handleSelectionChange"
@@ -98,17 +72,17 @@
                 <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
               </template>
               <ElTableColumn type="selection" width="55" />
-              <ElTableColumn label="项目" prop="projectId" width="200">
+              <ElTableColumn label="项目" prop="code" width="360">
                 <template #default="scope">
-                  {{ projects.find((p) => p.id === scope.row.projectId)?.label }}
+                  {{ projects.find((p) => p.id === scope.row.code)?.name }}
                 </template>
               </ElTableColumn>
               <ElTableColumn prop="name" label="编码" width="200"></ElTableColumn>
               <ElTableColumn prop="detail" label="说明"></ElTableColumn>
-              <ElTableColumn prop="name" label="层级" width="70"></ElTableColumn>
+              <ElTableColumn prop="lv" label="层级" width="70"></ElTableColumn>
               <ElTableColumn label="操作" width="110" fixed="right">
                 <template #default="scope">
-                  <ElButton type="primary" link @click="editRow(scope.row.id)">
+                  <ElButton type="primary" link @click="editRow(scope.row)">
                     编辑
                   </ElButton>
                   <ElPopconfirm
@@ -179,20 +153,20 @@
       :title="formData.id ? '编辑语义字典' : '新增语义字典'"
     >
       <template #default>
-        <ElForm v-model="formData" label-width="auto" size="default">
+        <ElForm :model="formData" label-width="auto" size="default">
           <ElFormItem label="编码名称" prop="name">
             <ElInput v-model="formData.name" />
           </ElFormItem>
           <ElFormItem label="说明" prop="detail">
             <ElInput v-model="formData.detail" />
           </ElFormItem>
-          <ElFormItem label="项目" prop="projectId">
-            <ElSelect v-model="formData.projectId">
-              <ElOption v-for="p in projects" :label="p.label" :value="p.id"></ElOption>
+          <ElFormItem label="项目" prop="code">
+            <ElSelect v-model="formData.code">
+              <ElOption v-for="p in projects" :label="p.name" :value="p.id"></ElOption>
             </ElSelect>
           </ElFormItem>
-          <ElFormItem label="层级" prop="level">
-            <ElSelect v-model="formData.level">
+          <ElFormItem label="层级" prop="lv">
+            <ElSelect v-model="formData.lv">
               <ElOption v-for="l in levelList" :label="l" :value="l"></ElOption>
             </ElSelect>
           </ElFormItem>
@@ -219,31 +193,31 @@ import {
   ElForm,
   ElButton,
   UploadInstance,
-  ElEmpty
+  ElEmpty,
+  FormRules
 } from 'element-plus'
-import type { Simatincs } from '~~/lib/auth/services/simatinc'
+import type { Project, Simatincs } from '~~/lib/auth/services/simatinc'
+import { useActiveUser } from '~~/lib/auth/composables/activeUser'
+
 import {
   getSimatincsList,
   addSimatincs,
   updateSimatincs,
-  deleteSimtincsByIds
+  deleteSimtincsByIds,
+  getAllProjects
 } from '~~/lib/auth/services/simatinc'
 interface FilterParams {
-  projectId?: string
-  level?: string | number
+  code?: string
+  lv?: string | number
   name?: string
 }
 
 const filterParams = ref<FilterParams>({
-  projectId: '',
-  level: '',
+  code: '',
+  lv: '',
   name: ''
 })
-
-interface Project {
-  label: string
-  id: string
-}
+const { activeUser } = useActiveUser()
 
 const selectionRows = ref<Array<Simatincs>>([])
 const uploadRef = ref<UploadInstance>()
@@ -251,37 +225,47 @@ const uploadRef = ref<UploadInstance>()
 const uploadVisible = ref<boolean>(false)
 const tableData = ref<Array<Simatincs>>([])
 const projects = ref<Array<Project>>([])
-const levelList = [1, 2, 3, 4, 5]
+const levelList = [1, 2, 3, 4, 5, 6]
 const formVisible = ref<boolean>(false)
 const formData = reactive<Simatincs>({
   name: '',
   detail: '',
-  projectId: '',
-  level: 1,
+  code: '',
+  lv: 1,
   id: ''
+})
+
+const rules = reactive<FormRules<Simatincs>>({
+  name: [{ required: true, trigger: 'change', message: '请输入' }],
+  detail: [{ required: true, trigger: 'change', message: '请输入' }],
+  code: [{ required: true, trigger: 'change', message: '请输入' }],
+  lv: [{ required: true, trigger: 'change', message: '请输入' }]
 })
 
 const resetFormData = () => {
   formData.name = ''
   formData.detail = ''
-  formData.projectId = ''
-  formData.level = 1
+  formData.code = ''
+  formData.lv = 1
 }
 const loadTableData = async () => {
-  const data = await getSimatincsList(filterParams)
+  const params = {
+    ...filterParams.value
+  }
+  for (const key in params) {
+    if (params[key] === undefined) {
+      params[key] = ''
+    }
+  }
+  const data = await getSimatincsList(params)
   tableData.value = data
 }
 
-const loadProjects = () => {}
-
 watch(() => filterParams.value, loadTableData, { deep: true })
 
-const deleteSelected = async () => {
-  const ids = selectionRows.value.map((item) => item.id) as Array<string>
-  const res = await deleteSimtincsByIds(ids)
-  if (res) {
-    loadTableData()
-  }
+const loadProjects = async () => {
+  const res = await getAllProjects()
+  projects.value = res
 }
 
 const handleFilesChange = async (file: any) => {
@@ -314,11 +298,43 @@ const handleSelectionChange = (val: any[]) => {
   selectionRows.value = val
 }
 
-const handleConfirm = () => {}
+const handleConfirm = async () => {
+  const { id, ...otherParams } = formData
+  const params = formData.id
+    ? {
+        ...formData,
+        modifyUser: activeUser.value.name
+      }
+    : {
+        ...otherParams,
+        modifyUser: activeUser.value.name
+      }
+  const res = formData.id ? await updateSimatincs(params) : await addSimatincs(params)
+  if (res) {
+    formVisible.value = false
+    resetFormData()
+    loadTableData()
+  }
+}
 
-const editRow = (id: string) => {}
+const editRow = (row: Simatincs) => {
+  const { id, code, detail, lv, name } = row
+  formData.id = id
+  formData.code = code
+  formData.detail = detail
+  formData.lv = lv
+  formData.name = name
+  nextTick(() => {
+    formVisible.value = true
+  })
+}
 
-const deleteRow = (id: string) => {}
+const deleteRow = async (id: string) => {
+  const res = await deleteSimtincsByIds(id)
+  if (res) {
+    loadTableData()
+  }
+}
 
 onMounted(() => {
   loadTableData()

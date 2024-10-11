@@ -42,8 +42,6 @@ interface Amount {
   total: number
 }
 
-export type { ClassifyCode, rule }
-
 export async function getClassifyCodeList(params: FilterCondition) {
   const url = `/sp/encoding/filterEncoding.do`
   const res = await fetchService.get<Response<Amount>>(url, params)
@@ -76,7 +74,7 @@ export async function getClassifyCodeDetailById(id: string) {
 }
 
 export async function getClassifyCodeConfigById(id: string) {
-  const url = `/sp/encoding/getEncodingParametersById.do?id=${id}`
+  const url = `/sp/encoding/getAllEncodingParametersByEncodingId.do?encodingId=${id}`
   const res = await fetchService.get<Response<Array<rule>>>(url)
   return res.data
 }
@@ -122,3 +120,5 @@ export async function copyClassifyCode(id: string) {
   const res = await fetchService.post<Response<string>>(url, {})
   return res.success
 }
+
+export type { ClassifyCode, rule }
