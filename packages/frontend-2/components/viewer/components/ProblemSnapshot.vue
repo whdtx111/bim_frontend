@@ -361,9 +361,10 @@ const handleGetSelectLabelByValue = (selectData: any, value: any, isMulti = fals
 }
 
 const handleGetUploadData = async () => {
-  const { objectId, checkStatus } = unref(form)
+  const { objectId, checkStatus, objectName: elementId } = unref(form)
   return {
     objectId,
+    elementId,
     branchId: resourceItems.value.map((item: any) => item.modelId).join(','),
     streamId: appStore.projectId,
     commitId: resourceItems.value.map((item: any) => item.versionId).join(','),
@@ -465,12 +466,10 @@ const handlePublish = async () => {
       ...unref(dialog),
       loading: true
     }
-    const { checkStatus, checkTime, checkUser, detail, detailModify, id, elementId } =
-      unref(form)
+    const { checkStatus, checkTime, checkUser, detail, detailModify, id } = unref(form)
     const params = {
       ...(await handleGetUploadData()),
       checkStatus,
-      elementId,
       data: {
         checkUser: checkUser?.split(',').filter(Boolean),
         checkTime,
