@@ -39,7 +39,7 @@
         <section class="preview p-3 flex" :style="{ 'background-color': form.color }">
           <div class="w-[95px] image mr-3">
             <img v-if="imgSrc" :src="imgSrc" class="h-full w-full" />
-            <PreviewImage v-else :preview-url="appStore.modelInfo.previewUrl" />
+            <PreviewImage v-else :preview-url="appStore.modelInfo?.previewUrl" />
           </div>
           <div class="flex flex-1 flex-col justify-between preview-container">
             <div class="w-full flex justify-between preview-container-top">
@@ -258,11 +258,25 @@ import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { emit } from '~/lib/common/helpers/emitter'
+import { useInjectedViewerState } from '~/lib/viewer/composables/setup'
 
 dayjs.extend(relativeTime) // 相对时间
 
 const emits = defineEmits(['success'])
 const appStore = useAppStore()
+
+const {
+  viewer: { instance },
+  ui: {
+    columnColor,
+    isOnlyWeld,
+    filters: { selectedObjects }
+  },
+  resources: {
+    response: { resourceItems, project }
+  }
+} = useInjectedViewerState()
+
 const fetchService = new FetchService()
 const { activeUser } = useActiveUser()
 
@@ -347,13 +361,12 @@ const handleGetSelectLabelByValue = (selectData: any, value: any, isMulti = fals
 }
 
 const handleGetUploadData = async () => {
-  const { data: commitId } = await appStore.getResourceId()
   const { objectId, checkStatus } = unref(form)
   return {
     objectId,
-    branchId: appStore.modelId,
+    branchId: resourceItems.value.map((item: any) => item.modelId).join(','),
     streamId: appStore.projectId,
-    commitId,
+    commitId: resourceItems.value.map((item: any) => item.versionId).join(','),
     checkStatus,
     modifyUser: activeUser.value.name
   }
@@ -452,10 +465,12 @@ const handlePublish = async () => {
       ...unref(dialog),
       loading: true
     }
-    const { checkStatus, checkTime, checkUser, detail, detailModify, id } = unref(form)
+    const { checkStatus, checkTime, checkUser, detail, detailModify, id, elementId } =
+      unref(form)
     const params = {
       ...(await handleGetUploadData()),
       checkStatus,
+      elementId,
       data: {
         checkUser: checkUser?.split(',').filter(Boolean),
         checkTime,

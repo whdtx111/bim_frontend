@@ -446,14 +446,10 @@ const handleGetComponentTree = async () => {
       ...unref(tree),
       loading: true
     }
-    console.log('resourceItems', resourceItems)
-    debugger
-    const { data: commitId } = (await appStore.getResourceId(
-      route.params?.modelId as string
-    )) as any
     const { status, label } = unref(tree)
     const params = {
-      commitId,
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      commitId: resourceItems.value.map((item: any) => item.versionId).join(','),
       streamId: appStore.projectId,
       checkStatus: status.join(','),
       label
@@ -474,11 +470,8 @@ const handleGetComponentTree = async () => {
 }
 
 const handleGetComponentTreeMap = async () => {
-  const { data: commitId } = (await appStore.getResourceId(
-    route.params?.modelId as string
-  )) as any
   const params = {
-    commitId,
+    commitId: resourceItems.value.map((item: any) => item.versionId).join(','),
     streamId: appStore.projectId
   }
   const { code, data } = (await fetchService.get('/bff/psql/allWeld', params)) as any
