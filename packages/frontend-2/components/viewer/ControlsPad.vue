@@ -19,6 +19,9 @@
           ? 'translate-x-0 opacity-100'
           : '-translate-x-[100%] opacity-0'
       }`"
+      :style="{
+        maxHeight: maxHeight
+      }"
     >
       <div v-show="activeControl === 'models'">
         <KeepAlive>
@@ -72,6 +75,11 @@ type ActiveControl =
 const activeControl = ref<ActiveControl>('models')
 
 const mp = useMixpanel()
+
+const maxHeight = computed(() => {
+  const offsetHeight = document.body.offsetHeight
+  return offsetHeight - 90 + 'px'
+})
 
 watch(activeControl, (newVal) => {
   mp.track('Viewer Action', { type: 'action', name: 'controls-toggle', action: newVal })
