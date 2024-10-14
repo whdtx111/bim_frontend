@@ -107,7 +107,7 @@ instance
   .getRenderer()
   .cameraProvider.on(CameraControllerEvent.FrameUpdate, updatePoisition)
 </script>
-<style>
+<style scoped>
 .border {
   padding: 2px;
   border-radius: 6px;

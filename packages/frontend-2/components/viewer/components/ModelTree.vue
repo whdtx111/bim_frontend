@@ -110,6 +110,7 @@ import { useInjectedViewerState } from '~/lib/viewer/composables/setup'
 import { FetchService } from '~/lib/server/fetch/service'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { cloneDeep, isEmpty, debounce } from 'lodash-es'
+import { watch } from 'vue'
 
 const {
   filters: { isolatedObjectIds, hiddenObjectIds }
@@ -206,6 +207,14 @@ watch(
   },
   { deep: true }
 )
+
+watch(resourceItems, async () => {
+  if (resourceItems.value?.length) {
+    await handleGetComponentTree()
+    await handleGetComponentTreeMap()
+  }
+})
+
 const treeList = computed(() => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return treeToList(unref(tree).data)
@@ -434,6 +443,8 @@ const handleGetComponentTree = async () => {
       ...unref(tree),
       loading: true
     }
+    console.log('resourceItems', resourceItems)
+    debugger
     const { data: commitId } = (await appStore.getResourceId(
       route.params?.modelId as string
     )) as any
@@ -502,8 +513,8 @@ const handleListener = () => {
 }
 
 onMounted(() => {
-  handleGetComponentTree()
-  handleGetComponentTreeMap()
+  //handleGetComponentTree()
+  //handleGetComponentTreeMap()
   handleListener()
 })
 
