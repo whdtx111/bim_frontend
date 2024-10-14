@@ -1,11 +1,13 @@
 <template>
   <ViewerPostSetupWrapper>
     <div class="absolute top-0 left-0 w-screen h-screen">
-
       <ClientOnly>
         <!-- Viewer host -->
         <div class="special-gradient absolute w-screen h-screen z-10 overflow-visible">
-          <ViewerBasePad :weld-checked-data = "weldCheckedData" @label-click = "handleLabelClick"/>
+          <ViewerBasePad
+            :weld-checked-data="weldCheckedData"
+            @label-click="handleLabelClick"
+          />
           <Transition
             enter-from-class="opacity-0"
             enter-active-class="transition duration-1000"
@@ -18,6 +20,14 @@
         <ViewerLoadingBar class="z-20" />
 
         <!-- Sidebar sketches -->
+
+        <Transition
+          enter-from-class="opacity-0"
+          enter-active-class="transition duration-1000"
+        >
+          <ViewerControlsPad class="z-20" />
+        </Transition>
+
         <Transition
           enter-from-class="opacity-0"
           enter-active-class="transition duration-1000"
@@ -30,24 +40,26 @@
           enter-from-class="opacity-0"
           enter-active-class="transition duration-1000"
         >
-          <ViewerComponentsModelTree ref = "modelTreeRef" class="z-20" @get-weld-checked-data = "handleGetWeldCheckedData"/>
+          <ViewerComponentsModelTree
+            ref="modelTreeRef"
+            class="z-20"
+            @get-weld-checked-data="handleGetWeldCheckedData"
+          />
         </Transition>
 
         <!-- Shows up when filters are applied for an easy return to normality -->
         <ViewerGlobalFilterReset class="z-20" />
       </ClientOnly>
-
     </div>
   </ViewerPostSetupWrapper>
 </template>
 <script setup lang="ts">
 import { graphql } from '~~/lib/common/generated/gql'
 import { useSetupViewer } from '~~/lib/viewer/composables/setup'
-import {useQuery} from "@vue/apollo-composable";
-import {latestModelsQuery, projectPageQuery} from "~/lib/projects/graphql/queries";
-import {Optional} from "@speckle/shared";
-import {useAppStore} from "~/lib/core/helpers/pinia";
-
+import { useQuery } from '@vue/apollo-composable'
+import { latestModelsQuery, projectPageQuery } from '~/lib/projects/graphql/queries'
+import { Optional } from '@speckle/shared'
+import { useAppStore } from '~/lib/core/helpers/pinia'
 
 definePageMeta({
   layout: 'viewer',
@@ -99,26 +111,38 @@ const { result: projectPageResult } = useQuery(
 )
 
 const project = computed(() => projectPageResult.value?.project || null)
-const model = computed(() => baseResult.value?.project.models.items.filter((item: any) => item.id === route.params.modelId)?.[0] || null)
+const model = computed(
+  () =>
+    baseResult.value?.project.models.items.filter(
+      (item: any) => item.id === route.params.modelId
+    )?.[0] || null
+)
 
-watch(()=>project,(data)=>{
-  appStore.$patch((state)=>{
-    state.projectInfo = data
-  })
-},{immediate :true})
+watch(
+  () => project,
+  (data) => {
+    appStore.$patch((state) => {
+      state.projectInfo = data
+    })
+  },
+  { immediate: true }
+)
 
-watch(()=>model,(data)=>{
-  appStore.$patch((state)=>{
-    state.modelInfo = data
-  })
-},{immediate :true})
+watch(
+  () => model,
+  (data) => {
+    appStore.$patch((state) => {
+      state.modelInfo = data
+    })
+  },
+  { immediate: true }
+)
 
-
-const handleGetWeldCheckedData = (data : any) => {
+const handleGetWeldCheckedData = (data: any) => {
   weldCheckedData.value = data
 }
 
-const handleLabelClick = (data : any) => {
+const handleLabelClick = (data: any) => {
   modelTreeRef.value.handleOpen(data)
 }
 
