@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-09-19 09:29:19
- * @lastTime : 2024-10-10 16:08:18
+ * @lastTime : 2024-10-11 10:22:45
  * @LastAuthor : Do not edit
  * @文件路径 : /components/viewer/welding-seam-point/index.vue
 -->
@@ -93,8 +93,6 @@ const calculate = (v3: Vector3) => {
 }
 const updatePoisition = () => {
   if (batchObjectList && batchObjectList.value.length > 0) {
-    console.log(batchObjectList)
-
     let locList: any[] = []
     batchObjectList.value.forEach((item: any) => {
       const center = item.batchObject.aabb.getCenter(new Vector3())

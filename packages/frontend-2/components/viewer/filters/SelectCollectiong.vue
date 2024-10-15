@@ -229,10 +229,7 @@ const moreFilledList = ref([
   { name: '编辑选择集', value: '1' },
   { name: '删除', value: '2' }
 ])
-const streamId = computed(() => route.params.id as string)
-const commitId = resourceItems.value.map((item: any, index: number) => {
-  return resourceItems.value[index].versionId as string
-})
+
 const {
   viewer: { instance },
   ui: {
@@ -245,7 +242,10 @@ const {
     response: { resourceItems, project }
   }
 } = useInjectedViewerState()
-
+const streamId = computed(() => route.params.id as string)
+const commitId = resourceItems.value.map((item: any, index: number) => {
+  return resourceItems.value[index].versionId as string
+})
 const collectionList = ref<any>([])
 const getCollectionList = () => {
   const param = {

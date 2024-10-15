@@ -18,6 +18,8 @@
 <script setup lang="ts">
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { FetchService } from '~~/lib/server/fetch/service'
+import { debounce } from 'lodash-es'
+
 const fetchService = new FetchService()
 const {
   viewer: { instance },

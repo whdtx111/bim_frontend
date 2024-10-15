@@ -93,6 +93,7 @@ import {
 } from '~~/lib/viewer/composables/setup'
 import { FetchService } from '~~/lib/server/fetch/service'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
+import { debounce } from 'lodash-es'
 
 const appStore = useAppStore()
 const fetchService = new FetchService()
@@ -115,6 +116,7 @@ const categoryList = ref<any>([])
 const familyList = ref<any>([])
 const typeList = ref<any>([])
 categoryList.value = treeData.value[0].children
+console.log(categoryList)
 
 const segOptions = [
   {
@@ -249,7 +251,7 @@ const commitId = resourceItems.value.map((item: any, index: number) => {
   return resourceItems.value[index].versionId as string
 })
 //请求属性列表
-const getAttributeList = (data: any) => {
+const getAttributeList = debounce((data: any) => {
   return new Promise((resolve, reject) => {
     fetchService.post('/bff/psql/paramFromElement', data).then((res: any) => {
       // resolve(res);
@@ -264,7 +266,7 @@ const getAttributeList = (data: any) => {
       }
     })
   })
-}
+}, 500)
 //处理checkbox选择逻辑
 watch(
   checkedNodes,
