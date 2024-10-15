@@ -54,7 +54,10 @@ export async function getEbsList(params: FilterCondition) {
     const data = res.data
     return data
   } else {
-    return []
+    return {
+      pageEbs: [],
+      total: 0
+    }
   }
 }
 

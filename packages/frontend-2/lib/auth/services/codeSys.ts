@@ -35,6 +35,7 @@ interface rule {
   children?: Array<rule>
   id?: string
   modifyUser?: string
+  lv: number
 }
 
 interface Amount {
@@ -87,18 +88,18 @@ export async function addClassifyCode(data: ClassifyCode) {
 
 export async function addEncodingParameters(data: rule) {
   const url = `/sp/encoding/addEncodingParameters.do`
-  const res = await fetchService.post<Response<ClassifyCode>>(url, data)
-  return res.success
+  const res = await fetchService.post<Response<string>>(url, data)
+  return res
 }
 
 export async function updateEncodingParameters(data: rule) {
   const url = `/sp/encoding/updateEncodingParameters.do`
   const res = await fetchService.post<Response<ClassifyCode>>(url, data)
-  return res.success
+  return res
 }
 
 export async function deleteEncodingParameters(id: string) {
-  const url = `/sp/encoding/deleteEncodingParametersById.do?id=${id}`
+  const url = `/sp/encoding/deleteEncodingParameters.do?id=${id}`
   const res = await fetchService.post<Response<ClassifyCode>>(url, {})
   return res.success
 }

@@ -40,7 +40,7 @@ const menus = ref([
     path: '/resourceSpace/home',
     id: 'resourceSpace-home',
     icon: 'icon-shujuziyuan',
-    enable: false
+    enable: true
   },
   {
     name: '属性字典',
@@ -51,7 +51,7 @@ const menus = ref([
   },
   {
     name: '编码系统',
-    path: '/resourceSpace/classify-code',
+    path: '/resourceSpace/classify-code/code',
     id: 'resourceSpace-code',
     icon: 'icon-fenleibianma',
     enable: true
@@ -94,6 +94,8 @@ watch(
       activeIndex.value = 'resourceSpace-code'
     } else if (newPath.includes('simatincDic')) {
       activeIndex.value = 'resourceSpace-simatincDic'
+    } else if (newPath.includes('home')) {
+      activeIndex.value = 'resourceSpace-home'
     } else {
       activeIndex.value = menus.value.find((item) => item.enable)?.id
       changePath({ index: activeIndex.value })

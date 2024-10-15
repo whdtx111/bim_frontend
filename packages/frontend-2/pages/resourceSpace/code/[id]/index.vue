@@ -29,6 +29,7 @@
         v-model="activeTab"
         type="card"
         class="demo-tabs"
+        v-if="(tabList || []).length > 0"
         editable
         @edit="handleTabsEdit"
       >
@@ -38,99 +39,127 @@
         <el-tab-pane
           v-for="item in tabList"
           :key="item.id"
-          :label="item.title"
+          :label="item.name"
           :name="item.id"
         >
-          <ElAutoResizer>
-            <template #default="{ height, width }">
-              <ElTable
-                :data="tableData"
-                @row-click="handleCurrentChange"
-                highlight-current-row
-                ref="tableRef"
-                size="default"
-                row-key="id"
-                :max-height="height"
-                default-expand-all
-                class="table-shadow"
-              >
-                <template #empty>
-                  <ElButton icon="CirclePlus" size="default" @click="newRow">
-                    添加类
-                  </ElButton>
-                </template>
-                <ElTableColumn label="编码" width="320">
-                  <template #default="scope">
-                    <ElInput
-                      v-model="scope.row.ebsCode"
-                      @blur="publishOrUpdateRow(scope.row)"
-                      v-if="scope.editMode"
+          <template #label>
+            <div class="tab-pane-title">
+              <span>{{ item.name }}</span>
+              <ElIcon class="icon" @click.stop="updateTabInfo(item)"><Edit /></ElIcon>
+            </div>
+          </template>
+          <template #default>
+            <div class="tab-pane-body">
+              <ElAutoResizer>
+                <template #default="{ height, width }">
+                  <ClientOnly>
+                    <ElTable
+                      :data="tableData"
+                      highlight-current-row
+                      ref="tableRef"
                       size="default"
-                      style="width: 180px"
-                      maxlength="30"
-                    ></ElInput>
-                    <span v-else>{{ scope.row.ebsCode }}</span>
-                  </template>
-                </ElTableColumn>
-                <ElTableColumn label="名称" width="400">
-                  <template #default="scope">
-                    <ElInput
-                      v-model="scope.row.ebsName"
-                      @blur="publishOrUpdateRow(scope.row)"
-                      size="default"
-                      v-if="editMode"
-                    ></ElInput>
-                    <span v-else>{{ scope.row.ebsName }}</span>
-                  </template>
-                </ElTableColumn>
-                <ElTableColumn label="层级" width="150">
-                  <template #default="scope">
-                    {{ scope.row.ebsLv }}
-                  </template>
-                </ElTableColumn>
-                <ElTableColumn label="描述">
-                  <template #default="scope">
-                    <ElInput
-                      v-model="scope.row.detail"
-                      @blur="publishOrUpdateRow(scope.row)"
-                      placeholder="输入描述，非必填"
-                      size="default"
-                      v-if="editMode"
-                    ></ElInput>
-                    <span v-else>{{ scope.row.detail }}</span>
-                  </template>
-                </ElTableColumn>
-                <ElTableColumn label="状态" prop="ebsStatus" width="150">
-                  <template #default="scope">
-                    <ElTag :type="scope.row.ebsStatus === 1 ? 'primary' : 'info'">
-                      {{ scope.row.ebsStatus === 1 ? '已发布' : '待发布' }}
-                    </ElTag>
-                  </template>
-                </ElTableColumn>
-                <ElTableColumn label="操作" width="150">
-                  <template #default="scope">
-                    <ElPopconfirm
-                      width="220"
-                      confirm-button-text="确认"
-                      cancel-button-text="取消"
-                      icon="InfoFilled"
-                      icon-color="#626AEF"
-                      title="是否确认删除？"
-                      @confirm="deleteRule(scope.row)"
+                      row-key="id"
+                      :max-height="height"
+                      default-expand-all
+                      class="table-shadow"
                     >
+                      <ElTableColumn label="编码" width="320">
+                        <template #default="scope">
+                          <ElInput
+                            v-model="scope.row.code"
+                            v-if="scope.row.editMode"
+                            size="default"
+                            style="width: 180px"
+                            maxlength="30"
+                          ></ElInput>
+                          <span v-else>{{ scope.row.code }}</span>
+                        </template>
+                      </ElTableColumn>
+                      <ElTableColumn label="名称" width="400">
+                        <template #default="scope">
+                          <ElInput
+                            size="default"
+                            v-if="scope.row.editMode"
+                            v-model="scope.row.name"
+                          ></ElInput>
+                          <span v-else>{{ scope.row.name }}</span>
+                        </template>
+                      </ElTableColumn>
+                      <ElTableColumn label="操作" width="200">
+                        <template #default="scope">
+                          <ElPopconfirm
+                            width="220"
+                            confirm-button-text="确认"
+                            v-if="scope.row.editMode"
+                            cancel-button-text="取消"
+                            icon="InfoFilled"
+                            icon-color="#626AEF"
+                            title="是否确认删除？"
+                            @confirm="deleteRule(scope.row)"
+                          >
+                            >
+                            <template #reference>
+                              <ElButton primary type="danger" icon="delete">
+                                删除
+                              </ElButton>
+                            </template>
+                          </ElPopconfirm>
+                          <ElButton
+                            type="primary"
+                            icon="check"
+                            v-if="scope.row.editMode"
+                            @click="updateOrCreateRow(scope.row)"
+                          >
+                            保存
+                          </ElButton>
+                          <ElPopover
+                            placement="top"
+                            trigger="hover"
+                            content="添加子项"
+                            v-if="!scope.row.editMode"
+                          >
+                            <template #reference>
+                              <ElIcon
+                                @click="addChildrenItem(scope.row)"
+                                size="default"
+                              >
+                                <ElIconCirclePlus />
+                              </ElIcon>
+                            </template>
+                          </ElPopover>
+                          <ElPopover
+                            placement="top"
+                            trigger="hover"
+                            content="编辑"
+                            v-if="!scope.row.editMode"
+                          >
+                            <template #reference="">
+                              <ElIcon @click="editRule(scope.row)">
+                                <Edit />
+                              </ElIcon>
+                            </template>
+                          </ElPopover>
+                        </template>
+                      </ElTableColumn>
+                    </ElTable>
+                    <div style="margin-top: 20px">
+                      <ElButton
+                        icon="CirclePlus"
+                        size="default"
+                        @click="newRow"
+                        primary
                       >
-                      <template #reference>
-                        <ElButton primary type="danger" link>删除</ElButton>
-                      </template>
-                    </ElPopconfirm>
-                  </template>
-                </ElTableColumn>
-              </ElTable>
-            </template>
-          </ElAutoResizer>
+                        添加类
+                      </ElButton>
+                    </div>
+                  </ClientOnly>
+                </template>
+              </ElAutoResizer>
+            </div>
+          </template>
         </el-tab-pane>
       </ElTabs>
-      <template v-if="tableData.length === 0">
+      <template v-if="(tabList || []).length === 0">
         <ElEmpty detail="还没有分类子表单">
           <ElButton icon="CirclePlus" size="default" @click="openFormPage">
             手动创建
@@ -148,8 +177,8 @@
         width="400"
       >
         <ElForm :model="targetTabDetail" size="default">
-          <ElFormItem label="标题" prop="title">
-            <ElInput v-model="targetTabDetail.title" />
+          <ElFormItem label="标题" prop="name">
+            <ElInput v-model="targetTabDetail.name" />
           </ElFormItem>
           <ElFormItem label="版本" prop="version">
             <ElInput v-model="targetTabDetail.version" />
@@ -209,23 +238,62 @@
         </template>
       </ElDialog>
     </ClientOnly>
+    <ClientOnly>
+      <ElDialog v-model="simanticVisible" title="补充语义字典" width="800">
+        <ElAlert
+          title="检测到部分编码不存在字典中，请补充语义字典说明，将存入语义字典"
+          type="warning"
+          show-icon
+        />
+        <ElTable :data="simanticConfig">
+          <ElTableColumn label="编码" prop="code">
+            <template #default="scope">
+              <ElInput v-model="scope.row.code" />
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="说明" prop="detail">
+            <template #default="scope">
+              <ElInput v-model="scope.row.detail" />
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="所属项目" prop="projectId">
+            <template #default="scope">
+              <ElSelect v-model="scope.row.projectId" placeholder="请选择" clearable>
+                <ElOption
+                  v-for="project in projects"
+                  :label="project.name"
+                  :value="project.id"
+                  :index="project.id"
+                />
+              </ElSelect>
+            </template>
+          </ElTableColumn>
+        </ElTable>
+        <template #footer>
+          <ElButton type="primary" @click="submitSimatincConfig" size="default">
+            创建
+          </ElButton>
+        </template>
+      </ElDialog>
+    </ClientOnly>
   </div>
 </template>
 
 <script lang="ts" setup>
-import type { ClassifyCode, rule, Project } from '~~/lib/auth/services/codeSys'
+import type { ClassifyCode, rule } from '~~/lib/auth/services/codeSys'
 import {
   ElPageHeader,
   ElButton,
   ElTableColumn,
   ElTable,
   ElTag,
-  ElDivider,
+  ElPopover,
   ElEmpty,
   ElUpload,
   ElIcon,
   ElPopconfirm
 } from 'element-plus'
+import { Edit } from '@element-plus/icons-vue'
 import '~/assets/css/common.scss'
 import { TableInstance, UploadInstance } from 'element-plus'
 import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
@@ -240,13 +308,16 @@ import {
   deleteEncodingParameters
 } from '~~/lib/auth/services/codeSys'
 import { DbOrdinateDimension } from 'vjmap'
+import Scope from '~~/components/viewer/Scope.vue'
+import { getAllProjects, Project } from '~~/lib/auth/services/simatinc'
 interface TabDetail {
-  title: string
+  name: string
   version: string
   detail?: string
   id?: string
 }
 const { activeUser } = useActiveUser()
+const router = useRouter()
 
 const detailKeys = [
   { label: '版本', key: 'version' },
@@ -255,6 +326,7 @@ const detailKeys = [
   { label: '备注', key: 'detail' }
 ]
 const uploadVisible = ref<boolean>(false)
+const simanticVisible = ref<boolean>(false)
 const uploadRef = ref<UploadInstance>()
 const tableRef = ref<TableInstance>()
 const activeTab = ref<string>('')
@@ -265,11 +337,43 @@ const tableData = ref<Array<rule> | undefined>([])
 const route = useRoute()
 const tabFormVisible = ref<boolean>(false)
 const targetTabDetail = reactive<TabDetail>({
-  title: '',
+  name: '',
   version: '',
   detail: '',
   id: ''
 })
+const submitSimatincConfig = () => {}
+interface Simantic {
+  code?: string
+  lv: number
+  detail: string
+  projectId: string
+}
+const unConfigRules = ref<Array<rule>>([])
+const simanticConfig = ref<Array<Simantic>>([])
+watch(
+  () => unConfigRules.value,
+  () => {
+    simanticConfig.value = unConfigRules.value.map((item) => {
+      const { name, lv, code } = item
+      return {
+        code,
+        lv,
+        detail: '',
+        projectId: ''
+      }
+    })
+  },
+  { deep: true }
+)
+const updateTabInfo = async (tab: TabDetail) => {
+  const { name, version, detail, id } = tab
+  targetTabDetail.name = name
+  targetTabDetail.version = version
+  targetTabDetail.detail = detail
+  targetTabDetail.id = id
+  tabFormVisible.value = true
+}
 
 const resetTarrgetTabForm = () => {
   for (const key in targetTabDetail) {
@@ -296,8 +400,73 @@ const openUpload = () => {
   uploadVisible.value = true
 }
 const handleTabsEdit = () => {}
+const projects = ref<Array<Project>>([])
 
-const newRow = () => {}
+const loadProjects = async () => {
+  const res = await getAllProjects()
+  projects.value = res
+}
+const newRow = () => {
+  tableData.value?.push({
+    pid: activeTab.value,
+    encodingId: codeId.value,
+    name: '',
+    code: '',
+    editMode: true,
+    lv: 1,
+    modifyUser: activeUser.value.name,
+    children: [],
+    id: ''
+  })
+}
+const addChildrenItem = (row: rule) => {
+  if (row.children || [].length) {
+    row.children?.push({
+      pid: row.id,
+      encodingId: codeId.value,
+      name: '',
+      code: '',
+      editMode: true,
+      lv: row.lv + 1,
+      modifyUser: activeUser.value.name,
+      children: [],
+      id: ''
+    })
+  }
+}
+const editRule = (row: rule) => {
+  row.editMode = true
+}
+const updateOrCreateRow = async (row: rule) => {
+  if (row.code?.trim().length === 0 || row.name?.trim().length === 0) {
+    ElMessage({
+      type: 'error',
+      message: '请检查编码或名称'
+    })
+    return
+  }
+  const { pid, encodingId, code, name, lv, modifyUser, id, encodingStatus } = row
+  const params = {
+    pid,
+    encodingId,
+    code,
+    name,
+    lv,
+    modifyUser,
+    encodingStatus
+  }
+  const res = id
+    ? await updateEncodingParameters({ ...params, id })
+    : await addEncodingParameters(params)
+  if (res.success) {
+    row.editMode = false
+    if (!id) {
+      row.id = res.data
+    }
+  } else {
+    tableData.value
+  }
+}
 
 const handleFilesChange = async (file: any) => {
   // 单独处理rvt文件
@@ -334,16 +503,16 @@ const downLoad = () => {}
 const publishAll = () => {}
 
 const submitTabDetail = async () => {
-  const { id, title, version, detail } = targetTabDetail
+  const { id, name, version, detail } = targetTabDetail
   const params = id
     ? {
         id,
-        name: title,
+        name,
         version,
         detail
       }
     : {
-        name: title,
+        name,
         version,
         detail
       }
@@ -359,10 +528,28 @@ const submitTabDetail = async () => {
   const res = id
     ? await updateEncodingParameters(Object.assign({}, defaultParams, params))
     : await addEncodingParameters(Object.assign({}, defaultParams, params))
+  if (res) {
+    tabFormVisible.value = false
+    loadConfig()
+  }
 }
 
-const goBack = () => {}
-
+const goBack = () => {
+  router.replace('/resourceSpace/classify-code/code')
+}
+const deleteRule = async (row: rule) => {
+  const { id } = row
+  if (id) {
+    const res = await deleteEncodingParameters(id)
+    if (res) {
+      ElMessage({
+        type: 'success',
+        message: '删除成功'
+      })
+    }
+  }
+  loadConfig()
+}
 const codeDetail = reactive<ClassifyCode>({
   name: '',
   id: '',
@@ -387,13 +574,50 @@ const loadDetail = async () => {
   codeDetail.auth = auth === 'all' ? '所有人' : '仅自己'
 }
 
+const loadRulesSimatinc = () => {}
+
+const loadRuleSimatinc = (row: rule) => {}
+
 const loadConfig = async () => {
-  const res = await getClassifyCodeConfigById(codeId.value)
+  const rules = await getClassifyCodeConfigById(codeId.value)
+  const modifiedRules = listToTree(rules)
+  tabList.value = modifiedRules.map((item) => {
+    const { id, name, version, detail } = item
+    return {
+      id,
+      name,
+      version,
+      detail
+    }
+  })
+  nextTick(() => {
+    if (modifiedRules.length > 0) {
+      const selectedTab = activeTab.value ? activeTab.value : modifiedRules[0].id
+      const newTableData = modifiedRules.find(
+        (item) => item.id === selectedTab
+      ).children
+      activeTab.value = selectedTab
+      tableData.value = newTableData
+    } else {
+      activeTab.value = ''
+    }
+  })
+  loadRulesSimatinc()
 }
 
+watch(() => activeTab.value, loadConfig)
+watch(
+  () => tabFormVisible.value,
+  (newVal) => {
+    if (newVal === false) {
+      resetTarrgetTabForm()
+    }
+  }
+)
 onMounted(() => {
   loadDetail()
   loadConfig()
+  loadProjects()
 })
 </script>
 <style scoped lang="scss">
@@ -435,6 +659,34 @@ onMounted(() => {
   .body {
     height: calc(100% - 116px);
     box-shadow: 0px 0px 12px 0px #0000001f;
+    .el-tabs {
+      height: 100%;
+
+      .el-tabs__content {
+        .el-tab-pane {
+          height: 100%;
+        }
+      }
+    }
+    .tab-pane-body {
+      height: calc(100% - 40px);
+    }
+    .tab-pane-title {
+      display: flex;
+      cursor: pointer;
+      align-items: center;
+
+      &:hover {
+        .icon {
+          opacity: 1;
+        }
+      }
+      .icon {
+        opacity: 0;
+        color: #499df2;
+      }
+    }
+
     .operation {
       display: flex;
       padding: 12px 0 12px 12px;

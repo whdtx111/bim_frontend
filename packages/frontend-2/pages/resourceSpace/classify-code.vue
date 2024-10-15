@@ -49,7 +49,7 @@ onMounted(async () => {
 watch(
   () => activeTab.value,
   (newVal) => {
-    newVal && router.push(`/resourceSpace/code/${newVal}`)
+    newVal && router.push(`/resourceSpace/${newVal}/code`)
   },
   { immediate: true }
 )

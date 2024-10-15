@@ -28,7 +28,6 @@
             :value="auth.value"
           ></ElOption>
         </ElSelect>
-        <ElInput v-model="formData.auth" width="200"></ElInput>
       </ElFormItem>
       <ElFormItem label="备注" prop="detail">
         <ElInput v-model="formData.detail" width="200" type="textarea"></ElInput>
