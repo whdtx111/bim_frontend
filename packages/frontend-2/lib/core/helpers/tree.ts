@@ -1,18 +1,23 @@
+import { MathUtils } from 'three'
+import { useAppStore } from '~/lib/core/helpers/pinia'
+const appStore = useAppStore()
+
 interface TreeHelperConfig {
-  id: string;
-  children: string;
-  pid: string;
+  id: string
+  children: string
+  pid: string
 }
 
 // 默认配置
 const DEFAULT_CONFIG: TreeHelperConfig = {
   id: 'id',
   children: 'children',
-  pid: 'pid',
-};
+  pid: 'pid'
+}
 
 // 获取配置。  Object.assign 从一个或多个源对象复制到目标对象
-const getConfig = (config: Partial<TreeHelperConfig>) => Object.assign({}, DEFAULT_CONFIG, config);
+const getConfig = (config: Partial<TreeHelperConfig>) =>
+  Object.assign({}, DEFAULT_CONFIG, config)
 
 export function listToTreeChangeLevelElement<T = any>(
   list: any[],
@@ -97,79 +102,87 @@ export function listToTreeWithPushElementIdToChild<T = any>(
   return { tree: result, unRelatedTree }
 }
 
-
-export function listToTree<T = any>(list: any[], config: Partial<TreeHelperConfig> = {}): T[] {
-  const conf = getConfig(config) as TreeHelperConfig;
-  const nodeMap = new Map();
-  const result: T[] = [];
-  const { id, children, pid } = conf;
+export function listToTree<T = any>(
+  list: any[],
+  config: Partial<TreeHelperConfig> = {}
+): T[] {
+  const conf = getConfig(config) as TreeHelperConfig
+  const nodeMap = new Map()
+  const result: T[] = []
+  const { id, children, pid } = conf
 
   for (const node of list) {
-    node[children] = node[children] || [];
-    nodeMap.set(node[id], node);
+    node[children] = node[children] || []
+    nodeMap.set(node[id], node)
   }
   for (const node of list) {
-    const parent = nodeMap.get(node[pid]);
-    (parent ? parent[children] : result).push(node);
+    const parent = nodeMap.get(node[pid])
+    ;(parent ? parent[children] : result).push(node)
   }
-  return result;
+  return result
 }
 
-export function treeToList<T = any>(tree: any, config: Partial<TreeHelperConfig> = {}): T {
-  config = getConfig(config);
-  const { children } = config;
-  const result: any = [...tree];
+export function treeToList<T = any>(
+  tree: any,
+  config: Partial<TreeHelperConfig> = {}
+): T {
+  config = getConfig(config)
+  const { children } = config
+  const result: any = [...tree]
   for (let i = 0; i < result.length; i++) {
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    if (!result[i][children!]) continue;
+    if (!result[i][children!]) continue
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    result.splice(i + 1, 0, ...result[i][children!]);
+    result.splice(i + 1, 0, ...result[i][children!])
   }
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return result;
+  return result
 }
 
 export function findNode<T = any>(
   tree: any,
   func: (arg: any) => any,
-  config: Partial<TreeHelperConfig> = {},
+  config: Partial<TreeHelperConfig> = {}
 ): T | null {
-  config = getConfig(config);
-  const { children } = config;
-  const list = [...tree];
+  config = getConfig(config)
+  const { children } = config
+  const list = [...tree]
   for (const node of list) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    if (func(node)) return node;
+    if (func(node)) return node
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion,@typescript-eslint/no-unsafe-argument
-    node[children!] && list.push(...node[children!]);
+    node[children!] && list.push(...node[children!])
   }
-  return null;
+  return null
 }
 
 export function findNodeAll<T = any>(
   tree: any,
   func: (arg: any) => any,
-  config: Partial<TreeHelperConfig> = {},
+  config: Partial<TreeHelperConfig> = {}
 ): T[] {
-  config = getConfig(config);
-  const { children } = config;
-  const list = [...tree];
-  const result: T[] = [];
+  config = getConfig(config)
+  const { children } = config
+  const list = [...tree]
+  const result: T[] = []
   for (const node of list) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    func(node) && result.push(node);
+    func(node) && result.push(node)
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion,@typescript-eslint/no-unsafe-argument
-    node[children!] && list.push(...node[children!]);
+    node[children!] && list.push(...node[children!])
   }
-  return result;
+  return result
 }
 
 /**
  * @description: Extract tree specified structure
  * @description: 提取树指定结构
  */
-export function treeMap<T = any>(treeData: T[], opt: { children?: string; conversion: any }): T[] {
-  return treeData.map((item) => treeMapEach(item, opt));
+export function treeMap<T = any>(
+  treeData: T[],
+  opt: { children?: string; conversion: any }
+): T[] {
+  return treeData.map((item) => treeMapEach(item, opt))
 }
 
 /**
@@ -178,24 +191,24 @@ export function treeMap<T = any>(treeData: T[], opt: { children?: string; conver
  */
 export function treeMapEach(
   data: any,
-  { children = 'children', conversion }: { children?: string; conversion: any },
+  { children = 'children', conversion }: { children?: string; conversion: any }
 ) {
-  const haveChildren = Array.isArray(data[children]) && data[children].length > 0;
-  const conversionData = conversion(data) || {};
+  const haveChildren = Array.isArray(data[children]) && data[children].length > 0
+  const conversionData = conversion(data) || {}
   if (haveChildren) {
     return {
       ...conversionData,
       [children]: data[children].map((i: number) =>
         treeMapEach(i, {
           children,
-          conversion,
-        }),
-      ),
-    };
+          conversion
+        })
+      )
+    }
   } else {
     return {
-      ...conversionData,
-    };
+      ...conversionData
+    }
   }
 }
 
@@ -207,9 +220,9 @@ export function treeMapEach(
  */
 export function eachTree(treeDatas: any[], callBack: any, parentNode = {}) {
   treeDatas.forEach((element) => {
-    const newNode = callBack(element, parentNode) || element;
+    const newNode = callBack(element, parentNode) || element
     if (element.children) {
-      eachTree(element.children, callBack, newNode);
+      eachTree(element.children, callBack, newNode)
     }
-  });
+  })
 }
