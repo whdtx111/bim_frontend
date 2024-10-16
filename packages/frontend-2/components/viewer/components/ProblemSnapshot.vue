@@ -99,8 +99,11 @@
                     v-if="form.detail.includes('8')"
                     v-model="form.detailOther"
                     clearable
-                    class="!absolute !inline-block !right-0 !w-[164px]"
+                    class="!absolute !inline-block !right-0 !min-w-[150px]"
                     placeholder="请输入问题描述"
+                    :style="{
+                      width: isMobileDevice() ? 'w-[50%]' : '164px'
+                    }"
                   ></ElInput>
                 </ElCheckboxGroup>
                 <span v-else>{{ handleFormDetail() }}</span>
@@ -201,8 +204,11 @@
                     v-if="form.detail.includes('8')"
                     v-model="form.detailOther"
                     clearable
-                    class="!absolute !inline-block !right-0 !w-[164px]"
+                    class="!absolute !inline-block !right-0 !min-w-[150px]"
                     placeholder="请输入问题描述"
+                    :style="{
+                      width: isMobileDevice() ? 'w-[50%]' : '164px'
+                    }"
                   ></ElInput>
                 </ElCheckboxGroup>
               </ElFormItem>
@@ -281,6 +287,7 @@ import 'dayjs/locale/zh-cn'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { emit } from '~/lib/common/helpers/emitter'
 import { useInjectedViewerState } from '~/lib/viewer/composables/setup'
+import { isMobileDevice } from '~~/lib/common/helpers/utils'
 
 dayjs.extend(relativeTime) // 相对时间
 
