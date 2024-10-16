@@ -18,7 +18,11 @@
         >
           <span>问题快照</span>
           <div class="flex gap-2">
-            <ElIcon v-if="!dialog.isEdit" class="cursor-pointer" @click="handleEdit">
+            <ElIcon
+              v-if="hasPermission && !dialog.isEdit"
+              class="cursor-pointer"
+              @click="handleEdit"
+            >
               <Edit />
             </ElIcon>
             <ElIcon class="cursor-pointer" @click="handleClose">
@@ -81,34 +85,34 @@
             </ElFormItem>
             <!--不合格  整改后合格 -->
             <template v-if="form.checkStatus === '2'">
-              <ElFormItem :label="dialog.isEdit ? '问题描述' : '问题记录'">
-                <ElInput
-                  v-if="dialog.isEdit"
-                  v-model="form.detail"
-                  type="textarea"
-                  :rows="2"
-                  clearable
-                ></ElInput>
-                <span v-else>{{ form.detail }}</span>
+              <ElFormItem label="问题记录">
+                <ElCheckboxGroup v-if="dialog.isEdit" v-model="form.detail">
+                  <ElCheckbox
+                    :value="value"
+                    :key="value"
+                    v-for="{ value, label } in select.detail"
+                    class="w-[20%]"
+                  >
+                    <span>{{ label }}</span>
+                  </ElCheckbox>
+                  <ElInput
+                    v-if="form.detail.includes('8')"
+                    v-model="form.detailOther"
+                    clearable
+                    class="!absolute !inline-block !right-0 !w-[164px]"
+                    placeholder="请输入问题描述"
+                  ></ElInput>
+                </ElCheckboxGroup>
+                <span v-else>{{ handleFormDetail() }}</span>
               </ElFormItem>
             </template>
             <template v-if="form.checkStatus === '4'">
               <ElFormItem v-if="!dialog.isEdit" label="问题记录">
-                <span>{{ form.detail }}</span>
-              </ElFormItem>
-              <ElFormItem :label="dialog.isEdit ? '整改描述' : '整改记录'">
-                <ElInput
-                  v-if="dialog.isEdit"
-                  v-model="form.detailModify"
-                  type="textarea"
-                  :rows="2"
-                  clearable
-                ></ElInput>
-                <span v-else>{{ form.detailModify }}</span>
+                <span>{{ handleFormDetail() }}</span>
               </ElFormItem>
             </template>
 
-            <ElFormItem label="负责人">
+            <ElFormItem label="检查人">
               <ElInput
                 v-if="dialog.isEdit"
                 v-model="form.checkUser"
@@ -134,7 +138,7 @@
             <ElFormItem :class="{ 'empty-form-item': form.fileList.length === 0 }">
               <template #label>
                 <div class="flex items-center gap-2 upload">
-                  <span>上传图片</span>
+                  <span>上传图片/视频</span>
                   <ElUpload
                     action="/wbe/sp/xiasan/uploadFile.do"
                     accept="image/*,video/*"
@@ -158,7 +162,7 @@
               ></ViewerComponentsUploadPicture>
             </ElFormItem>
 
-            <ElFormItem v-if="dialog.isEdit">
+            <ElFormItem v-if="hasPermission && dialog.isEdit">
               <ElButton
                 type="primary"
                 class="w-full"
@@ -183,15 +187,26 @@
               </ElRadioGroup>
             </ElFormItem>
             <template v-if="form.checkStatus === '2'">
-              <ElFormItem label="问题描述">
-                <ElInput
-                  v-model="form.detail"
-                  type="textarea"
-                  :rows="2"
-                  clearable
-                ></ElInput>
+              <ElFormItem label="问题记录">
+                <ElCheckboxGroup v-model="form.detail">
+                  <ElCheckbox
+                    :value="value"
+                    :key="value"
+                    v-for="{ value, label } in select.detail"
+                    class="w-[20%]"
+                  >
+                    <span>{{ label }}</span>
+                  </ElCheckbox>
+                  <ElInput
+                    v-if="form.detail.includes('8')"
+                    v-model="form.detailOther"
+                    clearable
+                    class="!absolute !inline-block !right-0 !w-[164px]"
+                    placeholder="请输入问题描述"
+                  ></ElInput>
+                </ElCheckboxGroup>
               </ElFormItem>
-              <ElFormItem label="负责人">
+              <ElFormItem label="检查人">
                 <ElInput v-model="form.checkUser" clearable></ElInput>
               </ElFormItem>
               <ElFormItem label="检查日期">
@@ -206,7 +221,7 @@
             <ElFormItem :class="{ 'empty-form-item': form.fileList.length === 0 }">
               <template #label>
                 <div class="flex items-center gap-2 upload">
-                  <span>上传图片</span>
+                  <span>上传图片/视频</span>
                   <ElUpload
                     action="/wbe/sp/xiasan/uploadFile.do"
                     accept="image/*,video/*"
@@ -230,7 +245,7 @@
               ></ViewerComponentsUploadPicture>
             </ElFormItem>
 
-            <ElFormItem>
+            <ElFormItem v-if="hasPermission">
               <ElButton
                 type="primary"
                 class="w-full"
@@ -247,10 +262,17 @@
   </ClientOnly>
 </template>
 
-<script lang="ts" setup>
+<script lang="tsx" setup>
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
-import { ElTag, ElAvatar, ElDatePicker, UploadFile, UploadFiles } from 'element-plus'
+import {
+  ElTag,
+  ElAvatar,
+  ElDatePicker,
+  UploadFile,
+  UploadFiles,
+  ElInput
+} from 'element-plus'
 import { CirclePlus } from '@element-plus/icons-vue'
 import { cloneDeep, isEmpty } from 'lodash-es'
 import { FetchService } from '~/lib/server/fetch/service'
@@ -292,16 +314,19 @@ const initForm = {
   closeTime: '',
   fileList: [],
   checkStatus: '',
-  detail: '',
-  detailModify: '',
+  detail: [],
+  detailOther: '',
   checkUser: '',
   problemStatus: '',
-  problemStatusLabel: ''
+  problemStatusLabel: '',
+  uploadUser: ''
 }
 const formRef = ref()
 const form = ref(initForm)
 
 const rules = ref({})
+
+const hasPermission = ref(true)
 
 const select: any = ref({
   checkStatus: [
@@ -312,6 +337,16 @@ const select: any = ref({
   checkUser: [
     { label: '张三', value: '1' },
     { label: '李四', value: '2' }
+  ],
+  detail: [
+    { value: '1', label: '漏焊' },
+    { value: '2', label: '气孔' },
+    { value: '3', label: '夹渣' },
+    { value: '4', label: '未焊满' },
+    { value: '5', label: '咬边' },
+    { value: '6', label: '未熔透' },
+    { value: '7', label: '未熔合' },
+    { value: '8', label: '其他' }
   ]
 })
 
@@ -344,6 +379,21 @@ const checkStatusList = computed(() => {
 const isImage = (filename: string) =>
   /\.(gif|jpe?g|tiff?|png|webp|bmp)$/i.test(filename)
 
+const handleFormDetail = () => {
+  const { detail, detailOther } = unref(form)
+  return detail
+    ?.map((key: string) => {
+      if (key === '8') {
+        return `【${detailOther}】`
+      } else {
+        return `【${
+          unref(select).detail.find((item: any) => item.value === key)?.label
+        }】`
+      }
+    })
+    .join(' ')
+}
+
 const handleGetLastTimeStr = (time: string) => {
   if (time) {
     return dayjs(new Date(time)).fromNow().replace(' ', '')
@@ -361,10 +411,11 @@ const handleGetSelectLabelByValue = (selectData: any, value: any, isMulti = fals
 }
 
 const handleGetUploadData = async () => {
-  const { objectId, checkStatus, objectName: elementId } = unref(form)
+  const { objectId, checkStatus, objectName: elementId, uploadUser } = unref(form)
   return {
     objectId,
     elementId,
+    uploadUser,
     branchId: resourceItems.value.map((item: any) => item.modelId).join(','),
     streamId: appStore.projectId,
     commitId: resourceItems.value.map((item: any) => item.versionId).join(','),
@@ -426,9 +477,29 @@ const handleGetUploadList = async () => {
   }
 }
 
-const handleFileBeforeUpload = (file) => {
+const handleFileBeforeUpload = async (file) => {
   //解决上传退出全屏
   emit.emit('file-upload-mobile')
+  const state = await ElMessageBox({
+    title: '检查人',
+    buttonSize: 'default',
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    showCancelButton: true,
+    customClass: 'message-box-upload-user',
+    message: () => {
+      return h(ElInput, {
+        placeholder: '请输入检查人姓名',
+        size: 'default',
+        clearable: true,
+        modelValue: form.value.uploadUser,
+        'onUpdate:modelValue': (val: string) => {
+          form.value.uploadUser = val
+        }
+      })
+    }
+  })
+  return state === 'confirm'
 }
 const handleFileUploadProgress = () => {
   dialog.value = {
@@ -459,14 +530,14 @@ const handlePublish = async () => {
   const { checkUser, checkStatus, problemStatus } = unref(form)
   if (checkStatus === '2' && isEmpty(checkUser)) {
     // 状态为不合格
-    return ElMessage.warning('负责人不能为空')
+    return ElMessage.warning('检查人不能为空')
   }
   try {
     dialog.value = {
       ...unref(dialog),
       loading: true
     }
-    const { checkStatus, checkTime, checkUser, detail, detailModify, id } = unref(form)
+    const { checkStatus, checkTime, checkUser, detail, detailOther, id } = unref(form)
     const params = {
       ...(await handleGetUploadData()),
       checkStatus,
@@ -474,7 +545,7 @@ const handlePublish = async () => {
         checkUser: checkUser?.split(',').filter(Boolean),
         checkTime,
         detail,
-        detailModify
+        detailOther
       }
     }
     if (problemStatus === '3') {
@@ -548,7 +619,7 @@ const handleOpen = async (row: any) => {
             checkStatus,
             modifyTime,
             id,
-            data: { checkTime, detail, detailModify, checkUser }
+            data: { checkTime, detail, detailOther, checkUser }
           }
         ] = data
         form.value = {
@@ -558,7 +629,7 @@ const handleOpen = async (row: any) => {
           // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
           closeTime: dayjs(new Date(modifyTime)).format('YYYY-MM-DD'),
           detail,
-          detailModify,
+          detailOther,
           id,
           checkUser: checkUser.join(',')
         }
@@ -598,12 +669,36 @@ const handleResetForm = () => {
   formRef.value.resetFields()
 }
 
+const handleCanEditable = async () => {
+  const { data: commitId } = await appStore.getResourceId()
+  const params = {
+    streamId: appStore.projectId,
+    commitId
+  }
+  const { code, data } = (await fetchService.get(
+    '/bff/psql/xiasan/noeditable',
+    params
+  )) as any
+
+  if (code === 200) {
+    hasPermission.value = !data?.includes(activeUser.value.id)
+  }
+}
+onMounted(() => {
+  handleCanEditable()
+})
+
 defineExpose({
   handleOpen
 })
 </script>
 
 <style lang="scss">
+.message-box-upload-user {
+  .el-message-box__message {
+    width: 100%;
+  }
+}
 .problem-snapshot {
   pointer-events: none;
   .el-dialog {
@@ -612,6 +707,7 @@ defineExpose({
     padding: 0 !important;
     min-width: 300px;
   }
+
   .preview {
     height: 96px;
 

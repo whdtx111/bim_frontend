@@ -12,7 +12,11 @@
           :initial-index="4"
           fit="cover"
           class="w-full h-full image"
-        />
+        >
+          <template #viewer>
+            <span class="name-tag">{{ file.uploadUser }}</span>
+          </template>
+        </el-image>
         <template v-else>
           <video
             :ref="(el) => videoRef(el, file)"
@@ -25,6 +29,9 @@
             </ElIcon>
           </div>
         </template>
+        <div class="name-tag">
+          <span>{{ file.uploadUser }}</span>
+        </div>
         <div class="remove">
           <ElIcon class="cursor-pointer" @click="handleRemove(file, index)">
             <DeleteFilled />
@@ -79,7 +86,14 @@ const handleVideoClick = (file: any) => {
 :deep .file-list {
   display: flex;
   gap: 8px;
-
+  .name-tag {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    padding: 0 12px;
+    left: 0;
+    top: 0;
+  }
   .file-list-item {
     position: relative;
     border-radius: 0;
@@ -103,6 +117,14 @@ const handleVideoClick = (file: any) => {
       display: flex;
       justify-content: center;
       align-items: center;
+    }
+    .name-tag {
+      position: absolute;
+      background: rgba(0, 0, 0, 0.4);
+      color: #fff;
+      padding: 0 12px;
+      left: 0;
+      top: 0;
     }
     .remove {
       position: absolute;

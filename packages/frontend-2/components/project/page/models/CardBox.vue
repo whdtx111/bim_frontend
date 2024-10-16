@@ -110,7 +110,10 @@ const handleModel = async () => {
     streamId: projectId,
     commitId
   }
-  const { code, data } = (await fetchService.get('/bff/psql/vipUser', params)) as any
+  const { code, data } = (await fetchService.get(
+    '/bff/psql/xiasan/vipUser',
+    params
+  )) as any
   if (code === 200) {
     isVip = data?.includes(activeUser.value.id)
   }
