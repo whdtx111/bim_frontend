@@ -581,7 +581,6 @@ const deleteWbs = async (id: string) => {
     .wbsName-content {
       display: flex;
       align-items: center;
-      line-height: 48px;
       cursor: pointer;
 
       .wbs-icon {

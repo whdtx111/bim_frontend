@@ -89,7 +89,16 @@
       <ElAutoResizer>
         <template #default="{ height, width }">
           <ElTable :data="tableData" :max-height="height" style="width: 100%">
-            <ElTableColumn prop="name" label="分类系统名称"></ElTableColumn>
+            <ElTableColumn prop="name" label="分类系统名称">
+              <template #default="scope">
+                <div class="code-content">
+                  <svg class="icon svg-icon ebs-icon" aria-hidden="true">
+                    <use xlink:href="#icon-fenleibianma"></use>
+                  </svg>
+                  <span class="ebsName">{{ scope.row.name }}</span>
+                </div>
+              </template>
+            </ElTableColumn>
             <ElTableColumn prop="version" width="60" label="版本"></ElTableColumn>
             <ElTableColumn width="100" label="权限">
               <template #default="scope">
@@ -377,6 +386,21 @@ onMounted(() => {
     height: calc(100% - 72px);
     box-shadow: 0px 0px 12px 0px #0000001f;
     margin-top: 12px;
+
+    .code-content {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+
+      .ebs-icon {
+        font-size: 24px;
+        color: #d1edc4;
+      }
+
+      .ebsName {
+        color: #4080ff;
+      }
+    }
   }
 
   .table-footer {

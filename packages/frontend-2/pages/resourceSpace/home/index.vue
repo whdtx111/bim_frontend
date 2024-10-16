@@ -12,7 +12,7 @@ const navActive = useState('navActive')
 const activeName = ref<string>('first')
 
 onMounted(() => {
-  navActive.value = 4
+  navActive.value = 3
 })
 </script>
 

@@ -75,7 +75,7 @@ const menus = ref([
 onMounted(() => {
   var matchMenu
   if (route.path === '/resourceSpace') {
-    matchMenu = menus.value[1]
+    matchMenu = menus.value[0]
   } else {
     matchMenu = menus.value.find((menu) => route.path.includes(menu.path))
   }

@@ -510,7 +510,6 @@ const deleteEbs = async (id: string) => {
     .ebsName-content {
       display: flex;
       align-items: center;
-      line-height: 48px;
       cursor: pointer;
 
       .ebs-icon {

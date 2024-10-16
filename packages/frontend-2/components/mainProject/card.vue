@@ -18,9 +18,21 @@
             "
             class="relative"
           >
-            <el-button type="success" size="small" class="absolute top-2 left-3" plain>
-              已发布
-            </el-button>
+            <ElTag
+              :type="data.ebsStatus === 1 ? 'success' : 'info'"
+              v-if="type === 'ebs'"
+            >
+              {{ data.ebsStatus === 1 ? '已发布' : '未发布' }}
+            </ElTag>
+            <ElTag
+              :type="data.wbsStatus === 1 ? 'success' : 'info'"
+              v-else-if="type === 'wbs'"
+            >
+              {{ data.wbsStatus === 1 ? '已发布' : '未发布' }}
+            </ElTag>
+            <ElTag :type="data.status === 1 ? 'success' : 'info'" v-else>
+              {{ data.status === 1 ? '已发布' : '未发布' }}
+            </ElTag>
             <div class="page-mainProject-icon absolute">
               <svg class="icon" aria-hidden="true">
                 <use :xlink:href="icons[type]"></use>
@@ -36,13 +48,13 @@
                 ></i>
               </template>
               <div class="text-black">
-                <div
+                <!-- <div
                   class="hover:bg-slate-100 cursor-pointer p-2"
                   @click="handleDownload"
                 >
                   <i class="iconfont icon-download-cloud"></i>
                   <span class="px-2">下载</span>
-                </div>
+                </div> -->
                 <div class="hover:bg-slate-100 cursor-pointer p-2" @click="handleCopy">
                   <i class="iconfont icon-copy"></i>
                   <span class="px-2">复制引用</span>
@@ -63,7 +75,7 @@ import { ClassifyCode } from '~~/lib/auth/services/codeSys'
 const props = withDefaults(
   defineProps<{
     type: string
-    data: EbsItem | WbsItem | ClassifyCode
+    data: any
   }>(),
   { type: '' }
 )
