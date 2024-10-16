@@ -30,6 +30,14 @@
           <ElButton icon="Position" @click="publish" type="primary" size="default">
             发布
           </ElButton>
+          <ElButton @click="() => (editMode = false)" size="default" icon="Edit">
+            取消编辑
+          </ElButton>
+        </div>
+        <div class="operation" v-else="editMode">
+          <ElButton @click="() => (editMode = true)" size="default" icon="Edit">
+            编辑
+          </ElButton>
         </div>
       </div>
     </div>
@@ -116,7 +124,7 @@
             </template>
           </ElTableColumn>
           <ElTableColumn label="操作">
-            <template #default="scope">
+            <template #default="scope" v-if="editMode">
               <ElPopconfirm
                 width="220"
                 confirm-button-text="确认"
