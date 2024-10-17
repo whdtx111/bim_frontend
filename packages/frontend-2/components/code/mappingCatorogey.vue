@@ -3,7 +3,7 @@
     <ElDialog
       v-model="visible"
       width="860"
-      title="字典映射Category"
+      title="映射Category"
       class="dialog mapping-dialog"
     >
       <div class="area">
@@ -74,19 +74,20 @@ import type Node from 'element-plus/es/components/tree/src/model/node'
 import { TreeNodeData } from 'element-plus/es/components/tree/src/tree.type'
 import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
 import '~/assets/css/common.scss'
+import {
+  bindParametersCategory,
+  getClassifyCodeConfigById,
+  getParameterDetailById,
+  unbindParametersCategory
+} from '~~/lib/auth/services/codeSys'
 
 const treeRef = ref<InstanceType<typeof ElTree>>()
 interface Tree {
   [key: string]: any
 }
 const props = defineProps<{
-  dictId: string
-  type: 'wbs' | 'ebs'
+  codeId: string
 }>()
-
-const isEbs = computed(() => {
-  return props.type === 'ebs'
-})
 
 const visible = ref<boolean>(false)
 const disabled = ref<boolean>(true)
@@ -99,7 +100,7 @@ const selectedList = ref<Array<string>>([])
 const defaultProps = computed(() => {
   return {
     children: 'children',
-    label: isEbs.value ? 'ebsName' : 'wbsName'
+    label: 'name'
   }
 })
 const nodeClick = async (nodeData: TreeNodeData, node: Node) => {
@@ -108,9 +109,7 @@ const nodeClick = async (nodeData: TreeNodeData, node: Node) => {
 
   currentKey.value = flag ? nodeData.id : ''
   if (flag) {
-    const ruleDetail = isEbs.value
-      ? await getEbsRuleCategoryByRuleId(nodeData.id)
-      : await getWbsRuleCategoryByRuleId(nodeData.id)
+    const ruleDetail = await getParameterDetailById(nodeData.id)
     selectedList.value = ruleDetail ? ruleDetail.category || [] : []
   } else {
     selectedList.value = []
@@ -120,24 +119,20 @@ const nodeClick = async (nodeData: TreeNodeData, node: Node) => {
 const loadNodeMapping = (nodeData: TreeNodeData, node: Node) => {}
 const filterNode = (value: string, data: Tree) => {
   if (!value) return true
-  const keyName = isEbs.value ? 'ebsName' : 'wbsName'
+  const keyName = 'name'
 
   return data[keyName].includes(value)
 }
 const loadRuleMapping = async () => {
-  var data
-  if (isEbs.value) {
-    data = await getEbsRules(props.dictId)
-  } else {
-    data = await getWbsRules(props.dictId)
-  }
-  const treeData = listToTree(data)
+  const rules = await getClassifyCodeConfigById(props.codeId)
+
+  const treeData = listToTree(rules)
   dicData.value = treeData
 }
 watch(
   () => visible.value,
   (newVal) => {
-    if (newVal && props.dictId) {
+    if (newVal && props.codeId) {
       loadRuleMapping()
     }
   }
@@ -163,9 +158,8 @@ const relate = async () => {
     id: nodeId,
     categories: selectedList.value
   }
-  const res = isEbs.value
-    ? await relateEbsCategory(params)
-    : await relateWbsCategory(params)
+  const res = await bindParametersCategory(params)
+
   if (res) {
     ElMessage({
       message: '绑定成功',
@@ -180,18 +174,16 @@ const unRelate = async () => {
     id: nodeId,
     categories: selectedList.value
   }
-  const res = isEbs.value
-    ? await unRelateEbsCategory(params)
-    : await unRelateWbsCategory(params)
+  const res = await unbindParametersCategory(params)
+
   if (res) {
     ElMessage({
       message: '解绑成功',
       type: 'success'
     })
     // loadRuleMapping()
-    const ruleDetail = isEbs.value
-      ? await getEbsRuleCategoryByRuleId(nodeId)
-      : await getWbsRuleCategoryByRuleId(nodeId)
+    const ruleDetail = await getParameterDetailById(nodeId)
+
     selectedList.value = ruleDetail ? ruleDetail.category || [] : []
   }
 }
