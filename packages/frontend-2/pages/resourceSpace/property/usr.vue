@@ -158,6 +158,7 @@
         <template #default="{ height, width }">
           <ElTable
             :data="tableData"
+            ref="multipleTableRef"
             :max-height="height"
             style="width: 100%"
             @selection-change="handleSelectionChange"
@@ -384,7 +385,7 @@ const pagination = ref<Pagination>({
   pageSizes: [20, 50, 100],
   total: 0
 })
-
+const multipleTableRef = ref<TableInstance>()
 const pageRange = computed<PageRange>(() => {
   const { pageSize, currentPage } = pagination.value
   const tableLength = tableData.value.length
@@ -415,6 +416,10 @@ const propertyId = ref<string | undefined>()
 const deleteSelection = () => {}
 const handleSelectionChange = (val: any[]) => {
   selectionRows.value = val
+}
+const resetSelectedRows = () => {
+  selectionRows.value = []
+  multipleTableRef.value!.clearSelection()
 }
 const propertiesFilters = computed(() => {
   return properties.value.map((item) => {
@@ -527,6 +532,8 @@ const createPropertiesWithParams = async (params) => {
   const res = await bindPropertiesWithIds(ids, tag, tagColor)
   if (res) {
     loadProperties()
+    loadTableData()
+    resetSelectedRows()
   }
   propertiesForm.value.close()
 }

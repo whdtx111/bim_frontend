@@ -27,12 +27,22 @@
           <ElButton icon="Position" @click="publish" type="primary" size="default">
             发布
           </ElButton>
-          <ElButton @click="() => (editMode = false)" size="default" icon="Edit">
+          <ElButton
+            @click="() => (editMode = false)"
+            size="default"
+            icon="Edit"
+            v-if="!isSmartLink"
+          >
             取消编辑
           </ElButton>
         </div>
         <div class="operation" v-else="editMode">
-          <ElButton @click="() => (editMode = true)" size="default" icon="Edit">
+          <ElButton
+            @click="() => (editMode = true)"
+            size="default"
+            icon="Edit"
+            v-if="!isSmartLink"
+          >
             编辑
           </ElButton>
         </div>
@@ -254,6 +264,9 @@ const ebsItem = reactive<EbsItem>({
   source: '',
   modifyUser: '',
   detail: ''
+})
+const isSmartLink = computed(() => {
+  return ebsItem.source === 'SMARTLINK'
 })
 const goBack = () => {
   router.replace('/resourceSpace/ebsDict/ebs')

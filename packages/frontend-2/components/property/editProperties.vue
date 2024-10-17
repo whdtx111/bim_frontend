@@ -71,7 +71,19 @@
             <label>属性项列表</label>
           </div>
           <ElTable :data="tableData" height="500">
-            <ElTableColumn label="Category" prop="Category" width="150"></ElTableColumn>
+            <ElTableColumn label="category" prop="category" width="150">
+              <template #default="scope">
+                <ElTooltip :content="scope.row.category" effect="dark" placement="top">
+                  <span>
+                    {{
+                      scope.row.category.length > 10
+                        ? scope.row.category.slice(0, 10) + '...'
+                        : scope.row.category
+                    }}
+                  </span>
+                </ElTooltip>
+              </template>
+            </ElTableColumn>
             <ElTableColumn label="名称" prop="name" width="150"></ElTableColumn>
             <ElTableColumn label="单位" prop="units" width="60"></ElTableColumn>
             <ElTableColumn align="right" label="操作" width="60">
@@ -148,7 +160,8 @@ import {
   ElButton,
   ElPopconfirm,
   ElDialog,
-  ElColorPicker
+  ElColorPicker,
+  ElTooltip
 } from 'element-plus'
 
 import {
