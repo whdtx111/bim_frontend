@@ -99,11 +99,9 @@
                     v-if="form.detail.includes('8')"
                     v-model="form.detailOther"
                     clearable
-                    class="!absolute !inline-block !right-0 !min-w-[150px]"
+                    class="!absolute !inline-block !right-0 !min-w-[130px] !w-[164px]"
                     placeholder="请输入问题描述"
-                    :style="{
-                      width: isMobileDevice() ? 'w-[50%]' : '164px'
-                    }"
+                    :class="{ 'device-mobile': isMobileDevice() }"
                   ></ElInput>
                 </ElCheckboxGroup>
                 <span v-else>{{ handleFormDetail() }}</span>
@@ -204,11 +202,9 @@
                     v-if="form.detail.includes('8')"
                     v-model="form.detailOther"
                     clearable
-                    class="!absolute !inline-block !right-0 !min-w-[150px]"
+                    class="!absolute !inline-block !right-0 !min-w-[130px] !w-[164px]"
                     placeholder="请输入问题描述"
-                    :style="{
-                      width: isMobileDevice() ? 'w-[50%]' : '164px'
-                    }"
+                    :class="{ 'device-mobile': isMobileDevice() }"
                   ></ElInput>
                 </ElCheckboxGroup>
               </ElFormItem>
@@ -635,7 +631,7 @@ const handleOpen = async (row: any) => {
           checkTime,
           // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
           closeTime: dayjs(new Date(modifyTime)).format('YYYY-MM-DD'),
-          detail,
+          detail: detail || [],
           detailOther,
           id,
           checkUser: checkUser.join(',')
@@ -770,6 +766,9 @@ defineExpose({
           display: flex;
         }
       }
+    }
+    .device-mobile {
+      width: 20% !important;
     }
   }
 }
