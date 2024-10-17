@@ -36,6 +36,7 @@ interface rule {
   id?: string
   modifyUser?: string
   lv: number
+  category?: Array<any>
 }
 
 interface Amount {
@@ -110,6 +111,22 @@ export async function updateClassifyCode(data: ClassifyCode) {
   return res.success
 }
 
+interface CategoryParam {
+  id: string
+  categories: Array<string>
+}
+
+export async function bindParametersCategory(data: CategoryParam) {
+  const url = `/sp/encoding/linkEncodingParametersCategory.do`
+  const res = await fetchService.post<Response<boolean>>(url, data)
+  return res.success
+}
+export async function unbindParametersCategory(data: CategoryParam) {
+  const url = `/sp/encoding/unlinkEncodingParametersCategory.do`
+  const res = await fetchService.post<Response<boolean>>(url, data)
+  return res.success
+}
+
 export async function deleteClassifyCode(id: string) {
   const url = `/sp/encoding/addEncoding.do?id=${id}`
   const res = await fetchService.bodyPost<Response<boolean>>(url, {})
@@ -120,6 +137,12 @@ export async function copyClassifyCode(id: string) {
   const url = ``
   const res = await fetchService.post<Response<string>>(url, {})
   return res.success
+}
+
+export async function getParameterDetailById(id: string) {
+  const url = `/sp/encoding/getEncodingParametersById.do?id=${id}`
+  const res = await fetchService.get<Response<rule>>(url)
+  return res.data
 }
 
 export type { ClassifyCode, rule }
