@@ -103,22 +103,25 @@ const templateRoute = (projectId: string, resourceIdString: string) =>
 
 const handleModel = async () => {
   let isVip = false
-  const { data: commitId } = await appStore.getResourceId()
   const projectId = project.value.id
   const modelId = model.value.id
-  const params = {
-    streamId: projectId,
-    commitId
+  const { data: commitId } = await appStore.getResourceId(modelId)
+  try {
+    const params = {
+      streamId: projectId,
+      commitId
+    }
+    const { code, data } = (await fetchService.get(
+      '/bff/psql/xiasan/vipUser',
+      params
+    )) as any
+    if (code === 200) {
+      isVip = data?.includes(activeUser.value.id)
+    }
+  } finally {
+    const path = modelRoute(projectId, modelId, '', isVip)
+    router.push(path)
   }
-  const { code, data } = (await fetchService.get(
-    '/bff/psql/xiasan/vipUser',
-    params
-  )) as any
-  if (code === 200) {
-    isVip = data?.includes(activeUser.value.id)
-  }
-  const path = modelRoute(projectId, modelId, '', isVip)
-  router.push(path)
 }
 
 const handleEdit = () => {
