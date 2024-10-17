@@ -494,12 +494,17 @@ const handleGetComponentTreeMap = async () => {
 }
 
 const handleSuccess = async () => {
+  //防止筛选条件 在拉取树之前获取选中
+  const checkedNodes = treeRef.value.getCheckedNodes()
+
   await handleGetComponentTree()
   await handleGetComponentTreeMap()
 
   await nextTick(() => {
-    const checkedNodes = treeRef.value.getCheckedNodes()
-    const [objectProps] = handleGetWeldCheckedData(checkedNodes)
+    const [{ id, ...res }] = checkedNodes
+    const { dataMap } = unref(tree) as any
+    const { checkStatus } = dataMap[id] as any
+    const [objectProps] = handleGetWeldCheckedData([{ id, ...res, checkStatus }])
     setTimeout(() => {
       //保持窗口开着
       handleOpen(objectProps)

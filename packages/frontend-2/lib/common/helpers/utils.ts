@@ -26,18 +26,12 @@ export const isMobileDevice = () => {
 
 // rem 函数
 export function setRem() {
-  // 设置基础根文件大小
-  const baseSize = 17.5
-  const clientWidth = document.documentElement.clientWidth
-  // 设计稿一般都是以375的宽度
-  let scale = clientWidth / (baseSize * 10)
-  // 设置页面根节点字体大小（“Math.min(scale, 2)” 指最高放大比例为2，可根据实际业务需求调整）
-  let enlarge = 1.5
-  if (!isMobileDevice()) {
-    enlarge = 1
-    scale = clientWidth / 980 // 980 是PC端设计稿的宽度
-  }
-  document.documentElement.style.fontSize = baseSize * Math.min(scale, enlarge) + 'px'
+  // 基准大小
+  const baseSize = 10
+  //   当前页面宽度相对于 750 宽的缩放比例，可根据自己需要修改。
+  const scale = document.documentElement.clientWidth / 750
+  //  设置页面根节点字体大小
+  document.documentElement.style.fontSize = baseSize * Math.min(scale, 2) + 'px'
 }
 
 // 公共排序

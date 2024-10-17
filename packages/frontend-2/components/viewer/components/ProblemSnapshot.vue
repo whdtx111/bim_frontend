@@ -671,10 +671,9 @@ const handleResetForm = () => {
 }
 
 const handleCanEditable = async () => {
-  const { data: commitId } = await appStore.getResourceId()
   const params = {
     streamId: appStore.projectId,
-    commitId
+    commitId: resourceItems.value.map((item: any) => item.versionId).join(',')
   }
   const { code, data } = (await fetchService.get(
     '/bff/psql/xiasan/noeditable',
