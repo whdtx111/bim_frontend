@@ -217,7 +217,7 @@
 <script setup lang="ts">
 import { ElAutoResizer, ElPagination, UploadInstance } from 'element-plus'
 import type { ClassifyCode } from '~~/lib/auth/services/codeSys'
-import { getClassifyCodeList } from '~~/lib/auth/services/codeSys'
+import { getClassifyCodeList, deleteClassifyCode } from '~~/lib/auth/services/codeSys'
 import '~/assets/css/common.scss'
 import { EbsSourceList, EbsAuthList, EbsStaus } from '~~/pages/resourceSpace/enum'
 interface FilterCondition {
@@ -323,7 +323,16 @@ const copyRow = (id: string) => {}
 
 const downLoadRow = (id: string) => {}
 
-const deleteRow = (id: string) => {}
+const deleteRow = async (id: string) => {
+  const res = await deleteClassifyCode(id)
+  if (res) {
+    ElMessage({
+      type: 'success',
+      message: '删除成功'
+    })
+    loadTableData()
+  }
+}
 
 const newCode = () => {
   targetId.value = ''

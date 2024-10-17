@@ -21,6 +21,12 @@
           <ElButton icon="Position" @click="publishAll" type="primary" size="default">
             发布
           </ElButton>
+          <ElButton @click="openMapping" size="default">
+            <template #default>
+              <span class="icon iconfont icon-dataflow-03"></span>
+              <span style="margin-left: 6px">字段关系映射</span>
+            </template>
+          </ElButton>
         </div>
       </div>
     </div>
@@ -276,6 +282,7 @@
         </template>
       </ElDialog>
     </ClientOnly>
+    <CodeMappingCatorogey :codeId="codeId" ref="mapping" />
   </div>
 </template>
 
@@ -325,6 +332,7 @@ const detailKeys = [
   { label: '创建人', key: 'modifyUser' },
   { label: '备注', key: 'detail' }
 ]
+const mapping = ref()
 const uploadVisible = ref<boolean>(false)
 const simanticVisible = ref<boolean>(false)
 const uploadRef = ref<UploadInstance>()
@@ -382,7 +390,9 @@ const resetTarrgetTabForm = () => {
 }
 const codeId = computed(() => route.params.id as string)
 const currentRow = ref()
-
+const openMapping = () => {
+  mapping.value.open()
+}
 const tabList = ref<Array<TabDetail>>([])
 const handleCurrentChange = (val: rule | undefined) => {
   setTimeout(() => {

@@ -242,7 +242,12 @@
               </ElTableColumn>
               <ElTableColumn label="操作" width="210" fixed="right">
                 <template #default="scope">
-                  <span class="text-primary cursor-pointer mr-1">查看</span>
+                  <span
+                    class="text-primary cursor-pointer mr-1"
+                    @click="editCode(scope.row.id)"
+                  >
+                    查看
+                  </span>
                   <!-- <span class="text-primary cursor-pointer mr-1">下载</span> -->
                   <span
                     class="text-primary cursor-pointer mr-1"
@@ -274,7 +279,9 @@ const editEbs = (id) => {
 const editWbs = (id) => {
   router.push(`/resourceSpace/wbs/${id}?isEdit=true`)
 }
-const editCode = (id) => {}
+const editCode = (id) => {
+  router.push(`/resourceSpace/code/${id}?isEdit=true`)
+}
 const copyEbs = async (id) => {
   const res = await copyInnnerEbs(id)
   ElMessage({
