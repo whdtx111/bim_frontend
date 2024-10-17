@@ -6,3 +6,14 @@
     </main>
   </div>
 </template>
+<script setup>
+// 调用方法
+import { setRem } from '~/lib/common/helpers/utils'
+
+setRem()
+
+// 监听窗口在变化时重新设置跟文件大小
+window.onresize = function () {
+  setRem()
+}
+</script>
