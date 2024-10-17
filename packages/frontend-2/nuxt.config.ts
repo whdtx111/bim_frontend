@@ -90,7 +90,8 @@ export default defineNuxtConfig({
               'font-size',
               'line-height',
               'letter-spacing',
-              'word-spacing'
+              'word-spacing',
+              'width'
             ], // 需要转换的属性 *表示所有
             selectorBlackList: ['ignore'], // 不进行px转换的选择器
             replace: true, // 是否直接更换属性值，而不添加备用属性

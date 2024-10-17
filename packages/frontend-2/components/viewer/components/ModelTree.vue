@@ -534,7 +534,7 @@ defineExpose({
   right: 0;
   bottom: 0;
   top: 56px;
-  width: 20%;
+  width: 320px;
   background-color: #fff;
   box-shadow: -8px 0px 0px 0px #e2e8f0;
 

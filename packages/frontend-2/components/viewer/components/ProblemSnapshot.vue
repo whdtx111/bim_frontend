@@ -4,7 +4,7 @@
       v-model="dialog.visible"
       class="dialog"
       modal-class="problem-snapshot"
-      width="25%"
+      width="328px"
       append-to-body
       align-center
       :show-close="false"
@@ -99,9 +99,8 @@
                     v-if="form.detail.includes('8')"
                     v-model="form.detailOther"
                     clearable
-                    class="!absolute !inline-block !right-0 !min-w-[130px] !w-[164px]"
+                    class="!absolute !inline-block !right-0 !min-w-[130px] !w-[150px]"
                     placeholder="请输入问题描述"
-                    :class="{ 'device-mobile': isMobileDevice() }"
                   ></ElInput>
                 </ElCheckboxGroup>
                 <span v-else>{{ handleFormDetail() }}</span>
@@ -202,9 +201,8 @@
                     v-if="form.detail.includes('8')"
                     v-model="form.detailOther"
                     clearable
-                    class="!absolute !inline-block !right-0 !min-w-[130px] !w-[164px]"
+                    class="!absolute !inline-block !right-0 !min-w-[130px] !w-[150px]"
                     placeholder="请输入问题描述"
-                    :class="{ 'device-mobile': isMobileDevice() }"
                   ></ElInput>
                 </ElCheckboxGroup>
               </ElFormItem>
@@ -766,9 +764,6 @@ defineExpose({
           display: flex;
         }
       }
-    }
-    .device-mobile {
-      width: 20% !important;
     }
   }
 }
