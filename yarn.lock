@@ -13246,6 +13246,7 @@ __metadata:
     eslint-plugin-vuejs-accessibility: ^1.2.0
     exceljs: ^4.4.0
     graphql: ^16.6.0
+    html2canvas: ^1.4.1
     jest: 27
     js-cookie: ^3.0.1
     lodash-es: ^4.17.21
@@ -31358,7 +31359,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"html2canvas@npm:^1.0.0-rc.5":
+"html2canvas@npm:^1.0.0-rc.5, html2canvas@npm:^1.4.1":
   version: 1.4.1
   resolution: "html2canvas@npm:1.4.1"
   dependencies:

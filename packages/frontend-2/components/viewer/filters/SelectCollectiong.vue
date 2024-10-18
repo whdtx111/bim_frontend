@@ -8,7 +8,7 @@
             <div style="font-size: 12px; color: #475467; margin-left: 2px">新增</div>
           </div>
         </ElButton>
-        <ElButton type="primary" link size="default" @click="addFilterCriteria">
+        <ElButton type="primary" link size="default" @click="deleteCollection()">
           <div class="div-center" style="flex-direction: row">
             <ElIcon :size="16" color="#F56C6C"><DeleteFilled /></ElIcon>
             <div style="font-size: 12px; color: #475467; margin-left: 2px">删除</div>
@@ -115,7 +115,9 @@
   </ViewerLayoutPanel>
   <ElDialog v-model="dialogVisible" width="850px" append-to-body>
     <template #header>
-      <span style="font-weight: 500">选择集-1</span>
+      <span style="font-weight: 500">
+        {{ collectionList[selectCollectionIndex].name }}
+      </span>
     </template>
     <div
       class="w-full h-full flex justify-center items-start"
@@ -217,6 +219,7 @@
   </ElDialog>
 </template>
 <script setup lang="ts">
+import { hexToAlpha } from '~~/lib/viewer/helpers/comments'
 import { ElButton } from 'element-plus'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { FetchService } from '~~/lib/server/fetch/service'
@@ -246,14 +249,15 @@ const streamId = computed(() => route.params.id as string)
 const commitId = resourceItems.value.map((item: any, index: number) => {
   return resourceItems.value[index].versionId as string
 })
+
 const collectionList = ref<any>([])
 const getCollectionList = () => {
   const param = {
-    commitId,
+    commitIds: commitId,
     streamId: streamId.value
   }
   return new Promise((resolve, reject) => {
-    fetchService.get('/sp/objects/searchSelectorFilter.do', param).then((res: any) => {
+    fetchService.post('/sp/objects/searchSelectorFilter.do', param).then((res: any) => {
       if (res.code === 200) {
         resolve(res.data)
       } else {
@@ -270,7 +274,7 @@ collectionList.value = await getCollectionList()
 
 const modelFilterMainRef = ref()
 //筛选器组件
-watch(modelFilterMainRef, async (val) => {
+watch(modelFilterMainRef, (val) => {
   if (val) {
     //将后端数据反写进组件
     modelFilterMainRef.value.setData(collectionList.value[selectCollectionIndex.value])
@@ -346,7 +350,9 @@ const changeName = () => {
   })
 }
 
-const deleteCollection = (id: string) => {
+const deleteCollection = (
+  id: string = collectionList.value[selectCollectionIndex.value].id
+) => {
   const param = {
     id
   }
@@ -378,7 +384,7 @@ const buildNewCollection = () => {
   })
 
   const param = {
-    commitId,
+    commitIds: commitId,
     streamId: streamId.value,
     elementIds: elementIdList,
     conditions: conditionList,
@@ -414,7 +420,7 @@ const updateCollection = () => {
   })
 
   const param = {
-    commitId,
+    commitIds: commitId,
     streamId: streamId.value,
     elementIds: elementIdList,
     conditions: conditionList,
@@ -443,9 +449,10 @@ const setFilterObjectColor = (collectionItem: any) => {
   const objectId = collectionItem.elementIds.map((item: any) => {
     return revitData.value.revitId2Id[item]
   })
-  const groups = [
-    { objectIds: objectId, color: collectionItem.color.slice(0, 6), alpha: 1 }
-  ]
+  console.log(collectionItem.color)
+  const result = hexToAlpha(collectionItem.color)
+
+  const groups = [{ objectIds: objectId, color: result.color, alpha: result.opacity }]
   instance.selection.setUserObjectColors(groups)
 }
 
@@ -463,8 +470,6 @@ const multipleSelection = ref<CollectionType[]>([])
 const handleSelectionChange = (val: any) => {
   multipleSelection.value = val
 }
-
-const addFilterCriteria = () => {}
 </script>
 
 <style scoped lang="scss">

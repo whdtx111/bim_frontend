@@ -116,8 +116,6 @@ const categoryList = ref<any>([])
 const familyList = ref<any>([])
 const typeList = ref<any>([])
 categoryList.value = treeData.value[0].children
-console.log(categoryList)
-
 const segOptions = [
   {
     label: '1级',
@@ -195,7 +193,7 @@ const resetAll = () => {
   attributeList.value = []
   addFilterCriteria()
 }
-const setData = async (data: any) => {
+const setData = (data: any) => {
   if (!data) return
   const categoryNodeList = categoryList.value.filter(
     (item: any) => data.selectIds.includes(item.id) as boolean
@@ -256,6 +254,7 @@ const getAttributeList = debounce((data: any) => {
     fetchService.post('/bff/psql/paramFromElement', data).then((res: any) => {
       // resolve(res);
       if (res.code === 200) {
+        attributeList.value = res.data
         resolve(res.data)
       } else {
         ElMessage({
@@ -304,8 +303,9 @@ watch(
       elementIds: elementIdList.value
     }
 
-    if (getAttributeList && elementIdList.value.length > 0)
-      attributeList.value = await getAttributeList(data)
+    if (getAttributeList && elementIdList.value.length > 0) {
+      await getAttributeList(data)
+    }
   },
   {
     immediate: true,

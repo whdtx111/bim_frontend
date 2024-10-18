@@ -44,6 +44,8 @@ const commitId = resourceItems.value.map((item: any, index: number) => {
   return resourceItems.value[index].versionId as string
 })
 
+//筛选过后的objectids
+const filteredObjectIds = ref([])
 //根据所选的category family type的范围和筛选条件 请求后端拿到elementIds
 const getObjectIds = () => {
   const elementIdList = modelFilterMainRef.value.elementIdList
@@ -94,9 +96,9 @@ const getObjectIds = () => {
     fetchService.post('/bff/psql/filterFromParam', param).then((res: any) => {
       // resolve(res);
       if (res.code === 200) {
+        filteredObjectIds.value = res.data.map((item: any) => item.elementId)
         setFilterObjectColor(res.data)
         console.log(res.data)
-
         resolve(res.data)
       } else {
         ElMessage({
@@ -115,7 +117,7 @@ const setFilterObjectColor = (res: any[]) => {
     return revitData.value.revitId2Id[item.elementId]
   })
   console.log(objectId)
-  const groups = [{ objectIds: objectId, color: '#ff0000', alpha: 1 }]
+  const groups = [{ objectIds: objectId, color: '#0000ff', alpha: 1 }]
   instance.selection.setUserObjectColors(groups)
 }
 
@@ -125,16 +127,14 @@ const resetAll = () => {
 
 //存为选择集
 const saveCollection = () => {
-  const elementIdList = modelFilterMainRef.value.elementIdList
+  const elementIdList = filteredObjectIds.value
   const conditionList = modelFilterMainRef.value.conditionList
-  console.log(elementIdList, conditionList)
-
   const selectIds = modelFilterMainRef.value.checkedNodes.map((item: any) => {
     return item.id as string
   })
 
   const param = {
-    commitId,
+    commitIds: commitId,
     streamId: streamId.value,
     elementIds: elementIdList,
     conditions: conditionList,

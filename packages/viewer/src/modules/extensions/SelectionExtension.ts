@@ -433,6 +433,7 @@ export class SelectionExtension extends Extension {
     }[] = groups.map((g) => {
       return { ...g, nodes: [], rvs: [] }
     })
+    console.log(groups)
 
     for (const group of localGroups) {
       for (let k = 0; k < group.objectIds.length; k++) {
