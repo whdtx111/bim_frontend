@@ -9,7 +9,7 @@
           placeholder="搜索"
         />
       </div>
-      <div class="page-mainData-common bg-white shadow p-5 rounded-md">
+      <div class="page-mainData-common bg-white shadow p-5 rounded-md tab">
         <h3>公共资源</h3>
         <el-tabs v-model="commonName" class="page-mainData-tabs">
           <el-tab-pane name="first">
@@ -18,18 +18,21 @@
                 EBS字典
               </el-button>
             </template>
-            <div
-              class="w-full overflow-x-scroll inline-flex flex-row flex-nowrap items-center simple-scrollbar"
-              v-if="commonName === 'first'"
-              style="padding-bottom: 4px"
-            >
-              <MainProjectCard
-                type="ebs"
-                v-for="item in cardArr"
-                :key="item.id"
-                :data="item"
-              />
-            </div>
+            <el-scrollbar>
+              <div
+                class="w-full inline-flex flex-row flex-nowrap items-center"
+                v-if="commonName === 'first'"
+                style="padding-bottom: 8px"
+              >
+                <MainProjectCard
+                  type="ebs"
+                  v-for="item in cardArr"
+                  :key="item.id"
+                  :data="item"
+                  style="padding-bottom: 8px"
+                />
+              </div>
+            </el-scrollbar>
           </el-tab-pane>
           <el-tab-pane name="second">
             <template #label>
@@ -37,18 +40,21 @@
                 WBS字典
               </el-button>
             </template>
-            <div
-              class="w-full overflow-x-scroll flex flex-row flex-nowrap items-center simple-scrollbar"
-              style="padding-bottom: 4px"
-              v-if="commonName === 'second'"
-            >
-              <MainProjectCard
-                type="wbs"
-                v-for="item in wbsArr"
-                :key="item.id"
-                :data="item"
-              />
-            </div>
+            <el-scrollbar>
+              <div
+                class="w-full inline-flex flex-row flex-nowrap items-center"
+                style="padding-bottom: 8px"
+                v-if="commonName === 'second'"
+              >
+                <MainProjectCard
+                  type="wbs"
+                  v-for="item in wbsArr"
+                  :key="item.id"
+                  style="padding-bottom: 8px"
+                  :data="item"
+                />
+              </div>
+            </el-scrollbar>
           </el-tab-pane>
           <el-tab-pane name="third">
             <template #label>
@@ -56,22 +62,25 @@
                 分类编码
               </el-button>
             </template>
-            <div
-              class="w-full overflow-x-scroll flex flex-row flex-nowrap items-center simple-scrollbar"
-              v-if="commonName === 'third'"
-              style="padding-bottom: 4px"
-            >
-              <MainProjectCard
-                type="code"
-                v-for="item in codeArr"
-                :key="item.id"
-                :data="item"
-              />
-            </div>
+            <el-scrollbar>
+              <div
+                class="w-full inline-flex flex-row flex-nowrap items-center"
+                style="padding-bottom: 8px"
+                v-if="commonName === 'third'"
+              >
+                <MainProjectCard
+                  type="code"
+                  v-for="item in codeArr"
+                  :key="item.id"
+                  style="padding-bottom: 8px"
+                  :data="item"
+                />
+              </div>
+            </el-scrollbar>
           </el-tab-pane>
         </el-tabs>
       </div>
-      <div class="page-mainData-privite bg-white shadow p-5 rounded-md mt-5">
+      <div class="page-mainData-privite bg-white shadow p-5 rounded-md mt-5 tab">
         <h3>专用资源</h3>
         <el-tabs v-model="priviteName" class="page-mainData-tabs">
           <el-tab-pane name="first">
@@ -80,67 +89,70 @@
                 EBS字典
               </el-button>
             </template>
-            <el-table
-              :data="ebsArr"
-              style="width: 100%; overflow-y: hidden"
-              :height="330"
-            >
-              <el-table-column prop="ebsName" label="名称" width="700">
-                <template #default="scope">
-                  <div class="text-black">
-                    <svg
-                      class="icon svg-icon ebs-icon inline-block align-middle"
-                      aria-hidden="true"
-                      style="font-size: 24px"
-                    >
-                      <use xlink:href="#icon-file-ebs"></use>
-                    </svg>
-                    <span class="indent-2">{{ scope.row.ebsName }}</span>
-                  </div>
+            <div class="tab-pane-body">
+              <ElAutoResizer>
+                <template #default="{ height, width }">
+                  <el-table :data="ebsArr" :height="height">
+                    <el-table-column prop="ebsName" label="名称" width="700">
+                      <template #default="scope">
+                        <div class="text-black" style="line-height: 36px">
+                          <svg
+                            class="icon svg-icon ebs-icon inline-block align-middle"
+                            aria-hidden="true"
+                            style="font-size: 24px"
+                          >
+                            <use xlink:href="#icon-file-ebs"></use>
+                          </svg>
+                          <span class="indent-2">{{ scope.row.ebsName }}</span>
+                        </div>
+                      </template>
+                    </el-table-column>
+                    <el-table-column prop="status" label="状态" width="180">
+                      <template #default="scope">
+                        <ElTag :type="scope.row.ebsStatus === 1 ? 'success' : 'info'">
+                          {{ scope.row.ebsStatus === 1 ? '已发布' : '未发布' }}
+                        </ElTag>
+                      </template>
+                    </el-table-column>
+                    <el-table-column prop="permission" label="权限">
+                      <template #default="scope">
+                        <span>
+                          {{
+                            EbsAuthList.find((auth) => auth.value === scope.row.auth)
+                              ?.label
+                          }}
+                        </span>
+                      </template>
+                    </el-table-column>
+                    <el-table-column prop="modifyTime" label="更新时间" />
+                    <ElTableColumn label="来源" width="180" prop="source">
+                      <template #default="scope">
+                        <label>
+                          {{ scope.row.source === 'user' ? '用户' : 'SmartLink' }}
+                        </label>
+                      </template>
+                    </ElTableColumn>
+                    <el-table-column label="操作">
+                      <template #default="scope">
+                        <span
+                          class="text-primary cursor-pointer mr-1"
+                          @click="editEbs(scope.row.id)"
+                        >
+                          查看
+                        </span>
+                        <!-- <span class="text-primary cursor-pointer mr-1">下载</span> -->
+                        <span
+                          class="text-primary cursor-pointer mr-1"
+                          @click="copyEbs(scope.row.id)"
+                        >
+                          复制引用
+                        </span>
+                      </template>
+                    </el-table-column>
+                  </el-table>
                 </template>
-              </el-table-column>
-              <el-table-column prop="status" label="状态" width="180">
-                <template #default="scope">
-                  <ElTag :type="scope.row.ebsStatus === 1 ? 'success' : 'info'">
-                    {{ scope.row.ebsStatus === 1 ? '已发布' : '未发布' }}
-                  </ElTag>
-                </template>
-              </el-table-column>
-              <el-table-column prop="permission" label="权限">
-                <template #default="scope">
-                  <span>
-                    {{
-                      EbsAuthList.find((auth) => auth.value === scope.row.auth)?.label
-                    }}
-                  </span>
-                </template>
-              </el-table-column>
-              <el-table-column prop="modifyTime" label="更新时间" />
-              <ElTableColumn label="来源" width="180" prop="source">
-                <template #default="scope">
-                  <label>
-                    {{ scope.row.source === 'user' ? '用户' : 'SmartLink' }}
-                  </label>
-                </template>
-              </ElTableColumn>
-              <el-table-column label="操作">
-                <template #default="scope">
-                  <span
-                    class="text-primary cursor-pointer mr-1"
-                    @click="editEbs(scope.row.id)"
-                  >
-                    查看
-                  </span>
-                  <!-- <span class="text-primary cursor-pointer mr-1">下载</span> -->
-                  <span
-                    class="text-primary cursor-pointer mr-1"
-                    @click="copyEbs(scope.row.id)"
-                  >
-                    复制引用
-                  </span>
-                </template>
-              </el-table-column>
-            </el-table>
+              </ElAutoResizer>
+            </div>
           </el-tab-pane>
           <el-tab-pane name="second">
             <template #label>
@@ -148,67 +160,70 @@
                 WBS字典
               </el-button>
             </template>
-            <el-table
-              :data="wbsArr"
-              style="width: 100%; overflow-y: hidden"
-              :height="330"
-            >
-              <el-table-column prop="wbsName" label="名称" width="700">
-                <template #default="scope">
-                  <div class="text-black">
-                    <svg
-                      class="icon svg-icon wbs-icon inline-block align-middle"
-                      aria-hidden="true"
-                      style="font-size: 24px"
-                    >
-                      <use xlink:href="#icon-file-wbs"></use>
-                    </svg>
-                    <span class="indent-2">{{ scope.row.wbsName }}</span>
-                  </div>
+            <div class="tab-pane-body">
+              <ElAutoResizer>
+                <template #default="{ height, width }">
+                  <el-table :data="wbsArr" :height="height">
+                    <el-table-column prop="wbsName" label="名称" width="700">
+                      <template #default="scope">
+                        <div class="text-black" style="line-height: 36px">
+                          <svg
+                            class="icon svg-icon wbs-icon inline-block align-middle"
+                            aria-hidden="true"
+                            style="font-size: 24px"
+                          >
+                            <use xlink:href="#icon-file-wbs"></use>
+                          </svg>
+                          <span class="indent-2">{{ scope.row.wbsName }}</span>
+                        </div>
+                      </template>
+                    </el-table-column>
+                    <el-table-column prop="status" label="状态" width="180">
+                      <template #default="scope">
+                        <ElTag :type="scope.row.wbsStatus === 1 ? 'success' : 'info'">
+                          {{ scope.row.wbsStatus === 1 ? '已发布' : '未发布' }}
+                        </ElTag>
+                      </template>
+                    </el-table-column>
+                    <el-table-column prop="permission" label="权限">
+                      <template #default="scope">
+                        <span>
+                          {{
+                            EbsAuthList.find((auth) => auth.value === scope.row.auth)
+                              ?.label
+                          }}
+                        </span>
+                      </template>
+                    </el-table-column>
+                    <el-table-column prop="modifyTime" label="更新时间" />
+                    <ElTableColumn label="来源" width="180" prop="source">
+                      <template #default="scope">
+                        <label>
+                          {{ scope.row.source === 'user' ? '用户' : 'SmartLink' }}
+                        </label>
+                      </template>
+                    </ElTableColumn>
+                    <el-table-column label="操作">
+                      <template #default="scope">
+                        <span
+                          class="text-primary cursor-pointer mr-1"
+                          @click="editWbs(scope.row.id)"
+                        >
+                          查看
+                        </span>
+                        <!-- <span class="text-primary cursor-pointer mr-1">下载</span> -->
+                        <span
+                          class="text-primary cursor-pointer mr-1"
+                          @click="copyWbs(scope.row.id)"
+                        >
+                          复制引用
+                        </span>
+                      </template>
+                    </el-table-column>
+                  </el-table>
                 </template>
-              </el-table-column>
-              <el-table-column prop="status" label="状态" width="180">
-                <template #default="scope">
-                  <ElTag :type="scope.row.wbsStatus === 1 ? 'success' : 'info'">
-                    {{ scope.row.wbsStatus === 1 ? '已发布' : '未发布' }}
-                  </ElTag>
-                </template>
-              </el-table-column>
-              <el-table-column prop="permission" label="权限">
-                <template #default="scope">
-                  <span>
-                    {{
-                      EbsAuthList.find((auth) => auth.value === scope.row.auth)?.label
-                    }}
-                  </span>
-                </template>
-              </el-table-column>
-              <el-table-column prop="modifyTime" label="更新时间" />
-              <ElTableColumn label="来源" width="180" prop="source">
-                <template #default="scope">
-                  <label>
-                    {{ scope.row.source === 'user' ? '用户' : 'SmartLink' }}
-                  </label>
-                </template>
-              </ElTableColumn>
-              <el-table-column label="操作">
-                <template #default="scope">
-                  <span
-                    class="text-primary cursor-pointer mr-1"
-                    @click="editWbs(scope.row.id)"
-                  >
-                    查看
-                  </span>
-                  <!-- <span class="text-primary cursor-pointer mr-1">下载</span> -->
-                  <span
-                    class="text-primary cursor-pointer mr-1"
-                    @click="copyWbs(scope.row.id)"
-                  >
-                    复制引用
-                  </span>
-                </template>
-              </el-table-column>
-            </el-table>
+              </ElAutoResizer>
+            </div>
           </el-tab-pane>
           <el-tab-pane name="third">
             <template #label>
@@ -216,48 +231,71 @@
                 分类编码
               </el-button>
             </template>
-            <ElTable
-              :data="codeArr"
-              style="width: 100%; overflow-y: hidden"
-              :height="330"
-            >
-              <ElTableColumn prop="name" label="分类系统名称"></ElTableColumn>
-              <ElTableColumn prop="version" width="60" label="版本"></ElTableColumn>
-              <ElTableColumn width="100" label="权限">
-                <template #default="scope">
-                  {{ EbsAuthList.find((item) => item.value === scope.row.auth)?.label }}
+            <div class="tab-pane-body">
+              <ElAutoResizer>
+                <template #default="{ height, width }">
+                  <ElTable :data="codeArr" :height="height">
+                    <ElTableColumn prop="name" label="分类系统名称">
+                      <template #default="scope">
+                        <div class="text-black" style="line-height: 36px">
+                          <svg
+                            class="icon svg-icon wbs-icon inline-block align-middle"
+                            aria-hidden="true"
+                            style="font-size: 24px"
+                          >
+                            <use xlink:href="#icon-file-code"></use>
+                          </svg>
+                          <span class="indent-2">{{ scope.row.name }}</span>
+                        </div>
+                      </template>
+                    </ElTableColumn>
+                    <ElTableColumn
+                      prop="version"
+                      width="60"
+                      label="版本"
+                    ></ElTableColumn>
+                    <ElTableColumn width="100" label="权限">
+                      <template #default="scope">
+                        {{
+                          EbsAuthList.find((item) => item.value === scope.row.auth)
+                            ?.label
+                        }}
+                      </template>
+                    </ElTableColumn>
+                    <ElTableColumn
+                      prop="modifyUser"
+                      width="260"
+                      label="创建人"
+                    ></ElTableColumn>
+                    <ElTableColumn width="100" label="来源">
+                      <template #default="scope">
+                        {{
+                          EbsSourceList.find((item) => item.value === scope.row.source)
+                            ?.label
+                        }}
+                      </template>
+                    </ElTableColumn>
+                    <ElTableColumn label="操作" width="210" fixed="right">
+                      <template #default="scope">
+                        <span
+                          class="text-primary cursor-pointer mr-1"
+                          @click="editCode(scope.row.id)"
+                        >
+                          查看
+                        </span>
+                        <!-- <span class="text-primary cursor-pointer mr-1">下载</span> -->
+                        <span
+                          class="text-primary cursor-pointer mr-1"
+                          @click="copyCode(scope.row.id)"
+                        >
+                          复制引用
+                        </span>
+                      </template>
+                    </ElTableColumn>
+                  </ElTable>
                 </template>
-              </ElTableColumn>
-              <ElTableColumn
-                prop="modifyUser"
-                width="260"
-                label="创建人"
-              ></ElTableColumn>
-              <ElTableColumn width="100" label="来源">
-                <template #default="scope">
-                  {{
-                    EbsSourceList.find((item) => item.value === scope.row.source)?.label
-                  }}
-                </template>
-              </ElTableColumn>
-              <ElTableColumn label="操作" width="210" fixed="right">
-                <template #default="scope">
-                  <span
-                    class="text-primary cursor-pointer mr-1"
-                    @click="editCode(scope.row.id)"
-                  >
-                    查看
-                  </span>
-                  <!-- <span class="text-primary cursor-pointer mr-1">下载</span> -->
-                  <span
-                    class="text-primary cursor-pointer mr-1"
-                    @click="copyCode(scope.row.id)"
-                  >
-                    复制引用
-                  </span>
-                </template>
-              </ElTableColumn>
-            </ElTable>
+              </ElAutoResizer>
+            </div>
           </el-tab-pane>
         </el-tabs>
       </div>
@@ -269,6 +307,7 @@
 import { ClassifyCode, getClassifyCodeList } from '~~/lib/auth/services/codeSys'
 import { EbsItem, getEbsList, getWbsList, WbsItem } from '~~/lib/auth/services/ebs'
 import { EbsSourceList, EbsAuthList, EbsStaus } from '~~/pages/resourceSpace/enum'
+import '~/assets/css/common.scss'
 
 const router = useRouter()
 import { copyInnnerEbs, copyInnerWbs } from '~~/lib/auth/services/ebs'
@@ -485,11 +524,34 @@ const handleClick = (scope: any) => {
     text-align: left;
     color: var(--text-1, #1d2129);
   }
+  h3 {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 24px;
+    text-align: left;
+    color: var(--text-1, #1d2129);
+  }
+  .tab-pane-body {
+    height: 100%;
+  }
   &-common {
     height: 33vh;
   }
   &-privite {
     height: 48vh;
+  }
+  .page-mainData-tabs {
+    height: calc(100% - 24px);
+
+    :deep {
+      .el-tabs__active-bar {
+        display: none;
+      }
+
+      .el-tab-pane {
+        height: 100%;
+      }
+    }
   }
   :deep(&-tabs) {
     .el-tabs__nav-scroll {

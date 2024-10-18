@@ -67,7 +67,7 @@ const menus = ref([
     name: '语义字典',
     path: '/resourceSpace/simatincDic',
     id: 'resourceSpace-simatincDic',
-    icon: 'icon-EBSzidian',
+    icon: 'icon-bianmazidian',
     enable: true
   }
 ])

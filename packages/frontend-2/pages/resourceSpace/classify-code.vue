@@ -1,7 +1,7 @@
 <template>
   <div class="code-content">
     <div class="header tab">
-      <ElTabs v-model="activeTab" class="demo-tabs" @tab-click="handleClick">
+      <!-- <ElTabs v-model="activeTab" class="demo-tabs" @tab-click="handleClick">
         <ElTabPane label="分类编码" name="classify">
           <template #label>
             <span :class="['title', activeTab === 'classify' ? 'on' : '']">
@@ -12,7 +12,8 @@
             </ElTag>
           </template>
         </ElTabPane>
-      </ElTabs>
+      </ElTabs> -->
+      <h2>分类编码</h2>
     </div>
     <div class="content">
       <ClientOnly>
@@ -63,6 +64,13 @@ const handleClick = () => {}
   padding: 12px;
 
   .header {
+    h2 {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 32px;
+      text-align: left;
+      color: var(--text-1, #1d2129);
+    }
     height: 40px;
 
     .title {

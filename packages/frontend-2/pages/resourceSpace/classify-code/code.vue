@@ -81,7 +81,7 @@
         </ElButton>
 
         <ElButton icon="CirclePlus" type="primary" size="default" @click="newCode">
-          新增属性
+          新增编码
         </ElButton>
       </div>
     </div>
@@ -91,7 +91,7 @@
           <ElTable :data="tableData" :max-height="height" style="width: 100%">
             <ElTableColumn prop="name" label="分类系统名称">
               <template #default="scope">
-                <div class="code-content">
+                <div class="code-content" @click="viewRow(scope.row.id)">
                   <svg class="icon svg-icon ebs-icon" aria-hidden="true">
                     <use xlink:href="#icon-fenleibianma"></use>
                   </svg>
@@ -315,6 +315,9 @@ const loadTableData = async () => {
 
 const editRow = (id: string) => {
   router.push(`/resourceSpace/code/${id}?isEdit=true`)
+}
+const viewRow = (id: string) => {
+  router.push(`/resourceSpace/code/${id}`)
 }
 
 const viewMore = (id: string) => {}

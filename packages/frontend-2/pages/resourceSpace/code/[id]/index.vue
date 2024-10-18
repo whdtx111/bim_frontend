@@ -154,6 +154,7 @@
                         size="default"
                         @click="newRow"
                         primary
+                        style="margin-left: 12px"
                       >
                         添加类
                       </ElButton>
