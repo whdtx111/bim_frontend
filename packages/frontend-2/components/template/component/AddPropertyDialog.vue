@@ -384,7 +384,7 @@ const handleCheckAllChange = (val: boolean) => {
     ...unref(checkbox),
     isIndeterminate: false,
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    checked: val ? list.map((item: any) => item.value) : []
+    checked: val ? list.map((item: any) => item.nameEn) : []
   }
 }
 
