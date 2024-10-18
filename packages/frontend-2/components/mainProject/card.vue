@@ -21,20 +21,20 @@
             <ElTag
               :type="data.ebsStatus === 1 ? 'success' : 'info'"
               v-if="type === 'ebs'"
-              style="margin-left: 12px"
+              style="margin-left: 12px; margin-top: 12px"
             >
               {{ data.ebsStatus === 1 ? '已发布' : '未发布' }}
             </ElTag>
             <ElTag
               :type="data.wbsStatus === 1 ? 'success' : 'info'"
-              style="margin-left: 12px"
+              style="margin-left: 12px; margin-top: 12px"
               v-else-if="type === 'wbs'"
             >
               {{ data.wbsStatus === 1 ? '已发布' : '未发布' }}
             </ElTag>
             <ElTag
               :type="data.status === 1 ? 'success' : 'info'"
-              style="margin-left: 12px"
+              style="margin-left: 12px; margin-top: 12px"
               v-else
             >
               {{ data.status === 1 ? '已发布' : '未发布' }}

@@ -22,14 +22,13 @@
               <div
                 class="w-full inline-flex flex-row flex-nowrap items-center"
                 v-if="commonName === 'first'"
-                style="padding-bottom: 8px"
               >
                 <MainProjectCard
                   type="ebs"
                   v-for="item in cardArr"
                   :key="item.id"
                   :data="item"
-                  style="padding-bottom: 8px"
+                  style="margin-bottom: 8px"
                 />
               </div>
             </el-scrollbar>
@@ -43,14 +42,13 @@
             <el-scrollbar>
               <div
                 class="w-full inline-flex flex-row flex-nowrap items-center"
-                style="padding-bottom: 8px"
                 v-if="commonName === 'second'"
               >
                 <MainProjectCard
                   type="wbs"
                   v-for="item in wbsArr"
                   :key="item.id"
-                  style="padding-bottom: 8px"
+                  style="margin-bottom: 8px"
                   :data="item"
                 />
               </div>
@@ -65,14 +63,13 @@
             <el-scrollbar>
               <div
                 class="w-full inline-flex flex-row flex-nowrap items-center"
-                style="padding-bottom: 8px"
                 v-if="commonName === 'third'"
               >
                 <MainProjectCard
                   type="code"
                   v-for="item in codeArr"
                   :key="item.id"
-                  style="padding-bottom: 8px"
+                  style="margin-bottom: 8px"
                   :data="item"
                 />
               </div>
