@@ -42,129 +42,135 @@
         <template #add-icon>
           <el-icon @click="openFormPage"><Plus /></el-icon>
         </template>
-        <el-tab-pane
-          v-for="item in tabList"
-          :key="item.id"
-          :label="item.name"
-          :name="item.id"
-        >
-          <template #label>
-            <div class="tab-pane-title">
-              <span>{{ item.name }}</span>
-              <ElIcon class="icon" @click.stop="updateTabInfo(item)"><Edit /></ElIcon>
-            </div>
-          </template>
-          <template #default>
-            <div class="tab-pane-body">
-              <ElAutoResizer>
-                <template #default="{ height, width }">
-                  <ClientOnly>
-                    <ElTable
-                      :data="tableData"
-                      highlight-current-row
-                      ref="tableRef"
-                      size="default"
-                      row-key="id"
-                      :max-height="height"
-                      default-expand-all
-                      class="table-shadow"
-                    >
-                      <ElTableColumn label="编码" width="320">
-                        <template #default="scope">
-                          <ElInput
-                            v-model="scope.row.code"
-                            v-if="scope.row.editMode"
-                            size="default"
-                            style="width: 180px"
-                            maxlength="30"
-                          ></ElInput>
-                          <span v-else>{{ scope.row.code }}</span>
-                        </template>
-                      </ElTableColumn>
-                      <ElTableColumn label="名称" width="400">
-                        <template #default="scope">
-                          <ElInput
-                            size="default"
-                            v-if="scope.row.editMode"
-                            v-model="scope.row.name"
-                          ></ElInput>
-                          <span v-else>{{ scope.row.name }}</span>
-                        </template>
-                      </ElTableColumn>
-                      <ElTableColumn label="操作" width="200">
-                        <template #default="scope">
-                          <ElPopconfirm
-                            width="220"
-                            confirm-button-text="确认"
-                            v-if="scope.row.editMode"
-                            cancel-button-text="取消"
-                            icon="InfoFilled"
-                            icon-color="#626AEF"
-                            title="是否确认删除？"
-                            @confirm="deleteRule(scope.row)"
-                          >
-                            >
-                            <template #reference>
-                              <ElButton primary type="danger" icon="delete">
-                                删除
-                              </ElButton>
-                            </template>
-                          </ElPopconfirm>
-                          <ElButton
-                            type="primary"
-                            icon="check"
-                            v-if="scope.row.editMode"
-                            @click="updateOrCreateRow(scope.row)"
-                          >
-                            保存
-                          </ElButton>
-                          <ElPopover
-                            placement="top"
-                            trigger="hover"
-                            content="添加子项"
-                            v-if="!scope.row.editMode"
-                          >
-                            <template #reference>
-                              <ElIcon
-                                @click="addChildrenItem(scope.row)"
-                                size="default"
-                              >
-                                <ElIconCirclePlus />
-                              </ElIcon>
-                            </template>
-                          </ElPopover>
-                          <ElPopover
-                            placement="top"
-                            trigger="hover"
-                            content="编辑"
-                            v-if="!scope.row.editMode"
-                          >
-                            <template #reference="">
-                              <ElIcon @click="editRule(scope.row)">
-                                <Edit />
-                              </ElIcon>
-                            </template>
-                          </ElPopover>
-                        </template>
-                      </ElTableColumn>
-                    </ElTable>
-                    <div style="margin-top: 20px">
-                      <ElButton
-                        icon="CirclePlus"
+        <template #default>
+          <el-tab-pane
+            v-for="item in tabList"
+            :key="item.id"
+            :label="item.name"
+            :name="item.id"
+            :closable="false"
+          >
+            <template #label>
+              <div class="tab-pane-title">
+                <span>{{ item.name }}</span>
+                <ElIcon class="icon" @click.stop="updateTabInfo(item)"><Edit /></ElIcon>
+              </div>
+            </template>
+            <template #default>
+              <div class="tab-pane-body">
+                <ElAutoResizer>
+                  <template #default="{ height, width }">
+                    <ClientOnly>
+                      <ElTable
+                        :data="tableData"
+                        highlight-current-row
+                        ref="tableRef"
                         size="default"
-                        @click="newRow"
-                        primary
-                        style="margin-left: 12px"
+                        row-key="id"
+                        :max-height="height"
+                        default-expand-all
+                        class="table-shadow"
                       >
-                        添加类
-                      </ElButton>
-                    </div>
-                  </ClientOnly>
-                </template>
-              </ElAutoResizer>
-            </div>
-          </template>
-        </el-tab-pane>
+                        <ElTableColumn label="编码" width="320">
+                          <template #default="scope">
+                            <ElInput
+                              v-model="scope.row.code"
+                              v-if="scope.row.editMode"
+                              size="default"
+                              style="width: 180px"
+                              maxlength="30"
+                            ></ElInput>
+                            <span v-else>{{ scope.row.code }}</span>
+                          </template>
+                        </ElTableColumn>
+                        <ElTableColumn label="名称" width="400">
+                          <template #default="scope">
+                            <ElInput
+                              size="default"
+                              v-if="scope.row.editMode"
+                              v-model="scope.row.name"
+                            ></ElInput>
+                            <span v-else>{{ scope.row.name }}</span>
+                          </template>
+                        </ElTableColumn>
+                        <ElTableColumn label="操作" width="200">
+                          <template #default="scope">
+                            <ElPopconfirm
+                              width="220"
+                              confirm-button-text="确认"
+                              v-if="scope.row.editMode"
+                              cancel-button-text="取消"
+                              icon="InfoFilled"
+                              icon-color="#626AEF"
+                              title="是否确认删除？"
+                              @confirm="deleteRule(scope.row)"
+                            >
+                              >
+                              <template #reference>
+                                <ElButton primary type="danger" icon="delete">
+                                  删除
+                                </ElButton>
+                              </template>
+                            </ElPopconfirm>
+                            <ElButton
+                              type="primary"
+                              icon="check"
+                              v-if="scope.row.editMode"
+                              @click="updateOrCreateRow(scope.row)"
+                            >
+                              保存
+                            </ElButton>
+                            <ElPopover
+                              placement="top"
+                              trigger="hover"
+                              effect="dark"
+                              content="添加子项"
+                              :width="100"
+                              v-if="!scope.row.editMode"
+                            >
+                              <template #reference>
+                                <span
+                                  class="icon iconfont icon-plus-circle"
+                                  @click="addChildrenItem(scope.row)"
+                                ></span>
+                              </template>
+                            </ElPopover>
+                            <ElPopover
+                              placement="top"
+                              trigger="hover"
+                              effect="dark"
+                              :width="80"
+                              content="编辑"
+                              v-if="!scope.row.editMode"
+                            >
+                              <template #reference="">
+                                <span
+                                  class="icon iconfont icon-bianji1"
+                                  @click="editRule(scope.row)"
+                                ></span>
+                              </template>
+                            </ElPopover>
+                          </template>
+                        </ElTableColumn>
+                      </ElTable>
+                      <div style="margin-top: 20px">
+                        <ElButton
+                          icon="CirclePlus"
+                          size="default"
+                          @click="newRow"
+                          primary
+                          style="margin-left: 12px"
+                        >
+                          添加类
+                        </ElButton>
+                      </div>
+                    </ClientOnly>
+                  </template>
+                </ElAutoResizer>
+              </div>
+            </template>
+          </el-tab-pane>
+        </template>
       </ElTabs>
       <template v-if="(tabList || []).length === 0">
         <ElEmpty detail="还没有分类子表单">
@@ -681,6 +687,11 @@ onMounted(() => {
     }
     .tab-pane-body {
       height: calc(100% - 40px);
+
+      .icon {
+        cursor: pointer;
+        margin-right: 8px;
+      }
     }
     .tab-pane-title {
       display: flex;
