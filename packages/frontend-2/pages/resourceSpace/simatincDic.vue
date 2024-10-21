@@ -271,7 +271,7 @@ const loadProjects = async () => {
 const handleFilesChange = async (file: any) => {
   const formData = new FormData()
   formData.append('file', file.file)
-  fetch('/sp/encoding/uploadLibrary.do', {
+  fetch('/wbe/sp/encoding/uploadLibrary.do', {
     method: 'POST',
     body: formData
   }).then((res: any) => {

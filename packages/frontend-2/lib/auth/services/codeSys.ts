@@ -35,8 +35,10 @@ interface rule {
   children?: Array<rule>
   id?: string
   modifyUser?: string
-  lv: number
+  lv: number | string
   category?: Array<any>
+  detail: string
+  version: string
 }
 
 interface Amount {

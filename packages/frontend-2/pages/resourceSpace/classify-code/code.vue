@@ -73,12 +73,6 @@
           </template>
         </ElInput>
         <ElDivider direction="vertical"></ElDivider>
-        <ElButton size="default" style="margin: 0 12px" @click="uploadVisible = true">
-          <template #default>
-            <i class="iconfont icon-wenjian-daoru"></i>
-            <span style="margin-left: 6px">导入</span>
-          </template>
-        </ElButton>
 
         <ElButton icon="CirclePlus" type="primary" size="default" @click="newCode">
           新增编码

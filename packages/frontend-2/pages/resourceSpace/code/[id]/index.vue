@@ -12,6 +12,12 @@
           </span>
         </div>
         <div class="operation">
+          <ElButton size="default" @click="uploadVisible = true">
+            <template #default>
+              <span class="icon iconfont icon-wenjian-daoru"></span>
+              <span style="margin-left: 6px">上传</span>
+            </template>
+          </ElButton>
           <ElButton @click="downLoad" size="default">
             <template #default>
               <span class="icon iconfont icon-daoru"></span>
@@ -487,8 +493,8 @@ const handleFilesChange = async (file: any) => {
   // 单独处理rvt文件
   const formData = new FormData()
   formData.append('file', file.file)
-  formData.append('ebsId', codeId.value)
-  fetch('/wbe/sp/backend/uploadEbs2.do', {
+  formData.append('encodingId', codeId.value)
+  fetch('/wbe/sp/encoding/uploadEncoding.do', {
     method: 'POST',
     body: formData
   }).then((res: any) => {
@@ -498,7 +504,7 @@ const handleFilesChange = async (file: any) => {
         message: '文件上传成功'
       })
       uploadVisible.value = false
-      loadTableData()
+      loadConfig()
     }
   })
 }
@@ -595,21 +601,34 @@ const loadRuleSimatinc = (row: rule) => {}
 
 const loadConfig = async () => {
   const rules = await getClassifyCodeConfigById(codeId.value)
-  const modifiedRules = listToTree(rules)
-  tabList.value = modifiedRules.map((item) => {
-    const { id, name, version, detail } = item
-    return {
-      id,
-      name,
-      version,
-      detail
-    }
-  })
+  const modifiedRules = listToTree(
+    rules.filter((item) => {
+      const { lv, ...otherParam } = item
+      return lv !== '0'
+    })
+  )
+  console.log(modifiedRules)
+  tabList.value = rules
+    .filter((item) => {
+      const { lv, ...otherParam } = item
+      return lv === '0'
+    })
+    .map((item) => {
+      const { id, name, version, detail } = item
+      return {
+        id,
+        name,
+        version,
+        detail
+      }
+    })
   nextTick(() => {
-    if (modifiedRules.length > 0) {
-      const selectedTab = activeTab.value ? activeTab.value : modifiedRules[0].id
+    if (tabList.value.length > 0) {
+      const selectedTab = activeTab.value
+        ? activeTab.value
+        : (tabList.value[0].id as string)
       const newTableData = modifiedRules.find(
-        (item) => item.id === selectedTab
+        (item) => item.pid === selectedTab
       ).children
       activeTab.value = selectedTab
       tableData.value = newTableData
