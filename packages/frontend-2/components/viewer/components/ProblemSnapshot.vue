@@ -32,231 +32,237 @@
           </div>
         </div>
       </template>
-      <ElForm
-        ref="formRef"
-        v-loading="dialog.loading"
-        :model="form"
-        class="w-full"
-        label-position="top"
-        size="default"
-        :rules="rules"
-      >
-        <section class="preview p-3 flex" :style="{ 'background-color': form.color }">
-          <div class="w-[95px] image mr-3">
-            <img v-if="imgSrc" :src="imgSrc" class="h-full w-full" />
-            <PreviewImage v-else :preview-url="appStore.modelInfo?.previewUrl" />
-          </div>
-          <div class="flex flex-1 flex-col justify-between preview-container">
-            <div class="w-full flex justify-between preview-container-top">
-              <span class="title">{{ form.objectName }}</span>
-              <ElTag>
-                <span :style="{ color: form.color }">
-                  {{ form.problemStatusLabel }}
+      <ElScrollbar>
+        <ElForm
+          ref="formRef"
+          v-loading="dialog.loading"
+          :model="form"
+          class="w-full"
+          label-position="top"
+          size="default"
+          :rules="rules"
+          style="max-height: 80vh"
+        >
+          <section class="preview p-3 flex" :style="{ 'background-color': form.color }">
+            <div class="w-[95px] image mr-3">
+              <img v-if="imgSrc" :src="imgSrc" class="h-full w-full" />
+              <PreviewImage v-else :preview-url="appStore.modelInfo?.previewUrl" />
+            </div>
+            <div class="flex flex-1 flex-col justify-between preview-container">
+              <div class="w-full flex justify-between preview-container-top">
+                <span class="title">{{ form.objectName }}</span>
+                <ElTag>
+                  <span :style="{ color: form.color }">
+                    {{ form.problemStatusLabel }}
+                  </span>
+                </ElTag>
+              </div>
+              <div class="flex items-center justify-between preview-container-bottom">
+                <span class="flex items-center">
+                  <ElAvatar :src="activeUser.avatar" :size="24"></ElAvatar>
+                  <span class="pl-2 name">{{ activeUser.name }}</span>
                 </span>
-              </ElTag>
+                <span v-if="['1', '2', '4'].includes(form.problemStatus)" class="name">
+                  {{ handleGetLastTimeStr(form.closeTime) }}
+                </span>
+              </div>
             </div>
-            <div class="flex items-center justify-between preview-container-bottom">
-              <span class="flex items-center">
-                <ElAvatar :src="activeUser.avatar" :size="24"></ElAvatar>
-                <span class="pl-2 name">{{ activeUser.name }}</span>
-              </span>
-              <span v-if="['1', '2', '4'].includes(form.problemStatus)" class="name">
-                {{ handleGetLastTimeStr(form.closeTime) }}
-              </span>
-            </div>
-          </div>
-        </section>
-        <section class="content p-3">
-          <!--  合格      不合格  整改后合格-->
-          <template v-if="['1', '2', '4'].includes(form.problemStatus)">
-            <ElFormItem label="检查状态">
-              <ElRadioGroup v-if="dialog.isEdit" v-model="form.checkStatus">
-                <ElRadio
-                  v-for="{ label, value } in checkStatusList"
-                  :key="value"
-                  :label="label"
-                  :value="value"
-                ></ElRadio>
-              </ElRadioGroup>
-              <span v-else>{{ form.problemStatusLabel }}</span>
-            </ElFormItem>
-            <!--不合格  整改后合格 -->
-            <template v-if="form.checkStatus === '2'">
-              <ElFormItem label="问题记录">
-                <ElCheckboxGroup v-if="dialog.isEdit" v-model="form.detail">
-                  <ElCheckbox
-                    v-for="{ value, label } in select.detail"
+          </section>
+          <section class="content p-3">
+            <!--  合格      不合格  整改后合格-->
+            <template v-if="['1', '2', '4'].includes(form.problemStatus)">
+              <ElFormItem label="检查状态">
+                <ElRadioGroup v-if="dialog.isEdit" v-model="form.checkStatus">
+                  <ElRadio
+                    v-for="{ label, value } in checkStatusList"
                     :key="value"
+                    :label="label"
                     :value="value"
-                    class="w-[20%]"
-                  >
-                    <span>{{ label }}</span>
-                  </ElCheckbox>
-                  <ElInput
-                    v-if="form.detail.includes('8')"
-                    v-model="form.detailOther"
-                    clearable
-                    class="!absolute !inline-block !right-0 !min-w-[130px] !w-[150px]"
-                    placeholder="请输入问题描述"
-                  ></ElInput>
-                </ElCheckboxGroup>
-                <span v-else>{{ handleFormDetail() }}</span>
+                  ></ElRadio>
+                </ElRadioGroup>
+                <span v-else>{{ form.problemStatusLabel }}</span>
               </ElFormItem>
-            </template>
-            <template v-if="form.checkStatus === '4'">
-              <ElFormItem v-if="!dialog.isEdit" label="问题记录">
-                <span>{{ handleFormDetail() }}</span>
-              </ElFormItem>
-            </template>
-
-            <ElFormItem label="检查人">
-              <ElInput
-                v-if="dialog.isEdit"
-                v-model="form.checkUser"
-                clearable
-              ></ElInput>
-              <span v-else>{{ form.checkUser }}</span>
-            </ElFormItem>
-            <ElFormItem label="检查日期">
-              <ElDatePicker
-                v-if="dialog.isEdit"
-                v-model="form.checkTime"
-                :editable="false"
-                class="!w-full"
-                value-format="YYYY-MM-DD"
-              ></ElDatePicker>
-              <span v-else>{{ form.checkTime }}</span>
-            </ElFormItem>
-
-            <ElFormItem v-if="['1', '4'].includes(form.problemStatus)" label="闭合日期">
-              <span>{{ form.closeTime }}</span>
-            </ElFormItem>
-
-            <ElFormItem :class="{ 'empty-form-item': form.fileList.length === 0 }">
-              <template #label>
-                <div class="flex items-center gap-2 upload">
-                  <span>上传图片/视频</span>
-                  <ElUpload
-                    accept="image/*,video/*"
-                    :data="handleGetUploadData"
-                    :show-file-list="false"
-                    :auto-upload="false"
-                    :before-upload="handleFileBeforeUpload"
-                    :on-change="handleUploadFileChange"
-                    multiple
-                  >
-                    <ElButton
-                      type="text"
-                      :disabled="!form.checkStatus"
-                      :icon="CirclePlus"
-                    ></ElButton>
-                  </ElUpload>
-                </div>
+              <!--不合格  整改后合格 -->
+              <template v-if="form.checkStatus === '2'">
+                <ElFormItem label="问题记录">
+                  <ElCheckboxGroup v-if="dialog.isEdit" v-model="form.detail">
+                    <ElCheckbox
+                      v-for="{ value, label } in select.detail"
+                      :key="value"
+                      :value="value"
+                      class="w-[20%]"
+                    >
+                      <span>{{ label }}</span>
+                    </ElCheckbox>
+                    <ElInput
+                      v-if="form.detail.includes('8')"
+                      v-model="form.detailOther"
+                      clearable
+                      class="!absolute !inline-block !right-0 !min-w-[130px] !w-[150px]"
+                      placeholder="请输入问题描述"
+                    ></ElInput>
+                  </ElCheckboxGroup>
+                  <span v-else>{{ handleFormDetail() }}</span>
+                </ElFormItem>
               </template>
-              <ViewerComponentsUploadPicture
-                :form="form"
-                :is-edit="dialog.isEdit"
-                @remove-picture="handleRemovePicture"
-              ></ViewerComponentsUploadPicture>
-            </ElFormItem>
+              <template v-if="form.checkStatus === '4'">
+                <ElFormItem v-if="!dialog.isEdit" label="问题记录">
+                  <span>{{ handleFormDetail() }}</span>
+                </ElFormItem>
+              </template>
 
-            <ElFormItem v-if="hasPermission && dialog.isEdit">
-              <ElButton
-                type="primary"
-                class="w-full"
-                :disabled="!form.checkStatus"
-                @click="handlePublish"
-              >
-                发布
-              </ElButton>
-            </ElFormItem>
-          </template>
-
-          <!--        待检查-->
-          <template v-if="form.problemStatus === '3'">
-            <ElFormItem label="检查状态">
-              <ElRadioGroup v-model="form.checkStatus">
-                <ElRadio
-                  v-for="{ label, value } in checkStatusList"
-                  :key="value"
-                  :label="label"
-                  :value="value"
-                ></ElRadio>
-              </ElRadioGroup>
-            </ElFormItem>
-            <template v-if="form.checkStatus === '2'">
-              <ElFormItem label="问题记录">
-                <ElCheckboxGroup v-model="form.detail">
-                  <ElCheckbox
-                    v-for="{ value, label } in select.detail"
-                    :key="value"
-                    :value="value"
-                    class="w-[20%]"
-                  >
-                    <span>{{ label }}</span>
-                  </ElCheckbox>
-                  <ElInput
-                    v-if="form.detail.includes('8')"
-                    v-model="form.detailOther"
-                    clearable
-                    class="!absolute !inline-block !right-0 !min-w-[130px] !w-[150px]"
-                    placeholder="请输入问题描述"
-                  ></ElInput>
-                </ElCheckboxGroup>
-              </ElFormItem>
               <ElFormItem label="检查人">
-                <ElInput v-model="form.checkUser" clearable></ElInput>
+                <ElInput
+                  v-if="dialog.isEdit"
+                  v-model="form.checkUser"
+                  clearable
+                ></ElInput>
+                <span v-else>{{ form.checkUser }}</span>
               </ElFormItem>
               <ElFormItem label="检查日期">
                 <ElDatePicker
+                  v-if="dialog.isEdit"
                   v-model="form.checkTime"
-                  class="!w-full"
                   :editable="false"
+                  class="!w-full"
                   value-format="YYYY-MM-DD"
                 ></ElDatePicker>
+                <span v-else>{{ form.checkTime }}</span>
+              </ElFormItem>
+
+              <ElFormItem
+                v-if="['1', '4'].includes(form.problemStatus)"
+                label="闭合日期"
+              >
+                <span>{{ form.closeTime }}</span>
+              </ElFormItem>
+
+              <ElFormItem :class="{ 'empty-form-item': form.fileList.length === 0 }">
+                <template #label>
+                  <div class="flex items-center gap-2 upload">
+                    <span>上传图片/视频</span>
+                    <ElUpload
+                      accept="image/*,video/*"
+                      :data="handleGetUploadData"
+                      :show-file-list="false"
+                      :auto-upload="false"
+                      :before-upload="handleFileBeforeUpload"
+                      :on-change="handleUploadFileChange"
+                      multiple
+                    >
+                      <ElButton
+                        type="text"
+                        :disabled="!form.checkStatus"
+                        :icon="CirclePlus"
+                      ></ElButton>
+                    </ElUpload>
+                  </div>
+                </template>
+                <ViewerComponentsUploadPicture
+                  :form="form"
+                  :is-edit="dialog.isEdit"
+                  @remove-picture="handleRemovePicture"
+                ></ViewerComponentsUploadPicture>
+              </ElFormItem>
+
+              <ElFormItem v-if="hasPermission && dialog.isEdit">
+                <ElButton
+                  type="primary"
+                  class="w-full"
+                  :disabled="!form.checkStatus"
+                  @click="handlePublish"
+                >
+                  发布
+                </ElButton>
               </ElFormItem>
             </template>
-            <ElFormItem :class="{ 'empty-form-item': form.fileList.length === 0 }">
-              <template #label>
-                <div class="flex items-center gap-2 upload">
-                  <span>上传图片/视频</span>
-                  <ElUpload
-                    accept="image/*,video/*"
-                    :data="handleGetUploadData"
-                    :show-file-list="false"
-                    :auto-upload="false"
-                    :on-change="handleUploadFileChange"
-                    :before-upload="handleFileBeforeUpload"
-                    multiple
-                  >
-                    <ElButton
-                      type="text"
-                      :disabled="!form.checkStatus"
-                      :icon="CirclePlus"
-                    ></ElButton>
-                  </ElUpload>
-                </div>
-              </template>
-              <ViewerComponentsUploadPicture
-                :form="form"
-                :is-edit="dialog.isEdit"
-                @remove-picture="handleRemovePicture"
-              ></ViewerComponentsUploadPicture>
-            </ElFormItem>
 
-            <ElFormItem v-if="hasPermission">
-              <ElButton
-                type="primary"
-                class="w-full"
-                :disabled="!form.checkStatus"
-                @click="handlePublish"
-              >
-                发布
-              </ElButton>
-            </ElFormItem>
-          </template>
-        </section>
-      </ElForm>
+            <!--        待检查-->
+            <template v-if="form.problemStatus === '3'">
+              <ElFormItem label="检查状态">
+                <ElRadioGroup v-model="form.checkStatus">
+                  <ElRadio
+                    v-for="{ label, value } in checkStatusList"
+                    :key="value"
+                    :label="label"
+                    :value="value"
+                  ></ElRadio>
+                </ElRadioGroup>
+              </ElFormItem>
+              <template v-if="form.checkStatus === '2'">
+                <ElFormItem label="问题记录">
+                  <ElCheckboxGroup v-model="form.detail">
+                    <ElCheckbox
+                      v-for="{ value, label } in select.detail"
+                      :key="value"
+                      :value="value"
+                      class="w-[20%]"
+                    >
+                      <span>{{ label }}</span>
+                    </ElCheckbox>
+                    <ElInput
+                      v-if="form.detail.includes('8')"
+                      v-model="form.detailOther"
+                      clearable
+                      class="!absolute !inline-block !right-0 !min-w-[130px] !w-[150px]"
+                      placeholder="请输入问题描述"
+                    ></ElInput>
+                  </ElCheckboxGroup>
+                </ElFormItem>
+                <ElFormItem label="检查人">
+                  <ElInput v-model="form.checkUser" clearable></ElInput>
+                </ElFormItem>
+                <ElFormItem label="检查日期">
+                  <ElDatePicker
+                    v-model="form.checkTime"
+                    class="!w-full"
+                    :editable="false"
+                    value-format="YYYY-MM-DD"
+                  ></ElDatePicker>
+                </ElFormItem>
+              </template>
+              <ElFormItem :class="{ 'empty-form-item': form.fileList.length === 0 }">
+                <template #label>
+                  <div class="flex items-center gap-2 upload">
+                    <span>上传图片/视频</span>
+                    <ElUpload
+                      accept="image/*,video/*"
+                      :data="handleGetUploadData"
+                      :show-file-list="false"
+                      :auto-upload="false"
+                      :on-change="handleUploadFileChange"
+                      :before-upload="handleFileBeforeUpload"
+                      multiple
+                    >
+                      <ElButton
+                        type="text"
+                        :disabled="!form.checkStatus"
+                        :icon="CirclePlus"
+                      ></ElButton>
+                    </ElUpload>
+                  </div>
+                </template>
+                <ViewerComponentsUploadPicture
+                  :form="form"
+                  :is-edit="dialog.isEdit"
+                  @remove-picture="handleRemovePicture"
+                ></ViewerComponentsUploadPicture>
+              </ElFormItem>
+
+              <ElFormItem v-if="hasPermission">
+                <ElButton
+                  type="primary"
+                  class="w-full"
+                  :disabled="!form.checkStatus"
+                  @click="handlePublish"
+                >
+                  发布
+                </ElButton>
+              </ElFormItem>
+            </template>
+          </section>
+        </ElForm>
+      </ElScrollbar>
     </ElDialog>
   </ClientOnly>
 </template>
