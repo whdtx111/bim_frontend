@@ -36,8 +36,6 @@
         type="card"
         class="demo-tabs"
         v-if="(tabList || []).length > 0"
-        editable
-        @edit="handleTabsEdit"
       >
         <template #add-icon>
           <el-icon @click="openFormPage"><Plus /></el-icon>
