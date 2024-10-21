@@ -28,8 +28,8 @@
         </div>
         <div>
           <div class="flex items-center">
-            <div class="text-white mr-3" v-if="isMobileDevice()">
-              <el-icon @click="toggle"><FullScreen /></el-icon>
+            <div v-if="isMobileDevice()" class="text-white mr-3">
+              <ElIcon @click="toggle"><FullScreen /></ElIcon>
             </div>
             <div class="hidden sm:flex">
               <PortalTarget name="secondary-actions"></PortalTarget>
@@ -77,7 +77,7 @@ const handleSelect = (item: any) => {
 }
 
 emit.on('file-upload-mobile', () => {
-  if (isMobileDevice()) {
+  if (isMobileDevice() && !isFullscreen.value) {
     enter()
   }
 })

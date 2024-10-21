@@ -10,6 +10,7 @@
       :show-close="false"
       :close-on-click-modal="false"
       :modal="false"
+      :lock-scroll="false"
       @close="handleClose"
     >
       <template #header>
@@ -69,11 +70,7 @@
           <!--  合格      不合格  整改后合格-->
           <template v-if="['1', '2', '4'].includes(form.problemStatus)">
             <ElFormItem label="检查状态">
-              <ElRadioGroup
-                v-if="dialog.isEdit"
-                v-model="form.checkStatus"
-                @change="handleGetUploadList"
-              >
+              <ElRadioGroup v-if="dialog.isEdit" v-model="form.checkStatus">
                 <ElRadio
                   v-for="{ label, value } in checkStatusList"
                   :key="value"
@@ -88,9 +85,9 @@
               <ElFormItem label="问题记录">
                 <ElCheckboxGroup v-if="dialog.isEdit" v-model="form.detail">
                   <ElCheckbox
-                    :value="value"
-                    :key="value"
                     v-for="{ value, label } in select.detail"
+                    :key="value"
+                    :value="value"
                     class="w-[20%]"
                   >
                     <span>{{ label }}</span>
@@ -140,13 +137,13 @@
                 <div class="flex items-center gap-2 upload">
                   <span>上传图片/视频</span>
                   <ElUpload
-                    action="/wbe/sp/xiasan/uploadFile.do"
                     accept="image/*,video/*"
                     :data="handleGetUploadData"
                     :show-file-list="false"
+                    :auto-upload="false"
                     :before-upload="handleFileBeforeUpload"
-                    :on-progress="handleFileUploadProgress"
-                    :on-success="handleFileUploadSuccess"
+                    :on-change="handleUploadFileChange"
+                    multiple
                   >
                     <ElButton
                       type="text"
@@ -158,6 +155,7 @@
               </template>
               <ViewerComponentsUploadPicture
                 :form="form"
+                :is-edit="dialog.isEdit"
                 @remove-picture="handleRemovePicture"
               ></ViewerComponentsUploadPicture>
             </ElFormItem>
@@ -177,7 +175,7 @@
           <!--        待检查-->
           <template v-if="form.problemStatus === '3'">
             <ElFormItem label="检查状态">
-              <ElRadioGroup v-model="form.checkStatus" @change="handleGetUploadList">
+              <ElRadioGroup v-model="form.checkStatus">
                 <ElRadio
                   v-for="{ label, value } in checkStatusList"
                   :key="value"
@@ -190,9 +188,9 @@
               <ElFormItem label="问题记录">
                 <ElCheckboxGroup v-model="form.detail">
                   <ElCheckbox
-                    :value="value"
-                    :key="value"
                     v-for="{ value, label } in select.detail"
+                    :key="value"
+                    :value="value"
                     class="w-[20%]"
                   >
                     <span>{{ label }}</span>
@@ -223,13 +221,13 @@
                 <div class="flex items-center gap-2 upload">
                   <span>上传图片/视频</span>
                   <ElUpload
-                    action="/wbe/sp/xiasan/uploadFile.do"
                     accept="image/*,video/*"
                     :data="handleGetUploadData"
                     :show-file-list="false"
+                    :auto-upload="false"
+                    :on-change="handleUploadFileChange"
                     :before-upload="handleFileBeforeUpload"
-                    :on-progress="handleFileUploadProgress"
-                    :on-success="handleFileUploadSuccess"
+                    multiple
                   >
                     <ElButton
                       type="text"
@@ -241,6 +239,7 @@
               </template>
               <ViewerComponentsUploadPicture
                 :form="form"
+                :is-edit="dialog.isEdit"
                 @remove-picture="handleRemovePicture"
               ></ViewerComponentsUploadPicture>
             </ElFormItem>
@@ -402,15 +401,6 @@ const handleGetLastTimeStr = (time: string) => {
   return dayjs(new Date()).format('YYYY-MM-DD HH:mm')
 }
 
-const handleGetSelectLabelByValue = (selectData: any, value: any, isMulti = false) => {
-  return isMulti
-    ? selectData
-        .filter((item: any) => value.includes(item.value))
-        .map((item: any) => item.label)
-        .join(',')
-    : selectData.find((item: any) => item.value === value)?.label ?? ''
-}
-
 const handleGetUploadData = async () => {
   const { objectId, checkStatus, objectName: elementId, uploadUser } = unref(form)
   return {
@@ -445,10 +435,10 @@ const handleGetUploadList = async () => {
       ...unref(dialog),
       loading: true
     }
-    const params = await handleGetUploadData()
+    const { checkStatus, ...res } = await handleGetUploadData()
     const { success, data } = (await fetchService.get(
       '/sp/xiasan/getXiaSanPicList.do',
-      params
+      res
     )) as any
 
     let fileList = data
@@ -478,10 +468,11 @@ const handleGetUploadList = async () => {
   }
 }
 
-const handleFileBeforeUpload = async (file) => {
+const handleUploadFileChange = (uploadFile, uploadFileList) => {
   //解决上传退出全屏
   emit.emit('file-upload-mobile')
-  const state = await ElMessageBox({
+  ElMessageBox.close()
+  ElMessageBox({
     title: '检查人',
     buttonSize: 'default',
     confirmButtonText: '确认',
@@ -499,25 +490,34 @@ const handleFileBeforeUpload = async (file) => {
         }
       })
     }
+  }).then(() => {
+    handleSubmitUpload(uploadFileList)
   })
-  return state === 'confirm'
-}
-const handleFileUploadProgress = () => {
-  dialog.value = {
-    ...unref(dialog),
-    loading: true
-  }
 }
 
-const handleFileUploadSuccess = (
-  response: any,
-  uploadFile: UploadFile,
-  uploadFiles: UploadFiles
-) => {
+const handleSubmitUpload = async (uploadFileList: any) => {
+  const uploadParams: any = await handleGetUploadData()
+  const formData = new FormData() //  用FormData存放上传文件
+  uploadFileList.forEach((file: any) => {
+    formData.append('files', file.raw)
+  })
+  Object.keys(uploadParams).forEach((key) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    formData.append(key, uploadParams[key])
+  })
+
   try {
-    if (response.success) {
+    dialog.value = {
+      ...unref(dialog),
+      loading: true
+    }
+    const { success } = (await fetchService.ajaxUpload('/sp/xiasan/uploadFiles.do', {
+      formData
+    })) as any
+
+    if (success) {
       ElMessage.success('上传成功')
-      handleGetUploadList()
+      await handleGetUploadList()
     }
   } finally {
     dialog.value = {
