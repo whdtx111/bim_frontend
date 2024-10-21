@@ -269,7 +269,7 @@ const getAttributeList = debounce((data: any) => {
 //处理checkbox选择逻辑
 watch(
   checkedNodes,
-  async (val) => {
+  debounce(async (val) => {
     //catetory层级的选择被取消后  需要取消这个category下的family和type的选中
     const categoryList = val.filter((item: any) => item.level === 'category')
     let categoryChild: any[] = []
@@ -306,7 +306,7 @@ watch(
     if (getAttributeList && elementIdList.value.length > 0) {
       await getAttributeList(data)
     }
-  },
+  }, 500),
   {
     immediate: false,
     deep: true
