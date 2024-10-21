@@ -308,7 +308,7 @@ watch(
     }
   },
   {
-    immediate: true,
+    immediate: false,
     deep: true
   }
 )

@@ -6,7 +6,7 @@
       </div>
     </template>
 
-    <ViewerFiltersModelFilterMain ref="modelFilterMainRef" />
+    <!-- <ViewerFiltersModelFilterMain ref="modelFilterMainRef" /> -->
     <div class="collbutton">
       <ElButton @click="resetAll" type="primary" link>重置</ElButton>
       <ElButton type="primary" @click="saveCollection" plain>存为选择集</ElButton>
