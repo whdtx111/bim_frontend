@@ -90,7 +90,6 @@ const groupUploadList = computed(() => {
       showItem: true
     }
   ]
-
   fileGroupList.forEach((group: any) => {
     group.fileList = fileList.filter(
       (item: any) => item.checkStatus === group.checkStatus
