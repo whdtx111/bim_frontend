@@ -14,7 +14,7 @@
             <ElButton text icon="Filter" @click="loadTableData">筛选</ElButton>
             <ElDivider direction="vertical"></ElDivider>
             <ElFormItem label="项目">
-              <ElSelect v-model="filterParams.code" placeholder="请选择" clearable>
+              <ElSelect v-model="filterParams.name" placeholder="请选择" clearable>
                 <ElOption
                   v-for="project in projects"
                   :label="project.name"
@@ -72,9 +72,9 @@
                 <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
               </template>
               <ElTableColumn type="selection" width="55" />
-              <ElTableColumn label="项目" prop="code" width="360">
+              <ElTableColumn label="项目" prop="name" width="360">
                 <template #default="scope">
-                  {{ projects.find((p) => p.id === scope.row.code)?.name }}
+                  {{ projects.find((p) => p.id === scope.row.name)?.name }}
                 </template>
               </ElTableColumn>
               <ElTableColumn prop="name" label="编码" width="200"></ElTableColumn>
@@ -154,14 +154,14 @@
     >
       <template #default>
         <ElForm :model="formData" label-width="auto" size="default">
-          <ElFormItem label="编码名称" prop="name">
-            <ElInput v-model="formData.name" />
+          <ElFormItem label="编码名称" prop="code">
+            <ElInput v-model="formData.code" />
           </ElFormItem>
           <ElFormItem label="说明" prop="detail">
             <ElInput v-model="formData.detail" />
           </ElFormItem>
-          <ElFormItem label="项目" prop="code">
-            <ElSelect v-model="formData.code">
+          <ElFormItem label="项目" prop="name">
+            <ElSelect v-model="formData.name">
               <ElOption v-for="p in projects" :label="p.name" :value="p.id"></ElOption>
             </ElSelect>
           </ElFormItem>
