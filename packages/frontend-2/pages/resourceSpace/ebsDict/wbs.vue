@@ -276,6 +276,7 @@
             accept=".xls, .xlsx,"
             :auto-upload="false"
             :http-request="handleFilesChange"
+            v-model:file-list="fileList"
           >
             <ElIcon class="el-icon--upload" size="64">
               <UploadFilled style="font-size: 64px; color: #499df2" />
@@ -376,6 +377,15 @@ const filterParams = reactive<filterCondition>({
   auth: ''
 })
 const uploadVisible = ref<boolean>(false)
+const fileList = ref<UploadUserFile[]>([])
+
+watch(
+  () => uploadVisible.value,
+  (newVal) => {
+    console.log(newVal)
+    fileList.value = []
+  }
+)
 const uploadExcel = () => {
   uploadRef.value?.submit()
 }

@@ -488,7 +488,9 @@ const publishOrUpdateRow = async (row: rule) => {
     detail: detail,
     modifyUser: activeUser.value.name
   }
-  const res = row.id ? await updateWbsRuleItem(params) : await addWbsRuleItem(params)
+  const res = row.id
+    ? await updateWbsRuleItem({ ...params, id: row.id })
+    : await addWbsRuleItem(params)
   if (!row.id) {
     row.id = res
   }

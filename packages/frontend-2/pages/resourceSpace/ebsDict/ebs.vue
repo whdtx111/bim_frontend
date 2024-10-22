@@ -238,6 +238,7 @@
             drag
             :limit="1"
             accept=".xls, .xlsx,"
+            v-model:file-list="fileList"
             :auto-upload="false"
             :http-request="handleFilesChange"
           >
@@ -280,7 +281,7 @@ import {
   ElEmpty,
   ElPopconfirm
 } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
+import type { FormInstance, FormRules, UploadUserFile } from 'element-plus'
 import { EbsTypeList, EbsAuthList, EbsSourceList, EbsStaus } from '../enum'
 import {
   addEbs,
@@ -333,6 +334,15 @@ const filterParams = reactive<filterCondition>({
   auth: ''
 })
 const uploadVisible = ref<boolean>(false)
+const fileList = ref<UploadUserFile[]>([])
+
+watch(
+  () => uploadVisible.value,
+  (newVal) => {
+    console.log(newVal)
+    fileList.value = []
+  }
+)
 const uploadExcel = () => {
   uploadRef.value?.submit()
 }
