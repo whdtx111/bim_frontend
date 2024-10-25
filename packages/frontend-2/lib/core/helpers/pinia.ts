@@ -456,6 +456,15 @@ export const useAppStore = defineStore('SMART_LINKS', {
       Object.keys(this.dictSelectMap).forEach((key) => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument,@typescript-eslint/no-unsafe-return
         const dictMap = this.dict.reduce((acc: any, cur: any) => {
+          //处理英文值不全情况 取其中一个有值的
+          const [enValue] = [
+            ...new Set(
+              this.dict
+                .filter((item) => item[key] === cur[key])
+                .map((item) => item[this.dictSelectMap[key]])
+                .filter(Boolean)
+            )
+          ]
           if (acc[key]) {
             //移除空值
             const isExist = acc[key].some((item: any) => item.label === cur[key]) // 不存在当前值
@@ -464,7 +473,7 @@ export const useAppStore = defineStore('SMART_LINKS', {
               acc[key].push({
                 label: cur[key],
                 value: cur[key],
-                valueEn: cur[this.dictSelectMap[key]]
+                valueEn: cur[this.dictSelectMap[key]] || enValue
               })
             }
           } else {
@@ -475,7 +484,7 @@ export const useAppStore = defineStore('SMART_LINKS', {
                 {
                   label: cur[key],
                   value: cur[key],
-                  valueEn: cur[this.dictSelectMap[key]]
+                  valueEn: cur[this.dictSelectMap[key]] || enValue
                 }
               ]
             }
@@ -490,6 +499,7 @@ export const useAppStore = defineStore('SMART_LINKS', {
           ...dictMap
         }
       })
+      console.log('dictSelect', this.dictSelect)
     }
   }
 })
