@@ -12,6 +12,12 @@
           </span>
         </div>
         <div class="operation">
+          <ElButton size="default" @click="stepConfigVisible = true">
+            <template #default>
+              <span class="icon iconfont icon-wenjian-daoru"></span>
+              <span style="margin-left: 6px">配置</span>
+            </template>
+          </ElButton>
           <ElButton size="default" @click="uploadVisible = true">
             <template #default>
               <span class="icon iconfont icon-wenjian-daoru"></span>
@@ -294,6 +300,69 @@
       </ElDialog>
     </ClientOnly>
     <CodeMappingCatorogey :codeId="codeId" ref="mapping" />
+    <ElDrawer
+      v-model="stepConfigVisible"
+      direction="rtl"
+      title="分类编码配置"
+      :modal="false"
+    >
+      <ElForm
+        :model="codeStepConfig"
+        label-width="auto"
+        size="default"
+        :rules="rules"
+        ref="configForm"
+      >
+        <ElFormItem label="总层级" prop="lv">
+          <ElSelect v-model="codeStepConfig.lv" @change="levelChange">
+            <ElOption v-for="num in levelArr" :value="num" :label="num"></ElOption>
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="层级字符" prop="lvCode">
+          <ElSelect v-model="codeStepConfig.lvCode">
+            <ElOption v-for="num in levelArr" :value="num" :label="num"></ElOption>
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="配置" prop="config">
+          <ElTable :data="codeStepConfig.config">
+            <ElTableColumn label="层级">
+              <template #default="scope">{{ scope.$index + 1 }}</template>
+            </ElTableColumn>
+            <ElTableColumn label="起始字符">
+              <template #default="scope">
+                <ElInput
+                  :maxLength="codeStepConfig.lvCode"
+                  v-model="scope.row.headCharacter"
+                />
+              </template>
+            </ElTableColumn>
+            <ElTableColumn label="步进数字">
+              <template #default="scope">
+                <ElInput v-model="scope.row.stepCount" :disabled="scope.$index === 0" />
+              </template>
+            </ElTableColumn>
+            <ElTableColumn label="连接符">
+              <template #default="scope">
+                <ElSelect v-model="scope.row.symbol">
+                  <ElOption
+                    v-for="s in symbolArr"
+                    :value="s"
+                    :label="s"
+                    :key="s"
+                  ></ElOption>
+                </ElSelect>
+              </template>
+            </ElTableColumn>
+          </ElTable>
+        </ElFormItem>
+      </ElForm>
+      <label>{{ exampleCode }}</label>
+      <template #footer>
+        <div style="flex: auto">
+          <el-button type="primary" @click="configSubmit">保存配置</el-button>
+        </div>
+      </template>
+    </ElDrawer>
   </div>
 </template>
 
@@ -301,6 +370,7 @@
 import type { ClassifyCode, rule } from '~~/lib/auth/services/codeSys'
 import {
   ElPageHeader,
+  ElDrawer,
   ElButton,
   ElTableColumn,
   ElTable,
@@ -323,7 +393,10 @@ import {
   addEncodingParameters,
   getClassifyCodeConfigById,
   updateEncodingParameters,
-  deleteEncodingParameters
+  deleteEncodingParameters,
+  updateLevelConfig,
+  getCodeLevelConfigById,
+  addLevelConfig
 } from '~~/lib/auth/services/codeSys'
 import { DbOrdinateDimension } from 'vjmap'
 import Scope from '~~/components/viewer/Scope.vue'
@@ -336,14 +409,97 @@ interface TabDetail {
 }
 const { activeUser } = useActiveUser()
 const router = useRouter()
-
+const levelArr = [1, 2, 3, 4, 5, 6, 7]
+const symbolArr = ['-', '.', '/', '_']
+const stepConfigVisible = ref<boolean>(false)
+interface levelConfig {
+  headCharacter: string
+  stepCount: string
+  symbol: string
+  [x: string]: any
+}
+interface Config {
+  id?: string
+  lv: number
+  lvCode: number
+  config: Array<levelConfig>
+}
+const defaultConfig = {
+  lv: 1,
+  lvCode: 2,
+  config: [{ headCharacter: '', stepCount: '', symbol: '' }]
+}
+const codeStepConfig = ref<Config>({ ...defaultConfig })
+const configValid = computed(() => Boolean(codeStepConfig.value.id))
+const rules = {
+  config: [
+    {
+      validator: (rule: any, value: any, callback: any) => {
+        const flag = codeStepConfig.value.config.every((item, index) => {
+          return index === 0
+            ? item.headCharacter && item.symbol
+            : item.headCharacter && item.symbol && item.stepCount
+        })
+        return flag ? callback() : callback(new Error('请检查配置'))
+      },
+      trigger: 'submit'
+    }
+  ]
+}
+const configSubmit = () => {
+  debugger
+  configForm.value?.validate(async (flag: boolean) => {
+    if (flag) {
+      const res = codeStepConfig.value.id
+        ? await updateLevelConfig({
+            encodingId: codeId.value,
+            modifyUser: activeUser.value.name,
+            ...codeStepConfig.value
+          })
+        : await addLevelConfig({
+            encodingId: codeId.value,
+            modifyUser: activeUser.value.name,
+            ...codeStepConfig.value
+          })
+      loadLevelConfig()
+    }
+  })
+}
+const loadLevelConfig = async () => {
+  const res = await getCodeLevelConfigById(codeId.value)
+  codeStepConfig.value = res.id ? res : { ...defaultConfig }
+}
 const detailKeys = [
   { label: '版本', key: 'version' },
   { label: '状态', key: 'status' },
   { label: '创建人', key: 'modifyUser' },
   { label: '备注', key: 'detail' }
 ]
+
+const levelChange = () => {
+  const newLevel = codeStepConfig.value.lv
+  const count = newLevel - codeStepConfig.value.config.length
+  if (count > 0) {
+    for (let i = 0; i < count; i++) {
+      codeStepConfig.value.config.push({ headCharacter: '', stepCount: '', symbol: '' })
+    }
+  } else if (count < 0) {
+    codeStepConfig.value.config.splice(
+      codeStepConfig.value.config.length + count,
+      -count
+    )
+  }
+}
+const exampleCode = computed(() => {
+  let str = ''
+  for (const item of codeStepConfig.value.config) {
+    str += item.headCharacter
+    str += item.symbol
+  }
+  return str
+})
 const mapping = ref()
+const configForm = ref()
 const uploadVisible = ref<boolean>(false)
 const simanticVisible = ref<boolean>(false)
 const uploadRef = ref<UploadInstance>()
@@ -432,27 +588,62 @@ const newRow = () => {
     pid: activeTab.value,
     encodingId: codeId.value,
     name: '',
-    code: '',
+    code: configValid ? codeStepConfig.value.config[0].headCharacter : '',
     editMode: true,
     lv: 1,
     modifyUser: activeUser.value.name,
     children: [],
-    id: ''
+    id: '',
+    detail: '',
+    version: ''
   })
 }
 const addChildrenItem = (row: rule) => {
+  debugger
+  const { config } = codeStepConfig.value
+  const { lv } = row
+  const level = Number(lv)
   if (row.children || [].length) {
-    row.children?.push({
-      pid: row.id,
-      encodingId: codeId.value,
-      name: '',
-      code: '',
-      editMode: true,
-      lv: row.lv + 1,
-      modifyUser: activeUser.value.name,
-      children: [],
-      id: ''
-    })
+    const matchRule = config[level - 1]
+    const nextRule = config[level]
+    const length = row.children?.length || 0
+    let configCode = row.code || ''
+    for (let i = 0; i < level + 1; i++) {
+      if (i !== level) {
+        // configCode += config[i].headCharacter
+        // configCode += config[i].symbol
+      } else {
+        let count = 0
+        count = Number(config[i].headCharacter) + Number(config[i].stepCount) * length
+        configCode += config[i - 1].symbol
+        configCode += count
+      }
+    }
+    if (matchRule && nextRule) {
+      row.children?.push({
+        pid: row.id,
+        encodingId: codeId.value,
+        name: '',
+        code: configValid ? configCode : '',
+        editMode: true,
+        lv: Number(row.lv) + 1,
+        modifyUser: activeUser.value.name,
+        children: [],
+        id: ''
+      })
+    } else {
+      row.children?.push({
+        pid: row.id,
+        encodingId: codeId.value,
+        name: '',
+        code: '',
+        editMode: true,
+        lv: row.lv + 1,
+        modifyUser: activeUser.value.name,
+        children: [],
+        id: ''
+      })
+    }
   }
 }
 const editRule = (row: rule) => {
@@ -494,7 +685,7 @@ const handleFilesChange = async (file: any) => {
   const formData = new FormData()
   formData.append('file', file.file)
   formData.append('encodingId', codeId.value)
-  fetch('/wbe/sp/encoding/uploadEncoding.do', {
+  fetch('/wbe/sp/encodingId/uploadEncoding.do', {
     method: 'POST',
     body: formData
   }).then((res: any) => {
@@ -602,10 +793,11 @@ const loadRuleSimatinc = (row: rule) => {}
 const loadConfig = async () => {
   const rules = await getClassifyCodeConfigById(codeId.value)
   const modifiedRules = listToTree(
-    rules.filter((item) => {
-      const { lv, ...otherParam } = item
-      return lv !== '0'
-    })
+    rules
+    // .filter((item) => {
+    //   const { lv, ...otherParam } = item
+    //   return lv !== '0'
+    // })
   )
   console.log(modifiedRules)
   tabList.value = rules
@@ -628,7 +820,7 @@ const loadConfig = async () => {
         ? activeTab.value
         : (tabList.value[0].id as string)
       const newTableData = modifiedRules.find(
-        (item) => item.pid === selectedTab
+        (item) => item.id === selectedTab
       ).children
       activeTab.value = selectedTab
       tableData.value = newTableData
@@ -652,6 +844,7 @@ onMounted(() => {
   loadDetail()
   loadConfig()
   loadProjects()
+  loadLevelConfig()
 })
 </script>
 <style scoped lang="scss">
@@ -693,6 +886,10 @@ onMounted(() => {
   .body {
     height: calc(100% - 116px);
     box-shadow: 0px 0px 12px 0px #0000001f;
+
+    .demo-tabs {
+      width: 60%;
+    }
     .el-tabs {
       height: 100%;
 
