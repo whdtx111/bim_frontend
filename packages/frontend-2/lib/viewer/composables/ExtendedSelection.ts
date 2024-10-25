@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2024-09-19 10:34:05
+ * @lastTime : 2024-10-23 11:14:09
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
@@ -433,10 +433,6 @@ export class ExtendedSelection extends SelectionExtension {
 
     for (const k in this.selectionRvs) {
       const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
-      console.log(this.selectionRvs[k])
-
-      console.log(batchObject.aabb.getCenter(new Vector3()))
-
       this.selectedNodes.forEach((item, index) => {
         const _res = this.transformChangeObjList.find((_item) => {
           return _item.objectId === item.model.raw.id

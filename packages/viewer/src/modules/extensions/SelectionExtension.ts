@@ -97,6 +97,7 @@ export class SelectionExtension extends Extension {
   protected colorChangedObjList = []
 
   public hideObjectList: string[] = []
+  public selectGroup: TreeNode[] = []
 
   public get enabled() {
     return this._enabled
@@ -205,12 +206,15 @@ export class SelectionExtension extends Extension {
       })?.node
     if (!selectNode) {
       this.selectedNodes = []
+      this.selectGroup = []
       return
     }
     if (selection.multiple) {
       this.selectedNodes.push(selectNode)
+      this.selectGroup.push(selectNode)
     } else {
       this.selectedNodes = [selectNode]
+      this.selectGroup = [selectNode]
     }
 
     //修改父子节点关联逻辑  单次pick 返回 符合条件的合集
@@ -433,8 +437,6 @@ export class SelectionExtension extends Extension {
     }[] = groups.map((g) => {
       return { ...g, nodes: [], rvs: [] }
     })
-    console.log(groups)
-
     for (const group of localGroups) {
       for (let k = 0; k < group.objectIds.length; k++) {
         const id = group.objectIds[k]

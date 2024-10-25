@@ -447,7 +447,7 @@ export class FilteringExtension extends Extension {
     if (isShowHide || isIsolate) {
       this.Renderer.setMaterial(this.VisibilityState.rvs, {
         filterType: this.VisibilityState.ghost
-          ? FilterMaterialType.GHOST
+          ? FilterMaterialType.GHOST //TODO:隔离的灰影用隐藏的效果替换
           : FilterMaterialType.HIDDEN
       })
 

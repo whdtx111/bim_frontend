@@ -62,7 +62,8 @@ export class Shadowcatcher {
 
     this.planeMesh = new Mesh()
     this.planeMesh.material = this.displayMaterial
-    this.planeMesh.layers.set(layer)
+    //TODO：去除阴影
+    // this.planeMesh.layers.set(layer)
     this.planeMesh.name = Shadowcatcher.MESH_NAME
     this.planeMesh.frustumCulled = true
     // this.planeMesh.renderOrder = layer

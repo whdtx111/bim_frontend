@@ -22,6 +22,8 @@ type TSnapshot = {
   userId?: string
   colorData?: string
   modelData?: string
+  file?: string
+  remark?: string
 }
 export async function getObjParameterList(params: TObjParameterList) {
   const url = `/sp/objects/objParameterList`

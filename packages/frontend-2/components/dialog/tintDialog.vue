@@ -42,7 +42,7 @@ import {
 } from '~~/lib/viewer/composables/setup'
 import { getSnapshot } from '~~/lib/auth/services/model'
 import { WorldTree } from '@speckle/viewer/dist/modules/tree/WorldTree'
-
+import html2canvas from 'html2canvas'
 const { instance } = useInjectedViewer()
 const route = useRoute()
 const projectId = computed(() => route.params.id as string)
@@ -78,6 +78,25 @@ const user = computed(() => result.value?.activeUser)
 
 const getVisible = computed(() => props.visible)
 
+watch(getVisible, (val) => {
+  if (val) {
+    //   TODO:快照截图功能
+    const element = document.querySelector('#renderer') as HTMLElement
+    html2canvas(element, {
+      allowTaint: true,
+      useCORS: true,
+      scrollY: 0,
+      scrollX: 0,
+      height: element.clientHeight,
+      width: element.clientWidth
+    }).then((itsCanvas) => {
+      imgUrl.value = base64ToFile(downloadQRImg(itsCanvas))
+    })
+  }
+})
+
+const imgUrl = ref()
+
 // 关闭回调
 const closeDialog = () => {
   emit('update:visible', false)
@@ -104,6 +123,7 @@ const setSnapshotDetail = async (formData: TFormData) => {
     }
   })
   let isAllOK = true
+
   if (resourceItems.value.length > 1) {
     const worldTree = instance.getWorldTree()
     const colorDict = {} //改色数据
@@ -132,20 +152,36 @@ const setSnapshotDetail = async (formData: TFormData) => {
         moveDict[commitId] = [oneMove]
       }
     }
+
     for (const resourceItem of resourceItems.value) {
       const commitId = resourceItem.versionId as string
+
       if (moveDict[commitId] || colorDict[commitId]) {
-        const res = await setSnapshot({
-          snapshotName: name,
-          commitId,
-          streamId: projectId.value,
-          userId: user?.value?.id,
-          colorData: JSON.stringify(colorDict[commitId] ? colorDict[commitId] : []),
-          modelData: JSON.stringify(moveDict[commitId] ? moveDict[commitId] : [])
+        const formData = new FormData()
+        formData.append('file', imgUrl.value)
+        formData.append('snapshotName', name)
+        formData.append('streamId', projectId.value)
+        formData.append('commitId', commitId)
+        formData.append('userId', user?.value?.id)
+        formData.append('colorData', JSON.stringify(snapshotList))
+        formData.append('modelData', JSON.stringify(getResetObject))
+        formData.append('remark', '')
+        fetch('/wbe/sp/objsnapshot/save', {
+          method: 'POST',
+          body: formData
+        }).then((res: any) => {
+          if (res.ok === true) {
+            ElMessage({
+              type: 'success',
+              message: '快照保存成功'
+            })
+          } else {
+            ElMessage({
+              message: res.msg || '快照保存失败',
+              type: 'warning'
+            })
+          }
         })
-        if (res.code !== 200) {
-          isAllOK = false
-        }
       }
     }
     if (isAllOK) {
@@ -162,26 +198,31 @@ const setSnapshotDetail = async (formData: TFormData) => {
     }
   } else {
     const resouceID = resourceItems.value[0].versionId as string
-    const res = await setSnapshot({
-      snapshotName: name,
-      commitId: resouceID,
-      streamId: projectId.value,
-      userId: user?.value?.id,
-      colorData: JSON.stringify(snapshotList),
-      modelData: JSON.stringify(getResetObject)
+    const formData = new FormData()
+    formData.append('file', imgUrl.value)
+    formData.append('snapshotName', name)
+    formData.append('streamId', projectId.value)
+    formData.append('commitId', resouceID)
+    formData.append('userId', user?.value?.id)
+    formData.append('colorData', JSON.stringify(snapshotList))
+    formData.append('modelData', JSON.stringify(getResetObject))
+    formData.append('remark', '')
+    fetch('/wbe/sp/objsnapshot/save', {
+      method: 'POST',
+      body: formData
+    }).then((res: any) => {
+      if (res.ok === true) {
+        ElMessage({
+          type: 'success',
+          message: '快照保存成功'
+        })
+      } else {
+        ElMessage({
+          message: res.msg || '快照保存失败',
+          type: 'warning'
+        })
+      }
     })
-    if (res.code === 200) {
-      ElMessage({
-        message: '快照保存成功',
-        type: 'success'
-      })
-      getList()
-    } else {
-      ElMessage({
-        message: res.msg || '快照保存失败',
-        type: 'warning'
-      })
-    }
   }
 
   if (!formRef) return
@@ -190,6 +231,7 @@ const setSnapshotDetail = async (formData: TFormData) => {
 // 提交保存快照
 const submitForm = async (formEl: FormInstance | undefined) => {
   const { name } = formData.value
+
   if (name) {
     loading.value = true
     setSnapshotDetail({ name })
@@ -200,6 +242,16 @@ const submitForm = async (formEl: FormInstance | undefined) => {
       type: 'warning'
     })
   }
+}
+const downloadQRImg = (canvas: any) => {
+  /** 新Image对象，可以理解为DOM */
+  const image = new Image()
+  /** 解决跨域 Canvas 污染问题 */
+  image.setAttribute('crossOrigin', 'anonymous')
+  /** canvas.toDataURL 返回的是一串Base64编码的URL,指定格式 PNG */
+  const imgUrl = canvas.toDataURL('image/png')
+  image.src = imgUrl
+  return imgUrl
 }
 
 // 更新快照列表
@@ -224,6 +276,18 @@ const getCommitObjIdFromObjId = (
     }
   }
   return false
+}
+
+const base64ToFile = (base64: any) => {
+  const byteCharacters = atob(base64.split(',')[1])
+  const byteArrays = []
+  for (let i = 0; i < byteCharacters.length; i++) {
+    byteArrays.push(byteCharacters.charCodeAt(i))
+  }
+  const blob = new Blob([new Uint8Array(byteArrays)], { type: 'image/jpeg' })
+  const file = new File([blob], '三维场景快照', { type: blob.type })
+  console.log(file)
+  return file
 }
 
 // 暴露方法

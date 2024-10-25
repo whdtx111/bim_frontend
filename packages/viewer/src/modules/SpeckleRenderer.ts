@@ -687,6 +687,7 @@ export default class SpeckleRenderer {
     if (Materials.isMaterialInstance(material)) {
       this.setMaterialInstance(rvMap, material)
     } else if (Materials.isFilterMaterial(material)) {
+      console.log(material)
       this.setFilterMaterial(rvMap, material as FilterMaterial)
     } else if (
       Materials.isRendeMaterial(material) ||
@@ -806,7 +807,7 @@ export default class SpeckleRenderer {
     this.sun.layers.set(ObjectLayers.STREAM_CONTENT)
     this._scene.add(this.sun)
 
-    this.sun.castShadow = true
+    this.sun.castShadow = false
 
     this.sun.shadow.mapSize.width = 2048
     this.sun.shadow.mapSize.height = 2048

@@ -23,23 +23,23 @@
       <FormButton size="xs" text @click="resetObjectColors">重置</FormButton>
     </template>
     <div class="flex flex-col px-1">
-      <el-table
-        :data="colorTableData"
-        style="width: 100%"
-        empty-text="暂无数据"
-        size="small"
-        :show-overflow-tooltip="true"
-        highlight-current-row
-        @current-change="handleCurrentChange"
-      >
-        <el-table-column
-          v-for="(item, index) in columns"
-          :prop="item.key"
-          :width="item.width"
-          :label="item.title"
-          :key="index"
-        />
-      </el-table>
+      <ElScrollbar style="height: 300px">
+        <div class="flex flex-wrap">
+          <div class="list-item" v-for="(item, inedx) in colorTableData" :key="inedx">
+            <div>
+              <img :src="item?.url" alt="" />
+            </div>
+            <div class="w-full flex flex-row justify-between">
+              <div style="font-size: 12px">
+                {{ item.snapshotName }}
+              </div>
+              <div style="font-size: 12px">
+                {{ item.userName }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </ElScrollbar>
     </div>
   </ViewerLayoutPanel>
 </template>
@@ -60,33 +60,6 @@ const {
 } = useInjectedViewerState()
 const currentRow = ref()
 
-const columns = [
-  {
-    title: '配置名称',
-    key: 'snapshotName',
-    dataKey: 'snapshotName',
-    width: 80
-  },
-  {
-    title: '上传人',
-    key: 'userName',
-    dataKey: 'userName',
-    width: 70
-  },
-  {
-    title: '上传时间',
-    key: 'createTime',
-    dataKey: 'createTime',
-    width: 120
-  }
-  // {
-  //   title: '节点ID',
-  //   key: 'commitId',
-  //   dataKey: 'commitId',
-  //   width: 90
-  // }
-]
-
 const handleCurrentChange = (val: any) => {
   currentRow.value = val
 }
@@ -99,6 +72,7 @@ const getList = async () => {
     list = [...list, ...res]
   }
   colorTableData.value = list
+  console.log(list)
 }
 
 const setObjectColors = () => {
@@ -147,5 +121,12 @@ onMounted(async () => {
   .cell {
     font-size: 10px;
   }
+}
+
+.list-item {
+  display: flex;
+  width: 50%;
+  height: 160px;
+  flex-direction: column;
 }
 </style>

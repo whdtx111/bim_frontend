@@ -261,12 +261,13 @@ export default class Materials {
   }
 
   private async createDefaultMeshMaterials() {
+    //TODO：隔离虚影的默认材质
     this.meshGhostMaterial = new SpeckleGhostMaterial(
       {
         color: 0xffffff,
         side: FrontSide,
         transparent: true,
-        opacity: 0.1
+        opacity: 0.05
       },
       ['USE_RTE']
     )
