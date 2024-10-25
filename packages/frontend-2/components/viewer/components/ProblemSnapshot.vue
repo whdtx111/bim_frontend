@@ -440,10 +440,13 @@ const handleGetUploadList = async () => {
       ...unref(dialog),
       loading: true
     }
-    const { checkStatus, ...res } = await handleGetUploadData()
+    const { elementId,streamId } = await handleGetUploadData()
     const { success, data } = (await fetchService.get(
       '/sp/xiasan/getXiaSanPicList.do',
-      res
+      {
+        elementId,
+        streamId
+      }
     )) as any
 
     let fileList = data
