@@ -231,7 +231,6 @@
                       :show-file-list="false"
                       :auto-upload="false"
                       :on-change="handleUploadFileChange"
-                      :before-upload="handleFileBeforeUpload"
                       multiple
                     >
                       <ElButton

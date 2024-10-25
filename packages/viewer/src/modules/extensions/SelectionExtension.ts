@@ -440,7 +440,7 @@ export class SelectionExtension extends Extension {
         const id = group.objectIds[k]
         if (this.hideObjectList.indexOf(id) > -1) return
         const nodes = this.viewer.getWorldTree().findId(id)
-        nodes.forEach((node: TreeNode) => {
+        nodes?.forEach((node: TreeNode) => {
           const rvsNodes = this.viewer
             .getWorldTree()
             .getRenderTree()

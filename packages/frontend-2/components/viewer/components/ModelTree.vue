@@ -111,6 +111,10 @@ import { FetchService } from '~/lib/server/fetch/service'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { cloneDeep, isEmpty, debounce } from 'lodash-es'
 import { watch } from 'vue'
+import { ViewerEvent } from '@speckle/viewer'
+import { until } from '@vueuse/core'
+import { timeoutAt, TimeoutError } from '@speckle/shared'
+import { useViewerEventListener } from '~/lib/viewer/composables/viewer'
 
 const {
   filters: { isolatedObjectIds, hiddenObjectIds }
@@ -200,13 +204,17 @@ watch(
         handleGetObjInfoById(id)
       }
     } else {
-      instance.selection.resetColor()
-      instance.selection.clearChangedColorObj()
+      //instance.selection.resetColor()
+      //instance.selection.clearChangedColorObj()
       // emits('getWeldCheckedData', [])
     }
   },
   { deep: true }
 )
+
+useViewerEventListener(ViewerEvent.LoadComplete, () => {
+  setTimeout(() => handleSetWeldColor(), 40)
+})
 
 watch(resourceItems, async () => {
   if (resourceItems.value?.length) {
@@ -251,8 +259,8 @@ const findParent = (data: any, target: any, result: any) => {
 
 const weldSelectDeb = debounce((objectIds) => {
   const objectPropArray = []
-  instance.selection.resetColor()
-  instance.selection.clearChangedColorObj()
+  /*instance.selection.resetColor()
+  instance.selection.clearChangedColorObj()*/
   for (const objectId of objectIds) {
     const { dataMap } = unref(tree) as any
     if (dataMap[objectId]) {
@@ -268,9 +276,9 @@ const weldSelectDeb = debounce((objectIds) => {
         color: bgColorMap[checkStatus]
       }
       objectPropArray.push(objectProps)
-      instance.selection.setUserObjectColors([
+      /*instance.selection.setUserObjectColors([
         { objectIds: [objectId], color: 'ffa500', opacity: 1 }
-      ])
+      ])*/
     }
   }
   treeRef.value.setCheckedKeys(objectIds)
@@ -294,13 +302,20 @@ emit.on(MessageType.ISOLATE_WELD, (current) => {
     })
     isolatedObjectIds.value = []
   }
+  handleSetWeldColor()
 })
 const handleOpen = (data: any) => {
   const projectIds = [data.objectId]
   setSelectionFromObjectIds(projectIds)
   instance.zoom(projectIds)
   problemSnapshotRef.value.handleOpen(data)
-
+  //设置当前焊缝颜色
+  instance.selection.setUserObjectColors([
+    {
+      objectIds: projectIds,
+      color: data.color
+    }
+  ])
   tree.value = {
     ...unref(tree),
     currentTag: data
@@ -344,11 +359,11 @@ const handleGetObjInfoById = (objectId: any) => {
     }
     emits('getWeldCheckedData', [objectProps])
     treeRef.value.setCheckedKeys([objectId])
-    instance.selection.resetColor()
+    /*instance.selection.resetColor()
     instance.selection.clearChangedColorObj()
     instance.selection.setUserObjectColors([
       { objectIds: [objectId], color: 'ffa500', opacity: 1 }
-    ])
+    ])*/
     //补充逻辑  调到对应tree的位置
     const result: any = []
     findParent(unref(tree).data, { id: objectId }, result)
@@ -429,6 +444,7 @@ const setIsolate = (node: any) => {
     ]
     node.data.isIsolate = !node.data.isIsolate
   }
+  handleSetWeldColor()
 }
 
 const zoomElement = (node: Node) => {
@@ -437,6 +453,12 @@ const zoomElement = (node: Node) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     setSelectionFromObjectIds(projectIds)
     instance.zoom(projectIds)
+    instance.selection.setUserObjectColors([
+      {
+        objectIds: projectIds,
+        color: bgColorMap[node.data.checkStatus]
+      }
+    ])
   }
 }
 
@@ -491,6 +513,43 @@ const handleGetComponentTreeMap = async () => {
     }
     appStore.weldIds = new Set(Object.keys(data))
   }
+}
+
+// eslint-disable-next-line @typescript-eslint/require-await
+const handleSetWeldColor = async () => {
+  const { data } = unref(tree)
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  const userObjectColors = treeToList(data)
+    .filter((item: any) => item.isLeaf)
+    .reduce((acc, cur) => {
+      if (isEmpty(acc)) {
+        acc.push({
+          objectIds: [cur.id],
+          color: bgColorMap[cur.checkStatus],
+          opacity: 1,
+          checkStatus: cur.checkStatus
+        })
+      } else {
+        const findItem = acc.find((item: any) => item.checkStatus === cur.checkStatus)
+        if (findItem) {
+          findItem.objectIds.push(cur.id)
+        } else {
+          acc.push({
+            objectIds: [cur.id],
+            color: bgColorMap[cur.checkStatus],
+            opacity: 1,
+            checkStatus: cur.checkStatus
+          })
+        }
+      }
+      return acc
+    }, [])
+
+  console.log(JSON.stringify(userObjectColors))
+  instance.selection.resetColor()
+  instance.selection.clearChangedColorObj()
+  instance.selection.setUserObjectColors(userObjectColors)
+  instance.requestRender()
 }
 
 const handleSuccess = async () => {
