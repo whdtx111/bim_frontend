@@ -265,7 +265,7 @@ const setReview = () => {
 
 <style scoped lang="scss">
 .control-button {
-  bottom: 2%;
+  bottom: 4%;
   left: 50%;
 }
 </style>
