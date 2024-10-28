@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2024-10-23 11:14:09
+ * @lastTime : 2024-10-28 09:48:28
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
@@ -65,20 +65,7 @@ export class ExtendedSelection extends SelectionExtension {
 
   public resetAllObject() {
     this.transformChangeObjList.forEach((item) => {
-      const nodes = this.viewer.getWorldTree().findId(item.objectId)
-      if (nodes) {
-        nodes.forEach((node: TreeNode) => {
-          const rvsNodes = this.viewer
-            .getWorldTree()
-            .getRenderTree()
-            .getRenderViewNodesForNode(node, node)
-            .map((rvNode) => rvNode.model.renderView)
-          rvsNodes.forEach((rvs) => {
-            const batchObject = this.viewer.getRenderer().getObject(rvs)
-            batchObject.transformTRS(new Vector3(), undefined, undefined, undefined)
-          })
-        })
-      }
+      item.batchObject.transformTRS(new Vector3(), undefined, undefined, undefined)
     })
     this.clearSelection()
     this.transformControls.detach()
@@ -132,7 +119,6 @@ export class ExtendedSelection extends SelectionExtension {
 
       nodes.forEach((node) => {
         const isParent = this.containsObjectid(node, item.groupId)
-        if (!isParent) return
         const rvsNodes = this.viewer
           .getWorldTree()
           .getRenderTree()
@@ -146,6 +132,11 @@ export class ExtendedSelection extends SelectionExtension {
             item.translation.z
           )
           batchObject.transformTRS(v3, undefined, undefined, undefined)
+          this.transformChangeObjList.push({
+            batchObject,
+            objectId: node.model.id,
+            groupId: node.model.id
+          })
         })
       })
     })

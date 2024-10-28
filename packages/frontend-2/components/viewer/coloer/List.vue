@@ -5,7 +5,7 @@
         size="xs"
         text
         :icon-left="PlusIcon"
-        :disabled="!currentRow"
+        :disabled="selectedIndex < 0"
         @click="setObjectColors"
       >
         应用
@@ -14,7 +14,7 @@
         size="xs"
         text
         :icon-left="MinusIcon"
-        :disabled="!currentRow"
+        :disabled="selectedIndex < 0"
         @click="removeObjectColors"
       >
         删除
@@ -22,14 +22,23 @@
 
       <FormButton size="xs" text @click="resetObjectColors">重置</FormButton>
     </template>
-    <div class="flex flex-col px-1">
+    <div class="flex flex-col px-2">
       <ElScrollbar style="height: 300px">
         <div class="flex flex-wrap">
-          <div class="list-item" v-for="(item, inedx) in colorTableData" :key="inedx">
-            <div>
-              <img :src="item?.url" alt="" />
+          <div
+            v-for="(item, index) in colorTableData"
+            :key="index"
+            class="list-item"
+            :style="{ marginRight: index % 2 === 0 ? '16px' : '0' }"
+            @click="handleItemClick(index)"
+          >
+            <div
+              class="img-box"
+              :style="{ border: index === selectedIndex ? '2px solid #4080ff' : '' }"
+            >
+              <img class="item-img" style="width: 100%" :src="item?.url" alt="" />
             </div>
-            <div class="w-full flex flex-row justify-between">
+            <div class="w-full flex flex-row justify-between items-center mt-1">
               <div style="font-size: 12px">
                 {{ item.snapshotName }}
               </div>
@@ -58,10 +67,10 @@ const {
     response: { resourceItems }
   }
 } = useInjectedViewerState()
-const currentRow = ref()
 
-const handleCurrentChange = (val: any) => {
-  currentRow.value = val
+const selectedIndex = ref(-1)
+const handleItemClick = (index: number) => {
+  selectedIndex.value = index
 }
 
 const getList = async () => {
@@ -76,7 +85,7 @@ const getList = async () => {
 }
 
 const setObjectColors = () => {
-  const { colorData, modelData } = currentRow.value
+  const { colorData, modelData } = colorTableData.value[selectedIndex.value]
   const snapshotList = JSON.parse(colorData)
   const modelDataList = JSON.parse(modelData)
   // 设置位置快照
@@ -86,7 +95,7 @@ const setObjectColors = () => {
 }
 
 const removeObjectColors = async () => {
-  const { id } = currentRow.value
+  const { id } = colorTableData.value[selectedIndex.value]
   const res = await removeSnapshot({ ids: id })
   if (res.code === 200) {
     ElMessage({
@@ -106,6 +115,8 @@ const removeObjectColors = async () => {
 const resetObjectColors = () => {
   instance.selection.resetColor()
   instance.selection.clearChangedColorObj()
+  instance.selection.resetAllObject()
+
   columnColor.value = []
 }
 
@@ -125,8 +136,27 @@ onMounted(async () => {
 
 .list-item {
   display: flex;
-  width: 50%;
-  height: 160px;
+  width: 47%;
+  height: 100px;
   flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.img-box {
+  width: 100%;
+  height: 80px;
+  overflow: hidden;
+  position: relative;
+  border-radius: 8px;
+  /* border: 2px solid #4080ff; */
+}
+.item-img {
+  width: 100%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 </style>
