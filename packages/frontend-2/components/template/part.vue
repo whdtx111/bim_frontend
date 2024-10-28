@@ -17,7 +17,7 @@
         >
           <template #default="scope">
             <div
-              :class="['text-black', 'w-[160px]', 'truncate']"
+              :class="['truncate']"
               :title="scope.data.wbsName"
             >
               <span>{{ scope.data.wbsName }}</span>
@@ -289,7 +289,7 @@ const getClickWbsNodeLeafWbsCodeAll = () => {
 
 const getHeadSetByAttrs = ({ librarys = [], parameters = [] }: any) => {
   //更加name + category 去重
-  const headerSet = [...parameters, ...librarys].reduce((acc, cur) => {
+  const headerSet = [...parameters.filter(Boolean), ...librarys.filter(Boolean)].reduce((acc, cur) => {
     const contain = acc.some(
       (item: any) => item.name === cur.name && item.category === cur.category
     )

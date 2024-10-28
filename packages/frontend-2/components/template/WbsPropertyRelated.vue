@@ -94,14 +94,14 @@ const handleGetPropertyRelated = async ({wbsCode,tempId} : any) => {
   if(success){
     const propertyRelated : any = []
     const {librarys,parameters} = result
-    librarys.forEach((item :any) => {
+    librarys.filter(Boolean).forEach((item :any) => {
       propertyRelated.push({
         ...item,
         selectType : 'userProperty',
         isRelated : true
       })
     })
-    parameters.forEach((item :any) => {
+    parameters.filter(Boolean).forEach((item :any) => {
       propertyRelated.push({
         ...item,
         selectType : 'modelProperty',
