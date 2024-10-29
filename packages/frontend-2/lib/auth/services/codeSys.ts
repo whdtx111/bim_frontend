@@ -147,8 +147,8 @@ export async function getParameterDetailById(id: string) {
   return res.data
 }
 
-export async function getCodeLevelConfigById(encodingId: string) {
-  const url = `/sp/encoding/searchEncodingConfig.do?encodingId=${encodingId}`
+export async function getCodeLevelConfigById(encodingParametersId: string) {
+  const url = `/sp/encoding/searchEncodingConfig.do?encodingParametersId=${encodingParametersId}`
   const res = await fetchService.get<Response<any>>(url)
   const configDetail = res.data.length ? res.data[0] : {}
   const { lv, lvCode, config, id } = configDetail
@@ -162,7 +162,7 @@ export async function addLevelConfig(params: any) {
 }
 
 export async function updateLevelConfig(params: any) {
-  const url = `/sp/encoding/addEncodingConfig.do`
+  const url = `/sp/encoding/updateEncodingConfig.do`
   const res = await fetchService.post<Response<any>>(url, params)
   return res.success
 }

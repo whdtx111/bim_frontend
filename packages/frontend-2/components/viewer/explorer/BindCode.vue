@@ -1,4 +1,6 @@
-<template></template>
+<template>
+  <ElDrawer v-model="visible"></ElDrawer>
+</template>
 
 <script lang="ts" setup>
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
@@ -24,6 +26,7 @@ const {
 } = useInjectedViewerState()
 
 const getSelectedStructures = () => []
+const tabDisabled = ref<boolean>(true)
 const loadCodeTreeData = async (id: string) => {}
 const bindSingleCode = () => {}
 watch(
@@ -51,6 +54,26 @@ watch(
   }
 )
 
+const getSelectedComponents = () => {
+  return []
+}
+const open = () => {
+  visible.value = true
+  const selectedComponents = getSelectedComponents()
+  const selectedComponentsLen = selectedComponents.length
+  if (selectedComponentsLen > 0) {
+    tabDisabled.value = true
+    if (selectedComponentsLen === 1) {
+      activeTab.value = '1'
+    } else {
+      activeTab.value = '2'
+    }
+  } else {
+    tabDisabled.value = false
+  }
+}
+
+defineExpose({ open })
 const assignCode = () => {}
 </script>
 <style scoped lang="scss"></style>

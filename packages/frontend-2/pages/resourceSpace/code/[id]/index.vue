@@ -14,7 +14,7 @@
         <div class="operation">
           <ElButton size="default" @click="stepConfigVisible = true">
             <template #default>
-              <span class="icon iconfont icon-wenjian-daoru"></span>
+              <span class="icon iconfont icon-shezhi"></span>
               <span style="margin-left: 6px">配置</span>
             </template>
           </ElButton>
@@ -41,6 +41,15 @@
           </ElButton>
         </div>
       </div>
+      <ElAlert
+        type="warning"
+        v-if="codeStepConfigAlertVisible"
+        style="width: 40%; margin-bottom: 12px"
+      >
+        <a @click="stepConfigVisible = true" style="cursor: pointer">
+          请检查通用规则配置
+        </a>
+      </ElAlert>
     </div>
     <div class="body">
       <ElTabs
@@ -48,9 +57,10 @@
         type="card"
         class="demo-tabs"
         v-if="(tabList || []).length > 0"
+        addable
       >
         <template #add-icon>
-          <el-icon @click="openFormPage"><Plus /></el-icon>
+          <ElIcon @click="openFormPage"><Plus /></ElIcon>
         </template>
         <template #default>
           <el-tab-pane
@@ -170,6 +180,7 @@
                           @click="newRow"
                           primary
                           style="margin-left: 12px"
+                          v-if="(tableData || []).length === 0"
                         >
                           添加类
                         </ElButton>
@@ -313,6 +324,16 @@
         :rules="rules"
         ref="configForm"
       >
+        <ElFormItem label="表单选择">
+          <ElSelect v-model="currentTab" placeholder="请选择" clearable>
+            <ElOption
+              v-for="tab in tabList"
+              :label="tab.name"
+              :value="tab.id"
+              :index="tab.id"
+            />
+          </ElSelect>
+        </ElFormItem>
         <ElFormItem label="总层级" prop="lv">
           <ElSelect v-model="codeStepConfig.lv" @change="levelChange">
             <ElOption v-for="num in levelArr" :value="num" :label="num"></ElOption>
@@ -359,7 +380,9 @@
       <label>{{ exampleCode }}</label>
       <template #footer>
         <div style="flex: auto">
-          <el-button type="primary" @click="configSubmit">保存配置</el-button>
+          <el-button type="primary" @click="configSubmit" size="default">
+            保存配置
+          </el-button>
         </div>
       </template>
     </ElDrawer>
@@ -412,6 +435,33 @@ const router = useRouter()
 const levelArr = [1, 2, 3, 4, 5, 6, 7]
 const symbolArr = ['-', '.', '/', '_']
 const stepConfigVisible = ref<boolean>(false)
+const currentTab = ref<string>('')
+const codeStepConfigAlertVisible = ref<boolean>(false)
+const resetCodeStepConfig = () => {
+  codeStepConfig.value = { ...defaultConfig }
+}
+
+watch(
+  () => stepConfigVisible.value,
+  (newVal) => {
+    if (newVal === false) {
+      if (currentTab.value) {
+        loadLevelConfig()
+      }
+    }
+  }
+)
+
+watch(
+  () => currentTab.value,
+  (newVal) => {
+    resetCodeStepConfig()
+
+    if (newVal) {
+      loadLevelConfig()
+    }
+  }
+)
 interface levelConfig {
   headCharacter: string
   stepCount: string
@@ -447,17 +497,16 @@ const rules = {
   ]
 }
 const configSubmit = () => {
-  debugger
   configForm.value?.validate(async (flag: boolean) => {
     if (flag) {
       const res = codeStepConfig.value.id
         ? await updateLevelConfig({
-            encodingId: codeId.value,
+            encodingParametersId: currentTab.value,
             modifyUser: activeUser.value.name,
             ...codeStepConfig.value
           })
         : await addLevelConfig({
-            encodingId: codeId.value,
+            encodingParametersId: currentTab.value,
             modifyUser: activeUser.value.name,
             ...codeStepConfig.value
           })
@@ -466,7 +515,8 @@ const configSubmit = () => {
   })
 }
 const loadLevelConfig = async () => {
-  const res = await getCodeLevelConfigById(codeId.value)
+  const res = await getCodeLevelConfigById(currentTab.value)
+  codeStepConfigAlertVisible.value = !res.id
   codeStepConfig.value = res.id ? res : { ...defaultConfig }
 }
 const detailKeys = [
@@ -496,7 +546,7 @@ const exampleCode = computed(() => {
     str += item.headCharacter
     str += item.symbol
   }
-  return str
+  return str.slice(0, str.length - 1)
 })
 const mapping = ref()
 const configForm = ref()
@@ -598,12 +648,31 @@ const newRow = () => {
     version: ''
   })
 }
-const addChildrenItem = (row: rule) => {
-  debugger
-  const { config } = codeStepConfig.value
+
+const formatString = (m: number, n: string) => {
+  // 将m转为字符串
+  let mStr = m.toString()
+  // 获取n的长度
+  let nLength = n.length
+
+  // 如果m的长度小于n的长度
+  if (mStr.length < nLength) {
+    // 计算要补0的个数
+    let zerosNeeded = nLength - mStr.length
+    // 返回由0和m组成的字符串
+    return '0'.repeat(zerosNeeded) + mStr
+  } else {
+    // 如果m的长度大于或等于n的长度，直接返回m
+    return mStr
+  }
+}
+
+const addChildrenItem = async (row: rule) => {
+  const { config } = await getCodeLevelConfigById(activeTab.value)
+  // const { config } = codeStepConfig.value
   const { lv } = row
   const level = Number(lv)
-  if (row.children || [].length) {
+  if (Array.isArray(row.children)) {
     const matchRule = config[level - 1]
     const nextRule = config[level]
     const length = row.children?.length || 0
@@ -615,8 +684,9 @@ const addChildrenItem = (row: rule) => {
       } else {
         let count = 0
         count = Number(config[i].headCharacter) + Number(config[i].stepCount) * length
+        const newCount = formatString(count, config[i].headCharacter)
         configCode += config[i - 1].symbol
-        configCode += count
+        configCode += newCount
       }
     }
     if (matchRule && nextRule) {
@@ -676,7 +746,7 @@ const updateOrCreateRow = async (row: rule) => {
       row.id = res.data
     }
   } else {
-    tableData.value
+    // tableData.value
   }
 }
 
@@ -699,8 +769,6 @@ const handleFilesChange = async (file: any) => {
     }
   })
 }
-
-const loadTableData = () => {}
 
 const openFormPage = () => {
   tabFormVisible.value = true
@@ -792,14 +860,7 @@ const loadRuleSimatinc = (row: rule) => {}
 
 const loadConfig = async () => {
   const rules = await getClassifyCodeConfigById(codeId.value)
-  const modifiedRules = listToTree(
-    rules
-    // .filter((item) => {
-    //   const { lv, ...otherParam } = item
-    //   return lv !== '0'
-    // })
-  )
-  console.log(modifiedRules)
+  const modifiedRules = listToTree(rules)
   tabList.value = rules
     .filter((item) => {
       const { lv, ...otherParam } = item
@@ -819,6 +880,7 @@ const loadConfig = async () => {
       const selectedTab = activeTab.value
         ? activeTab.value
         : (tabList.value[0].id as string)
+      currentTab.value = selectedTab
       const newTableData = modifiedRules.find(
         (item) => item.id === selectedTab
       ).children
