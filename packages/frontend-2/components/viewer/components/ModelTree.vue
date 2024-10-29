@@ -472,7 +472,7 @@ const handleGetComponentTree = async () => {
     const params = {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       commitId: resourceItems.value.map((item: any) => item.versionId).join(','),
-      streamId: appStore.projectId,
+      streamId: project.value?.id || useRoute().params?.id,
       checkStatus: status.join(','),
       label
     }
@@ -494,7 +494,7 @@ const handleGetComponentTree = async () => {
 const handleGetComponentTreeMap = async () => {
   const params = {
     commitId: resourceItems.value.map((item: any) => item.versionId).join(','),
-    streamId: appStore.projectId
+    streamId: project.value?.id || useRoute().params?.id
   }
   const { code, data } = (await fetchService.get('/bff/psql/allWeld', params)) as any
   if (code === 200) {
@@ -517,6 +517,7 @@ const handleGetComponentTreeMap = async () => {
 
 // eslint-disable-next-line @typescript-eslint/require-await
 const handleSetWeldColor = async () => {
+  console.log('setColor')
   const { data } = unref(tree)
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   const userObjectColors = treeToList(data)
@@ -545,8 +546,7 @@ const handleSetWeldColor = async () => {
       return acc
     }, [])
 
-  console.log(JSON.stringify(userObjectColors))
-  instance.selection.resetColor()
+  //instance.selection.resetColor()
   instance.selection.clearChangedColorObj()
   instance.selection.setUserObjectColors(userObjectColors)
   instance.requestRender()

@@ -413,7 +413,7 @@ const handleGetUploadData = async () => {
     elementId,
     uploadUser,
     branchId: resourceItems.value.map((item: any) => item.modelId).join(','),
-    streamId: appStore.projectId,
+    streamId: project.value?.id || useRoute().params?.id,
     commitId: resourceItems.value.map((item: any) => item.versionId).join(','),
     checkStatus,
     modifyUser: activeUser.value.name
@@ -680,7 +680,7 @@ const handleResetForm = () => {
 
 const handleCanEditable = async () => {
   const params = {
-    streamId: appStore.projectId,
+    streamId: project.value?.id || useRoute().params?.id,
     commitId: resourceItems.value.map((item: any) => item.versionId).join(',')
   }
   const { code, data } = (await fetchService.get(

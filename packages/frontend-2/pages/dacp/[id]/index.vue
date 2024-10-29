@@ -24,8 +24,8 @@
           <FormButton
             color="card"
             :icon-left="CubeIcon"
-            :to="allModelsRoute"
             style="font-size: 14px"
+            @click = "toModelsRoute"
           >
             合模查看
           </FormButton>
@@ -256,9 +256,10 @@ import { FetchService } from '~~/lib/server/fetch/service'
 import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables/toast'
 import { dwgList } from '~~/lib/auth/services/model'
 import vjmap, { IOpenMapParam } from 'vjmap'
-import { useAppStore } from '#vjmap/store/app'
+import { useAppStore } from '~/lib/core/helpers/pinia'
 import { showError } from '#vjmap/utils/ui'
 import { Plus } from '@element-plus/icons-vue'
+import { useActiveUser } from '~/lib/auth/composables/activeUser'
 
 graphql(`
   fragment ProjectPageProject on Project {
@@ -378,7 +379,9 @@ const fileList: UploadProgress[] = [
 ]
 
 const active = useNavActive()
-
+const router = useRouter()
+const { activeUser } = useActiveUser()
+const appStore = useAppStore()
 const route = useRoute()
 const projectId = computed(() => route.params.id as string)
 
@@ -420,6 +423,29 @@ const switchView = () => {
   gridOrList.value = newVal
 }
 
+const toModelsRoute = async () => {
+  const resourceIdString = SpeckleViewer.ViewerRoute.resourceBuilder()
+    .addAllModels()
+    .toString()
+  debugger;
+  let isVip = false
+  const projectId = project.value.id
+  try {
+    const params = {
+      streamId: projectId,
+    }
+    const { code, data } = (await fetchService.get(
+      '/bff/psql/xiasan/vipUser',
+      params
+    )) as any
+    if (code === 200) {
+      isVip = data?.includes(activeUser.value.id)
+    }
+  } finally {
+    const path = modelRoute(projectId, resourceIdString, '', isVip)
+    router.push(path)
+  }
+}
 // const handleUpload = () => {
 //   file.value && file.value.click();
 // }
@@ -483,12 +509,6 @@ const handleListCollapse = (type = '', collapse = false) => {
   console.log('type:', type, 'collapse:', collapse)
 }
 
-const allModelsRoute = computed(() => {
-  const resourceIdString = SpeckleViewer.ViewerRoute.resourceBuilder()
-    .addAllModels()
-    .toString()
-  return modelRoute(projectId.value, resourceIdString)
-})
 
 const canContribute = computed(() =>
   canModifyModels(projectPageResult.value?.project as any)
