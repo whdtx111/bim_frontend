@@ -165,7 +165,6 @@ const filterMethod = (query: string, node: any) => {
 
 const refresh = async () => {
   const list = resourceItems.value.map((x) => x.versionId as string)
-  debugger
   if (!isEqual(currentResourceIDs, list)) {
     currentResourceIDs = [...list]
     const trees = <TreeNode[]>[]

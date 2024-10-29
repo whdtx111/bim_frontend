@@ -10,7 +10,7 @@ const activeTab = ref<'1' | '2'>('1')
 const initialSelectedStructures = ref<Array<string>>([])
 const codeTreeData = ref<Array<any>>([])
 const selectedCodeId = ref<string>('')
-
+const modelTreeData = ref<Array<any>>([])
 const {
   viewer: { instance },
   ui: {

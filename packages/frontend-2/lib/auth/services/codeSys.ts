@@ -130,7 +130,7 @@ export async function unbindParametersCategory(data: CategoryParam) {
 }
 
 export async function deleteClassifyCode(id: string) {
-  const url = `/sp/encoding/addEncoding.do?id=${id}`
+  const url = `/sp/encoding/deleteEncodingById.do?id=${id}`
   const res = await fetchService.bodyPost<Response<boolean>>(url, {})
   return res.success
 }
