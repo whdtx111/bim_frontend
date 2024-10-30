@@ -23,6 +23,9 @@ const {
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
   // ssr: false,
+  app: {
+    name: 'smartlink/frontend-2'
+  },
   typescript: {
     shim: false,
     strict: true
@@ -107,7 +110,7 @@ export default defineNuxtConfig({
         { find: /^lodash$/, replacement: 'lodash-es' },
         {
           find: /#vjmap\//,
-          replacement: '@speckle/frontend-2/lib/vjmap/'
+          replacement: '@smartlink/frontend-2/lib/vjmap/'
         },
         {
           find: /##\//,

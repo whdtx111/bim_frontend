@@ -216,7 +216,7 @@
       root: 'D:\\code\\smartlinks-frontend\\packages\\preview-service',
       package: [Object]
     },
-    '@speckle/frontend-2' => {
+    '@smartlink/frontend-2' => {
       root: 'D:\\code\\smartlinks-frontend\\packages\\frontend-2',
       package: [Object]
     },
