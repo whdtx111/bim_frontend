@@ -47,6 +47,14 @@
           />
         </Transition>
 
+        <!-- 统计 -->
+        <Transition
+          enter-from-class="opacity-0"
+          enter-active-class="transition duration-1000"
+        >
+          <ViewerComponentsModelStateStatistic class="z-20" />
+        </Transition>
+
         <!-- Shows up when filters are applied for an easy return to normality -->
         <ViewerGlobalFilterReset class="z-20" />
       </ClientOnly>
