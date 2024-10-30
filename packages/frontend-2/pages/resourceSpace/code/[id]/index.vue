@@ -755,7 +755,7 @@ const handleFilesChange = async (file: any) => {
   const formData = new FormData()
   formData.append('file', file.file)
   formData.append('encodingId', codeId.value)
-  fetch('/wbe/sp/encodingId/uploadEncoding.do', {
+  fetch('/wbe/sp/encoding/uploadEncoding.do', {
     method: 'POST',
     body: formData
   }).then((res: any) => {
