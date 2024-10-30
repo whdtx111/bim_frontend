@@ -72,13 +72,17 @@ const onSubmit = async () => {
   if (!commentValue.value || loading.value) return
 
   const content = convertCommentEditorValueToInput(commentValue.value)
+  console.log(content)
+
   if (!isValidCommentContentInput(content)) return
 
   loading.value = true
-  await createReply({
+  const res = await createReply({
     content,
     threadId: threadId.value
   })
+  console.log(res)
+
   updateIsTyping(false)
 
   // Mark all attachments as in use to prevent cleanup

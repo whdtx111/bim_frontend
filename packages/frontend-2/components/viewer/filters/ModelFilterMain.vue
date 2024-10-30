@@ -4,7 +4,11 @@
   </div>
   <div class="flex flex-col px-1">
     <ElScrollbar height="250px">
-      <ElCheckboxGroup v-model="checkedNodes" class="model-checkbox-group">
+      <ElCheckboxGroup
+        v-model="checkedNodes"
+        @change="handleSelectChange"
+        class="model-checkbox-group"
+      >
         <ElCheckbox
           v-for="item in siteNodes"
           :key="item"
@@ -112,10 +116,7 @@ const {
   }
 } = useInjectedViewerState()
 
-const categoryList = ref<any>([])
-const familyList = ref<any>([])
-const typeList = ref<any>([])
-categoryList.value = treeData.value[0].children
+const categoryList = treeData.value[0].children
 const segOptions = [
   {
     label: '1级',
@@ -142,31 +143,104 @@ watch(segmentedValue, (val) => {
   switch (val) {
     case '1':
       //category
-      siteNodes.value = categoryList.value
+      siteNodes.value = categoryList.map((item: any) => {
+        return {
+          id: item.id,
+          label: item.label,
+          level: item.level
+        }
+      })
       break
     case '2':
       //family
-      familyList.value = []
-      categoryList.value?.forEach((categoryItem: any) => {
-        if (checkedNodes.value.includes(categoryItem)) {
-          familyList.value = [...familyList.value, ...categoryItem.children]
+      siteNodes.value = []
+      categoryList.forEach((item: any) => {
+        const res = checkedNodes.value.find((node: any) => {
+          return node.id === item.id && item.level === 'category'
+        })
+        if (res) {
+          siteNodes.value = [
+            ...siteNodes.value,
+            ...item.children.map((child: any) => {
+              return { id: child.id, label: child.label, level: child.level }
+            })
+          ]
         }
       })
-      siteNodes.value = familyList.value
+
       break
     case '3':
-      //type
-      typeList.value = []
-      familyList.value?.forEach((familyItem: any) => {
-        if (checkedNodes.value.includes(familyItem)) {
-          typeList.value = [...typeList.value, ...familyItem.children]
-        }
-      })
-      siteNodes.value = typeList.value
+      {
+        //type
+        siteNodes.value = []
+
+        const categoryRes = categoryList.filter((item: any) => {
+          const res = checkedNodes.value.find((node: any) => {
+            return item.id === node.id
+          })
+          if (res) return true
+        })
+
+        let categoryChild: any = []
+        categoryRes.forEach((item: any) => {
+          categoryChild = [...categoryChild, ...item.children]
+        })
+        const familyRes = categoryChild.filter((item: any) => {
+          const res = checkedNodes.value.find((node: any) => {
+            return item.id === node.id
+          })
+          if (res) return true
+        })
+
+        familyRes.forEach((item: any) => {
+          siteNodes.value = [
+            ...siteNodes.value,
+            ...item.children.map((child: any) => {
+              return { id: child.id, label: child.label, level: child.level }
+            })
+          ]
+        })
+      }
       break
   }
+
+  let categoryNode: any[] = []
+  let familyNode: any[] = []
+  let typeNode: any[] = []
+  let resNode: any[] = []
+  checkedNodes.value.forEach((item: any) => {
+    if (item.level === 'category') {
+      categoryNode.push(item)
+      resNode.push(item)
+    } else if (item.level === 'family') {
+      familyNode.push(item)
+    } else {
+      typeNode.push(item)
+    }
+  })
+  const familyFilterNode = familyNode.filter((item: any) => {
+    const res = categoryNode.find((node: any) => {
+      return item.id.includes(node.id)
+    })
+    if (res) return true
+  })
+
+  const typeFilterNode = typeNode.filter((item: any) => {
+    const res = familyFilterNode.find((node: any) => {
+      return item.id.includes(node.id)
+    })
+    if (res) return true
+  })
+  checkedNodes.value = [...categoryNode, ...familyFilterNode, ...typeFilterNode]
 })
-siteNodes.value = categoryList.value
+
+siteNodes.value = categoryList.map((item: any) => {
+  return {
+    id: item.id,
+    label: item.label,
+    level: item.level
+  }
+})
 
 const attributeList = ref<any>([])
 const elementIdList = ref<string[]>([])
@@ -194,8 +268,10 @@ const resetAll = () => {
   addFilterCriteria()
 }
 const setData = (data: any) => {
+  console.log(data)
+
   if (!data) return
-  const categoryNodeList = categoryList.value.filter(
+  const categoryNodeList = categoryList.filter(
     (item: any) => data.selectIds.includes(item.id) as boolean
   )
 
@@ -216,16 +292,15 @@ const setData = (data: any) => {
   )
 
   const selectNodes = [...categoryNodeList, ...familyNodeList, ...typeNodeList]
-  checkedNodes.value = selectNodes
-
-  console.log(typeNodeList)
-
-  typeNodeList.forEach((item: any) => {
-    item.children.forEach((obj: any) => {
-      if (obj.label) elementIdList.value.push(obj.label)
-    })
+  checkedNodes.value = selectNodes.map((item: any) => {
+    return {
+      id: item.id,
+      label: item.label,
+      level: item.level
+    }
   })
-  elementIdList.value = Array.from(new Set(elementIdList.value))
+
+  handleSelectChange()
 
   data.conditions.forEach((item: any, index: number) => {
     if (index === 0) {
@@ -266,52 +341,53 @@ const getAttributeList = debounce((data: any) => {
     })
   })
 }, 500)
-//处理checkbox选择逻辑
-watch(
-  checkedNodes,
-  debounce(async (val) => {
-    //catetory层级的选择被取消后  需要取消这个category下的family和type的选中
-    const categoryList = val.filter((item: any) => item.level === 'category')
-    let categoryChild: any[] = []
-    categoryList.forEach((item: any) => {
-      categoryChild = [...categoryChild, ...item.children]
+const handleSelectChange = async () => {
+  elementIdList.value = []
+  const categoryRes = categoryList.filter((item: any) => {
+    const res = checkedNodes.value.find((node: any) => {
+      return item.id === node.id
     })
-    const familyList = val.filter(
-      (item: any) => item.level === 'family' && categoryChild.includes(item)
-    )
-
-    let familyChild: any[] = []
-    familyList.forEach((item: any) => {
-      familyChild = [...familyChild, ...item.children]
+    if (res) return true
+  })
+  let categoryChild: any = []
+  categoryRes.forEach((item: any) => {
+    categoryChild = [...categoryChild, ...item.children]
+  })
+  const familyRes = categoryChild.filter((item: any) => {
+    const res = checkedNodes.value.find((node: any) => {
+      return item.id === node.id
     })
+    if (res) return true
+  })
+  let familyChild: any = []
+  familyRes.forEach((item: any) => {
+    familyChild = [...familyChild, ...item.children]
+  })
 
-    const typeList = val.filter(
-      (item: any) => item.level === 'type' && familyChild.includes(item)
-    )
-
-    checkedNodes.value = [...categoryList, ...familyList, ...typeList]
-
-    typeList.forEach((item: any) => {
-      item.children.forEach((obj: any) => {
-        if (obj.label) elementIdList.value.push(obj.label)
-      })
+  const typeRes = familyChild.filter((item: any) => {
+    const res = checkedNodes.value.find((node: any) => {
+      return item.id === node.id
     })
-    elementIdList.value = Array.from(new Set(elementIdList.value))
-    const data = {
-      commitId,
-      streamId: streamId.value,
-      elementIds: elementIdList.value
-    }
+    if (res) return true
+  })
 
-    if (getAttributeList && elementIdList.value.length > 0) {
-      await getAttributeList(data)
-    }
-  }, 500),
-  {
-    immediate: false,
-    deep: true
+  typeRes.forEach((item: any) => {
+    item.children.forEach((node: any) => {
+      elementIdList.value.push(node.label as string)
+    })
+  })
+
+  elementIdList.value = Array.from(new Set(elementIdList.value))
+  console.log(elementIdList.value)
+  const data = {
+    commitId,
+    streamId: streamId.value,
+    elementIds: elementIdList.value
   }
-)
+  if (getAttributeList && elementIdList.value.length > 0) {
+    await getAttributeList(data)
+  }
+}
 </script>
 <style scoped lang="scss">
 @import '~~/assets/css/public.css';
