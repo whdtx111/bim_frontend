@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "42265601",
+      "name": "统计",
+      "font_class": "tongji",
+      "unicode": "e6bf",
+      "unicode_decimal": 59071
+    },
+    {
       "icon_id": "41912396",
       "name": "导出",
       "font_class": "daoru",

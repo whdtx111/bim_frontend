@@ -53,6 +53,7 @@ defineEmits(['close'])
 
 const showRemove = ref(false)
 const { resourceItems, modelsAndVersionIds } = useInjectedViewerLoadedResources()
+
 const { items } = useInjectedViewerRequestedResources()
 
 const open = ref(false)
