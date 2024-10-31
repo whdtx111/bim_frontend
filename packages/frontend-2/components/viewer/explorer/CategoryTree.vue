@@ -2,12 +2,15 @@
   <div>
     <ElInput v-model="filterText" type="text" placeholder="请输入搜索内容" />
   </div>
-  <div class="transition simple-scrollbar overflow-y-auto w-full flex-1 mt-1 bg-white">
+  <div
+    id="categorytreewrap"
+    class="transition simple-scrollbar overflow-y-auto w-full flex-1 mt-1 bg-white"
+  >
     <ElTreeV2
       ref="treeRef"
       :data="treeData"
       :props="defaultProps"
-      :height="treeHeight"
+      :height="containerHeight"
       :highlight-current="true"
       :expand-on-click-node="true"
       :show-checkbox="true"
@@ -141,9 +144,9 @@ const category = ref('')
 const defaultExpandedKeys = ref<string[]>([])
 const setDefaultCheckedKeys = ref<string[]>([])
 const setAllobjId = ref<string[]>([])
-const treeHeight = computed(() => {
-  return window.innerHeight * 0.75
-})
+
+const containerHeight = ref(0)
+
 let currentResourceIDs = <string[]>[]
 
 let flagSet: { [key: string]: string } = {}
@@ -387,10 +390,24 @@ async function getTreeList(resourceId: string) {
   return items
 }
 
-onMounted(async () => {
+onMounted(() => {
   // 在组件挂载时监听事件
   emit.on(MessageType.REFRESH_CATEGORY_TREE, async () => {
     await refresh()
+  })
+
+  const updateHeight = () => {
+    const wrapper = document.querySelector('#categorytreewrap')
+    if (wrapper) {
+      containerHeight.value = wrapper.clientHeight
+    }
+  }
+  updateHeight()
+  // 监听窗口大小变化
+  window.addEventListener('resize', updateHeight)
+  // 组件销毁时移除监听
+  onUnmounted(() => {
+    window.removeEventListener('resize', updateHeight)
   })
 })
 
