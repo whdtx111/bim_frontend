@@ -168,7 +168,6 @@
       padding-bottom: var(--el-dialog-padding-primary);
       .el-dialog__title {
         //styleName: regular/large;
-        font-family: Inter;
         font-size: 18px;
         font-weight: 400;
         line-height: 26px;
@@ -177,6 +176,20 @@
       .el-dialog__headerbtn {
         height: 58px;
         font-size: 18px;
+      }
+    }
+  }
+}
+.drawer{
+  &.el-drawer {
+    .el-drawer__header {
+      margin-bottom: var(--el-dialog-padding-primary);
+      .el-drawer__title {
+        //styleName: regular/large;
+        font-size: 18px;
+        font-weight: 400;
+        line-height: 26px;
+        color: rgba(48, 49, 51, 1);
       }
     }
   }

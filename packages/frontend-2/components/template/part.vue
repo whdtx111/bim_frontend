@@ -16,10 +16,7 @@
           @node-click="(...node: any) => handlePartClick(node)"
         >
           <template #default="scope">
-            <div
-              :class="['truncate']"
-              :title="scope.data.wbsName"
-            >
+            <div :class="['truncate']" :title="scope.data.wbsName">
               <span>{{ scope.data.wbsName }}</span>
             </div>
           </template>
@@ -289,16 +286,19 @@ const getClickWbsNodeLeafWbsCodeAll = () => {
 
 const getHeadSetByAttrs = ({ librarys = [], parameters = [] }: any) => {
   //更加name + category 去重
-  const headerSet = [...parameters.filter(Boolean), ...librarys.filter(Boolean)].reduce((acc, cur) => {
-    const contain = acc.some(
-      (item: any) => item.name === cur.name && item.category === cur.category
-    )
-    if (!contain) {
-      acc.push(cur)
-    }
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return acc
-  }, [])
+  const headerSet = [...parameters.filter(Boolean), ...librarys.filter(Boolean)].reduce(
+    (acc, cur) => {
+      const contain = acc.some(
+        (item: any) => item.name === cur.name && item.category === cur.category
+      )
+      if (!contain) {
+        acc.push(cur)
+      }
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return acc
+    },
+    []
+  )
   const attributes = {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     librarys: librarys.map((item: any) => item.id),
@@ -438,7 +438,6 @@ const handleGetLibParametersList = async () => {
 
 onMounted(() => {
   emit.on('partTree-change', async (partData: any) => {
-    debugger
     // TODO: 目前wbs是预置的，没有id暂时使用静态id代替
     const extractData = treeWalk(partData)
     treeData.value = extractData
