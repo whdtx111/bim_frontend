@@ -25,7 +25,7 @@
             color="card"
             :icon-left="CubeIcon"
             style="font-size: 14px"
-            @click = "toModelsRoute"
+            @click="toModelsRoute"
           >
             合模查看
           </FormButton>
@@ -83,7 +83,7 @@
       </div>
       <div class="w-full flex flex-row flex-nowrap">
         <div class="flex-1">
-          <ElScrollbar class="max-h-[720px]">
+          <ElScrollbar class="!h-[70vh]">
             <ProjectPageLatestItemsNew
               :count="project.modelCount.totalCount"
               hide-heading-bottom-margin
@@ -427,12 +427,12 @@ const toModelsRoute = async () => {
   const resourceIdString = SpeckleViewer.ViewerRoute.resourceBuilder()
     .addAllModels()
     .toString()
-  debugger;
+  debugger
   let isVip = false
   const projectId = project.value.id
   try {
     const params = {
-      streamId: projectId,
+      streamId: projectId
     }
     const { code, data } = (await fetchService.get(
       '/bff/psql/xiasan/vipUser',
@@ -508,7 +508,6 @@ const init = async () => {
 const handleListCollapse = (type = '', collapse = false) => {
   console.log('type:', type, 'collapse:', collapse)
 }
-
 
 const canContribute = computed(() =>
   canModifyModels(projectPageResult.value?.project as any)
