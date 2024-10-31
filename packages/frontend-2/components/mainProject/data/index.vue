@@ -532,10 +532,10 @@ const handleClick = (scope: any) => {
     height: 100%;
   }
   &-common {
-    height: 33vh;
+    height: 300px;
   }
   &-privite {
-    height: 48vh;
+    height: calc(100vh - 470px);
   }
   .page-mainData-tabs {
     height: calc(100% - 24px);

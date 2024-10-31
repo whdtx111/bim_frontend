@@ -83,6 +83,7 @@
                     <ClientOnly>
                       <ElTable
                         :data="tableData"
+                        :width="width"
                         highlight-current-row
                         ref="tableRef"
                         size="default"
@@ -510,6 +511,7 @@ const configSubmit = () => {
             modifyUser: activeUser.value.name,
             ...codeStepConfig.value
           })
+      stepConfigVisible.value = false
       loadLevelConfig()
     }
   })

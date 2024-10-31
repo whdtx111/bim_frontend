@@ -50,8 +50,59 @@
       </ElTabPane>
       <ElTabPane label="批量赋流水码" name="2">
         <div class="random-content">
-          <div class="form-content"></div>
-          <div class="table-content table"></div>
+          <div class="form-content">
+            <ElSelect v-model="randomCodeId">
+              <ElOption
+                v-for="item in codeList"
+                :value="item.id"
+                :label="item.name"
+              ></ElOption>
+            </ElSelect>
+            <div class="tree-content">
+              <ElTree
+                :data="randomCodeTreeData"
+                :filter-node-method="filterRandomCodeNode"
+                ref="randomCodeTreeRef"
+                :props="defaultProps"
+              >
+                <template #default="{ node, data }">
+                  <template v-if="(node.children || []).length">
+                    <ElRadio :value="node.id" v-model="singleCodeId">
+                      {{ node.name }}
+                    </ElRadio>
+                  </template>
+                  <template v-else>{{ node.name }}</template>
+                </template>
+              </ElTree>
+            </div>
+            <div class="random-form">
+              <h3>流水码配置</h3>
+              <ElForm></ElForm>
+            </div>
+          </div>
+          <div class="table-content table">
+            <ElTable :data="selectedComponentList">
+              <ElTableColumn
+                label="elementId"
+                prop="elementId"
+                width="100"
+              ></ElTableColumn>
+              <ElTableColumn
+                label="category"
+                prop="category"
+                width="100"
+              ></ElTableColumn>
+              <ElTableColumn label="type" prop="category" width="100"></ElTableColumn>
+              <ElTableColumn label="编码" prop="code" width="120"></ElTableColumn>
+              <ElTableColumn label="状态" prop="status" width="120">
+                <template #default="scope">
+                  <ElTag :type="scope.row.status === 1 ? 'warning' : 'success'">
+                    {{ scope.row.status === 1 ? '未赋码' : '已赋码' }}
+                  </ElTag>
+                </template>
+              </ElTableColumn>
+            </ElTable>
+          </div>
         </div>
       </ElTabPane>
     </ElTabs>
@@ -61,10 +112,13 @@
 <script lang="ts" setup>
 import { ElTree } from 'element-plus'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
+import { useAppStore } from '~~/lib/core/helpers/pinia'
+
 interface Tree {
   [key: string]: any
 }
 const defaultProps = {
+  id: 'id',
   children: 'children',
   label: 'label'
 }
@@ -72,13 +126,14 @@ const visible = ref<boolean>(false)
 const activeTab = ref<'1' | '2'>('1')
 const initialSelectedStructures = ref<Array<string>>([])
 const codeTreeData = ref<Array<any>>([])
+const randomCodeTreeData = ref<Array<any>>([])
 const codeList = ref<Array<any>>([])
 const selectedCodeId = ref<string>('')
 const modelTreeData = ref<Array<any>>([])
-const randoomCodeId = ref<string>('')
+const randomCodeId = ref<string>('')
 const modelTreeKeyword = ref<string>('')
 const selectedComponentList = ref<Array<any>>([])
-
+const randomForm = reactive({ startCount: NaN, stepCount: NaN, preFix: '', subFix: '' })
 const getSelectedStructures = () => []
 const tabDisabled = ref<boolean>(true)
 const loadCodeTreeData = async (id: string) => {}
@@ -87,6 +142,9 @@ const singleComponentId = ref<string>('')
 const singleCodeId = ref<string>('')
 const modelTreeRef = ref<InstanceType<typeof ElTree>>()
 const codeTreeRef = ref<InstanceType<typeof ElTree>>()
+const randomCodeTreeRef = ref<InstanceType<typeof ElTree>>()
+const store = useAppStore()
+
 const {
   viewer: { instance },
   ui: {
@@ -138,7 +196,9 @@ watch(
     }
   }
 )
-
+const getComponentsTree = async () => {
+  modelTreeData.value = (await store.getElementTree()) as never
+}
 const getSelectedComponents = () => {
   return []
 }
@@ -147,6 +207,10 @@ const filterModelNode = (value: string, data: Tree) => {
   return data.label.includes(value)
 }
 const filterCodeNode = (value: string, data: Tree) => {
+  if (!value) return true
+  return data.label.includes(value)
+}
+const filterRandomCodeNode = (value: string, data: Tree) => {
   if (!value) return true
   return data.label.includes(value)
 }
