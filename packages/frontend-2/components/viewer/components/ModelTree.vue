@@ -106,9 +106,7 @@ import { findNodeAll, eachTree, treeToList } from '~/lib/core/helpers/tree'
 import { useFilterUtilities, useSelectionUtilities } from '~/lib/viewer/composables/ui'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import type Node from 'element-plus/es/components/tree/src/model/node'
-import {
-  useInjectedViewerState
-} from '~/lib/viewer/composables/setup'
+import { useInjectedViewerState } from '~/lib/viewer/composables/setup'
 import { FetchService } from '~/lib/server/fetch/service'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { cloneDeep, isEmpty, debounce } from 'lodash-es'
@@ -145,6 +143,7 @@ const problemSnapshotRef = ref()
 
 const tree = ref({
   data: [],
+  dataClone: [],
   dataMap: {},
   props: {
     label: 'label',
@@ -483,6 +482,13 @@ const handleGetComponentTree = async () => {
         ...unref(tree),
         data
       }
+      //没有过滤条件 clone 一份完全数据
+      if (isEmpty(status) && !label) {
+        tree.value = {
+          ...unref(tree),
+          dataClone: cloneDeep(data)
+        }
+      }
     }
   } finally {
     tree.value = {
@@ -519,9 +525,9 @@ const handleGetComponentTreeMap = async () => {
 // eslint-disable-next-line @typescript-eslint/require-await
 const handleSetWeldColor = async () => {
   console.log('setColor')
-  const { data } = unref(tree)
+  const { dataClone } = unref(tree)
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  const userObjectColors = treeToList(data)
+  const userObjectColors = treeToList(dataClone)
     .filter((item: any) => item.isLeaf)
     .reduce((acc, cur) => {
       if (isEmpty(acc)) {
