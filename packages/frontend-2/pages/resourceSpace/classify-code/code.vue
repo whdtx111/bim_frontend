@@ -93,7 +93,7 @@
                 </div>
               </template>
             </ElTableColumn>
-            <ElTableColumn prop="version" width="60" label="版本"></ElTableColumn>
+            <ElTableColumn prop="version" width="160" label="版本"></ElTableColumn>
             <ElTableColumn width="100" label="权限">
               <template #default="scope">
                 {{ EbsAuthList.find((item) => item.value === scope.row.auth)?.label }}
@@ -161,7 +161,7 @@
         background
       />
     </div>
-    <CodeClassifyForm :id="targetId" ref="form" @submitSuccess="loadTableData" />
+    <CodeClassifyForm :id="targetId" ref="form" @submitSuccess="submitSuccess" />
     <ClientOnly>
       <ElDialog
         v-model="uploadVisible"
@@ -259,7 +259,13 @@ interface PageRange {
 }
 
 const targetId = ref<string>()
-
+const submitSuccess = (id?: string) => {
+  if (id) {
+    loadTableData()
+  } else {
+    editRow(id)
+  }
+}
 const pagination = ref<Pagination>({
   currentPage: 1,
   pageSize: 20,

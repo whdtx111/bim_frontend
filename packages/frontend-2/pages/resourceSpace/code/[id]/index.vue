@@ -387,6 +387,25 @@
         </div>
       </template>
     </ElDrawer>
+    <ElDialog
+      v-model="targetFormVisible"
+      width="400"
+      :title="targetForm.id ? '编辑编码' : '新建编码'"
+    >
+      <ElForm :model="targetForm" :rules="targetFormRules" size="default">
+        <ElFormItem label="编码" prop="code">
+          <ElInput v-model="targetForm.code" />
+        </ElFormItem>
+        <ElFormItem label="名称" prop="name">
+          <ElInput v-model="targetForm.name" />
+        </ElFormItem>
+      </ElForm>
+      <template #footer>
+        <ElButton size="default" type="primary" @click="newUpdateOrCreateRow">
+          {{ targetForm.id ? '更新' : '创建' }}
+        </ElButton>
+      </template>
+    </ElDialog>
   </div>
 </template>
 
@@ -482,6 +501,38 @@ const defaultConfig = {
 }
 const codeStepConfig = ref<Config>({ ...defaultConfig })
 const configValid = computed(() => Boolean(codeStepConfig.value.id))
+const targetFormVisible = ref<boolean>(false)
+interface TargetForm {
+  id?: string
+  name: string
+  code: string
+  [x: string]: any
+}
+const targetForm = ref<TargetForm>({
+  id: '',
+  code: '',
+  name: ''
+})
+const resetTargetForm = () => {
+  targetForm.value.id = ''
+  targetForm.value.code = ''
+  targetForm.value.name = ''
+}
+const openTargetFormDialog = () => {
+  targetFormVisible.value = false
+}
+const closeTargetFormDialog = () => {
+  targetFormVisible.value = false
+}
+const targetRow = ref()
+const resetTargetRow = () => {
+  targetRow.value = null
+}
+const targetFormRules = {
+  code: [{ trigger: 'change', require: true }],
+  name: [{ trigger: 'change', require: true }]
+}
+const submitTargetForm = () => {}
 const rules = {
   config: [
     {
@@ -636,7 +687,7 @@ const loadProjects = async () => {
   projects.value = res
 }
 const newRow = () => {
-  tableData.value?.push({
+  targetForm.value = {
     pid: activeTab.value,
     encodingId: codeId.value,
     name: '',
@@ -648,7 +699,9 @@ const newRow = () => {
     id: '',
     detail: '',
     version: ''
-  })
+  }
+  targetRow.value = tableData.value
+  targetFormVisible.value = true
 }
 
 const formatString = (m: number, n: string) => {
@@ -671,10 +724,11 @@ const formatString = (m: number, n: string) => {
 
 const addChildrenItem = async (row: rule) => {
   const { config } = await getCodeLevelConfigById(activeTab.value)
-  // const { config } = codeStepConfig.value
   const { lv } = row
   const level = Number(lv)
   if (Array.isArray(row.children)) {
+    targetRow.value = row.children
+
     const matchRule = config[level - 1]
     const nextRule = config[level]
     const length = row.children?.length || 0
@@ -691,8 +745,9 @@ const addChildrenItem = async (row: rule) => {
         configCode += newCount
       }
     }
+
     if (matchRule && nextRule) {
-      row.children?.push({
+      targetForm.value = {
         pid: row.id,
         encodingId: codeId.value,
         name: '',
@@ -702,9 +757,9 @@ const addChildrenItem = async (row: rule) => {
         modifyUser: activeUser.value.name,
         children: [],
         id: ''
-      })
+      }
     } else {
-      row.children?.push({
+      targetForm.value = {
         pid: row.id,
         encodingId: codeId.value,
         name: '',
@@ -714,12 +769,50 @@ const addChildrenItem = async (row: rule) => {
         modifyUser: activeUser.value.name,
         children: [],
         id: ''
-      })
+      }
     }
   }
 }
 const editRule = (row: rule) => {
-  row.editMode = true
+  resetTargetForm()
+  targetForm.value = row
+  openTargetFormDialog()
+  // row.editMode = true
+}
+const newUpdateOrCreateRow = async () => {
+  const { code, name } = targetForm.value
+
+  if (code?.trim().length === 0 || name?.trim().length === 0) {
+    ElMessage({
+      type: 'error',
+      message: '请检查编码或名称'
+    })
+    return
+  }
+  const { pid, encodingId, lv, modifyUser, id, encodingStatus } = targetForm.value
+
+  if (id) {
+    const params = {
+      pid,
+      encodingId,
+      code,
+      name,
+      lv,
+      modifyUser,
+      encodingStatus
+    }
+    const res = await updateEncodingParameters({ ...params, id })
+    if (res.success) {
+      targetRow.value.code = code
+      targetRow.value.name = name
+    }
+  } else {
+    const res = await addEncodingParameters(targetForm.value)
+    if (res.success) {
+      targetRow.value.push(targetForm.value)
+    }
+  }
+  targetFormVisible.value = false
 }
 const updateOrCreateRow = async (row: rule) => {
   if (row.code?.trim().length === 0 || row.name?.trim().length === 0) {

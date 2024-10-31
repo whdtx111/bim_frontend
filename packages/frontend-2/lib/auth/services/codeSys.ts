@@ -86,7 +86,7 @@ export async function getClassifyCodeConfigById(id: string) {
 export async function addClassifyCode(data: ClassifyCode) {
   const url = `/sp/encoding/addEncoding.do`
   const res = await fetchService.post<Response<ClassifyCode>>(url, data)
-  return res.success
+  return res
 }
 
 export async function addEncodingParameters(data: rule) {
@@ -110,7 +110,7 @@ export async function deleteEncodingParameters(id: string) {
 export async function updateClassifyCode(data: ClassifyCode) {
   const url = `/sp/encoding/updateEncoding.do`
   const res = await fetchService.post<Response<ClassifyCode>>(url, data)
-  return res.success
+  return res
 }
 
 interface CategoryParam {
