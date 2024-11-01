@@ -99,6 +99,7 @@ function initDocEditor() {
         name: userName
       },
       customization: {
+        showBottomPanel: true, // 显示底部面板
         forcesave: 'true'
       },
       lang: 'zh-CN'
