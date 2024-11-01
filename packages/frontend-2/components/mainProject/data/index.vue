@@ -14,7 +14,11 @@
         <el-tabs v-model="commonName" class="page-mainData-tabs">
           <el-tab-pane name="first">
             <template #label>
-              <el-button :type="commonName === 'first' ? 'primary' : 'info'" round>
+              <el-button
+                :type="commonName === 'first' ? 'primary' : 'info'"
+                round
+                :plain="commonName !== 'first'"
+              >
                 EBS字典
               </el-button>
             </template>
@@ -35,7 +39,11 @@
           </el-tab-pane>
           <el-tab-pane name="second">
             <template #label>
-              <el-button :type="commonName === 'second' ? 'primary' : 'info'" round>
+              <el-button
+                :type="commonName === 'second' ? 'primary' : 'info'"
+                round
+                :plain="commonName !== 'second'"
+              >
                 WBS字典
               </el-button>
             </template>
@@ -56,7 +64,11 @@
           </el-tab-pane>
           <el-tab-pane name="third">
             <template #label>
-              <el-button :type="commonName === 'third' ? 'primary' : 'info'" round>
+              <el-button
+                :type="commonName === 'third' ? 'primary' : 'info'"
+                round
+                :plain="commonName !== 'third'"
+              >
                 分类编码
               </el-button>
             </template>
@@ -82,7 +94,11 @@
         <el-tabs v-model="priviteName" class="page-mainData-tabs">
           <el-tab-pane name="first">
             <template #label>
-              <el-button :type="priviteName === 'first' ? 'primary' : 'info'" round>
+              <el-button
+                :type="priviteName === 'first' ? 'primary' : 'info'"
+                round
+                :plain="priviteName !== 'first'"
+              >
                 EBS字典
               </el-button>
             </template>
@@ -153,7 +169,11 @@
           </el-tab-pane>
           <el-tab-pane name="second">
             <template #label>
-              <el-button :type="priviteName === 'second' ? 'primary' : 'info'" round>
+              <el-button
+                :type="priviteName === 'second' ? 'primary' : 'info'"
+                round
+                :plain="priviteName !== 'second'"
+              >
                 WBS字典
               </el-button>
             </template>
@@ -224,7 +244,11 @@
           </el-tab-pane>
           <el-tab-pane name="third">
             <template #label>
-              <el-button :type="priviteName === 'third' ? 'primary' : 'info'" round>
+              <el-button
+                :type="priviteName === 'third' ? 'primary' : 'info'"
+                round
+                :plain="priviteName !== 'third'"
+              >
                 分类编码
               </el-button>
             </template>

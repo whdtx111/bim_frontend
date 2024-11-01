@@ -1,5 +1,5 @@
 <template>
-  <div class="ebs-content">
+  <div class="ebs-content" v-loading.fullscreen.lock="loading">
     <div class="header">
       <div class="back">
         <ElIcon style="font-size: 28px" @click="goBack"><Back /></ElIcon>
@@ -58,6 +58,7 @@
         class="demo-tabs"
         v-if="(tabList || []).length > 0"
         addable
+        @tab-change="loadConfig"
       >
         <template #add-icon>
           <ElIcon @click="openFormPage"><Plus /></ElIcon>
@@ -92,62 +93,32 @@
                         default-expand-all
                         class="table-shadow"
                       >
-                        <ElTableColumn label="编码" width="320">
+                        <ElTableColumn
+                          label="编码"
+                          width="320"
+                          prop="code"
+                        ></ElTableColumn>
+                        <ElTableColumn label="名称" prop="name"></ElTableColumn>
+                        <ElTableColumn label="状态" width="180" prop="encodingStatus">
                           <template #default="scope">
-                            <ElInput
-                              v-model="scope.row.code"
-                              v-if="scope.row.editMode"
-                              size="default"
-                              style="width: 180px"
-                              maxlength="30"
-                            ></ElInput>
-                            <span v-else>{{ scope.row.code }}</span>
-                          </template>
-                        </ElTableColumn>
-                        <ElTableColumn label="名称" width="400">
-                          <template #default="scope">
-                            <ElInput
-                              size="default"
-                              v-if="scope.row.editMode"
-                              v-model="scope.row.name"
-                            ></ElInput>
-                            <span v-else>{{ scope.row.name }}</span>
+                            <ElTag
+                              :type="
+                                scope.row.encodingStatus === '1' ? 'success' : 'info'
+                              "
+                            >
+                              {{
+                                scope.row.encodingStatus === '1' ? '已发布' : '未发布'
+                              }}
+                            </ElTag>
                           </template>
                         </ElTableColumn>
                         <ElTableColumn label="操作" width="200">
                           <template #default="scope">
-                            <ElPopconfirm
-                              width="220"
-                              confirm-button-text="确认"
-                              v-if="scope.row.editMode"
-                              cancel-button-text="取消"
-                              icon="InfoFilled"
-                              icon-color="#626AEF"
-                              title="是否确认删除？"
-                              @confirm="deleteRule(scope.row)"
-                            >
-                              >
-                              <template #reference>
-                                <ElButton primary type="danger" icon="delete">
-                                  删除
-                                </ElButton>
-                              </template>
-                            </ElPopconfirm>
-                            <ElButton
-                              type="primary"
-                              icon="check"
-                              v-if="scope.row.editMode"
-                              @click="updateOrCreateRow(scope.row)"
-                            >
-                              保存
-                            </ElButton>
                             <ElPopover
                               placement="top"
                               trigger="hover"
-                              effect="dark"
                               content="添加子项"
                               :width="100"
-                              v-if="!scope.row.editMode"
                             >
                               <template #reference>
                                 <span
@@ -159,10 +130,8 @@
                             <ElPopover
                               placement="top"
                               trigger="hover"
-                              effect="dark"
                               :width="80"
                               content="编辑"
-                              v-if="!scope.row.editMode"
                             >
                               <template #reference="">
                                 <span
@@ -171,6 +140,27 @@
                                 ></span>
                               </template>
                             </ElPopover>
+                            <ElPopconfirm
+                              width="220"
+                              confirm-button-text="确认"
+                              cancel-button-text="取消"
+                              icon="InfoFilled"
+                              icon-color="#626AEF"
+                              title="是否确认删除？"
+                              @confirm="deleteRule(scope.row)"
+                            >
+                              <template #reference>
+                                <Delete
+                                  style="
+                                    width: 1em;
+                                    height: 1em;
+                                    margin-right: 8px;
+                                    display: inline;
+                                    color: red;
+                                  "
+                                />
+                              </template>
+                            </ElPopconfirm>
                           </template>
                         </ElTableColumn>
                       </ElTable>
@@ -422,7 +412,8 @@ import {
   ElEmpty,
   ElUpload,
   ElIcon,
-  ElPopconfirm
+  ElPopconfirm,
+  ElLoading
 } from 'element-plus'
 import { Edit } from '@element-plus/icons-vue'
 import '~/assets/css/common.scss'
@@ -439,7 +430,8 @@ import {
   deleteEncodingParameters,
   updateLevelConfig,
   getCodeLevelConfigById,
-  addLevelConfig
+  addLevelConfig,
+  publishEncodingById
 } from '~~/lib/auth/services/codeSys'
 import { DbOrdinateDimension } from 'vjmap'
 import Scope from '~~/components/viewer/Scope.vue'
@@ -450,6 +442,7 @@ interface TabDetail {
   detail?: string
   id?: string
 }
+const loading = ref<boolean>(false)
 const { activeUser } = useActiveUser()
 const router = useRouter()
 const levelArr = [1, 2, 3, 4, 5, 6, 7]
@@ -514,12 +507,14 @@ const targetForm = ref<TargetForm>({
   name: ''
 })
 const resetTargetForm = () => {
-  targetForm.value.id = ''
-  targetForm.value.code = ''
-  targetForm.value.name = ''
+  targetForm.value = {
+    id: '',
+    code: '',
+    name: ''
+  }
 }
 const openTargetFormDialog = () => {
-  targetFormVisible.value = false
+  targetFormVisible.value = true
 }
 const closeTargetFormDialog = () => {
   targetFormVisible.value = false
@@ -692,7 +687,6 @@ const newRow = () => {
     encodingId: codeId.value,
     name: '',
     code: configValid ? codeStepConfig.value.config[0].headCharacter : '',
-    editMode: true,
     lv: 1,
     modifyUser: activeUser.value.name,
     children: [],
@@ -723,7 +717,7 @@ const formatString = (m: number, n: string) => {
 }
 
 const addChildrenItem = async (row: rule) => {
-  const { config } = await getCodeLevelConfigById(activeTab.value)
+  const { config = [] } = await getCodeLevelConfigById(activeTab.value)
   const { lv } = row
   const level = Number(lv)
   if (Array.isArray(row.children)) {
@@ -731,28 +725,27 @@ const addChildrenItem = async (row: rule) => {
 
     const matchRule = config[level - 1]
     const nextRule = config[level]
-    const length = row.children?.length || 0
-    let configCode = row.code || ''
-    for (let i = 0; i < level + 1; i++) {
-      if (i !== level) {
-        // configCode += config[i].headCharacter
-        // configCode += config[i].symbol
-      } else {
-        let count = 0
-        count = Number(config[i].headCharacter) + Number(config[i].stepCount) * length
-        const newCount = formatString(count, config[i].headCharacter)
-        configCode += config[i - 1].symbol
-        configCode += newCount
-      }
-    }
 
     if (matchRule && nextRule) {
+      const length = row.children?.length || 0
+      let configCode = row.code || ''
+      for (let i = 0; i < level + 1; i++) {
+        if (i !== level) {
+          // configCode += config[i].headCharacter
+          // configCode += config[i].symbol
+        } else {
+          let count = 0
+          count = Number(config[i].headCharacter) + Number(config[i].stepCount) * length
+          const newCount = formatString(count, config[i].headCharacter)
+          configCode += config[i - 1].symbol
+          configCode += newCount
+        }
+      }
       targetForm.value = {
         pid: row.id,
         encodingId: codeId.value,
         name: '',
         code: configValid ? configCode : '',
-        editMode: true,
         lv: Number(row.lv) + 1,
         modifyUser: activeUser.value.name,
         children: [],
@@ -764,20 +757,20 @@ const addChildrenItem = async (row: rule) => {
         encodingId: codeId.value,
         name: '',
         code: '',
-        editMode: true,
         lv: row.lv + 1,
         modifyUser: activeUser.value.name,
         children: [],
         id: ''
       }
     }
+    targetFormVisible.value = true
   }
 }
 const editRule = (row: rule) => {
   resetTargetForm()
-  targetForm.value = row
+  targetRow.value = row
+  targetForm.value = { ...row }
   openTargetFormDialog()
-  // row.editMode = true
 }
 const newUpdateOrCreateRow = async () => {
   const { code, name } = targetForm.value
@@ -875,7 +868,12 @@ const upload = () => {}
 
 const downLoad = () => {}
 
-const publishAll = () => {}
+const publishAll = async () => {
+  const res = await publishEncodingById(codeId.value)
+  if (res) {
+    loadConfig()
+  }
+}
 
 const submitTabDetail = async () => {
   const { id, name, version, detail } = targetTabDetail
@@ -952,8 +950,8 @@ const loadDetail = async () => {
 const loadRulesSimatinc = () => {}
 
 const loadRuleSimatinc = (row: rule) => {}
-
 const loadConfig = async () => {
+  loading.value = true
   const rules = await getClassifyCodeConfigById(codeId.value)
   const modifiedRules = listToTree(rules)
   tabList.value = rules
@@ -984,11 +982,14 @@ const loadConfig = async () => {
     } else {
       activeTab.value = ''
     }
+    nextTick(() => {
+      loading.value = false
+    })
   })
   loadRulesSimatinc()
 }
 
-watch(() => activeTab.value, loadConfig)
+// watch(() => activeTab.value, loadConfig)
 watch(
   () => tabFormVisible.value,
   (newVal) => {
@@ -1042,10 +1043,11 @@ onMounted(() => {
 
   .body {
     height: calc(100% - 116px);
+    width: 60%;
     box-shadow: 0px 0px 12px 0px #0000001f;
 
     .demo-tabs {
-      width: 60%;
+      // width: 60%;
     }
     .el-tabs {
       height: 100%;

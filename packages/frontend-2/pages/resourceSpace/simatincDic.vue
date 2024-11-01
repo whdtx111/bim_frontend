@@ -64,7 +64,7 @@
             <ElTable
               :data="tableData"
               border
-              :max-height="height"
+              :height="height"
               style="width: 100%"
               @selection-change="handleSelectionChange"
             >

@@ -100,6 +100,13 @@
               </template>
             </ElTableColumn>
             <ElTableColumn prop="modifyUser" width="260" label="创建人"></ElTableColumn>
+            <ElTableColumn label="状态" width="180" prop="encodingStatus">
+              <template #default="scope">
+                <ElTag :type="scope.row.encodingStatus === '1' ? 'success' : 'info'">
+                  {{ scope.row.encodingStatus === '1' ? '已发布' : '未发布' }}
+                </ElTag>
+              </template>
+            </ElTableColumn>
             <ElTableColumn width="100" label="来源">
               <template #default="scope">
                 {{
@@ -261,9 +268,9 @@ interface PageRange {
 const targetId = ref<string>()
 const submitSuccess = (id?: string) => {
   if (id) {
-    loadTableData()
-  } else {
     editRow(id)
+  } else {
+    loadTableData()
   }
 }
 const pagination = ref<Pagination>({

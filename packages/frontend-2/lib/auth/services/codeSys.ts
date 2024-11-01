@@ -107,6 +107,12 @@ export async function deleteEncodingParameters(id: string) {
   return res.success
 }
 
+export async function publishEncodingById(id: string) {
+  const url = `/sp/encoding/updateEncodingStatus.do?encodingId=${id}`
+  const res = await fetchService.post<Response<ClassifyCode>>(url, {})
+  return res.success
+}
+
 export async function updateClassifyCode(data: ClassifyCode) {
   const url = `/sp/encoding/updateEncoding.do`
   const res = await fetchService.post<Response<ClassifyCode>>(url, data)
