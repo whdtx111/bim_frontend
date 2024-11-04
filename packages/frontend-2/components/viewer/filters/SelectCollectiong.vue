@@ -43,8 +43,8 @@
                 <div>
                   <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
                   <div
-                    @click="collectionItemClick(collectionIndex)"
                     class="w-full flex items-center justify-start"
+                    @click="collectionItemClick(collectionIndex)"
                   >
                     <span style="font-size: 18px; font-weight: 500">
                       {{ collectionItem.name }}
@@ -59,10 +59,10 @@
                 </div>
                 <div class="flex item-center justify-center">
                   <ElButton
-                    @click="setFilterObjectColor(collectionItem)"
                     type="primary"
                     link
                     size="default"
+                    @click="setFilterObjectColor(collectionItem)"
                   >
                     <img
                       style="width: 17px"
@@ -80,7 +80,7 @@
                   <ElPopover
                     placement="right-start"
                     :virtual-ref="buttonRef"
-                    trigger="hover"
+                    trigger="click"
                     :width="100"
                   >
                     <template #reference>
@@ -149,9 +149,9 @@
         <ElScrollbar height="500px">
           <div style="width: 500px; margin-left: 20px">
             <ElTable
+              ref="collectionTable"
               :data="tableData"
               style="width: 100%"
-              :height="height"
               fixed
               :header-height="28"
               cache="10"
@@ -162,7 +162,6 @@
               class="bg-white"
               @select="handleSelectionChange"
               @select-all="handleSelectionChange"
-              ref="collectionTable"
             >
               <ElTableColumn type="selection" width="55" />
               <ElTableColumn prop="category" label="Categoty" width="120" />
