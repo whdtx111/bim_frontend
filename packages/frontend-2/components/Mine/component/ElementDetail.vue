@@ -1,89 +1,37 @@
 <template>
-  <ElDrawer class="drawer" width="480px" v-model="drawer.visible" title="构件详情">
-    <section class="preview">
-      <div class="preview-left">
-        <ElImage src=""></ElImage>
-      </div>
-      <div class="preview-right">
-        <div class="title">{{ previewTitle }}</div>
-        <div class="tags">
-          <ElTag
-            v-for="item in drawer.row.tags.slice(0, 2)"
-            :key="item.label"
-            :type="item.type"
-            effect="light"
-            round
-          >
-            {{ item.label }}
-          </ElTag>
-          <ElPopover>
-            <template #reference>
-              <ElTag type="info" round>
-                {{ `+${drawer.row.tags.slice(2).length}` }}
-              </ElTag>
-            </template>
-            <ElTag
-              v-for="item in drawer.row.tags.slice(2)"
-              :key="item.label"
-              :type="item.type"
-              effect="light"
-              round
-              class="mr-2"
-            >
-              {{ item.label }}
-            </ElTag>
-          </ElPopover>
-        </div>
-        <div class="buttons">
-          <ElButton type="primary" size="default" @click="handleViewElement">
-            查看构件
-          </ElButton>
-          <ElButton type="primary" size="default" @click="handleViewLod">
-            查看LOD/LOI
-          </ElButton>
-        </div>
-      </div>
-    </section>
-    <section class="form flex flex-col mt-4 gap-3">
-      <div class="flex items-center">
-        <span class="w-[90px] inline-block">属性设置</span>
-        <ElSelect
-          v-model="drawer.row.propertySetting"
-          clearable
-          size="default"
-          class="flex-1"
-        >
-          <ElOption
-            v-for="{ value, label } in select.propertySetting"
-            :key="value"
-            :value="value"
-          >
-            {{ label }}
-          </ElOption>
-        </ElSelect>
-      </div>
-      <div class="flex items-center">
-        <span class="w-[90px] inline-block">分类编码</span>
-        <ElTag
-          v-for="item in drawer.row.categoryCode"
-          :key="item.id"
-          effect="light"
-          class="mr-2"
-          size="large"
-          closable
-        >
-          {{ item.name }}
-        </ElTag>
-      </div>
-    </section>
-    <section class="tab"></section>
+  <ElDrawer
+    class="drawer element-drawer"
+    width="480px"
+    v-model="drawer.visible"
+    title="构件详情"
+  >
+    <ElScrollbar>
+      <MineComponentElementDetailContent
+        v-if="drawer.visibleType === '1'"
+        :row="drawer.row"
+        @view-element="handleViewElement"
+        @view-lod="handleViewLod"
+      />
+      <MineComponentElementDetailContentRelated
+        v-if="drawer.visibleType === '2'"
+        :row="drawer.row"
+        @to-content="handleToContent"
+      />
+      <MineComponentElementDetailContentLod
+        v-if="drawer.visibleType === '3'"
+        :row="drawer.row"
+        @to-content="handleToContent"
+      />
+    </ElScrollbar>
   </ElDrawer>
 </template>
 
 <script lang="ts" setup>
 import { ElDrawer } from 'element-plus'
+
 const drawer: any = ref({
   visible: false,
+  visibleType: '1',
   row: {
     tags: [
       { type: 'primary', label: '混凝土预制' },
@@ -95,17 +43,30 @@ const drawer: any = ref({
     categoryCode: [
       { id: '1', name: 'system' },
       { id: '2', name: 'b30-roofing' }
-    ]
+    ],
+    filterValue: '',
+    /*查看构件*/
+    filterTags: '',
+    elementCardList: [
+      {
+        id: 1,
+        previewImage: '',
+        title: '水泥搅拌桩-500mm桩-混凝...',
+        tags: [
+          { type: 'primary', label: '混凝土预制' },
+          { type: 'success', label: '节段梁' },
+          { type: 'info', label: '123' },
+          { type: 'warning', label: '456' }
+        ]
+      }
+    ],
+    /* Lod */
+    codeSystem: 'Ss_20_05_65_41   现浇混凝土钻孔桩',
+    owner: '刘维佳',
+    description: '/',
+    lod: '300',
+    loi: '300'
   }
-})
-
-const select: any = ref({
-  propertySetting: [{ value: '1', label: '属性1' }]
-})
-
-const previewTitle = computed(() => {
-  const { row } = unref(drawer)
-  return `${row.type}-${row.category}`
 })
 
 const handleClose = () => {
@@ -119,6 +80,7 @@ const handleOpen = (row: any) => {
   drawer.value = {
     ...unref(drawer),
     visible: true,
+    visibleType: '1',
     row: {
       ...unref(drawer).row,
       ...row
@@ -126,38 +88,39 @@ const handleOpen = (row: any) => {
   }
 }
 
-const handleViewElement = () => {}
-const handleViewLod = () => {}
+const handleViewElement = () => {
+  drawer.value = {
+    ...unref(drawer),
+    visibleType: '2'
+  }
+}
+
+const handleViewLod = () => {
+  drawer.value = {
+    ...unref(drawer),
+    visibleType: '3'
+  }
+}
+
+const handleToContent = () => {
+  drawer.value = {
+    ...unref(drawer),
+    visibleType: '1'
+  }
+}
 
 defineExpose({
   handleOpen
 })
 </script>
 
-<style scoped lang="scss">
-.preview {
-  display: flex;
-  gap: 12px;
-  &-left {
-    width: 160px;
-    height: 120px;
-    border: 1px solid var(---9, rgba(234, 236, 240, 1));
-    justify-content: center;
-    align-items: center;
-  }
-  &-right {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding-top: 12px;
-    .title {
-      color: rgba(0, 0, 0, 1);
-      font-weight: 600;
-    }
-    .tags {
-      display: flex;
-      gap: 12px;
+<style lang="scss">
+.element-drawer {
+  &.el-drawer {
+    .el-drawer__body {
+      padding: 0;
     }
   }
 }
 </style>
+<style scoped lang="scss"></style>

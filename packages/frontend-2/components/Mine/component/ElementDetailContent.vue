@@ -1,0 +1,256 @@
+<template>
+  <section class="preview px-4 mt-4">
+    <div class="preview-left">
+      <ElImage src=""></ElImage>
+    </div>
+    <div class="preview-right">
+      <div class="title">{{ previewTitle }}</div>
+      <MineComponentElementDetailTags :tags="row.tags" />
+
+      <div class="buttons">
+        <ElButton type="primary" size="default" @click="handleViewElement">
+          查看构件
+        </ElButton>
+        <ElButton type="primary" size="default" @click="handleViewLod">
+          查看LOD/LOI
+        </ElButton>
+      </div>
+    </div>
+  </section>
+  <section class="form px-4 mt-4 flex flex-col mt-4 gap-3">
+    <div class="flex items-center">
+      <span class="w-[90px] inline-block">属性设置</span>
+      <ElSelect v-model="row.propertySetting" clearable size="default" class="flex-1">
+        <ElOption
+          v-for="{ value, label } in select.propertySetting"
+          :key="value"
+          :value="value"
+        >
+          {{ label }}
+        </ElOption>
+      </ElSelect>
+    </div>
+    <div class="flex items-center">
+      <span class="w-[90px] inline-block">分类编码</span>
+      <ElTag
+        v-for="item in row.categoryCode"
+        :key="item.id"
+        effect="light"
+        class="mr-2"
+        size="large"
+        closable
+      >
+        {{ item.name }}
+      </ElTag>
+    </div>
+  </section>
+  <section class="tab mt-4">
+    <ElTabs v-model="tabs.active">
+      <ElTabPane
+        v-for="{ name, label } in tabs.list"
+        :key="name"
+        :name="name"
+        :label="label"
+      ></ElTabPane>
+    </ElTabs>
+    <div class="search px-4">
+      <ElInput
+        size="default"
+        v-model="row.filterValue"
+        placeholder="搜索"
+        clearable
+        :prefix-icon="Search"
+        @input="debounceSearch"
+      />
+    </div>
+    <div class="flex px-4 my-3 collapse-column">
+      <div class="!w-1/2 title">
+        <span>属性名称</span>
+      </div>
+      <div class="!w-1/2 title">
+        <span class="pl-3">属性值</span>
+      </div>
+    </div>
+    <div class="collapse-group px-4">
+      <ElCollapse v-model="collapse.active">
+        <ElCollapseItem
+          v-for="{ name, title, data } in collapse.list"
+          :key="name"
+          :title="title"
+          :name="name"
+          class="mb-2"
+        >
+          <template #title>
+            <span class="title">{{ title }}</span>
+          </template>
+          <div
+            class="flex collapse-group-content-item"
+            v-for="{ name, value } in data"
+            :key="name"
+          >
+            <div class="!w-1/2 pr-3">
+              <span class="truncate pr-1">{{ name }}</span>
+            </div>
+            <div class="!w-1/2 pl-3">
+              <span class="truncate pl-1">{{ value }}</span>
+            </div>
+          </div>
+        </ElCollapseItem>
+      </ElCollapse>
+    </div>
+  </section>
+</template>
+
+<script lang="ts" setup>
+import { Search } from '@element-plus/icons-vue'
+import { debounce } from 'lodash-es'
+
+const props = defineProps({
+  row: {
+    type: Object,
+    default: () => {}
+  }
+})
+const emits = defineEmits(['view-element', 'view-lod'])
+const debounceSearch = debounce(() => handleDebounceSearch, 100)
+
+const tabs = ref({
+  active: 'propertyParameter',
+  list: [
+    {
+      name: 'propertyParameter',
+      label: '属性参数'
+    },
+    {
+      name: 'file',
+      label: '文件'
+    }
+  ]
+})
+
+const collapse = ref({
+  active: ['categoryCode'],
+  list: [
+    {
+      name: 'categoryCode',
+      title: '分类编码',
+      data: [
+        { name: 'Element_code_Codigo_del_element', value: 'L1T1_214_11_60_GMO_0122' },
+        { name: 'Execution_unit-Unidad_de_ejecuci...', value: '106' },
+        { name: 'Location_code-Codigo_de_localiz...', value: '214' },
+        { name: 'Object_code-Codigo', value: '11_60_GMO' },
+        { name: 'Uniclass_Level_1-Nivel_1_Uniclass', value: 'Ss_20_10_75_65' }
+      ]
+    },
+    {
+      name: 'baseInfo',
+      title: '基本信息',
+      data: [
+        { name: 'Element_code_Codigo_del_element', value: 'L1T1_214_11_60_GMO_0122' },
+        { name: 'Execution_unit-Unidad_de_ejecuci...', value: '106' },
+        { name: 'Location_code-Codigo_de_localiz...', value: '214' },
+        { name: 'Object_code-Codigo', value: '11_60_GMO' },
+        { name: 'Uniclass_Level_1-Nivel_1_Uniclass', value: 'Ss_20_10_75_65' }
+      ]
+    },
+    {
+      name: 'productProperty',
+      title: '产品属性_技术规格',
+      data: [
+        { name: 'Element_code_Codigo_del_element', value: 'L1T1_214_11_60_GMO_0122' },
+        { name: 'Execution_unit-Unidad_de_ejecuci...', value: '106' },
+        { name: 'Location_code-Codigo_de_localiz...', value: '214' },
+        { name: 'Object_code-Codigo', value: '11_60_GMO' },
+        { name: 'Uniclass_Level_1-Nivel_1_Uniclass', value: 'Ss_20_10_75_65' }
+      ]
+    }
+  ]
+})
+const select: any = ref({
+  propertySetting: [{ value: '1', label: '属性1' }]
+})
+
+const previewTitle = computed(() => {
+  const { row } = unref(props)
+  return `${row.type}-${row.category}`
+})
+
+const handleDebounceSearch = async () => {}
+
+const handleViewElement = () => {
+  emits('view-element')
+}
+const handleViewLod = () => {
+  emits('view-lod')
+}
+</script>
+
+<style scoped lang="scss">
+.preview {
+  display: flex;
+  gap: 12px;
+  &-left {
+    width: 160px;
+    height: 120px;
+    border: 1px solid var(---9, rgba(234, 236, 240, 1));
+    justify-content: center;
+    align-items: center;
+  }
+  &-right {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 12px;
+    .title {
+      color: rgba(0, 0, 0, 1);
+      font-weight: 600;
+    }
+  }
+}
+.tab {
+  .collapse-column {
+    .title {
+      font-size: 14px;
+      color: rgba(0, 0, 0, 1);
+      font-weight: 600;
+      padding-left: 12px;
+    }
+  }
+  .collapse-group {
+    margin-bottom: 12px;
+    :deep .el-collapse {
+      &-item {
+        &__header {
+          background-color: transparent !important;
+          height: 36px;
+          .title {
+            padding: 0 12px;
+            font-size: 14px;
+            font-weight: 500;
+          }
+          .el-collapse-item__arrow {
+            margin-right: 12px;
+          }
+        }
+        &__wrap {
+          background-color: transparent !important;
+          border-radius: var(--el-border-radius-base);
+        }
+        &__content {
+          padding-bottom: 0;
+        }
+        border-radius: var(--el-border-radius-base);
+        background-color: var(---10, rgba(242, 244, 247, 1));
+      }
+    }
+    &-content-item {
+      border-bottom: 1px solid var(---8, rgba(208, 213, 221, 1));
+      padding: 4px 0;
+      margin: 0 12px;
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+  }
+}
+</style>
