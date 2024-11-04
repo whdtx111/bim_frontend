@@ -142,11 +142,12 @@
                   <div class="flex items-center gap-2 upload">
                     <span>上传图片/视频</span>
                     <ElUpload
+                      v-if="dialog.isEdit"
+                      ref="fileUploadRef"
                       accept="image/*,video/*"
                       :data="handleGetUploadData"
                       :show-file-list="false"
                       :auto-upload="false"
-                      :before-upload="handleFileBeforeUpload"
                       :on-change="handleUploadFileChange"
                       multiple
                     >
@@ -226,6 +227,8 @@
                   <div class="flex items-center gap-2 upload">
                     <span>上传图片/视频</span>
                     <ElUpload
+                      v-if="dialog.isEdit"
+                      ref="fileUploadRef"
                       accept="image/*,video/*"
                       :data="handleGetUploadData"
                       :show-file-list="false"
@@ -326,6 +329,7 @@ const initForm = {
   problemStatusLabel: '',
   uploadUser: ''
 }
+const fileUploadRef = ref()
 const formRef = ref()
 const form = ref(initForm)
 
@@ -440,7 +444,7 @@ const handleGetUploadList = async () => {
       ...unref(dialog),
       loading: true
     }
-    const { elementId,streamId } = await handleGetUploadData()
+    const { elementId, streamId } = await handleGetUploadData()
     const { success, data } = (await fetchService.get(
       '/sp/xiasan/getXiaSanPicList.do',
       {
@@ -525,6 +529,8 @@ const handleSubmitUpload = async (uploadFileList: any) => {
 
     if (success) {
       ElMessage.success('上传成功')
+      //清空上传列表
+      fileUploadRef.value.clearFiles()
       await handleGetUploadList()
     }
   } finally {

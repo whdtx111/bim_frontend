@@ -75,8 +75,14 @@ const props: any = defineProps({
 })
 
 const groupUploadList = computed(() => {
-  const { fileList, checkStatus } = unref(props.form)
+  const { fileList, checkStatus, problemStatus } = unref(props.form)
   const fileGroupList = [
+    {
+      checkStatus: '1',
+      title: '合格图片/视频',
+      fileList: [],
+      showItem: true
+    },
     {
       checkStatus: '2',
       title: '整改前图片/视频',
@@ -90,19 +96,33 @@ const groupUploadList = computed(() => {
       showItem: true
     }
   ]
+  debugger
   fileGroupList.forEach((group: any) => {
     group.fileList = fileList.filter(
       (item: any) => item.checkStatus === group.checkStatus
     )
     if (props.isEdit) {
+      //编辑状态按 checkStatus 状态过滤展示
       if (group.checkStatus === checkStatus) {
-        //不合格
         group.showItem = true
       } else {
         group.showItem = false
       }
     } else {
-      group.showItem = group.fileList.length
+      debugger
+      //编辑状态按 problemStatus 状态过滤展示
+      if (problemStatus === '4') {
+        //整改后合格
+        if (group.checkStatus === '1') {
+          group.showItem = false
+        }
+      } else {
+        if (group.checkStatus === checkStatus) {
+          group.showItem = group.fileList.length
+        } else {
+          group.showItem = false
+        }
+      }
     }
   })
   return fileGroupList
