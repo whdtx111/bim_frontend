@@ -227,6 +227,7 @@ import { hexToAlpha } from '~~/lib/viewer/helpers/comments'
 import { ElButton } from 'element-plus'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { FetchService } from '~~/lib/server/fetch/service'
+
 const fetchService = new FetchService()
 const route = useRoute()
 import { useAppStore } from '~~/lib/core/helpers/pinia'
@@ -328,11 +329,28 @@ const moreFilledEvent = (e: any, collectionIndex: any) => {
     case '1': //编辑选择集
       dialogVisible.value = true
       break
-    case '2': // 删除
+    case '2': {
+      // 删除
       deleteCollection(collectionList.value[collectionIndex].id as string)
+      //   const nodes = instance.selection.selectedNodes
+      //   const res = nodes.map((node) => {
+      //     const elementId = findUsefulIds(node)
+      //     if (elementId) return elementId
+      //   })
+      //   console.log(res)
+      //   console.log(Array.from(new Set(res)))
+
       break
+    }
   }
 }
+
+// const findUsefulIds = (node) => {
+//   const id = node?.model?.id as string
+//   //   console.log(revitData.value.id2RevitId[id])
+//   if (id && revitData.value.id2RevitId[id]) return id
+//   else if (node && node?.parent) return findUsefulIds(node.parent) as string
+// }
 
 const changeName = () => {
   const param = {
