@@ -459,6 +459,7 @@ const assignCode = () => {}
 
   .relative {
     position: relative;
+    width: 308px;
 
     .random-form {
       position: absolute;
@@ -475,6 +476,10 @@ const assignCode = () => {}
     height: 520px;
     background: var(---10, #f2f4f7);
     overflow-y: auto;
+  }
+
+  .table {
+    width: 600px;
   }
 
   .operation {
