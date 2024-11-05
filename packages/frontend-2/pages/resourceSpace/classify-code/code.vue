@@ -93,13 +93,20 @@
                 </div>
               </template>
             </ElTableColumn>
-            <ElTableColumn prop="version" width="60" label="版本"></ElTableColumn>
+            <ElTableColumn prop="version" width="160" label="版本"></ElTableColumn>
             <ElTableColumn width="100" label="权限">
               <template #default="scope">
                 {{ EbsAuthList.find((item) => item.value === scope.row.auth)?.label }}
               </template>
             </ElTableColumn>
             <ElTableColumn prop="modifyUser" width="260" label="创建人"></ElTableColumn>
+            <ElTableColumn label="状态" width="180" prop="encodingStatus">
+              <template #default="scope">
+                <ElTag :type="scope.row.encodingStatus === '1' ? 'success' : 'info'">
+                  {{ scope.row.encodingStatus === '1' ? '已发布' : '未发布' }}
+                </ElTag>
+              </template>
+            </ElTableColumn>
             <ElTableColumn width="100" label="来源">
               <template #default="scope">
                 {{
@@ -161,7 +168,7 @@
         background
       />
     </div>
-    <CodeClassifyForm :id="targetId" ref="form" @submitSuccess="loadTableData" />
+    <CodeClassifyForm :id="targetId" ref="form" @submitSuccess="submitSuccess" />
     <ClientOnly>
       <ElDialog
         v-model="uploadVisible"
@@ -259,7 +266,13 @@ interface PageRange {
 }
 
 const targetId = ref<string>()
-
+const submitSuccess = (id?: string) => {
+  if (id) {
+    editRow(id)
+  } else {
+    loadTableData()
+  }
+}
 const pagination = ref<Pagination>({
   currentPage: 1,
   pageSize: 20,

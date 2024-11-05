@@ -17,30 +17,35 @@
       </div>
     </template>
 
-    <div class="flex flex-col px-1">
+    <div class="flex flex-col">
       <ElScrollbar width="300px" height="250px" style="padding: 10px 0px">
         <div class="relative">
           <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
           <div
-            style="width: 90%; margin-left: 10px"
             v-for="(collectionItem, collectionIndex) in collectionList"
             :key="collectionIndex"
-            :class="`group rounded-md border-l-4 transition hover:shadow-md ${
-              showVersions
-                ? 'border-primary max-h-96'
-                : 'hover:border-primary border-transparent'
-            } cursor-pointer`"
+            class="group rounded-md border-l-4 transition hover:shadow-md hover:border-primarycursor-pointer"
+            :class="`${
+              collectionIndex === selectCollectionIndex
+                ? 'shadow-md border-primary'
+                : ' border-transparent '
+            }`"
+            style="width: 90%; margin-left: 10px; margin-bottom: 10px"
           >
             <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
             <div
-              class="w-full"
+              class="w-full bg-foundation sticky top-0 z-20 flex h-20 items-center justify-between space-x-2 p-2 transition"
               :class="`${
-                showVersions ? 'bg-primary-muted' : 'bg-foundation'
-              } hover:bg-primary-muted sticky top-0 z-20 flex h-20  items-center justify-between space-x-2 p-2 transition`"
+                collectionIndex === selectCollectionIndex ? 'bg-primary-muted' : ''
+              }`"
             >
               <div class="w-full flex items-center justify-between">
                 <div>
-                  <div class="w-full flex items-center justify-start">
+                  <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
+                  <div
+                    class="w-full flex items-center justify-start"
+                    @click="collectionItemClick(collectionIndex)"
+                  >
                     <span style="font-size: 18px; font-weight: 500">
                       {{ collectionItem.name }}
                     </span>
@@ -54,10 +59,10 @@
                 </div>
                 <div class="flex item-center justify-center">
                   <ElButton
-                    @click="setFilterObjectColor(collectionItem)"
                     type="primary"
                     link
                     size="default"
+                    @click="setFilterObjectColor(collectionItem)"
                   >
                     <img
                       style="width: 17px"
@@ -75,7 +80,7 @@
                   <ElPopover
                     placement="right-start"
                     :virtual-ref="buttonRef"
-                    trigger="hover"
+                    trigger="click"
                     :width="100"
                   >
                     <template #reference>
@@ -144,9 +149,9 @@
         <ElScrollbar height="500px">
           <div style="width: 500px; margin-left: 20px">
             <ElTable
+              ref="collectionTable"
               :data="tableData"
               style="width: 100%"
-              :height="height"
               fixed
               :header-height="28"
               cache="10"
@@ -157,7 +162,6 @@
               class="bg-white"
               @select="handleSelectionChange"
               @select-all="handleSelectionChange"
-              ref="collectionTable"
             >
               <ElTableColumn type="selection" width="55" />
               <ElTableColumn prop="category" label="Categoty" width="120" />
@@ -271,6 +275,7 @@ const getCollectionList = () => {
   })
 }
 collectionList.value = await getCollectionList()
+instance.selection.resetColor()
 
 const modelFilterMainRef = ref()
 //筛选器组件
@@ -446,6 +451,9 @@ const updateCollection = () => {
 
 //把elementIds转换成objectIds 再着色
 const setFilterObjectColor = (collectionItem: any) => {
+  //   instance.selection.resetColor()
+  //   instance.selection.removeSelection()
+
   const objectId = collectionItem.elementIds.map((item: any) => {
     return revitData.value.revitId2Id[item]
   })
@@ -469,6 +477,16 @@ const tableData = ref<CollectionType[]>([])
 const multipleSelection = ref<CollectionType[]>([])
 const handleSelectionChange = (val: any) => {
   multipleSelection.value = val
+}
+
+const collectionItemClick = (index: number) => {
+  selectCollectionIndex.value = index
+  const item = collectionList.value[index]
+  const objectIds = item.elementIds.map((item: any) => {
+    return revitData.value.revitId2Id[item]
+  })
+  instance.selection.removeSelection()
+  instance.selection.selectObjects(objectIds)
 }
 </script>
 

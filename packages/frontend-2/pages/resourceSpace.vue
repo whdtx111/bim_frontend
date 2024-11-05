@@ -50,7 +50,7 @@ const menus = ref([
     enable: true
   },
   {
-    name: '编码系统',
+    name: '分类编码',
     path: '/resourceSpace/classify-code/code',
     id: 'resourceSpace-code',
     icon: 'icon-fenleibianma',

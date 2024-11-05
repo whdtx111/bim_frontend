@@ -110,7 +110,7 @@ const resetForm = () => {
 }
 
 const emits = defineEmits<{
-  (e: 'submitSuccess'): void
+  (e: 'submitSuccess', id?: string): void
 }>()
 
 const submit = () => {
@@ -120,10 +120,14 @@ const submit = () => {
       const res = props.id
         ? await updateClassifyCode(formData)
         : await addClassifyCode(otherParams)
-      if (res) {
+      if (res.success) {
         visible.value = false
         resetForm()
-        emits('submitSuccess')
+        if (props.id) {
+          emits('submitSuccess')
+        } else {
+          emits('submitSuccess', res.data as string)
+        }
       }
     }
   })

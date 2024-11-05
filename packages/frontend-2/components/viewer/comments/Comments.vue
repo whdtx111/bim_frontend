@@ -125,6 +125,8 @@ const {
   }
 } = useInjectedViewerInterfaceState()
 
+console.log(commentThreads)
+
 const showVisibilityOptions = ref(false)
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars

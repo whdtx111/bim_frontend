@@ -1,5 +1,5 @@
 {
-  "name": "@speckle/frontend-2",
+  "name": "@smartlink/frontend-2",
   "description": "Speckle frontend build w/ Vue 3 & Nuxt 3",
   "version": "0.0.1",
   "private": true,
@@ -169,5 +169,5 @@
     "hoistingLimits": "workspaces"
   },
   "readme": "ERROR: No README data found!",
-  "_id": "@speckle/frontend-2@0.0.1"
+  "_id": "@smartlink/frontend-2@0.0.1"
 }

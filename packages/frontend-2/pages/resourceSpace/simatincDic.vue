@@ -64,7 +64,7 @@
             <ElTable
               :data="tableData"
               border
-              :max-height="height"
+              :height="height"
               style="width: 100%"
               @selection-change="handleSelectionChange"
             >
@@ -77,7 +77,7 @@
                   {{ projects.find((p) => p.id === scope.row.name)?.name }}
                 </template>
               </ElTableColumn>
-              <ElTableColumn prop="name" label="编码" width="200"></ElTableColumn>
+              <ElTableColumn prop="code" label="编码" width="200"></ElTableColumn>
               <ElTableColumn prop="detail" label="说明"></ElTableColumn>
               <ElTableColumn prop="lv" label="层级" width="70"></ElTableColumn>
               <ElTableColumn label="操作" width="110" fixed="right">

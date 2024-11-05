@@ -50,8 +50,6 @@ const filteredObjectIds = ref([])
 const getObjectIds = () => {
   const elementIdList = modelFilterMainRef.value.elementIdList
   const conditionList = modelFilterMainRef.value.conditionList
-  console.log(elementIdList, conditionList)
-
   const param = {
     commitId,
     streamId: streamId.value,
@@ -63,11 +61,11 @@ const getObjectIds = () => {
       type: 'warning',
       message: '请选择分类'
     })
-  if (!conditionList || conditionList.length < 1)
-    return ElMessage({
-      type: 'warning',
-      message: '请选择筛选条件'
-    })
+  //   if (!conditionList || conditionList.length < 1)
+  //     return ElMessage({
+  //       type: 'warning',
+  //       message: '请选择筛选条件'
+  //     })
   const _res = conditionList.find((item: any) => {
     if (!item.param || item.param === '') {
       ElMessage({
@@ -113,12 +111,15 @@ const getObjectIds = () => {
 
 //把elementIds转换成objectIds 再着色
 const setFilterObjectColor = (res: any[]) => {
-  const objectId = res.map((item: any) => {
+  const objectIds = res.map((item: any) => {
     return revitData.value.revitId2Id[item.elementId]
   })
-  console.log(objectId)
-  const groups = [{ objectIds: objectId, color: '#0000ff', alpha: 1 }]
-  instance.selection.setUserObjectColors(groups)
+  //   console.log(objectId)
+  //   const groups = [{ objectIds: objectId, color: '#0000ff', alpha: 1 }]
+  //   instance.selection.setUserObjectColors(groups)
+
+  instance.selection.removeSelection()
+  instance.selection.selectObjects(objectIds)
 }
 
 const resetAll = () => {

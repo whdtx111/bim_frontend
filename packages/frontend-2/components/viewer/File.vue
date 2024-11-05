@@ -15,9 +15,11 @@
       class="w-full h-[93%]"
       :url="filePath"
       :style="{
+        height: 'calc(100% - 60px)',
+        left: '1px',
         position: 'absolute',
         top: '60px',
-        width: `calc(${rightWidth}vw - ${categoryTreeWidth}px)`,
+        width: `calc(${rightWidth}vw - ${categoryTreeWidth + 1}px)`,
         right: categoryTreeWidth + 'px'
       }"
     ></MineOnlyOffice>
@@ -28,11 +30,21 @@
         left: '1px',
         width: '31px',
         height: '144px',
-        // backgroundColor: 'green',
         backgroundColor: '#F1F1F1' /* 设置纯色块的颜色 */,
         zIndex: 2 /* 确保它位于 iframe 之上 */
       }"
-    ></div>
+    />
+    <div
+      :style="{
+        position: 'absolute',
+        top: '60px' /* 根据需要调整位置 */,
+        left: '1px',
+        width: `calc(${rightWidth}vw - ${categoryTreeWidth + 1}px)`,
+        height: '33px',
+        backgroundColor: '#F1F1F1' /* 设置纯色块的颜色 */,
+        zIndex: 2 /* 确保它位于 iframe 之上 */
+      }"
+    />
   </div>
 </template>
 

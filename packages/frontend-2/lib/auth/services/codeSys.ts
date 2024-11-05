@@ -86,7 +86,7 @@ export async function getClassifyCodeConfigById(id: string) {
 export async function addClassifyCode(data: ClassifyCode) {
   const url = `/sp/encoding/addEncoding.do`
   const res = await fetchService.post<Response<ClassifyCode>>(url, data)
-  return res.success
+  return res
 }
 
 export async function addEncodingParameters(data: rule) {
@@ -107,10 +107,16 @@ export async function deleteEncodingParameters(id: string) {
   return res.success
 }
 
+export async function publishEncodingById(id: string) {
+  const url = `/sp/encoding/updateEncodingStatus.do?encodingId=${id}`
+  const res = await fetchService.post<Response<ClassifyCode>>(url, {})
+  return res.success
+}
+
 export async function updateClassifyCode(data: ClassifyCode) {
   const url = `/sp/encoding/updateEncoding.do`
   const res = await fetchService.post<Response<ClassifyCode>>(url, data)
-  return res.success
+  return res
 }
 
 interface CategoryParam {
@@ -130,7 +136,7 @@ export async function unbindParametersCategory(data: CategoryParam) {
 }
 
 export async function deleteClassifyCode(id: string) {
-  const url = `/sp/encoding/addEncoding.do?id=${id}`
+  const url = `/sp/encoding/deleteEncodingById.do?id=${id}`
   const res = await fetchService.bodyPost<Response<boolean>>(url, {})
   return res.success
 }
@@ -145,6 +151,26 @@ export async function getParameterDetailById(id: string) {
   const url = `/sp/encoding/getEncodingParametersById.do?id=${id}`
   const res = await fetchService.get<Response<rule>>(url)
   return res.data
+}
+
+export async function getCodeLevelConfigById(encodingParametersId: string) {
+  const url = `/sp/encoding/searchEncodingConfig.do?encodingParametersId=${encodingParametersId}`
+  const res = await fetchService.get<Response<any>>(url)
+  const configDetail = res.data.length ? res.data[0] : {}
+  const { lv, lvCode, config, id } = configDetail
+  return { lv, lvCode, config, id }
+}
+
+export async function addLevelConfig(params: any) {
+  const url = `/sp/encoding/addEncodingConfig.do`
+  const res = await fetchService.post<Response<any>>(url, params)
+  return res.success
+}
+
+export async function updateLevelConfig(params: any) {
+  const url = `/sp/encoding/updateEncodingConfig.do`
+  const res = await fetchService.post<Response<any>>(url, params)
+  return res.success
 }
 
 export type { ClassifyCode, rule }

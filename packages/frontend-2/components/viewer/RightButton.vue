@@ -61,7 +61,8 @@ const leftKey = {
   RESETOBJECT: 'RESETOBJECT',
   SHOWCOLORPICKER: 'SHOWCOLORPICKER',
   COLLISIONDETECTION: 'COLLISIONDETECTION',
-  LOADINGOBJ: 'LOADINGOBJ'
+  LOADINGOBJ: 'LOADINGOBJ',
+  SAVECOLLECTION: 'SAVECOLLECTION'
 }
 
 // 右边对象key
@@ -119,6 +120,12 @@ const data = [
   {
     leftTitle: '加载Obj',
     leftClick: leftKey.LOADINGOBJ,
+    rigTitle: '',
+    rigClick: ''
+  },
+  {
+    leftTitle: '存为选择集',
+    leftClick: leftKey.SAVECOLLECTION,
     rigTitle: '',
     rigClick: ''
   }
@@ -355,9 +362,29 @@ const leftClick = (key: string) => {
     case leftKey.RESETEVERYTHING:
       resetEverything()
       break
+    case leftKey.SAVECOLLECTION:
+      saveCollection()
+      break
     default:
       console.log('未匹配事件')
   }
+}
+
+//存为选择集
+const saveCollection = () => {
+  const selectedNodes = instance.selection.selectedNodes
+  let objectIds = []
+  for (const k in selectedNodes) {
+    objectIds.push(selectedNodes[k].model.raw.id)
+  }
+  objectIds = Array.from(new Set(objectIds))
+  console.log(objectIds)
+  console.log(revitData.value)
+
+  const elementIds = objectIds.map((item: any) => {
+    return revitData.value.id2RevitId[item]
+  })
+  console.log(elementIds)
 }
 // 聚焦到结构树
 const focusTree = () => {

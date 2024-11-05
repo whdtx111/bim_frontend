@@ -14,7 +14,7 @@
       ref="formRef"
       :model="formData"
       label-width="140px"
-      size = "default"
+      size="default"
       class="transition pr-4"
     >
       <el-form-item
@@ -35,9 +35,9 @@
         >
           <el-option
             v-for="item in filterHeader"
-            :key="item.prop"
-            :label="item.prop"
-            :value="item.prop"
+            :key="item.value"
+            :label="item.name"
+            :value="item.value"
           />
         </el-select>
       </el-form-item>
@@ -69,7 +69,12 @@
             <el-input v-model="item.end" />
           </div>
           <div class="ml-4">
-            <el-button v-show="formData.groupList.length > 1" type="danger" text @click="removeGroupItem(index)">
+            <el-button
+              v-show="formData.groupList.length > 1"
+              type="danger"
+              text
+              @click="removeGroupItem(index)"
+            >
               删除
             </el-button>
             <el-button v-show="index === 0" type="success" text @click="addGroupItem">
@@ -81,8 +86,10 @@
     </el-form>
     <template #footer>
       <div class="dialog-footer">
-        <el-button size = "default" @click="closeDialog">取消</el-button>
-        <el-button size = "default" type="primary" @click="submitForm(formRef)">确定</el-button>
+        <el-button size="default" @click="closeDialog">取消</el-button>
+        <el-button size="default" type="primary" @click="submitForm(formRef)">
+          确定
+        </el-button>
       </div>
     </template>
   </ElDialog>
@@ -124,7 +131,6 @@ const tableData = useModelTableData().value
 const formDataHeader = computed(() => {
   return formData.value.header
 })
-
 const filterHeader = computed(() => {
   return tableData.filterHeader || []
 })
@@ -142,7 +148,6 @@ const removeGroupItem = (index: number) => {
   formData.value.groupList.splice(index, 1)
   console.log(formData.value.groupList)
 }
-
 
 // 关闭回调
 const closeDialog = () => {
