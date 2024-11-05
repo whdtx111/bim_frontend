@@ -302,13 +302,17 @@ const setData = (data: any) => {
 
   handleSelectChange()
 
-  data.conditions.forEach((item: any, index: number) => {
-    if (index === 0) {
-      conditionList.value[0] = item
-    } else {
-      conditionList.value.push(item)
-    }
-  })
+  if (data.conditions.length > 0) {
+    data.conditions.forEach((item: any, index: number) => {
+      if (index === 0) {
+        conditionList.value[0] = item
+      } else {
+        conditionList.value.push(item)
+      }
+    })
+  } else {
+    conditionList.value = []
+  }
 }
 
 defineExpose({
@@ -378,7 +382,6 @@ const handleSelectChange = async () => {
   })
 
   elementIdList.value = Array.from(new Set(elementIdList.value))
-  console.log(elementIdList.value)
   const data = {
     commitId,
     streamId: streamId.value,

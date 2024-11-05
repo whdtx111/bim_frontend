@@ -49,6 +49,10 @@ import { NodeRenderView } from '@speckle/viewer'
 import { SpeckleType } from '@speckle/viewer'
 import { ObjLoader } from '@speckle/viewer'
 import { GltfLoader } from '@speckle/viewer'
+import { findUsefulIds } from '~~/lib/viewer/helpers/three'
+import { FetchService } from '~~/lib/server/fetch/service'
+const fetchService = new FetchService()
+const route = useRoute()
 
 const tourStage = useTourStageState()
 
@@ -152,7 +156,10 @@ const {
 
 const {
   ui: { columnColor, vjData, revitData },
-  viewer: { instance }
+  viewer: { instance },
+  resources: {
+    response: { resourceItems, project }
+  }
 } = useInjectedViewerState()
 
 const pureColor = ref('409EFF')
@@ -369,22 +376,46 @@ const leftClick = (key: string) => {
       console.log('未匹配事件')
   }
 }
+const commitId = resourceItems.value.map((item: any, index: number) => {
+  return resourceItems.value[index].versionId as string
+})
+const streamId = computed(() => route.params.id as string)
 
 //存为选择集
 const saveCollection = () => {
-  const selectedNodes = instance.selection.selectedNodes
-  let objectIds = []
-  for (const k in selectedNodes) {
-    objectIds.push(selectedNodes[k].model.raw.id)
-  }
-  objectIds = Array.from(new Set(objectIds))
-  console.log(objectIds)
-  console.log(revitData.value)
+  const nodes = instance.selection.selectedNodes
+  const res = nodes.map((node) => {
+    const elementId = findUsefulIds(node, revitData.value)
+    if (elementId) return elementId
+  })
 
-  const elementIds = objectIds.map((item: any) => {
+  const elementIds = Array.from(new Set(res)).map((item) => {
     return revitData.value.id2RevitId[item]
   })
-  console.log(elementIds)
+  const param = {
+    commitIds: commitId,
+    streamId: streamId.value,
+    elementIds,
+    conditions: [],
+    modifyUser: 'admin',
+    name: '',
+    color: '',
+    selectIds: []
+  }
+  return new Promise((resolve, reject) => {
+    fetchService.post('/sp/objects/addSelector.do', param).then((res: any) => {
+      if (res.code === 200) {
+        ElMessage.success('保存成功')
+        resolve(res.data)
+      } else {
+        ElMessage({
+          type: 'warning',
+          message: res.msg
+        })
+        reject(res.msg)
+      }
+    })
+  })
 }
 // 聚焦到结构树
 const focusTree = () => {

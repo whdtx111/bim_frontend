@@ -279,14 +279,6 @@ collectionList.value = await getCollectionList()
 instance.selection.resetColor()
 
 const modelFilterMainRef = ref()
-//筛选器组件
-watch(modelFilterMainRef, (val) => {
-  if (val) {
-    //将后端数据反写进组件
-    modelFilterMainRef.value.setData(collectionList.value[selectCollectionIndex.value])
-    getCollectionResult()
-  }
-})
 
 const collectionTable = ref<any>()
 
@@ -332,25 +324,22 @@ const moreFilledEvent = (e: any, collectionIndex: any) => {
     case '2': {
       // 删除
       deleteCollection(collectionList.value[collectionIndex].id as string)
-      //   const nodes = instance.selection.selectedNodes
-      //   const res = nodes.map((node) => {
-      //     const elementId = findUsefulIds(node)
-      //     if (elementId) return elementId
-      //   })
-      //   console.log(res)
-      //   console.log(Array.from(new Set(res)))
-
       break
     }
   }
 }
 
-// const findUsefulIds = (node) => {
-//   const id = node?.model?.id as string
-//   //   console.log(revitData.value.id2RevitId[id])
-//   if (id && revitData.value.id2RevitId[id]) return id
-//   else if (node && node?.parent) return findUsefulIds(node.parent) as string
-// }
+//筛选器组件
+watch(dialogVisible, (val) => {
+  if (val) {
+    nextTick(() => {
+      modelFilterMainRef.value.setData(
+        collectionList.value[selectCollectionIndex.value]
+      )
+      getCollectionResult()
+    })
+  }
+})
 
 const changeName = () => {
   const param = {

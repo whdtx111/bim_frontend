@@ -126,9 +126,6 @@ export class BoxSelection extends Extension {
     }
     this.idsToSelect = [...new Set(this.idsToSelect)]
     emit.emit(MessageType.ONLY_WELD, this.idsToSelect)
-
-    // console.log(this.idsToSelect)
-
     this.frameLock = true
   }
 
@@ -164,8 +161,8 @@ export class BoxSelection extends Extension {
           const objectBox = batchObject.aabb
           const ndcBox = this.worldBoxToNDC(objectBox, clipMatrix)
           /** We consider an object selected only it's NDC AABB is contained in the selection box */
-          if (selectionBox.intersectsBox(ndcBox))
-            //   if (selectionBox.containsBox(ndcBox))
+          //   if (selectionBox.intersectsBox(ndcBox))
+          if (selectionBox.containsBox(ndcBox))
             selectionRvs.push(batchObject.renderView)
           return false
         },
