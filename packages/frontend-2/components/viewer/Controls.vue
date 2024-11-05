@@ -213,6 +213,13 @@
             alt="Projection"
           />
         </ViewerControlsButtonToggle>
+        <ViewerControlsButtonToggle
+          v-tippy="'云端赋码'"
+          :active="bindCodeVisible"
+          @click="() => bindCodeRef.open()"
+        >
+          <FunnelIcon class="h-5 w-5" />
+        </ViewerControlsButtonToggle>
       </div>
       <!-- 底部按钮组 -->
       <div :class="`absolute -translate-x-1/2 z-20`" :style="[styleBottom]">
@@ -401,6 +408,8 @@
           @close="activeControl = 'none'"
         />
 
+        <ViewerExplorerBindCode ref="bindCodeRef" />
+
         <!-- Empty state -->
         <div v-if="resourceItems.length === 0">
           <div class="flex items-center py-3 px-2">
@@ -463,6 +472,10 @@ import {
 } from '~~/lib/projects/graphql/queries'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 const route = useRoute()
+const bindCodeRef = ref()
+const bindCodeVisible = computed(() => {
+  return bindCodeRef.value?.visible || false
+})
 const props = withDefaults(
   defineProps<{
     split: boolean
@@ -526,6 +539,7 @@ type ActiveControl =
   | 'collision'
   | 'modelFilter'
   | 'selectCollectiong'
+  | 'cloud-code'
 const openAddModel = ref(false)
 
 const activeControl = ref<ActiveControl>('models')
@@ -604,7 +618,9 @@ const toggleActiveControl = (control: ActiveControl) => {
   }
   activeControl.value = type
   isMeasure.value = false
-  instance.getRenderer().resetMaterials()
+  if (control !== 'cloud-code') {
+    instance.getRenderer().resetMaterials()
+  }
   instance.requestRender()
 }
 

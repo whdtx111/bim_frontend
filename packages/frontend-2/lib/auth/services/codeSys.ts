@@ -173,4 +173,38 @@ export async function updateLevelConfig(params: any) {
   return res.success
 }
 
+export async function getElementCodeById(id: string) {
+  const url = `/sp/encoding/getEncodingElement.do?id=${id}`
+  const res = await fetchService.get<Response<any>>(url)
+  return res.success ? res.data : null
+}
+
+export async function addElementCode(params: any) {
+  const url = `/sp/encoding/addEncodingElement.do`
+  const res = await fetchService.post<Response<string>>(url, params)
+  return res.success ? res.data : ''
+}
+
+export async function updateElementCode(params: any) {
+  const url = `/sp/encoding/updateEncodingElement.do`
+  const res = await fetchService.post<Response<string>>(url, params)
+  return res.success ? res.data : ''
+}
+export async function configElementsParameters(data: any) {
+  const url = `/sp/encoding/updateEncodingElement.do`
+  const res = await fetchService.post<Response<boolean>>(url, data)
+  return res.success
+}
+
+export async function getEncodingElement(params: any) {
+  const url = `/sp/encoding/searchEncodingElement.do`
+  const res = await fetchService.get<Response<any>>(url, params)
+  return res.success ? res.data : null
+}
+export async function getElementsParameters(data: any) {
+  const url = `/sp/encoding/searchEncodingElement.do`
+  const res = await fetchService.get<Response<Array<any>>>(url, data)
+  return res.success ? res.data : []
+}
+
 export type { ClassifyCode, rule }
