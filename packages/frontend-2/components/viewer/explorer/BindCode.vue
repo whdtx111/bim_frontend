@@ -4,7 +4,11 @@
       <ElTabPane label="直接赋码" name="1" :disabled="tabDisabled">
         <div class="bind-code-container">
           <div class="box">
-            <ElInput v-model="modelTreeKeyword" />
+            <ElInput
+              v-model="modelTreeKeyword"
+              size="default"
+              style="width: 240px; margin-bottom: 12px"
+            />
             <ElTree
               :data="modelTreeData"
               :filter-node-method="filterModelNode"
@@ -30,7 +34,12 @@
             <ElButton type="primary" @click="bindEncodingElement">绑定</ElButton>
           </div>
           <div class="box">
-            <ElSelect v-model="selectedCodeId" filterable>
+            <ElSelect
+              v-model="selectedCodeId"
+              filterable
+              size="default"
+              style="width: 240px; margin-bottom: 12px"
+            >
               <ElOption
                 v-for="item in codeList"
                 :value="item.id"
@@ -84,6 +93,7 @@
                 ref="randomCodeTreeRef"
                 :props="modelTreeProps"
                 default-expand-all
+                node-key="code"
               >
                 <template #default="{ node, data }">
                   <template v-if="(data.children || []).length === 0">
@@ -102,6 +112,7 @@
                 :inline="true"
                 label-width="auto"
                 size="default"
+                ref="formRef"
               >
                 <ElFormItem label="起始数字">
                   <ElInput
@@ -180,6 +191,7 @@ import {
   configElementsParameters,
   getAllClassifyCodeList,
   getClassifyCodeConfigById,
+  getCodeLevelConfigById,
   getElementsParameters,
   getEncodingElement
 } from '~~/lib/auth/services/codeSys'
@@ -206,7 +218,7 @@ const streamId = computed(() => (route.params.id || '') as string)
 const branchId = computed(() => (route.params.modelId || '') as string)
 const visible = ref<boolean>(false)
 const activeTab = ref<'1' | '2'>('1')
-const initialSelectedStructures = ref<Array<string>>([])
+const formRef = ref()
 const codeTreeData = ref<Array<any>>([])
 const randomCodeTreeData = ref<Array<any>>([])
 const codeList = ref<Array<any>>([])
@@ -218,6 +230,7 @@ const codeTreeKeyword = ref<string>('')
 const randomTreeKeyword = ref<string>('')
 const selectedElementParameter = ref<Array<any>>([])
 const randomForm = reactive({ startCount: '', stepCount: '', preFix: '', subFix: '' })
+
 const getAllSelectedElements = () => {
   const nodes = instance.selection.selectedNodes
   const res = nodes.map((node) => {
@@ -476,29 +489,63 @@ const formatString = (m: number, n: string) => {
     return mStr
   }
 }
-const bindRandomCode = async () => {
-  const selectedElements = getSelectedElementIds()
-  if (selectedElements.length === 0) {
-    return
+const findParentNodeId = (node: any) => {
+  if (node.level === 1) {
+    return node.data.id
+  } else {
+    return findParentNodeId(node.parent)
   }
-  const data = selectedElements.map((id: string, index: number) => {
-    let count = 0
-    count = Number(randomForm.startCount) + Number(randomForm.stepCount) * index
-    const newCount = formatString(count, randomForm.startCount)
-    return {
-      elementId: id,
-      code: randomCode.value + randomForm.preFix + newCount,
-      streamId: streamId.value,
-      branchId: branchId.value,
-      modifyUser,
-      encodingId: randomCodeId.value
-    }
-  })
+}
+const bindRandomCode = async () => {
+  if (
+    randomForm.preFix.trim().length &&
+    randomForm.preFix.trim().length &&
+    randomForm.preFix.trim().length &&
+    randomForm.preFix.trim().length
+  ) {
+    const selectedElements = getSelectedElementIds()
 
-  const res = await configElementsParameters(data)
-  // if (res) {
-  //   loadSelectedElementParameters()
-  // }
+    if (!randomCode.value) {
+      ElMessage({
+        type: 'error',
+        message: '请选择编码'
+      })
+      return
+    } else if (selectedElements.length === 0) {
+      ElMessage({
+        type: 'error',
+        message: '请选择构件'
+      })
+      return
+    }
+    const node = randomCodeTreeRef.value?.getNode(randomCode.value)
+    const id = findParentNodeId(node)
+    const { config = [{}] } = await getCodeLevelConfigById(id)
+    const symbol = config.length ? config[config.length - 1].symbol : '-'
+
+    const data = selectedElements.map((id: string, index: number) => {
+      let count = 0
+      count = Number(randomForm.startCount) + Number(randomForm.stepCount) * index
+      const newCount = formatString(count, randomForm.startCount)
+      return {
+        elementId: id,
+        code:
+          randomForm.preFix + randomCode.value + symbol + newCount + randomForm.subFix,
+        streamId: streamId.value,
+        branchId: branchId.value,
+        modifyUser,
+        encodingId: randomCodeId.value
+      }
+    })
+    console.log(data)
+
+    const res = await configElementsParameters(data)
+  } else {
+    ElMessage({
+      type: 'error',
+      message: '请检查流水码配置'
+    })
+  }
 }
 onMounted(() => {
   console.log('mounted')
@@ -549,8 +596,11 @@ const assignCode = () => {}
   .box {
     width: 400px;
     height: 520px;
-    background: var(---10, #f2f4f7);
     overflow-y: auto;
+
+    .el-tree {
+      background: var(--Color-Fill-fill-color-light, #f5f7fa);
+    }
   }
 
   .table {

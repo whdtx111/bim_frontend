@@ -218,7 +218,7 @@
           :active="bindCodeVisible"
           @click="() => bindCodeRef.open()"
         >
-          <FunnelIcon class="h-5 w-5" />
+          <span class="icon iconfont icon-goujianfuma h-5 w-5]"></span>
         </ViewerControlsButtonToggle>
       </div>
       <!-- 底部按钮组 -->
