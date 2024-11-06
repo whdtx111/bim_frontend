@@ -168,6 +168,7 @@ export class SelectionExtension extends Extension {
     if (!nodes) {
       this.removeSelection()
       this.selectedNodes = []
+      this.selectGroup = []
       return
     }
 
@@ -190,6 +191,8 @@ export class SelectionExtension extends Extension {
 
     if (!selection) {
       this.removeSelection()
+      this.selectedNodes = []
+      this.selectGroup = []
       return
     }
 
