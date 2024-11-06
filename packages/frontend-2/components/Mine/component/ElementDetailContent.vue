@@ -185,6 +185,13 @@ const handleViewLod = () => {
 }
 </script>
 
+<style lang="scss">
+.tab {
+  .el-tabs__nav-scroll {
+    padding-left: 16px;
+  }
+}
+</style>
 <style scoped lang="scss">
 .preview {
   display: flex;

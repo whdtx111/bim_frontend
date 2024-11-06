@@ -68,13 +68,41 @@
       </div>
     </section>
     <section class="tab p-4">
-      <ElTabs v-model="tab.active" type="card">
-        <ElTabPane
-          v-for="{ label, name } in tab.list"
-          :name="name"
-          :label="label"
-        ></ElTabPane>
-      </ElTabs>
+      <section>
+        <ElTabs v-model="tab.active" type="card">
+          <ElTabPane
+            v-for="{ label, name } in tab.list"
+            :name="name"
+            :label="label"
+          ></ElTabPane>
+        </ElTabs>
+      </section>
+      <template v-if="tab.active === 'lod'">
+        <section class="title-overview mb-4">
+          <span>LOD 300</span>
+        </section>
+        <section class="drawing mb-4">
+          <div class="title">图纸示例</div>
+          <ElImage src=""></ElImage>
+        </section>
+        <section class="description mb-4">
+          <div class="title">要求描述</div>
+          <div class="content">
+            <span>
+              视觉发展显示总体尺寸的协调性和建筑不同元素之间的主要关系。
+              可以为专业分包商或制造商提供技术设计、制造和安装的简要说明。这将包括关键的尺寸协调，性能要求和质量的完成。
+            </span>
+          </div>
+        </section>
+        <section class="purpose mb-4">
+          <div class="title">目的</div>
+          <div class="content">
+            <span>
+              在设计开发阶段提供建议书的视觉表达，并允许更大的空间协调，确认技术设计阶段的概要。
+            </span>
+          </div>
+        </section>
+      </template>
     </section>
   </div>
 </template>
@@ -148,6 +176,7 @@ const handleToContent = () => {
     }
   }
   :deep .tab {
+    font-size: 14px;
     .el-tabs {
       &__header {
         background: var(--Color-Fill-fill-color-light, rgba(245, 247, 250, 1));
@@ -162,6 +191,34 @@ const handleToContent = () => {
             }
           }
         }
+      }
+    }
+    .title-overview {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .drawing {
+      .title {
+        font-size: 14px;
+        color: rgba(78, 89, 105, 1);
+      }
+    }
+    .description {
+      .title {
+        font-size: 14px;
+        color: rgba(78, 89, 105, 1);
+      }
+      .content {
+        color: rgba(134, 144, 156, 1);
+      }
+    }
+    .purpose {
+      .title {
+        font-size: 14px;
+        color: rgba(78, 89, 105, 1);
+      }
+      .content {
+        color: rgba(134, 144, 156, 1);
       }
     }
   }

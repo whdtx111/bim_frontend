@@ -4,6 +4,8 @@
     width="480px"
     v-model="drawer.visible"
     title="构件详情"
+    @opened="handleOpened"
+    @closed="handleClosed"
   >
     <ElScrollbar>
       <MineComponentElementDetailContent
@@ -29,6 +31,7 @@
 <script lang="ts" setup>
 import { ElDrawer } from 'element-plus'
 
+const emits = defineEmits(['opened', 'closed'])
 const drawer: any = ref({
   visible: false,
   visibleType: '1',
@@ -74,6 +77,14 @@ const handleClose = () => {
     ...unref(drawer),
     visible: false
   }
+}
+
+const handleOpened = () => {
+  emits('opened')
+}
+
+const handleClosed = () => {
+  emits('closed')
 }
 
 const handleOpen = (row: any) => {

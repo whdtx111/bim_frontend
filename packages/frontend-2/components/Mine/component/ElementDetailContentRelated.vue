@@ -21,7 +21,7 @@
     <section class="cards">
       <div class="cards-item" v-for="item in row.elementCardList" :key="item.id">
         <div class="cards-item-left">
-          <ElImage :src="item.previewImage" class="w-[100px] h-[76px]"></ElImage>
+          <ElImage :src="item.previewImage" class="w-full h-full"></ElImage>
         </div>
         <div class="cards-item-right flex-1 justify-between">
           <div class="title">
@@ -81,6 +81,8 @@ const handleToContent = () => {
       box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.12);
       display: flex;
       &-left {
+        width: 100px !important;
+        height: 76px !important;
       }
       &-right {
         display: flex;

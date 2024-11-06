@@ -69,6 +69,13 @@ const menus = ref([
     id: 'resourceSpace-simatincDic',
     icon: 'icon-bianmazidian',
     enable: true
+  },
+  {
+    name: '资产库',
+    path: '/resourceSpace/assetLibrary',
+    id: 'resourceSpace-assetLibrary',
+    icon: 'icon-bianmazidian',
+    enable: true
   }
 ])
 
@@ -96,6 +103,8 @@ watch(
       activeIndex.value = 'resourceSpace-simatincDic'
     } else if (newPath.includes('home')) {
       activeIndex.value = 'resourceSpace-home'
+    } else if (newPath.includes('assetLibrary')) {
+      activeIndex.value = 'resourceSpace-assetLibrary'
     } else {
       activeIndex.value = menus.value.find((item) => item.enable)?.id
       changePath({ index: activeIndex.value })
