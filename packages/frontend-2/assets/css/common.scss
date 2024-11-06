@@ -183,7 +183,7 @@
 .drawer{
   &.el-drawer {
     .el-drawer__header {
-      margin-bottom: var(--el-dialog-padding-primary);
+      margin-bottom: 16px;
       .el-drawer__title {
         //styleName: regular/large;
         font-size: 18px;
@@ -191,6 +191,9 @@
         line-height: 26px;
         color: rgba(48, 49, 51, 1);
       }
+    }
+    .el-drawer__body {
+      padding-bottom: 12px;
     }
   }
 }

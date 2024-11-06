@@ -4,8 +4,9 @@
     width="480px"
     v-model="drawer.visible"
     title="构件详情"
-    @opened="handleOpened"
-    @closed="handleClosed"
+    @opened="handleOpenedOverlay"
+    @open="handleOpened"
+    @close="handleClosed"
   >
     <ElScrollbar>
       <MineComponentElementDetailContent
@@ -31,7 +32,7 @@
 <script lang="ts" setup>
 import { ElDrawer } from 'element-plus'
 
-const emits = defineEmits(['opened', 'closed'])
+const emits = defineEmits(['opened', 'closed', 'opened-overlay'])
 const drawer: any = ref({
   visible: false,
   visibleType: '1',
@@ -82,6 +83,9 @@ const handleClose = () => {
 const handleOpened = () => {
   emits('opened')
 }
+const handleOpenedOverlay = () => {
+  emits('opened-overlay')
+}
 
 const handleClosed = () => {
   emits('closed')
@@ -129,7 +133,7 @@ defineExpose({
 .element-drawer {
   &.el-drawer {
     .el-drawer__body {
-      padding: 0;
+      padding: 0 0 12px 0;
     }
   }
 }

@@ -224,7 +224,6 @@ const handleViewLod = () => {
     }
   }
   .collapse-group {
-    margin-bottom: 12px;
     :deep .el-collapse {
       &-item {
         &__header {

@@ -3,17 +3,14 @@
     ref="treeRef"
     :data="treeData"
     node-key="wbsCode"
-    class = "!bg-transparent w-full pt-2"
+    class="!bg-transparent w-full pt-2"
     :filter-node-method="filterNode"
     :default-expanded-keys="[checkedLeaf || appStore.wbsGroupCode]"
     :empty-text="'未搜索到匹配结果'"
   >
     <template #default="scope">
       <template v-if="scope.node.isLeaf">
-        <ElRadio
-          :label="scope.data.wbsName"
-          :value="scope.data.wbsCode"
-        />
+        <ElRadio :label="scope.data.wbsName" :value="scope.data.wbsCode" />
         <div v-if="scope.data.elementId?.length">
           <ElTooltip placement="right" effect="light" trigger="click">
             <template #content>
@@ -31,7 +28,6 @@
                     ></i>
                   </div>
                 </section>
-
               </ElScrollbar>
             </template>
             <span
@@ -52,7 +48,7 @@
 </template>
 
 <script lang="ts" setup>
-import {useAppStore} from "~/lib/core/helpers/pinia";
+import { useAppStore } from '~/lib/core/helpers/pinia'
 import { FetchService } from '~~/lib/server/fetch/service'
 
 const emits = defineEmits(['refreshComponentTree'])
@@ -60,11 +56,11 @@ const fetchService = new FetchService()
 const appStore = useAppStore()
 
 defineProps({
-  treeData : {
-    type : Array
+  treeData: {
+    type: Array
   },
-  checkedLeaf : {
-    type : String
+  checkedLeaf: {
+    type: String
   }
 })
 
@@ -77,9 +73,9 @@ const filterNode = (query: string, node: any) => {
 
 const getAllNodes = () => treeRef.value.store._getAllNodes()
 
-const setCurrentKey = (data : any) => treeRef.value.setCurrentKey(data)
+const setCurrentKey = (data: any) => treeRef.value.setCurrentKey(data)
 
-const filter = (value : any) => treeRef.value.filter(value)
+const filter = (value: any) => treeRef.value.filter(value)
 
 const handleRemoveBinding = (item: any, index: any) => {
   const elementId = [...item.elementId]
@@ -112,5 +108,10 @@ defineExpose({
 </script>
 
 <style scoped lang="scss">
-
+.el-radio__label {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-all;
+}
 </style>

@@ -34,8 +34,8 @@
       <ElButton type="primary" icon="CirclePlus" size="default">创建构件</ElButton>
     </section>
     <section class="page-content py-3">
-      <ElRow class="card-filter h-full" :gutter="16">
-        <ElCol :span="6" class="h-full">
+      <div class="card-filter h-full flex gap-4">
+        <div class="h-full w-1/4">
           <ElCard shadow="never" class="h-full">
             <template #header>
               <i class="iconfont icon-shaixuan icon"></i>
@@ -124,8 +124,8 @@
               </div>
             </div>
           </ElCard>
-        </ElCol>
-        <ElCol :span="drawer.opened ? 11 : 18" class="h-full cards">
+        </div>
+        <div class="h-full cards" :style="{ width: drawer.opened ? '41%' : '75%' }">
           <ElScrollbar view-class="flex flex-col gap-4">
             <ElCard
               shadow="never"
@@ -157,13 +157,13 @@
               </div>
             </ElCard>
           </ElScrollbar>
-          <MineComponentElementDetail
-            ref="elementDetailRef"
-            @opened="drawer.opened = true"
-            @closed="drawer.opened = false"
-          />
-        </ElCol>
-      </ElRow>
+        </div>
+        <MineComponentElementDetail
+          ref="elementDetailRef"
+          @opened="drawer.opened = true"
+          @closed="drawer.opened = false"
+        />
+      </div>
     </section>
   </div>
 </template>
@@ -268,14 +268,7 @@ const handleRowClick = (row: any, column: any) => {
   :deep .page-content {
     height: calc(100% - 72px);
     .card-filter {
-      > .el-col-11 {
-        flex: 0 0 43%;
-        transition: all 0s;
-      }
-      > .el-col-18 {
-        flex: 0 0 75%;
-        transition: all 0.2s;
-      }
+      position: relative;
       .el-card__header {
         display: flex;
         align-items: center;
@@ -315,6 +308,7 @@ const handleRowClick = (row: any, column: any) => {
         }
       }
       .cards {
+        transition: all 0.3s;
         &-item {
           display: flex;
           .el-card__body {
@@ -357,16 +351,16 @@ const handleRowClick = (row: any, column: any) => {
             }
           }
         }
-        .el-overlay {
-          position: absolute;
-          background-color: transparent;
-          width: 480px;
-          left: initial;
-          right: 0;
-          border-radius: 4px;
-          .el-drawer {
-            width: 100% !important;
-          }
+      }
+      .el-overlay {
+        position: absolute;
+        background-color: transparent;
+        width: 480px;
+        left: initial;
+        right: 0;
+        border-radius: 4px;
+        .el-drawer {
+          width: 100% !important;
         }
       }
     }

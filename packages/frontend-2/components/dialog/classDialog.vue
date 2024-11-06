@@ -35,9 +35,9 @@
         >
           <el-option
             v-for="item in filterHeader"
-            :key="item.value"
-            :label="item.name"
-            :value="item.value"
+            :key="item.prop"
+            :label="item.label"
+            :value="item.prop"
           />
         </el-select>
       </el-form-item>

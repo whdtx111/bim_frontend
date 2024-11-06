@@ -1,57 +1,60 @@
 <template>
   <div class="page-table h-full p-3">
-    <div v-if="showTable" class = "h-full page-table-container">
+    <div v-if="showTable" class="h-full page-table-container">
       <div class="page-table-setting">
         <MineComponentToolBar
-          v-model:active-row = "activeRow"
-          v-model:show-column-filter = "showColumnFilter"
-          :data = "buttonClass ?  data : tableData.tableList"
-          @class = "handleClass"/>
+          v-model:active-row="activeRow"
+          v-model:show-column-filter="showColumnFilter"
+          :data="buttonClass ? data : tableData.tableList"
+          @class="handleClass"
+        />
       </div>
       <div class="page-table-content table w-full h-full">
         <MineComponentCellEditTable
           v-if="!buttonClass"
-          v-model:active-row = "activeRow"
-          v-model:active-column = "activeColumn"
-          v-model:show-column-filter = "showColumnFilter"
-          v-model:data = "tableData.tableList"
-          :columns = "tableData.filterHeader"
+          v-model:active-row="activeRow"
+          v-model:active-column="activeColumn"
+          v-model:show-column-filter="showColumnFilter"
+          v-model:data="tableData.tableList"
+          :columns="tableData.filterHeader"
+          @row-click="handleRowClick"
         >
           <template v-slot:empty>
-              <MineComponentEmptyWbs />
+            <MineComponentEmptyWbs />
           </template>
         </MineComponentCellEditTable>
         <!-- 分组列表 -->
         <MineComponentGroupList
           v-else
-          v-model:active-row = "activeRow"
-          v-model:active-column = "activeColumn"
-          v-model:data = "data"
-          :columns = "tableData.filterHeader"
+          v-model:active-row="activeRow"
+          v-model:active-column="activeColumn"
+          v-model:data="data"
+          :columns="tableData.filterHeader"
         ></MineComponentGroupList>
-
       </div>
+      <!--        构件详情-->
+      <MineComponentElementDetail
+        ref="elementDetailRef"
+        :model="false"
+        @closed="drawer.opened = false"
+      />
     </div>
-    <MineComponentEmptyWbs v-else/>
+    <MineComponentEmptyWbs v-else />
 
     <DialogClassDialog
       ref="dialogClass"
       v-model:visible="showClass"
       @classSubmit="classSubmit"
     />
-
   </div>
 </template>
 <script setup lang="ts">
 import '~/assets/css/popper/table.scss'
-import {onSort} from '~~/lib/common/helpers/utils'
-import {FetchService} from '~~/lib/server/fetch/service'
-import {emit, MessageType} from '~~/lib/common/helpers/emitter'
+import { onSort } from '~~/lib/common/helpers/utils'
+import { FetchService } from '~~/lib/server/fetch/service'
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 
-const wbsContext = useWbsContext().value
-
-const fetchService = new FetchService()
-
+const elementDetailRef = ref()
 
 const showClass = ref<boolean>(false)
 const buttonClass = ref<boolean>(false)
@@ -63,15 +66,13 @@ const activeRow = ref<number>(-1)
 // 被选中的列数
 const activeColumn = ref<number>(-1)
 
-
 const dialogClass = ref()
-
 
 const showColumnFilter = ref<boolean>(false)
 
 const tableData = useModelTableData().value
 
-const showTable = computed(()=>{
+const showTable = computed(() => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return tableData.filterHeader.length > 3
 })
@@ -79,7 +80,6 @@ const showTable = computed(()=>{
 emit.on(MessageType.REFRESH_TEMPLATE_TABLE, () => {
   tableData.tableList = []
 })
-
 
 // 打开关闭分组
 const shrinkClick = (item: any) => {
@@ -105,7 +105,7 @@ const handleClass = () => {
 // 分类成组确认
 const classSubmit = (val: any) => {
   console.log('data:', val)
-  const {header, type, groupLength, startValue, endValue, groupNum, groupList} = val
+  const { header, type, groupLength, startValue, endValue, groupNum, groupList } = val
   let result: any = []
   if (!header) {
     ElMessage({
@@ -127,9 +127,7 @@ const classSubmit = (val: any) => {
 
   if (header) {
     if (type === '2') {
-      const headerName = tableData.filterHeader.find(
-        (x: any) => x.prop === header
-      ).prop
+      const headerName = tableData.filterHeader.find((x: any) => x.prop === header).prop
       const alikeJson: any = {}
       list.forEach((item: any) => {
         if (alikeJson[item[header]]) {
@@ -141,7 +139,7 @@ const classSubmit = (val: any) => {
       result = Object.values(alikeJson).reduce((acc: any, curr: any) => {
         // shrinkList.value[curr.id] = false
         const titleName = `${curr[0][header]}`
-        acc.push({...curr[0], children: curr, titleName})
+        acc.push({ ...curr[0], children: curr, titleName })
         return acc
       }, [])
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -164,9 +162,7 @@ const classSubmit = (val: any) => {
         })
         return
       }
-      const headerName = tableData.filterHeader.find(
-        (x: any) => x.prop === header
-      ).prop
+      const headerName = tableData.filterHeader.find((x: any) => x.prop === header).prop
       let intervals = []
       // groupList 每一个子集代表一个区间
       intervals = groupList.map((item: any) => {
@@ -177,14 +173,14 @@ const classSubmit = (val: any) => {
           )
         })
         if (arr.length) {
-          arr[0] = {...arr[0], numberRange: `${item.start} ~ ${item.end}`}
+          arr[0] = { ...arr[0], numberRange: `${item.start} ~ ${item.end}` }
         }
         return arr
       })
       intervals = intervals.filter((item: any) => item && item.length > 0)
       result = Object.values(intervals).reduce((acc: any, curr: any) => {
         const titleName = `${headerName}： ${curr[0].numberRange}`
-        acc.push({...curr[0], children: curr, titleName})
+        acc.push({ ...curr[0], children: curr, titleName })
         return acc
       }, [])
     }
@@ -195,17 +191,34 @@ const classSubmit = (val: any) => {
   dialogClass.value && dialogClass.value.closeDialog()
 }
 
-
+const handleRowClick = (row: any, column: any) => {
+  if (column.property === 'elementId') {
+    elementDetailRef.value.handleOpen(row)
+  }
+}
 </script>
-<style scoped>
-.page-table {
+<style scoped lang="scss">
+:deep .page-table {
   height: 100%;
-  &-container{
-    box-shadow: 0px 0px 12px 0px #0000001F;
+  position: relative;
+  &-container {
+    box-shadow: 0px 0px 12px 0px #0000001f;
+    .el-overlay {
+      box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.12);
+      transition: none;
+      position: absolute;
+      width: 480px;
+      left: initial;
+      right: 0;
+      border-radius: 4px;
+      .el-drawer {
+        width: 100% !important;
+        transition: none;
+      }
+    }
   }
 
   &-setting {
-
   }
 
   &-content {

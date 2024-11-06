@@ -139,7 +139,6 @@
       <slot name="empty"></slot>
     </template>
   </ElTable>
-  <MineComponentElementDetail ref="elementDetailRef" />
 </template>
 
 <script lang="ts" setup>
@@ -159,7 +158,12 @@ const { activeUser } = useActiveUser()
 const appStore = useAppStore()
 const fetchService = new FetchService()
 
-const emits = defineEmits(['update:activeRow', 'update:activeColumn', 'update:data'])
+const emits = defineEmits([
+  'update:activeRow',
+  'update:activeColumn',
+  'update:data',
+  'row-click'
+])
 
 const props: any = defineProps({
   data: {
@@ -198,8 +202,6 @@ const visible = ref<{
 
 const formRef = ref<FormInstance>()
 const form = ref<any>({})
-
-const elementDetailRef = ref()
 
 const checkAll = ref<{
   [prop: string]: boolean
@@ -485,7 +487,7 @@ const handleInitColumnFilter = () => {
 }
 
 const handleRowClick = (row: any, column: any) => {
-  elementDetailRef.value.handleOpen(row)
+  emits('row-click', row, column)
 }
 
 onMounted(() => {
