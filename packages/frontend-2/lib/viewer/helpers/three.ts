@@ -13,3 +13,9 @@ export function areVectorsLooselyEqual(v1: Vector3, v2: Vector3, precision = 6) 
 
   return true
 }
+
+export function findUsefulIds(node, revitData) {
+  const id = node?.model?.id as string
+  if (id && revitData.id2RevitId[id]) return id
+  else if (node && node?.parent) return findUsefulIds(node.parent, revitData)
+}

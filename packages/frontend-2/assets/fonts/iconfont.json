@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "42372299",
+      "name": "构件库",
+      "font_class": "goujianku",
+      "unicode": "e6c1",
+      "unicode_decimal": 59073
+    },
+    {
+      "icon_id": "42371433",
+      "name": "构件赋码",
+      "font_class": "goujianfuma",
+      "unicode": "e6c0",
+      "unicode_decimal": 59072
+    },
+    {
       "icon_id": "42265601",
       "name": "统计",
       "font_class": "tongji",

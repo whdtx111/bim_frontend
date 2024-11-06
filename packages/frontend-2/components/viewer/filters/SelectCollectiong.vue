@@ -227,6 +227,7 @@ import { hexToAlpha } from '~~/lib/viewer/helpers/comments'
 import { ElButton } from 'element-plus'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { FetchService } from '~~/lib/server/fetch/service'
+
 const fetchService = new FetchService()
 const route = useRoute()
 import { useAppStore } from '~~/lib/core/helpers/pinia'
@@ -278,14 +279,6 @@ collectionList.value = await getCollectionList()
 instance.selection.resetColor()
 
 const modelFilterMainRef = ref()
-//筛选器组件
-watch(modelFilterMainRef, (val) => {
-  if (val) {
-    //将后端数据反写进组件
-    modelFilterMainRef.value.setData(collectionList.value[selectCollectionIndex.value])
-    getCollectionResult()
-  }
-})
 
 const collectionTable = ref<any>()
 
@@ -328,11 +321,25 @@ const moreFilledEvent = (e: any, collectionIndex: any) => {
     case '1': //编辑选择集
       dialogVisible.value = true
       break
-    case '2': // 删除
+    case '2': {
+      // 删除
       deleteCollection(collectionList.value[collectionIndex].id as string)
       break
+    }
   }
 }
+
+//筛选器组件
+watch(dialogVisible, (val) => {
+  if (val) {
+    nextTick(() => {
+      modelFilterMainRef.value.setData(
+        collectionList.value[selectCollectionIndex.value]
+      )
+      getCollectionResult()
+    })
+  }
+})
 
 const changeName = () => {
   const param = {

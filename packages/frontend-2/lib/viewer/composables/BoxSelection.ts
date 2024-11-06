@@ -4,6 +4,8 @@ import { InputEvent, UpdateFlags } from '@speckle/viewer'
 import { ObjectLayers } from '@speckle/viewer'
 import { SelectionExtension } from '@speckle/viewer'
 import { BatchObject } from '@speckle/viewer'
+import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
+
 import {
   Extension,
   ICameraProvider,
@@ -40,7 +42,6 @@ export class BoxSelection extends Extension {
   private frameLock = false
 
   private idsToSelect: Array<string> | null = null
-
   public constructor(viewer: IViewer, private cameraController: ICameraProvider) {
     super(viewer)
     /** Get the SelectionExtension. We'll need it to remotely enable/disable it */
@@ -125,7 +126,6 @@ export class BoxSelection extends Extension {
     }
     this.idsToSelect = [...new Set(this.idsToSelect)]
     emit.emit(MessageType.ONLY_WELD, this.idsToSelect)
-
     this.frameLock = true
   }
 
@@ -161,7 +161,7 @@ export class BoxSelection extends Extension {
           const objectBox = batchObject.aabb
           const ndcBox = this.worldBoxToNDC(objectBox, clipMatrix)
           /** We consider an object selected only it's NDC AABB is contained in the selection box */
-          //   if (selectionBox.containsBox(ndcBox))
+          //   if (selectionBox.intersectsBox(ndcBox))
           if (selectionBox.containsBox(ndcBox))
             selectionRvs.push(batchObject.renderView)
           return false
