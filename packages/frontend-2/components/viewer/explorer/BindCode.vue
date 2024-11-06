@@ -27,7 +27,7 @@
             </ElTree>
           </div>
           <div class="operation">
-            <ElButton type="primary">绑定</ElButton>
+            <ElButton type="primary" @click="bindEncodingElement">绑定</ElButton>
           </div>
           <div class="box">
             <ElSelect v-model="selectedCodeId" filterable>
@@ -43,6 +43,7 @@
               default-expand-all
               ref="codeTreeRef"
               :props="codeProps"
+              node-key="code"
             >
               <template #default="{ node, data }">
                 <template v-if="(data.children || []).length === 0">
@@ -64,8 +65,12 @@
       </ElTabPane>
       <ElTabPane label="批量赋流水码" name="2" :disabled="tabDisabled">
         <div class="random-content">
-          <div class="box relative">
-            <ElSelect v-model="randomCodeId">
+          <div class="box relative gray">
+            <ElSelect
+              v-model="randomCodeId"
+              size="default"
+              style="width: 240px; margin: 8px 0 8px 12px"
+            >
               <ElOption
                 v-for="item in codeList"
                 :value="item.id"
@@ -78,6 +83,7 @@
                 :filter-node-method="filterRandomCodeNode"
                 ref="randomCodeTreeRef"
                 :props="modelTreeProps"
+                default-expand-all
               >
                 <template #default="{ node, data }">
                   <template v-if="(data.children || []).length === 0">
@@ -91,7 +97,12 @@
             </div>
             <div class="random-form">
               <h3>流水码配置</h3>
-              <ElForm :model="randomForm" :inline="true" label-width="auto">
+              <ElForm
+                :model="randomForm"
+                :inline="true"
+                label-width="auto"
+                size="default"
+              >
                 <ElFormItem label="起始数字">
                   <ElInput
                     style="width: 60px"
@@ -113,11 +124,20 @@
                   <ElInput style="width: 60px" v-model="randomForm.subFix"></ElInput>
                 </ElFormItem>
               </ElForm>
-              <ElButton type="primary" @click="bindRandomCode">赋流水码</ElButton>
+              <div style="width: 100%; text-align: center">
+                <ElButton
+                  type="primary"
+                  @click="bindRandomCode"
+                  size="default"
+                  style="width: 80%; margin: auto"
+                >
+                  赋流水码
+                </ElButton>
+              </div>
             </div>
           </div>
           <div class="box table">
-            <ElTable :data="selectedElementParameter" ref="elementsTable">
+            <ElTable :data="selectedElementParameter" ref="elementsTable" :height="520">
               <ElTableColumn type="selection" width="55" />
               <ElTableColumn
                 label="elementId"
@@ -151,10 +171,12 @@
 </template>
 
 <script lang="ts" setup>
+import { findUsefulIds } from '~~/lib/viewer/helpers/three'
 import { ElTree, ElDialog } from 'element-plus'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 import {
+  addEncodingElement,
   configElementsParameters,
   getAllClassifyCodeList,
   getClassifyCodeConfigById,
@@ -197,7 +219,16 @@ const randomTreeKeyword = ref<string>('')
 const selectedElementParameter = ref<Array<any>>([])
 const randomForm = reactive({ startCount: '', stepCount: '', preFix: '', subFix: '' })
 const getAllSelectedElements = () => {
-  return selectedObjects.value
+  const nodes = instance.selection.selectedNodes
+  const res = nodes.map((node) => {
+    const elementId = findUsefulIds(node, revitData.value)
+    if (elementId) return elementId
+  })
+
+  const elementIds = Array.from(new Set(res)).map((item) => {
+    return revitData.value.id2RevitId[item]
+  })
+  return elementIds
 }
 const tabDisabled = ref<boolean>(true)
 const loadCodeTreeData = async (id: string) => {
@@ -208,9 +239,8 @@ const loadCodeTreeData = async (id: string) => {
 const loadRandomCodeTreeData = async (id: string) => {
   const rules = await getClassifyCodeConfigById(id)
   const modifiedRules = listToTree(rules)
-  codeTreeData.value = modifiedRules
+  randomCodeTreeData.value = modifiedRules
 }
-const bindSingleCode = () => {}
 const singleComponentId = ref<string>('')
 const singleCode = ref<string>('')
 const randomCode = ref<string>('')
@@ -233,7 +263,8 @@ const {
     response: { resourceItems, project }
   }
 } = useInjectedViewerState()
-const getSelectedElementIds = elementsTable.value?.getSelectionRows()
+const getSelectedElementIds = () =>
+  elementsTable.value?.getSelectionRows().map((item) => item.elementId)
 watch(modelTreeKeyword, (val) => {
   modelTreeRef.value!.filter(val)
 })
@@ -278,17 +309,45 @@ watch(
 //     }
 //   }
 // )
-const loadSelectedElementParameters = async () => {
-  const params = {
-    streamId: streamId.value,
-    branchId: branchId.value,
-    encodingId: randomCodeId.value,
 
-    elementIds: getAllSelectedElements()?.map((item) => item.elementId)
+const bindEncodingElement = async () => {
+  if (singleCode.value && singleComponentId.value) {
+    const params = {
+      streamId: streamId.value,
+      branchId: branchId.value,
+      encodingId: selectedCodeId.value,
+      modifyUser,
+      elementId: singleComponentId.value,
+      code: singleCode.value
+    }
+    const res = await addEncodingElement(params)
   }
-  const res = await getElementsParameters(params)
-  if (res.length) {
-    selectedElementParameter.value = res
+}
+
+const loadSelectedElementParameters = async () => {
+  const elementIds = getAllSelectedElements()
+  if (elementIds.length) {
+    const params = {
+      streamId: streamId.value,
+      branchId: branchId.value,
+      encodingId: randomCodeId.value,
+
+      elementIds
+    }
+    const res = await getElementsParameters(params)
+    if (res.length) {
+      selectedElementParameter.value = res
+    } else {
+      selectedElementParameter.value = elementIds.map((id) => {
+        return {
+          elementId: id,
+          category: '',
+          type: '',
+          code: '',
+          status: 0
+        }
+      })
+    }
   }
 }
 const clearRandomCodeId = () => {
@@ -298,18 +357,17 @@ const clearSingleCodeId = () => {
   singleCode.value = ''
 }
 const getSingleElementCode = async () => {
-  const elementId = getAllSelectedElements()[0]?.elementId
+  const elementId = singleComponentId.value
   const encodingId = selectedCodeId.value
   if (elementId && encodingId) {
     const params = {
       streamId: streamId.value,
       branchId: branchId.value,
-      modifyUser,
       elementId,
       encodingId: selectedCodeId.value
     }
     const res = await getEncodingElement(params)
-    if (res) {
+    if (res.id) {
       const { code } = res
       if (code) {
         singleCode.value = code
@@ -367,6 +425,8 @@ const loadCodeList = async () => {
     const newCodeTreeData = await getClassifyCodeConfigById(res[0].id as string)
     const treeData = listToTree(newCodeTreeData)
     codeTreeData.value = treeData
+    selectedCodeId.value = res[0].id as string
+    randomCodeId.value = res[0].id as string
     randomCodeTreeData.value = treeData
   }
 }
@@ -380,7 +440,7 @@ const open = () => {
     if (selectedComponentsLen === 1) {
       activeTab.value = '1'
       nextTick(() => {
-        const id = selectedElements[0].elementId as string
+        const id = selectedElements[0]
         singleComponentId.value = id
 
         modelTreeRef.value?.setCurrentKey(id)
@@ -427,20 +487,18 @@ const bindRandomCode = async () => {
     const newCount = formatString(count, randomForm.startCount)
     return {
       elementId: id,
-      code: newCount
+      code: randomCode.value + randomForm.preFix + newCount,
+      streamId: streamId.value,
+      branchId: branchId.value,
+      modifyUser,
+      encodingId: randomCodeId.value
     }
   })
-  const params = {
-    data,
-    streamId: streamId.value,
-    branchId: branchId.value,
-    modifyUser,
-    encodingId: randomCodeId.value
-  }
-  const res = await configElementsParameters(params)
-  if (res) {
-    loadSelectedElementParameters()
-  }
+
+  const res = await configElementsParameters(data)
+  // if (res) {
+  //   loadSelectedElementParameters()
+  // }
 }
 onMounted(() => {
   console.log('mounted')
@@ -464,12 +522,29 @@ const assignCode = () => {}
     .random-form {
       position: absolute;
       bottom: 8px;
+      padding: 8px;
+
+      h3 {
+        font-family: PingFang SC;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 22px;
+        text-align: left;
+        margin: 8px 0;
+      }
     }
 
     .tree-content {
-      height: 360px;
+      height: 290px;
       overflow: auto;
+
+      .el-tree {
+        background: var(--Color-Fill-fill-color-light, #f5f7fa);
+      }
     }
+  }
+  .gray {
+    background: var(--Color-Fill-fill-color-light, #f5f7fa);
   }
   .box {
     width: 400px;

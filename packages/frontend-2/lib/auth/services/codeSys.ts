@@ -179,7 +179,7 @@ export async function getElementCodeById(id: string) {
   return res.success ? res.data : null
 }
 
-export async function addElementCode(params: any) {
+export async function addEncodingElement(params: any) {
   const url = `/sp/encoding/addEncodingElement.do`
   const res = await fetchService.post<Response<string>>(url, params)
   return res.success ? res.data : ''
@@ -191,13 +191,13 @@ export async function updateElementCode(params: any) {
   return res.success ? res.data : ''
 }
 export async function configElementsParameters(data: any) {
-  const url = `/sp/encoding/updateEncodingElement.do`
+  const url = `/sp/encoding/addEncodingElements.do`
   const res = await fetchService.post<Response<boolean>>(url, data)
   return res.success
 }
 
 export async function getEncodingElement(params: any) {
-  const url = `/sp/encoding/searchEncodingElement.do`
+  const url = `/sp/encoding/getEncodingElement.do`
   const res = await fetchService.get<Response<any>>(url, params)
   return res.success ? res.data : null
 }
