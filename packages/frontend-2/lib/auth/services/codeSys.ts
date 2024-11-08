@@ -202,8 +202,9 @@ export async function getEncodingElement(params: any) {
   return res.success ? res.data : null
 }
 export async function getElementsParameters(data: any) {
-  const url = `/sp/encoding/searchEncodingElement.do`
-  const res = await fetchService.get<Response<Array<any>>>(url, data)
+  const { branchId, elementId, encodingId, streamId } = data
+  const url = `/sp/encoding/getParameterByElements.do`
+  const res = await fetchService.post<Response<Array<any>>>(url, data)
   return res.success ? res.data : []
 }
 

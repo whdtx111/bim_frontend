@@ -4,17 +4,15 @@
       <ElTabPane label="直接赋码" name="1" :disabled="tabDisabled">
         <div class="bind-code-container">
           <div class="box">
-            <ElInput
-              v-model="modelTreeKeyword"
-              size="default"
-              style="width: 240px; margin-bottom: 12px"
-            />
-            <ElTree
+            <div class="header">
+              <ElInput v-model="modelTreeKeyword" size="default" style="width: 240px" />
+            </div>
+            <ElTreeV2
               :data="modelTreeData"
               :filter-node-method="filterModelNode"
               ref="modelTreeRef"
+              :height="470"
               :props="modelTreeProps"
-              node-key="label"
             >
               <template #default="{ node, data }">
                 <template v-if="(data.children || []).length === 0">
@@ -28,31 +26,33 @@
                 </template>
                 <template v-else>{{ data.label }}</template>
               </template>
-            </ElTree>
+            </ElTreeV2>
           </div>
           <div class="operation">
             <ElButton type="primary" @click="bindEncodingElement">绑定</ElButton>
           </div>
           <div class="box">
-            <ElSelect
-              v-model="selectedCodeId"
-              filterable
-              size="default"
-              style="width: 240px; margin-bottom: 12px"
-            >
-              <ElOption
-                v-for="item in codeList"
-                :value="item.id"
-                :label="item.name"
-              ></ElOption>
-            </ElSelect>
-            <ElTree
+            <div class="header">
+              <ElSelect
+                v-model="selectedCodeId"
+                filterable
+                size="default"
+                style="width: 240px"
+              >
+                <ElOption
+                  v-for="item in codeList"
+                  :value="item.id"
+                  :label="item.name"
+                ></ElOption>
+              </ElSelect>
+            </div>
+            <ElTreeV2
               :data="codeTreeData"
               :filter-node-method="filterCodeNode"
               default-expand-all
+              :height="470"
               ref="codeTreeRef"
               :props="codeProps"
-              node-key="code"
             >
               <template #default="{ node, data }">
                 <template v-if="(data.children || []).length === 0">
@@ -68,7 +68,7 @@
                   </span>
                 </template>
               </template>
-            </ElTree>
+            </ElTreeV2>
           </div>
         </div>
       </ElTabPane>
@@ -86,25 +86,22 @@
                 :label="item.name"
               ></ElOption>
             </ElSelect>
-            <div class="tree-content">
-              <ElTree
-                :data="randomCodeTreeData"
-                :filter-node-method="filterRandomCodeNode"
-                ref="randomCodeTreeRef"
-                :props="modelTreeProps"
-                default-expand-all
-                node-key="code"
-              >
-                <template #default="{ node, data }">
-                  <template v-if="(data.children || []).length === 0">
-                    <ElRadio :value="data.code" v-model="randomCode">
-                      {{ data.code + '  ' + data.name }}
-                    </ElRadio>
-                  </template>
-                  <template v-else>{{ data.code + '  ' + data.name }}</template>
+            <ElTreeV2
+              :data="randomCodeTreeData"
+              :height="290"
+              :filter-node-method="filterRandomCodeNode"
+              ref="randomCodeTreeRef"
+              :props="codeProps"
+            >
+              <template #default="{ node, data }">
+                <template v-if="(data.children || []).length === 0">
+                  <ElRadio :value="data.code" v-model="randomCode">
+                    {{ data.code + '  ' + data.name }}
+                  </ElRadio>
                 </template>
-              </ElTree>
-            </div>
+                <template v-else>{{ data.code + '  ' + data.name }}</template>
+              </template>
+            </ElTreeV2>
             <div class="random-form">
               <h3>流水码配置</h3>
               <ElForm
@@ -160,7 +157,7 @@
                 prop="category"
                 width="100"
               ></ElTableColumn>
-              <ElTableColumn label="type" prop="category" width="100"></ElTableColumn>
+              <ElTableColumn label="type" prop="type" width="100"></ElTableColumn>
               <ElTableColumn
                 label="编码"
                 prop="code"
@@ -168,8 +165,8 @@
               ></ElTableColumn>
               <ElTableColumn label="状态" prop="status" style="width: 60px">
                 <template #default="scope">
-                  <ElTag :type="scope.row.status === 1 ? 'warning' : 'success'">
-                    {{ scope.row.status === 1 ? '未赋码' : '已赋码' }}
+                  <ElTag :type="!scope.row.code ? 'warning' : 'success'">
+                    {{ !scope.row.code ? '未赋码' : '已赋码' }}
                   </ElTag>
                 </template>
               </ElTableColumn>
@@ -183,7 +180,7 @@
 
 <script lang="ts" setup>
 import { findUsefulIds } from '~~/lib/viewer/helpers/three'
-import { ElTree, ElDialog } from 'element-plus'
+import { ElTree, ElDialog, ElTreeV2 } from 'element-plus'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 import {
@@ -203,19 +200,26 @@ interface Tree {
   [key: string]: any
 }
 const modelTreeProps = {
-  id: 'label',
+  value: 'label',
   children: 'children',
   label: 'label'
 }
 const codeProps = {
-  id: 'id',
+  value: 'code',
   children: 'children',
   label: 'name'
 }
 const route = useRoute()
 const elementsTable = ref()
 const streamId = computed(() => (route.params.id || '') as string)
-const branchId = computed(() => (route.params.modelId || '') as string)
+const branchId = computed(() => {
+  const id = route.params.modelId
+  if (id.includes('@')) {
+    return (id as string).split('@')[0]
+  } else {
+    return id
+  }
+})
 const visible = ref<boolean>(false)
 const activeTab = ref<'1' | '2'>('1')
 const formRef = ref()
@@ -243,6 +247,32 @@ const getAllSelectedElements = () => {
   })
   return elementIds
 }
+
+//data：要遍历的数据， target：查找目标， result用于装查找结果的数组
+const findParent = (
+  data: any,
+  target: any,
+  result: any,
+  props: any = { value: 'id' }
+) => {
+  for (let i in data) {
+    let item = data[i]
+    if (target.id === item[props.value]) {
+      //将查找到的目标数据加入结果数组中
+      result.unshift(item)
+      return true
+    }
+    if (item.children && item.children.length > 0) {
+      let ok = findParent(item.children, target, result, props)
+      if (ok) {
+        result.unshift(item)
+        return true
+      }
+    }
+  }
+  //走到这说明没找到目标
+  return false
+}
 const tabDisabled = ref<boolean>(true)
 const loadCodeTreeData = async (id: string) => {
   const rules = await getClassifyCodeConfigById(id)
@@ -257,9 +287,9 @@ const loadRandomCodeTreeData = async (id: string) => {
 const singleComponentId = ref<string>('')
 const singleCode = ref<string>('')
 const randomCode = ref<string>('')
-const modelTreeRef = ref<InstanceType<typeof ElTree>>()
-const codeTreeRef = ref<InstanceType<typeof ElTree>>()
-const randomCodeTreeRef = ref<InstanceType<typeof ElTree>>()
+const modelTreeRef = ref<InstanceType<typeof ElTreeV2>>()
+const codeTreeRef = ref<InstanceType<typeof ElTreeV2>>()
+const randomCodeTreeRef = ref<InstanceType<typeof ElTreeV2>>()
 const modifyUser = activeUser.value.name
 const store = useAppStore()
 
@@ -270,6 +300,7 @@ const {
     decomposeObjectIds,
     treeData,
     treeNodeDict,
+
     revitData
   },
   resources: {
@@ -287,6 +318,12 @@ watch(codeTreeKeyword, (val) => {
 watch(randomTreeKeyword, (val) => {
   randomCodeTreeRef.value!.filter(val)
 })
+watch(
+  () => randomCodeId.value,
+  (newVal) => {
+    loadSelectedElementParameters()
+  }
+)
 watch(
   () => selectedCodeId.value,
   (newVal) => {
@@ -338,20 +375,20 @@ const bindEncodingElement = async () => {
 }
 
 const loadSelectedElementParameters = async () => {
-  const elementIds = getAllSelectedElements()
-  if (elementIds.length) {
+  const elementId = getAllSelectedElements()
+  if (elementId.length) {
     const params = {
       streamId: streamId.value,
       branchId: branchId.value,
       encodingId: randomCodeId.value,
 
-      elementIds
+      elementId
     }
     const res = await getElementsParameters(params)
     if (res.length) {
       selectedElementParameter.value = res
     } else {
-      selectedElementParameter.value = elementIds.map((id) => {
+      selectedElementParameter.value = elementId.map((id) => {
         return {
           elementId: id,
           category: '',
@@ -455,14 +492,11 @@ const open = () => {
       nextTick(() => {
         const id = selectedElements[0]
         singleComponentId.value = id
-
+        const parentNodes: Array<any> = []
+        findParent(modelTreeData.value, { id }, parentNodes, { value: 'label' })
+        modelTreeRef.value?.setExpandedKeys(parentNodes.map((item) => item.label))
+        modelTreeRef.value?.scrollToNode(id, 'center')
         modelTreeRef.value?.setCurrentKey(id)
-        nextTick(() => {
-          setTimeout(() => {
-            const divElement = document.querySelector(`div[data-key="${id}"]`)
-            divElement?.scrollIntoView({ block: 'center' })
-          })
-        })
       })
     } else {
       activeTab.value = '2'
@@ -540,6 +574,9 @@ const bindRandomCode = async () => {
     console.log(data)
 
     const res = await configElementsParameters(data)
+    if (res) {
+      loadSelectedElementParameters()
+    }
   } else {
     ElMessage({
       type: 'error',
@@ -596,7 +633,13 @@ const assignCode = () => {}
   .box {
     width: 400px;
     height: 520px;
-    overflow-y: auto;
+    // overflow-y: auto;
+    background: var(--Color-Fill-fill-color-light, #f5f7fa);
+
+    .header {
+      background-color: #fff;
+      padding-bottom: 12px;
+    }
 
     .el-tree {
       background: var(--Color-Fill-fill-color-light, #f5f7fa);
