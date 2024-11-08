@@ -31,8 +31,15 @@
 
 <script setup lang="ts">
 import { FetchService } from '~/lib/server/fetch/service'
+import { useAppStore } from '~/lib/core/helpers/pinia'
+import { useActiveUser } from '~/lib/auth/composables/activeUser'
 
+const modelTable: any = useModelTableData().value
+
+const appStore = useAppStore()
 const fetchService = new FetchService()
+
+const { activeUser } = useActiveUser() as any
 
 const templateComponentPropertySelect = ref()
 const data: any = ref({
@@ -71,6 +78,7 @@ const handleSavePropertyRelated = async (wbsCode: string) => {
   const { success } = (await fetchService.post('/sp/library/link.do', params)) as any
   if (success) {
     ElMessage.success('保存成功')
+    // await handleSyncRevit({ wbsCode: wbsCode || unref(data).wbsCode })
     return true
   } else {
     return false
@@ -298,6 +306,137 @@ const handleCurrentChange = async (params: any, prevNode: any) => {
   await handleGetPropertyRelated(params)
   await handleTabChange(activeTab)
 }
+
+const getAllElementProp = (data: any) => {
+  return new Promise((resolve, reject) => {
+    fetchService.post('/bff/psql/elementsv2', data).then((res: any) => {
+      // resolve(res);
+      if (res.code === 200) {
+        resolve(res.data)
+      } else {
+        ElMessage({
+          type: 'warning',
+          message: res.msg
+        })
+        reject(res.msg)
+      }
+    })
+  })
+}
+
+//同步revit 逻辑
+const handleGetTableDataByElements = async (elementIds: any, attributes: any) => {
+  const data = {
+    elementIds,
+    streamId: appStore.projectId,
+    branchId: appStore.modelId,
+    attributes
+  }
+  return await getAllElementProp(data)
+}
+
+const getHeadSetByAttrs = ({ librarys = [], parameters = [] }: any) => {
+  //更加name + category 去重
+  const headerSet = [...parameters.filter(Boolean), ...librarys.filter(Boolean)].reduce(
+    (acc, cur) => {
+      const contain = acc.some(
+        (item: any) => item.name === cur.name && item.category === cur.category
+      )
+      if (!contain) {
+        acc.push(cur)
+      }
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return acc
+    },
+    []
+  )
+  const attributes = {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    librarys: librarys.map((item: any) => item.id),
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    parameters: parameters.map((item: any) => item.id)
+  }
+  const columns = [
+    ...modelTable.disabledEditColumns,
+    ...headerSet.map((item: any) => {
+      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+      return {
+        prop: `${item.category}_${item.name}`,
+        label: item.name,
+        minWidth: '120'
+      }
+    })
+  ]
+  return {
+    columns,
+    attributes
+  }
+}
+const handleGetTableColumnByLink = async (params: any) => {
+  const { columns, attributes } = getHeadSetByAttrs(params)
+  return {
+    columns,
+    attributes
+  }
+}
+
+const getLink = async (wbsCode: any) => {
+  const params = {
+    tempId: appStore.templateId,
+    wbsCode
+  }
+  const { data } = (await fetchService.get('/sp/library/getlink.do', params)) as any
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return data
+}
+
+const handleSyncRevit = async ({ wbsCode }: any) => {
+  const params = await getLink(wbsCode)
+  const { attributes, columns } = await handleGetTableColumnByLink(params)
+  if (attributes) {
+    const link: any = await fetchService.get('/sp/library/getElementWbs.do', {
+      branchId: appStore.modelId,
+      tempId: appStore.templateId,
+      wbsCode
+    })
+    const elementIds = link?.data?.elementId || []
+    if (elementIds?.length) {
+      const { header, tableData, editable, isTemp } =
+        (await handleGetTableDataByElements(elementIds, attributes)) as any
+      await handleSyncRevitUpdate({ header, tableData, columns })
+    }
+  }
+}
+
+const handleSyncRevitUpdate = async ({ header, tableData, columns }: any) => {
+  debugger
+  const detail: any = []
+  columns.forEach((column: any) => {
+    if (header[column.prop]) {
+      detail.push({
+        ...header[column.prop],
+        value: ''
+      })
+    }
+  })
+  const { data: commitId } = await appStore.getResourceId()
+  const modifyUser = unref(activeUser).name
+  const params = {
+    branchId: appStore.modelId,
+    streamId: appStore.projectId,
+    commitId,
+    elementId,
+    type,
+    category,
+    modifyUser,
+    isfinished: 0,
+    detail,
+    objId
+  }
+  debugger
+  const { success } = await fetchService.post('/sp/revit/uploadRevitAll.do', params)
+}
+
 onMounted(() => {})
 defineExpose({
   handleSavePropertyRelated

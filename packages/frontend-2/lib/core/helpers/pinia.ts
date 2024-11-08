@@ -330,7 +330,7 @@ export const useAppStore = defineStore('SMART_LINKS', {
       const elementId = await this.getAllElementId()
       const params = {
         commitId,
-        streamId: this.projectId
+        streamId: useRoute().params.id
       }
       console.log('params:', params)
       const elementList: { [key: string]: TreeNode } = {}
