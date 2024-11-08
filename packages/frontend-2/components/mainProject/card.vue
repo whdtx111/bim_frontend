@@ -8,7 +8,7 @@
         </div>
       </template>
       <template #default>
-        <el-card style="width: 150px" class="flex flex-col">
+        <el-card style="width: 150px" class="flex flex-col pointer" @click="toTetail()">
           <div
             style="
               width: 150px;
@@ -77,6 +77,7 @@
 import type { EbsItem, WbsItem } from '~~/lib/auth/services/ebs'
 import { icons } from './config'
 import { ClassifyCode } from '~~/lib/auth/services/codeSys'
+const router = useRouter()
 
 const props = withDefaults(
   defineProps<{
@@ -92,7 +93,16 @@ const name = computed(() => {
   return label.length > 6 ? label.slice(0, 6) + '...' : label
 })
 const handleDownload = () => {}
-
+const toTetail = () => {
+  const rowId = props.data.id
+  if (props.type === 'wbs') {
+    router.push(`/resourceSpace/wbs/${rowId}?isEdit=true`)
+  } else if (props.type === 'ebs') {
+    router.push(`/resourceSpace/ebs/${rowId}?isEdit=true`)
+  } else if (props.type === 'code') {
+    router.push(`/resourceSpace/code/${rowId}?isEdit=true`)
+  }
+}
 const handleCopy = () => {}
 
 onMounted(() => {
@@ -101,7 +111,7 @@ onMounted(() => {
   }, 0.5 * 1000)
 })
 </script>
-<style scoped>
+<style scoped lang="scss">
 .page-mainProject-card {
   margin-right: 20px;
   :deep(.el-card__body) {
@@ -117,6 +127,10 @@ onMounted(() => {
     top: 60%;
     left: 50%;
     transform: translate(-50%, -50%);
+  }
+
+  .pointer {
+    cursor: pointer;
   }
 }
 </style>

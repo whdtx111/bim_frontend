@@ -108,7 +108,11 @@
                   <el-table :data="ebsArr" :height="height">
                     <el-table-column prop="ebsName" label="名称" width="700">
                       <template #default="scope">
-                        <div class="text-black" style="line-height: 36px">
+                        <div
+                          class="text-black"
+                          style="line-height: 36px; cursor: pointer"
+                          @click="editEbs(scope.row.id)"
+                        >
                           <svg
                             class="icon svg-icon ebs-icon inline-block align-middle"
                             aria-hidden="true"
@@ -183,7 +187,11 @@
                   <el-table :data="wbsArr" :height="height">
                     <el-table-column prop="wbsName" label="名称" width="700">
                       <template #default="scope">
-                        <div class="text-black" style="line-height: 36px">
+                        <div
+                          class="text-black"
+                          style="line-height: 36px; cursor: pointer"
+                          @click="editWbs(scope.row.id)"
+                        >
                           <svg
                             class="icon svg-icon wbs-icon inline-block align-middle"
                             aria-hidden="true"
@@ -258,7 +266,11 @@
                   <ElTable :data="codeArr" :height="height">
                     <ElTableColumn prop="name" label="分类系统名称">
                       <template #default="scope">
-                        <div class="text-black" style="line-height: 36px">
+                        <div
+                          class="text-black"
+                          style="line-height: 36px; cursor: pointer"
+                          @click="editCode(scope.row.id)"
+                        >
                           <svg
                             class="icon svg-icon wbs-icon inline-block align-middle"
                             aria-hidden="true"
