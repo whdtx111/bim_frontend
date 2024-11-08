@@ -495,8 +495,10 @@ const open = () => {
         const parentNodes: Array<any> = []
         findParent(modelTreeData.value, { id }, parentNodes, { value: 'label' })
         modelTreeRef.value?.setExpandedKeys(parentNodes.map((item) => item.label))
-        modelTreeRef.value?.scrollToNode(id, 'center')
-        modelTreeRef.value?.setCurrentKey(id)
+        nextTick(() => {
+          modelTreeRef.value?.scrollToNode(id, 'center')
+          modelTreeRef.value?.setCurrentKey(id)
+        })
       })
     } else {
       activeTab.value = '2'

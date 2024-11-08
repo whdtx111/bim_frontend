@@ -304,8 +304,10 @@ watch(
       const nodeId = elemntList[id] ? elemntList[id].id : null
       if (nodeId) {
         treeRef.value?.setExpandedKeys(generateArray(nodeId))
-        treeRef.value?.scrollToNode(nodeId, 'center')
-        treeRef.value?.setCurrentKey(nodeId)
+        nextTick(() => {
+          treeRef.value?.scrollToNode(nodeId, 'center')
+          treeRef.value?.setCurrentKey(nodeId)
+        })
       } else {
         //TODO: 先保留这个debug
         // console.log('id为:  ' + id + '  的元素在结构树中不存在')
