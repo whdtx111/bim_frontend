@@ -302,7 +302,7 @@ const handleEditHide = (scope: any) => {
 }
 
 const handleSaveCell = async (row: any) => {
-  const { elementId, type, category } = row
+  const { elementId, type, category, objId } = row
   const detail: any = []
   const { filterHeader, header, tableList } = modelTable
   filterHeader.forEach((column: any) => {
@@ -325,7 +325,7 @@ const handleSaveCell = async (row: any) => {
     modifyUser,
     isfinished: 0,
     detail,
-    objId: tableList.find((item: any) => item.elementId === elementId)?.objId
+    objId
   }
   debugger
   const { success } = await fetchService.post('/sp/revit/uploadRevitAll.do', params)

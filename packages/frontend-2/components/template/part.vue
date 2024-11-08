@@ -366,10 +366,11 @@ const handleGetTableDataByHeaderProp = async (attributes: any) => {
     branchId: modelId.value,
     tempId: store.templateId
   })) as any
-  const allLeafWbsCode = getClickWbsNodeLeafWbsCodeAll()
-  const currentLink = allLink.filter((linkItem: any) =>
-    allLeafWbsCode.includes(linkItem.wbsCode)
-  )
+
+  const currentLink = getClickWbsNodeLeafWbsCodeAll().map((wbsCode: string) => {
+    return allLink.find((linkItem: any) => linkItem.wbsCode === wbsCode)
+  })
+
   if (!isEmpty(attributes) && currentLink?.length) {
     const elementProp = await Promise.all(
       currentLink.map((current: any) => {

@@ -3,7 +3,12 @@
     <section class="template-select pb-2">
       <span class="text">数据模板</span>
       <ElSelect v-model="tree.templateId" @change="handleTemplateChange">
-        <ElOption v-for="({id,name}) in select.templateList" :key="id" :value="id" :label="name"></ElOption>
+        <ElOption
+          v-for="{ id, name } in select.templateList"
+          :key="id"
+          :value="id"
+          :label="name"
+        ></ElOption>
       </ElSelect>
     </section>
     <section class="template-tree">
@@ -24,41 +29,44 @@
             @check="handleGetCheckedKeys"
           >
             <template #default="{ node }">
-             <span class="custom-tree-node">
-              <span v-if="node.data.color" class="color-container">
-                <ElColorPicker v-model="node.data.color" @change="handleColorChange(node)"></ElColorPicker>
-              </span>
-              <span class="label-container">
-                <span @dblclick="zoomElement(node)">{{ node.data.wbsName }}</span>
-              </span>
-              <span class="button-container" v-if="!node.isLeaf">
-                <button @click.stop="setTreeVisible(node)" class="flex">
+              <span class="custom-tree-node">
+                <span v-if="node.data.color" class="color-container">
+                  <ElColorPicker
+                    v-model="node.data.color"
+                    @change="handleColorChange(node)"
+                  ></ElColorPicker>
+                </span>
+                <span class="label-container">
+                  <span @dblclick="zoomElement(node)">{{ node.data.wbsName }}</span>
+                </span>
+                <span class="button-container" v-if="!node.isLeaf">
+                  <button @click.stop="setTreeVisible(node)" class="flex">
                     <img
                       src="~~/assets/images/filter.svg"
                       class="h-3 w-3 mr-2 cursor-pointer"
                       alt="unfold"
                     />
-                </button>
-                <template v-if="node.data.level !== 'model'">
-                  <button @click.stop="setIsolate(node)" class="flex">
-                    <ElIcon>
-                      <img
-                        v-if="node.data.isIsolate"
-                        src="~~/assets/images/isolated.png"
-                        class="h-3 w-3 mr-2 cursor-pointer"
-                        alt="isolated"
-                      />
-                      <img
-                        v-else
-                        src="~~/assets/images/unisolated.png"
-                        class="h-3 w-3 mr-2 cursor-pointer"
-                        alt="unisolated"
-                      />
-                    </ElIcon>
                   </button>
-                </template>
+                  <template v-if="node.data.level !== 'model'">
+                    <button @click.stop="setIsolate(node)" class="flex">
+                      <ElIcon>
+                        <img
+                          v-if="node.data.isIsolate"
+                          src="~~/assets/images/isolated.png"
+                          class="h-3 w-3 mr-2 cursor-pointer"
+                          alt="isolated"
+                        />
+                        <img
+                          v-else
+                          src="~~/assets/images/unisolated.png"
+                          class="h-3 w-3 mr-2 cursor-pointer"
+                          alt="unisolated"
+                        />
+                      </ElIcon>
+                    </button>
+                  </template>
+                </span>
               </span>
-            </span>
             </template>
           </ElTreeV2>
         </template>
@@ -75,13 +83,19 @@
 </template>
 
 <script lang="ts" setup>
-import {findNodeAll, listToTreeWithPushElementIdToChild, treeToList} from "~/lib/core/helpers/tree";
-import {useAppStore} from "~/lib/core/helpers/pinia";
-import type Node from "element-plus/es/components/tree/src/model/node";
-import {useFilterUtilities, useSelectionUtilities} from "~/lib/viewer/composables/ui";
-import {useInjectedViewerState} from "~/lib/viewer/composables/setup";
-import {getTemplateList} from "~/lib/auth/services/template";
-import {sample} from 'lodash-es'
+import {
+  eachTree,
+  findNodeAll,
+  findNode,
+  listToTreeWithPushElementIdToChild,
+  treeToList
+} from '~/lib/core/helpers/tree'
+import { useAppStore } from '~/lib/core/helpers/pinia'
+import type Node from 'element-plus/es/components/tree/src/model/node'
+import { useFilterUtilities, useSelectionUtilities } from '~/lib/viewer/composables/ui'
+import { useInjectedViewerState } from '~/lib/viewer/composables/setup'
+import { getTemplateList } from '~/lib/auth/services/template'
+import { isEmpty, sample } from 'lodash-es'
 
 const props: any = defineProps({
   data: {
@@ -93,21 +107,25 @@ const appStore = useAppStore()
 const route = useRoute()
 
 const {
-  viewer: {instance},
-  ui: {
-    treeData,
-    treeNodeDict,
-    revitData
-  },
+  viewer: { instance },
+  ui: { treeData, treeNodeDict, revitData }
 } = useInjectedViewerState()
 // debugger;
-const {setSelectionFromObjectIds} = useSelectionUtilities()
+const { setSelectionFromObjectIds } = useSelectionUtilities()
 
 const {
-  filters: {isolatedObjectIds, hiddenObjectIds}
+  filters: { isolatedObjectIds, hiddenObjectIds }
 } = useFilterUtilities()
 
-const randomColorList = ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399', '#303133', '#CDD0D6']
+const randomColorList = [
+  '#409EFF',
+  '#67C23A',
+  '#E6A23C',
+  '#F56C6C',
+  '#909399',
+  '#303133',
+  '#CDD0D6'
+]
 
 const treeRef = ref()
 
@@ -134,14 +152,20 @@ const select: any = ref({
 })
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-watch(() => props?.data.wbsName, (val) => {
-  treeRef.value?.filter(val)
-})
+watch(
+  () => props?.data.wbsName,
+  (val) => {
+    treeRef.value?.filter(val)
+  }
+)
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-watch(() => props?.data.isAddColor, (val: boolean) => {
-  handleIsAddColor(val)
-})
+watch(
+  () => props?.data.isAddColor,
+  (val: boolean) => {
+    handleIsAddColor(val)
+  }
+)
 
 const treeList = computed(() => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
@@ -158,28 +182,81 @@ const defaultCheckedKeys = computed(() => {
 
 const handleGetProjectIdsByElementIds = (elementIds: any) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return Object.values(appStore.elementList).filter((item: any) => elementIds.includes(item.label)).map((item: any) => item.objId)
+  return Object.values(appStore.elementList)
+    .filter((item: any) => elementIds.includes(item.label))
+    .map((item: any) => item.objId)
 }
 
 const handleGetNodeAllElementIds = (node: any) => {
-  const {isLeaf, key} = node
+  const { isLeaf, label } = node
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   const findAllElementItem = findNodeAll([node], (item: any) => item.data.elementId)
-  const elementIds = isLeaf ? [key] : findAllElementItem.reduce((acc, cur) => {
-    acc.push(...cur.data.elementId)
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return acc
-  }, [])
+  const elementIds = isLeaf
+    ? [label]
+    : findAllElementItem.reduce((acc, cur) => {
+        acc.push(...cur.data.elementId)
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        return acc
+      }, [])
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return elementIds
 }
+
 const handleColorChange = (node: any) => {
   const elementIds = handleGetNodeAllElementIds(node)
   const projectIds = handleGetProjectIdsByElementIds(elementIds)
   // instance.selection.changeOpacity(Object.keys(appStore.elementList), 1)
   instance.selection.setUserObjectColors([
-    {objectIds: projectIds, color: node.data.color, alpha: 1}
+    { objectIds: projectIds, color: node.data.color, alpha: 1 }
   ])
+}
+
+const handleSetObjectColorsByNode = (node: any) => {
+  const elementObjectMap: any = Object.values(appStore.elementList).reduce(
+    (acc: any, cur: any) => {
+      acc[cur.label] = cur.objId
+      return acc
+    },
+    {}
+  )
+  const treeLeafs = findNodeAll([node], (item: any) => item.isLeaf)
+  const projectIdColorMaps = treeLeafs.map((treeLeaf: any) => {
+    const {
+      data: { wbsName, color }
+    } = treeLeaf
+    const projectId = elementObjectMap[wbsName]
+    if (projectId) {
+      return {
+        projectId,
+        color
+      }
+    }
+  })
+  const userObjectColors = projectIdColorMaps.reduce((acc: any, cur: any) => {
+    if (isEmpty(acc)) {
+      acc.push({
+        objectIds: [cur.projectId],
+        color: cur.color,
+        opacity: 1
+      })
+    } else {
+      const findItem = acc.find((item: any) => item.color === cur.color)
+      if (findItem) {
+        findItem.objectIds.push(cur.projectId)
+      } else {
+        acc.push({
+          objectIds: [cur.projectId],
+          color: cur.color,
+          opacity: 1
+        })
+      }
+    }
+    return acc
+  }, [])
+  debugger
+  //instance.selection.resetColor()
+  instance.selection.clearChangedColorObj()
+  instance.selection.setUserObjectColors(userObjectColors)
 }
 
 const zoomElement = (node: Node) => {
@@ -204,7 +281,7 @@ const setTreeVisible = (node: Node) => {
 const setIsolate = (node: any) => {
   const elementIds = handleGetNodeAllElementIds(node)
   const projectIds = handleGetProjectIdsByElementIds(elementIds)
-  debugger;
+  debugger
   // eslint-disable-next-line prefer-const
   if (node.data.isIsolate) {
     isolatedObjectIds.value = []
@@ -231,36 +308,46 @@ const handleCurrentChange = (data: any, node: any) => {
 }
 
 const handleGetAllElements = () => {
-  const {data} = unref(tree)
+  const { data } = unref(tree)
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return findNodeAll(data,(treeItem)=> !treeItem.children)
+  return findNodeAll(data, (treeItem) => !treeItem.children)
 }
 
 const handleGetCheckedElementIds = (checkedKeys: any) => {
   const allElements = handleGetAllElements()
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return allElements.filter((allElementsItem: any) => checkedKeys.includes(allElementsItem.wbsCode)).reduce((acc: any, cur: any) => {
-    acc = acc.concat(cur.wbsName)
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return acc
-  }, [])
+  return allElements
+    .filter((allElementsItem: any) => checkedKeys.includes(allElementsItem.wbsCode))
+    .reduce((acc: any, cur: any) => {
+      acc = acc.concat(cur.wbsName)
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return acc
+    }, [])
 }
 
 const handleGetCheckedKeys = (node: any, checked: any) => {
-  const {checkedKeys} = checked
+  const { checkedKeys } = checked
 
   const checkedElementIds = handleGetCheckedElementIds(checkedKeys)
   const checkedProjectIds = handleGetProjectIdsByElementIds(checkedElementIds)
 
-  const hideObjetIds = Object.keys(appStore.elementList).filter((projectId: any) => !checkedProjectIds.includes(projectId))
+  const hideObjetIds = Object.keys(appStore.elementList).filter(
+    (projectId: any) => !checkedProjectIds.includes(projectId)
+  )
   hiddenObjectIds.value = hideObjetIds
 }
 
 const handleIsAddColor = (isAdd: boolean) => {
+  const { data } = unref(tree)
   if (isAdd) {
-    handleAddRandomColor(unref(tree).data)
+    const [{ wbsCode }] = data
+    handleAddRandomColor(data)
+    nextTick(() => {
+      handleSetObjectColorsByNode(treeRef.value?.getNode(wbsCode))
+    })
   } else {
-    handleDeleteRandomColor(unref(tree).data)
+    handleDeleteRandomColor(data)
+    instance.selection.resetColor()
   }
 }
 
@@ -280,12 +367,12 @@ const handleDeleteRandomColor = (data: any) => {
 }
 
 const handleAddRandomColor = (data: any) => {
-  data.forEach((treeItem: any) => {
-    if (treeItem.children) {
-      treeItem.color = sample(randomColorList)
-      handleAddRandomColor(treeItem.children)
+  eachTree(data, (current: any, parent: any) => {
+    if (Number(current.wbsLv) <= 1) {
+      current.color = sample(randomColorList)
+    } else {
+      current.color = parent.color
     }
-    treeItem.color = sample(randomColorList)
   })
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return data
@@ -294,7 +381,9 @@ const handleAddRandomColor = (data: any) => {
 const handleGetWbsTree = async () => {
   const wbsTree = await appStore.getWbsTree()
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  const {tree: data, unRelatedTree} = listToTreeWithPushElementIdToChild(wbsTree) as any
+  const { tree: data, unRelatedTree } = listToTreeWithPushElementIdToChild(
+    wbsTree
+  ) as any
   tree.value = {
     ...unref(tree),
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -303,23 +392,26 @@ const handleGetWbsTree = async () => {
   }
   await nextTick(() => {
     treeRef.value.setExpandedKeys(unref(defaultExpandKeys))
+    handleIsAddColor(props?.data.isAddColor)
   })
 }
 
 const handleTemplateChange = async () => {
-  const {templateId} = unref(tree)
-  appStore.templateId = templateId;
+  const { templateId } = unref(tree)
+  appStore.templateId = templateId
   //获取所有关联过的wbs
   await appStore.getAllElementWbs()
   await handleGetWbsTree()
 }
 
 const handleGetTemplate = async () => {
-  const {params: {modelId: branchId}} = route
-  const {success, data} = await getTemplateList({branchId})
+  const {
+    params: { modelId: branchId }
+  } = route
+  const { success, data } = await getTemplateList({ branchId })
   if (success) {
     const templateList = data.filter((item: any) => item.type === 'template')
-    const [{id: templateId, wbsGroup}] = templateList
+    const [{ id: templateId, wbsGroup }] = templateList
     if (!templateId) {
       ElMessage.error('请先创建模板')
       return false
@@ -332,7 +424,7 @@ const handleGetTemplate = async () => {
       ...unref(tree),
       templateId
     }
-    appStore.templateId = templateId;
+    appStore.templateId = templateId
     appStore.wbsGroup = wbsGroup
     //获取所有关联过的wbs
     await appStore.getAllElementWbs()
@@ -346,7 +438,6 @@ const handleGetTemplate = async () => {
 onMounted(() => {
   handleGetTemplate()
 })
-
 </script>
 
 <style scoped lang="scss">
