@@ -322,11 +322,11 @@ export const useAppStore = defineStore('SMART_LINKS', {
     }
   },
   actions: {
-    async getElementTree() {
+    async getElementTree(modelId: string) {
       //TODO: 这里可能有取出几个resourceID的情况, 之后考虑
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
-      const { data: commitId } = await this.getResourceId()
+      const { data: commitId } = await this.getResourceId(modelId)
       const elementId = await this.getAllElementId()
       const params = {
         commitId,
@@ -382,7 +382,7 @@ export const useAppStore = defineStore('SMART_LINKS', {
     async getResourceId(modelId = '') {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       return await fetchService.get('/sp/library/searchResouceId.do', {
-        branchId: this.modelId || modelId
+        branchId: modelId || this.modelId
       })
     },
     async getWbsById(id: any) {

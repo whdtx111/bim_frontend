@@ -428,7 +428,7 @@ const handleGetTemplate = async () => {
     appStore.wbsGroup = wbsGroup
     //获取所有关联过的wbs
     await appStore.getAllElementWbs()
-    await appStore.getElementTree()
+    await appStore.getElementTree('')
     //得到 wbsCode 给树默认展开第一级
     await appStore.getWbsById(wbsGroup)
     await handleGetWbsTree()
