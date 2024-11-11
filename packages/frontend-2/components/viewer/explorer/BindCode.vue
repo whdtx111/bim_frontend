@@ -213,12 +213,8 @@ const route = useRoute()
 const elementsTable = ref()
 const streamId = computed(() => (route.params.id || '') as string)
 const branchId = computed(() => {
-  const id = route.params.modelId
-  if (id.includes('@')) {
-    return (id as string).split('@')[0]
-  } else {
-    return id
-  }
+  const matchModel = resourceItems.value[0]?.modelId
+  return matchModel
 })
 const visible = ref<boolean>(false)
 const activeTab = ref<'1' | '2'>('1')
@@ -307,6 +303,7 @@ const {
     response: { resourceItems, project }
   }
 } = useInjectedViewerState()
+
 const getSelectedElementIds = () =>
   elementsTable.value?.getSelectionRows().map((item) => item.elementId)
 watch(modelTreeKeyword, (val) => {
@@ -461,8 +458,6 @@ watch(
 
 const getComponentsTree = async () => {
   const modelData = await store.getElementTree()
-  console.log(modelData)
-
   modelTreeData.value = modelData
 }
 const getSelectedComponents = () => {
@@ -496,7 +491,6 @@ const loadCodeList = async () => {
 const open = () => {
   visible.value = true
   const selectedElements = getAllSelectedElements()
-  console.log(selectedElements)
   const selectedComponentsLen = selectedElements.length
   if (selectedComponentsLen > 0) {
     tabDisabled.value = true
@@ -586,7 +580,6 @@ const bindRandomCode = async () => {
         encodingId: randomCodeId.value
       }
     })
-    console.log(data)
 
     const res = await configElementsParameters(data)
     if (res) {
@@ -604,7 +597,6 @@ const bindRandomCode = async () => {
   }
 }
 onMounted(() => {
-  console.log('mounted')
   loadCodeList()
   getComponentsTree()
 })
