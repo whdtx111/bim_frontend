@@ -371,6 +371,12 @@ const bindEncodingElement = async () => {
       code: singleCode.value
     }
     const res = await addEncodingElement(params)
+    if (res) {
+      ElMessage({
+        type: 'success',
+        message: '绑定成功'
+      })
+    }
   }
 }
 
@@ -421,6 +427,13 @@ const getSingleElementCode = async () => {
       const { code } = res
       if (code) {
         singleCode.value = code
+        const parentNodes: Array<any> = []
+        findParent(codeTreeData.value, { id: code }, parentNodes, { value: 'code' })
+        codeTreeRef.value?.setExpandedKeys(parentNodes.map((item) => item.code))
+        nextTick(() => {
+          codeTreeRef.value?.scrollToNode(code, 'center')
+          codeTreeRef.value?.setCurrentKey(code)
+        })
       }
     } else {
       clearSingleCodeId()
@@ -577,6 +590,10 @@ const bindRandomCode = async () => {
 
     const res = await configElementsParameters(data)
     if (res) {
+      ElMessage({
+        type: 'success',
+        message: '赋码成功'
+      })
       loadSelectedElementParameters()
     }
   } else {
