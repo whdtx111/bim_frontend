@@ -62,11 +62,18 @@
                     type="primary"
                     link
                     size="default"
-                    @click="setFilterObjectColor(collectionItem)"
+                    @click="setFilterObjectColor(collectionItem, collectionIndex)"
                   >
                     <img
+                      v-if="collectionIndex !== changeColorIndex"
                       style="width: 17px"
                       src="~~/assets/images/model/adjustment_normal.svg"
+                      alt="Projection"
+                    />
+                    <img
+                      v-if="collectionIndex === changeColorIndex"
+                      style="width: 17px"
+                      src="~~/assets/images/model/adjustment_selected.svg"
                       alt="Projection"
                     />
                   </ElButton>
@@ -456,15 +463,25 @@ const updateCollection = () => {
   })
 }
 
+const changeColorIndex = ref(-1)
+
 //把elementIds转换成objectIds 再着色
-const setFilterObjectColor = (collectionItem: any) => {
+const setFilterObjectColor = (collectionItem: any, collectionIndex: number) => {
   //   instance.selection.resetColor()
   //   instance.selection.removeSelection()
+  if (changeColorIndex.value === collectionIndex) {
+    changeColorIndex.value = -1
+    instance.selection.resetColor()
+    return
+  } else {
+    instance.selection.resetColor()
+    instance.selection.removeSelection()
+    changeColorIndex.value = collectionIndex
+  }
 
   const objectId = collectionItem.elementIds.map((item: any) => {
     return revitData.value.revitId2Id[item]
   })
-  console.log(collectionItem.color)
   const result = hexToAlpha(collectionItem.color)
 
   const groups = [{ objectIds: objectId, color: result.color, alpha: result.opacity }]

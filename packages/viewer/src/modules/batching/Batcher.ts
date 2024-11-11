@@ -49,6 +49,8 @@ export default class Batcher {
 
     const instanceGroups = renderTree.getInstances()
     const instancedBatches: { [id: string]: Array<string> } = {}
+    console.log(instanceGroups)
+    console.log(instancedBatches)
 
     const pause = new AsyncPause()
     const startInstancedGathering = performance.now()
@@ -59,6 +61,7 @@ export default class Batcher {
       }
 
       let instancedNodes = worldTree.findId(g)
+
       instancedNodes = instancedNodes.filter((node: TreeNode) => {
         return (
           node.model.renderView &&

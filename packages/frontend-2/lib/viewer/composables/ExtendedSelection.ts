@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2024-10-28 09:48:28
+ * @lastTime : 2024-11-11 14:38:34
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
@@ -35,8 +35,7 @@ export class ExtendedSelection extends SelectionExtension {
   private transformControls: TransformControls = null
   private isOpenDummyAnchor = false
 
-  protected transformChangeObjList: any[] = []
-  private selectBoxUnion: Box3 = null
+  public transformChangeObjList: any[] = []
   // box功能改版
   private objClones = new Map()
   private rvsLines = new Map()
@@ -65,7 +64,23 @@ export class ExtendedSelection extends SelectionExtension {
 
   public resetAllObject() {
     this.transformChangeObjList.forEach((item) => {
-      item.batchObject.transformTRS(new Vector3(), undefined, undefined, undefined)
+      const nodes = this.viewer.getWorldTree().findId(item.objectId)
+      nodes.forEach((node) => {
+        const rvsNodes = this.viewer
+          .getWorldTree()
+          .getRenderTree()
+          .getRenderViewNodesForNode(node, node)
+          .map((rvNode) => rvNode.model.renderView)
+        rvsNodes.forEach((rvs) => {
+          const batchObject = this.viewer.getRenderer().getObject(rvs)
+          batchObject.transformTRS(new Vector3(), undefined, undefined, undefined)
+          this.transformChangeObjList.push({
+            batchObject,
+            objectId: node.model.id,
+            groupId: node.model.id
+          })
+        })
+      })
     })
     this.clearSelection()
     this.transformControls.detach()
@@ -104,7 +119,6 @@ export class ExtendedSelection extends SelectionExtension {
         groupId: item.groupId
       })
     })
-    const batchs = this.viewer.getRenderer().batcher.getBatches()
     return _res
   }
 
@@ -118,7 +132,6 @@ export class ExtendedSelection extends SelectionExtension {
       const nodes = this.viewer.getWorldTree().findId(item.objectId)
 
       nodes.forEach((node) => {
-        const isParent = this.containsObjectid(node, item.groupId)
         const rvsNodes = this.viewer
           .getWorldTree()
           .getRenderTree()
@@ -135,7 +148,8 @@ export class ExtendedSelection extends SelectionExtension {
           this.transformChangeObjList.push({
             batchObject,
             objectId: node.model.id,
-            groupId: node.model.id
+            groupId: node.model.id,
+            rvs
           })
         })
       })
@@ -424,6 +438,7 @@ export class ExtendedSelection extends SelectionExtension {
 
     for (const k in this.selectionRvs) {
       const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
+
       this.selectedNodes.forEach((item, index) => {
         const _res = this.transformChangeObjList.find((_item) => {
           return _item.objectId === item.model.raw.id

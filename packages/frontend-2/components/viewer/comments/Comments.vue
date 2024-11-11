@@ -55,6 +55,7 @@
         v-for="thread in commentThreads"
         :key="thread.id"
         :thread="thread"
+        :screen-shot="screenShot(thread.id)"
       />
       <div v-if="commentThreads.length === 0">
         <ProjectPageLatestItemsCommentsIntroCard
@@ -83,6 +84,8 @@ import {
   useInjectedViewerRequestedResources
 } from '~~/lib/viewer/composables/setup'
 import { useMixpanel } from '~~/lib/core/composables/mp'
+import { FetchService } from '~~/lib/server/fetch/service'
+const fetchService = new FetchService()
 
 defineEmits(['close'])
 
@@ -125,7 +128,31 @@ const {
   }
 } = useInjectedViewerInterfaceState()
 
-console.log(commentThreads)
+console.log(commentThreads.value)
+
+const screenShots = ref([])
+const getScreenShow = () => {
+  const ids = commentThreads.value.map((item) => {
+    return item.id
+  })
+  fetchService.get('/sp/objsnapshot/getComment.do', { id: ids }).then((res: any) => {
+    if (res.code === 200) {
+      screenShots.value = res.data
+    } else {
+      ElMessage({
+        type: 'error',
+        message: res.msg
+      })
+    }
+  })
+}
+getScreenShow()
+
+const screenShot = (id: string) => {
+  return screenShots.value.find((item: any) => {
+    return item.id === id
+  })
+}
 
 const showVisibilityOptions = ref(false)
 

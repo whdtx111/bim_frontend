@@ -72,7 +72,6 @@ const onSubmit = async () => {
   if (!commentValue.value || loading.value) return
 
   const content = convertCommentEditorValueToInput(commentValue.value)
-  console.log(content)
 
   if (!isValidCommentContentInput(content)) return
 
@@ -81,7 +80,6 @@ const onSubmit = async () => {
     content,
     threadId: threadId.value
   })
-  console.log(res)
 
   updateIsTyping(false)
 

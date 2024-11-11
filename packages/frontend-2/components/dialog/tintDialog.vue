@@ -104,7 +104,7 @@ const closeDialog = () => {
 }
 
 // 提交后台
-const setSnapshotDetail = async (formData: TFormData) => {
+const setSnapshotDetail = (formData: TFormData) => {
   const { name } = formData
   const getChangedColorObj = instance.selection.getChangedColorObj()
   const getResetObject = instance.selection.getResetObject()

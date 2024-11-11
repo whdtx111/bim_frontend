@@ -1,50 +1,98 @@
 <template>
   <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
   <div
-    :class="`py-2 my-2 px-2 flex flex-col space-y-1 bg-foundation border-l-4 hover:shadow-lg hover:bg-primary-muted rounded transition cursor-pointer
+    :class="`py-2 my-2 px-2 flex flex-row space-y-1 bg-foundation border-l-4 hover:shadow-lg hover:bg-primary-muted rounded transition cursor-pointer
       ${isOpenInViewer ? 'border-primary' : 'border-transparent'}
     `"
     @click="open(thread.id)"
   >
-    <div class="flex justify-between items-center">
-      <UserAvatarGroup :users="threadAuthors" />
-      <FormButton
-        v-tippy="thread.archived ? '撤回' : '已处理'"
-        size="sm"
-        :icon-left="thread.archived ? CheckCircleIcon : CheckCircleIconOutlined"
-        text
-        hide-text
-        :disabled="!canArchiveOrUnarchive"
-        :color="thread.archived ? 'default' : 'default'"
-        @click.stop="toggleCommentResolvedStatus()"
-      ></FormButton>
-    </div>
-    <div class="flex items-center space-x-1">
-      <span class="grow truncate text-sm font-medium text-foreground-2">
-        {{ thread.author.name }}
-        <span v-if="threadAuthors.length !== 1">
-          & {{ thread.replyAuthors.totalCount }} others
+    <div style="width: 40%">
+      <div style="width: 106px; height: 80px; position: relative">
+        <img
+          class="w-full"
+          style="
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+          "
+          :src="screenShot.url"
+          alt=""
+        />
+      </div>
+      <div class="flex items-center space-x-1">
+        <span class="grow truncate text-sm font-medium text-foreground-2">
+          {{ thread.author.name }}
+          <span v-if="threadAuthors.length !== 1">
+            & {{ thread.replyAuthors.totalCount }} others
+          </span>
         </span>
-      </span>
-    </div>
-    <div class="truncate text-sm mb-1">
-      {{ thread.rawText }}
+      </div>
     </div>
     <div
-      :class="`text-xs font-bold flex items-center space-x-2 ${
-        thread.replies.totalCount > 0 ? 'text-primary' : 'text-foreground-2'
-      } mb-1`"
+      style="width: 60%; padding-left: 16px"
+      class="flex flex-col justify-center items-start w-full"
     >
-      <span v-if="!isThreadResourceLoaded" v-tippy="'谈话开始于一个不同的版本。'">
-        <ExclamationCircleIcon class="w-4 h-4" />
-      </span>
-      <span>
-        {{ thread.replies.totalCount }}
-        {{ thread.replies.totalCount === 1 ? '回复' : '回答' }}
-      </span>
-      <span class="text-foreground-2 text-xs">
-        {{ formattedDate }}
-      </span>
+      <div class="flex justify-between items-center w-full">
+        <!-- <UserAvatarGroup :users="threadAuthors" /> -->
+        <div class="flex flex-row justify-between items-center">
+          <div
+            class=""
+            style="
+              background-color: #f2f4f7;
+              font-size: 12px;
+              padding: 2px 6px;
+              border-radius: 4px;
+            "
+          >
+            #1
+          </div>
+          <div
+            class=""
+            style="
+              background-color: rgba(255, 125, 0, 0.1);
+              font-size: 12px;
+              padding: 2px 6px;
+              border-radius: 4px;
+              color: rgba(255, 125, 0, 1);
+              margin-left: 4px;
+            "
+          >
+            待处理
+          </div>
+        </div>
+        <FormButton
+          v-tippy="thread.archived ? '撤回' : '已处理'"
+          size="sm"
+          :icon-left="thread.archived ? CheckCircleIcon : CheckCircleIconOutlined"
+          text
+          hide-text
+          :disabled="!canArchiveOrUnarchive"
+          :color="thread.archived ? 'default' : 'default'"
+          @click.stop="toggleCommentResolvedStatus()"
+          style="margin-right: -10px"
+        ></FormButton>
+      </div>
+
+      <div class="truncate text-sm mb-1" style="height: 42px; margin: 6px 0">
+        {{ thread.rawText }}
+      </div>
+      <div
+        :class="`w-full  text-xs font-bold flex flex-row items-center justify-end space-x-2 w-full  ${
+          thread.replies.totalCount > 0 ? 'text-primary' : 'text-foreground-2'
+        } mb-1`"
+      >
+        <span v-if="!isThreadResourceLoaded" v-tippy="'谈话开始于一个不同的版本。'">
+          <ExclamationCircleIcon class="w-4 h-4" />
+        </span>
+        <span>
+          {{ thread.replies.totalCount }}
+          {{ thread.replies.totalCount === 1 ? '回复' : '回答' }}
+        </span>
+        <span class="text-foreground-2 text-xs">
+          {{ formattedDate }}
+        </span>
+      </div>
     </div>
   </div>
 </template>
@@ -69,6 +117,7 @@ import { useThreadUtilities } from '~~/lib/viewer/composables/ui'
 
 const props = defineProps<{
   thread: LoadedCommentThread
+  screenShot: any
 }>()
 
 const { resourceItems } = useInjectedViewerLoadedResources()

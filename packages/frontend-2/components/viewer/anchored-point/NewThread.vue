@@ -84,6 +84,7 @@ import {
 } from '~~/lib/viewer/helpers/comments'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { useThreadUtilities } from '~~/lib/viewer/composables/ui'
+import html2canvas from 'html2canvas'
 
 const tourStage = useTourStageState()
 const emit = defineEmits<{
@@ -121,6 +122,65 @@ const onThreadClick = () => {
   })
 }
 
+const imgUrl = ref()
+const getScreenShot = (id: string) => {
+  const element = document.querySelector('#renderer') as HTMLElement
+  html2canvas(element, {
+    allowTaint: true,
+    useCORS: true,
+    scrollY: 0,
+    scrollX: 0,
+    height: element.clientHeight,
+    width: element.clientWidth
+  }).then((itsCanvas) => {
+    imgUrl.value = base64ToFile(downloadQRImg(itsCanvas))
+    upLoadScreenShot(id)
+  })
+}
+const base64ToFile = (base64: any) => {
+  const byteCharacters = atob(base64.split(',')[1])
+  const byteArrays = []
+  for (let i = 0; i < byteCharacters.length; i++) {
+    byteArrays.push(byteCharacters.charCodeAt(i))
+  }
+  const blob = new Blob([new Uint8Array(byteArrays)], { type: 'image/jpeg' })
+  const file = new File([blob], '三维场景快照', { type: blob.type })
+  console.log(file)
+  return file
+}
+const downloadQRImg = (canvas: any) => {
+  /** 新Image对象，可以理解为DOM */
+  const image = new Image()
+  /** 解决跨域 Canvas 污染问题 */
+  image.setAttribute('crossOrigin', 'anonymous')
+  /** canvas.toDataURL 返回的是一串Base64编码的URL,指定格式 PNG */
+  const imgUrl = canvas.toDataURL('image/png')
+  image.src = imgUrl
+  return imgUrl
+}
+
+const upLoadScreenShot = (id: string) => {
+  const formData = new FormData()
+  formData.append('file', imgUrl.value)
+  formData.append('id', id)
+  fetch('/wbe/sp/objsnapshot/uploadComment.do', {
+    method: 'POST',
+    body: formData
+  }).then((res: any) => {
+    if (res.ok === true) {
+      ElMessage({
+        type: 'success',
+        message: '快照保存成功'
+      })
+    } else {
+      ElMessage({
+        message: res.msg || '快照保存失败',
+        type: 'warning'
+      })
+    }
+  })
+}
+
 // NOTE: will be used later, keep
 // const submitEmoji = (emoji: string) =>
 //   onSubmit({ doc: RichTextEditor.convertBasicStringToDocument(emoji) })
@@ -136,11 +196,12 @@ const onSubmit = (comment?: CommentEditorValue) => {
   isPostingNewThread.value = true
   pauseAutomaticUpdates.value = true
   updateIsTyping(true) // so that user shows up as typing until the new bubble appears
-  createThread(content)
+  const res = createThread(content)
     .then(async (newThread) => {
       const threadId = newThread?.id
       if (!threadId) return
-
+      console.log(threadId)
+      getScreenShot(threadId)
       // switch to new thread
       await open(threadId)
     })

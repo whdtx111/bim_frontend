@@ -158,7 +158,8 @@ export class BoxSelection extends Extension {
         },
         /** This is the callback from the TAS box leaf nodes */
         intersectTASRange: (batchObject: BatchObject) => {
-          const objectBox = batchObject.aabb
+          const objectBox = new Box3()
+          objectBox.union(batchObject.aabb)
           const ndcBox = this.worldBoxToNDC(objectBox, clipMatrix)
           /** We consider an object selected only it's NDC AABB is contained in the selection box */
           //   if (selectionBox.intersectsBox(ndcBox))
