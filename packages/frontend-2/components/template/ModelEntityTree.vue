@@ -378,7 +378,7 @@ const handleWbsChange = () => {
 }
 
 const getComponentsTree = async () => {
-  leftTreeData.value = (await store.getElementTree()) as never
+  leftTreeData.value = (await store.getElementTree('')) as never
 }
 const getWbsTree = async () => {
   const wbsTree = await store.getWbsTree()
