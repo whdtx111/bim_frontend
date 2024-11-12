@@ -382,7 +382,7 @@ export const useAppStore = defineStore('SMART_LINKS', {
     async getResourceId(modelId = '') {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       return await fetchService.get('/sp/library/searchResouceId.do', {
-        branchId: modelId || this.modelId
+        branchId: modelId || useRoute().params.modelId
       })
     },
     async getWbsById(id: any) {
@@ -410,6 +410,21 @@ export const useAppStore = defineStore('SMART_LINKS', {
       this.wbsTree = treeList
       return treeList
     },
+    async getAIMatch() {
+      const {
+        params: { id: streamId, modelId }
+      } = useRoute()
+
+      const { data: commitId } = await this.getResourceId(modelId as string)
+      const data = (await fetchService.get('/ai/smart_link/map_data', {
+        wbsId: this.wbsGroup,
+        streamId,
+        commitId,
+        branchId: useRoute().params.modelId,
+        tempId: this.templateId
+      })) as any
+      debugger
+    },
     async getWbsLvByWbsId() {
       const { success, data } = (await fetchService.get(
         '/sp/backend/getWbsLvByWbsId.do',
@@ -436,7 +451,7 @@ export const useAppStore = defineStore('SMART_LINKS', {
     },
     async getAllElementWbs() {
       const result = await fetchService.get('/sp/library/getAllElementWbs.do', {
-        branchId: this.modelId,
+        branchId: useRoute().params.modelId,
         tempId: this.templateId
       })
       this.wbsAllRelated = result?.data ?? []
