@@ -220,18 +220,21 @@ const handleSetObjectColorsByNode = (node: any) => {
     {}
   )
   const treeLeafs = findNodeAll([node], (item: any) => item.isLeaf)
-  const projectIdColorMaps = treeLeafs.map((treeLeaf: any) => {
-    const {
-      data: { wbsName, color }
-    } = treeLeaf
-    const projectId = elementObjectMap[wbsName]
-    if (projectId) {
-      return {
-        projectId,
-        color
+  const elementIds = Object.keys(elementObjectMap)
+  const projectIdColorMaps = treeLeafs
+    .filter((treeLeaf: any) => elementIds.includes(treeLeaf.data.wbsName))
+    .map((treeLeaf: any) => {
+      const {
+        data: { wbsName, color }
+      } = treeLeaf
+      const projectId = elementObjectMap[wbsName]
+      if (projectId) {
+        return {
+          projectId,
+          color
+        }
       }
-    }
-  })
+    })
   const userObjectColors = projectIdColorMaps.reduce((acc: any, cur: any) => {
     if (isEmpty(acc)) {
       acc.push({

@@ -22,13 +22,15 @@ function getHeaders() {
 function getUrl(url: string) {
   if (!urlHasPrefix(url)) {
     const {
-      public: { SMARTLINK_API_JAVA, SMARTLINK_API_BFF }
+      public: { SMARTLINK_API_JAVA, SMARTLINK_API_BFF, SMARTLINK_API_AI }
     } = useRuntimeConfig()
     if (url.startsWith('/bff')) {
       url = SMARTLINK_API_BFF + url
       // url = 'http://localhost:9000' + url
     } else {
-      url = SMARTLINK_API_JAVA + url
+      if (!url.startsWith('/ai')) {
+        url = SMARTLINK_API_JAVA + url
+      }
     }
 
     // 超

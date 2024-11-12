@@ -298,6 +298,10 @@ const topNodeNames = computed(() => {
   const checkedNodes = (
     modelTreeRef.value || dividerModelTreeRef.value
   )?.getCheckedNodes()
+  /*const halfCheckedNodes = (
+    modelTreeRef.value || dividerModelTreeRef.value
+  )?.getHalfCheckedNodes()
+  debugger*/
   return (
     checkedNodes
       ?.filter((item: any) => item.parentId === '0')
@@ -394,9 +398,14 @@ const handleExpandTree = () => {
   }
 }
 
+const handleGetAIMatch = async () => {
+  await store.getAIMatch()
+}
+
 const getList = async () => {
   await getComponentsTree()
   await getWbsTree()
+  await handleGetAIMatch()
   handleExpandTree()
 }
 
