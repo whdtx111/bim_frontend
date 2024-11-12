@@ -54,7 +54,7 @@
               >
                 <MainProjectCard
                   type="wbs"
-                  v-for="item in wbsArr"
+                  v-for="item in wbsSmartLinkArr"
                   :key="item.id"
                   style="margin-bottom: 8px"
                   :data="item"
@@ -79,7 +79,7 @@
               >
                 <MainProjectCard
                   type="code"
-                  v-for="item in codeArr"
+                  v-for="item in codeSmartLinkArr"
                   :key="item.id"
                   style="margin-bottom: 8px"
                   :data="item"
@@ -383,15 +383,18 @@ const search = ref<string>('')
 const commonName = ref<string>('first')
 const priviteName = ref<string>('first')
 const ebsArr = ref<Array<EbsItem>>([])
+const ebsSmartLinkArr = ref<Array<EbsItem>>([])
 const wbsArr = ref<Array<WbsItem>>([])
+const wbsSmartLinkArr = ref<Array<WbsItem>>([])
 const codeArr = ref<Array<ClassifyCode>>([])
+const codeSmartLinkArr = ref<Array<ClassifyCode>>([])
 const cardArr = computed(() => {
   if (commonName.value === 'first') {
-    return ebsArr.value
+    return ebsSmartLinkArr.value
   } else if (commonName.value === 'second') {
-    return wbsArr.value
+    return wbsSmartLinkArr.value
   } else if (commonName.value === 'third') {
-    return codeArr.value
+    return codeSmartLinkArr.value
   }
 })
 
@@ -400,14 +403,16 @@ const loadEbs = async () => {
     ebsName: '',
     ebsCode: '',
     type: '',
-    source: '',
+    source: 'user',
     ebsStatus: '',
     auth: '',
     pageSize: 20,
     currentPage: 1
   }
-  const res = await getEbsList(params)
-  ebsArr.value = res.pageEbs
+  const res1 = await getEbsList(params)
+  const res2 = await getEbsList({ ...params, source: 'SMARTLINK' })
+  ebsArr.value = res1.pageEbs
+  ebsSmartLinkArr.value = res2.pageEbs
 }
 
 const loadWbs = async () => {
@@ -415,27 +420,31 @@ const loadWbs = async () => {
     wbsName: '',
     wbsCode: '',
     type: '',
-    source: '',
+    source: 'user',
     wbsStatus: '',
     auth: '',
     pageSize: 20,
     currentPage: 1
   }
-  const res = await getWbsList(params)
-  wbsArr.value = res.pageWbs
+  const res1 = await getWbsList(params)
+  const res2 = await getWbsList({ ...params, source: 'SMARTLINK' })
+  wbsArr.value = res1.pageWbs
+  wbsSmartLinkArr.value = res2.pageWbs
 }
 
 const loadCode = async () => {
   const params = {
     source: '',
-    status: '',
+    status: 'user',
     auth: '',
     name: '',
     pageSize: 20,
     currentPage: 1
   }
-  const res = await getClassifyCodeList(params)
-  codeArr.value = res.page
+  const res1 = await getClassifyCodeList(params)
+  const res2 = await getClassifyCodeList({ ...params, source: 'SMARTLINK' })
+  codeArr.value = res1.page
+  codeSmartLinkArr.value = res2.page
 }
 
 onMounted(() => {

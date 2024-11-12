@@ -50,13 +50,15 @@
     </div>
     <div class="body">
       <div class="operation" v-if="editMode">
-        <ElButton @click="addItem" icon="CirclePlus" size="default" link>新增</ElButton>
+        <ElButton @click="addItem" icon="CirclePlus" size="default" type="text">
+          新增
+        </ElButton>
         <ElButton
           @click="addChildrenItem"
           icon="CirclePlus"
           size="default"
           :disabled="!currentRow || !currentRow.id"
-          link
+          type="text"
         >
           下级新增
         </ElButton>
