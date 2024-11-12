@@ -1097,5 +1097,13 @@ onMounted(() => {
       }
     }
   }
+  :deep() {
+    .el-drawer {
+      height: calc(100vh - 190px);
+      position: fixed;
+      top: 174px;
+      right: 20px;
+    }
+  }
 }
 </style>

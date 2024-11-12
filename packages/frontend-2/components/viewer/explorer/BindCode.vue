@@ -602,7 +602,6 @@ onMounted(() => {
 })
 
 defineExpose({ open, visible })
-const assignCode = () => {}
 </script>
 <style scoped lang="scss">
 .random-content,
