@@ -78,7 +78,7 @@ const handleSavePropertyRelated = async (wbsCode: string) => {
   const { success } = (await fetchService.post('/sp/library/link.do', params)) as any
   if (success) {
     ElMessage.success('保存成功')
-    // await handleSyncRevit({ wbsCode: wbsCode || unref(data).wbsCode })
+    await handleSyncRevit({ wbsCode: wbsCode || unref(data).wbsCode })
     return true
   } else {
     return false
@@ -409,7 +409,6 @@ const handleSyncRevit = async ({ wbsCode }: any) => {
 }
 
 const handleSyncRevitUpdate = async ({ header, tableData, columns }: any) => {
-  debugger
   const detail: any = []
   columns.forEach((column: any) => {
     if (header[column.prop]) {
@@ -421,20 +420,23 @@ const handleSyncRevitUpdate = async ({ header, tableData, columns }: any) => {
   })
   const { data: commitId } = await appStore.getResourceId()
   const modifyUser = unref(activeUser).name
-  const params = {
-    branchId: appStore.modelId,
-    streamId: appStore.projectId,
-    commitId,
-    elementId,
-    type,
-    category,
-    modifyUser,
-    isfinished: 0,
-    detail,
-    objId
-  }
+  const params = tableData.map((tableDataItem: any) => {
+    const { elementId, type, category, objId } = tableDataItem
+    return {
+      branchId: appStore.modelId,
+      streamId: appStore.projectId,
+      commitId,
+      elementId,
+      type,
+      category,
+      modifyUser,
+      isfinished: 0,
+      detail,
+      objId
+    }
+  })
   debugger
-  const { success } = await fetchService.post('/sp/revit/uploadRevitAll.do', params)
+  const { success } = await fetchService.post('/sp/revit/uploadRevitAlls.do', params)
 }
 
 onMounted(() => {})
