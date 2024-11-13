@@ -153,7 +153,7 @@ export default defineNuxtConfig({
           ws: true, // 如果需要代理 WebSockets
           rewrite: (path) => path.replace(/^\/onlyoffice/, '')
         },
-        '/ai': {
+        '/ai/smart_link/map_data': {
           target: SMARTLINK_API_AI,
           changeOrigin: true,
           secure: false,
