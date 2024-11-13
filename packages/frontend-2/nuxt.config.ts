@@ -156,8 +156,8 @@ export default defineNuxtConfig({
         '/ai/smart_link/map_data': {
           target: SMARTLINK_API_AI,
           changeOrigin: true,
-          secure: false,
-          rewrite: (path) => path.replace(/^\/ai/, '')
+          rewrite: (path) =>
+            path.replace(/^\/ai\/smart_link\/map_data/, '/smart_link/map_data/')
         }
         // 可以添加更多的代理规则
       },
