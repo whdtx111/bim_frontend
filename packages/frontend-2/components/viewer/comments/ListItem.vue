@@ -9,6 +9,7 @@
     <div style="width: 40%">
       <div style="width: 106px; height: 80px; position: relative">
         <img
+          v-if="screenShot.url"
           class="w-full"
           style="
             position: absolute;

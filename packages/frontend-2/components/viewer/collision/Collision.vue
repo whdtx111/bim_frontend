@@ -148,9 +148,10 @@ const materialData = {
   metalness: 0,
   vertexColors: false
 }
+//打开碰撞检测面板  设置默认材质
 for (const meshnode of meshNodes) {
   const rvs: NodeRenderView[] = renderTree.getRenderViewsForNode(meshnode)
-  id_rvs_collidee.set(meshnode.model.id, rvs)
+  if (!meshnode.model.id.includes('~')) id_rvs_collidee.set(meshnode.model.id, rvs)
   for (const rv of rvs) {
     const material = render.getMaterial(rv)
     id_Material.set(rv.batchId, material)
@@ -175,6 +176,7 @@ const calculateTableHeight = () => {
   tableHeight.value = `${Math.max(availableHeight, 100)}px` // 确保最小高度为100px
 }
 
+//键值对 category对应objectids
 const name_objid = new Map()
 
 worldTree.walk((node: TreeNode) => {
@@ -244,6 +246,8 @@ const getCollision = () => {
   materialData.opacity = 0.2
   render.setMaterial(typeSelectedRvs, materialData)
   instance.requestRender()
+  console.log(id_rvs_target, id_rvs_collidee)
+
   boxCheck(id_rvs_target, id_rvs_collidee)
 }
 
@@ -312,27 +316,28 @@ const boxCheck = (
       tableData.value.push(obj)
     }
   }
+
+  // id匹配类型模式
+  //   for (const rvs of t_Collided) {
+  //     for (const [name, objids] of name_objid) {
+  //       for (const rvid of objids) {
+  //         if (rvs._renderData.id === rvid) {
+  //           const obj = {
+  //             tid: rvs._renderData.id,
+  //             cid: name
+  //           }
+  //           tableData.value.push(obj)
+  //         }
+  //       }
+  //     }
+  //   }
+
   if (tableData.value.length === 0) {
     ElMessage({
       message: '当前没有发生碰撞冲突',
       type: 'warning'
     })
   }
-
-  // id匹配类型模式
-  // for (const rvs of t_Collided) {
-  //   for (const [name, objids] of name_objid) {
-  //     for (const rvid of objids) {
-  //       if (rvs._renderData.id === rvid) {
-  //         const obj = {
-  //           oid: rvs._renderData.id,
-  //           oname: name
-  //         }
-  //         tableData.value.push(obj)
-  //       }
-  //     }
-  //   }
-  // }
 }
 
 const tabClick = (tab: any) => {

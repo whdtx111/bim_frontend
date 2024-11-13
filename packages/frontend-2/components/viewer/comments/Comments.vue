@@ -149,9 +149,11 @@ const getScreenShow = () => {
 getScreenShow()
 
 const screenShot = (id: string) => {
-  return screenShots.value.find((item: any) => {
-    return item.id === id
-  })
+  return (
+    screenShots.value.find((item: any) => {
+      return item.id === id
+    }) ?? ''
+  )
 }
 
 const showVisibilityOptions = ref(false)
