@@ -49,7 +49,7 @@
       </div>
       <div class="auto">
         <ElTooltip content="通过构建编码和语义匹配关联">
-          <ElButton size="default" type="primary" class="w-full" disabled>
+          <ElButton size="default" type="primary" class="w-full" @click="handleAiMatch">
             <ElImage :src="ai" class="w-[24px]"></ElImage>
             <span class="ml-2">智能匹配关联</span>
           </ElButton>
@@ -109,7 +109,7 @@ import { FetchService } from '~~/lib/server/fetch/service'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 import ai from '~~/assets/images/ai.png'
 import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
-import { cloneDeep, omit } from 'lodash-es'
+import { cloneDeep, head, omit } from 'lodash-es'
 
 interface Tree {
   label: string
@@ -396,6 +396,101 @@ const handleExpandTree = () => {
     checkedLeaf.value = wbsCode
     handleExpandCurrent()
   }
+}
+
+const splitTreeByWbsCodes = (tree: any, wbsCodes: any) => {
+  debugger
+  // 辅助函数：检查节点是否为叶子节点
+  function isLeaf(node: any) {
+    return 'elementId' in node // 修改后的判断逻辑：只要包含elementId属性即可
+  }
+  function hasValidLeaf(node: any) {
+    if (isLeaf(node)) return true
+    if (!node.children || node.children.length === 0) return false
+    return node.children.some((child: any) => hasValidLeaf(child))
+  }
+
+  function clone(obj: any) {
+    return JSON.parse(JSON.stringify(obj))
+  }
+
+  function splitNode(node: any) {
+    if (!node.children || node.children.length === 0) {
+      if (wbsCodes.includes(node.wbsCode)) {
+        return {
+          included: node,
+          excluded: null
+        }
+      } else {
+        return {
+          included: null,
+          excluded: node
+        }
+      }
+    }
+
+    const includedChildren = []
+    const excludedChildren = []
+
+    node.children.forEach((child) => {
+      const splitResult = splitNode(child)
+      if (splitResult.included && hasValidLeaf(splitResult.included)) {
+        includedChildren.push(splitResult.included)
+      }
+      if (splitResult.excluded && hasValidLeaf(splitResult.excluded)) {
+        excludedChildren.push(splitResult.excluded)
+      }
+    })
+
+    let includedNode = null
+    if (includedChildren.length > 0) {
+      includedNode = clone(node)
+      includedNode.children = includedChildren
+    }
+
+    let excludedNode = null
+    if (excludedChildren.length > 0) {
+      excludedNode = clone(node)
+      excludedNode.children = excludedChildren
+    }
+
+    return {
+      included: includedNode,
+      excluded: excludedNode
+    }
+  }
+
+  const result = splitNode(tree)
+  return {
+    includedTree: result.included,
+    excludedTree: result.excluded
+  }
+}
+
+const handleAiMatch = async () => {
+  const typeNode = (modelTreeRef.value || dividerModelTreeRef.value)
+    .getCheckedNodes()
+    .filter((item: any) => item.level === 'elementId')
+  const checkedElementIds = typeNode.map((item: any) => item.label)
+  const matchWbsCodes = [
+    ...new Set(
+      store.aiMatchElementWbsList
+        .filter((item: any) => checkedElementIds.includes(item.elementId))
+        .reduce((acc: any, cur: any) => {
+          acc = acc.concat(cur.wbsCode)
+          return acc
+        }, [])
+    )
+  ]
+  const { includedTree = [], excludedTree = [] } = splitTreeByWbsCodes(
+    head(unref(rightTreeData)),
+    matchWbsCodes
+  )
+  dividerEntityTree.value = [
+    { title: '映射关系匹配', name: 'related', tree: includedTree },
+    { title: '无映射关系', name: 'unrelated', tree: excludedTree }
+  ]
+  debugger
 }
 
 const handleGetAIMatch = async () => {

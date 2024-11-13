@@ -28,7 +28,7 @@ function getUrl(url: string) {
       url = SMARTLINK_API_BFF + url
       // url = 'http://localhost:9000' + url
     } else {
-      if (!url.startsWith('/ai')) {
+      if (!url.startsWith('/api/ai')) {
         url = SMARTLINK_API_JAVA + url
       }
     }
