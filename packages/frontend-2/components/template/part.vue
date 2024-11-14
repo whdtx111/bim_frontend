@@ -3,10 +3,20 @@
     <div class="part-top">
       <div class="w-full flex flex-row justify-between items-center p-3">
         <span class="card-title">{{ wbsContext.nameCn + '列表' }}</span>
-        <span class="icon-text" @click="handlePart">
-          <i class="iconfont icon-plus-circle align-middle icon"></i>
-          <span class="text">新增</span>
-        </span>
+        <div>
+          <span class="icon-text mr-3" @click="handlePart">
+            <i class="iconfont icon-plus-circle align-middle icon"></i>
+            <span class="text">新增</span>
+          </span>
+          <span
+            class="icon-text"
+            :class="{ 'icon-disable': !wbsContext.partIsLeaf }"
+            @click="handleDeleteLeftWbs"
+          >
+            <i class="iconfont icon-shanchu align-middle icon"></i>
+            <span class="text">删除</span>
+          </span>
+        </div>
       </div>
       <el-scrollbar style="height: calc(100% - 54px)" class="p-2">
         <el-tree
@@ -184,6 +194,39 @@ const treeWalk = (arr: any) => {
   })
 
   return res
+}
+
+const handleDeleteLeftWbs = () => {
+  ElMessageBox.confirm('确定要删除该条记录吗?', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+    draggable: true,
+    buttonSize: 'default',
+    customClass: 'message-box'
+  }).then(async () => {
+    const { data: commitId } = await store.getResourceId(store.modelId as string)
+    const { id } = wbsContext.wbsTreeCurrent
+    const params = {
+      tempId: store.templateId,
+      id,
+      commitId,
+      wbsId: store.wbsGroup,
+      streamId: store.projectId,
+      branchId: store.modelId
+    }
+    const { success, msg } = (await fetchService.bodyPost(
+      '/sp/revit/deleteLibparameters.do',
+      params
+    )) as any
+    if (success) {
+      ElMessage.success('删除成功')
+      await handleGetLibParametersList()
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.error(msg)
+    }
+  })
 }
 
 const handleDelete = () => {

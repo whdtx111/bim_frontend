@@ -49,7 +49,13 @@
       </div>
       <div class="auto">
         <ElTooltip content="通过构建编码和语义匹配关联">
-          <ElButton size="default" type="primary" class="w-full" @click="handleAiMatch">
+          <ElButton
+            size="default"
+            type="primary"
+            class="w-full"
+            :disabled="aiDisabled"
+            @click="handleAiMatch"
+          >
             <ElImage :src="ai" class="w-[24px]"></ElImage>
             <span class="ml-2">智能匹配关联</span>
           </ElButton>
@@ -83,11 +89,12 @@
               @change="handleWbsChange"
             >
               <TemplateComponentDividerEntityTree
-                v-if="relatedWbsNode.length"
+                v-if="showDividerEntityTree"
                 ref="dividerEntityTreeRef"
                 :data="dividerEntityTree"
                 :checked-leaf="checkedLeaf"
                 @refresh-component-tree="getComponentsTree"
+                @reset="handleResetTree"
               />
               <TemplateComponentEntityTree
                 v-else
@@ -109,7 +116,7 @@ import { FetchService } from '~~/lib/server/fetch/service'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 import ai from '~~/assets/images/ai.png'
 import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
-import { cloneDeep, head, omit } from 'lodash-es'
+import { cloneDeep, omit } from 'lodash-es'
 
 interface Tree {
   label: string
@@ -139,14 +146,15 @@ const modelTreeRef = ref()
 const dividerEntityTreeRef = ref()
 const entityTreeRef = ref()
 
+const showDividerEntityTree = ref(false)
+
 const dividerModelTree: any = ref([
   { title: '映射关系匹配', name: 'related', tree: [] },
   { title: '无映射关系', name: 'unrelated', tree: [] }
 ])
 
 const dividerEntityTree: any = ref([
-  { title: '映射关系匹配', name: 'related', tree: [] },
-  { title: '无映射关系', name: 'unrelated', tree: [] }
+  { title: '映射关系匹配', name: 'related', tree: [] }
 ])
 
 const handleCheckChange = (...data: any) => {
@@ -158,6 +166,7 @@ const handleCheckChange = (...data: any) => {
 }
 
 const handleGetUnRelatedTree = (relatedWbsList: any) => {
+  debugger
   const [{ children: omitParentTreeData }] = cloneDeep(rightTreeData.value)
   const omitParentTreeList = store.wbsTree.filter((item: any) => item.wbsLv !== '0')
   let result = cloneDeep(omitParentTreeList)
@@ -204,19 +213,18 @@ const handleGetDividerEntityTree = () => {
     }, [])
     .filter((item: any) => item.wbsLv !== '0')
 
-  const unRelatedWbsList = handleGetUnRelatedTree(relatedWbsList)
-
   const unTreeLeafList = relatedWbsList.map((item: any) => {
-    delete item.children
-    return item
+    return omit(item, ['children'])
   })
-
   const relatedTree = listToTree(unTreeLeafList)
-  const unRelatedTree = listToTree(unRelatedWbsList)
   dividerEntityTree.value = [
-    { title: '映射关系匹配', name: 'related', tree: relatedTree },
-    { title: '无映射关系', name: 'unrelated', tree: unRelatedTree }
+    { title: '映射关系匹配', name: 'related', tree: relatedTree }
   ]
+  if (unTreeLeafList.length) {
+    showDividerEntityTree.value = true
+  } else {
+    showDividerEntityTree.value = false
+  }
 }
 
 // 将模型属性和实体关联
@@ -281,6 +289,7 @@ const handleUnRelation = () => {
 
 const projectId = computed(() => (route.params.id || '') as string)
 const modelId = computed(() => (route.params.modelId || '') as string)
+const aiDisabled = computed(() => store.aiMatchElementWbsList.length === 0)
 
 const checkedCategory = computed(() => {
   const checkedWbsCode = checkedLeaf.value
@@ -319,6 +328,25 @@ const relatedWbsNode = computed(() => {
       return wbsTreeItem
     }
   })
+})
+
+const aiMatchRelatedWbsNode = computed(() => {
+  const typeNode = (modelTreeRef.value || dividerModelTreeRef.value)
+    .getCheckedNodes()
+    .filter((item: any) => item.level === 'elementId')
+  const checkedElementIds = typeNode.map((item: any) => item.label)
+  const matchWbsCodes = [
+    ...new Set(
+      store.aiMatchElementWbsList
+        .filter((item: any) => checkedElementIds.includes(item.elementId))
+        .reduce((acc: any, cur: any) => {
+          acc = acc.concat(cur.wbsCode)
+          return acc
+        }, [])
+    )
+  ]
+  const omitParentTreeList = store.wbsTree.filter((item: any) => item.wbsLv !== '0')
+  return omitParentTreeList.filter((item: any) => matchWbsCodes.includes(item.wbsCode))
 })
 
 watch(subitemName, (query) => {
@@ -398,99 +426,41 @@ const handleExpandTree = () => {
   }
 }
 
-const splitTreeByWbsCodes = (tree: any, wbsCodes: any) => {
+const handleAiMatch = async () => {
   debugger
-  // 辅助函数：检查节点是否为叶子节点
-  function isLeaf(node: any) {
-    return 'elementId' in node // 修改后的判断逻辑：只要包含elementId属性即可
-  }
-  function hasValidLeaf(node: any) {
-    if (isLeaf(node)) return true
-    if (!node.children || node.children.length === 0) return false
-    return node.children.some((child: any) => hasValidLeaf(child))
-  }
+  const [{ children: omitParentTreeData }] = cloneDeep(rightTreeData.value)
 
-  function clone(obj: any) {
-    return JSON.parse(JSON.stringify(obj))
-  }
-
-  function splitNode(node: any) {
-    if (!node.children || node.children.length === 0) {
-      if (wbsCodes.includes(node.wbsCode)) {
-        return {
-          included: node,
-          excluded: null
+  const relatedWbsList = aiMatchRelatedWbsNode.value
+    .reduce((acc, cur) => {
+      const result: any = []
+      findParent(omitParentTreeData, cur, result)
+      //保证输出节点唯一
+      const relatedIds = acc.map((item: any) => item.id)
+      result.forEach((item: any) => {
+        if (!relatedIds.includes(item.id)) {
+          acc.unshift(item)
         }
-      } else {
-        return {
-          included: null,
-          excluded: node
-        }
-      }
-    }
+      })
+      return acc
+    }, [])
+    .filter((item: any) => item.wbsLv !== '0')
 
-    const includedChildren = []
-    const excludedChildren = []
-
-    node.children.forEach((child) => {
-      const splitResult = splitNode(child)
-      if (splitResult.included && hasValidLeaf(splitResult.included)) {
-        includedChildren.push(splitResult.included)
-      }
-      if (splitResult.excluded && hasValidLeaf(splitResult.excluded)) {
-        excludedChildren.push(splitResult.excluded)
-      }
-    })
-
-    let includedNode = null
-    if (includedChildren.length > 0) {
-      includedNode = clone(node)
-      includedNode.children = includedChildren
-    }
-
-    let excludedNode = null
-    if (excludedChildren.length > 0) {
-      excludedNode = clone(node)
-      excludedNode.children = excludedChildren
-    }
-
-    return {
-      included: includedNode,
-      excluded: excludedNode
-    }
-  }
-
-  const result = splitNode(tree)
-  return {
-    includedTree: result.included,
-    excludedTree: result.excluded
+  const unTreeLeafList = relatedWbsList.map((item: any) => {
+    return omit(item, ['children'])
+  })
+  const relatedTree = listToTree(unTreeLeafList)
+  dividerEntityTree.value = [
+    { title: 'AI匹配结果', name: 'related', tree: relatedTree }
+  ]
+  if (unTreeLeafList.length) {
+    showDividerEntityTree.value = true
+  } else {
+    showDividerEntityTree.value = false
   }
 }
 
-const handleAiMatch = async () => {
-  const typeNode = (modelTreeRef.value || dividerModelTreeRef.value)
-    .getCheckedNodes()
-    .filter((item: any) => item.level === 'elementId')
-  const checkedElementIds = typeNode.map((item: any) => item.label)
-  const matchWbsCodes = [
-    ...new Set(
-      store.aiMatchElementWbsList
-        .filter((item: any) => checkedElementIds.includes(item.elementId))
-        .reduce((acc: any, cur: any) => {
-          acc = acc.concat(cur.wbsCode)
-          return acc
-        }, [])
-    )
-  ]
-  const { includedTree = [], excludedTree = [] } = splitTreeByWbsCodes(
-    head(unref(rightTreeData)),
-    matchWbsCodes
-  )
-  dividerEntityTree.value = [
-    { title: '映射关系匹配', name: 'related', tree: includedTree },
-    { title: '无映射关系', name: 'unrelated', tree: excludedTree }
-  ]
-  debugger
+const handleResetTree = () => {
+  showDividerEntityTree.value = false
 }
 
 const handleGetAIMatch = async () => {
