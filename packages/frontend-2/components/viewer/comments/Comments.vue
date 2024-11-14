@@ -52,10 +52,11 @@
         </div>
       </div>
       <ViewerCommentsListItem
-        v-for="thread in commentThreads"
+        v-for="(thread, index) in commentThreads"
         :key="thread.id"
         :thread="thread"
         :screen-shot="screenShot(thread.id)"
+        :serial-number="index + 1"
       />
       <div v-if="commentThreads.length === 0">
         <ProjectPageLatestItemsCommentsIntroCard

@@ -41,15 +41,15 @@
                   placeholder="Category"
                 >
                   <ElOption
-                    v-for="[ttname, ids] in name_objid"
-                    :key="ids"
-                    :label="ttname"
-                    :value="ttname"
+                    v-for="(item, index) in categoryList"
+                    :key="index"
+                    :label="item.label"
+                    :value="item.label"
                   />
                 </ElSelect>
               </ElFormItem>
             </ElForm>
-            <div class="title">
+            <div class="title" style="padding-bottom: 0">
               <ElIcon :size="20" class="left">
                 <List />
               </ElIcon>
@@ -57,7 +57,22 @@
             </div>
           </div>
         </div>
+
         <div class="table-container">
+          <div
+            class="flex flex-row justify-start items-center"
+            style="
+              width: 100%;
+              height: 34px;
+              background-color: #f5f7fa;
+              border-bottom: 1px solid #ebeef5;
+            "
+          >
+            <span style="margin-left: 12px; font-size: 14px">{{ `0个碰撞` }}</span>
+            <span style="margin-left: 12px; font-size: 14px; color: #909399">
+              {{ `(总计0)` }}
+            </span>
+          </div>
           <ElTable
             :data="tableData"
             style="width: 100%"
@@ -114,8 +129,11 @@ import { ElSelect, ElOption, ElMessage } from 'element-plus'
 const {
   resources: {
     response: { resourceItems }
-  }
+  },
+  ui: { treeData, revitData }
 } = useInjectedViewerState()
+
+const categoryList = treeData.value[0].children
 
 const isAdd = ref(false)
 const activeName = ref<string>('first')
@@ -167,7 +185,7 @@ const rootNodes = worldTree.findAll((node: TreeNode) => {
 })
 
 // 方法
-const tableHeight = ref('400px')
+const tableHeight = ref('250px')
 const calculateTableHeight = () => {
   const tabContent = document.querySelector('.tab-content')
   const formHeight = document.querySelector('.form-con').offsetHeight
@@ -178,24 +196,39 @@ const calculateTableHeight = () => {
 
 //键值对 category对应objectids
 const name_objid = new Map()
+// worldTree.walk((node: TreeNode) => {
+//   if (
+//     node.model.renderView?.speckleType === SpeckleType.Mesh &&
+//     node.model.raw?.renderMaterial?.name
+//   ) {
+//     const typeName = node.model.raw?.renderMaterial?.name
+//     if (name_objid.has(typeName)) {
+//       name_objid.get(typeName).push(node.model.id)
+//     } else {
+//       name_objid.set(typeName, [node.model.id])
+//     }
+//   }
+//   return node.model.raw?.renderMaterial?.name
+// })
 
-worldTree.walk((node: TreeNode) => {
-  if (
-    node.model.renderView?.speckleType === SpeckleType.Mesh &&
-    node.model.raw?.renderMaterial?.name
-  ) {
-    const typeName = node.model.raw?.renderMaterial?.name
-    if (name_objid.has(typeName)) {
-      name_objid.get(typeName).push(node.model.id)
-    } else {
-      name_objid.set(typeName, [node.model.id])
-    }
-  }
-  return node.model.raw?.renderMaterial?.name
+categoryList.forEach((category: any) => {
+  category.children.forEach((family: any) => {
+    family.children.forEach((type: any) => {
+      type.children.forEach((object: any) => {
+        const typeName = category.label
+        if (name_objid.has(typeName)) {
+          name_objid.get(typeName).push(object.objId)
+        } else {
+          name_objid.set(typeName, [object.objId])
+        }
+      })
+    })
+  })
 })
 
 const typeSelectedValue = ref([])
-const modeSelectedValue = ref([])
+const modeSelectedValue = ref<any>([])
+if (modelSelects.value.length === 1) modeSelectedValue.value = modelSelects.value[0]
 
 let isRemove = false
 let typeSelectedRvs: NodeRenderView[] = []
@@ -401,8 +434,6 @@ const handleCreate = () => {
     margin-right: 6px;
   }
   padding-bottom: 10px;
-  margin-bottom: 15px;
-  border-bottom: 1px solid var(--el-border-color);
 }
 .px-1 {
   padding-left: 15px;

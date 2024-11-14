@@ -85,13 +85,25 @@ const getList = async () => {
 }
 
 const setObjectColors = () => {
-  const { colorData, modelData } = colorTableData.value[selectedIndex.value]
+  const { colorData, modelData, cameraData } = colorTableData.value[selectedIndex.value]
   const snapshotList = JSON.parse(colorData)
   const modelDataList = JSON.parse(modelData)
+  const camera = JSON.parse(cameraData)
   // 设置位置快照
   instance.selection.setObjectPosition(modelDataList)
   // 设置颜色快照
   instance.selection.setUserObjectColors(snapshotList)
+  instance
+    .getRenderer()
+    .cameraProvider.controls.setLookAt(
+      camera.position.x,
+      camera.position.y,
+      camera.position.z,
+      camera.target.x,
+      camera.target.y,
+      camera.target.z,
+      true
+    )
 }
 
 const removeObjectColors = async () => {

@@ -43,7 +43,9 @@ import {
 import { getSnapshot } from '~~/lib/auth/services/model'
 import { WorldTree } from '@speckle/viewer/dist/modules/tree/WorldTree'
 import html2canvas from 'html2canvas'
+import { position } from 'html2canvas/dist/types/css/property-descriptors/position'
 const { instance } = useInjectedViewer()
+import { Vector3 } from 'three'
 const route = useRoute()
 const projectId = computed(() => route.params.id as string)
 
@@ -158,6 +160,15 @@ const setSnapshotDetail = (formData: TFormData) => {
 
       if (moveDict[commitId] || colorDict[commitId]) {
         const formData = new FormData()
+        const direction = new Vector3()
+        instance
+          .getRenderer()
+          .cameraProvider.renderingCamera.getWorldDirection(direction)
+        const camera = instance.getRenderer().cameraProvider.renderingCamera
+        const cameraData = {
+          position: camera.position,
+          target: direction
+        }
         formData.append('file', imgUrl.value)
         formData.append('snapshotName', name)
         formData.append('streamId', projectId.value)
@@ -166,6 +177,7 @@ const setSnapshotDetail = (formData: TFormData) => {
         formData.append('colorData', JSON.stringify(snapshotList))
         formData.append('modelData', JSON.stringify(getResetObject))
         formData.append('remark', '')
+        formData.append('cameraData', JSON.stringify(cameraData))
         fetch('/wbe/sp/objsnapshot/save', {
           method: 'POST',
           body: formData
@@ -198,6 +210,14 @@ const setSnapshotDetail = (formData: TFormData) => {
     }
   } else {
     const resouceID = resourceItems.value[0].versionId as string
+    const direction = new Vector3()
+    instance.getRenderer().cameraProvider.renderingCamera.getWorldDirection(direction)
+    const camera = instance.getRenderer().cameraProvider.renderingCamera
+    const cameraData = {
+      position: camera.position,
+      target: direction
+    }
+    console.log(cameraData)
     const formData = new FormData()
     formData.append('file', imgUrl.value)
     formData.append('snapshotName', name)
@@ -206,6 +226,7 @@ const setSnapshotDetail = (formData: TFormData) => {
     formData.append('userId', user?.value?.id)
     formData.append('colorData', JSON.stringify(snapshotList))
     formData.append('modelData', JSON.stringify(getResetObject))
+    formData.append('cameraData', JSON.stringify(cameraData))
     formData.append('remark', '')
     fetch('/wbe/sp/objsnapshot/save', {
       method: 'POST',
@@ -231,7 +252,6 @@ const setSnapshotDetail = (formData: TFormData) => {
 // 提交保存快照
 const submitForm = async (formEl: FormInstance | undefined) => {
   const { name } = formData.value
-
   if (name) {
     loading.value = true
     setSnapshotDetail({ name })

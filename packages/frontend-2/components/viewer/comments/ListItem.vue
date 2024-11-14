@@ -46,20 +46,24 @@
               border-radius: 4px;
             "
           >
-            #1
+            #{{ serialNumber }}
           </div>
           <div
             class=""
             style="
-              background-color: rgba(255, 125, 0, 0.1);
               font-size: 12px;
               padding: 2px 6px;
               border-radius: 4px;
-              color: rgba(255, 125, 0, 1);
               margin-left: 4px;
             "
+            :style="{
+              backgroundColor: thread.archived
+                ? ' rgba(0, 180, 42, 0.1)'
+                : 'rgba(255, 125, 0, 0.1)',
+              color: thread.archived ? ' rgba(0, 180, 42, 1)' : 'rgba(255, 125, 0, 1)'
+            }"
           >
-            待处理
+            {{ thread.archived ? '已处理' : '待处理' }}
           </div>
         </div>
         <FormButton
@@ -119,7 +123,10 @@ import { useThreadUtilities } from '~~/lib/viewer/composables/ui'
 const props = defineProps<{
   thread: LoadedCommentThread
   screenShot: any
+  serialNumber: number
 }>()
+
+console.log(props.thread)
 
 const { resourceItems } = useInjectedViewerLoadedResources()
 const {

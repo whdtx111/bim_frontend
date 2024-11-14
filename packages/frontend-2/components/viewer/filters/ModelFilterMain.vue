@@ -254,7 +254,6 @@ const addFilterCriteria = () => {
     value: ''
   })
 }
-addFilterCriteria()
 
 const removeFilterCriteria = (index: number) => {
   conditionList.value.splice(index, 1)
