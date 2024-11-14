@@ -45,7 +45,7 @@ const templateComponentPropertySelect = ref()
 const data: any = ref({
   propertySelect: [],
   propertyRelated: [],
-  category: [],
+  categoryList: [],
   loading: false,
   wbsCode: '',
   branchId: '',
@@ -258,18 +258,20 @@ const handleGetModelProperty = async ({
     } = (await fetchService.get('/sp/library/getParameterByWbs.do', params)) as any
     if (success) {
       const propertySelect = handleRemoveUseless(result)
-      const category = [
+      const categoryList = [
         ...new Set(propertySelect.map((item: any) => item.category))
-      ].map((item: any) => {
-        return {
-          value: item,
-          label: item
-        }
-      })
+      ]
+        .filter(Boolean)
+        .map((item: any) => {
+          return {
+            value: item,
+            label: item
+          }
+        })
       data.value = {
         ...unref(data),
         propertySelect,
-        category
+        categoryList
       }
     } else {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument

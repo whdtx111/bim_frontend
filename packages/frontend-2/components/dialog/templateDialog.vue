@@ -16,7 +16,7 @@
         >
           <span>{{ isCreate ? '新建模板表' : '编辑模板表' }}</span>
           <ElIcon class="cursor-pointer" @click="closeDialog">
-            <Close/>
+            <Close />
           </ElIcon>
         </div>
       </template>
@@ -26,10 +26,10 @@
           class="page-dialog-template-step"
           finish-status="success"
         >
-          <ElStep title="模板信息"/>
-          <ElStep title="定义元数据"/>
-          <ElStep v-if="hasModel" title="挂接模型构建"/>
-          <ElStep title="选择属性关联"/>
+          <ElStep title="模板信息" />
+          <ElStep title="定义元数据" />
+          <ElStep v-if="hasModel" title="挂接模型构建" />
+          <ElStep title="选择属性关联" />
         </ElSteps>
       </ElRow>
       <ElRow v-if="active === 0" class="px-24">
@@ -42,30 +42,39 @@
           class="text-black flex flex-col justify-center w-full"
         >
           <ElFormItem label="模板名称" prop="name">
-            <ElInput
-              v-model="form.name"
-              placeholder="请输入模板名称"
-              clearable
-            />
+            <ElInput v-model="form.name" placeholder="请输入模板名称" clearable />
           </ElFormItem>
           <ElFormItem label="模板位置" prop="location">
             <ElTreeSelect
               v-model="form.location"
               :data="select.locations"
-              :props="{label : 'name'}"
+              :props="{ label: 'name' }"
               check-strictly
               node-key="id"
-              placeholder="选择位置" clearable filterable></ElTreeSelect>
+              placeholder="选择位置"
+              clearable
+              filterable
+            ></ElTreeSelect>
           </ElFormItem>
           <ElFormItem label="绑定WBS" prop="wbsGroup">
-            <ElSelect v-model="form.wbsGroup" placeholder="选择WBS" clearable filterable>
-              <ElOption v-for="item in select.wbsGroup" :key="item.label" :label="item.label" :value="item.value"/>
+            <ElSelect
+              v-model="form.wbsGroup"
+              placeholder="选择WBS"
+              clearable
+              filterable
+            >
+              <ElOption
+                v-for="item in select.wbsGroup"
+                :key="item.label"
+                :label="item.label"
+                :value="item.value"
+              />
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="权限设置" required>
             <ElRadioGroup v-model="form.setting">
-              <ElRadio label="公开" value="public"/>
-              <ElRadio label="私有" value="privite"/>
+              <ElRadio label="公开" value="public" />
+              <ElRadio label="私有" value="privite" />
             </ElRadioGroup>
           </ElFormItem>
           <ElFormItem label="添加描述" prop="desc">
@@ -79,10 +88,7 @@
             />
           </ElFormItem>
           <ElFormItem label="创建模板人" prop="modifyUser">
-            <ElInput
-              v-model="form.modifyUser"
-              placeholder="输入创建人名称"
-            />
+            <ElInput v-model="form.modifyUser" placeholder="输入创建人名称" />
           </ElFormItem>
         </ElForm>
       </ElRow>
@@ -110,14 +116,14 @@
           </ElTableColumn>
           <ElTableColumn prop="value" label="元数据信息" width="240">
             <template #header>
-             <span class="flex items-center">
-               <span>元数据信息</span>
-               <ElIcon size="14" class="ml-1">
-                 <Edit/>
-               </ElIcon>
-             </span>
+              <span class="flex items-center">
+                <span>元数据信息</span>
+                <ElIcon size="14" class="ml-1">
+                  <Edit />
+                </ElIcon>
+              </span>
             </template>
-            <template #default="{row}">
+            <template #default="{ row }">
               <div v-if="row.isEdit">
                 <template v-if="row.value === 'template_publishDate'">
                   <ElDatePicker
@@ -129,7 +135,9 @@
                 </template>
                 <template v-else-if="row.value === 'useable'">
                   <ElSelect
-                    :ref="setRef" v-model="form[row.value]" @blur="row.isEdit = false"
+                    :ref="setRef"
+                    v-model="form[row.value]"
+                    @blur="row.isEdit = false"
                   >
                     <ElOption
                       v-for="item in select.useable"
@@ -139,8 +147,14 @@
                     />
                   </ElSelect>
                 </template>
-                <ElInput v-else :ref="setRef" v-model="form[row.value]" placeholder="输入元数据信息"
-                         clearable @blur="row.isEdit = false"/>
+                <ElInput
+                  v-else
+                  :ref="setRef"
+                  v-model="form[row.value]"
+                  placeholder="输入元数据信息"
+                  clearable
+                  @blur="row.isEdit = false"
+                />
               </div>
               <div v-else class="edit-trigger" @click="row.isEdit = true">
                 <span v-if="form[row.value]">{{ form[row.value] }}</span>
@@ -168,27 +182,34 @@
 
       <ElRow v-if="active === 2" class="flex flex-row flex-nowrap justify-between">
         <template v-if="hasModel">
-          <TemplateModelEntityTree ref="templateModelEntityTreeRef"/>
+          <TemplateModelEntityTree ref="templateModelEntityTreeRef" />
         </template>
         <template v-else>
-          <TemplateWbsPropertyRelated ref="templateWbsPropertyRelatedRef"/>
+          <TemplateWbsPropertyRelated ref="templateWbsPropertyRelatedRef" />
         </template>
       </ElRow>
-      <ElRow v-if="active ===3">
-        <TemplateWbsPropertyRelated ref="templateWbsPropertyRelatedRef"/>
+      <ElRow v-if="active === 3">
+        <TemplateWbsPropertyRelated ref="templateWbsPropertyRelatedRef" />
       </ElRow>
       <template #footer>
         <div class="float-right">
           <ElButton size="default" @click="closeDialog">取消</ElButton>
           <template v-if="isCreate">
-            <ElButton v-if="hasModel ? active < 3 : active < 2" size="default" type="primary" @click="handleNext">
+            <ElButton
+              v-if="hasModel ? active < 3 : active < 2"
+              size="default"
+              type="primary"
+              @click="handleNext"
+            >
               下一步
             </ElButton>
-            <ElButton v-else size="default" type="primary" @click="handleFinish">创建</ElButton>
+            <ElButton v-else size="default" type="primary" @click="handleFinish">
+              创建
+            </ElButton>
           </template>
           <template v-else>
             <ElButton
-              v-if="[1,3].includes(active)"
+              v-if="[1, 3].includes(active)"
               size="default"
               type="primary"
               @click="handleSave(active)"
@@ -199,38 +220,30 @@
         </div>
       </template>
     </ElDialog>
-
   </ClientOnly>
 </template>
 <script setup lang="ts">
-import {
-  ElDatePicker,
-  type FormRules,
-  type ElTable
-} from 'element-plus'
-import {Edit} from '@element-plus/icons-vue'
+import { ElDatePicker, type FormRules, type ElTable } from 'element-plus'
+import { Edit } from '@element-plus/icons-vue'
 import '~/assets/css/dialog/template.scss'
 
-import {useActiveUser} from '~~/lib/auth/composables/activeUser'
-import {emit, MessageType} from '~~/lib/common/helpers/emitter'
-import {
-  addTemplate,
-  editTemplate
-} from '~~/lib/auth/services/template'
-import {useAppStore} from '~~/lib/core/helpers/pinia'
-import {listToTree} from '~~/lib/core/helpers/tree'
-import {FetchService} from "~/lib/server/fetch/service";
+import { useActiveUser } from '~~/lib/auth/composables/activeUser'
+import { emit, MessageType } from '~~/lib/common/helpers/emitter'
+import { addTemplate, editTemplate } from '~~/lib/auth/services/template'
+import { useAppStore } from '~~/lib/core/helpers/pinia'
+import { listToTree } from '~~/lib/core/helpers/tree'
+import { FetchService } from '~/lib/server/fetch/service'
 
 const store: any = useAppStore()
 const route = useRoute()
-const {activeUser} = useActiveUser()
+const { activeUser } = useActiveUser()
 const fetchService = new FetchService()
 
 const props = withDefaults(
   defineProps<{
     templateVisible: boolean
   }>(),
-  {templateVisible: false}
+  { templateVisible: false }
 )
 
 const emitter = defineEmits<{
@@ -240,9 +253,7 @@ const emitter = defineEmits<{
 
 const wbsContext = useWbsContext().value
 
-
 const loading = ref<boolean>(false)
-
 
 const active = ref<number>(0)
 
@@ -257,16 +268,16 @@ const initForm = {
 const form: any = ref(initForm)
 
 const rules = ref<FormRules<typeof form>>({
-  name: [{required: true, trigger: 'change', message: '必填'}],
-  location: [{required: true, trigger: 'change', message: '必填'}],
-  wbsGroup: [{required: true, trigger: 'change', message: '必填'}],
-  modifyUser: [{required: true, trigger: 'change', message: '必填'}]
+  name: [{ required: true, trigger: 'change', message: '必填' }],
+  location: [{ required: true, trigger: 'change', message: '必填' }],
+  wbsGroup: [{ required: true, trigger: 'change', message: '必填' }],
+  modifyUser: [{ required: true, trigger: 'change', message: '必填' }]
 })
 
 const select: any = ref({
   useable: [
-    {value: '是', label: '是'},
-    {value: '否', label: '否'}
+    { value: '是', label: '是' },
+    { value: '否', label: '否' }
   ],
   locations: [],
   wbsGroup: []
@@ -296,12 +307,10 @@ const dialogWidth = computed(() => {
   return stepWidthMap[active.value]
 })
 
-
 const formRef = ref()
 const templateModelEntityTreeRef = ref()
 const templateWbsPropertyRelatedRef = ref()
 const tableData: any = ref([])
-
 
 const handleFinish = () => {
   emitter('update:templateVisible', false)
@@ -310,8 +319,8 @@ const handleFinish = () => {
 
 const submitForm = async () => {
   //元数据就扔 template 里面好了~~~
-  const {modifyUser, name, location, wbsGroup, desc} = unref(form)
-  const detail: any = {desc}
+  const { modifyUser, name, location, wbsGroup, desc } = unref(form)
+  const detail: any = { desc }
   for (const one of store.metaData) {
     detail[one.value] = unref(form)[one.value] || ''
   }
@@ -330,13 +339,24 @@ const submitForm = async () => {
     const id = res?.msg.split(':')[1].trim()
     store.wbsGroup = wbsGroup
     store.templateId = id
-    store.templateSelect = {id}
+    store.templateSelect = { id }
     active.value++
     await store.getWbsById(wbsGroup)
+    await handleWbsCodeAutoMatch(id)
     await nextTick(async () => {
       await templateModelEntityTreeRef.value.getList()
     })
   }
+}
+
+const handleWbsCodeAutoMatch = async (tempId: any) => {
+  const params = {
+    tempId,
+    streamId: store.projectId,
+    branchId: store.modelId
+  }
+
+  await fetchService.get('/bff/psql/template/wbsCodeAutoMatch', params)
 }
 
 emit.on(MessageType.SHOW_TEMPLATE_DIALOG, () => {
@@ -382,7 +402,8 @@ const handleSave = async (active: any) => {
     await handleEditMeta()
   }
   if (active === 3) {
-    const success: boolean = await templateWbsPropertyRelatedRef.value.handleSavePropertyRelated()
+    const success: boolean =
+      await templateWbsPropertyRelatedRef.value.handleSavePropertyRelated()
     if (success) {
       closeDialog()
     }
@@ -404,7 +425,10 @@ const handleResetStep = () => {
 }
 
 const handleEditMeta = async () => {
-  const {templateSelect: {id, modifyUser}, modelId: branchId} = store as any
+  const {
+    templateSelect: { id, modifyUser },
+    modelId: branchId
+  } = store as any
   const descObj: any = {}
   for (const one of store.metaData) {
     descObj[one.value] = unref(form)[one.value] || ''
@@ -417,7 +441,7 @@ const handleEditMeta = async () => {
     modifyUser
   }
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  const {success} = await editTemplate(editOptions)
+  const { success } = await editTemplate(editOptions)
   if (success) {
     ElMessage({
       message: '操作成功',
@@ -441,13 +465,18 @@ const handleDialogClose = () => {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-watch(() => store.templateTreeList, () => {
-  handleGetTemplateLocation()
-})
+watch(
+  () => store.templateTreeList,
+  () => {
+    handleGetTemplateLocation()
+  }
+)
 
 const handleGetTemplateLocation = () => {
   const templateTreeList = store.templateTreeList
-  const templateTreeListFolderOrder: any = templateTreeList.filter((item: any) => item.type === 'folder').sort((a: any, b: any) => a.ranknum - b.ranknum)
+  const templateTreeListFolderOrder: any = templateTreeList
+    .filter((item: any) => item.type === 'folder')
+    .sort((a: any, b: any) => a.ranknum - b.ranknum)
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const locations: any = listToTree(templateTreeListFolderOrder)
   select.value = {
@@ -457,7 +486,7 @@ const handleGetTemplateLocation = () => {
 }
 
 const getWbsGroup = async () => {
-  const {success, data} = await fetchService.get('/sp/backend/getAllWbs.do') as any
+  const { success, data } = (await fetchService.get('/sp/backend/getAllWbs.do')) as any
   if (success) {
     select.value = {
       ...unref(select),
@@ -488,6 +517,4 @@ defineExpose({
 })
 </script>
 
-<style lang='scss' scoped>
-
-</style>
+<style lang="scss" scoped></style>

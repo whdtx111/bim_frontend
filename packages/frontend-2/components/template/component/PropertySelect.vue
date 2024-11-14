@@ -5,41 +5,89 @@
         <div class="title">属性选择</div>
         <div class="title-append">
           <ElButton
-            text type="primary"
+            text
+            type="primary"
             :icon="Plus"
             :disabled="tabs.active === 'modelProperty'"
             @click="handleAddAttr"
-          >添加属性
+          >
+            添加属性
           </ElButton>
         </div>
       </div>
     </section>
     <section class="tab relative">
-      <ElTabs v-model="tabs.active" @tab-change = "handleTabChange">
-        <ElTabPane v-for="{label,name} in tabs.list" :key="name" :name="name" :label="label"></ElTabPane>
+      <ElTabs v-model="tabs.active" @tab-change="handleTabChange">
+        <ElTabPane
+          v-for="{ label, name } in tabs.list"
+          :key="name"
+          :name="name"
+          :label="label"
+        ></ElTabPane>
       </ElTabs>
       <ElInput
-        v-model="tabs.search" placeholder="搜索名称" clearable :prefix-icon="Search" @input = "debounceSearch"
-        class="!absolute !w-[150px] right-4 top-2"></ElInput>
+        v-model="tabs.search"
+        placeholder="搜索名称"
+        clearable
+        :prefix-icon="Search"
+        @input="debounceSearch"
+        class="!absolute !w-[150px] right-4 top-2"
+      ></ElInput>
     </section>
     <section>
       <ElForm :model="form" inline class="pl-4">
         <template v-if="tabs.active === 'modelProperty'">
           <ElFormItem label="类别">
-            <ElSelect v-model="form.category" clearable filterable class="!w-[110px]" placeholder="请选择类别" @change = "handleConditionChange">
-              <ElOption v-for="{value,label} in select.category" :key="value" :value="value" :label="label"></ElOption>
+            <ElSelect
+              v-model="form.category"
+              clearable
+              filterable
+              class="!w-[110px]"
+              placeholder="请选择类别"
+              @change="handleConditionChange"
+            >
+              <ElOption
+                v-for="{ value, label } in select.category"
+                :key="value"
+                :value="value"
+                :label="label"
+              ></ElOption>
             </ElSelect>
           </ElFormItem>
         </template>
         <template v-if="tabs.active === 'userProperty'">
           <ElFormItem label="参数组">
-            <ElSelect v-model="form.parameters" clearable filterable class="!w-[110px]" placeholder="请选择参数组" @change = "handleConditionChange">
-              <ElOption v-for="{value,label} in select.parameters" :key="value" :value="value" :label="label"></ElOption>
+            <ElSelect
+              v-model="form.parameters"
+              clearable
+              filterable
+              class="!w-[110px]"
+              placeholder="请选择参数组"
+              @change="handleConditionChange"
+            >
+              <ElOption
+                v-for="{ value, label } in select.parameters"
+                :key="value"
+                :value="value"
+                :label="label"
+              ></ElOption>
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="属性集">
-            <ElSelect v-model="form.tag" clearable filterable class="!w-[110px]" placeholder="请选择属性集" @change = "handleConditionChange">
-              <ElOption v-for="{value,label} in tag" :key="value" :value="value" :label="label"></ElOption>
+            <ElSelect
+              v-model="form.tag"
+              clearable
+              filterable
+              class="!w-[110px]"
+              placeholder="请选择属性集"
+              @change="handleConditionChange"
+            >
+              <ElOption
+                v-for="{ value, label } in tag"
+                :key="value"
+                :value="value"
+                :label="label"
+              ></ElOption>
             </ElSelect>
           </ElFormItem>
         </template>
@@ -47,7 +95,6 @@
     </section>
     <section class="table w-full px-3">
       <div class="h-[330px] w-full">
-
         <ElAutoResizer>
           <template #default="{ height, width }">
             <ClientOnly>
@@ -57,29 +104,31 @@
                 :width="width"
                 :height="height"
                 :estimated-row-height="40"
-                v-loading = "props?.data.loading"
+                v-loading="props?.data.loading"
               />
             </ClientOnly>
           </template>
         </ElAutoResizer>
-
       </div>
     </section>
-    <TemplateComponentAddPropertyDialog ref="addPropertyDialogRef" @success = "handleSuccess"/>
+    <TemplateComponentAddPropertyDialog
+      ref="addPropertyDialogRef"
+      @success="handleSuccess"
+    />
   </article>
 </template>
 
 <script setup lang="tsx">
 import { Plus, Search, CirclePlus } from '@element-plus/icons-vue'
 import { ElIcon } from 'element-plus'
-import {useAppStore} from "~/lib/core/helpers/pinia";
-import {debounce} from 'lodash'
+import { useAppStore } from '~/lib/core/helpers/pinia'
+import { debounce } from 'lodash'
 
-import {FetchService} from "~/lib/server/fetch/service";
+import { FetchService } from '~/lib/server/fetch/service'
 
 const fetchService = new FetchService()
 
-const emits = defineEmits(['tab-change','condition-change'])
+const emits = defineEmits(['tab-change', 'condition-change'])
 const props: any = defineProps({
   data: {
     type: Object,
@@ -95,16 +144,16 @@ const appStore = useAppStore()
 
 const tag = ref([])
 
-const select : any = computed(()=>{
+const select: any = computed(() => {
   return {
     ...appStore.dictSelect,
-    category : props?.data.category,
+    category: props?.data.categoryList
   }
 })
 
 const addPropertyDialogRef = ref()
 
-const debounceSearch = debounce(()=>handleConditionChange(),300)
+const debounceSearch = debounce(() => handleConditionChange(), 300)
 const tabs = ref({
   active: 'modelProperty',
   list: [
@@ -115,8 +164,8 @@ const tabs = ref({
 })
 const form = ref({
   category: '',
-  parameters : '',
-  tag : '',
+  parameters: '',
+  tag: ''
 })
 
 const table: any = ref({
@@ -131,13 +180,16 @@ const table: any = ref({
           if (!isRelated) {
             let { propertyRelated } = props.data
             rowData.isRelated = true
-            rowData.selectType = unref(tabs).active === 'modelProperty' ? 'modelProperty' : 'userProperty'
+            rowData.selectType =
+              unref(tabs).active === 'modelProperty' ? 'modelProperty' : 'userProperty'
             propertyRelated.push(rowData)
           }
         }
         return (
           <div onClick={handleIconClick} class="text-lg plus">
-            <ElIcon class={isRelated ? 'plus-related' : ''}><CirclePlus /></ElIcon>
+            <ElIcon class={isRelated ? 'plus-related' : ''}>
+              <CirclePlus />
+            </ElIcon>
           </div>
         )
       }
@@ -147,9 +199,11 @@ const table: any = ref({
       dataKey: 'name',
       key: 'name',
       width: 140,
-      cellRenderer : ({ cellData: name } : any) => {
+      cellRenderer: ({ cellData: name }: any) => {
         return (
-          <div class = "truncate" title = {name}>{name}</div>
+          <div class="truncate" title={name}>
+            {name}
+          </div>
         )
       }
     },
@@ -158,38 +212,46 @@ const table: any = ref({
       title: '类别',
       dataKey: 'category',
       key: 'category',
-      width : 140,
-      cellRenderer : ({ cellData: category } : any) => {
+      width: 140,
+      cellRenderer: ({ cellData: category }: any) => {
         return (
-          <div class = "truncate" title = {category}>{category}</div>
+          <div class="truncate" title={category}>
+            {category}
+          </div>
         )
       }
     }
   ],
   data: [],
-  loading : false
+  loading: false
 })
 
-watch(()=>props?.data?.propertySelect,data => {
-  table.value = {
-    ...unref(table),
-    data,
+watch(
+  () => props?.data?.propertySelect,
+  (data) => {
+    table.value = {
+      ...unref(table),
+      data
+    }
   }
-})
+)
 
 const handleGetTagList = async () => {
-  const {success,data} = await fetchService.get('/sp/library/getAllLibraryTag.do',{}) as any
-  tag.value = data.map((item:any) => {
+  const { success, data } = (await fetchService.get(
+    '/sp/library/getAllLibraryTag.do',
+    {}
+  )) as any
+  tag.value = data.map((item: any) => {
     return {
-      value : item.tag,
-      label : item.tag
+      value: item.tag,
+      label: item.tag
     }
   })
 }
 
 const handleConditionChange = () => {
-  let {search : name,active} = unref(tabs)
-  emits('condition-change',{
+  let { search: name, active } = unref(tabs)
+  emits('condition-change', {
     active,
     name,
     ...unref(form)
@@ -197,7 +259,7 @@ const handleConditionChange = () => {
 }
 
 const handleTabChange = () => {
-  emits('tab-change',unref(tabs).active)
+  emits('tab-change', unref(tabs).active)
 }
 
 const handleAddAttr = () => {
@@ -215,7 +277,7 @@ const handleSuccess = () => {
   handleTabChange()
 }
 
-onMounted(()=>{
+onMounted(() => {
   handleGetTagList()
 })
 
@@ -223,10 +285,7 @@ defineExpose({
   handleSetTabActive
 })
 
-onMounted(()=>{
-
-})
-
+onMounted(() => {})
 </script>
 
 <style scoped lang="scss">

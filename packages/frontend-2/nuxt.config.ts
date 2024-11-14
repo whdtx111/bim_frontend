@@ -69,7 +69,7 @@ export default defineNuxtConfig({
       SMARTLINK_ONLYOFFICE: process.env.IS_DEV ? SMARTLINK_ONLYOFFICE : '/onlyoffice',
       // SMARTLINK_MINIO: '/minio'
       SMARTLINK_MINIO,
-      SMARTLINK_API_AI: '/api/ai'
+      SMARTLINK_API_AI: '/ai'
     }
   },
   alias: {
@@ -153,10 +153,11 @@ export default defineNuxtConfig({
           ws: true, // 如果需要代理 WebSockets
           rewrite: (path) => path.replace(/^\/onlyoffice/, '')
         },
-        '/api/ai': {
+        '/ai/smart_link/map_data': {
           target: SMARTLINK_API_AI,
           changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api\/ai/, '')
+          rewrite: (path) =>
+            path.replace(/^\/ai\/smart_link\/map_data/, '/smart_link/map_data/')
         }
         // 可以添加更多的代理规则
       },
