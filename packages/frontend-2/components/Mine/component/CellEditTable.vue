@@ -291,9 +291,9 @@ const handleIsCanEdit = (scope: any, item: any) => {
 }
 
 const handleEditHide = (scope: any) => {
-  const { row, column } = scope
+  const { row, column, $index } = scope
   if (beforeCellValue !== row[column.property]) {
-    handleSaveCell(row)
+    handleSaveCell(row, $index)
   }
   editPosition.value = {
     row: -1,
@@ -301,12 +301,12 @@ const handleEditHide = (scope: any) => {
   }
 }
 
-const handleSaveCell = async (row: any) => {
+const handleSaveCell = async (row: any, $index: number) => {
   const { elementId, type, category, objId } = row
   const detail: any = []
-  const { filterHeader, header, tableList } = modelTable
+  const { filterHeader, header, tableCellEditable } = modelTable
   filterHeader.forEach((column: any) => {
-    if (header[column.prop]) {
+    if (header[column.prop] && tableCellEditable[$index][column.prop]) {
       detail.push({
         ...header[column.prop],
         value: row[column.prop]

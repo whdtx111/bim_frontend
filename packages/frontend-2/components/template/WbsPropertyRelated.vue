@@ -405,24 +405,27 @@ const handleSyncRevit = async ({ wbsCode }: any) => {
     if (elementIds?.length) {
       const { header, tableData, editable, isTemp } =
         (await handleGetTableDataByElements(elementIds, attributes)) as any
-      await handleSyncRevitUpdate({ header, tableData, columns })
+      await handleSyncRevitUpdate({ header, tableData, columns, editable })
     }
   }
 }
 
-const handleSyncRevitUpdate = async ({ header, tableData, columns }: any) => {
-  const detail: any = []
-  columns.forEach((column: any) => {
-    if (header[column.prop]) {
-      detail.push({
-        ...header[column.prop],
-        value: ''
-      })
-    }
-  })
+const handleSyncRevitUpdate = async ({ header, tableData, columns, editable }: any) => {
+  const handleDetail = (index: number) => {
+    let detail: any = []
+    columns.forEach((column: any) => {
+      if (header[column.prop] && editable[index][column.prop]) {
+        detail.push({
+          ...header[column.prop],
+          value: ''
+        })
+      }
+    })
+    return detail
+  }
   const { data: commitId } = await appStore.getResourceId()
   const modifyUser = unref(activeUser).name
-  const params = tableData.map((tableDataItem: any) => {
+  const params = tableData.map((tableDataItem: any, index: number) => {
     const { elementId, type, category, objId } = tableDataItem
     return {
       branchId: appStore.modelId,
@@ -433,7 +436,7 @@ const handleSyncRevitUpdate = async ({ header, tableData, columns }: any) => {
       category,
       modifyUser,
       isfinished: 0,
-      detail,
+      detail: handleDetail(index),
       objId
     }
   })

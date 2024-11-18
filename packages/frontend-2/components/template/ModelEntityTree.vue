@@ -93,6 +93,7 @@
                 ref="dividerEntityTreeRef"
                 :data="dividerEntityTree"
                 :checked-leaf="checkedLeaf"
+                default-expand-all
                 @refresh-component-tree="getComponentsTree"
                 @reset="handleResetTree"
               />

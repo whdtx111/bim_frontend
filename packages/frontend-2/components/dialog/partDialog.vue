@@ -39,7 +39,7 @@
               v-for="item in levels"
               :key="item.id"
               :label="item.wbsName"
-              :value="item.pid"
+              :value="item.id"
             />
           </el-select>
         </el-form-item>
@@ -58,6 +58,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { FetchService } from '~~/lib/server/fetch/service'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { useAppStore } from '~/lib/core/helpers/pinia'
+import { emit } from '~/lib/common/helpers/emitter'
 import '~/assets/css/dialog/part.scss'
 
 const props = withDefaults(
@@ -67,9 +68,9 @@ const props = withDefaults(
   { partVisible: false }
 )
 
-const emit = defineEmits<{
+const emits = defineEmits<{
   (e: 'update:partVisible', val: boolean): void
-  (e: 'add-item', val: any): void
+  (e: 'flush-wbsTree'): void
 }>()
 
 const wbsContext = useWbsContext().value
@@ -77,7 +78,6 @@ const appStore = useAppStore()
 
 const fetchService = new FetchService()
 const { activeUser } = useActiveUser()
-const { $eventBus } = useNuxtApp()
 
 const loading = ref<boolean>(false)
 
@@ -100,33 +100,30 @@ const rules = ref<FormRules<typeof formValue>>({
 const submitForm = (formEl: FormInstance | undefined) => {
   if (!formEl) return
   formEl.validate(async (valid) => {
-    debugger
     const { wbsCode, wbsName, pid } = formValue
-    const { wbsLv } = unref(levels).find((item: any) => item.pid === pid)
-    const { data: commitId } = await appStore.getResourceId(appStore.modelId as string)
+    const { wbsLv } = unref(levels).find((item: any) => item.id === pid)
     const part = {
       wbsId: appStore.wbsGroup,
-      streamId: appStore.projectId,
-      commitId,
       branchId: appStore.modelId,
       tempId: appStore.templateId,
       wbsCode,
       wbsName,
+      pid,
       wbsLv: Number(wbsLv) + 1,
       modifyUser: activeUser.value.name
     }
 
     if (valid) {
       const { success } = (await fetchService.post(
-        '/sp/backend/addWbs.do',
+        '/sp/template/addTemplateWbsParametersCopy.do',
         part
       )) as any
       if (success) {
         ElMessage({
           type: 'success',
-          message: '部位新增成功！'
+          message: '新增成功！'
         })
-        ;($eventBus as any).emit('part-add', { part, index: formValue.pid })
+        emits('flush-wbsTree')
         closeDialog()
       } else {
         console.log('error submit!')
@@ -142,7 +139,7 @@ const openDialog = () => {
 
 // 关闭回调
 const closeDialog = () => {
-  emit('update:partVisible', false)
+  emits('update:partVisible', false)
   loading.value = false
   form.value.resetFields()
 }

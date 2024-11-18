@@ -7,6 +7,7 @@
     :filter-node-method="filterNode"
     :default-expanded-keys="[checkedLeaf || appStore.wbsGroupCode]"
     :empty-text="'未搜索到匹配结果'"
+    v-bind="$attrs"
   >
     <template #default="scope">
       <template v-if="scope.node.isLeaf">
