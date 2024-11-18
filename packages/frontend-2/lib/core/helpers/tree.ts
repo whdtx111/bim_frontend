@@ -102,7 +102,7 @@ export function listToTreeWithPushElementIdToChild<T = any>(
   return { tree: result, unRelatedTree }
 }
 
-export function listToTree<T = any>(
+export function listToTree<T>(
   list: any[],
   config: Partial<TreeHelperConfig> = {}
 ): T[] {
@@ -226,3 +226,5 @@ export function eachTree(treeDatas: any[], callBack: any, parentNode = {}) {
     }
   })
 }
+
+

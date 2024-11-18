@@ -214,7 +214,7 @@ const elementsTable = ref()
 const streamId = computed(() => (route.params.id || '') as string)
 const branchId = computed(() => {
   const matchModel = resourceItems.value[0]?.modelId
-  return matchModel
+  return matchModel || ''
 })
 const visible = ref<boolean>(false)
 const activeTab = ref<'1' | '2'>('1')
@@ -457,7 +457,7 @@ watch(
 )
 
 const getComponentsTree = async () => {
-  const modelData = await store.getElementTree()
+  const modelData = await store.getElementTree(branchId.value)
   modelTreeData.value = modelData
 }
 const getSelectedComponents = () => {
@@ -564,7 +564,7 @@ const bindRandomCode = async () => {
     const node = randomCodeTreeRef.value?.getNode(randomCode.value)
     const id = findParentNodeId(node)
     const { config = [{}] } = await getCodeLevelConfigById(id)
-    const symbol = config.length ? config[config.length - 1].symbol : '-'
+    const symbol = config.length ? config[config.length - 1].symbol || '-' : '-'
 
     const data = selectedElements.map((id: string, index: number) => {
       let count = 0

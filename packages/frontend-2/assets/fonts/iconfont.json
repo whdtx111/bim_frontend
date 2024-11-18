@@ -6,6 +6,34 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "42480737",
+      "name": "下移",
+      "font_class": "xiayi",
+      "unicode": "e6c2",
+      "unicode_decimal": 59074
+    },
+    {
+      "icon_id": "42480736",
+      "name": "上移",
+      "font_class": "shangyi",
+      "unicode": "e6c3",
+      "unicode_decimal": 59075
+    },
+    {
+      "icon_id": "42480734",
+      "name": "同步排序",
+      "font_class": "tongbupaixu",
+      "unicode": "e6c4",
+      "unicode_decimal": 59076
+    },
+    {
+      "icon_id": "42480735",
+      "name": "批量新增",
+      "font_class": "piliangxinzeng",
+      "unicode": "e6c5",
+      "unicode_decimal": 59077
+    },
+    {
       "icon_id": "42372299",
       "name": "构件库",
       "font_class": "goujianku",

@@ -50,6 +50,8 @@
     </div>
     <div class="body">
       <div class="operation" v-if="editMode">
+        <label>编辑工具</label>
+        <ElDivider direction="vertical"></ElDivider>
         <ElButton @click="addItem" icon="CirclePlus" size="default" type="text">
           新增
         </ElButton>
@@ -62,6 +64,19 @@
         >
           下级新增
         </ElButton>
+        <ResourceBatchOperationButtons
+          :disable-state="!currentRow || !currentRow.id"
+          :copy-rows="copyRows?.children"
+          :current-rows="currentRow"
+          :initialCode="(currentRow || {}).ebsCode"
+          @copy="setCopyRows"
+          @paste="pasterCurrentRowChildren"
+          @reorder="reorder"
+          @moveup="moveCurrentRowUp"
+          @movedown="moveCurrentRowDown"
+          @create="batchAddItem"
+          @create:children="batchAddChildrenItem"
+        />
       </div>
       <div class="table">
         <ElTable
@@ -250,7 +265,7 @@ interface rule {
 }
 const { activeUser } = useActiveUser()
 const mappingRef = ref()
-const tableClickEventId = ref<number>()
+const copyRows = ref<rule>({ children: [] })
 const route = useRoute()
 const router = useRouter()
 let currentRow = ref()
@@ -314,6 +329,126 @@ const detailKeys = [
   { label: '创建人', key: 'modifyUser' },
   { label: '备注', key: 'detail' }
 ]
+
+interface Obj {
+  [x: string]: any
+  children: Array<Obj>
+}
+
+function findParentNode(treeData: any, item: any) {
+  // 遍历树形结构
+  for (let node of treeData) {
+    // 如果当前节点的 children 中包含 item，返回当前节点
+    if (node.children && node.children.some((child) => child.ebsId === item.ebsId)) {
+      return node // 找到父节点并返回
+    }
+
+    // 如果当前节点的 children 中有子节点，递归搜索
+    if (node.children) {
+      const parent = findParentNode(node.children, item)
+      if (parent) {
+        return parent // 如果递归找到父节点，返回父节点
+      }
+    }
+  }
+
+  return null // 如果没有找到，返回 null
+}
+
+function extractNumber(str: string) {
+  const match = str.match(/[0-9]+$/) // 匹配字符串末尾的数字
+  if (match) {
+    return match[0] // 返回匹配到的数字作为字符串
+  }
+  return '' // 如果没有数字，返回空字符串
+}
+
+const formatString = (m: number, n: string) => {
+  // 将m转为字符串
+  let mStr = m.toString()
+  // 获取n的长度
+  let nLength = n.length
+
+  // 如果m的长度小于n的长度
+  if (mStr.length < nLength) {
+    // 计算要补0的个数
+    let zerosNeeded = nLength - mStr.length
+    // 返回由0和m组成的字符串
+    return '0'.repeat(zerosNeeded) + mStr
+  } else {
+    // 如果m的长度大于或等于n的长度，直接返回m
+    return mStr
+  }
+}
+
+const batchAddChildrenItem = (formData) => {
+  const { count, step } = formData
+  const defaultCode = formData.code
+  const endCodeNum = extractNumber(defaultCode)
+  const preFix = endCodeNum.length ? defaultCode.split(endCodeNum)[0] : defaultCode
+  if (!currentRow.value.children) {
+    currentRow.value.children = []
+  }
+  for (let i = 0; i < count; i++) {
+    const countStr = endCodeNum.length
+      ? formatString(Number(endCodeNum) + i * step, endCodeNum)
+      : `${i * step}`
+    const ebsCode = preFix + countStr
+    currentRow.value.children.push({
+      ebsCode,
+      ebsName: '',
+      ebsLv: Number(currentRow.value.ebsLv) + 1,
+      detail: '',
+      ebsStatus: 0,
+      pid: currentRow.value.id,
+      ebsId: ''
+    })
+  }
+}
+
+const batchAddItem = (formData) => {
+  const { count, step } = formData
+  if (currentRow.value?.ebsId) {
+    const code = currentRow.value.ebsCode
+    const endCodeNum = extractNumber(code)
+    const preFix = endCodeNum.length ? code.split(endCodeNum)[0] : code
+    const targetNode = findParentNode(tableData.value, currentRow.value)
+    for (let i = 0; i < count; i++) {
+      const countStr = endCodeNum.length
+        ? formatString(Number(endCodeNum) + (i + 1) * step, endCodeNum)
+        : `${(i + 1) * step}`
+      const ebsCode = preFix + countStr
+      targetNode.children.push({
+        ebsCode,
+        ebsName: '',
+        ebsLv: currentRow.value.ebsLv,
+        detail: '',
+        ebsStatus: 0,
+        pid: targetNode.id,
+        ebsId: ''
+      })
+    }
+  } else {
+    const code = tableData.value[tableData.value.length - 1]?.ebsCode
+    const endCodeNum = extractNumber(code)
+    const preFix = endCodeNum.length ? code.split(endCodeNum)[0] : code
+    for (let i = 0; i < count; i++) {
+      const countStr = endCodeNum.length
+        ? formatString(Number(endCodeNum) + (i + 1) * step, endCodeNum)
+        : `${(i + 1) * step}`
+      const ebsCode = preFix + countStr
+      tableData.value.push({
+        ebsCode,
+        ebsName: '',
+        ebsLv: 0,
+        detail: '',
+        ebsStatus: 0,
+        pid: '0',
+        ebsId: ''
+      })
+    }
+  }
+}
 
 const addItem = () => {
   const ebsCode = tableData.value.length === 0 ? ebsItem.ebsCode : ''
@@ -434,7 +569,7 @@ function clearTableCurrent() {
 }
 
 const bindTableEvent = () => {
-  window.addEventListener('click', clearTableCurrent)
+  // window.addEventListener('click', clearTableCurrent)
 }
 
 const loadTableData = async (isInit?: boolean) => {
@@ -451,7 +586,7 @@ const loadTableData = async (isInit?: boolean) => {
         ebsName: ebsItem.ebsName,
         ebsLv: 0,
         detail: '',
-        modifyUser: activeUser.value.name
+        modifyUser: activeUser?.value?.name
       }
       await addEbsRuleItem(params)
       loadTableData()
@@ -463,7 +598,6 @@ const tableHeight = computed(() => {
   const contentH = window.innerHeight
   const h = editMode.value ? 240 : 184
   const pageH = contentH - h
-  console.log(pageH)
   return `${pageH}`
 })
 
@@ -474,6 +608,65 @@ const deleteRule = async (row: rule) => {
     loadTableData()
   }
 }
+
+const setCopyRows = () => {
+  const targetRows = currentRow.value.children
+  if (targetRows.length === 0) {
+    ElMessage({
+      type: 'error',
+      message: '当前选中行没有下级数据,请重新选择'
+    })
+    return
+  } else {
+    copyRows.value = Object.assign({}, currentRow.value)
+  }
+}
+
+const pasterCurrentRowChildren = () => {
+  if (currentRow.value.id && currentRow.value.id === (copyRows.value || {}).id) {
+    ElMessage({
+      type: 'error',
+      message: '无法在当前行执行此操作'
+    })
+    return
+  } else {
+    const rows = copyRows.value?.children || []
+    const code = copyRows.value?.ebsCode as string
+    const targetRowCode = currentRow.value.ebsCode
+    const params = []
+    for (const item of rows) {
+      if (item.ebsCode.startsWith(code)) {
+        const [p, subFix] = item.ebsCode.split(code)
+        const param = {
+          detail: '',
+          ebsCode: targetRowCode + subFix,
+          ebsId: ebsId.value,
+          ebsLv: Number(currentRow.value.ebsLv) + 1,
+          ebsName: item.ebsName,
+          modifyUser: activeUser?.value?.name,
+          pid: currentRow.value.ebsId
+        }
+        params.push(param)
+        currentRow.value.children.push(param)
+      }
+    }
+    console.log(params)
+  }
+}
+
+const reorder = () => {}
+
+const moveCurrentRowUp = () => {
+  const targetNode = findParentNode(tableData.value, currentRow.value)
+  const children = targetNode.children
+  if (children && children.length) {
+    const index = children.findIndex((item) => item.id === currentRow.value.id)
+    if (index > 0) {
+    }
+  }
+}
+
+const moveCurrentRowDown = () => {}
 
 onBeforeUnmount(() => {
   window.removeEventListener('click', clearTableCurrent)
@@ -504,7 +697,8 @@ onBeforeUnmount(() => {
       margin: 12px 0;
 
       .detail {
-        line-height: 22px;
+        display: flex;
+        align-items: center;
 
         span {
           font-size: 14px;
@@ -523,6 +717,7 @@ onBeforeUnmount(() => {
       padding: 12px 0 12px 12px;
       border-bottom: 1px solid var(---8, #d0d5dd);
       background: #fff;
+      align-items: center;
 
       .el-button.is-link {
         color: var(---2, #101828);

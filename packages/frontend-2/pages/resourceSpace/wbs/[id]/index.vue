@@ -43,16 +43,25 @@
     </div>
     <div class="body">
       <div class="operation" v-if="editMode">
-        <ElButton @click="addItem" icon="CirclePlus" size="large" link>新增</ElButton>
+        <ElButton @click="addItem" icon="CirclePlus" size="large" type="text">
+          新增
+        </ElButton>
         <ElButton
           @click="addChildrenItem"
           icon="CirclePlus"
           size="large"
-          link
+          type="text"
           :disabled="!currentRow || !currentRow.id"
         >
           下级新增
         </ElButton>
+        <ResourceBatchOperationButtons
+          :disable-state="!currentRow || !currentRow.id"
+          :copy-rows="copyRows"
+          :current-rows="currentRow"
+          :initialCode="(currentRow || {}).wbsCode"
+          @copy="copyCurrentRow"
+        />
       </div>
       <div class="table">
         <ElTable
@@ -311,6 +320,9 @@ const typeList = [
   { label: '工序', value: 'process' }
 ]
 
+const copyCurrentRow = () => {
+  copyRows.value = currentRow.value.children
+}
 const getWbsLevelText = (lv: string) => {
   if (Number(lv) === 0) {
     return ''
@@ -390,6 +402,7 @@ const wbsItem = reactive<WbsItem>({
   modifyUser: '',
   detail: ''
 })
+const copyRows = ref<Array<WbsItem>>([])
 const goBack = () => {
   router.replace('/resourceSpace/ebsDict/wbs')
 }
@@ -412,7 +425,7 @@ const handleCurrentChange = (val: rule | undefined) => {
   })
 }
 const bindTableEvent = () => {
-  window.addEventListener('click', clearTableCurrent)
+  // window.addEventListener('click', clearTableCurrent)
 }
 
 const publish = async () => {
