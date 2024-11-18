@@ -446,8 +446,9 @@ export const useAppStore = defineStore('SMART_LINKS', {
       return await fetchService.get('/sp/backend/getAllWbs.do')
     },
     async getWbsTreeByWbsId(wbsId: string) {
-      return await fetchService.get('/sp/backend/getAllWbsParametersByWbsId.do', {
-        wbsId
+      return await fetchService.get('/sp/backend/getAllWbsParametersCopyByWbsId.do', {
+        wbsId,
+        tempId: this.templateId
       })
     },
     async getAllElementWbs() {

@@ -11,7 +11,7 @@
           <span
             class="icon-text"
             :class="{ 'icon-disable': !wbsContext.partIsLeaf }"
-            @click="handleDeleteLeftWbs"
+            @click="handleDeleteLeafWbs"
           >
             <i class="iconfont icon-shanchu align-middle icon"></i>
             <span class="text">删除</span>
@@ -85,9 +85,7 @@ import { findNodeAll } from '~~/lib/core/helpers/tree'
 import { isEmpty } from 'lodash-es'
 import { emit } from '~/lib/common/helpers/emitter'
 
-const emits = defineEmits<{
-  (e: 'prop-show'): void
-}>()
+const emits = defineEmits(['part-show', 'flush-wbsTree'])
 
 const { $eventBus } = useNuxtApp() as any
 const store = useAppStore()
@@ -196,7 +194,7 @@ const treeWalk = (arr: any) => {
   return res
 }
 
-const handleDeleteLeftWbs = () => {
+const handleDeleteLeafWbs = () => {
   ElMessageBox.confirm('确定要删除该条记录吗?', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -205,23 +203,21 @@ const handleDeleteLeftWbs = () => {
     buttonSize: 'default',
     customClass: 'message-box'
   }).then(async () => {
-    const { data: commitId } = await store.getResourceId(store.modelId as string)
     const { id } = wbsContext.wbsTreeCurrent
     const params = {
       tempId: store.templateId,
       id,
-      commitId,
       wbsId: store.wbsGroup,
       streamId: store.projectId,
       branchId: store.modelId
     }
     const { success, msg } = (await fetchService.bodyPost(
-      '/sp/revit/deleteLibparameters.do',
+      '/sp/template/deleteTemplateWbsParametersCopyById.do',
       params
     )) as any
     if (success) {
       ElMessage.success('删除成功')
-      await handleGetLibParametersList()
+      emits('flush-wbsTree')
     } else {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       ElMessage.error(msg)
@@ -410,9 +406,11 @@ const handleGetTableDataByHeaderProp = async (attributes: any) => {
     tempId: store.templateId
   })) as any
 
-  const currentLink = getClickWbsNodeLeafWbsCodeAll().map((wbsCode: string) => {
-    return allLink.find((linkItem: any) => linkItem.wbsCode === wbsCode)
-  })
+  const currentLink = getClickWbsNodeLeafWbsCodeAll()
+    .map((wbsCode: string) => {
+      return allLink.find((linkItem: any) => linkItem.wbsCode === wbsCode)
+    })
+    .filter(Boolean)
 
   if (!isEmpty(attributes) && currentLink?.length) {
     const elementProp = await Promise.all(

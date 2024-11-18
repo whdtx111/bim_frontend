@@ -74,7 +74,7 @@
               <TemplateMenu />
             </div>
             <div v-if="activeName === 'second'" style="height: calc(100% - 52px)">
-              <TemplateResolve @part-collapse="handlePartCollapse" />
+              <TemplateResolve @part-collapse="handlePartCollapse" ref="resolveRef" />
             </div>
           </MineTab>
         </div>
@@ -92,6 +92,7 @@
               <TemplatePart
                 class="w-full bg-white h-full"
                 @part-show="handlePartShow"
+                @flush-wbsTree="handleFlushWbsTree"
               />
             </div>
           </Transition>
@@ -102,7 +103,11 @@
         </div>
       </div>
     </div>
-    <DialogPartDialog ref="partDialog" v-model:part-visible="partVisible" />
+    <DialogPartDialog
+      ref="partDialog"
+      v-model:part-visible="partVisible"
+      @flush-wbs-tree="handleFlushWbsTree"
+    />
     <TemplateSyncDataToRevit ref="syncDataToRevitRef" />
   </ClientOnly>
 </template>
@@ -132,6 +137,7 @@ interface TabItem {
 const route = useRoute()
 const router = useRouter()
 
+const resolveRef = ref()
 const infoPreviewRef = ref()
 const syncDataToRevitRef = ref()
 
@@ -208,6 +214,10 @@ const handleTabChange = (val: string) => {
   if (val === 'first') {
     isPartShow.value = false
   }
+}
+
+const handleFlushWbsTree = () => {
+  resolveRef.value.handleFlushTree()
 }
 
 const handleDownload = async () => {
