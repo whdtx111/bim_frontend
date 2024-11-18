@@ -88,7 +88,7 @@
             </ElSelect>
             <ElTreeV2
               :data="randomCodeTreeData"
-              :height="290"
+              :height="246"
               :filter-node-method="filterRandomCodeNode"
               ref="randomCodeTreeRef"
               :props="codeProps"
@@ -130,6 +130,14 @@
                 </ElFormItem>
                 <ElFormItem label="后缀">
                   <ElInput style="width: 60px" v-model="randomForm.subFix"></ElInput>
+                </ElFormItem>
+                <ElFormItem label="连接符">
+                  <ElSelect style="width: 60px" v-model="randomForm.symbol">
+                    <ElOption value="/">/</ElOption>
+                    <ElOption value="-">-</ElOption>
+                    <ElOption value="_">_</ElOption>
+                    <ElOption value=".">.</ElOption>
+                  </ElSelect>
                 </ElFormItem>
               </ElForm>
               <div style="width: 100%; text-align: center">
@@ -229,7 +237,13 @@ const modelTreeKeyword = ref<string>('')
 const codeTreeKeyword = ref<string>('')
 const randomTreeKeyword = ref<string>('')
 const selectedElementParameter = ref<Array<any>>([])
-const randomForm = reactive({ startCount: '', stepCount: '', preFix: '', subFix: '' })
+const randomForm = reactive({
+  startCount: '',
+  stepCount: '',
+  preFix: '',
+  subFix: '',
+  symbol: '-'
+})
 
 const getAllSelectedElements = () => {
   const nodes = instance.selection.selectedNodes
@@ -377,7 +391,7 @@ const bindEncodingElement = async () => {
   }
 }
 
-const loadSelectedElementParameters = async () => {
+const loadSelectedElementParameters = async (init?: boolean) => {
   const elementId = getAllSelectedElements()
   if (elementId.length) {
     const params = {
@@ -387,6 +401,7 @@ const loadSelectedElementParameters = async () => {
 
       elementId
     }
+
     const res = await getElementsParameters(params)
     if (res.length) {
       selectedElementParameter.value = res
@@ -401,6 +416,11 @@ const loadSelectedElementParameters = async () => {
         }
       })
     }
+    nextTick(() => {
+      selectedElementParameter.value.forEach((row) => {
+        elementsTable.value?.toggleRowSelection(row, true)
+      })
+    })
   }
 }
 const clearRandomCodeId = () => {
@@ -540,12 +560,7 @@ const findParentNodeId = (node: any) => {
   }
 }
 const bindRandomCode = async () => {
-  if (
-    randomForm.preFix.trim().length &&
-    randomForm.preFix.trim().length &&
-    randomForm.preFix.trim().length &&
-    randomForm.preFix.trim().length
-  ) {
+  if (randomForm.startCount.trim().length && randomForm.stepCount.trim().length) {
     const selectedElements = getSelectedElementIds()
 
     if (!randomCode.value) {
@@ -564,7 +579,9 @@ const bindRandomCode = async () => {
     const node = randomCodeTreeRef.value?.getNode(randomCode.value)
     const id = findParentNodeId(node)
     const { config = [{}] } = await getCodeLevelConfigById(id)
-    const symbol = config.length ? config[config.length - 1].symbol || '-' : '-'
+    const symbol = config.length
+      ? config[config.length - 1].symbol || '-'
+      : randomForm.symbol
 
     const data = selectedElements.map((id: string, index: number) => {
       let count = 0
@@ -592,7 +609,7 @@ const bindRandomCode = async () => {
   } else {
     ElMessage({
       type: 'error',
-      message: '请检查流水码配置'
+      message: '起始数字和步进数字为必填项,请检查后提交'
     })
   }
 }
