@@ -441,7 +441,10 @@ const handleSyncRevitUpdate = async ({ header, tableData, columns, editable }: a
     }
   })
   debugger
-  const { success } = await fetchService.post('/sp/revit/uploadRevitAlls.do', params)
+  const { success } = await fetchService.post(
+    '/bff/psql/template/uploadRevitAll',
+    params
+  )
 }
 
 onMounted(() => {})

@@ -192,7 +192,7 @@ const classSubmit = (val: any) => {
 }
 
 const handleRowClick = (row: any, column: any) => {
-  if (column.property === 'elementId') {
+  if (column?.property === 'elementId') {
     elementDetailRef.value.handleOpen(row)
   }
 }
