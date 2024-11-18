@@ -49,6 +49,32 @@
           </div>
         </NuxtLink>
       </div>
+      <ElInput style="width: 520px" size="default" :suffix-icon="Search">
+        <template #prefix>
+          <!-- <span class="icon iconfont icon-AI"></span> -->
+          <svg
+            class="icon"
+            style="
+              width: 1em;
+              height: 1em;
+              font-size: 24px;
+              vertical-align: middle;
+              fill: currentColor;
+              overflow: hidden;
+            "
+            viewBox="0 0 1024 1024"
+            version="1.1"
+            xmlns="http://www.w3.org/2000/svg"
+            p-id="3999"
+          >
+            <path
+              d="M938.581333 298.666667a85.333333 85.333333 0 1 1-170.666666 0 85.333333 85.333333 0 0 1 170.666666 0zM310.656 263.125333a42.666667 42.666667 0 0 1 39.04-25.472h111.914667a42.666667 42.666667 0 0 1 41.045333 31.061334l124.032 438.869333a42.666667 42.666667 0 0 1-41.088 54.272h-44.928a42.666667 42.666667 0 0 1-41.216-31.573333L400.554667 361.386667l-128.256 290.730666H322.986667a42.666667 42.666667 0 0 1 39.594666 58.496l-14.592 36.565334a42.666667 42.666667 0 0 1-39.637333 26.837333H150.698667a42.666667 42.666667 0 0 1-39.04-59.904L310.656 263.125333z m483.285333 169.642667h60.416a42.666667 42.666667 0 0 1 42.410667 47.36l-27.093333 243.797333a42.666667 42.666667 0 0 1-42.410667 37.973334h-60.416a42.666667 42.666667 0 0 1-42.410667-47.36l27.093334-243.84a42.666667 42.666667 0 0 1 42.410666-37.973334z"
+              fill="#4080FF"
+              p-id="4000"
+            ></path>
+          </svg>
+        </template>
+      </ElInput>
       <div class="flex flex-row items-center">
         <img
           v-tippy="'模型隐藏反转'"
@@ -443,6 +469,7 @@ import {
   SunIcon,
   FunnelIcon
 } from '@heroicons/vue/24/outline'
+import { Search } from '@element-plus/icons-vue'
 import { Nullable } from '@speckle/shared'
 import {
   useCameraUtilities,
