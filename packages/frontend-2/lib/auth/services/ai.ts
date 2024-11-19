@@ -1,0 +1,35 @@
+import { FetchService } from '~~/lib/server/fetch/service'
+const fetchService = new FetchService()
+
+interface Response<T> {
+  code: number
+  data: T
+  msg: string
+  success: boolean
+}
+
+const AIUrl = '/ai/smart_link/query/'
+
+export async function AIQuery(keyword: string) {
+  const url = `/ai/smart_link/query/elementId?question=${keyword}`
+  const res = await fetchService.get<Response<any>>(url)
+  if (res.data) {
+    const data = res.data
+    return data
+  } else {
+    return {}
+  }
+}
+
+export async function boardCastToServer(params: { [x: string]: any }) {
+  const { branchId, commitId, streamId } = params
+  const url = `/ai/smart_link/query/parameters?branchId=${branchId}&commitId=${commitId}&streamId=${streamId}`
+  const res = await fetchService.get<Response<any>>(url)
+  return res
+}
+
+export async function getElementsParameter(data: any) {
+  const url = `/sp/exp/instances/getExpInstancesByElements.do`
+  const res = await fetchService.bodyPost<Response<Array<any>>>(url, data)
+  return res.success ? res.data : []
+}

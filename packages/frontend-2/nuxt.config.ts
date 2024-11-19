@@ -19,7 +19,8 @@ const {
   SMARTLINK_ONLYOFFICE,
   SMARTLINK_API_VJMAP,
   SMARTLINK_MINIO,
-  SMARTLINK_API_AI
+  SMARTLINK_API_AI,
+  SMARTLINK_AI
 } = process.env
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
@@ -69,7 +70,8 @@ export default defineNuxtConfig({
       SMARTLINK_ONLYOFFICE: process.env.IS_DEV ? SMARTLINK_ONLYOFFICE : '/onlyoffice',
       // SMARTLINK_MINIO: '/minio'
       SMARTLINK_MINIO,
-      SMARTLINK_API_AI: '/ai'
+      SMARTLINK_API_AI: '/ai',
+      SMARTLINK_AI: '/ai'
     }
   },
   alias: {
@@ -158,7 +160,26 @@ export default defineNuxtConfig({
           changeOrigin: true,
           rewrite: (path) =>
             path.replace(/^\/ai\/smart_link\/map_data/, '/smart_link/map_data/')
+        },
+        '/ai/smart_link/query/parameters': {
+          target: SMARTLINK_AI,
+          changeOrigin: true,
+          rewrite: (path) =>
+            path.replace(
+              /^\/ai\/smart_link\/query\/parameters/,
+              '/smart_link/query/parameters'
+            )
+        },
+        '/ai/smart_link/query/elementId': {
+          target: SMARTLINK_AI,
+          changeOrigin: true,
+          rewrite: (path) =>
+            path.replace(
+              /^\/ai\/smart_link\/query\/elementId/,
+              '/smart_link/query/elementId/'
+            )
         }
+
         // 可以添加更多的代理规则
       },
       fs: {

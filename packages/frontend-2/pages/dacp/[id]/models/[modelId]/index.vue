@@ -75,10 +75,11 @@
 <script setup lang="ts">
 import { graphql } from '~~/lib/common/generated/gql'
 import { useSetupViewer } from '~~/lib/viewer/composables/setup'
+import { boardCastToServer } from '~~/lib/auth/services/ai'
+import { useAppStore } from '~/lib/core/helpers/pinia'
 
 const tourState = useTourStageState()
 const navActive = useState('navActive')
-
 definePageMeta({
   layout: 'viewer',
   middleware: ['require-valid-project'],
@@ -86,17 +87,21 @@ definePageMeta({
   layoutTransition: false,
   key: '/projects/:id/models/resources' // To prevent controls flickering on resource url param changes
 })
+const appStore = useAppStore()
 
 const route = useRoute()
 const projectId = computed(() => route.params.id as string)
-
+const branchId = computed(() => {
+  const matchModel = route.params.modelId
+  return matchModel
+})
 const state = useSetupViewer({
   projectId
 })
 
 const {
   resources: {
-    response: { project }
+    response: { project, resourceItems }
   }
 } = state
 
@@ -107,8 +112,16 @@ graphql(`
     name
   }
 `)
-
+const informAiSever = async () => {
+  const { data: commitId } = await appStore.getResourceId()
+  boardCastToServer({
+    branchId: branchId.value,
+    commitId: commitId,
+    streamId: projectId.value
+  })
+}
 onMounted(() => {
   navActive.value = 1
+  informAiSever()
 })
 </script>
