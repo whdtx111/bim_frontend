@@ -177,8 +177,15 @@ const table: any = ref({
       cellRenderer: ({ rowData }: any) => {
         let { isRelated } = rowData
         const handleIconClick = () => {
+          let { propertyRelated, modelPropertyList } = props.data
+          if (unref(tabs).active === 'userProperty') {
+            const names = [...new Set(modelPropertyList.map((item: any) => item.name))]
+            if (names.includes(rowData.name)) {
+              ElMessage.warning('模型属性列表已存在该名称')
+              return
+            }
+          }
           if (!isRelated) {
-            let { propertyRelated } = props.data
             rowData.isRelated = true
             rowData.selectType =
               unref(tabs).active === 'modelProperty' ? 'modelProperty' : 'userProperty'

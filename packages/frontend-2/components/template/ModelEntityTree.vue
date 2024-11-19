@@ -278,7 +278,7 @@ const handleReset = () => {
 
 const handleExpandCurrent = async () => {
   await nextTick(() => {
-    ;(dividerEntityTreeRef.value || entityTreeRef.value).setCurrentKey(
+    ;(dividerEntityTreeRef.value || entityTreeRef.value)?.setCurrentKey(
       checkedLeaf.value
     )
   })
@@ -311,7 +311,7 @@ const topNodeNames = computed(() => {
   /*const halfCheckedNodes = (
     modelTreeRef.value || dividerModelTreeRef.value
   )?.getHalfCheckedNodes()
-  debugger*/
+  */
   return (
     checkedNodes
       ?.filter((item: any) => item.parentId === '0')
@@ -329,25 +329,6 @@ const relatedWbsNode = computed(() => {
       return wbsTreeItem
     }
   })
-})
-
-const aiMatchRelatedWbsNode = computed(() => {
-  const typeNode = (modelTreeRef.value || dividerModelTreeRef.value)
-    .getCheckedNodes()
-    .filter((item: any) => item.level === 'elementId')
-  const checkedElementIds = typeNode.map((item: any) => item.label)
-  const matchWbsCodes = [
-    ...new Set(
-      store.aiMatchElementWbsList
-        .filter((item: any) => checkedElementIds.includes(item.elementId))
-        .reduce((acc: any, cur: any) => {
-          acc = acc.concat(cur.wbsCode)
-          return acc
-        }, [])
-    )
-  ]
-  const omitParentTreeList = store.wbsTree.filter((item: any) => item.wbsLv !== '0')
-  return omitParentTreeList.filter((item: any) => matchWbsCodes.includes(item.wbsCode))
 })
 
 watch(subitemName, (query) => {
@@ -427,11 +408,29 @@ const handleExpandTree = () => {
   }
 }
 
+const handleGetAiMatchRelatedWbsNode = () => {
+  const typeNode = (modelTreeRef.value || dividerModelTreeRef.value)
+    .getCheckedNodes()
+    .filter((item: any) => item.level === 'elementId')
+  const checkedElementIds = typeNode.map((item: any) => item.label)
+  const matchWbsCodes = [
+    ...new Set(
+      store.aiMatchElementWbsList
+        .filter((item: any) => checkedElementIds.includes(item.elementId))
+        .reduce((acc: any, cur: any) => {
+          acc = acc.concat(cur.wbsCode)
+          return acc
+        }, [])
+    )
+  ]
+  const omitParentTreeList = store.wbsTree.filter((item: any) => item.wbsLv !== '0')
+  return omitParentTreeList.filter((item: any) => matchWbsCodes.includes(item.wbsCode))
+}
+
 const handleAiMatch = async () => {
-  debugger
   const [{ children: omitParentTreeData }] = cloneDeep(rightTreeData.value)
 
-  const relatedWbsList = aiMatchRelatedWbsNode.value
+  const relatedWbsList = handleGetAiMatchRelatedWbsNode()
     .reduce((acc, cur) => {
       const result: any = []
       findParent(omitParentTreeData, cur, result)
@@ -471,8 +470,10 @@ const handleGetAIMatch = async () => {
 const getList = async () => {
   await getComponentsTree()
   await getWbsTree()
+  await nextTick(() => {
+    handleExpandTree()
+  })
   await handleGetAIMatch()
-  handleExpandTree()
 }
 
 onMounted(() => {})

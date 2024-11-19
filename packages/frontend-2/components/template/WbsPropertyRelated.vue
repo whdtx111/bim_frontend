@@ -219,7 +219,8 @@ const handleGetUserProperty = async (params: any) => {
     if (success) {
       data.value = {
         ...unref(data),
-        propertySelect: result
+        propertySelect: result,
+        userPropertyList: result
       }
     }
   } finally {
@@ -271,7 +272,8 @@ const handleGetModelProperty = async ({
       data.value = {
         ...unref(data),
         propertySelect,
-        categoryList
+        categoryList,
+        modelPropertyList: propertySelect
       }
     } else {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
