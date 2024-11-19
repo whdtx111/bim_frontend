@@ -13,7 +13,7 @@
         :data="tree.data"
         class="px-3 text-black tree-line"
         node-key="wbsCode"
-        :default-expanded-keys="tree.defaultExpandedKeys"
+        v-model:default-expanded-keys="tree.defaultExpandedKeys"
         empty-text="暂无数据"
         @node-click="handleNodeClick"
         @node-expand="handleNodeExpand"
@@ -31,7 +31,7 @@
 <script setup lang="ts">
 import { FetchService } from '~~/lib/server/fetch/service'
 import { useAppStore } from '~/lib/core/helpers/pinia'
-import { listToTree, treeMap } from '~/lib/core/helpers/tree'
+import { listToTree, treeToList } from '~/lib/core/helpers/tree'
 import { emit } from '~/lib/common/helpers/emitter'
 
 const appStore = useAppStore()
@@ -76,7 +76,6 @@ const getElementParent = (arr: any = []) => {
 }
 
 const handleNodeClick = async (...data: any) => {
-  debugger
   const [object] = data
   if (object.wbsLv === '0') {
     return
@@ -112,10 +111,17 @@ const handleNodeExpand = (data: any, node, self) => {
 }
 const handleNodeCollapse = (data: any, node, self) => {
   const { defaultExpandedKeys } = unref(tree)
+  //收缩子节点
+  const childWbsCodeList = [
+    ...new Set([
+      data.wbsCode,
+      ...treeToList(data.children).map((item: any) => item.wbsCode)
+    ])
+  ]
   tree.value = {
     ...unref(tree),
     defaultExpandedKeys: defaultExpandedKeys.filter(
-      (expandKey: any) => expandKey !== data.wbsCode
+      (expandKey: any) => !childWbsCodeList.includes(expandKey)
     )
   }
 }

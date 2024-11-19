@@ -219,7 +219,8 @@ const handleGetUserProperty = async (params: any) => {
     if (success) {
       data.value = {
         ...unref(data),
-        propertySelect: result
+        propertySelect: result,
+        userPropertyList: result
       }
     }
   } finally {
@@ -271,7 +272,8 @@ const handleGetModelProperty = async ({
       data.value = {
         ...unref(data),
         propertySelect,
-        categoryList
+        categoryList,
+        modelPropertyList: propertySelect
       }
     } else {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -441,7 +443,10 @@ const handleSyncRevitUpdate = async ({ header, tableData, columns, editable }: a
     }
   })
   debugger
-  const { success } = await fetchService.post('/sp/revit/uploadRevitAlls.do', params)
+  const { success } = await fetchService.post(
+    '/bff/psql/template/uploadRevitAll',
+    params
+  )
 }
 
 onMounted(() => {})

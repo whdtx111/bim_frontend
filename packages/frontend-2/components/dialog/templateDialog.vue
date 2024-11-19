@@ -233,6 +233,7 @@ import { addTemplate, editTemplate } from '~~/lib/auth/services/template'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 import { listToTree } from '~~/lib/core/helpers/tree'
 import { FetchService } from '~/lib/server/fetch/service'
+import { cloneDeep } from 'lodash-es'
 
 const store: any = useAppStore()
 const route = useRoute()
@@ -413,7 +414,7 @@ const handleSave = async (active: any) => {
 const handleResetForm = () => {
   form.value = {
     ...unref(form),
-    ...initForm
+    ...cloneDeep(initForm)
   }
   formRef.value?.resetFields()
 }

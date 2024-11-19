@@ -315,20 +315,25 @@ const handleSaveCell = async (row: any, $index: number) => {
   })
   const { data: commitId } = await appStore.getResourceId()
   const modifyUser = unref(activeUser).name
-  const params = {
-    branchId: appStore.modelId,
-    streamId: appStore.projectId,
-    commitId,
-    elementId,
-    type,
-    category,
-    modifyUser,
-    isfinished: 0,
-    detail,
-    objId
-  }
+  const params = [
+    {
+      branchId: appStore.modelId,
+      streamId: appStore.projectId,
+      commitId,
+      elementId,
+      type,
+      category,
+      modifyUser,
+      isfinished: 0,
+      detail,
+      objId
+    }
+  ]
   debugger
-  const { success } = await fetchService.post('/sp/revit/uploadRevitAll.do', params)
+  const { success } = await fetchService.post(
+    '/bff/psql/template/uploadRevitAll',
+    params
+  )
 }
 
 // 筛选器全选回调
