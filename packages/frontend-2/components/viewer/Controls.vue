@@ -49,7 +49,13 @@
           </div>
         </NuxtLink>
       </div>
-      <ElInput style="width: 520px" size="default" v-model="AiKeyword">
+      <ElInput
+        style="width: 520px"
+        size="default"
+        v-model="AiKeyword"
+        placeholder="输入例如“帮我找出厚度等于200mm的墙”"
+        @keyup.enter="submitAi"
+      >
         <template #append>
           <ElButton :icon="Search" @click="submitAi" />
         </template>
@@ -466,6 +472,7 @@
       :modal="false"
       draggable
       :close-on-click-modal="false"
+      class="custom-dialog"
       modal-class="related-drawing"
       @close="visible = false"
     >
@@ -487,6 +494,7 @@
       </ElTable>
       <ElEmpty
         v-else-if="loading"
+        class="loading-empty"
         :image="AiImg"
         description="正在检索模型..."
       ></ElEmpty>
@@ -903,6 +911,11 @@ const submitAi = async () => {
       const { type, category, elementId } = item
       return { type, category, elementId }
     })
+    nextTick(() => {
+      searchResult.value.forEach((row) => {
+        aiTable.value?.toggleRowSelection(row, true)
+      })
+    })
   }
   loading.value = false
 }
@@ -952,19 +965,35 @@ const saveCollection = () => {
 }
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .related-drawing {
   pointer-events: none;
+}
 
-  .el-dialog {
-    pointer-events: auto;
+.custom-dialog {
+  pointer-events: auto;
+  padding: 0;
 
-    &__body {
+  header {
+    padding: 16px;
+    background: linear-gradient(to bottom, #d9e6ff, #fff);
+
+    .el-dialog__title {
+      font-size: 20px;
+      font-weight: 500;
     }
+  }
+
+  .el-dialog__body {
+    padding: 0 16px;
+  }
+
+  footer {
+    padding: 16px;
   }
 }
 
-:deep() {
+.loading-empty {
   .el-empty__image {
     width: 100px;
     height: 100px;
