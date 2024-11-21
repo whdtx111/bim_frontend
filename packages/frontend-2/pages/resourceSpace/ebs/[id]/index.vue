@@ -235,7 +235,9 @@ import {
   updateEbsRuleItem,
   getEbsRules,
   deleteEbsRuleById,
-  publishByEbsId
+  publishByEbsId,
+  addEbsRuleItems,
+  sortEbs
 } from '~~/lib/auth/services/ebs'
 import type { EbsItem } from '~~/lib/auth/services/ebs'
 import { exportExcel } from '~~/components/Mine/excel'
@@ -338,9 +340,12 @@ interface Obj {
 function findParentNode(treeData: any, item: any) {
   // 遍历树形结构
   for (let node of treeData) {
+    if (node.id === item.pid) {
+      return node
+    }
     // 如果当前节点的 children 中包含 item，返回当前节点
-    if (node.children && node.children.some((child) => child.ebsId === item.ebsId)) {
-      return node // 找到父节点并返回
+    if (node.children && node.children.some((child) => child.id === item.pid)) {
+      return node.children.find((child) => child.id === item.pid) // 找到父节点并返回
     }
 
     // 如果当前节点的 children 中有子节点，递归搜索
@@ -378,75 +383,6 @@ const formatString = (m: number, n: string) => {
   } else {
     // 如果m的长度大于或等于n的长度，直接返回m
     return mStr
-  }
-}
-
-const batchAddChildrenItem = (formData) => {
-  const { count, step } = formData
-  const defaultCode = formData.code
-  const endCodeNum = extractNumber(defaultCode)
-  const preFix = endCodeNum.length ? defaultCode.split(endCodeNum)[0] : defaultCode
-  if (!currentRow.value.children) {
-    currentRow.value.children = []
-  }
-  for (let i = 0; i < count; i++) {
-    const countStr = endCodeNum.length
-      ? formatString(Number(endCodeNum) + i * step, endCodeNum)
-      : `${i * step}`
-    const ebsCode = preFix + countStr
-    currentRow.value.children.push({
-      ebsCode,
-      ebsName: '',
-      ebsLv: Number(currentRow.value.ebsLv) + 1,
-      detail: '',
-      ebsStatus: 0,
-      pid: currentRow.value.id,
-      ebsId: ''
-    })
-  }
-}
-
-const batchAddItem = (formData) => {
-  const { count, step } = formData
-  if (currentRow.value?.ebsId) {
-    const code = currentRow.value.ebsCode
-    const endCodeNum = extractNumber(code)
-    const preFix = endCodeNum.length ? code.split(endCodeNum)[0] : code
-    const targetNode = findParentNode(tableData.value, currentRow.value)
-    for (let i = 0; i < count; i++) {
-      const countStr = endCodeNum.length
-        ? formatString(Number(endCodeNum) + (i + 1) * step, endCodeNum)
-        : `${(i + 1) * step}`
-      const ebsCode = preFix + countStr
-      targetNode.children.push({
-        ebsCode,
-        ebsName: '',
-        ebsLv: currentRow.value.ebsLv,
-        detail: '',
-        ebsStatus: 0,
-        pid: targetNode.id,
-        ebsId: ''
-      })
-    }
-  } else {
-    const code = tableData.value[tableData.value.length - 1]?.ebsCode
-    const endCodeNum = extractNumber(code)
-    const preFix = endCodeNum.length ? code.split(endCodeNum)[0] : code
-    for (let i = 0; i < count; i++) {
-      const countStr = endCodeNum.length
-        ? formatString(Number(endCodeNum) + (i + 1) * step, endCodeNum)
-        : `${(i + 1) * step}`
-      const ebsCode = preFix + countStr
-      tableData.value.push({
-        ebsCode,
-        ebsName: '',
-        ebsLv: 0,
-        detail: '',
-        ebsStatus: 0,
-        pid: '0',
-        ebsId: ''
-      })
-    }
   }
 }
 
@@ -622,7 +558,7 @@ const setCopyRows = () => {
   }
 }
 
-const pasterCurrentRowChildren = () => {
+const pasterCurrentRowChildren = async () => {
   if (currentRow.value.id && currentRow.value.id === (copyRows.value || {}).id) {
     ElMessage({
       type: 'error',
@@ -630,7 +566,9 @@ const pasterCurrentRowChildren = () => {
     })
     return
   } else {
-    const rows = copyRows.value?.children || []
+    const rows = (copyRows.value?.children || []).filter(
+      (item) => item.ebsName && item.ebsCode
+    )
     const code = copyRows.value?.ebsCode as string
     const targetRowCode = currentRow.value.ebsCode
     const params = []
@@ -644,17 +582,25 @@ const pasterCurrentRowChildren = () => {
           ebsLv: Number(currentRow.value.ebsLv) + 1,
           ebsName: item.ebsName,
           modifyUser: activeUser?.value?.name,
-          pid: currentRow.value.ebsId
+          pid: currentRow.value.id
         }
         params.push(param)
-        currentRow.value.children.push(param)
       }
     }
-    console.log(params)
+    const res = await addEbsRuleItems(params)
+    const ids = res.split(',')
+    params.forEach((param, index) => {
+      currentRow.value.children.push({ ...param, id: ids[index] })
+    })
   }
 }
 
-const reorder = () => {}
+const reorder = async () => {
+  const res = await sortEbs(ebsId.value)
+  if (res) {
+    loadTableData()
+  }
+}
 
 const moveCurrentRowUp = () => {
   const targetNode = findParentNode(tableData.value, currentRow.value)
@@ -662,14 +608,99 @@ const moveCurrentRowUp = () => {
   if (children && children.length) {
     const index = children.findIndex((item) => item.id === currentRow.value.id)
     if (index > 0) {
+      const preItem = children[index - 1]
+      const temp = preItem
+      children[index - 1] = currentRow.value
+      children[index] = temp
     }
   }
 }
 
-const moveCurrentRowDown = () => {}
+const moveCurrentRowDown = () => {
+  const targetNode = findParentNode(tableData.value, currentRow.value)
+  const children = targetNode.children
+  if (children && children.length) {
+    const index = children.findIndex((item) => item.id === currentRow.value.id)
+    if (index < children.length - 1) {
+      const subItem = children[index + 1]
+      const temp = subItem
+      children[index + 1] = currentRow.value
+      children[index] = temp
+    }
+  }
+}
+
+const batchAddChildrenItem = (formData) => {
+  const { count, step } = formData
+  const defaultCode = formData.code
+  const endCodeNum = extractNumber(defaultCode)
+  const preFix = endCodeNum.length ? defaultCode.split(endCodeNum)[0] : defaultCode
+  if (!currentRow.value.children) {
+    currentRow.value.children = []
+  }
+  for (let i = 0; i < count; i++) {
+    const countStr = endCodeNum.length
+      ? formatString(Number(endCodeNum) + i * step, endCodeNum)
+      : `${i * step}`
+    const ebsCode = preFix + countStr
+    currentRow.value.children.push({
+      ebsCode,
+      ebsName: '',
+      ebsLv: Number(currentRow.value.ebsLv) + 1,
+      detail: '',
+      ebsStatus: 0,
+      pid: currentRow.value.id,
+      ebsId: ''
+    })
+  }
+}
+
+const batchAddItem = (formData) => {
+  const { count, step } = formData
+  if (currentRow.value?.id) {
+    const code = currentRow.value.ebsCode
+    const endCodeNum = extractNumber(code)
+    const preFix = endCodeNum.length ? code.split(endCodeNum)[0] : code
+    const targetNode = findParentNode(tableData.value, currentRow.value)
+    for (let i = 0; i < count; i++) {
+      const countStr = endCodeNum.length
+        ? formatString(Number(endCodeNum) + (i + 1) * step, endCodeNum)
+        : `${(i + 1) * step}`
+      const ebsCode = preFix + countStr
+      targetNode.children.push({
+        ebsCode,
+        ebsName: '',
+        ebsLv: currentRow.value.ebsLv,
+        detail: '',
+        ebsStatus: 0,
+        pid: targetNode.id,
+        ebsId: ''
+      })
+    }
+  } else {
+    const code = tableData.value[tableData.value.length - 1]?.ebsCode
+    const endCodeNum = extractNumber(code)
+    const preFix = endCodeNum.length ? code.split(endCodeNum)[0] : code
+    for (let i = 0; i < count; i++) {
+      const countStr = endCodeNum.length
+        ? formatString(Number(endCodeNum) + (i + 1) * step, endCodeNum)
+        : `${(i + 1) * step}`
+      const ebsCode = preFix + countStr
+      tableData.value.push({
+        ebsCode,
+        ebsName: '',
+        ebsLv: 0,
+        detail: '',
+        ebsStatus: 0,
+        pid: '0',
+        ebsId: ''
+      })
+    }
+  }
+}
 
 onBeforeUnmount(() => {
-  window.removeEventListener('click', clearTableCurrent)
+  // window.removeEventListener('click', clearTableCurrent)
 })
 </script>
 <style lang="scss" scoped>

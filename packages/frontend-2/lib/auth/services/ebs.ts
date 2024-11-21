@@ -307,4 +307,26 @@ export async function copyInnnerEbs(id: string) {
   return res.data
 }
 
+export async function sortWbs(id: string) {
+  const url = `/sp/backend/reorderWbsAsc.do?wbsId=${id}`
+  const res = await fetchService.post<Response<boolean>>(url, {})
+  return res.data
+}
+export async function sortEbs(id: string) {
+  const url = `/sp/backend/reorderEbsAsc.do?ebsId=${id}`
+  const res = await fetchService.post<Response<boolean>>(url, {})
+  return res.data
+}
+
+export async function addEbsRuleItems(params: Array<any>) {
+  const url = '/sp/backend/addEbsParametersList.do'
+  const res = await fetchService.post<Response<string>>(url, params)
+  return res.data
+}
+export async function addWbsRuleItems(params: Array<any>) {
+  const url = '/sp/backend/addWbsParametersList.do'
+  const res = await fetchService.post<Response<string>>(url, params)
+  return res.success
+}
+
 export type { EbsItem, Category, WbsItem }

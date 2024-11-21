@@ -43,13 +43,15 @@
     </div>
     <div class="body">
       <div class="operation" v-if="editMode">
-        <ElButton @click="addItem" icon="CirclePlus" size="large" type="text">
+        <label>编辑工具</label>
+        <ElDivider direction="vertical"></ElDivider>
+        <ElButton @click="addItem" icon="CirclePlus" size="default" type="text">
           新增
         </ElButton>
         <ElButton
           @click="addChildrenItem"
           icon="CirclePlus"
-          size="large"
+          size="default"
           type="text"
           :disabled="!currentRow || !currentRow.id"
         >
@@ -57,10 +59,16 @@
         </ElButton>
         <ResourceBatchOperationButtons
           :disable-state="!currentRow || !currentRow.id"
-          :copy-rows="copyRows"
+          :copy-rows="copyRows?.children"
           :current-rows="currentRow"
           :initialCode="(currentRow || {}).wbsCode"
-          @copy="copyCurrentRow"
+          @copy="setCopyRows"
+          @paste="pasterCurrentRowChildren"
+          @reorder="reorder"
+          @moveup="moveCurrentRowUp"
+          @movedown="moveCurrentRowDown"
+          @create="batchAddItem"
+          @create:children="batchAddChildrenItem"
         />
       </div>
       <div class="table">
@@ -285,7 +293,9 @@ import {
   updateWbsRuleItem,
   getWbsRules,
   deleteWbsRuleById,
-  publishByWbsId
+  publishByWbsId,
+  addWbsRuleItems,
+  sortWbs
 } from '~~/lib/auth/services/ebs'
 import type { EbsItem, WbsItem } from '~~/lib/auth/services/ebs'
 import { EbsTypeList } from '~~/pages/resourceSpace/enum'
@@ -295,6 +305,54 @@ import type { UploadInstance, TableInstance } from 'element-plus'
 import { exportExcel } from '~~/components/Mine/excel'
 import '~/assets/css/common.scss'
 
+function extractNumber(str: string) {
+  const match = str.match(/[0-9]+$/) // 匹配字符串末尾的数字
+  if (match) {
+    return match[0] // 返回匹配到的数字作为字符串
+  }
+  return '' // 如果没有数字，返回空字符串
+}
+
+const formatString = (m: number, n: string) => {
+  // 将m转为字符串
+  let mStr = m.toString()
+  // 获取n的长度
+  let nLength = n.length
+
+  // 如果m的长度小于n的长度
+  if (mStr.length < nLength) {
+    // 计算要补0的个数
+    let zerosNeeded = nLength - mStr.length
+    // 返回由0和m组成的字符串
+    return '0'.repeat(zerosNeeded) + mStr
+  } else {
+    // 如果m的长度大于或等于n的长度，直接返回m
+    return mStr
+  }
+}
+
+function findParentNode(treeData: any, item: any) {
+  // 遍历树形结构
+  for (let node of treeData) {
+    if (node.id === item.pid) {
+      return node
+    }
+    // 如果当前节点的 children 中包含 item，返回当前节点
+    if (node.children && node.children.some((child) => child.id === item.pid)) {
+      return node.children.find((child) => child.id === item.pid) // 找到父节点并返回
+    }
+
+    // 如果当前节点的 children 中有子节点，递归搜索
+    if (node.children) {
+      const parent = findParentNode(node.children, item)
+      if (parent) {
+        return parent // 如果递归找到父节点，返回父节点
+      }
+    }
+  }
+
+  return null // 如果没有找到，返回 null
+}
 const uploadRef = ref<UploadInstance>()
 const uploadExcel = () => {
   uploadRef.value?.submit()
@@ -320,9 +378,6 @@ const typeList = [
   { label: '工序', value: 'process' }
 ]
 
-const copyCurrentRow = () => {
-  copyRows.value = currentRow.value.children
-}
 const getWbsLevelText = (lv: string) => {
   if (Number(lv) === 0) {
     return ''
@@ -402,7 +457,8 @@ const wbsItem = reactive<WbsItem>({
   modifyUser: '',
   detail: ''
 })
-const copyRows = ref<Array<WbsItem>>([])
+const copyRows = ref<rule>({ children: [] })
+
 const goBack = () => {
   router.replace('/resourceSpace/ebsDict/wbs')
 }
@@ -486,10 +542,6 @@ const publishOrUpdateRow = async (row: rule) => {
   }
   const { wbsCode, detail, wbsLv, wbsName, wbsStatus } = row
   if (wbsCode.trim().length === 0 || wbsName.trim().length === 0) {
-    ElMessage({
-      type: 'error',
-      message: '请检查编码和名称是否完整'
-    })
     return
   }
   const params = {
@@ -617,6 +669,162 @@ const deleteRule = async (row: rule) => {
     loadTableData()
   }
 }
+
+const setCopyRows = () => {
+  const targetRows = currentRow.value.children
+  if (targetRows.length === 0) {
+    ElMessage({
+      type: 'error',
+      message: '当前选中行没有下级数据,请重新选择'
+    })
+    return
+  } else {
+    copyRows.value = Object.assign({}, currentRow.value)
+  }
+}
+
+const pasterCurrentRowChildren = async () => {
+  if (currentRow.value.id && currentRow.value.id === (copyRows.value || {}).id) {
+    ElMessage({
+      type: 'error',
+      message: '无法在当前行执行此操作'
+    })
+    return
+  } else {
+    const rows = (copyRows.value?.children || []).filter(
+      (item) => item.wbsName && item.wbsCode
+    )
+    const code = copyRows.value?.wbsCode as string
+    const targetRowCode = currentRow.value.wbsCode
+    const params = []
+    for (const item of rows) {
+      if (item.wbsCode.startsWith(code)) {
+        const [p, subFix] = item.wbsCode.split(code)
+        const param = {
+          detail: '',
+          wbsCode: targetRowCode + subFix,
+          wbsId: wbsId.value,
+          wbsLv: Number(currentRow.value.wbsLv) + 1,
+          wbsName: item.wbsName,
+          modifyUser: activeUser?.value?.name,
+          pid: currentRow.value.id
+        }
+        params.push(param)
+      }
+    }
+    console.log(params)
+    const res = await addWbsRuleItems(params)
+    if (res) {
+      for (const param of params) {
+        currentRow.value.children.push(param)
+      }
+    }
+  }
+}
+
+const reorder = async () => {
+  const res = await sortWbs(wbsId.value)
+  if (res) {
+    loadTableData()
+  }
+}
+
+const moveCurrentRowUp = () => {
+  const targetNode = findParentNode(tableData.value, currentRow.value)
+  const children = targetNode.children
+  if (children && children.length) {
+    const index = children.findIndex((item) => item.id === currentRow.value.id)
+    if (index > 0) {
+      const preItem = children[index - 1]
+      const temp = preItem
+      children[index - 1] = currentRow.value
+      children[index] = temp
+    }
+  }
+}
+
+const moveCurrentRowDown = () => {
+  const targetNode = findParentNode(tableData.value, currentRow.value)
+  const children = targetNode.children
+  if (children && children.length) {
+    const index = children.findIndex((item) => item.id === currentRow.value.id)
+    if (index < children.length - 1) {
+      const subItem = children[index + 1]
+      const temp = subItem
+      children[index + 1] = currentRow.value
+      children[index] = temp
+    }
+  }
+}
+
+const batchAddChildrenItem = (formData) => {
+  const { count, step } = formData
+  const defaultCode = formData.code
+  const endCodeNum = extractNumber(defaultCode)
+  const preFix = endCodeNum.length ? defaultCode.split(endCodeNum)[0] : defaultCode
+  if (!currentRow.value.children) {
+    currentRow.value.children = []
+  }
+  for (let i = 0; i < count; i++) {
+    const countStr = endCodeNum.length
+      ? formatString(Number(endCodeNum) + i * step, endCodeNum)
+      : `${i * step}`
+    const wbsCode = preFix + countStr
+    currentRow.value.children.push({
+      wbsCode,
+      wbsName: '',
+      wbsLv: Number(currentRow.value.wbsLv) + 1,
+      detail: '',
+      wbsStatus: 0,
+      pid: currentRow.value.id,
+      wbsId: ''
+    })
+  }
+}
+
+const batchAddItem = (formData) => {
+  const { count, step } = formData
+  if (currentRow.value?.id) {
+    const code = currentRow.value.wbsCode
+    const endCodeNum = extractNumber(code)
+    const preFix = endCodeNum.length ? code.split(endCodeNum)[0] : code
+    const targetNode = findParentNode(tableData.value, currentRow.value)
+    for (let i = 0; i < count; i++) {
+      const countStr = endCodeNum.length
+        ? formatString(Number(endCodeNum) + (i + 1) * step, endCodeNum)
+        : `${(i + 1) * step}`
+      const wbsCode = preFix + countStr
+      targetNode.children.push({
+        wbsCode,
+        wbsName: '',
+        wbsLv: currentRow.value.wbsLv,
+        detail: '',
+        wbsStatus: 0,
+        pid: targetNode.id,
+        wbsId: ''
+      })
+    }
+  } else {
+    const code = tableData.value[tableData.value.length - 1]?.wbsCode
+    const endCodeNum = extractNumber(code)
+    const preFix = endCodeNum.length ? code.split(endCodeNum)[0] : code
+    for (let i = 0; i < count; i++) {
+      const countStr = endCodeNum.length
+        ? formatString(Number(endCodeNum) + (i + 1) * step, endCodeNum)
+        : `${(i + 1) * step}`
+      const wbsCode = preFix + countStr
+      tableData.value.push({
+        wbsCode,
+        wbsName: '',
+        wbsLv: 0,
+        detail: '',
+        wbsStatus: 0,
+        pid: '0',
+        wbsId: ''
+      })
+    }
+  }
+}
 </script>
 <style lang="scss" scoped>
 .wbs-content {
@@ -663,6 +871,7 @@ const deleteRule = async (row: rule) => {
       padding: 12px 0 12px 12px;
       border-bottom: 1px solid var(---8, #d0d5dd);
       background: #fff;
+      align-items: center;
 
       .el-button.is-link {
         color: var(---2, #101828);

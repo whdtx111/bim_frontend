@@ -87,13 +87,13 @@
       </ElButton>
     </template>
   </ElPopover>
-  <ElButton size="default" type="text" :disabled="props.disableState">
+  <ElButton size="default" type="text" :disabled="props.disableState" @click="moveup">
     <template #default>
       <span class="icon iconfont icon-shangyi"></span>
       <span style="margin-left: 6px">上移</span>
     </template>
   </ElButton>
-  <ElButton size="default" type="text" :disabled="props.disableState">
+  <ElButton size="default" type="text" :disabled="props.disableState" @click="movedown">
     <template #default>
       <span class="icon iconfont icon-xiayi"></span>
       <span style="margin-left: 6px">下移</span>
@@ -119,7 +119,7 @@
   >
     <template #default>
       <span class="icon iconfont icon-copy"></span>
-      <span style="margin-left: 6px">替换</span>
+      <span style="margin-left: 6px">粘贴</span>
     </template>
   </ElButton>
   <ElPopover
@@ -130,7 +130,7 @@
     content="同步排序会将全部编码按编号顺序重新排列"
   >
     <template #reference>
-      <ElButton size="default" type="text">
+      <ElButton size="default" type="text" @click="reorder">
         <template #default>
           <span class="icon iconfont icon-tongbupaixu"></span>
           <span style="margin-left: 6px">同步排序</span>
