@@ -118,13 +118,15 @@ const {
 } = useFilterUtilities()
 
 const randomColorList = [
-  '#409EFF',
-  '#67C23A',
-  '#E6A23C',
-  '#F56C6C',
-  '#909399',
-  '#303133',
-  '#CDD0D6'
+  '#ff4d4f',
+  '#ffa940',
+  '#bae637',
+  '#4096ff',
+  '#f759ab',
+  '#36cfc9',
+  '#b37feb',
+  '#ad8b00',
+  '#6B7785'
 ]
 
 const treeRef = ref()
@@ -380,7 +382,6 @@ const handleDeleteRandomColor = (data: any) => {
 }
 
 const handleAddRandomColor = (data: any) => {
-  debugger
   eachTree(data, (current: any, parent: any) => {
     if (Number(current.wbsLv) <= 1) {
       current.color = current.color || sample(randomColorList)

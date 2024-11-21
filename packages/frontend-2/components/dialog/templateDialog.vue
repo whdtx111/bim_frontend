@@ -266,7 +266,7 @@ const initForm = {
   desc: '',
   modifyUser: ''
 }
-const form: any = ref(initForm)
+const form: any = ref(cloneDeep(initForm))
 
 const rules = ref<FormRules<typeof form>>({
   name: [{ required: true, trigger: 'change', message: '必填' }],

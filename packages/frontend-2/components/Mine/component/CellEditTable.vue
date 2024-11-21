@@ -330,7 +330,6 @@ const handleSaveCell = async (row: any, $index: number) => {
       objId
     }
   ]
-  debugger
   const { success } = await fetchService.post(
     '/bff/psql/template/uploadRevitAll',
     params
