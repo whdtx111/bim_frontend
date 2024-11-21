@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2024-11-11 14:38:34
+ * @lastTime : 2024-11-15 11:16:52
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
@@ -481,6 +481,7 @@ export class ExtendedSelection extends SelectionExtension {
       //   console.log(anchorPos)
 
       batchObject.transformTRS(anchorPos, undefined, undefined, undefined)
+      console.log(this.selectionRvs[k], batchObject)
     }
   }
 
