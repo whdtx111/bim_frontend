@@ -432,6 +432,7 @@ const handleSyncRevitUpdate = async ({ header, tableData, columns, editable }: a
     return {
       branchId: appStore.modelId,
       streamId: appStore.projectId,
+      tempId: appStore.templateId,
       commitId,
       elementId,
       type,

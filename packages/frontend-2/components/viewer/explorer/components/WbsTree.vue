@@ -28,12 +28,12 @@
             @current-change="handleCurrentChange"
             @check="handleGetCheckedKeys"
           >
-            <template #default="{ node }">
+            <template #default="{ node, data }">
               <span class="custom-tree-node">
                 <span v-if="node.data.color" class="color-container">
                   <ElColorPicker
                     v-model="node.data.color"
-                    @change="handleColorChange(node)"
+                    @change="handleColorChange(node, data)"
                   ></ElColorPicker>
                 </span>
                 <span class="label-container">
@@ -202,10 +202,11 @@ const handleGetNodeAllElementIds = (node: any) => {
   return elementIds
 }
 
-const handleColorChange = (node: any) => {
+const handleColorChange = (node: any, data: any) => {
   const elementIds = handleGetNodeAllElementIds(node)
   const projectIds = handleGetProjectIdsByElementIds(elementIds)
   // instance.selection.changeOpacity(Object.keys(appStore.elementList), 1)
+  handleAddRandomColor([data])
   instance.selection.setUserObjectColors([
     { objectIds: projectIds, color: node.data.color, alpha: 1 }
   ])
@@ -284,10 +285,19 @@ const setTreeVisible = (node: Node) => {
 const setIsolate = (node: any) => {
   const elementIds = handleGetNodeAllElementIds(node)
   const projectIds = handleGetProjectIdsByElementIds(elementIds)
-  debugger
   // eslint-disable-next-line prefer-const
   if (node.data.isIsolate) {
+    const { data } = unref(tree)
+    const {
+      data: { isAddColor }
+    } = props
     isolatedObjectIds.value = []
+    if (isAddColor) {
+      const [{ wbsCode }] = data
+      nextTick(() => {
+        handleSetObjectColorsByNode(treeRef.value?.getNode(wbsCode))
+      })
+    }
   } else {
     isolatedObjectIds.value = projectIds
   }
@@ -370,11 +380,12 @@ const handleDeleteRandomColor = (data: any) => {
 }
 
 const handleAddRandomColor = (data: any) => {
+  debugger
   eachTree(data, (current: any, parent: any) => {
     if (Number(current.wbsLv) <= 1) {
-      current.color = sample(randomColorList)
+      current.color = current.color || sample(randomColorList)
     } else {
-      current.color = parent.color
+      current.color = parent.color || current.color
     }
   })
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return

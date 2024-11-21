@@ -319,6 +319,7 @@ const handleSaveCell = async (row: any, $index: number) => {
     {
       branchId: appStore.modelId,
       streamId: appStore.projectId,
+      tempId: appStore.templateId,
       commitId,
       elementId,
       type,
