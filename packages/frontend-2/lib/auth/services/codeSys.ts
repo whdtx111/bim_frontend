@@ -208,4 +208,10 @@ export async function getElementsParameters(data: any) {
   return res.success ? res.data : []
 }
 
+export async function filterCodeParameter(data: any) {
+  const url = `/sp/encoding/getEncodingParametersByCode.do`
+  const res = await fetchService.get<Response<rule>>(url, data)
+  return res.success ? res.data : {}
+}
+
 export type { ClassifyCode, rule }

@@ -1,5 +1,11 @@
 <template>
-  <ElDialog v-model="visible" title="分配分类编码" width="1000px" append-to-body>
+  <ElDialog
+    v-model="visible"
+    title="分配分类编码"
+    width="1000px"
+    append-to-body
+    style="height: 680px"
+  >
     <ElTabs v-model="activeTab">
       <ElTabPane label="直接赋码" name="1" :disabled="tabDisabled">
         <div class="bind-code-container">
@@ -92,10 +98,10 @@
             </ElSelect>
             <ElTreeV2
               :data="randomCodeTreeData"
-              :height="246"
               :filter-node-method="filterRandomCodeNode"
               ref="randomCodeTreeRef"
               :props="codeProps"
+              :height="260"
             >
               <template #default="{ node, data }">
                 <template v-if="(data.children || []).length === 0">
@@ -106,6 +112,7 @@
                 <template v-else>{{ data.code + '  ' + data.name }}</template>
               </template>
             </ElTreeV2>
+            <ElDivider direction="horizontal" />
             <div class="random-form">
               <h3>流水码配置</h3>
               <ElForm
@@ -208,7 +215,8 @@ import {
   getClassifyCodeConfigById,
   getCodeLevelConfigById,
   getElementsParameters,
-  getEncodingElement
+  getEncodingElement,
+  filterCodeParameter
 } from '~~/lib/auth/services/codeSys'
 import { listToTree } from '~~/lib/core/helpers/tree'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
@@ -379,13 +387,19 @@ watch(
 
 const bindEncodingElement = async () => {
   if (singleCode.value && singleComponentId.value) {
+    const data = await filterCodeParameter({
+      encodingId: selectedCodeId.value,
+      code: singleCode.value
+    })
+    const name = data.name
     const params = {
       streamId: streamId.value,
       branchId: branchId.value,
       encodingId: selectedCodeId.value,
       modifyUser,
       elementId: singleComponentId.value,
-      code: singleCode.value
+      code: singleCode.value,
+      name
     }
     const res = await addEncodingElement(params)
     if (res) {
@@ -588,7 +602,11 @@ const bindRandomCode = async () => {
     const symbol = config.length
       ? config[config.length - 1].symbol || '-'
       : randomForm.symbol
-
+    const rule = await filterCodeParameter({
+      encodingId: randomCodeId.value,
+      code: randomCode.value
+    })
+    const name = rule.name
     const data = selectedElements.map((id: string, index: number) => {
       let count = 0
       count = Number(randomForm.startCount) + Number(randomForm.stepCount) * index
@@ -600,7 +618,8 @@ const bindRandomCode = async () => {
         streamId: streamId.value,
         branchId: branchId.value,
         modifyUser,
-        encodingId: randomCodeId.value
+        encodingId: randomCodeId.value,
+        name
       }
     })
 
@@ -680,7 +699,7 @@ defineExpose({ open, visible })
   }
   .box {
     width: 400px;
-    height: 520px;
+    height: 540px;
     // overflow-y: auto;
     background: var(--Color-Fill-fill-color-light, #f5f7fa);
 
