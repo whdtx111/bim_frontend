@@ -431,7 +431,7 @@ watch(
     newVal.forEach((item: any) => {
       columnColor.value[item.id] = getRandomColor()
     })
-    setModelColoerList(showTint.value)
+    // setModelColoerList(showTint.value)
   },
   { deep: true }
 )
