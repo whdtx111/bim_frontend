@@ -56,7 +56,11 @@
             >
               <template #default="{ node, data }">
                 <template v-if="(data.children || []).length === 0">
-                  <ElRadio :value="data.code" v-model="singleCode">
+                  <ElRadio
+                    :value="data.code"
+                    v-model="singleCode"
+                    @change="getName(data)"
+                  >
                     <span style="white-space: pre">
                       {{ data.code + '  ' + data.name }}
                     </span>
@@ -153,7 +157,8 @@
             </div>
           </div>
           <div class="box table">
-            <ElTable :data="selectedElementParameter" ref="elementsTable" :height="520">
+            <label>构件列表</label>
+            <ElTable :data="selectedElementParameter" ref="elementsTable" :height="480">
               <ElTableColumn type="selection" width="55" />
               <ElTableColumn
                 label="elementId"
@@ -179,6 +184,11 @@
                 </template>
               </ElTableColumn>
             </ElTable>
+            <label class="footer">
+              共
+              <span style="color: #499df2">{{ selectedRowLen }}</span>
+              项
+            </label>
           </div>
         </div>
       </ElTabPane>
@@ -202,8 +212,11 @@ import {
 } from '~~/lib/auth/services/codeSys'
 import { listToTree } from '~~/lib/core/helpers/tree'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
+import '~/assets/css/common.scss'
+
 const { activeUser } = useActiveUser()
 
+const bindCodeName = ref<string>('')
 interface Tree {
   [key: string]: any
 }
@@ -244,7 +257,9 @@ const randomForm = reactive({
   subFix: '',
   symbol: '-'
 })
-
+const selectedRowLen = computed(() => {
+  return elementsTable?.value?.getSelectionRows().length || 0
+})
 const getAllSelectedElements = () => {
   const nodes = instance.selection.selectedNodes
   const res = nodes.map((node) => {
@@ -355,21 +370,12 @@ watch(
     }
   }
 )
-// watch(
-//   () => visible.value,
-//   (newVal) => {
-//     if (newVal === true) {
-//       const selectedStructures = getAllSelectedElements()
-//       initialSelectedStructures.value = selectedStructures
-//       if (selectedStructures.length <= 1) {
-//         activeTab.value = '1'
-//       } else {
-//         activeTab.value = '2'
-//         getSelectedComponentList(selectedStructures)
-//       }
-//     }
-//   }
-// )
+watch(
+  () => visible.value,
+  (newVal) => {
+    bindCodeName.value = ''
+  }
+)
 
 const bindEncodingElement = async () => {
   if (singleCode.value && singleComponentId.value) {
@@ -613,6 +619,11 @@ const bindRandomCode = async () => {
     })
   }
 }
+
+const getName = (data) => {
+  console.log(data)
+}
+
 onMounted(() => {
   loadCodeList()
   getComponentsTree()
@@ -656,6 +667,16 @@ defineExpose({ open, visible })
   }
   .gray {
     background: var(--Color-Fill-fill-color-light, #f5f7fa);
+  }
+  .table {
+    padding: 0 12px;
+    background: transparent !important;
+    position: relative;
+
+    .footer {
+      position: absolute;
+      bottom: 0;
+    }
   }
   .box {
     width: 400px;

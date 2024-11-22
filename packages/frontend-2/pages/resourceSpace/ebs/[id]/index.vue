@@ -588,6 +588,9 @@ const pasterCurrentRowChildren = async () => {
       }
     }
     const res = await addEbsRuleItems(params)
+    if (!currentRow.value.children) {
+      currentRow.value.children = []
+    }
     const ids = res.split(',')
     params.forEach((param, index) => {
       currentRow.value.children.push({ ...param, id: ids[index] })
