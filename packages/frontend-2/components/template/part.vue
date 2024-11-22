@@ -351,7 +351,8 @@ const getHeadSetByAttrs = ({ librarys = [], parameters = [] }: any) => {
       return {
         prop: `${item.category}_${item.name}`,
         label: item.name,
-        minWidth: '120'
+        minWidth: '120',
+        dataType: item.dataTypeEn || 'Text'
       }
     })
   ]
@@ -500,10 +501,6 @@ onMounted(() => {
     } finally {
       modelTable.loading = false
     }
-  })
-  ;($eventBus as any).on('part-add', (data: any) => {
-    const { index, part } = data
-    treeData.value[index].children.push(part)
   })
 })
 </script>

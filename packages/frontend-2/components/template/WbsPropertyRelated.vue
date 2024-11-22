@@ -413,13 +413,13 @@ const handleSyncRevit = async ({ wbsCode }: any) => {
 }
 
 const handleSyncRevitUpdate = async ({ header, tableData, columns, editable }: any) => {
-  const handleDetail = (index: number) => {
+  const handleDetail = (index: number, tableDataItem: any) => {
     let detail: any = []
     columns.forEach((column: any) => {
       if (header[column.prop] && editable[index][column.prop]) {
         detail.push({
           ...header[column.prop],
-          value: ''
+          value: tableDataItem[column.prop]
         })
       }
     })
@@ -439,7 +439,7 @@ const handleSyncRevitUpdate = async ({ header, tableData, columns, editable }: a
       category,
       modifyUser,
       isfinished: 0,
-      detail: handleDetail(index),
+      detail: handleDetail(index, tableDataItem),
       objId
     }
   })

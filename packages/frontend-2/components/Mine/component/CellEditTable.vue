@@ -116,6 +116,15 @@
       <template #default="scope">
         <div v-if="handleIsCanEdit(scope, item)">
           <ElInput
+            v-if="handleIsInputNumber(scope, item)"
+            type="number"
+            :ref="setInputRef"
+            v-model="scope.row[item.prop]"
+            :placeholder="`请输入${item.label}`"
+            @blur="handleEditHide(scope)"
+          ></ElInput>
+          <ElInput
+            v-else
             :ref="setInputRef"
             v-model="scope.row[item.prop]"
             :placeholder="`请输入${item.label}`"
@@ -288,6 +297,14 @@ const handleIsCanEdit = (scope: any, item: any) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return,@typescript-eslint/no-unsafe-argument
     return isEdit && isClickCell
   }
+}
+
+const handleIsInputNumber = (scope: any, item: any) => {
+  const { columns } = props
+  return (
+    columns.find((columnsItem: any) => columnsItem.prop === item.prop)?.dataType ===
+    'Number'
+  )
 }
 
 const handleEditHide = (scope: any) => {
