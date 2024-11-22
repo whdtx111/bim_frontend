@@ -397,6 +397,7 @@ const handleGetTableDataByElements = async (elementIds: any, attributes: any) =>
     elementIds,
     streamId: projectId.value,
     branchId: modelId.value,
+    tempId: store.templateId,
     attributes
   }
   return await getAllElementProp(data)

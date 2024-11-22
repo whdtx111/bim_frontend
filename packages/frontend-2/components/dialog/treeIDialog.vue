@@ -39,13 +39,13 @@
       <template #right-footer>
         <ElButton class="transfer-footer" size="small" @click="upFuc">
           <ElIcon>
-            <Top/>
+            <Top />
           </ElIcon>
           上移动
         </ElButton>
         <ElButton class="transfer-footer" size="small" @click="downFuc">
           <ElIcon>
-            <Bottom/>
+            <Bottom />
           </ElIcon>
           下移动
         </ElButton>
@@ -54,19 +54,19 @@
   </ElDialog>
 </template>
 <script setup lang="ts">
-import type {VNode, VNodeProps} from 'vue'
-import {TtreeItem} from '~~/lib/common/helpers/sceneExplorer'
-import {getObjParameterListWithBff} from '~~/lib/auth/services/model'
-import {isEmpty} from "lodash-es";
-import {FetchService} from "~/lib/server/fetch/service";
-import {useAppStore} from "~/lib/core/helpers/pinia";
-import {treeToList} from "~/lib/core/helpers/tree";
+import type { VNode, VNodeProps } from 'vue'
+import { TtreeItem } from '~~/lib/common/helpers/sceneExplorer'
+import { getObjParameterListWithBff } from '~~/lib/auth/services/model'
+import { isEmpty } from 'lodash-es'
+import { FetchService } from '~/lib/server/fetch/service'
+import { useAppStore } from '~/lib/core/helpers/pinia'
+import { treeToList } from '~/lib/core/helpers/tree'
 
 const route = useRoute()
 const tourStage = useTourStageState()
 
-const fetchService = new FetchService();
-const store = useAppStore();
+const fetchService = new FetchService()
+const store = useAppStore()
 
 const emit = defineEmits<{
   (e: 'update:visible', val: boolean): void
@@ -91,14 +91,14 @@ const props = withDefaults(
     visible: boolean
     treeItem: TtreeItem
     resourceID: string
-    category: string,
+    category: string
     //弹窗类型 模型树弹窗 wbs树弹窗
     type: string
   }>(),
-  {visible: false, treeItem: undefined, type: undefined}
+  { visible: false, treeItem: undefined, type: undefined }
 )
 
-const {category, treeItem} = toRefs(props)
+const { category, treeItem } = toRefs(props)
 
 const getVisible = computed({
   get: () => props.visible,
@@ -115,8 +115,7 @@ const handleChange = (
   value: number | string,
   direction: 'left' | 'right',
   movedKeys: string[] | number[]
-) => {
-}
+) => {}
 const upFuc = () => {
   let selectIndex = 0
   const selectValue = SelectValue.value
@@ -193,7 +192,7 @@ const confirm = () => {
   const selectValue = SelectValue.value
 
   // 过滤后的表头
-  const filterHeader : any = selectValue.map((item: any) => {
+  const filterHeader: any = selectValue.map((item: any) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return headerVOList.find((head: any) => head.value === item || head.prop === item)
   })
@@ -213,7 +212,7 @@ const handleModelPropertyList = async () => {
   SelectValue.value = []
   selectArr.value = []
   if (props.resourceID && props.category) {
-    const {headerVOList, parameterData} = await getObjParameterListWithBff({
+    const { headerVOList, parameterData } = await getObjParameterListWithBff({
       resourceId: props.resourceID,
       category: props.category,
       streamId: projectId.value
@@ -239,12 +238,14 @@ const handleGetWbsPropertyList = async () => {
     SelectValue.value = []
     selectArr.value = []
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    const {attributes, columns} = await handleGetTableColumnByCode(toRaw(unref(treeItem)))
+    const { attributes, columns } = await handleGetTableColumnByCode(
+      toRaw(unref(treeItem))
+    )
 
     if (attributes) {
-      const {tableData : tableList} = await handleGetTableDataByHeaderProp(attributes)
-      tableData.tableHeader = columns;
-      tableData.tableList = tableList;
+      const { tableData: tableList } = await handleGetTableDataByHeaderProp(attributes)
+      tableData.tableHeader = columns
+      tableData.tableList = tableList
     }
     data.value = columns.map((item: any) => {
       return {
@@ -252,7 +253,7 @@ const handleGetWbsPropertyList = async () => {
         label: item.label
       }
     })
-    SelectValue.value = ['elementId', 'category','type']
+    SelectValue.value = ['elementId', 'category', 'type']
   } finally {
     loading.value = false
   }
@@ -261,7 +262,7 @@ const handleGetWbsPropertyList = async () => {
 const getAllWbsCode = (treeItem: any) => {
   const treeList = treeToList([treeItem])
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return treeList.filter((item: any) => !item.isLeaf).map((item: any) => item.key);
+  return treeList.filter((item: any) => !item.isLeaf).map((item: any) => item.key)
 }
 
 const getLink = async (wbsCode: string) => {
@@ -269,7 +270,9 @@ const getLink = async (wbsCode: string) => {
     tempId: store.templateId,
     wbsCode
   }
-  const {data: {librarys = [], parameters = []}} = await fetchService.get('/sp/library/getlink.do', params) as any
+  const {
+    data: { librarys = [], parameters = [] }
+  } = (await fetchService.get('/sp/library/getlink.do', params)) as any
   return {
     librarys,
     parameters
@@ -281,31 +284,40 @@ const getLinks = async (wbsCodes: any) => {
     tempId: store.templateId,
     wbsCodes
   }
-  const {data} = await fetchService.post('/sp/library/getlinks.do', params) as any
+  const { data } = (await fetchService.post('/sp/library/getlinks.do', params)) as any
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return data
 }
 
-const getHeadSetByAttrs = ({librarys = [], parameters = []}: any) => {
+const getHeadSetByAttrs = ({ librarys = [], parameters = [] }: any) => {
   //更加name + category 去重
   const headerSet = [...parameters, ...librarys].reduce((acc, cur) => {
-    const contain = acc.some((item: any) => item.name === cur.name && item.category === cur.category)
+    const contain = acc.some(
+      (item: any) => item.name === cur.name && item.category === cur.category
+    )
     if (!contain) {
       acc.push(cur)
     }
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return acc
-  }, []);
+  }, [])
   const attributes = {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     librarys: librarys.map((item: any) => item.id),
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     parameters: parameters.map((item: any) => item.id)
   }
-  const columns = [...tableData.disabledEditColumns, ...headerSet.map((item: any) => {
-    // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-    return {prop: `${item.category}_${item.name}`, label: item.name, minWidth: '120'};
-  })]
+  const columns = [
+    ...tableData.disabledEditColumns,
+    ...headerSet.map((item: any) => {
+      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+      return {
+        prop: `${item.category}_${item.name}`,
+        label: item.name,
+        minWidth: '120'
+      }
+    })
+  ]
   return {
     columns,
     attributes
@@ -313,11 +325,10 @@ const getHeadSetByAttrs = ({librarys = [], parameters = []}: any) => {
 }
 
 const handleGetTableColumnByCode = async (partData: any) => {
+  const allWbsCode = getAllWbsCode(partData)
 
-  const allWbsCode = getAllWbsCode(partData);
-
-  const columnsRaw = await getLinks(allWbsCode);
-  const {librarys, parameters} = columnsRaw.reduce((acc: any, cur: any) => {
+  const columnsRaw = await getLinks(allWbsCode)
+  const { librarys, parameters } = columnsRaw.reduce((acc: any, cur: any) => {
     if (isEmpty(acc)) {
       cur.librarys = cur.librarys.filter(Boolean)
       cur.parameters = cur.parameters.filter(Boolean)
@@ -328,7 +339,7 @@ const handleGetTableColumnByCode = async (partData: any) => {
     }
     return acc
   }, {})
-  const {columns, attributes} = getHeadSetByAttrs({librarys, parameters})
+  const { columns, attributes } = getHeadSetByAttrs({ librarys, parameters })
 
   return {
     columns,
@@ -338,20 +349,18 @@ const handleGetTableColumnByCode = async (partData: any) => {
 
 const getAllElementProp = (data: any) => {
   return new Promise((resolve, reject) => {
-    fetchService
-      .post('/bff/psql/elementsv2', data)
-      .then((res: any) => {
-        // resolve(res);
-        if (res.code === 200) {
-          resolve(res.data);
-        } else {
-          ElMessage({
-            type: 'warning',
-            message: res.msg
-          });
-          reject(res.msg);
-        }
-      })
+    fetchService.post('/bff/psql/elementsv2', data).then((res: any) => {
+      // resolve(res);
+      if (res.code === 200) {
+        resolve(res.data)
+      } else {
+        ElMessage({
+          type: 'warning',
+          message: res.msg
+        })
+        reject(res.msg)
+      }
+    })
   })
 }
 
@@ -362,7 +371,7 @@ const handleGetTableDataByElements = async (elementIds: any, attributes: any) =>
     branchId: store.modelId,
     attributes
   }
-  return await getAllElementProp(data);
+  return await getAllElementProp(data)
 }
 
 const handleGetTableDataByHeaderProp = async (attributes: any) => {
@@ -373,9 +382,11 @@ const handleGetTableDataByHeaderProp = async (attributes: any) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   const elementIds = allLink.data.map((item: any) => item.elementId)
   if (!isEmpty(attributes)) {
-    const elementProp = await Promise.all(elementIds.map((elementIds: any) => {
-      return handleGetTableDataByElements(elementIds, attributes)
-    }))
+    const elementProp = await Promise.all(
+      elementIds.map((elementIds: any) => {
+        return handleGetTableDataByElements(elementIds, attributes)
+      })
+    )
     const tableData: any = elementProp.reduce((acc, cur) => {
       if (!acc.header) {
         acc.header = cur.header
@@ -386,12 +397,11 @@ const handleGetTableDataByHeaderProp = async (attributes: any) => {
         acc.tableData.push(...cur.tableData)
       }
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      return acc;
+      return acc
     }, {})
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return tableData
-
   } else {
     return []
   }
