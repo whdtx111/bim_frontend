@@ -94,6 +94,17 @@ export async function addEncodingParameters(data: rule) {
   const res = await fetchService.post<Response<string>>(url, data)
   return res
 }
+export async function addEncodingParametersList(data: Array<rule>) {
+  const url = `/sp/encoding/addEncodingParametersList.do`
+  const res = await fetchService.post<Response<string>>(url, data)
+  return res.data
+}
+
+export async function sortCode(id: string) {
+  const url = `/sp/backend/reorderEbsAsc.do?ebsId=${id}`
+  const res = await fetchService.post<Response<boolean>>(url, {})
+  return res.data
+}
 
 export async function updateEncodingParameters(data: rule) {
   const url = `/sp/encoding/updateEncodingParameters.do`
