@@ -2,6 +2,7 @@
   <div class="select-none page-mine-tree">
     <slot name="header"></slot>
     <ElTree
+      v-if="treeData?.length"
       ref="treeRef"
       v-bind="$attrs"
       :data="treeData"
@@ -9,7 +10,7 @@
       default-expand-all
       node-key="id"
       highlight-current
-      :expand-on-click-node = "false"
+      :expand-on-click-node="false"
       @node-drag-end="handleDrop"
       @node-click="handleClick"
     >
@@ -68,8 +69,23 @@
           </svg>
           <span class="pl-1">{{ scope.node.label }}</span>
         </div>
+        <div class="extra">
+          <el-icon @click.stop="(e) => handleExtraClick(scope, e)">
+            <MoreFilled />
+          </el-icon>
+        </div>
       </template>
     </ElTree>
+    <template v-else>
+      <el-empty description="还没有根节点" class="mt-0 !py-0">
+        <template #image>
+          <img src="~~/assets/images/empty-box.png" alt="" class="!w-[100px]" />
+        </template>
+        <el-button size="default" icon="CirclePlus" @click="handleAction.addRoot">
+          创建根节点
+        </el-button>
+      </el-empty>
+    </template>
     <ClientOnly>
       <ContextMenu v-model:show="settingShow" :options="optionsComponent">
         <ContextMenuItem
@@ -95,9 +111,11 @@
       </ContextMenu>
       <ElDialog
         v-model="visible"
-        class = "dialog"
+        class="dialog"
         :title="actionTitle[action]"
+        destroy-on-close
         width="480px"
+        draggable
         @close="handleDialogClose"
       >
         <div v-if="action === 'add'">
@@ -106,13 +124,10 @@
             :model="ruleForm"
             label-width="auto"
             :rules="rules"
-            size = "default"
+            size="default"
           >
             <ElFormItem label="节点名称" prop="name">
-              <ElInput
-                v-model="ruleForm.name"
-                placeholder="请输入新建节点名称"
-              />
+              <ElInput v-model="ruleForm.name" placeholder="请输入新建节点名称" />
             </ElFormItem>
           </ElForm>
         </div>
@@ -122,13 +137,10 @@
             :model="ruleForm"
             label-width="auto"
             :rules="rules"
-            size = "default"
+            size="default"
           >
             <ElFormItem label="节点名称" prop="name">
-              <ElInput
-                v-model="ruleForm.name"
-                placeholder="请输入新的名称"
-              />
+              <ElInput v-model="ruleForm.name" placeholder="请输入新的名称" />
             </ElFormItem>
           </ElForm>
         </div>
@@ -138,7 +150,7 @@
             :model="ruleForm"
             label-width="auto"
             :rules="rules"
-            size = "default"
+            size="default"
           >
             <ElFormItem label="请选择要移动的位置" prop="name">
               <ElSelect v-model="parentNode" placeholder="">
@@ -157,8 +169,10 @@
         </div>
         <template #footer>
           <div class="dialog-footer">
-            <ElButton size = "default" @click="visible = false">取消</ElButton>
-            <ElButton size = "default" type="primary" @click="handleConfirm[action]">确定</ElButton>
+            <ElButton size="default" @click="visible = false">取消</ElButton>
+            <ElButton size="default" type="primary" @click="handleConfirm[action]">
+              确定
+            </ElButton>
           </div>
         </template>
       </ElDialog>
@@ -167,6 +181,7 @@
 </template>
 <script setup lang="ts">
 import type { FormInstance, FormRules, valueEquals } from 'element-plus'
+import { MoreFilled } from '@element-plus/icons-vue'
 import {
   addTemplate,
   editTemplate,
@@ -184,9 +199,7 @@ import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 
 const store = useAppStore()
 const route = useRoute()
-const isCreate = computed(() =>
-  store.templateSelect.type !== 'template'
-)
+const isCreate = computed(() => store.templateSelect.type !== 'template')
 const currentSelectTemplate = computed(() => {
   if (store.templateSelect) {
     return [store.templateSelect.id]
@@ -240,7 +253,7 @@ const parentNode = ref<string>('')
 // 树形节点的id
 let node_id = 0
 // 鼠标右键单击某个树节点时，需要将树节点保存
-let checkedNode: any = null
+let checkedNode: any = ref(null)
 // 存放所有非叶子节点
 const parentNodes = ref<any>([])
 // 存放初始化数据
@@ -297,6 +310,17 @@ const rules = reactive<FormRules<typeof ruleForm>>({
   name: [{ validator: checkNewName, trigger: 'blur' }]
 })
 
+const handleExtraClick = (scope: any, ev: any) => {
+  showContextMenu({
+    showMenu: true,
+    ev: {
+      x: ev.x - 10,
+      y: ev.y + 20
+    },
+    object: scope.data
+  })
+}
+
 // 显示右键菜单
 const showContextMenu = (obj: any) => {
   const { showMenu, ev, object } = obj
@@ -305,7 +329,7 @@ const showContextMenu = (obj: any) => {
   settingShow.value = showMenu
   optionsComponent.value.x = ev.x
   optionsComponent.value.y = ev.y
-  checkedNode = object
+  checkedNode.value = object
 }
 
 const handleDrop = async (
@@ -350,6 +374,11 @@ const handleAction = {
     action.value = 'add'
     visible.value = true
   },
+  addRoot() {
+    action.value = 'add'
+    isRightClickNode.value = false
+    visible.value = true
+  },
   //新建模板
   addTemplate() {
     if (isCreate.value) {
@@ -359,7 +388,7 @@ const handleAction = {
   // 重命名树节点
   rename() {
     action.value = 'rename'
-    ruleForm.value.name = checkedNode.name
+    ruleForm.value.name = checkedNode.value.name
     visible.value = true
   },
   // 移动树节点
@@ -378,12 +407,13 @@ const handleConfirm = {
   async add() {
     if (isRightClickNode.value) {
       const name = ruleForm.value.name
-      const pid = checkedNode.id
+      const pid = checkedNode.value.id
       const branchId = route.params.modelId
       //ranknum 数值应该为 当前节点 children 最末尾值 +10
       const ranknum =
-        checkedNode.children.length > 0
-          ? checkedNode.children[checkedNode.children.length - 1].ranknum + 10
+        checkedNode.value.children.length > 0
+          ? checkedNode.value.children[checkedNode.value.children.length - 1].ranknum +
+            10
           : 10
       await addTemplate({
         name,
@@ -413,17 +443,18 @@ const handleConfirm = {
       })
     }
     await refreshTree()
+    ruleForm.value.name = ''
     visible.value = false
   },
   async rename() {
     const name = ruleForm.value.name
-    const id = checkedNode.id
+    const id = checkedNode.value.id
     await editTemplate({ name, id, modifyUser: activeUser.value.name })
     await refreshTree()
     visible.value = false
   },
   async delete() {
-    const ids = getChildrenIds(checkedNode)
+    const ids = getChildrenIds(checkedNode.value)
     for (const id of ids) {
       await delTemplate({ id })
     }
@@ -433,13 +464,15 @@ const handleConfirm = {
 }
 
 const handleDialogClose = () => {
+  ruleForm.value.name = ''
   parentNode.value = ''
 }
 
 const treeList = computed(() => {
-  if (isCreate.value) {
+  if (checkedNode.value?.pid === '0') {
     return [
-      { title: '新增目录', cb: handleAction.add },
+      { title: '新增根节点', cb: handleAction.addRoot },
+      { title: '新增子节点', cb: handleAction.add },
       { title: '新增模板', cb: handleAction.addTemplate },
       { title: '重命名', cb: handleAction.rename },
       { title: '移动', cb: handleAction.move },
@@ -447,7 +480,7 @@ const treeList = computed(() => {
     ]
   } else {
     return [
-      { title: '新增目录', cb: handleAction.add },
+      { title: '新增子节点', cb: handleAction.add },
       { title: '重命名', cb: handleAction.rename },
       { title: '移动', cb: handleAction.move },
       { title: '删除', cb: handleAction.delete }
@@ -455,13 +488,13 @@ const treeList = computed(() => {
   }
 })
 
-const noNodeTreeList = [{ title: '新增根节点', cb: handleAction.add }]
+const noNodeTreeList = [{ title: '新增根节点', cb: handleAction.addRoot }]
 
-const buildTree = (data : any, parentId = '0') => {
+const buildTree = (data: any, parentId = '0') => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return data
-    .filter((item : any) => item.pid === parentId)
-    .map((item : any) => ({
+    .filter((item: any) => item.pid === parentId)
+    .map((item: any) => ({
       ...item,
       id: item.id,
       label: item.name,
@@ -476,22 +509,24 @@ const refreshTree = async () => {
     const tree = buildTree(res.data)
     sortTreeByRankNum(tree)
     treeData.value = tree
-    handleSetTemplateState(originData,tree)
+    handleSetTemplateState(originData, tree)
   }
 }
 
-const handleSetTemplateState = (originData : any,tree : any) => {
-  const {templateSelect : {id}} = store as any
-  store.$patch((state : any) => {
+const handleSetTemplateState = (originData: any, tree: any) => {
+  const {
+    templateSelect: { id }
+  } = store as any
+  store.$patch((state: any) => {
     state.templateTreeList = originData
     state.templateTree = tree
   })
-  if(id){
-    store.$patch((state : any) => {
+  if (id) {
+    store.$patch((state: any) => {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      state.templateSelect = originData.find((item : any)=>item.id === id) ?? {}
+      state.templateSelect = originData.find((item: any) => item.id === id) ?? {}
     })
-    nextTick(()=>{
+    nextTick(() => {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       treeRef.value?.setCurrentKey(id)
     })
@@ -556,12 +591,12 @@ const findParentNodeById = (tree, childId, parent = null) => {
   return 0
 }
 
-function sortTreeByRankNum(tree : any) {
+function sortTreeByRankNum(tree: any) {
   if (tree.length > 0) {
-    tree.sort((a : any, b : any) => parseFloat(a.ranknum) - parseFloat(b.ranknum))
+    tree.sort((a: any, b: any) => parseFloat(a.ranknum) - parseFloat(b.ranknum))
   }
   // 对树的每个节点的 children 进行排序
-  tree.forEach((node : any) => {
+  tree.forEach((node: any) => {
     if (node.children && node.children.length > 0) {
       // 递归排序子节点
       sortTreeByRankNum(node.children)
@@ -573,12 +608,29 @@ defineExpose({
   showContextMenu
 })
 </script>
-<style scoped>
-.custom-dialog .el-dialog {
-  width: 300px; /* 调整宽度 */
-  left: 0; /* 放置在左侧 */
-  transform: translateX(
-    0%
-  ); /* 通常 Element UI 使用 transform 来居中对话框, 这里将其设置为 0% */
+<style scoped lang="scss">
+:deep .el-tree {
+  &-node {
+    &__content {
+      &:hover {
+        .extra {
+          display: block;
+          cursor: pointer;
+        }
+      }
+      .extra {
+        position: absolute;
+        right: 20px;
+        display: none;
+      }
+    }
+  }
+}
+
+:deep .el-empty {
+  &__image {
+    display: flex;
+    justify-content: center;
+  }
 }
 </style>

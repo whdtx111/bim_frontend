@@ -16,7 +16,6 @@
           '#icon-biaoqian101'
         ]"
         class="px-3"
-        empty-text="暂无数据"
         @node-contextmenu="handleContextMenu"
       />
     </ElScrollbar>
