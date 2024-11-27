@@ -517,6 +517,33 @@ export const useAppStore = defineStore('SMART_LINKS', {
         }
       })
       console.log('dictSelect', this.dictSelect)
+    },
+    async handleDownloadFile(url: any, params: any) {
+      // 创建查询字符串
+      const queryString = new URLSearchParams(params).toString()
+      const fullUrl = `${url}?${queryString}`
+
+      const response = await fetch(fullUrl)
+      if (!response.ok) {
+        throw new Error('Network response was not ok')
+      }
+      // 获取文件名
+      const disposition = response.headers.get('Content-Disposition')
+      let filename = 'downloadedFile' // 默认文件名
+      if (disposition && disposition.indexOf('attachment') !== -1) {
+        const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(disposition)
+        if (matches != null && matches[1]) {
+          filename = decodeURI(matches[1].replace(/['"]/g, '')) // 去掉引号
+        }
+      }
+
+      const blob = await response.blob()
+      const link = document.createElement('a')
+      link.href = window.URL.createObjectURL(blob)
+      link.download = filename
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
     }
   }
 })

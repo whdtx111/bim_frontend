@@ -125,7 +125,10 @@
             </div>
           </ElCard>
         </div>
-        <div class="h-full cards" :style="{ width: drawer.opened ? '41%' : '75%' }">
+        <div
+          class="h-full cards"
+          :style="{ width: drawer.opened ? 'calc(75% - 480px - 32px)' : '75%' }"
+        >
           <ElScrollbar view-class="flex flex-col gap-4">
             <ElCard
               shadow="never"
@@ -151,9 +154,12 @@
                     <span class="pl-2">{{ item.updatedTime }}</span>
                   </div>
                 </div>
-                <div class="button ml-2">
+                <div class="button mx-4">
                   <ElButton type="text" icon="Download" class="download">下载</ElButton>
                 </div>
+              </div>
+              <div class="badge" :class="[item.status === '0' ? 'no-sync' : 'sync']">
+                <span>{{ item.status === '0' ? '未同步' : '已同步' }}</span>
               </div>
             </ElCard>
           </ElScrollbar>
@@ -196,7 +202,8 @@ const form = ref({
         { type: 'warning', label: '456' }
       ],
       createdTime: '2024-11-05 16:54:32',
-      updatedTime: '2024-11-05 16:54:32'
+      updatedTime: '2024-11-05 16:54:32',
+      status: '0'
     },
     {
       id: 2,
@@ -209,7 +216,36 @@ const form = ref({
         { type: 'warning', label: '456' }
       ],
       createdTime: '2024-11-05 16:54:32',
-      updatedTime: '2024-11-05 16:54:32'
+      updatedTime: '2024-11-05 16:54:32',
+      status: '1'
+    },
+    {
+      id: 3,
+      previewImage: '',
+      title: '水泥搅拌桩-500mm桩-混凝...',
+      tags: [
+        { type: 'primary', label: '混凝土预制' },
+        { type: 'success', label: '节段梁' },
+        { type: 'info', label: '123' },
+        { type: 'warning', label: '456' }
+      ],
+      createdTime: '2024-11-05 16:54:32',
+      updatedTime: '2024-11-05 16:54:32',
+      status: '1'
+    },
+    {
+      id: 4,
+      previewImage: '',
+      title: '水泥搅拌桩-500mm桩-混凝...',
+      tags: [
+        { type: 'primary', label: '混凝土预制' },
+        { type: 'success', label: '节段梁' },
+        { type: 'info', label: '123' },
+        { type: 'warning', label: '456' }
+      ],
+      createdTime: '2024-11-05 16:54:32',
+      updatedTime: '2024-11-05 16:54:32',
+      status: '1'
     }
   ]
 })
@@ -225,7 +261,7 @@ const select = ref({
   category: []
 })
 
-const handleRowClick = (row: any, column: any) => {
+const handleRowClick = (row: any) => {
   elementDetailRef?.value.handleOpen(row)
 }
 </script>
@@ -315,6 +351,7 @@ const handleRowClick = (row: any, column: any) => {
             display: flex;
             align-items: center;
             width: 100%;
+            position: relative;
           }
           &-left {
             width: 156px;
@@ -348,6 +385,40 @@ const handleRowClick = (row: any, column: any) => {
               .download {
                 font-size: 18px;
               }
+            }
+          }
+          .badge {
+            position: absolute;
+            right: 0;
+            top: 0;
+            font-size: 14px;
+            text-align: center;
+            width: 80px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 20px;
+            &.no-sync {
+              color: #ff7d00;
+              &:after {
+                border-color: #ffe4ba #ffe4ba #ffe4ba transparent;
+              }
+            }
+            &.sync {
+              color: #00b42a;
+              &:after {
+                border-color: #aff0b5 #aff0b5 #aff0b5 transparent;
+              }
+            }
+            &:after {
+              content: ' ';
+              position: absolute;
+              top: 0;
+              right: 0;
+              border-width: 36px 80px 0 22px;
+              border-style: solid;
+              opacity: 50%;
             }
           }
         }

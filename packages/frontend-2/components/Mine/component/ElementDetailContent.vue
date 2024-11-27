@@ -53,51 +53,99 @@
         :label="label"
       ></ElTabPane>
     </ElTabs>
-    <div class="search px-4">
-      <ElInput
-        size="default"
-        v-model="row.filterValue"
-        placeholder="搜索"
-        clearable
-        :prefix-icon="Search"
-        @input="debounceSearch"
-      />
-    </div>
-    <div class="flex px-4 my-3 collapse-column">
-      <div class="!w-1/2 title">
-        <span>属性名称</span>
+    <template v-if="tabs.active === 'propertyParameter'">
+      <div class="search px-4">
+        <ElInput
+          size="default"
+          v-model="row.filterValue"
+          placeholder="搜索"
+          clearable
+          :prefix-icon="Search"
+          @input="debounceSearch"
+        />
       </div>
-      <div class="!w-1/2 title">
-        <span class="pl-3">属性值</span>
+      <div class="flex px-4 my-3 collapse-column">
+        <div class="!w-1/2 title">
+          <span>属性名称</span>
+        </div>
+        <div class="!w-1/2 title">
+          <span class="pl-3">属性值</span>
+        </div>
       </div>
-    </div>
-    <div class="collapse-group px-4">
-      <ElCollapse v-model="collapse.active">
-        <ElCollapseItem
-          v-for="{ name, title, data } in collapse.list"
-          :key="name"
-          :title="title"
-          :name="name"
-          class="mb-2"
-        >
-          <template #title>
-            <span class="title">{{ title }}</span>
-          </template>
-          <div
-            class="flex collapse-group-content-item"
-            v-for="{ name, value } in data"
+      <div class="collapse-group px-4">
+        <ElCollapse v-model="collapse.active">
+          <ElCollapseItem
+            v-for="{ name, title, data } in collapse.propertyList"
             :key="name"
+            :title="title"
+            :name="name"
+            class="mb-2"
           >
-            <div class="!w-1/2 pr-3">
-              <span class="truncate pr-1">{{ name }}</span>
+            <template #title>
+              <span class="title">{{ title }}</span>
+            </template>
+            <div
+              class="flex collapse-group-content-item"
+              v-for="{ name, value } in data"
+              :key="name"
+            >
+              <div class="!w-1/2 pr-3">
+                <span class="truncate pr-1">{{ name }}</span>
+              </div>
+              <div class="!w-1/2 pl-3">
+                <span class="truncate pl-1">{{ value }}</span>
+              </div>
             </div>
-            <div class="!w-1/2 pl-3">
-              <span class="truncate pl-1">{{ value }}</span>
-            </div>
+          </ElCollapseItem>
+        </ElCollapse>
+      </div>
+    </template>
+    <template v-else-if="tabs.active === 'file'">
+      <div class="search px-4">
+        <ElInput
+          size="default"
+          v-model="row.filterValue"
+          placeholder="搜索"
+          clearable
+          :prefix-icon="Search"
+          @input="debounceSearch"
+        />
+      </div>
+      <div class="flex px-4 my-3 table-column">
+        <div class="!w-1/4 title">
+          <span>文件名</span>
+        </div>
+        <div class="!w-1/4 title">
+          <span>软件</span>
+        </div>
+        <div class="!w-1/4 title">
+          <span>文件类型</span>
+        </div>
+        <div class="!w-1/4 title">
+          <span>操作</span>
+        </div>
+      </div>
+      <div class="column-group px-4">
+        <div class="column-group-item" v-for="item in collapse.fileList" :key="item.id">
+          <div class="!w-1/4 title flex items-center">
+            <svg class="icon pr-1" aria-hidden="true" style="font-size: 28px">
+              <use :xlink:href="icons[getSuffixName(item.fileName)]"></use>
+            </svg>
+            <span class="truncate" :title="item.fileName">{{ item.fileName }}</span>
           </div>
-        </ElCollapseItem>
-      </ElCollapse>
-    </div>
+          <div class="!w-1/4 pl-3 title">
+            <span>{{ item.software }}</span>
+          </div>
+          <div class="!w-1/4 pl-3 title">
+            <span>{{ item.fileType }}</span>
+          </div>
+          <div class="!w-1/4 pl-3 title">
+            <ElButton type="text">查看</ElButton>
+            <ElButton type="text">下载</ElButton>
+          </div>
+        </div>
+      </div>
+    </template>
   </section>
 </template>
 
@@ -130,7 +178,7 @@ const tabs = ref({
 
 const collapse = ref({
   active: ['categoryCode'],
-  list: [
+  propertyList: [
     {
       name: 'categoryCode',
       title: '分类编码',
@@ -164,8 +212,65 @@ const collapse = ref({
         { name: 'Uniclass_Level_1-Nivel_1_Uniclass', value: 'Ss_20_10_75_65' }
       ]
     }
+  ],
+  fileList: [
+    {
+      id: '1',
+      fileName: '截断梁12345678.rfa',
+      software: 'Revit2020',
+      fileType: '3D模型'
+    },
+    {
+      id: '2',
+      fileName: '截断梁.rvt',
+      software: 'Revit2020',
+      fileType: '3D模型'
+    },
+    {
+      id: '3',
+      fileName: '截断梁.dwg',
+      software: 'Revit2020',
+      fileType: '图纸'
+    }
   ]
 })
+
+const icons: { [propName: string]: string } = {
+  Excel: '#icon-file-xls',
+  DWG: '#icon-file-dwg',
+  PDF: '#icon-file-pdf',
+  DOC: '#icon-file-doc',
+  PPT: '#icon-file-ppt',
+  Folder: '#icon-a-wenjianjia1',
+  Rvt: '#icon-file-rvt'
+}
+
+const getFileIcon = (suffix = '') => {
+  switch (suffix) {
+    case 'xls':
+    case 'xlsx':
+      return 'Excel'
+    case 'doc':
+    case 'docx':
+      return 'DOC'
+    case 'ppt':
+    case 'pptx':
+      return 'PPT'
+    case 'dwg':
+      return 'DWG'
+    case 'pdf':
+      return 'PDF'
+    case 'rvt':
+    case 'rfa':
+      return 'Rvt'
+    default:
+      return 'Folder'
+  }
+}
+
+const getSuffixName = (name: string) =>
+  getFileIcon(name.match(/(?<=\.)([^.]*?)$/g)?.[0] || '')
+
 const select: any = ref({
   propertySetting: [{ value: '1', label: '属性1' }]
 })
@@ -215,7 +320,9 @@ const handleViewLod = () => {
   }
 }
 .tab {
-  .collapse-column {
+  .collapse-column,
+  .table-column {
+    display: flex;
     .title {
       font-size: 14px;
       color: rgba(0, 0, 0, 1);
@@ -255,6 +362,30 @@ const handleViewLod = () => {
       margin: 0 12px;
       &:last-child {
         border-bottom: none;
+      }
+    }
+  }
+  .column-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    &-item {
+      border-radius: var(--el-border-radius-base);
+      background-color: var(---10, rgba(242, 244, 247, 1));
+      display: flex;
+      padding: 4px 0;
+      .title {
+        font-size: 12px;
+        color: rgba(0, 0, 0, 1);
+        padding-left: 12px;
+        height: 24px;
+        line-height: 24px;
+        .el-button--small {
+          padding: 5px 0;
+        }
+        .el-button + .el-button {
+          margin-left: 8px;
+        }
       }
     }
   }

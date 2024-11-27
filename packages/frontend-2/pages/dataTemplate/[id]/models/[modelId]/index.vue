@@ -121,6 +121,7 @@ import { Optional } from '@speckle/shared'
 import { Excel, ExcelInfo, exportExcel } from '~~/components/Mine/excel'
 import '~/assets/css/common.scss'
 import { useAppStore } from '~/lib/core/helpers/pinia'
+import { FetchService } from '~/lib/server/fetch/service'
 
 const appStore = useAppStore()
 
@@ -144,6 +145,8 @@ const syncDataToRevitRef = ref()
 const isCreate = computed(() => appStore.templateSelect.type !== 'template')
 
 const projectId = computed(() => route.params.id as string)
+
+const fetchService = new FetchService()
 
 const state = useSetupViewer({
   projectId
@@ -221,19 +224,35 @@ const handleFlushWbsTree = () => {
 }
 
 const handleDownload = async () => {
+  const { templateId: tempId } = appStore
+  const { data: commitId } = await appStore.getResourceId('')
+  const params = {
+    tempId,
+    streamId: appStore.projectId,
+    commitId,
+    branchId: appStore.modelId
+  }
+  if (!tempId) {
+    return ElMessage.warning('请选择一个模板进行下载')
+  }
   const excelInfo = infoPreviewRef.value.handleGetExcelInfo()
   for (const excelName in excelInfo) {
-    const { columns, data } = excelInfo[excelName]
-    const file = await exportExcel(columns, data)
-    const url = URL.createObjectURL(file)
-    const aLink = document.createElement('a')
-    aLink.setAttribute('download', excelName + '.xlsx')
-    aLink.setAttribute('href', url)
-    document.body.appendChild(aLink)
-    aLink.click()
-    document.body.removeChild(aLink)
-    URL.revokeObjectURL(url)
+    const { columns, data, tabName } = excelInfo[excelName]
+    if (tabName === 'projectInfo') {
+      //只下载项目信息
+      const blob = await exportExcel(columns, data, [])
+      const url = URL.createObjectURL(new Blob([blob]))
+      const aLink = document.createElement('a')
+      aLink.setAttribute('download', excelName + '.xlsx')
+      aLink.setAttribute('href', url)
+      document.body.appendChild(aLink)
+      aLink.click()
+      document.body.removeChild(aLink)
+      URL.revokeObjectURL(url)
+    }
   }
+  await appStore.handleDownloadFile('/wbe/sp/excel/exportExcelSheet.do', params)
+  await appStore.handleDownloadFile('/wbe/sp/excel/exportPage3Excel.do', params)
 }
 
 const handleRoute = () => {
