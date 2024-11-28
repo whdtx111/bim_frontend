@@ -6,44 +6,100 @@
     append-to-body
     style="height: 680px"
   >
-    <ElTabs v-model="activeTab">
-      <ElTabPane label="直接赋码" name="1" :disabled="tabDisabled">
-        <div class="bind-code-container">
-          <div class="box">
-            <div class="header">
-              <ElInput v-model="modelTreeKeyword" size="default" style="width: 240px" />
-            </div>
-            <ElTreeV2
-              :data="modelTreeData"
-              :filter-node-method="filterModelNode"
-              ref="modelTreeRef"
-              :height="470"
-              :props="modelTreeProps"
-            >
-              <template #default="{ node, data }">
-                <template v-if="(data.children || []).length === 0">
-                  <ElRadio
-                    :value="data.label"
-                    v-model="singleComponentId"
-                    :class="data.label"
-                  >
-                    {{ data.label }}
-                  </ElRadio>
+    <div class="tab">
+      <ElTabs v-model="activeTab">
+        <ElTabPane label="直接赋码" name="1" :disabled="tabDisabled">
+          <div class="bind-code-container">
+            <div class="box">
+              <h3>模型结构</h3>
+              <div class="header">
+                <ElInput
+                  v-model="modelTreeKeyword"
+                  size="default"
+                  style="width: 240px"
+                  placeholder="搜索名称"
+                  prefix-icon="Search"
+                />
+              </div>
+              <ElTreeV2
+                :data="modelTreeData"
+                :filter-node-method="filterModelNode"
+                ref="modelTreeRef"
+                :height="430"
+                :props="modelTreeProps"
+              >
+                <template #default="{ node, data }">
+                  <template v-if="(data.children || []).length === 0">
+                    <ElRadio
+                      :value="data.label"
+                      v-model="singleComponentId"
+                      :class="data.label"
+                    >
+                      {{ data.label }}
+                    </ElRadio>
+                  </template>
+                  <template v-else>{{ data.label }}</template>
                 </template>
-                <template v-else>{{ data.label }}</template>
-              </template>
-            </ElTreeV2>
+              </ElTreeV2>
+            </div>
+            <div class="operation">
+              <ElButton type="primary" @click="bindEncodingElement">绑定</ElButton>
+            </div>
+            <div class="box">
+              <h3>编码系统</h3>
+              <div class="header">
+                <ElSelect
+                  v-model="selectedCodeId"
+                  filterable
+                  size="default"
+                  style="width: 240px"
+                >
+                  <ElOption
+                    v-for="item in codeList"
+                    :value="item.id"
+                    :label="item.name"
+                  ></ElOption>
+                </ElSelect>
+              </div>
+              <ElScrollbar>
+                <ElTreeV2
+                  :data="codeTreeData"
+                  :filter-node-method="filterCodeNode"
+                  default-expand-all
+                  :height="430"
+                  ref="codeTreeRef"
+                  :props="codeProps"
+                >
+                  <template #default="{ node, data }">
+                    <template v-if="(data.children || []).length === 0">
+                      <ElRadio
+                        :value="data.code"
+                        v-model="singleCode"
+                        @change="getName(data)"
+                      >
+                        <span style="white-space: pre">
+                          {{ data.code + '  ' + data.name }}
+                        </span>
+                      </ElRadio>
+                    </template>
+                    <template v-else>
+                      <span style="white-space: pre">
+                        {{ data.code + '  ' + data.name }}
+                      </span>
+                    </template>
+                  </template>
+                </ElTreeV2>
+              </ElScrollbar>
+            </div>
           </div>
-          <div class="operation">
-            <ElButton type="primary" @click="bindEncodingElement">绑定</ElButton>
-          </div>
-          <div class="box">
-            <div class="header">
+        </ElTabPane>
+        <ElTabPane label="批量赋流水码" name="2" :disabled="tabDisabled">
+          <div class="random-content">
+            <div class="box relative gray">
               <ElSelect
-                v-model="selectedCodeId"
-                filterable
+                v-model="randomCodeId"
                 size="default"
-                style="width: 240px"
+                style="width: 240px; margin: 8px 0 8px 12px"
               >
                 <ElOption
                   v-for="item in codeList"
@@ -51,155 +107,114 @@
                   :label="item.name"
                 ></ElOption>
               </ElSelect>
-            </div>
-            <ElTreeV2
-              :data="codeTreeData"
-              :filter-node-method="filterCodeNode"
-              default-expand-all
-              :height="470"
-              ref="codeTreeRef"
-              :props="codeProps"
-            >
-              <template #default="{ node, data }">
-                <template v-if="(data.children || []).length === 0">
-                  <ElRadio
-                    :value="data.code"
-                    v-model="singleCode"
-                    @change="getName(data)"
-                  >
-                    <span style="white-space: pre">
-                      {{ data.code + '  ' + data.name }}
-                    </span>
-                  </ElRadio>
-                </template>
-                <template v-else>
-                  <span style="white-space: pre">
-                    {{ data.code + '  ' + data.name }}
-                  </span>
-                </template>
-              </template>
-            </ElTreeV2>
-          </div>
-        </div>
-      </ElTabPane>
-      <ElTabPane label="批量赋流水码" name="2" :disabled="tabDisabled">
-        <div class="random-content">
-          <div class="box relative gray">
-            <ElSelect
-              v-model="randomCodeId"
-              size="default"
-              style="width: 240px; margin: 8px 0 8px 12px"
-            >
-              <ElOption
-                v-for="item in codeList"
-                :value="item.id"
-                :label="item.name"
-              ></ElOption>
-            </ElSelect>
-            <ElTreeV2
-              :data="randomCodeTreeData"
-              :filter-node-method="filterRandomCodeNode"
-              ref="randomCodeTreeRef"
-              :props="codeProps"
-              :height="260"
-            >
-              <template #default="{ node, data }">
-                <template v-if="(data.children || []).length === 0">
-                  <ElRadio :value="data.code" v-model="randomCode">
-                    {{ data.code + '  ' + data.name }}
-                  </ElRadio>
-                </template>
-                <template v-else>{{ data.code + '  ' + data.name }}</template>
-              </template>
-            </ElTreeV2>
-            <ElDivider direction="horizontal" />
-            <div class="random-form">
-              <h3>流水码配置</h3>
-              <ElForm
-                :model="randomForm"
-                :inline="true"
-                label-width="auto"
-                size="default"
-                ref="formRef"
+              <ElTreeV2
+                :data="randomCodeTreeData"
+                :filter-node-method="filterRandomCodeNode"
+                ref="randomCodeTreeRef"
+                :props="codeProps"
+                :height="260"
               >
-                <ElFormItem label="起始数字">
-                  <ElInput
-                    style="width: 60px"
-                    v-model="randomForm.startCount"
-                    :formatter="(value: string) => value.replace(/[^0-9]/g, '')"
-                  ></ElInput>
-                </ElFormItem>
-                <ElFormItem label="步进数字">
-                  <ElInput
-                    style="width: 60px"
-                    v-model="randomForm.stepCount"
-                    :formatter="(value: string) => value.replace(/[^0-9]/g, '')"
-                  ></ElInput>
-                </ElFormItem>
-                <ElFormItem label="前缀">
-                  <ElInput style="width: 60px" v-model="randomForm.preFix"></ElInput>
-                </ElFormItem>
-                <ElFormItem label="后缀">
-                  <ElInput style="width: 60px" v-model="randomForm.subFix"></ElInput>
-                </ElFormItem>
-                <ElFormItem label="连接符">
-                  <ElSelect style="width: 60px" v-model="randomForm.symbol">
-                    <ElOption value="/">/</ElOption>
-                    <ElOption value="-">-</ElOption>
-                    <ElOption value="_">_</ElOption>
-                    <ElOption value=".">.</ElOption>
-                  </ElSelect>
-                </ElFormItem>
-              </ElForm>
-              <div style="width: 100%; text-align: center">
-                <ElButton
-                  type="primary"
-                  @click="bindRandomCode"
+                <template #default="{ node, data }">
+                  <template v-if="(data.children || []).length === 0">
+                    <ElRadio :value="data.code" v-model="randomCode">
+                      {{ data.code + '  ' + data.name }}
+                    </ElRadio>
+                  </template>
+                  <template v-else>{{ data.code + '  ' + data.name }}</template>
+                </template>
+              </ElTreeV2>
+              <div class="random-form">
+                <h4>流水码配置</h4>
+                <ElForm
+                  :model="randomForm"
+                  :inline="true"
+                  label-width="auto"
                   size="default"
-                  style="width: 80%; margin: auto"
+                  ref="formRef"
                 >
-                  赋流水码
-                </ElButton>
+                  <ElFormItem label="起始数字">
+                    <ElInput
+                      style="width: 60px"
+                      v-model="randomForm.startCount"
+                      :formatter="(value: string) => value.replace(/[^0-9]/g, '')"
+                    ></ElInput>
+                  </ElFormItem>
+                  <ElFormItem label="步进数字">
+                    <ElInput
+                      style="width: 60px"
+                      v-model="randomForm.stepCount"
+                      :formatter="(value: string) => value.replace(/[^0-9]/g, '')"
+                    ></ElInput>
+                  </ElFormItem>
+                  <ElFormItem label="前缀">
+                    <ElInput style="width: 60px" v-model="randomForm.preFix"></ElInput>
+                  </ElFormItem>
+                  <ElFormItem label="后缀">
+                    <ElInput style="width: 60px" v-model="randomForm.subFix"></ElInput>
+                  </ElFormItem>
+                  <ElFormItem label="连接符">
+                    <ElSelect style="width: 60px" v-model="randomForm.symbol">
+                      <ElOption value="/">/</ElOption>
+                      <ElOption value="-">-</ElOption>
+                      <ElOption value="_">_</ElOption>
+                      <ElOption value=".">.</ElOption>
+                    </ElSelect>
+                  </ElFormItem>
+                </ElForm>
+                <div style="width: 100%; text-align: center">
+                  <ElButton
+                    type="primary"
+                    @click="bindRandomCode"
+                    size="default"
+                    style="width: 80%; margin: auto"
+                  >
+                    赋流水码
+                  </ElButton>
+                </div>
               </div>
             </div>
+            <div class="box table">
+              <label>构件列表</label>
+              <ElTable
+                :data="selectedElementParameter"
+                ref="elementsTable"
+                :height="480"
+              >
+                <ElTableColumn type="selection" width="55" />
+                <ElTableColumn
+                  label="elementId"
+                  prop="elementId"
+                  width="100"
+                ></ElTableColumn>
+                <ElTableColumn
+                  label="category"
+                  prop="category"
+                  width="100"
+                ></ElTableColumn>
+                <ElTableColumn label="type" prop="type" width="100"></ElTableColumn>
+                <ElTableColumn
+                  label="编码"
+                  prop="code"
+                  style="width: 60px"
+                ></ElTableColumn>
+                <ElTableColumn label="状态" prop="status" style="width: 60px">
+                  <template #default="scope">
+                    <ElTag :type="!scope.row.code ? 'warning' : 'success'">
+                      {{ !scope.row.code ? '未赋码' : '已赋码' }}
+                    </ElTag>
+                  </template>
+                </ElTableColumn>
+              </ElTable>
+              <label class="footer">
+                共
+                <span style="color: #499df2">{{ selectedRowLen }}</span>
+                项
+              </label>
+            </div>
           </div>
-          <div class="box table">
-            <label>构件列表</label>
-            <ElTable :data="selectedElementParameter" ref="elementsTable" :height="480">
-              <ElTableColumn type="selection" width="55" />
-              <ElTableColumn
-                label="elementId"
-                prop="elementId"
-                width="100"
-              ></ElTableColumn>
-              <ElTableColumn
-                label="category"
-                prop="category"
-                width="100"
-              ></ElTableColumn>
-              <ElTableColumn label="type" prop="type" width="100"></ElTableColumn>
-              <ElTableColumn
-                label="编码"
-                prop="code"
-                style="width: 60px"
-              ></ElTableColumn>
-              <ElTableColumn label="状态" prop="status" style="width: 60px">
-                <template #default="scope">
-                  <ElTag :type="!scope.row.code ? 'warning' : 'success'">
-                    {{ !scope.row.code ? '未赋码' : '已赋码' }}
-                  </ElTag>
-                </template>
-              </ElTableColumn>
-            </ElTable>
-            <label class="footer">
-              共
-              <span style="color: #499df2">{{ selectedRowLen }}</span>
-              项
-            </label>
-          </div>
-        </div>
-      </ElTabPane>
-    </ElTabs>
+        </ElTabPane>
+      </ElTabs>
+    </div>
   </ElDialog>
 </template>
 
@@ -664,14 +679,19 @@ defineExpose({ open, visible })
       position: absolute;
       bottom: 8px;
       padding: 8px;
+      border-top: 1px solid #e3e3e3;
 
-      h3 {
+      h4 {
         font-family: PingFang SC;
         font-size: 14px;
         font-weight: 400;
         line-height: 22px;
         text-align: left;
         margin: 8px 0;
+      }
+
+      .el-form-item--default {
+        margin-bottom: 12px;
       }
     }
 
@@ -698,18 +718,26 @@ defineExpose({ open, visible })
     }
   }
   .box {
-    width: 400px;
+    width: 424px;
     height: 540px;
     // overflow-y: auto;
-    background: var(--Color-Fill-fill-color-light, #f5f7fa);
+    background: var(--Color-Fill-fill-color-light, #f2f4f7);
+    padding: 12px;
 
     .header {
-      background-color: #fff;
       padding-bottom: 12px;
     }
 
     .el-tree {
-      background: var(--Color-Fill-fill-color-light, #f5f7fa);
+      background: var(--Color-Fill-fill-color-light, #f2f4f7);
+    }
+
+    h3 {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 24px;
+      text-decoration-skip-ink: none;
+      margin-bottom: 12px;
     }
   }
 

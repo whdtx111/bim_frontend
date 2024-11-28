@@ -1073,10 +1073,14 @@ const pasterCurrentRowChildren = async () => {
 }
 
 const reorder = async () => {
-  const res = await sortCode(codeId.value)
-  if (res) {
-    loadConfig()
-  }
+  const res = await sortCode(activeTab.value)
+  tableData.value = []
+  nextTick(() => {
+    tableData.value = listToTree(res)
+  })
+  // if (res) {
+  //   loadConfig()
+  // }
 }
 
 const moveCurrentRowUp = () => {
@@ -1254,7 +1258,7 @@ onMounted(() => {
       }
     }
     .tab-pane-body {
-      height: calc(100% - 32px);
+      height: calc(100% - 42px);
 
       .icon {
         cursor: pointer;

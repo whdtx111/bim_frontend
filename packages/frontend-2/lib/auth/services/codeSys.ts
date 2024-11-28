@@ -101,8 +101,8 @@ export async function addEncodingParametersList(data: Array<rule>) {
 }
 
 export async function sortCode(id: string) {
-  const url = `/sp/backend/reorderEbsAsc.do?ebsId=${id}`
-  const res = await fetchService.post<Response<boolean>>(url, {})
+  const url = `/sp/encoding/getAllEncodingParametersByLv0.do?id=${id}`
+  const res = await fetchService.get<Response<Array<rule>>>(url)
   return res.data
 }
 

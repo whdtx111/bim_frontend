@@ -600,9 +600,7 @@ const pasterCurrentRowChildren = async () => {
 
 const reorder = async () => {
   const res = await sortEbs(ebsId.value)
-  if (res) {
-    loadTableData()
-  }
+  tableData.value = listToTree(res)
 }
 
 const moveCurrentRowUp = () => {

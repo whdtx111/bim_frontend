@@ -724,9 +724,7 @@ const pasterCurrentRowChildren = async () => {
 
 const reorder = async () => {
   const res = await sortWbs(wbsId.value)
-  if (res) {
-    loadTableData()
-  }
+  tableData.value = listToTree(res)
 }
 
 const moveCurrentRowUp = () => {

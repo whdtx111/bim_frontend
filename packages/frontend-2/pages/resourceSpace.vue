@@ -81,10 +81,11 @@ const menus = ref([
 
 onMounted(() => {
   var matchMenu
+  debugger
   if (route.path === '/resourceSpace') {
     matchMenu = menus.value[0]
   } else {
-    matchMenu = menus.value.find((menu) => route.path.includes(menu.path))
+    matchMenu = menus.value.find((menu) => route.path === menu.path)
   }
 
   matchMenu && router.push(matchMenu.path)

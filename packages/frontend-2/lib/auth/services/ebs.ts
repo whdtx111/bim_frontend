@@ -309,12 +309,12 @@ export async function copyInnnerEbs(id: string) {
 
 export async function sortWbs(id: string) {
   const url = `/sp/backend/reorderWbsAsc.do?wbsId=${id}`
-  const res = await fetchService.post<Response<boolean>>(url, {})
+  const res = await fetchService.post<Response<Array<rule>>>(url, {})
   return res.data
 }
 export async function sortEbs(id: string) {
   const url = `/sp/backend/reorderEbsAsc.do?ebsId=${id}`
-  const res = await fetchService.post<Response<boolean>>(url, {})
+  const res = await fetchService.post<Response<Array<rule>>>(url, {})
   return res.data
 }
 
