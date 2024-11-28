@@ -18,12 +18,12 @@
         height: 'calc(100% - 60px)',
         left: '1px',
         position: 'absolute',
-        top: '60px',
+        top: '70px',
         width: `calc(${rightWidth}vw - ${categoryTreeWidth + 1}px)`,
         right: categoryTreeWidth + 'px'
       }"
     ></MineOnlyOffice>
-    <div
+    <!-- <div
       :style="{
         position: 'absolute',
         top: '145px' /* 根据需要调整位置 */,
@@ -44,7 +44,7 @@
         backgroundColor: '#F1F1F1' /* 设置纯色块的颜色 */,
         zIndex: 2 /* 确保它位于 iframe 之上 */
       }"
-    />
+    /> -->
   </div>
 </template>
 

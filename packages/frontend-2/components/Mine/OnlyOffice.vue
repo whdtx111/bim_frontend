@@ -82,7 +82,7 @@ function initDocEditor() {
   }
 
   const config = {
-    type: 'desktop',
+    type: 'embedded',
     documentType: documentTypeDict[fileType], //spreadsheet  text
     document: {
       title: fileName,
