@@ -1,18 +1,20 @@
 <template>
   <div class="divider-entity-tree">
-    <div class="reset">
-      <el-button type="text" plain icon="close" @click="handleReset">
-        退出匹配
-      </el-button>
-    </div>
-    <el-tabs v-model="tabs.active">
-      <el-tab-pane
-        :label="title"
-        :name="name"
-        v-for="{ title, name, tree } in data"
-        :key="title"
-      />
-    </el-tabs>
+    <section class="relative">
+      <el-tabs v-model="tabs.active">
+        <el-tab-pane
+          :label="title"
+          :name="name"
+          v-for="{ title, name, tree } in data"
+          :key="title"
+        />
+      </el-tabs>
+      <div class="reset">
+        <el-button type="text" plain icon="close" @click="handleReset">
+          退出匹配
+        </el-button>
+      </div>
+    </section>
     <TemplateComponentEntityTree
       ref="entityTreeRef"
       :tree-data="treeData"

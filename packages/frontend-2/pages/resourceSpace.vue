@@ -71,7 +71,7 @@ const menus = ref([
     enable: true
   },
   {
-    name: '资产库',
+    name: '构件库',
     path: '/resourceSpace/assetLibrary',
     id: 'resourceSpace-assetLibrary',
     icon: 'icon-goujianku',

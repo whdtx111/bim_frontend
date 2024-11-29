@@ -69,7 +69,7 @@
 <script setup lang="ts">
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
-const store : any = useAppStore()
+const store: any = useAppStore()
 const { $eventBus } = useNuxtApp()
 
 const showProjectDialog = ref<boolean>(false)
@@ -81,33 +81,39 @@ const projectDialog = ref()
 const paramDialog = ref()
 const paramPutDialog = ref()
 
-const templateInfo : any = ref({
+const templateInfo: any = ref({
   position: '',
   content: '',
   name: '',
   creator: ''
 })
 
-const isStructureRelatedBtnDisabled = computed(()=>{
+const isStructureRelatedBtnDisabled = computed(() => {
   return hasModel.value ? store.templateSelect?.type !== 'template' : true
 })
 
 //是否有模型
-const hasModel = computed(()=>{
+const hasModel = computed(() => {
   return !!store.modelInfo.previewUrl
 })
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-watch(()=>store.templateSelect?.id,(id)=>{
-  if(id){
-    handleSetTemplateInfo()
+watch(
+  () => store.templateSelect?.id,
+  (id) => {
+    if (id) {
+      handleSetTemplateInfo()
+    }
   }
-})
+)
 
 const handleSetTemplateInfo = () => {
-  const {templateSelect : {name,modifyUser,detail,pid}} = store
+  debugger
+  const {
+    templateSelect: { name, modifyUser, detail, pid }
+  } = store
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  const {desc} = JSON.parse(detail || '{}')
+  const { desc } = JSON.parse(detail || '{}')
   templateInfo.value = {
     ...unref(templateInfo),
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -118,9 +124,9 @@ const handleSetTemplateInfo = () => {
   }
 }
 
-const handleGetPosition = (pid : string) => {
+const handleGetPosition = (pid: string) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
- return store.templateTreeList?.find((item : any) => item.id === pid)?.name
+  return store.templateTreeList?.find((item: any) => item.id === pid)?.name
 }
 
 const handleMetaDialogShow = () => {
@@ -141,7 +147,6 @@ const handleProjectDialogShow = () => {
   showProjectDialog.value = true
 }
 
-
 onMounted(() => {
   handleSetTemplateInfo()
 })
@@ -150,22 +155,22 @@ onMounted(() => {
 .page-template-attr {
   border-top: 1px solid #eaecf0;
   height: 380px;
-  .info{
+  .info {
     font-size: 14px;
-    color : #344054;
-    &-title{
-      background-color: #F2F4F7;
+    color: #344054;
+    &-title {
+      background-color: #f2f4f7;
       font-size: 14px;
       font-weight: 600;
-      color : #182230;
-      height : 28px;
+      color: #182230;
+      height: 28px;
       line-height: 28px;
     }
   }
   .el-divider--horizontal {
     margin: 0;
   }
-  .page-exchange-btn{
+  .page-exchange-btn {
     letter-spacing: 0.5rem;
   }
 }

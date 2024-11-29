@@ -211,6 +211,8 @@ const handleRowClick = (row: any, column: any) => {
       left: initial;
       right: 0;
       border-radius: 4px;
+      margin: 12px 0;
+      height: calc(100% - 24px);
       .el-drawer {
         width: 100% !important;
         transition: none;

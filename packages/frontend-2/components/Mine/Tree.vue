@@ -517,15 +517,10 @@ const handleSetTemplateState = (originData: any, tree: any) => {
   const {
     templateSelect: { id }
   } = store as any
-  store.$patch((state: any) => {
-    state.templateTreeList = originData
-    state.templateTree = tree
-  })
+  store.templateTreeList = originData
+  store.templateTree = tree
   if (id) {
-    store.$patch((state: any) => {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      state.templateSelect = originData.find((item: any) => item.id === id) ?? {}
-    })
+    store.templateSelect = originData.find((item: any) => item.id === id) ?? {}
     nextTick(() => {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       treeRef.value?.setCurrentKey(id)
