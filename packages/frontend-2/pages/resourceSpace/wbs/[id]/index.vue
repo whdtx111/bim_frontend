@@ -431,7 +431,7 @@ const openLevel = () => {
 }
 const getDetail = async (row) => {
   const treeList = treeToList(tableData.value)
-  const arr = row ? [row] : treeList
+  const arr = row.id ? [row] : treeList
   const wbsArr = arr
     .filter((item) => (item.detail || '').trim().length === 0)
     .map((item) => {
