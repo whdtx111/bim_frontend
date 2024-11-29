@@ -27,7 +27,7 @@
           <ElButton icon="Notification" @click="openLevel" size="default">
             层级配置
           </ElButton>
-          <ElButton @click="getDetail" size="default">
+          <ElButton @click="getDetail()" size="default">
             <span class="icon iconfont icon-AI" style="color: #499df2"></span>
             <span style="margin-left: 6px">智能匹配描述</span>
           </ElButton>
@@ -84,7 +84,7 @@
           v-if="tableVisible"
           row-key="id"
           default-expand-all
-          :max-height="tableHeight"
+          :height="tableHeight"
         >
           <template #empty="scope" v-if="editMode">
             <ElEmpty detail="还没有WBS字典数据">
@@ -429,18 +429,34 @@ const addRow = () => {
 const openLevel = () => {
   levelVisible.value = true
 }
-const getDetail = async (row) => {
+const getDetail = async (row?: rule) => {
+  if (row) {
+    if (
+      (row.wbsName || '').trim().length === 0 ||
+      (row.wbsCode || '').trim().length === 0
+    ) {
+      ElMessage({
+        type: 'error',
+        message: '请检查编码和名称'
+      })
+    }
+  }
   const treeList = treeToList(tableData.value)
-  const arr = row.id ? [row] : treeList
+  const arr = row ? [row] : treeList
   const wbsArr = arr
-    .filter((item) => (item.detail || '').trim().length === 0)
+    .filter((item) => {
+      return (
+        (item.detail || '').trim().length === 0 &&
+        (item.wbsName || '').trim().length > 0 &&
+        (item.wbsCode || '').trim().length > 0
+      )
+    })
     .map((item) => {
       return {
         id: item.id,
         name: item.wbsName
       }
     })
-  debugger
   const res = await getWbsDetails(wbsArr)
   console.log(res)
 

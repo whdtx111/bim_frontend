@@ -44,7 +44,9 @@
               </ElTreeV2>
             </div>
             <div class="operation">
-              <ElButton type="primary" @click="bindEncodingElement">绑定</ElButton>
+              <ElButton type="primary" @click="bindEncodingElement" size="default">
+                赋码
+              </ElButton>
             </div>
             <div class="box">
               <h3>编码系统</h3>
@@ -113,7 +115,7 @@
                 :filter-node-method="filterRandomCodeNode"
                 ref="randomCodeTreeRef"
                 :props="codeProps"
-                :height="260"
+                :height="290"
               >
                 <template #default="{ node, data }">
                   <template v-if="(data.children || []).length === 0">
@@ -179,24 +181,24 @@
               <ElTable
                 :data="selectedElementParameter"
                 ref="elementsTable"
-                :height="480"
+                :height="500"
               >
                 <ElTableColumn type="selection" width="55" />
                 <ElTableColumn
                   label="elementId"
                   prop="elementId"
-                  width="100"
+                  width="120"
                 ></ElTableColumn>
                 <ElTableColumn
                   label="category"
                   prop="category"
-                  width="100"
+                  width="120"
                 ></ElTableColumn>
                 <ElTableColumn label="type" prop="type" width="100"></ElTableColumn>
                 <ElTableColumn
                   label="编码"
                   prop="code"
-                  style="width: 60px"
+                  style="width: 80px"
                 ></ElTableColumn>
                 <ElTableColumn label="状态" prop="status" style="width: 60px">
                   <template #default="scope">
@@ -668,8 +670,23 @@ defineExpose({ open, visible })
 </script>
 <style lang="scss">
 .bindcode-dialog {
+  .bind-code-container {
+    margin-top: 16px;
+    padding: 0 16px;
+    width: 100%;
+  }
+
+  padding: 16px 0 0 0;
   .el-tabs__header {
     margin: 0;
+  }
+
+  .el-dialog__header {
+    padding-left: 16px;
+  }
+
+  .is-active {
+    color: #4080ff;
   }
 }
 .random-content,
@@ -720,7 +737,7 @@ defineExpose({ open, visible })
 
     .footer {
       position: absolute;
-      bottom: 0;
+      bottom: 16px;
     }
   }
   .box {
@@ -763,6 +780,11 @@ defineExpose({ open, visible })
     .el-button + .el-button {
       margin: 12px 0 0 0;
     }
+  }
+}
+.random-content {
+  .box {
+    height: 580px;
   }
 }
 </style>
