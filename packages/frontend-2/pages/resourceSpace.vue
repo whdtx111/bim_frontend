@@ -71,7 +71,7 @@ const menus = ref([
     enable: true
   },
   {
-    name: '资产库',
+    name: '构件库',
     path: '/resourceSpace/assetLibrary',
     id: 'resourceSpace-assetLibrary',
     icon: 'icon-goujianku',
@@ -84,7 +84,7 @@ onMounted(() => {
   if (route.path === '/resourceSpace') {
     matchMenu = menus.value[0]
   } else {
-    matchMenu = menus.value.find((menu) => route.path.includes(menu.path))
+    matchMenu = menus.value.find((menu) => route.path === menu.path)
   }
 
   matchMenu && router.push(matchMenu.path)

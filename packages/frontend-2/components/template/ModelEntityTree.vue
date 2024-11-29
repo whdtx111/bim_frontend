@@ -207,7 +207,7 @@ const handleGetDividerEntityTree = () => {
       const relatedIds = acc.map((item: any) => item.id)
       result.forEach((item: any) => {
         if (!relatedIds.includes(item.id)) {
-          acc.unshift(item)
+          acc.push(item)
         }
       })
       return acc
@@ -438,7 +438,7 @@ const handleAiMatch = async () => {
       const relatedIds = acc.map((item: any) => item.id)
       result.forEach((item: any) => {
         if (!relatedIds.includes(item.id)) {
-          acc.unshift(item)
+          acc.push(item)
         }
       })
       return acc

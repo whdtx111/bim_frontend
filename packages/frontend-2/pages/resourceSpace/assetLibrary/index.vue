@@ -31,7 +31,14 @@
           class="!w-[320px] pl-3"
         ></ElInput>
       </div>
-      <ElButton type="primary" icon="CirclePlus" size="default">创建构件</ElButton>
+      <ElButton
+        type="primary"
+        icon="CirclePlus"
+        size="default"
+        @click="handleAddElement"
+      >
+        创建构件
+      </ElButton>
     </section>
     <section class="page-content py-3">
       <div class="card-filter h-full flex gap-4">
@@ -177,6 +184,7 @@
 <script lang="ts" setup>
 import { Search } from '@element-plus/icons-vue'
 
+const router = useRouter()
 const elementDetailRef = ref()
 
 const drawer = ref({
@@ -263,6 +271,12 @@ const select = ref({
 
 const handleRowClick = (row: any) => {
   elementDetailRef?.value.handleOpen(row)
+}
+
+const handleAddElement = () => {
+  router.push({
+    path: '/resourceSpace/assetLibrary/modifyElement'
+  })
 }
 </script>
 
