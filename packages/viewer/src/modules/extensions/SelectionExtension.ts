@@ -252,39 +252,39 @@ export class SelectionExtension extends Extension {
     //   }
     // }
     //单次逻辑 单node 单选逻辑
-    // if (!selection.multiple && selectNode.hasChildren()) {
-    //   let nerNode: TreeNode = null
-    //   let closestDistance = Infinity
-    //   selectNode.walk((snodes: TreeNode) => {
-    //     if (snodes.model.renderView?.speckleType === SpeckleType.Mesh) {
-    //       const rv: NodeRenderView = snodes.model.renderView
-    //       if (
-    //         rv &&
-    //         rv.aabb &&
-    //         rv.aabb.clone().distanceToPoint(selection.hits[0].point) < 1
-    //       ) {
-    //         const moves = rv.aabb.clone()
-    //         let center = moves.getCenter(new Vector3())
-    //         if (rv.movePosition) {
-    //           moves.min.add(rv.movePosition)
-    //           moves.max.add(rv.movePosition)
-    //           center = moves.getCenter(new Vector3())
-    //         }
-    //         const distance = center.distanceTo(selection.hits[0].point)
-    //         if (distance < closestDistance) {
-    //           closestDistance = distance
-    //           nerNode = snodes
-    //         }
-    //       }
-    //     }
-    //     return true
-    //   })
-    //   if (!nerNode) {
-    //     this.selectedNodes = [selectNode.children[0]]
-    //   } else {
-    //     this.selectedNodes = [nerNode]
-    //   }
-    // }
+    if (!selection.multiple && selectNode.hasChildren()) {
+      let nerNode: TreeNode = null
+      let closestDistance = Infinity
+      selectNode.walk((snodes: TreeNode) => {
+        if (snodes.model.renderView?.speckleType === SpeckleType.Mesh) {
+          const rv: NodeRenderView = snodes.model.renderView
+          if (
+            rv &&
+            rv.aabb &&
+            rv.aabb.clone().distanceToPoint(selection.hits[0].point) < 1
+          ) {
+            const moves = rv.aabb.clone()
+            let center = moves.getCenter(new Vector3())
+            if (rv.movePosition) {
+              moves.min.add(rv.movePosition)
+              moves.max.add(rv.movePosition)
+              center = moves.getCenter(new Vector3())
+            }
+            const distance = center.distanceTo(selection.hits[0].point)
+            if (distance < closestDistance) {
+              closestDistance = distance
+              nerNode = snodes
+            }
+          }
+        }
+        return true
+      })
+      if (!nerNode) {
+        this.selectedNodes = [selectNode.children[0]]
+      } else {
+        this.selectedNodes = [nerNode]
+      }
+    }
 
     this.applySelection()
   }

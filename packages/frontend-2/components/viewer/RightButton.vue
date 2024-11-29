@@ -73,7 +73,8 @@ const leftKey = {
 const rigKey = {
   HIDERESET: 'HIDERESET',
   ISOLATEFRESET: 'ISOLATEFRESET',
-  COLORPICKERRESET: 'COLORPICKERRESET'
+  COLORPICKERRESET: 'COLORPICKERRESET',
+  COLLISIONRESET: 'COLLISIONDETECTION'
 }
 
 // 右键按钮组对象
@@ -118,8 +119,8 @@ const data = [
   {
     leftTitle: '碰撞检测',
     leftClick: leftKey.COLLISIONDETECTION,
-    rigTitle: '',
-    rigClick: ''
+    rigTitle: '重置',
+    rigClick: rigKey.COLLISIONRESET
   },
   {
     leftTitle: '加载Obj',
@@ -251,6 +252,7 @@ const materialData = {
 }
 // 碰撞检测
 const collisionDetection = () => {
+  if (ids.value.length < 1) return
   const id_rvs_collidee: Map<string, NodeRenderView[]> = new Map()
   const id_rvs_target: Map<string, NodeRenderView[]> = new Map()
   const render = instance.getRenderer()
@@ -272,9 +274,9 @@ const collisionDetection = () => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const targetRvs = renderTree.getRenderViewsForNodeId(ids.value)
   id_rvs_target.set(ids.value, targetRvs)
+
   boxCheck(id_rvs_target, id_rvs_collidee)
-  console.log(instance.getWorldTree())
-  // instance.requestRender()
+  //   instance.requestRender()
 }
 const boxCheck = (
   target: Map<string, NodeRenderView[]>,
@@ -302,6 +304,7 @@ const boxCheck = (
     }
   }
   const render = instance.getRenderer()
+  instance.selection.removeSelection()
   materialData.color = 0xee0022
   materialData.opacity = 1
   render.setMaterial([...t_Collided], materialData)
@@ -447,6 +450,9 @@ const rigClick = (key: string) => {
     case rigKey.COLORPICKERRESET:
       colorPickerReset()
       break
+    case rigKey.COLLISIONRESET:
+      collsionReset()
+      break
 
     default:
       console.log('未匹配事件')
@@ -493,6 +499,12 @@ const hideReset = () => {
 // 隔离重置
 const isolatedReset = () => {
   isolatedObjectIds.value = []
+}
+
+//碰撞检测重置
+const collsionReset = () => {
+  instance.getRenderer().resetMaterials()
+  instance.requestRender()
 }
 
 // 打开弹窗

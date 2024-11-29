@@ -71,6 +71,8 @@ export default class SpeckleConverter {
     callback: ConverterResultDelegate,
     node: TreeNode = null
   ) {
+    // console.log(obj)
+
     // Exit on primitives (string, ints, bools, bigints, etc.)
     if (obj === null || typeof obj !== 'object') return
     if (obj.referencedId) obj = await this.resolveReference(obj)
