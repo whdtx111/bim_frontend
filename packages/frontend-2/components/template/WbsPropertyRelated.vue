@@ -443,7 +443,6 @@ const handleSyncRevitUpdate = async ({ header, tableData, columns, editable }: a
       objId
     }
   })
-  debugger
   const { success } = await fetchService.post(
     '/bff/psql/template/uploadRevitAll',
     params

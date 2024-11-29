@@ -81,7 +81,6 @@ const menus = ref([
 
 onMounted(() => {
   var matchMenu
-  debugger
   if (route.path === '/resourceSpace') {
     matchMenu = menus.value[0]
   } else {

@@ -541,7 +541,9 @@ const deleteRule = async (row: rule) => {
   const ids = treeToList([row]).map((item: rule) => item.id)
   const res = await deleteEbsRuleById(ids)
   if (res) {
-    loadTableData()
+    const parentNode = findParentNode(tableData.value, row)
+    const index = parentNode.children.findIndex((item) => item.id === row.id)
+    parentNode.children.splice(index, 1)
   }
 }
 

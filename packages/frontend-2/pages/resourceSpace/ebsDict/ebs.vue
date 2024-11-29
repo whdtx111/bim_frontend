@@ -77,7 +77,7 @@
     </div>
     <div class="table-content table">
       <ClientOnly>
-        <ElTable :data="tableData" :max-height="tableHeight">
+        <ElTable :data="tableData" :height="tableHeight">
           <template #empty>
             <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
           </template>

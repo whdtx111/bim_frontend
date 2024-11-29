@@ -33,3 +33,9 @@ export async function getElementsParameter(data: any) {
   const res = await fetchService.bodyPost<Response<Array<any>>>(url, data)
   return res.success ? res.data : []
 }
+
+export async function getWbsDetails(data: Array<any>) {
+  const url = `/ai/smart_link/wbs/detail`
+  const res = await fetchService.post<Response<Array<any>>>(url, { wbsArr: data })
+  return res.success ? res.data : []
+}

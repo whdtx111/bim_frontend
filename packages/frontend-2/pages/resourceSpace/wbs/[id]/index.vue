@@ -27,6 +27,10 @@
           <ElButton icon="Notification" @click="openLevel" size="default">
             层级配置
           </ElButton>
+          <ElButton @click="getDetail" size="default">
+            <span class="icon iconfont icon-AI" style="color: #499df2"></span>
+            <span style="margin-left: 6px">智能匹配描述</span>
+          </ElButton>
           <ElButton icon="Position" @click="publish" type="primary" size="default">
             发布
           </ElButton>
@@ -156,6 +160,9 @@
                   <ElButton primary type="danger" link>删除</ElButton>
                 </template>
               </ElPopconfirm>
+              <ElButton primary type="primary" text link @click="getDetail(scope.row)">
+                智能匹配描述
+              </ElButton>
             </template>
           </ElTableColumn>
         </ElTable>
@@ -297,6 +304,7 @@ import {
   addWbsRuleItems,
   sortWbs
 } from '~~/lib/auth/services/ebs'
+import { getWbsDetails } from '~~/lib/auth/services/ai'
 import type { EbsItem, WbsItem } from '~~/lib/auth/services/ebs'
 import { EbsTypeList } from '~~/pages/resourceSpace/enum'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
@@ -420,6 +428,25 @@ const addRow = () => {
 }
 const openLevel = () => {
   levelVisible.value = true
+}
+const getDetail = async (row) => {
+  const treeList = treeToList(tableData.value)
+  const arr = row ? [row] : treeList
+  const wbsArr = arr
+    .filter((item) => (item.detail || '').trim().length === 0)
+    .map((item) => {
+      return {
+        id: item.id,
+        name: item.wbsName
+      }
+    })
+  debugger
+  const res = await getWbsDetails(wbsArr)
+  console.log(res)
+
+  res.forEach((item) => {
+    treeList.find((el) => el.id === item.id).detail = item.value
+  })
 }
 interface rule {
   pid: string
@@ -666,7 +693,9 @@ const deleteRule = async (row: rule) => {
   const ids = treeToList([row]).map((item: rule) => item.id)
   const res = await deleteWbsRuleById(ids)
   if (res) {
-    loadTableData()
+    const parentNode = findParentNode(tableData.value, row)
+    const index = parentNode.children.findIndex((item) => item.id === row.id)
+    parentNode.children.splice(index, 1)
   }
 }
 

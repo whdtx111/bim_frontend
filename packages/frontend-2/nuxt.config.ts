@@ -178,6 +178,12 @@ export default defineNuxtConfig({
               /^\/ai\/smart_link\/query\/elementId/,
               '/smart_link/query/elementId/'
             )
+        },
+        '/ai/smart_link/wbs/detail': {
+          target: SMARTLINK_AI,
+          changeOrigin: true,
+          rewrite: (path) =>
+            path.replace(/^\/ai\/smart_link\/wbs\/detail/, '/smart_link/wbs/detail/')
         }
 
         // 可以添加更多的代理规则

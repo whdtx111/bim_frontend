@@ -82,12 +82,12 @@
     <div class="table-content table">
       <ElAutoResizer>
         <template #default="{ height, width }">
-          <ElTable :data="tableData" :max-height="height" style="width: 100%">
+          <ElTable :data="tableData" :height="height" style="width: 100%">
             <ElTableColumn prop="name" label="分类系统名称">
               <template #default="scope">
                 <div class="code-content" @click="viewRow(scope.row.id)">
                   <svg class="icon svg-icon ebs-icon" aria-hidden="true">
-                    <use xlink:href="#icon-fenleibianma"></use>
+                    <use xlink:href="#icon-file-code"></use>
                   </svg>
                   <span class="ebsName">{{ scope.row.name }}</span>
                 </div>

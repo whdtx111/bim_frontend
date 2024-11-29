@@ -5,6 +5,7 @@
     width="1000px"
     append-to-body
     style="height: 680px"
+    class="bindcode-dialog"
   >
     <div class="tab">
       <ElTabs v-model="activeTab">
@@ -665,7 +666,12 @@ onMounted(() => {
 
 defineExpose({ open, visible })
 </script>
-<style scoped lang="scss">
+<style lang="scss">
+.bindcode-dialog {
+  .el-tabs__header {
+    margin: 0;
+  }
+}
 .random-content,
 .bind-code-container {
   display: flex;
@@ -726,6 +732,7 @@ defineExpose({ open, visible })
 
     .header {
       padding-bottom: 12px;
+      display: flex;
     }
 
     .el-tree {

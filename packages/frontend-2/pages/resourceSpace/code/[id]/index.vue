@@ -110,7 +110,7 @@
                 ref="tableRef"
                 size="default"
                 row-key="id"
-                :max-height="height"
+                :height="height"
                 class="table-shadow"
               >
                 <ElTableColumn label="编码" width="320" prop="code">
