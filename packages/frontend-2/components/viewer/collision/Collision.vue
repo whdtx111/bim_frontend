@@ -91,20 +91,6 @@
               {{ `(总计${totalResultLength})` }}
             </span>
           </div>
-          <!-- <ElTable
-            :data="tableData"
-            style="width: 100%"
-            empty-text="暂无数据"
-            size="small"
-            :height="tableHeight"
-            :show-overflow-tooltip="true"
-            highlight-current-row
-            @current-change="handleCurrentChange"
-          >
-          
-            <ElTableColumn prop="tid" label="目标ID" show-overflow-tooltip />
-            <ElTableColumn prop="cid" label="冲突ID" show-overflow-tooltip />
-          </ElTable> -->
 
           <ElScrollbar style="height: 250px">
             <div
@@ -177,7 +163,8 @@
       :is-add="isAdd"
       :stream-id="projectId"
       :commit-id="commitId"
-      :current-row="currentRow"
+      :result="collisionSelectedItem"
+      :screen-shot="itemScreenShot"
     />
   </ViewerLayoutPanel>
 </template>
@@ -201,7 +188,10 @@ const {
   ui: { treeData, revitData }
 } = useInjectedViewerState()
 
-const categoryList = treeData.value[0].children
+let categoryList: any[] = []
+treeData.value.forEach((item) => {
+  categoryList = [...item.children, ...categoryList]
+})
 
 const isAdd = ref(false)
 const activeName = ref<string>('first')
@@ -212,19 +202,19 @@ const route = useRoute()
 const projectId = computed(() => route.params.id)
 //TODO: 这里先只处理不合模的情况
 const commitId = computed(() => resourceItems.value[0].versionId as string)
-const currentRow = ref({})
 const selectRef = ref<typeof ElSelect | null>(null)
 const { instance } = useInjectedViewer()
 const worldTree = instance.getWorldTree()
 const renderTree = worldTree.getRenderTree()
 const render = instance.getRenderer()
-const issueListRef = ref(null)
-const issueEditRef = ref(null)
+const issueListRef = ref()
+const issueEditRef = ref()
 const meshNodes = worldTree.findAll((node: TreeNode) => {
   return node.model.renderView?.speckleType === SpeckleType.Mesh
 })
 
 const collisionSelectedIndex = ref(-1)
+const collisionSelectedItem = ref()
 const id_Material = new Map()
 const id_rvs_collidee: Map<string, NodeRenderView[]> = new Map()
 const id_rvs_target: Map<string, NodeRenderView[]> = new Map()
@@ -250,36 +240,10 @@ for (const meshnode of meshNodes) {
 }
 instance.requestRender()
 
-const rootNodes = worldTree.findAll((node: TreeNode) => {
-  return node.model.id === 'ROOT'
-})
-
 // 方法
-const tableHeight = ref('250px')
-const calculateTableHeight = () => {
-  const tabContent = document.querySelector('.tab-content')
-  const formHeight = document.querySelector('.form-con').offsetHeight
-  const buttonHeight = document.querySelector('.collbutton').offsetHeight
-  const availableHeight = tabContent.clientHeight - formHeight - buttonHeight - 20 // 20px for margins
-  tableHeight.value = `${Math.max(availableHeight, 100)}px` // 确保最小高度为100px
-}
 
 //键值对 category对应objectids
 const name_objid = new Map()
-// worldTree.walk((node: TreeNode) => {
-//   if (
-//     node.model.renderView?.speckleType === SpeckleType.Mesh &&
-//     node.model.raw?.renderMaterial?.name
-//   ) {
-//     const typeName = node.model.raw?.renderMaterial?.name
-//     if (name_objid.has(typeName)) {
-//       name_objid.get(typeName).push(node.model.id)
-//     } else {
-//       name_objid.set(typeName, [node.model.id])
-//     }
-//   }
-//   return node.model.raw?.renderMaterial?.name
-// })
 
 categoryList.forEach((category: any) => {
   category.children.forEach((family: any) => {
@@ -311,43 +275,11 @@ const typeCollidedValue = ref([])
 const modeSelectedValue = ref<any>([])
 if (modelSelects.value.length === 1) modeSelectedValue.value = modelSelects.value[0]
 
-let isRemove = false
 let typeSelectedRvs: NodeRenderView[] = []
 
-const typeHandleChange = (value: any) => {
-  if (!isRemove) {
-    typeSelectedRvs = []
-    id_rvs_target.clear()
-
-    for (const name of value) {
-      const objids = name_objid.get(name)
-      for (const objid of objids) {
-        const rvs: NodeRenderView[] = renderTree.getRenderViewsForNodeId(objid)
-        id_rvs_target.set(objid, rvs)
-        typeSelectedRvs.push(...rvs)
-      }
-    }
-    materialData.color = 0x1f87e8
-    materialData.opacity = 1
-    render.setMaterial(typeSelectedRvs, materialData)
-    instance.requestRender()
-  }
-  isRemove = false
-}
-const typeHandleRemove = (value: any) => {
-  isRemove = true
-  const resetIds = name_objid.get(value)
-  for (const objid of resetIds) {
-    const targetRvs: NodeRenderView[] = renderTree.getRenderViewsForNodeId(objid)
-    for (const trv of targetRvs) {
-      const materialObj = id_Material.get(trv.batchId)
-      render.setMaterial([trv], materialObj)
-    }
-  }
-  instance.requestRender()
-}
-
 const getCollision = () => {
+  id_rvs_target.clear()
+  id_rvs_collidee.clear()
   for (const name of typeSelectedValue.value) {
     const objids = name_objid.get(name)
     for (const objid of objids) {
@@ -371,24 +303,16 @@ const getCollision = () => {
   boxCheck(id_rvs_target, id_rvs_collidee)
 }
 
-const zoomToRow = (row: any) => {
-  instance.zoom([row.tid, row.cid])
-}
-
 const reset = () => {
   render.resetMaterials()
   instance.requestRender()
 }
 
-// const zoomToCell = (row: any, column: any) => {
-//   instance.zoom([row.tid, row.cid])
-// }
-
 const resultList = ref<any>([])
 const totalResultLength = ref(0)
 const imgUrl = ref()
 
-const boxCheck = (
+const boxCheck = async (
   target: Map<string, NodeRenderView[]>,
   allIds: Map<string, NodeRenderView[]>
 ) => {
@@ -426,7 +350,6 @@ const boxCheck = (
   totalResultLength.value = 0
   for (const item of tid_cid) {
     totalResultLength.value += [...item[1]].length
-    console.log(item)
   }
 
   const render = instance.getRenderer()
@@ -438,54 +361,21 @@ const boxCheck = (
   render.setMaterial([...c_Collided], materialData)
   instance.requestRender()
   console.log(tid_cid)
-
-  //id匹配id模式
-  //   for (const [tid, cids] of tid_cid) {
-  //     for (const cid of cids) {
-  //       const obj = {
-  //         tid,
-  //         cid
-  //       }
-  //       tableData.value.push(obj)
-  //     }
-  //   }
-
-  // id匹配类型模式
-  //   for (const rvs of t_Collided) {
-  //     for (const [name, objids] of name_objid) {
-  //       for (const rvid of objids) {
-  //         if (rvs._renderData.id === rvid) {
-  //           const obj = {
-  //             tid: rvs._renderData.id,
-  //             cid: name
-  //           }
-  //           tableData.value.push(obj)
-  //         }
-  //       }
-  //     }
-  //   }
-
-  //   if (tableData.value.length === 0) {
-  //     ElMessage({
-  //       message: '当前没有发生碰撞冲突',
-  //       type: 'warning'
-  //     })
-  //   }
-  getScreenShot()
+  imgUrl.value = await getScreenShot()
 }
 
-const getScreenShot = () => {
+const getScreenShot = async () => {
   const element = document.querySelector('#renderer') as HTMLElement
-  html2canvas(element, {
+  const itsCanvas = await html2canvas(element, {
     allowTaint: true,
     useCORS: true,
     scrollY: 0,
     scrollX: 0,
     height: element.clientHeight,
     width: element.clientWidth
-  }).then((itsCanvas) => {
-    imgUrl.value = downloadQRImg(itsCanvas)
   })
+  const url = downloadQRImg(itsCanvas)
+  return url
 }
 const base64ToFile = (base64: any) => {
   const byteCharacters = atob(base64.split(',')[1])
@@ -508,9 +398,10 @@ const downloadQRImg = (canvas: any) => {
   return imgUrl
 }
 
-const resultItemClick = (data: any, index) => {
+const itemScreenShot = ref()
+const resultItemClick = (data: any, index: number) => {
   collisionSelectedIndex.value = index
-  console.log(data)
+  collisionSelectedItem.value = data
   instance.zoom([data[0].id])
 }
 
@@ -522,23 +413,17 @@ const tabClick = (tab: any) => {
 
 const editOneIssue = (item) => {
   isAdd.value = false
-  currentRow.value = item
-  issueEditRef.value.beOpen()
+  issueEditRef.value.beOpen(item)
   createIssueDialogVisible.value = true
 }
 
-const tableData = ref([])
-const reFreshTable = () => {
-  tableData.value = []
-}
-const handleCurrentChange = (val) => {
-  currentRow.value = {
-    targetId: val.tid,
-    collisionId: val.cid
-  }
-}
-
-const recordCollision = () => {
+const recordCollision = async () => {
+  if (collisionSelectedIndex.value < 0)
+    return ElMessage({
+      type: 'warning',
+      message: '请选择碰撞结果'
+    })
+  itemScreenShot.value = base64ToFile(await getScreenShot())
   isAdd.value = true
   issueEditRef.value.beOpen()
   createIssueDialogVisible.value = true

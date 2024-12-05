@@ -25,7 +25,6 @@ export async function delIssue(params: { id: string }) {
 }
 //增
 export async function addIssue(params: {
-  title: string
   type: string
   taskStatus: string
   streamId: string
@@ -34,7 +33,7 @@ export async function addIssue(params: {
   modifyUser: string
   deadLine: string
   targetId: string
-  collisionId: string
+  collisionId: string[]
   others: object
 }) {
   const url = `/sp/objects/task/addTask.do`
@@ -44,7 +43,6 @@ export async function addIssue(params: {
 
 export async function editIssue(params: {
   id: string
-  title: string
   type: string
   taskStatus: string
   streamId: string

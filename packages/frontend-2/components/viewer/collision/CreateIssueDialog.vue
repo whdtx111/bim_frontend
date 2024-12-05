@@ -59,8 +59,10 @@ interface FormState {
   modifyUser: string
   deadLine: string
   targetId: string
+  screenShot: string
 }
 import { useInjectedViewer } from '~~/lib/viewer/composables/setup'
+import { da } from 'element-plus/es/locale'
 const { instance } = useInjectedViewer()
 const worldTree = instance.getWorldTree()
 
@@ -70,8 +72,11 @@ const defualtForm: FormState = {
   detail: '',
   modifyUser: activeUser.value?.name || '',
   deadLine: '',
-  targetId: ''
+  targetId: '',
+  screenShot: ''
 }
+
+const editData = ref()
 
 const form = reactive<FormState>(defualtForm)
 
@@ -82,8 +87,9 @@ const props = defineProps<{
   collisionId: string
   streamId: string
   commitId: string
-  currentRow: object
   isAdd: boolean
+  result: any
+  screenShot: any
 }>()
 
 const handleCancel = () => {
@@ -93,57 +99,76 @@ const handleCancel = () => {
 }
 const handleEdit = async () => {
   const postForm = {
-    id: props.currentRow.id,
+    id: editData.value.id,
     type: form.type,
     taskStatus: form.taskStatus,
     detail: form.detail,
     modifyUser: form.modifyUser,
     deadLine: form.deadLine,
-    targetId: props.currentRow.targetId,
-    collisionId: props.currentRow.collisionId,
-    others: {},
+    targetId: editData.value.targetId,
+    collisionId: editData.value.collisionId,
+    others: '{}',
     streamId: props.streamId,
-    commitId: props.commitId,
-    title:
-      props.currentRow.targetId + '和' + props.currentRow.collisionId + '的碰撞冲突'
+    commitId: props.commitId
   }
   await editIssue(postForm)
   props.onCreate()
 }
 
-const handleCreate = async () => {
-  const postForm = {
-    type: form.type,
-    taskStatus: form.taskStatus,
-    detail: form.detail,
-    modifyUser: form.modifyUser,
-    deadLine: form.deadLine,
-    targetId: props.currentRow.targetId,
-    collisionId: props.currentRow.collisionId,
-    others: {},
-    streamId: props.streamId,
-    commitId: props.commitId,
-    title:
-      props.currentRow.targetId + '和' + props.currentRow.collisionId + '的碰撞冲突'
-  }
-  await addIssue(postForm)
+const handleCreate = () => {
+  const formData = new FormData()
+  formData.append('file', props.screenShot as string)
+  formData.append('type', form.type)
+  formData.append('detail', form.detail)
+  formData.append('deadLine', form.deadLine)
+  formData.append('targetId', props.result[0].id)
+  formData.append('taskStatus', form.taskStatus)
+  formData.append('modifyUser', form.modifyUser)
+  formData.append(
+    'collisionId',
+    JSON.stringify(
+      Array.from(props.result[1] as any[]).map((item: any) => {
+        return item.id as string
+      })
+    )
+  )
+  formData.append('others', '{}')
+  formData.append('streamId', props.streamId)
+  formData.append('commitId', props.commitId)
+
+  fetch('/wbe/sp/objects/task/addTask.do', {
+    method: 'POST',
+    body: formData
+  }).then((res: any) => {
+    if (res.ok === true) {
+      ElMessage({
+        type: 'success',
+        message: '问题创建成功'
+      })
+    } else {
+      ElMessage({
+        message: res.msg || '问题创建失败',
+        type: 'warning'
+      })
+    }
+  })
+  //   await addIssue(postForm)
   // 这里添加创建逻辑
-  ElMessage.success('问题创建成功')
   props.onCreate()
 }
 
 const handleDel = async () => {
   // 这里添加删除逻辑
-  await delIssue(props.currentRow.id)
+  await delIssue(editData.value.id)
   props.onCreate()
 }
 
-const beOpen = () => {
+const beOpen = (data: any) => {
   if (props.isAdd) {
     Object.assign(form, defualtForm)
   } else {
-    Object.assign(form, props.currentRow)
-    console.log(form)
+    Object.assign(form, data)
+    editData.value = data
   }
 }
 
