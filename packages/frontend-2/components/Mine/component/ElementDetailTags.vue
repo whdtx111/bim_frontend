@@ -3,13 +3,13 @@
     <ElTag
       v-for="item in tags.slice(0, 2) as any"
       :key="item.label"
-      :type="item.type"
+      type="primary"
       effect="light"
       round
     >
-      {{ item.label }}
+      {{ item }}
     </ElTag>
-    <ElPopover>
+    <ElPopover v-if="tags.length > 2">
       <template #reference>
         <ElTag type="info" round>
           {{ `+${tags.slice(2).length}` }}
@@ -18,12 +18,12 @@
       <ElTag
         v-for="item in tags.slice(2) as any"
         :key="item.label"
-        :type="item.type"
+        type="primary"
         effect="light"
         round
-        class="mr-2"
+        class="m-1"
       >
-        {{ item.label }}
+        {{ item }}
       </ElTag>
     </ElPopover>
   </div>

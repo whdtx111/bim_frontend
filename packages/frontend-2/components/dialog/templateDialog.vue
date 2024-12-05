@@ -28,7 +28,7 @@
         >
           <ElStep title="模板信息" />
           <ElStep title="定义元数据" />
-          <ElStep v-if="hasModel" title="挂接模型构建" />
+          <ElStep v-if="hasModel" title="挂接模型构件" />
           <ElStep title="选择属性关联" />
         </ElSteps>
       </ElRow>
@@ -326,6 +326,7 @@ const submitForm = async () => {
     detail[one.value] = unref(form)[one.value] || ''
   }
   const addOptions: any = {
+    streamId: store.projectId,
     branchId: store.modelId,
     pid: location || store.templateSelect?.id || 0,
     type: 'template',

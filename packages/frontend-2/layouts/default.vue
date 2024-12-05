@@ -7,6 +7,7 @@
   </div>
 </template>
 <script setup>
+import '~/assets/css/common.scss'
 /*// 调用方法
 import { setRem } from '~/lib/common/helpers/utils'
 

@@ -7,8 +7,11 @@
         ref="uploadRef"
         drag
         accept=".rvt,.ifc,rfa,"
-        :auto-upload="false"
-        :http-request="handleFilesUpload"
+        action="/wbe/sp/modelMain/uploadFiles.do"
+        v-model:file-list="upload.uploadFileList"
+        name="files"
+        multiple
+        @on-success="handleUploadSuccess"
       >
         <ElIcon class="el-icon--upload" size="64">
           <UploadFilled />
@@ -23,7 +26,7 @@
     </section>
     <section class="uploaded">
       <CommonTitle title="已上传" class="mb-4" />
-      <div v-for="item in upload.fileList" :key="item.id" class="uploaded-item">
+      <div v-for="item in data.fileList" :key="item.id" class="uploaded-item">
         <div class="flex justify-between mb-3">
           <div class="file-name">
             <svg class="icon pr-1" aria-hidden="true">
@@ -103,36 +106,25 @@
 import { ElIcon, ElTableColumn } from 'element-plus'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { FetchService } from '~/lib/server/fetch/service'
+import { useDict } from '~/lib/common/helpers/dict'
 
+const props = defineProps({
+  data: {
+    type: Object
+  }
+})
 const fetchService = new FetchService()
 const appStore = useAppStore()
-const upload = ref({
-  fileList: [
-    {
-      id: '1',
-      fileName: '水泥搅拌桩构件.rvt',
-      name: '',
-      fileType: '3D模型',
-      software: '',
-      lod: '200',
-      fileSize: '702.15'
-    },
-    {
-      id: '2',
-      fileName: '水泥搅拌桩构件.rvt',
-      name: '',
-      fileType: '3D模型',
-      software: '',
-      lod: '300',
-      fileSize: '600'
-    }
-  ]
-})
 
+const uploadRef = ref()
+const upload = ref({
+  uploadFileList: [],
+  fileList: []
+})
 const select: any = computed(() => {
   return {
     ...appStore.dictSelect,
-    group: [{ value: 'revit', label: 'Revit' }]
+    software: useDict().software
   }
 })
 
@@ -172,20 +164,15 @@ const getFileIcon = (suffix = '') => {
 const getSuffixName = (name: string) =>
   getFileIcon(name.match(/(?<=\.)([^.]*?)$/g)?.[0] || '')
 
-const handleFilesUpload = async (file: any) => {
-  const formData = new FormData()
-  formData.append('files', file.file)
-  fetch('/wbe/sp/modelMain/uploadFiles.do', {
-    method: 'POST',
-    body: formData
-  }).then((res: any) => {
-    if (res.ok === true) {
-      ElMessage({
-        type: 'success',
-        message: '文件上传成功'
-      })
-    }
-  })
+const handleUploadSuccess = (response, file, files) => {
+  debugger
+  if (response.success) {
+    ElMessage.closeAll()
+    ElMessage({
+      type: 'success',
+      message: '文件上传成功'
+    })
+  }
 }
 
 const handleDeleteFile = ({ row }) => {

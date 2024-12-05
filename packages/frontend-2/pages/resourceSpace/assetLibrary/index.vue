@@ -62,7 +62,9 @@
                     v-for="{ label, value } in select.tag"
                     :value="value"
                     :label="label"
-                  ></ElOption>
+                  >
+                    <PropertyTag :name="label" color="#409EFF"></PropertyTag>
+                  </ElOption>
                 </ElSelect>
               </div>
               <div class="content-item">
@@ -88,7 +90,7 @@
                   filterable
                   clearable
                   size="default"
-                  placeholder="请选择LOD"
+                  placeholder="请选择属性集合"
                 >
                   <ElOption
                     v-for="{ label, value } in select.propertyList"
@@ -104,7 +106,7 @@
                   filterable
                   clearable
                   size="default"
-                  placeholder="请选择LOD"
+                  placeholder="请选择软件"
                 >
                   <ElOption
                     v-for="{ label, value } in select.software"
@@ -114,13 +116,13 @@
                 </ElSelect>
               </div>
               <div class="content-item">
-                <div class="my-1 title">类别类型</div>
+                <div class="my-1 title">状态</div>
                 <ElSelect
                   v-model="form.category"
                   filterable
                   clearable
                   size="default"
-                  placeholder="请选择LOD"
+                  placeholder="请选择状态"
                 >
                   <ElOption
                     v-for="{ label, value } in select.category"
@@ -162,7 +164,36 @@
                   </div>
                 </div>
                 <div class="button mx-4">
-                  <ElButton type="text" icon="Download" class="download">下载</ElButton>
+                  <ElButton
+                    type="primary"
+                    link
+                    icon="Edit"
+                    class="edit"
+                    size="default"
+                    @click="handleEdit(item)"
+                  >
+                    编辑
+                  </ElButton>
+                  <ElButton
+                    type="primary"
+                    link
+                    icon="Download"
+                    class="download"
+                    size="default"
+                    @click="handleDownload(item)"
+                  >
+                    下载
+                  </ElButton>
+                  <ElButton
+                    type="danger"
+                    link
+                    icon="Delete"
+                    class="download"
+                    size="default"
+                    @click="handleDelete(item)"
+                  >
+                    删除
+                  </ElButton>
                 </div>
               </div>
               <div class="badge" :class="[item.status === '0' ? 'no-sync' : 'sync']">
@@ -184,8 +215,33 @@
 <script lang="ts" setup>
 import { Search } from '@element-plus/icons-vue'
 
+import { FetchService } from '~/lib/server/fetch/service'
+import { useAppStore } from '~/lib/core/helpers/pinia'
+import { useDict } from '~/lib/common/helpers/dict'
+
+const fetchService = new FetchService()
+
+const appStore = useAppStore()
+
+const { software } = useDict()
 const router = useRouter()
 const elementDetailRef = ref()
+
+const selectTag = computed(() => {
+  const { elementCardList } = unref(form) as any
+  return elementCardList
+    .reduce((acc: any, cur: any) => {
+      const excludeTags = cur.tags.filter((tag: string) => !acc.includes(tag))
+      acc = acc.concat(excludeTags)
+      return acc
+    }, [])
+    .map((tag: string) => {
+      return {
+        label: tag,
+        value: tag
+      }
+    })
+})
 
 const drawer = ref({
   opened: false
@@ -203,12 +259,7 @@ const form = ref({
       id: 1,
       previewImage: '',
       title: '水泥搅拌桩-500mm桩-混凝...',
-      tags: [
-        { type: 'primary', label: '混凝土预制' },
-        { type: 'success', label: '节段梁' },
-        { type: 'info', label: '123' },
-        { type: 'warning', label: '456' }
-      ],
+      tags: ['混凝土预制', '节段梁', '123', '456'],
       createdTime: '2024-11-05 16:54:32',
       updatedTime: '2024-11-05 16:54:32',
       status: '0'
@@ -217,12 +268,7 @@ const form = ref({
       id: 2,
       previewImage: '',
       title: '水泥搅拌桩-500mm桩-混凝...',
-      tags: [
-        { type: 'primary', label: '混凝土预制' },
-        { type: 'success', label: '节段梁' },
-        { type: 'info', label: '123' },
-        { type: 'warning', label: '456' }
-      ],
+      tags: ['混凝土预制', '节段梁', '123', '456', '789'],
       createdTime: '2024-11-05 16:54:32',
       updatedTime: '2024-11-05 16:54:32',
       status: '1'
@@ -231,12 +277,7 @@ const form = ref({
       id: 3,
       previewImage: '',
       title: '水泥搅拌桩-500mm桩-混凝...',
-      tags: [
-        { type: 'primary', label: '混凝土预制' },
-        { type: 'success', label: '节段梁' },
-        { type: 'info', label: '123' },
-        { type: 'warning', label: '456' }
-      ],
+      tags: ['混凝土预制', '节段梁'],
       createdTime: '2024-11-05 16:54:32',
       updatedTime: '2024-11-05 16:54:32',
       status: '1'
@@ -245,12 +286,7 @@ const form = ref({
       id: 4,
       previewImage: '',
       title: '水泥搅拌桩-500mm桩-混凝...',
-      tags: [
-        { type: 'primary', label: '混凝土预制' },
-        { type: 'success', label: '节段梁' },
-        { type: 'info', label: '123' },
-        { type: 'warning', label: '456' }
-      ],
+      tags: ['混凝土预制', '节段梁', '123', '111'],
       createdTime: '2024-11-05 16:54:32',
       updatedTime: '2024-11-05 16:54:32',
       status: '1'
@@ -258,14 +294,14 @@ const form = ref({
   ]
 })
 const select = ref({
+  ...appStore.dictSelect,
   library: [
     { label: '公共资源库', value: 'public' },
     { label: '私有资源库', value: 'private' }
   ],
-  tag: [],
-  lod: [],
+  tag: selectTag,
   propertyList: [],
-  software: [],
+  software,
   category: []
 })
 
@@ -278,6 +314,41 @@ const handleAddElement = () => {
     path: '/resourceSpace/assetLibrary/modifyElement'
   })
 }
+
+const handleEdit = (item) => {
+  router.push({
+    path: '/resourceSpace/assetLibrary/modifyElement',
+    query: {
+      id: item.id
+    }
+  })
+}
+const handleDownload = (item) => {}
+const handleDelete = (item) => {
+  ElMessageBox.confirm('确定要删除该条记录吗?', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+    draggable: true,
+    buttonSize: 'default'
+  }).then(async () => {
+    const params = {
+      ...item
+    }
+    const { success, msg } = (await fetchService.bodyPost(
+      '/sp/revit/deleteLibparameters.do',
+      params
+    )) as any
+    if (success) {
+      ElMessage.success('删除成功')
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.error(msg)
+    }
+  })
+}
+
+onMounted(() => {})
 </script>
 
 <style scoped lang="scss">
@@ -397,7 +468,6 @@ const handleAddElement = () => {
               display: flex;
               align-items: center;
               .download {
-                font-size: 18px;
               }
             }
           }

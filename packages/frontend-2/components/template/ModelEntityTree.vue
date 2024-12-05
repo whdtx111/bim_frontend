@@ -48,7 +48,7 @@
         </ElButton>
       </div>
       <div class="auto">
-        <ElTooltip content="通过构建编码和语义匹配关联">
+        <ElTooltip content="通过构件编码和语义匹配关联">
           <ElButton
             size="default"
             type="primary"
