@@ -326,6 +326,7 @@ const submitForm = async () => {
     detail[one.value] = unref(form)[one.value] || ''
   }
   const addOptions: any = {
+    streamId: store.projectId,
     branchId: store.modelId,
     pid: location || store.templateSelect?.id || 0,
     type: 'template',

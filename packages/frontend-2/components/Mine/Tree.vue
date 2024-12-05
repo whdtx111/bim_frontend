@@ -409,6 +409,7 @@ const handleConfirm = {
       const name = ruleForm.value.name
       const pid = checkedNode.value.id
       const branchId = route.params.modelId
+      const streamId = route.params.id
       //ranknum 数值应该为 当前节点 children 最末尾值 +10
       const ranknum =
         checkedNode.value.children.length > 0
@@ -422,7 +423,8 @@ const handleConfirm = {
         type: 'folder',
         detail: '',
         modifyUser: activeUser.value.name,
-        branchId
+        branchId,
+        streamId
       })
     } else {
       const name = ruleForm.value.name
@@ -439,7 +441,8 @@ const handleConfirm = {
         detail: '',
         ranknum,
         modifyUser: activeUser.value.name,
-        branchId
+        branchId,
+        streamId
       })
     }
     await refreshTree()
