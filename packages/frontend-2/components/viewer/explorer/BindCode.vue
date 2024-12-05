@@ -8,8 +8,8 @@
     class="bindcode-dialog"
   >
     <div class="tab">
-      <ElTabs v-model="activeTab">
-        <ElTabPane label="直接赋码" name="1" :disabled="tabDisabled">
+      <ElTabs v-model="activeTab" @tab-change="tabChange">
+        <ElTabPane label="直接赋码" name="1">
           <div class="bind-code-container">
             <div class="box">
               <h3>模型结构</h3>
@@ -24,22 +24,21 @@
               </div>
               <ElTreeV2
                 :data="modelTreeData"
-                :filter-node-method="filterModelNode"
                 ref="modelTreeRef"
                 :height="430"
                 :props="modelTreeProps"
+                :filter-method="filterMethod"
+                show-checkbox
               >
                 <template #default="{ node, data }">
-                  <template v-if="(data.children || []).length === 0">
-                    <ElRadio
-                      :value="data.label"
-                      v-model="singleComponentId"
-                      :class="data.label"
-                    >
+                  <div class="flex flex-row justify-between items-center">
+                    <div class="w-[180px] truncate" :title="data.label">
                       {{ data.label }}
-                    </ElRadio>
-                  </template>
-                  <template v-else>{{ data.label }}</template>
+                    </div>
+                    <span v-if="data.bindCode" class="page-dialog-project-relation">
+                      已关联
+                    </span>
+                  </div>
                 </template>
               </ElTreeV2>
             </div>
@@ -63,15 +62,22 @@
                     :label="item.name"
                   ></ElOption>
                 </ElSelect>
+                <ElInput
+                  v-model="codeTreeKeyword"
+                  size="default"
+                  style="width: 200px; margin-left: 20px"
+                  placeholder="搜索名称"
+                  prefix-icon="Search"
+                />
               </div>
               <ElScrollbar>
                 <ElTreeV2
                   :data="codeTreeData"
-                  :filter-node-method="filterCodeNode"
                   default-expand-all
                   :height="430"
                   ref="codeTreeRef"
                   :props="codeProps"
+                  :filter-method="filterCodeMethod"
                 >
                   <template #default="{ node, data }">
                     <template v-if="(data.children || []).length === 0">
@@ -96,13 +102,13 @@
             </div>
           </div>
         </ElTabPane>
-        <ElTabPane label="批量赋流水码" name="2" :disabled="tabDisabled">
+        <ElTabPane label="赋流水码" name="2">
           <div class="random-content">
             <div class="box relative gray">
               <ElSelect
                 v-model="randomCodeId"
                 size="default"
-                style="width: 240px; margin: 8px 0 8px 12px"
+                style="width: 200px; margin: 8px 0 8px 12px"
               >
                 <ElOption
                   v-for="item in codeList"
@@ -110,12 +116,19 @@
                   :label="item.name"
                 ></ElOption>
               </ElSelect>
+              <ElInput
+                v-model="randomTreeKeyword"
+                size="default"
+                style="width: 100px; margin-left: 20px"
+                placeholder="搜索名称"
+                prefix-icon="Search"
+              />
               <ElTreeV2
                 :data="randomCodeTreeData"
-                :filter-node-method="filterRandomCodeNode"
                 ref="randomCodeTreeRef"
                 :props="codeProps"
                 :height="290"
+                :filter-method="filterCodeMethod"
               >
                 <template #default="{ node, data }">
                   <template v-if="(data.children || []).length === 0">
@@ -236,9 +249,10 @@ import {
   getEncodingElement,
   filterCodeParameter
 } from '~~/lib/auth/services/codeSys'
-import { listToTree } from '~~/lib/core/helpers/tree'
+import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import '~/assets/css/common.scss'
+import { TreeNodeData } from 'element-plus/es/components/tree-v2/src/types'
 
 const { activeUser } = useActiveUser()
 
@@ -324,7 +338,9 @@ const findParent = (
   //走到这说明没找到目标
   return false
 }
-const tabDisabled = ref<boolean>(true)
+const filterMethod = (query: string, node: TreeNodeData) => node.label!.includes(query)
+const filterCodeMethod = (query: string, node: TreeNodeData) =>
+  node.code!.includes(query)
 const loadCodeTreeData = async (id: string) => {
   const rules = await getClassifyCodeConfigById(id)
   const modifiedRules = listToTree(rules)
@@ -403,34 +419,51 @@ watch(
   }
 )
 
-const bindEncodingElement = async () => {
-  if (singleCode.value && singleComponentId.value) {
-    const data = await filterCodeParameter({
-      encodingId: selectedCodeId.value,
-      code: singleCode.value
-    })
-    const name = data.name
-    const params = {
-      streamId: streamId.value,
-      branchId: branchId.value,
-      encodingId: selectedCodeId.value,
-      modifyUser,
-      elementId: singleComponentId.value,
-      code: singleCode.value,
-      name
-    }
-    const res = await addEncodingElement(params)
-    if (res) {
-      ElMessage({
-        type: 'success',
-        message: '绑定成功'
-      })
-    }
+const tabChange = (name) => {
+  if (name === '2') {
+    loadSelectedElementParameters()
   }
 }
 
-const loadSelectedElementParameters = async (init?: boolean) => {
-  const elementId = getAllSelectedElements()
+const bindEncodingElement = async () => {
+  const checkNodes = modelTreeRef.value?.getCheckedNodes()
+  const leafNodes =
+    checkNodes?.filter((item) => (item.children || []).length === 0) || []
+  const rule = await filterCodeParameter({
+    encodingId: selectedCodeId.value,
+    code: singleCode.value
+  })
+  const name = rule.name
+  const data = leafNodes.map((node: any, index: number) => {
+    return {
+      elementId: node.label,
+      code: singleCode.value,
+      streamId: streamId.value,
+      branchId: branchId.value,
+      modifyUser,
+      encodingId: randomCodeId.value,
+      name
+    }
+  })
+
+  const res = await configElementsParameters(data)
+  if (res) {
+    leafNodes.forEach((node) => {
+      node.bindCode = singleCode.value
+    })
+
+    ElMessage({
+      type: 'success',
+      message: '绑定成功'
+    })
+  }
+}
+
+const loadSelectedElementParameters = async () => {
+  const checkNodes = modelTreeRef.value?.getCheckedNodes()
+  const leafNodes =
+    checkNodes?.filter((item) => (item.children || []).length === 0) || []
+  const elementId = leafNodes.map((item) => item.label)
   if (elementId.length) {
     const params = {
       streamId: streamId.value,
@@ -443,6 +476,10 @@ const loadSelectedElementParameters = async (init?: boolean) => {
     const res = await getElementsParameters(params)
     if (res.length) {
       selectedElementParameter.value = res
+      checkNodes?.forEach((node) => {
+        const matchNode = res.find((item) => item.elementId === node.label)
+        matchNode && (node.bindCode = matchNode.code)
+      })
     } else {
       selectedElementParameter.value = elementId.map((id) => {
         return {
@@ -516,10 +553,26 @@ watch(
 
 const getComponentsTree = async () => {
   const modelData = await store.getElementTree(branchId.value)
-  modelTreeData.value = modelData
-}
-const getSelectedComponents = () => {
-  return []
+  const list = treeToList(modelData, { pid: 'parentId' })
+  list.forEach((item) => delete item.children)
+  const params = {
+    streamId: streamId.value,
+    branchId: branchId.value,
+    encodingId: randomCodeId.value,
+
+    elementId: list
+      .filter((item) => (item.children || []).length === 0)
+      .map((item) => item.label)
+  }
+
+  const res = await getElementsParameters(params)
+  res.forEach((item) => {
+    const matchModel = list.find((el) => el.label === item.elementId)
+    if (matchModel) {
+      matchModel.bindCode = item.code
+    }
+  })
+  modelTreeData.value = listToTree(list, { pid: 'parentId' })
 }
 const filterModelNode = (value: string, data: Tree) => {
   if (!value) return true
@@ -547,30 +600,23 @@ const loadCodeList = async () => {
   }
 }
 const open = () => {
+  activeTab.value = '1'
   visible.value = true
   const selectedElements = getAllSelectedElements()
   const selectedComponentsLen = selectedElements.length
   if (selectedComponentsLen > 0) {
-    tabDisabled.value = true
-    if (selectedComponentsLen === 1) {
-      activeTab.value = '1'
+    nextTick(() => {
+      modelTreeRef.value?.setCheckedKeys(selectedElements)
+      const id = selectedElements[0]
+      singleComponentId.value = id
+      const parentNodes: Array<any> = []
+      findParent(modelTreeData.value, { id }, parentNodes, { value: 'label' })
+      modelTreeRef.value?.setExpandedKeys(parentNodes.map((item) => item.label))
       nextTick(() => {
-        const id = selectedElements[0]
-        singleComponentId.value = id
-        const parentNodes: Array<any> = []
-        findParent(modelTreeData.value, { id }, parentNodes, { value: 'label' })
-        modelTreeRef.value?.setExpandedKeys(parentNodes.map((item) => item.label))
-        nextTick(() => {
-          modelTreeRef.value?.scrollToNode(id, 'center')
-          modelTreeRef.value?.setCurrentKey(id)
-        })
+        modelTreeRef.value?.scrollToNode(id, 'center')
+        modelTreeRef.value?.setCurrentKey(id)
       })
-    } else {
-      activeTab.value = '2'
-      loadSelectedElementParameters()
-    }
-  } else {
-    tabDisabled.value = false
+    })
   }
 }
 const formatString = (m: number, n: string) => {
