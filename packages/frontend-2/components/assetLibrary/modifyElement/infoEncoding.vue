@@ -1,10 +1,10 @@
 <template>
-  <div class="info-encoding">
-    <ElRow :gutter="32" class="!mx-0">
+  <div class="info-encoding h-full">
+    <ElRow :gutter="32" class="!mx-0 h-full">
       <ElCol :span="12">
         <CommonTitle title="基本信息" class="mb-4" />
         <ElForm
-          :model="form"
+          :model="data.form"
           ref="formRef"
           label-width="80"
           :rules="rules"
@@ -14,7 +14,7 @@
             <ElCol :span="12">
               <ElFormItem label="名称" prop="name">
                 <ElInput
-                  v-model="form.name"
+                  v-model="data.form.name"
                   placeholder="请输入名称"
                   clearable
                   maxlength="20"
@@ -25,7 +25,7 @@
             <ElCol :span="12">
               <ElFormItem label="版本" prop="version">
                 <ElInput
-                  v-model="form.version"
+                  v-model="data.form.version"
                   placeholder="请输入版本"
                   clearable
                   maxlength="10"
@@ -38,7 +38,7 @@
             <ElCol :span="12">
               <ElFormItem label="权限" prop="auth">
                 <ElSelect
-                  v-model="form.auth"
+                  v-model="data.form.auth"
                   placeholder="选择权限"
                   clearable
                   filterable
@@ -55,10 +55,11 @@
             <ElCol :span="12">
               <ElFormItem label="项目" prop="project">
                 <ElSelect
-                  v-model="form.project"
+                  v-model="data.form.project"
                   placeholder="选择项目"
                   clearable
                   filterable
+                  multiple
                 >
                   <ElOption
                     v-for="{ value, label } in select.project"
@@ -74,7 +75,7 @@
             <ElCol :span="12">
               <ElFormItem label="描述" prop="description">
                 <ElInput
-                  v-model="form.description"
+                  v-model="data.form.description"
                   type="textarea"
                   placeholder="请输入描述"
                   clearable
@@ -92,7 +93,7 @@
             <ElCol :span="12">
               <ElFormItem label="标签" prop="tags">
                 <ElSelect
-                  v-model="form.tags"
+                  v-model="data.form.tags"
                   placeholder="选择标签"
                   clearable
                   filterable
@@ -117,11 +118,14 @@
           </ElRow>
         </ElForm>
       </ElCol>
-      <ElCol :span="12">
+      <ElCol :span="12" class="h-full">
         <CommonTitle title="分类编码" />
+        <AssetLibraryModifyElementComponentsCategoryEncoding
+          v-model:code-name-params-map-list="data.codeNameParamsMapList"
+        />
       </ElCol>
     </ElRow>
-    <AssetLibraryModifyElementCreateTags
+    <AssetLibraryModifyElementComponentsCreateTags
       ref="createTagsRef"
       @success="handleCreateTagSuccess"
     />
@@ -131,29 +135,30 @@
 <script lang="ts" setup>
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { FetchService } from '~/lib/server/fetch/service'
+import { useDict } from '~/lib/common/helpers/dict'
 const { activeUser } = useActiveUser() as any
 
 const fetchService = new FetchService()
 
+const props: any = defineProps({
+  data: {
+    type: Object,
+    default: () => {
+      return {}
+    }
+  }
+})
+
 const formRef = ref()
 const createTagsRef = ref()
-const form = ref({
-  name: '',
-  version: 'V1',
-  auth: '1',
-  project: '',
-  description: '',
-  tags: ['标签1', '标签2']
-})
+
 const rules = ref({
   name: [{ required: true, message: '必填', trigger: 'change' }],
-  auth: [{ required: true, message: '必填', trigger: 'change' }]
+  auth: [{ required: true, message: '必填', trigger: 'change' }],
+  project: [{ required: true, message: '必填', trigger: 'change' }]
 })
 const select = ref({
-  auth: [
-    { label: '仅自己', value: '1' },
-    { label: '所有人', value: '2' }
-  ],
+  auth: useDict().EbsAuthList,
   project: [],
   tags: [
     { label: '标签1', value: '标签1' },
@@ -172,7 +177,7 @@ const handleCreateTagSuccess = (tagName: string) => {
       label: tagName,
       value: tagName
     })
-    form.value.tags.push(tagName)
+    props.data.form.tags.push(tagName)
   }
 }
 
@@ -195,8 +200,16 @@ const handleGetProjects = async () => {
   }
 }
 
+const handleValidateForm = async () => {
+  return await formRef.value.validate()
+}
+
 onMounted(() => {
   handleGetProjects()
+})
+
+defineExpose({
+  handleValidateForm
 })
 </script>
 

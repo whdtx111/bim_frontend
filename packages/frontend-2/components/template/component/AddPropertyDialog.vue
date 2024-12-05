@@ -279,6 +279,7 @@ const rules = ref({
   name: [{ required: true, message: '输入一个名称', trigger: 'change' }],
   units: [{ required: true, message: '选择一个单位', trigger: 'change' }],
   dataType: [{ required: true, message: '选择一个数据类型', trigger: 'change' }],
+  parameters: [{ required: true, message: '选择一个业务参数组', trigger: 'change' }],
   revitParameters: [{ required: true, message: '选择一个参数组', trigger: 'change' }]
 })
 
@@ -348,6 +349,7 @@ const handleSetForm = () => {
 }
 
 const handleConfirm = async () => {
+  await formRef.value.validate()
   const { checked } = unref(checkbox)
   const { templateId: tempId } = appStore
   const {

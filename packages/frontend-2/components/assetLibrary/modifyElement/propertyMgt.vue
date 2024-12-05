@@ -1,0 +1,212 @@
+<template>
+  <div class="property-mgt">
+    <section>
+      <ElTabs v-model="tabs.active" type="card">
+        <ElTabPane
+          v-for="{ name, label } in tabs.list"
+          :key="name"
+          :name="name"
+          :label="label"
+        ></ElTabPane>
+      </ElTabs>
+    </section>
+    <section class="table">
+      <ElTable :data="table.dataGroup[tabs.active]">
+        <ElTableColumn label="编号" type="index" width="80" />
+        <ElTableColumn
+          :label="item.name"
+          :prop="item.name"
+          v-for="item in table.columnGroup[tabs.active]"
+          :key="item.name"
+        >
+          <template #default="scope">
+            <template v-if="tabs.active === BASE_INFO_GROUP">
+              <template v-if="SELECT_FIELD.includes(item.name)">
+                <ElSelect
+                  v-model="scope.row[item.name]"
+                  :placeholder="`请选择${item.name}`"
+                  clearable
+                >
+                  <ElOption
+                    v-for="{ value, label } in select.loi"
+                    :key="value"
+                    :value="value"
+                    :label="label"
+                  ></ElOption>
+                </ElSelect>
+              </template>
+              <template v-else-if="INPUT_FIELD.includes(item.name)">
+                <ElInput
+                  v-model="scope.row[item.name]"
+                  :placeholder="`请输入${item.name}`"
+                  clearable
+                ></ElInput>
+              </template>
+              <template v-else>
+                <span>{{ scope.row[item.name] }}</span>
+              </template>
+            </template>
+            <template v-else>
+              <ElInput
+                v-model="scope.row[item.name]"
+                :placeholder="`请输入${item.name}`"
+                clearable
+              ></ElInput>
+            </template>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn label="操作" width="80">
+          <template #default="scope">
+            <ElButton
+              type="danger"
+              link
+              :disabled="
+                tabs.active === BASE_INFO_GROUP &&
+                table.dataGroup[tabs.active].length === 1
+              "
+              @click="handleDelete(scope)"
+            >
+              删除
+            </ElButton>
+          </template>
+        </ElTableColumn>
+      </ElTable>
+    </section>
+    <section class="mt-4">
+      <ElButton icon="plus" type="primary" size="default" @click="handleCreateProperty">
+        创建属性集
+      </ElButton>
+      <ElButton size="default" @click="handlePropertyMgt">属性管理</ElButton>
+    </section>
+    <AssetLibraryModifyElementComponentsPropertyList ref="propertyListRef" />
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { head } from 'lodash-es'
+import dayjs from 'dayjs'
+
+import { useDict } from '~/lib/common/helpers/dict'
+
+const BASE_INFO_GROUP = '基本信息'
+const SELECT_FIELD = ['LOI']
+const INPUT_FIELD = ['属性变体', '属性变体描述']
+const props: any = defineProps({
+  data: {
+    type: Object,
+    default: () => {
+      return {}
+    }
+  }
+})
+
+const tabs = ref({
+  active: '',
+  list: [],
+  data: [
+    { name: '属性变体', group: '基本信息' },
+    { name: '属性变体描述', group: '基本信息' },
+    { name: 'LOI', group: '基本信息' },
+    { name: '创建时间', group: '基本信息' },
+    { name: '构件名称', group: '基本信息' },
+    { id: '1', name: 'UNIFOEMAT II名称', group: '施工信息-工序逻辑/质量/安全' },
+    { id: '2', name: 'UNIFOEMAT II编码', group: '施工信息-工序逻辑/质量/安全' }
+  ]
+})
+
+const table = ref({
+  dataGroup: {},
+  columnGroup: {}
+})
+
+const select = ref({
+  loi: useDict().loi
+})
+watch(
+  () => tabs.value.data,
+  (data) => {
+    const { dataGroup } = unref(table)
+    const columnGroup: any = data?.reduce((acc: any, cur: any) => {
+      if (cur.group in acc) {
+        acc[cur.group].push(cur)
+      } else {
+        acc[cur.group] = [cur]
+      }
+      return acc
+    }, {})
+
+    const list = Object.keys(columnGroup).map((name: string) => {
+      if (!dataGroup.hasOwnProperty(name)) {
+        if (name === BASE_INFO_GROUP) {
+          const row = {
+            属性变体: '变体1',
+            创建时间: dayjs(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+            构件名称: props.data.infoEncoding.form.name
+          }
+          columnGroup[name].map((columnItem: any) => {
+            if (!row.hasOwnProperty(columnItem.name)) {
+              row[columnItem.name] = ''
+            }
+          })
+          dataGroup[name] = [row]
+        } else {
+          dataGroup[name] = []
+        }
+      }
+      return {
+        name,
+        label: name
+      }
+    })
+    const active = tabs.value.active || head(list)?.name
+    tabs.value = {
+      ...unref(tabs),
+      active,
+      list
+    }
+    table.value = {
+      ...unref(table),
+      columnGroup
+    }
+  },
+  {
+    immediate: true
+  }
+)
+const propertyListRef = ref()
+
+const handleCreateProperty = () => {
+  const { active } = unref(tabs)
+  const { columnGroup, dataGroup } = unref(table)
+  let row = {}
+  if (active === BASE_INFO_GROUP) {
+    row = {
+      属性变体: '变体1',
+      创建时间: dayjs(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+      构件名称: props.data.infoEncoding.form.name
+    }
+  }
+  columnGroup[active].map((columnItem: any) => {
+    if (!row.hasOwnProperty(columnItem.name)) {
+      row[columnItem.name] = ''
+    }
+  })
+  dataGroup[active].push(row)
+}
+
+const handleDelete = ({ $index }) => {
+  const { active } = unref(tabs)
+  const { dataGroup } = unref(table)
+  dataGroup[active].splice($index, 1)
+}
+
+const handlePropertyMgt = () => {
+  propertyListRef.value.handleOpen(tabs.value.data)
+}
+</script>
+
+<style scoped lang="scss">
+.property-mgt {
+  padding-top: 1px;
+}
+</style>
