@@ -14,6 +14,7 @@ type TData = {
 // 数据模板文件🌳
 export async function getTemplateList(params: {
   branchId: string | RouteParamValue[]
+  streamId: string | RouteParamValue[]
 }) {
   const url = `/sp/template/getTemplateList.do`
   const res = await fetchService.get<TData>(url, params)
