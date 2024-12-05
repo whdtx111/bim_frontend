@@ -10,9 +10,9 @@ interface Response<T> {
 
 const AIUrl = '/ai/smart_link/query/'
 
-export async function AIQuery(keyword: string) {
-  const url = `/ai/smart_link/query/elementId?question=${keyword}`
-  const res = await fetchService.get<Response<any>>(url)
+export async function AIQuery(params) {
+  const url = `/ai/smart_link/query/elementId`
+  const res = await fetchService.get<Response<any>>(url, params)
   if (res.data) {
     const data = res.data
     return data

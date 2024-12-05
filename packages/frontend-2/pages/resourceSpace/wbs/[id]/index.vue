@@ -27,7 +27,7 @@
           <ElButton icon="Notification" @click="openLevel" size="default">
             层级配置
           </ElButton>
-          <ElButton @click="getDetail()" size="default">
+          <ElButton @click="getDetail()" size="default" :loading="aiLoading">
             <span class="icon iconfont icon-AI" style="color: #499df2"></span>
             <span style="margin-left: 6px">智能匹配描述</span>
           </ElButton>
@@ -160,7 +160,14 @@
                   <ElButton primary type="danger" link>删除</ElButton>
                 </template>
               </ElPopconfirm>
-              <ElButton primary type="primary" text link @click="getDetail(scope.row)">
+              <ElButton
+                primary
+                type="primary"
+                text
+                link
+                @click="getDetail(scope.row)"
+                :loading="scope.row.loading"
+              >
                 智能匹配描述
               </ElButton>
             </template>
@@ -361,6 +368,7 @@ function findParentNode(treeData: any, item: any) {
 
   return null // 如果没有找到，返回 null
 }
+const aiLoading = ref<boolean>(false)
 const uploadRef = ref<UploadInstance>()
 const uploadExcel = () => {
   uploadRef.value?.submit()
@@ -457,12 +465,28 @@ const getDetail = async (row?: rule) => {
         name: item.wbsName
       }
     })
-  const res = await getWbsDetails(wbsArr)
-  console.log(res)
-
-  res.forEach((item) => {
-    treeList.find((el) => el.id === item.id).detail = item.value
-  })
+  if (row) {
+    row.loading = true
+  } else {
+    aiLoading.value = true
+  }
+  try {
+    const res = await getWbsDetails(wbsArr)
+    res.forEach((item) => {
+      treeList.find((el) => el.id === item.id).detail = item.value
+    })
+  } catch (err) {
+    if (row) {
+      row.loading = false
+    } else {
+      aiLoading.value = false
+    }
+  }
+  if (row) {
+    row.loading = false
+  } else {
+    aiLoading.value = false
+  }
 }
 interface rule {
   pid: string
@@ -475,6 +499,7 @@ interface rule {
   children?: Array<rule>
   id?: string
   catogory?: Array<string>
+  loading?: boolean
 }
 const { activeUser } = useActiveUser()
 const mappingRef = ref()

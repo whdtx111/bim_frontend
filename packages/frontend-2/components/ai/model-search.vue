@@ -107,7 +107,7 @@ const submitAi = async (AiKeyword: string) => {
   loading.value = true
   visible.value = true
 
-  const res = await AIQuery(AiKeyword)
+  const res = await AIQuery({ question: AiKeyword, type: 0 })
   if (res.length) {
     const list = await getElementsParameter({
       streamId: projectId.value,

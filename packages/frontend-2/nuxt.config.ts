@@ -162,7 +162,7 @@ export default defineNuxtConfig({
             path.replace(/^\/ai\/smart_link\/map_data/, '/smart_link/map_data/')
         },
         '/ai/smart_link/query/parameters': {
-          target: SMARTLINK_AI,
+          target: SMARTLINK_API_AI,
           changeOrigin: true,
           rewrite: (path) =>
             path.replace(
@@ -171,7 +171,7 @@ export default defineNuxtConfig({
             )
         },
         '/ai/smart_link/query/elementId': {
-          target: SMARTLINK_AI,
+          target: SMARTLINK_API_AI,
           changeOrigin: true,
           rewrite: (path) =>
             path.replace(

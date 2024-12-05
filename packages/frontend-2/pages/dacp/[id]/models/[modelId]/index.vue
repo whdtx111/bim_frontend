@@ -114,11 +114,15 @@ graphql(`
 `)
 const informAiSever = async () => {
   const { data: commitId } = await appStore.getResourceId()
-  boardCastToServer({
-    branchId: branchId.value,
-    commitId: commitId,
-    streamId: projectId.value
-  })
+  try {
+    boardCastToServer({
+      branchId: branchId.value,
+      commitId: commitId,
+      streamId: projectId.value
+    })
+  } catch (err) {
+    console.log(err)
+  }
 }
 onMounted(() => {
   navActive.value = 1
