@@ -506,7 +506,10 @@ const buildTree = (data: any, parentId = '0') => {
     }))
 }
 const refreshTree = async () => {
-  const res = await getTemplateList({ branchId: route.params.modelId })
+  const res = await getTemplateList({
+    branchId: route.params.modelId,
+    streamId: route.params.id
+  })
   if (res.code === 200) {
     originData = res.data
     const tree = buildTree(res.data)
