@@ -424,11 +424,15 @@ const handleGetTableDataByHeaderProp = async (attributes: any) => {
       if (!acc.header) {
         acc.header = cur.header
       }
-      if (!acc.editable) {
-        acc.editable = cur.editable
-      }
       if (!acc.isTemp) {
         acc.isTemp = cur.isTemp
+      } else {
+        acc.isTemp.push(...cur.isTemp)
+      }
+      if (!acc.editable) {
+        acc.editable = cur.editable
+      } else {
+        acc.editable.push(...cur.editable)
       }
       if (!acc.tableData) {
         acc.tableData = cur.tableData
