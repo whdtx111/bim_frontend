@@ -35,9 +35,17 @@
                     <div class="w-[180px] truncate" :title="data.label">
                       {{ data.label }}
                     </div>
-                    <span v-if="data.bindCode" class="page-dialog-project-relation">
-                      已关联
-                    </span>
+                    <ElPopover
+                      placement="top-start"
+                      :width="200"
+                      trigger="hover"
+                      v-if="data.bindCode"
+                      :content="`关联编码：${data.bindCode}`"
+                    >
+                      <template #reference>
+                        <ElTag type="success">已关联</ElTag>
+                      </template>
+                    </ElPopover>
                   </div>
                 </template>
               </ElTreeV2>

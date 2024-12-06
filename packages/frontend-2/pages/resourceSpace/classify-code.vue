@@ -29,7 +29,6 @@ import {
   getAllRevitPropertyList,
   getAllUsrPropertyList
 } from '~~/lib/auth/services/property'
-import '~/assets/css/common.scss'
 
 const route = useRoute()
 const classifyCodeCount = ref(0)

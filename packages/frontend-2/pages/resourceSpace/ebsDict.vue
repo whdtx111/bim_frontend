@@ -37,7 +37,6 @@
 import { Component as Comp, onMounted, Ref, ref } from 'vue'
 import { ElTag, ElTabs, ElTabPane } from 'element-plus'
 import { getAllEbsList, getAllWbsList } from '~~/lib/auth/services/ebs'
-import '~/assets/css/common.scss'
 
 const route = useRoute()
 const ebsCount = ref(0)

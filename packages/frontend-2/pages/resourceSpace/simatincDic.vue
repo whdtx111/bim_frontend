@@ -184,7 +184,6 @@
 </template>
 
 <script lang="ts" setup>
-import '~/assets/css/common.scss'
 import {
   ElSelect,
   ElInput,

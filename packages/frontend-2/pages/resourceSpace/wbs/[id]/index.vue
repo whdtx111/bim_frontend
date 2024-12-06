@@ -246,10 +246,12 @@
             <template #default="scope">
               <ElButton
                 type="danger"
+                link
                 size="default"
-                icon="Delete"
                 @click="deleteRow(scope.$index)"
-              ></ElButton>
+              >
+                <span class="icon iconfont icon-shanchu"></span>
+              </ElButton>
               <!-- <ElButton
                 type="text"
                 size="default"
