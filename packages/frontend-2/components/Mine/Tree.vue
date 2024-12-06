@@ -429,6 +429,7 @@ const handleConfirm = {
     } else {
       const name = ruleForm.value.name
       const branchId = route.params.modelId
+      const streamId = route.params.id
       //ranknum 应该为 treeData 最末尾值 +10
       const ranknum =
         treeData.value.length > 0
