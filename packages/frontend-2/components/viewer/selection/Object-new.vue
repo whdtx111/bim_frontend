@@ -92,7 +92,7 @@
         <ViewerSelectionObject
           :object="(kvp.value as Record<string,unknown>) || {}"
           :title="(kvp.key as string)"
-          :unfold="false"
+          :unfold="true"
         />
       </div>
       <div
