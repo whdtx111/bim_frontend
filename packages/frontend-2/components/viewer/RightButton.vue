@@ -66,7 +66,8 @@ const leftKey = {
   SHOWCOLORPICKER: 'SHOWCOLORPICKER',
   COLLISIONDETECTION: 'COLLISIONDETECTION',
   LOADINGOBJ: 'LOADINGOBJ',
-  SAVECOLLECTION: 'SAVECOLLECTION'
+  SAVECOLLECTION: 'SAVECOLLECTION',
+  Bind_Code: 'Bind_Code'
 }
 
 // 右边对象key
@@ -131,6 +132,12 @@ const data = [
   {
     leftTitle: '存为选择集',
     leftClick: leftKey.SAVECOLLECTION,
+    rigTitle: '',
+    rigClick: ''
+  },
+  {
+    leftTitle: '云端赋码',
+    leftClick: leftKey.Bind_Code,
     rigTitle: '',
     rigClick: ''
   }
@@ -375,6 +382,9 @@ const leftClick = (key: string) => {
     case leftKey.SAVECOLLECTION:
       saveCollection()
       break
+    case leftKey.Bind_Code:
+      openBindCode()
+      break
     default:
       console.log('未匹配事件')
   }
@@ -384,6 +394,9 @@ const commitId = resourceItems.value.map((item: any, index: number) => {
 })
 const streamId = computed(() => route.params.id as string)
 
+const openBindCode = () => {
+  emit.emit(MessageType.Bind_Code)
+}
 //存为选择集
 const saveCollection = () => {
   const nodes = instance.selection.selectedNodes

@@ -70,7 +70,6 @@ const handleClick = () => {}
       text-align: left;
       color: var(--text-1, #1d2129);
     }
-    height: 40px;
 
     .title {
       font-size: 20px;

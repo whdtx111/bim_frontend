@@ -142,9 +142,9 @@
                       <ElButton type="danger" link>删除</ElButton>
                     </template>
                   </ElPopconfirm>
-                  <ElButton type="primary" link @click="viewMore(scope.row.id)">
+                  <!-- <ElButton type="primary" link @click="viewMore(scope.row.id)">
                     更多
-                  </ElButton>
+                  </ElButton> -->
                 </template>
               </template>
             </ElTableColumn>
@@ -195,7 +195,7 @@
             :http-request="handleFilesChange"
           >
             <ElIcon class="el-icon--upload" size="64">
-              <UploadFilled style="font-size: 64px; color: #499df2" />
+              <UploadFilled style="font-size: 64px; color: #4080ff" />
             </ElIcon>
             <div class="el-upload__text title">
               点击
@@ -402,9 +402,8 @@ onMounted(() => {
   }
 
   .table-content {
-    height: calc(100% - 72px);
+    height: calc(100% - 52px);
     box-shadow: 0px 0px 12px 0px #0000001f;
-    margin-top: 12px;
 
     .code-content {
       display: flex;

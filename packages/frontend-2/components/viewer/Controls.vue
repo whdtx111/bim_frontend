@@ -550,6 +550,10 @@ watch(
   }
 )
 
+emit.on(MessageType.Bind_Code, () => {
+  bindCodeRef.value?.open()
+})
+
 const IsMobileDevice = isMobileDevice()
 const {
   ui: {

@@ -589,7 +589,14 @@ const handleClick = (scope: any) => {
       .el-tabs__active-bar {
         display: none;
       }
+      .el-tabs__nav-scroll {
+        padding-left: 0;
 
+        .el-tabs__item {
+          padding: 0;
+          margin-right: 20px;
+        }
+      }
       .el-tab-pane {
         height: 100%;
       }

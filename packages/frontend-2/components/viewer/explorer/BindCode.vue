@@ -43,7 +43,7 @@
                       :content="`关联编码：${data.bindCode}`"
                     >
                       <template #reference>
-                        <ElTag type="success">已关联</ElTag>
+                        <ElTag type="success">已赋码</ElTag>
                       </template>
                     </ElPopover>
                   </div>
@@ -94,15 +94,15 @@
                         v-model="singleCode"
                         @change="getName(data)"
                       >
-                        <span style="white-space: pre">
+                        <div style="white-space: pre">
                           {{ data.code + '  ' + data.name }}
-                        </span>
+                        </div>
                       </ElRadio>
                     </template>
                     <template v-else>
-                      <span style="white-space: pre">
+                      <div style="white-space: pre">
                         {{ data.code + '  ' + data.name }}
-                      </span>
+                      </div>
                     </template>
                   </template>
                 </ElTreeV2>
@@ -231,7 +231,7 @@
               </ElTable>
               <label class="footer">
                 共
-                <span style="color: #499df2">{{ selectedRowLen }}</span>
+                <span style="color: #4080ff">{{ selectedRowLen }}</span>
                 项
               </label>
             </div>
@@ -811,11 +811,11 @@ defineExpose({ open, visible })
     }
 
     h3 {
-      font-size: 14px;
-      font-weight: 500;
-      line-height: 24px;
-      text-decoration-skip-ink: none;
-      margin-bottom: 12px;
+      color: #000;
+      font-family: 'PingFang SC';
+      font-size: 1rem;
+      font-style: normal;
+      font-weight: 600;
     }
   }
 
@@ -839,6 +839,10 @@ defineExpose({ open, visible })
 .random-content {
   .box {
     height: 580px;
+  }
+
+  .el-tree-node__content {
+    text-overflow: ellipsis;
   }
 }
 </style>

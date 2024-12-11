@@ -8,8 +8,9 @@
         </div>
       </template>
       <template #default>
-        <el-card style="width: 150px" class="flex flex-col pointer" @click="toTetail()">
+        <el-card style="width: 150px" class="flex flex-col pointer">
           <div
+            @click="toTetail()"
             style="
               width: 150px;
               height: 130px;

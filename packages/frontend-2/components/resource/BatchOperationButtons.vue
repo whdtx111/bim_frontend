@@ -39,7 +39,13 @@
       </ElButton>
     </template>
   </ElPopover>
-  <ElPopover :visible="batchCreateChildrenFormVis" placement="bottom" :width="250">
+  <ElPopover
+    :virtual-ref="buttonRef"
+    placement="bottom"
+    :width="250"
+    ref="batchFormPopRef"
+    trigger="hover"
+  >
     <ElForm
       ref="batchCreateChildrenFormRef"
       :model="batchCreateChildrenFormData"
@@ -78,7 +84,9 @@
         @click.stop="openBatchCreateChildrenForm"
         size="default"
         type="text"
+        ref="buttonRef"
         :disabled="props.disableState"
+        v-click-outside="onClickOutside"
       >
         <template #default>
           <span class="icon iconfont icon-piliangxinzeng"></span>
@@ -143,13 +151,15 @@
 <script lang="ts" setup>
 import { FormInstance } from 'element-plus'
 import { ElPopover } from 'element-plus'
+import { ClickOutside as vClickOutside } from 'element-plus'
 const props = defineProps<{
   disableState?: boolean
   copyRows?: Array<any>
   currentRows: any
   initialCode: string
 }>()
-
+const batchFormPopRef = ref()
+const buttonRef = ref()
 const emit = defineEmits<{
   (e: 'create', p: BatchCreateForm): void
   (e: 'create:children', p: BatchCreateChildrenForm): void
@@ -191,7 +201,9 @@ const submitBatchCreateForm = () => {
   emit('create', batchCreateFormData.value)
   closeBatchCreateForm()
 }
-
+const onClickOutside = () => {
+  unref(batchFormPopRef).popperRef?.delayHide?.()
+}
 interface BatchCreateChildrenForm {
   code: string
   count: number

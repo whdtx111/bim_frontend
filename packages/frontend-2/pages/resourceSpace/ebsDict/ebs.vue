@@ -69,7 +69,7 @@
           icon="CirclePlus"
           type="primary"
           size="default"
-          @click="visible = true"
+          @click="() => ebsForm?.open()"
         >
           新增EBS字典
         </ElButton>
@@ -168,54 +168,7 @@
         background
       />
     </div>
-    <ClientOnly>
-      <ElDialog v-model="visible" title="新增EBS字典" width="500">
-        <ElForm
-          :model="currentEbsItem"
-          size="default"
-          label-width="auto"
-          :rules="rules"
-          ref="formRef"
-        >
-          <ElFormItem label="单位工程名称" prop="ebsName">
-            <ElInput v-model="currentEbsItem.ebsName" />
-          </ElFormItem>
-          <ElFormItem label="编码" prop="ebsCode">
-            <ElInput v-model="currentEbsItem.ebsCode" />
-          </ElFormItem>
-          <ElFormItem label="类型" prop="type">
-            <ElSelect v-model="currentEbsItem.type" placeholder="请选择">
-              <ElOption
-                v-for="type in EbsTypeList"
-                :label="type.label"
-                :value="type.value"
-              ></ElOption>
-            </ElSelect>
-          </ElFormItem>
-          <ElFormItem label="创建人" prop="modifyUser">
-            <ElInput v-model="currentEbsItem.modifyUser" />
-          </ElFormItem>
-          <ElFormItem label="权限" prop="auth">
-            <ElSelect v-model="currentEbsItem.auth" placeholder="请选择">
-              <ElOption
-                v-for="auth in EbsAuthList"
-                :label="auth.label"
-                :value="auth.value"
-              ></ElOption>
-            </ElSelect>
-          </ElFormItem>
-          <ElFormItem label="备注" prop="detail">
-            <ElInput v-model="currentEbsItem.detail" type="textarea" :rows="2" />
-          </ElFormItem>
-        </ElForm>
-        <template #footer>
-          <div class="dialog-footer">
-            <ElButton @click="visible = false" size="default">取消</ElButton>
-            <ElButton type="primary" @click="createEbs" size="default">确认</ElButton>
-          </div>
-        </template>
-      </ElDialog>
-    </ClientOnly>
+    <EbsForm ref="ebsForm" @submit="createEbs"></EbsForm>
     <ClientOnly>
       <ElDialog
         v-model="uploadVisible"
@@ -243,7 +196,7 @@
             :http-request="handleFilesChange"
           >
             <ElIcon class="el-icon--upload" size="64">
-              <UploadFilled style="font-size: 64px; color: #499df2" />
+              <UploadFilled style="font-size: 64px; color: #4080ff" />
             </ElIcon>
             <div class="el-upload__text title">
               点击
@@ -378,15 +331,7 @@ const copyEbs = async (id: string) => {
 }
 const tableData = ref<Array<EbsItem>>([])
 const router = useRouter()
-const currentEbsItem = reactive<EbsItem>({
-  ebsName: '',
-  ebsCode: '',
-  type: '',
-  auth: '',
-  detail: ''
-})
-const visible = ref<boolean>(false)
-const formRef = ref<FormInstance>()
+const ebsForm = ref()
 
 const pagination = ref<Pagination>({
   currentPage: 1,
@@ -448,20 +393,15 @@ const viewRow = (rowId: string) => {
   router.push(`/resourceSpace/ebs/${rowId}`)
 }
 
-const createEbs = () => {
-  formRef.value?.validate(async (valid) => {
-    if (valid) {
-      try {
-        const res = await addEbs(currentEbsItem)
-        if (res) {
-          visible.value = false
-          editRow(res)
-        }
-      } catch (err) {
-        console.error(err)
-      }
+const createEbs = async (formData: EbsItem) => {
+  try {
+    const res = await addEbs(formData)
+    if (res) {
+      editRow(res)
     }
-  })
+  } catch (err) {
+    console.error(err)
+  }
 }
 
 const deleteEbs = async (id: string) => {

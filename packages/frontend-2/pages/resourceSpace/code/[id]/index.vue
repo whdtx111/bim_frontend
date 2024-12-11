@@ -56,7 +56,6 @@
         v-model="activeTab"
         type="card"
         class="demo-tabs"
-        v-if="(tabList || []).length > 0"
         addable
         @tab-change="loadConfig"
       >
@@ -74,14 +73,41 @@
             <template #label>
               <div class="tab-pane-title">
                 <span>{{ item.name }}</span>
-                <ElIcon class="icon" @click.stop="updateTabInfo(item)"><Edit /></ElIcon>
+                <el-dropdown>
+                  <span class="el-dropdown-link">
+                    <el-icon class="el-icon--right">
+                      <arrow-down />
+                    </el-icon>
+                  </span>
+                  <template #dropdown>
+                    <el-dropdown-item>
+                      <ElButton link @click.stop="updateTabInfo(item)">编辑</ElButton>
+                    </el-dropdown-item>
+                    <el-dropdown-item>
+                      <ElPopconfirm
+                        width="220"
+                        confirm-button-text="确认"
+                        cancel-button-text="取消"
+                        icon="InfoFilled"
+                        icon-color="#626AEF"
+                        title="是否确认删除？"
+                        @confirm="deleteRule(item)"
+                      >
+                        >
+                        <template #reference>
+                          <ElButton link>删除</ElButton>
+                        </template>
+                      </ElPopconfirm>
+                    </el-dropdown-item>
+                  </template>
+                </el-dropdown>
               </div>
             </template>
           </el-tab-pane>
         </template>
       </ElTabs>
       <div
-        style="padding-left: 20px"
+        style="padding-left: 20px; background: #fff"
         v-if="(tabList || []).length > 0 && tableData.length > 0"
       >
         <ResourceBatchOperationButtons
@@ -110,7 +136,7 @@
                 ref="tableRef"
                 size="default"
                 row-key="id"
-                :max-height="height"
+                :height="height - 30"
                 class="table-shadow"
               >
                 <ElTableColumn label="编码" width="320" prop="code">
@@ -279,7 +305,7 @@
             :http-request="handleFilesChange"
           >
             <ElIcon class="el-icon--upload" size="64">
-              <UploadFilled style="font-size: 64px; color: #499df2" />
+              <UploadFilled style="font-size: 64px; color: #4080ff" />
             </ElIcon>
             <div class="el-upload__text title">
               点击
@@ -909,7 +935,7 @@ const goBack = () => {
   router.replace('/resourceSpace/classify-code/code')
 }
 const deleteRule = async (row: rule) => {
-  const { id } = row
+  const { id, lv } = row
   if (id) {
     const res = await deleteEncodingParameters(id)
     if (res) {
@@ -917,6 +943,9 @@ const deleteRule = async (row: rule) => {
         type: 'success',
         message: '删除成功'
       })
+      if (id === activeTab.value && (lv === 0 || lv === '0')) {
+        activeTab.value = ''
+      }
     }
   }
   loadConfig()
@@ -1277,7 +1306,7 @@ onMounted(() => {
       }
       .icon {
         opacity: 0;
-        color: #499df2;
+        color: #4080ff;
       }
     }
 

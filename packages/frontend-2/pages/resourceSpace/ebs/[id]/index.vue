@@ -4,6 +4,7 @@
       <div class="back">
         <ElIcon style="font-size: 28px" @click="goBack"><Back /></ElIcon>
         <label class="label">{{ `单位工程名称：${ebsItem.ebsName}` }}</label>
+        <el-icon class="hover-edit" @click="editEbsItem"><EditPen /></el-icon>
       </div>
       <div class="ebs-detail">
         <div class="detail">
@@ -25,7 +26,7 @@
             </template>
           </ElButton>
           <ElButton @click="getDetail()" size="default" :loading="aiLoading">
-            <span class="icon iconfont icon-AI" style="color: #499df2"></span>
+            <span class="icon iconfont icon-AI" style="color: #4080ff"></span>
             <span style="margin-left: 6px">智能匹配描述</span>
           </ElButton>
           <ElButton icon="Position" @click="publish" type="primary" size="default">
@@ -209,7 +210,7 @@
             :http-request="handleFilesChange"
           >
             <ElIcon class="el-icon--upload" size="64">
-              <UploadFilled style="font-size: 64px; color: #499df2" />
+              <UploadFilled style="font-size: 64px; color: #4080ff" />
             </ElIcon>
             <div class="el-upload__text title">
               点击
@@ -228,6 +229,7 @@
       </ElDialog>
     </ClientOnly>
     <DictMappingCatogory :dictId="ebsId" type="ebs" ref="mappingRef" />
+    <EbsForm @submit="updateEbsInfo" ref="ebsForm" />
   </div>
 </template>
 <script setup lang="ts">
@@ -251,7 +253,8 @@ import {
   deleteEbsRuleById,
   publishByEbsId,
   addEbsRuleItems,
-  sortEbs
+  sortEbs,
+  updateEbs
 } from '~~/lib/auth/services/ebs'
 import { getWbsDetails } from '~~/lib/auth/services/ai'
 
@@ -283,6 +286,7 @@ interface rule {
   loading?: boolean
 }
 const aiLoading = ref<boolean>(false)
+const ebsForm = ref()
 
 const { activeUser } = useActiveUser()
 const mappingRef = ref()
@@ -294,6 +298,16 @@ const editMode = ref<boolean>(false)
 const tableData = ref<Array<rule>>([])
 const ebsId = computed(() => route.params.id as string)
 const ebsItem = reactive<EbsItem>({
+  ebsName: '',
+  ebsCode: '',
+  type: '',
+  auth: '',
+  ebsStatus: 0,
+  source: '',
+  modifyUser: '',
+  detail: ''
+})
+const ebsDetail = ref<EbsItem>({
   ebsName: '',
   ebsCode: '',
   type: '',
@@ -330,7 +344,9 @@ const exportRules = async () => {
 const mapping = () => {
   mappingRef.value.open()
 }
-
+const editEbsItem = () => {
+  ebsForm?.value?.open(ebsDetail.value)
+}
 const handleCurrentChange = (val: rule | undefined) => {
   setTimeout(() => {
     tableRef.value?.setCurrentRow(val)
@@ -436,6 +452,24 @@ const handleFilesChange = async (file: any) => {
       loadTableData()
     }
   })
+}
+
+const updateEbsInfo = async (formData: EbsItem) => {
+  try {
+    const res = await updateEbs(formData)
+    if (res) {
+      ebsDetail.value = formData
+      const { auth, ebsCode, ebsName, ebsStatus, source, type, modifyUser } = formData
+      ebsItem.auth = auth || ebsItem.auth
+      ebsItem.ebsCode = ebsCode || ebsItem.ebsCode
+      ebsItem.ebsName = ebsName || ebsItem.ebsName
+      ebsItem.ebsStatus = ebsStatus === 0 ? '未发布' : '已发布'
+      ebsItem.source = source || ebsItem.source
+      ebsItem.type =
+        EbsTypeList.find((typeItem) => typeItem.value === type)?.label || ''
+      ebsItem.modifyUser = modifyUser || ebsItem.modifyUser
+    }
+  } catch (err) {}
 }
 
 const publishOrUpdateRow = async (row: rule) => {
@@ -557,6 +591,7 @@ onMounted(async () => {
   if (ebsId.value) {
     const res = (await getEbsDetail(ebsId.value)) as EbsItem
     const { auth, ebsCode, ebsName, ebsStatus, source, type, modifyUser } = res
+    ebsDetail.value = res
     ebsItem.auth = auth || ebsItem.auth
     ebsItem.ebsCode = ebsCode || ebsItem.ebsCode
     ebsItem.ebsName = ebsName || ebsItem.ebsName
@@ -788,6 +823,17 @@ onBeforeUnmount(() => {
       line-height: 32px;
       align-items: center;
       margin: 12px 0;
+
+      &:hover {
+        .hover-edit {
+          opacity: 1;
+        }
+      }
+      .hover-edit {
+        opacity: 0;
+        margin-left: 20px;
+        width: 30px;
+      }
       label {
         margin-left: 8px;
         font-size: 24px;

@@ -4,6 +4,7 @@
       <div class="back">
         <ElIcon style="font-size: 28px" @click="goBack"><Back /></ElIcon>
         <label>{{ `单位工程名称：${wbsItem.wbsName}` }}</label>
+        <el-icon class="hover-edit" @click="editWbsItem"><EditPen /></el-icon>
       </div>
       <div class="wbs-detaill">
         <div class="detail">
@@ -28,7 +29,7 @@
             层级配置
           </ElButton>
           <ElButton @click="getDetail()" size="default" :loading="aiLoading">
-            <span class="icon iconfont icon-AI" style="color: #499df2"></span>
+            <span class="icon iconfont icon-AI" style="color: #4080ff"></span>
             <span style="margin-left: 6px">智能匹配描述</span>
           </ElButton>
           <ElButton icon="Position" @click="publish" type="primary" size="default">
@@ -201,7 +202,7 @@
             :http-request="handleFilesChange"
           >
             <ElIcon class="el-icon--upload" size="64">
-              <UploadFilled style="font-size: 64px; color: #499df2" />
+              <UploadFilled style="font-size: 64px; color: #4080ff" />
             </ElIcon>
             <div class="el-upload__text title">
               点击
@@ -272,6 +273,7 @@
         <ElButton
           type="text"
           @click="addRow"
+          size="default"
           :disabled="levelConfigList.length >= 5"
           icon="CirclePlus"
         >
@@ -288,6 +290,7 @@
       </ElDialog>
     </ClientOnly>
     <DictMappingCatogory :dictId="wbsId" type="wbs" ref="mappingRef" />
+    <EbsWbsForm ref="wbsForm" @submit="updateWbsInfo" />
   </div>
 </template>
 <script setup lang="ts">
@@ -311,7 +314,8 @@ import {
   deleteWbsRuleById,
   publishByWbsId,
   addWbsRuleItems,
-  sortWbs
+  sortWbs,
+  updateWbs
 } from '~~/lib/auth/services/ebs'
 import { getWbsDetails } from '~~/lib/auth/services/ai'
 import type { EbsItem, WbsItem } from '~~/lib/auth/services/ebs'
@@ -417,6 +421,25 @@ const upper = (index: number) => {
   levelConfigList[index].type = preItemType
   levelConfigList[index - 1].type = matchItemType
 }
+
+const updateWbsInfo = async (formData: WbsItem) => {
+  try {
+    const res = await updateWbs(formData)
+    if (res) {
+      wbsDetail.value = formData
+      const { auth, wbsCode, wbsName, wbsStatus, source, type, modifyUser } = formData
+      wbsItem.auth = auth || wbsItem.auth
+      wbsItem.wbsCode = wbsCode || wbsItem.wbsCode
+      wbsItem.wbsName = wbsName || wbsItem.wbsName
+      wbsItem.wbsStatus = wbsStatus === 0 ? '未发布' : '已发布'
+      wbsItem.source = source || wbsItem.source
+      wbsItem.type =
+        EbsTypeList.find((typeItem) => typeItem.value === type)?.label || ''
+      wbsItem.modifyUser = modifyUser || wbsItem.modifyUser
+    }
+  } catch (err) {}
+}
+
 const downer = (index: number) => {
   const matchItem = levelConfigList[index]
   const matchItemType = matchItem.type
@@ -527,8 +550,22 @@ const wbsItem = reactive<WbsItem>({
   modifyUser: '',
   detail: ''
 })
-const copyRows = ref<rule>({ children: [] })
+const wbsForm = ref()
 
+const wbsDetail = ref<WbsItem>({
+  wbsName: '',
+  wbsCode: '',
+  type: '',
+  auth: '',
+  wbsStatus: 0,
+  source: '',
+  modifyUser: '',
+  detail: ''
+})
+const copyRows = ref<rule>({ children: [] })
+const editWbsItem = () => {
+  wbsForm?.value?.open(wbsDetail.value)
+}
 const goBack = () => {
   router.replace('/resourceSpace/ebsDict/wbs')
 }
@@ -670,6 +707,7 @@ onMounted(async () => {
   editMode.value = isEdit === 'true'
   if (wbsId.value) {
     const res = (await getWbsDetail(wbsId.value)) as WbsItem
+    wbsDetail.value = res
     const { auth, wbsCode, wbsName, wbsStatus, source, type, modifyUser } = res
     wbsItem.auth = auth || wbsItem.auth
     wbsItem.wbsCode = wbsCode || wbsItem.wbsCode
@@ -908,6 +946,16 @@ const batchAddItem = (formData) => {
       line-height: 32px;
       align-items: center;
       margin: 12px 0;
+      &:hover {
+        .hover-edit {
+          opacity: 1;
+        }
+      }
+      .hover-edit {
+        opacity: 0;
+        margin-left: 20px;
+        width: 30px;
+      }
       label {
         margin-left: 8px;
         font-size: 24px;

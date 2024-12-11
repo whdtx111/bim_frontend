@@ -41,7 +41,7 @@
       <div class="dialog-footer" v-if="searchResult.length > 0">
         <label>
           共
-          <span style="color: #499df2">
+          <span style="color: #4080ff">
             {{ aiTable?.getSelectionRows().length }}
           </span>
           项

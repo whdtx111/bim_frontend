@@ -6,11 +6,11 @@ interface EbsItem {
   ebsCode: string
   type: string
   auth: string
-  ebsStatus: number | string
-  source: string
+  ebsStatus?: number | string
+  source?: string
   modifyUser?: string
   detail?: string
-  id?: number
+  id?: string
 }
 
 interface WbsItem {
@@ -19,7 +19,7 @@ interface WbsItem {
   type: string
   auth: string
   wbsStatus?: number | string
-  source: string
+  source?: string
   modifyUser?: string
   detail?: string
   id?: number

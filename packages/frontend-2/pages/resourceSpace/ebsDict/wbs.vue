@@ -88,7 +88,7 @@
           icon="CirclePlus"
           type="primary"
           size="default"
-          @click="visible = true"
+          @click="() => wbsForm?.open()"
         >
           新增WBS字典
         </ElButton>
@@ -181,54 +181,7 @@
         background
       />
     </div>
-    <ClientOnly>
-      <ElDialog v-model="visible" title="新增WBS字典" width="500">
-        <ElForm
-          :model="currentWbsItem"
-          size="default"
-          label-width="auto"
-          :rules="rules"
-          ref="formRef"
-        >
-          <ElFormItem label="单位工程名称" prop="wbsName">
-            <ElInput v-model="currentWbsItem.wbsName" />
-          </ElFormItem>
-          <ElFormItem label="编码" prop="wbsCode">
-            <ElInput v-model="currentWbsItem.wbsCode" />
-          </ElFormItem>
-          <ElFormItem label="类型" prop="type">
-            <ElSelect v-model="currentWbsItem.type" placeholder="请选择">
-              <ElOption
-                v-for="type in EbsTypeList"
-                :label="type.label"
-                :value="type.value"
-              ></ElOption>
-            </ElSelect>
-          </ElFormItem>
-          <ElFormItem label="创建人" prop="modifyUser">
-            <ElInput v-model="currentWbsItem.modifyUser" />
-          </ElFormItem>
-          <ElFormItem label="权限" prop="auth">
-            <ElSelect v-model="currentWbsItem.auth" placeholder="请选择">
-              <ElOption
-                v-for="auth in EbsAuthList"
-                :label="auth.label"
-                :value="auth.value"
-              ></ElOption>
-            </ElSelect>
-          </ElFormItem>
-          <ElFormItem label="备注" prop="detail">
-            <ElInput v-model="currentWbsItem.detail" type="textarea" :rows="2" />
-          </ElFormItem>
-        </ElForm>
-        <template #footer>
-          <div class="dialog-footer">
-            <ElButton @click="visible = false" size="default">取消</ElButton>
-            <ElButton type="primary" @click="createWbs" size="default">确认</ElButton>
-          </div>
-        </template>
-      </ElDialog>
-    </ClientOnly>
+    <EbsWbsForm ref="wbsForm" @submit="createWbs" />
     <ClientOnly>
       <ElDialog v-model="ebsVisible" title="选择EBS字典导入" width="450">
         <h4 style="margin: 12px 0">从EBS字典导入WBS需要配置层级类型</h4>
@@ -279,7 +232,7 @@
             v-model:file-list="fileList"
           >
             <ElIcon class="el-icon--upload" size="64">
-              <UploadFilled style="font-size: 64px; color: #499df2" />
+              <UploadFilled style="font-size: 64px; color: #4080ff" />
             </ElIcon>
             <div class="el-upload__text title">
               点击
@@ -326,7 +279,8 @@ import {
   getWbsList,
   deleteWbsById,
   getAllEbsList,
-  copyInnerWbs
+  copyInnerWbs,
+  updateWbs
 } from '~~/lib/auth/services/ebs'
 import type { UploadInstance } from 'element-plus'
 import '~/assets/css/common.scss'
@@ -367,6 +321,7 @@ interface Pagination {
 }
 const ebsVisible = ref<boolean>(false)
 const selectedEbs = ref<string>('')
+const wbsForm = ref()
 
 const filterParams = reactive<filterCondition>({
   wbsName: '',
@@ -444,14 +399,6 @@ const tableHight = computed(() => {
   return `${contentH - 222}`
 })
 const router = useRouter()
-const currentWbsItem = reactive<WbsItem>({
-  wbsName: '',
-  wbsCode: '',
-  type: '',
-  auth: '',
-  detail: ''
-})
-const visible = ref<boolean>(false)
 const formRef = ref<FormInstance>()
 
 const pagination = ref<Pagination>({
@@ -521,20 +468,15 @@ const viewRow = (rowId: string) => {
   router.push(`/resourceSpace/wbs/${rowId}`)
 }
 
-const createWbs = () => {
-  formRef.value?.validate(async (valid) => {
-    if (valid) {
-      try {
-        const res = await addWbs(currentWbsItem)
-        if (res) {
-          visible.value = false
-          editRow(res)
-        }
-      } catch (err) {
-        console.error(err)
-      }
+const createWbs = async (formData: WbsItem) => {
+  try {
+    const res = await addWbs(formData)
+    if (res) {
+      editRow(res)
     }
-  })
+  } catch (err) {
+    console.error(err)
+  }
 }
 
 const deleteWbs = async (id: string) => {

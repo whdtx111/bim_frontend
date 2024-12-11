@@ -51,30 +51,43 @@ const submitAi = async (AiKeyword: string) => {
   visible.value = true
   const pieKeyword = ['占比', '比例', '分布', '百分比']
   const isPie = pieKeyword.find((str) => AiKeyword.includes(str))
-  const res = (await AIQuery({ question: AiKeyword, type: 1 })) as PieResult
-
+  debugger
+  const result = (await AIQuery({ question: AiKeyword, type: 1 })) as PieResult
+  const oldKeys = Object.keys(result)
+  const res = {} as any
+  oldKeys.forEach((key) => {
+    const newKey = key.split('/')
+    const keyName = newKey.length >= 3 ? newKey[2] : key
+    res[keyName] = result[key]
+  })
+  const sum = Object.keys(res)
+    .map((key) => res[key])
+    .reduce((a, b) => a + b, 0)
   const arr = Object.keys(res)
     .map((key) => {
       return {
         name: key,
-        value: res[key]
+        value: Number(((res[key] / sum) * 100).toFixed(2))
       }
     })
     .sort((preItem, currentItem) => currentItem.value - preItem.value)
   const keys = arr.map((item) => item.name)
   searchResult.value = keys
   const len = keys.length
-  const otherKeys = len > 7 ? keys.splice(6, len) : []
+  let index = 7
+  if (len > 7) {
+    const matchIndex = arr.findIndex((item) => item.value < 1)
+    index = matchIndex > 7 ? 7 : matchIndex
+  }
+  const otherKeys = len > index ? keys.splice(index - 1, len) : []
   const otherVal = {} as any
   if (otherKeys.length) {
     otherVal.name = '其他'
     otherVal.value = otherKeys.map((key) => res[key]).reduce((a, b) => a + b, 0)
   }
-  const sum = Object.keys(res)
-    .map((key) => res[key])
-    .reduce((a, b) => a + b, 0)
+
   let statisticsRes = {} as any
-  if (len > 7) {
+  if (len > index) {
     keys.forEach((key) => {
       statisticsRes[key] = res[key]
     })
@@ -84,7 +97,7 @@ const submitAi = async (AiKeyword: string) => {
   }
   const pieData = Object.keys(statisticsRes).map((key) => {
     return {
-      value: Number(((statisticsRes[key] / sum) * 100).toFixed(2)),
+      value: statisticsRes[key],
       name: key
     }
   })

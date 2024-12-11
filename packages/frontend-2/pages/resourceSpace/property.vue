@@ -1,26 +1,7 @@
 <template>
   <div class="property-content">
     <div class="header tab">
-      <ElTabs v-model="activeTab" class="demo-tabs" @tab-click="handleClick">
-        <ElTabPane label="用户字典" name="usr">
-          <template #label>
-            <span :class="['title', activeTab === 'usr' ? 'on' : '']">用户字典</span>
-            <ElTag :type="activeTab === 'usr' ? 'primary' : 'info'">
-              {{ usrCount }}
-            </ElTag>
-          </template>
-        </ElTabPane>
-        <!-- <ElTabPane label="revit" name="revit">
-          <template #label>
-            <span :class="['title', activeTab === 'revit' ? 'on' : '']">
-              Revit预置属性
-            </span>
-            <ElTag :type="activeTab === 'revit' ? 'primary' : 'info'">
-              {{ revitCount }}
-            </ElTag>
-          </template>
-        </ElTabPane> -->
-      </ElTabs>
+      <span class="title">用户字典</span>
     </div>
     <div class="content">
       <ClientOnly>
@@ -73,11 +54,12 @@ const handleClick = () => {}
   padding: 12px;
 
   .header {
-    height: 40px;
-
     .title {
-      font-size: 20px;
-      margin-right: 8px;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 32px;
+      text-align: left;
+      color: var(--text-1, #1d2129);
     }
   }
 

@@ -128,7 +128,7 @@
           :http-request="handleFilesChange"
         >
           <ElIcon class="el-icon--upload" size="64">
-            <UploadFilled style="font-size: 64px; color: #499df2" />
+            <UploadFilled style="font-size: 64px; color: #4080ff" />
           </ElIcon>
           <div class="el-upload__text title">
             点击
