@@ -227,18 +227,21 @@ const materialData = {
   vertexColors: false
 }
 //打开碰撞检测面板  设置默认材质
-for (const meshnode of meshNodes) {
-  const rvs: NodeRenderView[] = renderTree.getRenderViewsForNode(meshnode)
-  //   if (!meshnode.model.id.includes('~')) id_rvs_collidee.set(meshnode.model.id, rvs)
-  for (const rv of rvs) {
-    const material = render.getMaterial(rv)
-    id_Material.set(rv.batchId, material)
+const setDefaultMaterial = () => {
+  for (const meshnode of meshNodes) {
+    const rvs: NodeRenderView[] = renderTree.getRenderViewsForNode(meshnode)
+    //   if (!meshnode.model.id.includes('~')) id_rvs_collidee.set(meshnode.model.id, rvs)
+    for (const rv of rvs) {
+      const material = render.getMaterial(rv)
+      id_Material.set(rv.batchId, material)
+    }
+    materialData.color = 0xdedede
+    materialData.opacity = 0.2
+    render.setMaterial(rvs, materialData)
   }
-  materialData.color = 0xdedede
-  materialData.opacity = 0.2
-  render.setMaterial(rvs, materialData)
+  instance.requestRender()
 }
-instance.requestRender()
+setDefaultMaterial()
 
 // 方法
 
@@ -402,16 +405,38 @@ const itemScreenShot = ref()
 const resultItemClick = (data: any, index: number) => {
   collisionSelectedIndex.value = index
   collisionSelectedItem.value = data
+  render.resetMaterials()
+  setDefaultMaterial()
+
+  const targetRvs = renderTree.getRenderViewsForNodeId(data[0].id)
+  let collisionRvs = []
+  Array.from(data[1]).forEach((item) => {
+    const rvs = renderTree.getRenderViewsForNodeId(item.id)
+    collisionRvs = [...collisionRvs, ...rvs]
+  })
+
+  console.log(targetRvs, collisionRvs)
+
+  materialData.color = 0xf76560
+  materialData.opacity = 1
+  render.setMaterial(targetRvs, materialData)
+  materialData.color = 0x7eb712
+  materialData.opacity = 1
+  render.setMaterial(collisionRvs, materialData)
+  instance.requestRender()
+
   instance.zoom([data[0].id])
 }
 
 const tabClick = (tab: any) => {
   if (tab.paneName === 'second') {
     issueListRef.value.reFresh()
+  } else {
+    getCollision()
   }
 }
 
-const editOneIssue = (item) => {
+const editOneIssue = (item: any) => {
   isAdd.value = false
   issueEditRef.value.beOpen(item)
   createIssueDialogVisible.value = true

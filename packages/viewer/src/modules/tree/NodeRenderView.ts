@@ -3,7 +3,7 @@ import { GeometryType } from '../batching/Batch'
 import { GeometryData } from '../converter/Geometry'
 import Materials, { DisplayStyle, RenderMaterial } from '../materials/Materials'
 import { SpeckleType } from '../loaders/GeometryConverter'
-
+import { OBB } from 'three/examples/jsm/math/OBB.js'
 export interface NodeRenderData {
   id: string
   subtreeId: number
@@ -12,6 +12,7 @@ export interface NodeRenderData {
   renderMaterial: RenderMaterial
   displayStyle: DisplayStyle
 }
+console.log(new OBB())
 
 export class NodeRenderView {
   private _batchId: string
@@ -27,6 +28,8 @@ export class NodeRenderView {
 
   private _aabb: Box3 = null
   private _movePosition: Vector3 = null
+
+  private _oobb: Box3 = null
 
   /**
    * get _movePosition
@@ -87,6 +90,10 @@ export class NodeRenderView {
 
   public get aabb() {
     return this._aabb
+  }
+
+  public get oobb() {
+    return this._oobb
   }
 
   public get transparent() {
@@ -154,6 +161,7 @@ export class NodeRenderView {
 
   public computeAABB() {
     this._aabb = new Box3().setFromArray(this._renderData.geometry.attributes.POSITION)
+    this._oobb = new Box3().setFromArray(this._renderData.geometry.attributes.POSITION)
   }
 
   public getGeometryType(): GeometryType {

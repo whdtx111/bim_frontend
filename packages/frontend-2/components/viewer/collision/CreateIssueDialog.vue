@@ -159,7 +159,7 @@ const handleCreate = () => {
 
 const handleDel = async () => {
   // 这里添加删除逻辑
-  await delIssue(editData.value.id)
+  await delIssue({ id: editData.value.id })
   props.onCreate()
 }
 
