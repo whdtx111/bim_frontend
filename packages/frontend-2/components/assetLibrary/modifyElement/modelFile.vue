@@ -7,11 +7,15 @@
         ref="uploadRef"
         drag
         accept=".rvt,.ifc,rfa,"
-        action="/wbe/sp/modelMain/uploadFiles.do"
+        action="/wbe/sp/elementLibrary/uploadFile.do"
         v-model:file-list="upload.uploadFileList"
-        name="files"
+        :data="upload.data"
+        name="file"
         multiple
-        @on-success="handleUploadSuccess"
+        :show-file-list="false"
+        v-loading="upload.loading"
+        :on-progress="handleUploadProgress"
+        :on-success="handleUploadSuccess"
       >
         <ElIcon class="el-icon--upload" size="64">
           <UploadFilled />
@@ -24,91 +28,106 @@
         <span class="tips">支持Rvt、IFC等格式，可上传多个文件</span>
       </ElUpload>
     </section>
-    <section class="uploaded">
+    <section class="uploaded text-center mt-3">
       <CommonTitle title="已上传" class="mb-4" />
-      <div v-for="item in data.fileList" :key="item.id" class="uploaded-item">
-        <div class="flex justify-between mb-3">
-          <div class="file-name">
-            <svg class="icon pr-1" aria-hidden="true">
-              <use :xlink:href="icons[getSuffixName(item.fileName)]"></use>
-            </svg>
-            <span>{{ item.fileName }}</span>
+      <template v-if="data.fileList?.length">
+        <div v-for="item in data.fileList" :key="item.id" class="uploaded-item">
+          <div class="flex justify-between mb-3">
+            <div class="file-name">
+              <svg class="icon pr-1" aria-hidden="true">
+                <use :xlink:href="icons[getSuffixName(item.name)]"></use>
+              </svg>
+              <span>{{ item.name }}</span>
+            </div>
+            <div class="file-status">已上传</div>
           </div>
-          <div class="file-status">已上传</div>
+          <div>
+            <ElTable :data="[item]" size="default" border>
+              <ElTableColumn type="index" label="编号" width="80" />
+              <ElTableColumn label="名称" prop="name">
+                <template #header="{ column }">
+                  <span>{{ column.label }}</span>
+                  <span class="text-red-500 pl-1">*</span>
+                </template>
+                <template #default="scope">
+                  <ElInput
+                    v-model="scope.row.fileName"
+                    placeholder="请输入名称"
+                    clearable
+                  ></ElInput>
+                </template>
+              </ElTableColumn>
+              <ElTableColumn label="软件" prop="software">
+                <template #default="scope">
+                  <ElSelect
+                    v-model="scope.row.software"
+                    placeholder="选择软件"
+                    clearable
+                    filterable
+                  >
+                    <ElOption
+                      v-for="{ value, label } in select.software"
+                      :key="value"
+                      :label="label"
+                      :value="value"
+                    />
+                  </ElSelect>
+                </template>
+              </ElTableColumn>
+              <ElTableColumn label="LOD" prop="lod">
+                <template #default="scope">
+                  <ElSelect
+                    v-model="scope.row.lod"
+                    placeholder="选择LOD"
+                    clearable
+                    filterable
+                  >
+                    <ElOption
+                      v-for="{ value, label } in select.lod"
+                      :key="value"
+                      :label="label"
+                      :value="value"
+                    />
+                  </ElSelect>
+                </template>
+              </ElTableColumn>
+              <ElTableColumn label="文件大小" prop="fileSize">
+                <template #default="scope">
+                  <span>{{ `${scope.row.fileSize}KB` }}</span>
+                </template>
+              </ElTableColumn>
+              <ElTableColumn label="操作" prop="operate">
+                <template #default="scope">
+                  <ElButton type="text" class="!px-0" @click="handleDeleteFile(scope)">
+                    删除
+                  </ElButton>
+                </template>
+              </ElTableColumn>
+            </ElTable>
+          </div>
         </div>
-        <div>
-          <ElTable :data="[item]" size="default" border>
-            <ElTableColumn type="index" label="编号" width="80" />
-            <ElTableColumn label="类型" prop="fileType" />
-            <ElTableColumn label="名称" prop="name">
-              <template #default="scope">
-                <ElInput
-                  v-model="scope.row.name"
-                  placeholder="请输入名称"
-                  clearable
-                ></ElInput>
-              </template>
-            </ElTableColumn>
-            <ElTableColumn label="软件" prop="software">
-              <template #default="scope">
-                <ElSelect
-                  v-model="scope.row.software"
-                  placeholder="选择软件"
-                  clearable
-                  filterable
-                >
-                  <ElOption
-                    v-for="{ value, label } in select.software"
-                    :key="value"
-                    :label="label"
-                    :value="value"
-                  />
-                </ElSelect>
-              </template>
-            </ElTableColumn>
-            <ElTableColumn label="LOD" prop="lod">
-              <template #default="scope">
-                <ElSelect
-                  v-model="scope.row.lod"
-                  placeholder="选择LOD"
-                  clearable
-                  filterable
-                >
-                  <ElOption
-                    v-for="{ value, label } in select.lod"
-                    :key="value"
-                    :label="label"
-                    :value="value"
-                  />
-                </ElSelect>
-              </template>
-            </ElTableColumn>
-            <ElTableColumn label="文件大小" prop="fileSize">
-              <template #default="scope">
-                <span>{{ `${scope.row.fileSize}KB` }}</span>
-              </template>
-            </ElTableColumn>
-            <ElTableColumn label="操作" prop="operate">
-              <template #default="scope">
-                <ElButton type="text" class="!px-0" @click="handleDeleteFile(scope)">
-                  删除
-                </ElButton>
-              </template>
-            </ElTableColumn>
-          </ElTable>
-        </div>
-      </div>
+      </template>
+      <template v-else>
+        <ElImage :src="FolderEmpty" class="w-[160px] mt-6" />
+        <div>暂无上传文件列表</div>
+      </template>
     </section>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { ElIcon, ElTableColumn } from 'element-plus'
+import { ElLoading } from 'element-plus'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { FetchService } from '~/lib/server/fetch/service'
 import { useDict } from '~/lib/common/helpers/dict'
+import { useActiveUser } from '~/lib/auth/composables/activeUser'
+import FolderEmpty from '~/assets/images/folder-empty.png'
 
-const props = defineProps({
+const { activeUser } = useActiveUser()
+
+const emits = defineEmits(['success'])
+const props: any = defineProps({
   data: {
     type: Object
   }
@@ -117,9 +136,15 @@ const fetchService = new FetchService()
 const appStore = useAppStore()
 
 const uploadRef = ref()
-const upload = ref({
+const upload: any = ref({
   uploadFileList: [],
-  fileList: []
+  fileList: [],
+  loading: false,
+  data: async () => {
+    return {
+      modifyUser: activeUser.value.name
+    }
+  }
 })
 const select: any = computed(() => {
   return {
@@ -164,18 +189,28 @@ const getFileIcon = (suffix = '') => {
 const getSuffixName = (name: string) =>
   getFileIcon(name.match(/(?<=\.)([^.]*?)$/g)?.[0] || '')
 
-const handleUploadSuccess = (response, file, files) => {
-  debugger
+const handleUploadProgress = () => {
+  upload.value = {
+    ...unref(upload),
+    loading: true
+  }
+}
+const handleUploadSuccess = (response: any) => {
   if (response.success) {
+    emits('success')
     ElMessage.closeAll()
     ElMessage({
       type: 'success',
       message: '文件上传成功'
     })
   }
+  upload.value = {
+    ...unref(upload),
+    loading: false
+  }
 }
 
-const handleDeleteFile = ({ row }) => {
+const handleDeleteFile = ({ row: { id } }) => {
   ElMessageBox.confirm('确定要删除该条记录吗?', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -184,20 +219,34 @@ const handleDeleteFile = ({ row }) => {
     buttonSize: 'default'
   }).then(async () => {
     const params = {
-      ...row
+      id
     }
     const { success, msg } = (await fetchService.bodyPost(
-      '/sp/revit/deleteLibparameters.do',
+      '/sp/elementLibrary/deleteFile.do',
       params
     )) as any
     if (success) {
       ElMessage.success('删除成功')
+      emits('success')
     } else {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       ElMessage.error(msg)
     }
   })
 }
+
+const handleValidateTableFileName = () => {
+  const { fileList } = props.data
+  if (fileList.length && fileList.some((item: any) => !item.fileName)) {
+    ElMessage.warning('文件名称不能为空')
+    return false
+  }
+  return true
+}
+
+defineExpose({
+  handleValidateTableFileName
+})
 </script>
 
 <style scoped lang="scss">

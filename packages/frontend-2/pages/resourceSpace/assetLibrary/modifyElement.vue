@@ -1,14 +1,15 @@
 <template>
-  <div class="modify-element">
+  <div class="modify-element" v-loading="step.loading">
     <section class="header py-4 px-4">
       <ElPageHeader @back="handleToAssetLibrary">
         <template #title>
-          <span>编辑构件</span>
+          <span>{{ queryId ? '编辑构件' : '创建构件' }}</span>
         </template>
       </ElPageHeader>
       <div>
-        <ElButton size="default" class="!px-6" v-if="queryId">保存</ElButton>
-        <ElButton type="primary" size="default" class="!px-6">发布</ElButton>
+        <ElButton type="primary" size="default" class="!px-6" @click="handlePublish">
+          发布
+        </ElButton>
       </div>
     </section>
     <section class="content px-4 mx-4 py-4">
@@ -29,8 +30,14 @@
           <AssetLibraryModifyElementModelFile
             v-if="step.active === 0"
             :data="step.modelFile"
+            ref="modelFileRef"
+            @success="handleGetFileList"
           />
-          <AssetLibraryModifyElementPropertyMgt v-if="step.active === 2" :data="step" />
+          <AssetLibraryModifyElementPropertyMgt
+            v-if="step.active === 2"
+            :data="step"
+            ref="propertyMgrRef"
+          />
         </ElScrollbar>
       </div>
     </section>
@@ -59,32 +66,19 @@
 
 <script lang="ts" setup>
 import { ElIcon, ElPageHeader } from 'element-plus'
-const router = useRouter()
+import { FetchService } from '~/lib/server/fetch/service'
 
+const router = useRouter()
+const fetchService = new FetchService()
+
+const modelFileRef = ref()
 const infoEncodingRef = ref()
+const propertyMgrRef = ref()
 const step: any = ref({
+  loading: false,
   active: 0,
   modelFile: {
-    fileList: [
-      {
-        id: '1',
-        fileName: '水泥搅拌桩构件.rvt',
-        name: '',
-        fileType: '3D模型',
-        software: '',
-        lod: '200',
-        fileSize: '702.15'
-      },
-      {
-        id: '2',
-        fileName: '水泥搅拌桩构件.rvt',
-        name: '',
-        fileType: '3D模型',
-        software: '',
-        lod: '300',
-        fileSize: '600'
-      }
-    ]
+    fileList: []
   },
   infoEncoding: {
     form: {
@@ -118,6 +112,11 @@ const handlePrev = () => {
 
 const handleNext = async () => {
   const { active } = unref(step)
+  if (active === 0) {
+    if (!modelFileRef.value.handleValidateTableFileName()) {
+      return false
+    }
+  }
   if (active === 1) {
     await infoEncodingRef.value.handleValidateForm()
   }
@@ -126,40 +125,89 @@ const handleNext = async () => {
     active: active + 1
   }
 }
+
+const handleGetFileList = async () => {
+  try {
+    step.value = {
+      ...unref(step),
+      loading: true
+    }
+    const { success, data } = (await fetchService.get(
+      '/sp/elementLibrary/getFiles.do'
+    )) as any
+    if (success) {
+      step.value.modelFile.fileList = data?.map((item: any) => {
+        return {
+          ...item,
+          fileName: item.name.substring(0, item.name.lastIndexOf('.'))
+        }
+      })
+    }
+  } finally {
+    step.value = {
+      ...unref(step),
+      loading: false
+    }
+  }
+}
+
+const handlePublish = async () => {
+  console.log('step', step)
+  console.log('propertyMgrRef', propertyMgrRef.value.table)
+  const {
+    modelFile,
+    infoEncoding: { form, codeNameParamsMapList }
+  } = unref(step)
+  const {
+    table: { dataGroup }
+  } = propertyMgrRef.value
+  modelFile.forEach((item: any) => {
+    item.name = `${item.fileName}.${item.type}`
+  })
+  debugger
+}
 </script>
 
 <style scoped lang="scss">
 .modify-element {
   height: 100%;
+
   :deep .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
     .el-page-header {
       &__back {
         .el-page-header__icon {
           font-size: 22px;
         }
+
         .el-page-header__title {
           font-size: 24px;
           font-weight: 600;
         }
       }
+
       .el-divider {
         display: none;
       }
     }
   }
+
   .content {
     background: #ffffff;
     box-shadow: 0 0 6px 0 #0000001f;
     height: calc(100% - 64px - 16px);
+
     :deep .step {
       padding: 16px 20% 0 25%;
+
       .el-step {
         &:nth-child(1) {
           .el-step__head {
             width: 94%;
+
             .el-step__line {
               left: 128px !important;
               width: initial;
@@ -167,9 +215,11 @@ const handleNext = async () => {
             }
           }
         }
+
         &:nth-child(2) {
           .el-step__head {
             width: 94%;
+
             .el-step__line {
               left: 102px !important;
               width: initial;
@@ -177,6 +227,7 @@ const handleNext = async () => {
             }
           }
         }
+
         &__main {
           position: absolute;
           top: -7px;
@@ -185,10 +236,12 @@ const handleNext = async () => {
         }
       }
     }
+
     .step-content {
       height: calc(100% - 64px - 16px - 25px - 16px);
     }
   }
+
   .footer {
     position: fixed;
     display: flex;

@@ -114,7 +114,7 @@ const tabs = ref({
   ]
 })
 
-const table = ref({
+const table: any = ref({
   dataGroup: {},
   columnGroup: {}
 })
@@ -203,6 +203,10 @@ const handleDelete = ({ $index }) => {
 const handlePropertyMgt = () => {
   propertyListRef.value.handleOpen(tabs.value.data)
 }
+
+defineExpose({
+  table
+})
 </script>
 
 <style scoped lang="scss">

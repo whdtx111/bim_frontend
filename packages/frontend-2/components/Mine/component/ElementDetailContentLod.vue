@@ -36,7 +36,6 @@
             clearable
             filterable
             size="default"
-            disabled
             class="flex-1"
           >
             <ElOption
@@ -54,7 +53,6 @@
             clearable
             filterable
             size="default"
-            disabled
             class="flex-1"
           >
             <ElOption
@@ -109,6 +107,10 @@
 
 <script lang="ts" setup>
 import { ElPageHeader } from 'element-plus'
+import { useAppStore } from '~/lib/core/helpers/pinia'
+import { useDict } from '~/lib/common/helpers/dict'
+const appStore = useAppStore()
+
 const props = defineProps({
   row: {
     type: Object,
@@ -118,8 +120,8 @@ const props = defineProps({
 const emits = defineEmits(['to-content'])
 
 const select = ref({
-  lod: [{ value: '300', label: '300' }],
-  loi: [{ value: '300', label: '300' }]
+  ...appStore.dictSelect,
+  loi: useDict().loi
 })
 
 const tab = ref({
@@ -171,6 +173,7 @@ const handleToContent = () => {
       }
       .content {
         display: flex;
+        flex-direction: row !important;
         font-size: 14px;
       }
     }

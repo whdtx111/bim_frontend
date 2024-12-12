@@ -59,7 +59,12 @@
                 :props="category.codeParamsProps"
                 @current-change="handleCategoryParamsChange"
                 :filter-node-method="filterNode"
-              ></ElTree>
+              >
+                <template #default="{ data, node }">
+                  <span class="pr-1" v-show="data.code">{{ data.code }}</span>
+                  <span>{{ data.name }}</span>
+                </template>
+              </ElTree>
             </ElScrollbar>
           </div>
         </ElCol>
@@ -123,11 +128,12 @@ const handleCategoryParamsChange = (data: any, node: any) => {
       (item: any) => item.name === codeNamesCurrent.name
     )
     if (findIndex > -1) {
-      props.codeNameParamsMapList[findIndex].param = codeParamsCurrent.name
+      props.codeNameParamsMapList[findIndex].param =
+        codeParamsCurrent.code + ' ' + codeParamsCurrent.name
     } else {
       props.codeNameParamsMapList.push({
         name: codeNamesCurrent.name,
-        param: codeParamsCurrent.name
+        param: codeParamsCurrent.code + ' ' + codeParamsCurrent.name
       })
     }
   }
@@ -140,7 +146,7 @@ const handleTreeSearch = () => {
 
 const filterNode = (query: string, node: any) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return query ? node.name.includes(query) : true
+  return query ? node.code.includes(query) || node.name.includes(query) : true
 }
 
 const handleGetCategoryParamsById = async (encodingId: string) => {

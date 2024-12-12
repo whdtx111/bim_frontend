@@ -2,7 +2,7 @@
   <div class="tags">
     <ElTag
       v-for="item in tags.slice(0, 2) as any"
-      :key="item.label"
+      :key="item"
       type="primary"
       effect="light"
       round
@@ -17,7 +17,7 @@
       </template>
       <ElTag
         v-for="item in tags.slice(2) as any"
-        :key="item.label"
+        :key="item"
         type="primary"
         effect="light"
         round
