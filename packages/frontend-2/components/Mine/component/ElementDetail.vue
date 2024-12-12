@@ -37,12 +37,7 @@ const drawer: any = ref({
   visible: false,
   visibleType: '1',
   row: {
-    tags: [
-      { type: 'primary', label: '混凝土预制' },
-      { type: 'success', label: '节段梁' },
-      { type: 'info', label: '123' },
-      { type: 'warning', label: '456' }
-    ],
+    tags: ['混凝土预制', '节段梁'],
     propertySetting: '',
     categoryCode: [
       { id: '1', name: 'system' },
@@ -56,12 +51,7 @@ const drawer: any = ref({
         id: 1,
         previewImage: '',
         title: '水泥搅拌桩-500mm桩-混凝...',
-        tags: [
-          { type: 'primary', label: '混凝土预制' },
-          { type: 'success', label: '节段梁' },
-          { type: 'info', label: '123' },
-          { type: 'warning', label: '456' }
-        ]
+        tags: ['混凝土预制', '节段梁', '123', '456']
       }
     ],
     /* Lod */

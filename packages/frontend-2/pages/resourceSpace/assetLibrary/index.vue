@@ -116,7 +116,7 @@
                 </ElSelect>
               </div>
               <div class="content-item">
-                <div class="my-1 title">状态</div>
+                <div class="my-1 title">同步状态</div>
                 <ElSelect
                   v-model="form.category"
                   filterable
