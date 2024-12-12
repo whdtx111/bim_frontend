@@ -76,6 +76,7 @@ const handleClick = () => {}
     .title {
       font-size: 20px;
       margin-right: 8px;
+      font-weight: 600;
     }
   }
 

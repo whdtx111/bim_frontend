@@ -57,7 +57,7 @@
         :placeholder="
           searchMode == '搜索'
             ? `输入例如“帮我找出厚度等于200mm的墙”`
-            : '找出所有的墙和他们的占比'
+            : '输入例如“找出所有的墙和他们的占比”'
         "
         @keyup.enter="submitAi"
       >

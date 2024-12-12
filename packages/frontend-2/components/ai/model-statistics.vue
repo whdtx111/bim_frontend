@@ -51,7 +51,6 @@ const submitAi = async (AiKeyword: string) => {
   visible.value = true
   const pieKeyword = ['占比', '比例', '分布', '百分比']
   const isPie = pieKeyword.find((str) => AiKeyword.includes(str))
-  debugger
   const result = (await AIQuery({ question: AiKeyword, type: 1 })) as PieResult
   const oldKeys = Object.keys(result)
   const res = {} as any
@@ -95,13 +94,16 @@ const submitAi = async (AiKeyword: string) => {
   } else {
     statisticsRes = res
   }
-  const pieData = Object.keys(statisticsRes).map((key) => {
-    return {
-      value: arr.find((item) => item.name === key)?.value,
+  const pieData = Object.keys(statisticsRes)
+    .map((key) => {
+      return {
+        value: arr.find((item) => item.name === key)?.value,
 
-      name: key
-    }
-  })
+        name: key
+      }
+    })
+    .sort((preItem, currentItem) => currentItem.value - preItem.value)
+
   const barData = Object.keys(statisticsRes).map((key) => {
     return {
       value: statisticsRes[key],
@@ -185,20 +187,7 @@ const submitAi = async (AiKeyword: string) => {
             type: 'bar',
             barMaxWidth: 80,
             itemStyle: {
-              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                { offset: 0, color: '#83bff6' },
-                { offset: 0.5, color: '#188df0' },
-                { offset: 1, color: '#188df0' }
-              ])
-            },
-            emphasis: {
-              itemStyle: {
-                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                  { offset: 0, color: '#2378f7' },
-                  { offset: 0.7, color: '#2378f7' },
-                  { offset: 1, color: '#83bff6' }
-                ])
-              }
+              color: '#4080FF'
             },
             data: data
           }

@@ -4,7 +4,10 @@
       <div class="back">
         <ElIcon style="font-size: 28px" @click="goBack"><Back /></ElIcon>
         <label>{{ `单位工程名称：${wbsItem.wbsName}` }}</label>
-        <el-icon class="hover-edit" @click="editWbsItem"><EditPen /></el-icon>
+        <span
+          class="icon iconfont icon-zhongmingming hover-edit"
+          @click="editWbsItem"
+        ></span>
       </div>
       <div class="wbs-detaill">
         <div class="detail">
@@ -955,6 +958,7 @@ const batchAddItem = (formData) => {
         opacity: 0;
         margin-left: 20px;
         width: 30px;
+        height: 28px;
       }
       label {
         margin-left: 8px;

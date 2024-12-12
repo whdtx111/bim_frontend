@@ -284,7 +284,7 @@
                     </ElTableColumn>
                     <ElTableColumn
                       prop="version"
-                      width="60"
+                      width="160"
                       label="版本"
                     ></ElTableColumn>
                     <ElTableColumn width="100" label="权限">

@@ -124,7 +124,7 @@
           @create:children="batchAddChildrenItem"
         />
       </div>
-      <div class="tab-pane-body">
+      <div class="tab-pane-body" v-if="(tabList || []).length > 0">
         <ElAutoResizer>
           <template #default="{ height, width }">
             <ClientOnly>
@@ -228,19 +228,21 @@
                     </ElPopover>
                   </template>
                 </ElTableColumn>
+                <template #empty>
+                  <div style="margin-top: 20px">
+                    <ElButton
+                      icon="CirclePlus"
+                      size="default"
+                      @click="newRow"
+                      primary
+                      style="margin-left: 12px"
+                      v-if="(tableData || []).length === 0 && activeTab"
+                    >
+                      添加类
+                    </ElButton>
+                  </div>
+                </template>
               </ElTable>
-              <div style="margin-top: 20px">
-                <ElButton
-                  icon="CirclePlus"
-                  size="default"
-                  @click="newRow"
-                  primary
-                  style="margin-left: 12px"
-                  v-if="(tableData || []).length === 0"
-                >
-                  添加类
-                </ElButton>
-              </div>
             </ClientOnly>
           </template>
         </ElAutoResizer>
@@ -630,7 +632,6 @@ const configSubmit = () => {
 }
 const loadLevelConfig = async () => {
   const res = await getCodeLevelConfigById(currentTab.value)
-  debugger
   if (res.id && (res.config || []).length === 0) {
     codeStepConfigAlertVisible.value = true
   } else {
@@ -763,7 +764,8 @@ const newRow = () => {
     children: [],
     id: '',
     detail: '',
-    version: ''
+    version: '',
+    editMode: true
   })
 }
 
@@ -1281,6 +1283,10 @@ onMounted(() => {
 
       .el-tabs__header {
         margin: 0;
+      }
+
+      .is-active {
+        background: #fff;
       }
     }
     .el-tabs {

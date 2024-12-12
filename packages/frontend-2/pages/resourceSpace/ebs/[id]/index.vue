@@ -4,7 +4,10 @@
       <div class="back">
         <ElIcon style="font-size: 28px" @click="goBack"><Back /></ElIcon>
         <label class="label">{{ `单位工程名称：${ebsItem.ebsName}` }}</label>
-        <el-icon class="hover-edit" @click="editEbsItem"><EditPen /></el-icon>
+        <span
+          class="icon iconfont icon-zhongmingming hover-edit"
+          @click="editEbsItem"
+        ></span>
       </div>
       <div class="ebs-detail">
         <div class="detail">
@@ -833,6 +836,7 @@ onBeforeUnmount(() => {
         opacity: 0;
         margin-left: 20px;
         width: 30px;
+        height: 28px;
       }
       label {
         margin-left: 8px;
