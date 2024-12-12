@@ -876,10 +876,12 @@ const submitAi = () => {
         align-items: center;
         line-height: 32px;
 
-        &::after,
-        ::before {
-          border: none;
+        &:focus-visible {
+          outline: none;
         }
+      }
+      &:focus-visible {
+        outline: none;
       }
     }
   }
