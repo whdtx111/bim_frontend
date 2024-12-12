@@ -97,7 +97,8 @@ const submitAi = async (AiKeyword: string) => {
   }
   const pieData = Object.keys(statisticsRes).map((key) => {
     return {
-      value: statisticsRes[key],
+      value: arr.find((item) => item.name === key)?.value,
+
       name: key
     }
   })
@@ -161,13 +162,6 @@ const submitAi = async (AiKeyword: string) => {
             interval: 0,
             margin: 10
           }
-          // axisTick: {
-          //   show: false
-          // },
-          // axisLine: {
-          //   show: false
-          // },
-          // z: 10
         },
         yAxis: {
           axisLine: {
@@ -189,7 +183,7 @@ const submitAi = async (AiKeyword: string) => {
           {
             name: '',
             type: 'bar',
-            showBackground: true,
+            barMaxWidth: 80,
             itemStyle: {
               color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
                 { offset: 0, color: '#83bff6' },

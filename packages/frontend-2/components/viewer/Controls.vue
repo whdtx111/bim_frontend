@@ -53,8 +53,9 @@
         style="width: 520px"
         size="default"
         v-model="AiKeyword"
+        class="pre-input"
         :placeholder="
-          searchMode == 'search'
+          searchMode == '搜索'
             ? `输入例如“帮我找出厚度等于200mm的墙”`
             : '找出所有的墙和他们的占比'
         "
@@ -63,7 +64,8 @@
         <template #append>
           <ElButton :icon="Search" @click="submitAi" />
         </template>
-        <template #prefix>
+        <template #prepend>
+          <!-- <span class="icon iconfont icon-AI"></span> -->
           <svg
             class="icon"
             style="
@@ -73,6 +75,7 @@
               vertical-align: middle;
               fill: currentColor;
               overflow: hidden;
+              margin-right: 8px;
             "
             viewBox="0 0 1024 1024"
             version="1.1"
@@ -85,14 +88,26 @@
               p-id="4000"
             ></path>
           </svg>
-        </template>
-        <template #prepend>
-          <!-- <span class="icon iconfont icon-AI"></span> -->
-
-          <ElSelect v-model="searchMode" size="default" style="width: 80px">
-            <ElOption label="搜索" value="search"></ElOption>
-            <ElOption label="统计" value="statistics"></ElOption>
-          </ElSelect>
+          <ElDropdown size="default">
+            <template #default>
+              <div class="el-dropdown-container">
+                <span style="color: #4080ff">{{ searchMode }}</span>
+                <ElIcon class="el-icon--right" style="color: #4080ff">
+                  <ArrowDown />
+                </ElIcon>
+              </div>
+            </template>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="() => (searchMode = '搜索')">
+                  搜索
+                </el-dropdown-item>
+                <el-dropdown-item @click="() => (searchMode = '统计')">
+                  统计
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </ElDropdown>
         </template>
       </ElInput>
       <div class="flex flex-row items-center">
@@ -526,7 +541,7 @@ const bindCodeRef = ref()
 const AiKeyword = ref('')
 const aiSearchRef = ref()
 const aiStatisticsRef = ref()
-const searchMode = ref<'search' | 'statistics'>('search')
+const searchMode = ref<'统计' | '搜索'>('搜索')
 const bindCodeVisible = computed(() => {
   return bindCodeRef.value?.visible || false
 })
@@ -840,12 +855,33 @@ const styleBottom = computed(() => {
 })
 
 const submitAi = () => {
-  if (searchMode.value === 'search') {
+  if (searchMode.value === '搜索') {
     aiSearchRef.value?.submitAi(AiKeyword.value)
-  } else if (searchMode.value === 'statistics') {
+  } else if (searchMode.value === '统计') {
     aiStatisticsRef.value?.submitAi(AiKeyword.value)
   }
 }
 </script>
 
-<style lang="scss"></style>
+<style lang="scss" scoped>
+.pre-input {
+  :deep() {
+    .el-input-group__prepend {
+      padding: 0 8px;
+    }
+
+    .el-dropdown {
+      .el-dropdown-container {
+        display: flex;
+        align-items: center;
+        line-height: 32px;
+
+        &::after,
+        ::before {
+          border: none;
+        }
+      }
+    }
+  }
+}
+</style>
