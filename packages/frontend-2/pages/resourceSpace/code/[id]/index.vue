@@ -138,6 +138,7 @@
                 row-key="id"
                 :height="height - 30"
                 class="table-shadow"
+                default-expand-all
               >
                 <ElTableColumn label="编码" width="320" prop="code">
                   <template #default="scope">
@@ -629,7 +630,12 @@ const configSubmit = () => {
 }
 const loadLevelConfig = async () => {
   const res = await getCodeLevelConfigById(currentTab.value)
-  codeStepConfigAlertVisible.value = !res.id
+  debugger
+  if (res.id && (res.config || []).length === 0) {
+    codeStepConfigAlertVisible.value = true
+  } else {
+    codeStepConfigAlertVisible.value = false
+  }
   codeStepConfig.value = res.id ? res : { ...defaultConfig }
 }
 const detailKeys = [

@@ -1,5 +1,10 @@
 <template>
-  <ElPopover :visible="batchCreateFormVis" placement="bottom" :width="250">
+  <ElPopover
+    ref="batchCreateFormPopRef"
+    trigger="click"
+    placement="bottom"
+    :width="250"
+  >
     <ElForm
       ref="batchCreateFormRef"
       :model="batchCreateFormData"
@@ -31,7 +36,12 @@
       <ElButton size="default" @click="closeBatchCreateForm">取消</ElButton>
     </div>
     <template #reference>
-      <ElButton @click.stop="openBatchCreateForm" size="default" type="text">
+      <ElButton
+        @click.stop="openBatchCreateForm"
+        size="default"
+        type="text"
+        v-click-outside="onClickOutside2"
+      >
         <template #default>
           <span class="icon iconfont icon-piliangxinzeng"></span>
           <span style="margin-left: 6px">批量新增</span>
@@ -39,13 +49,7 @@
       </ElButton>
     </template>
   </ElPopover>
-  <ElPopover
-    :virtual-ref="buttonRef"
-    placement="bottom"
-    :width="250"
-    ref="batchFormPopRef"
-    trigger="hover"
-  >
+  <ElPopover placement="bottom" :width="250" ref="batchFormPopRef" trigger="click">
     <ElForm
       ref="batchCreateChildrenFormRef"
       :model="batchCreateChildrenFormData"
@@ -84,7 +88,6 @@
         @click.stop="openBatchCreateChildrenForm"
         size="default"
         type="text"
-        ref="buttonRef"
         :disabled="props.disableState"
         v-click-outside="onClickOutside"
       >
@@ -159,7 +162,7 @@ const props = defineProps<{
   initialCode: string
 }>()
 const batchFormPopRef = ref()
-const buttonRef = ref()
+const batchCreateFormPopRef = ref()
 const emit = defineEmits<{
   (e: 'create', p: BatchCreateForm): void
   (e: 'create:children', p: BatchCreateChildrenForm): void
@@ -203,6 +206,9 @@ const submitBatchCreateForm = () => {
 }
 const onClickOutside = () => {
   unref(batchFormPopRef).popperRef?.delayHide?.()
+}
+const onClickOutside2 = () => {
+  unref(batchCreateFormPopRef).popperRef?.delayHide?.()
 }
 interface BatchCreateChildrenForm {
   code: string
