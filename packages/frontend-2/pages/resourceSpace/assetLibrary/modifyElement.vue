@@ -152,19 +152,29 @@ const handleGetFileList = async () => {
 }
 
 const handlePublish = async () => {
-  console.log('step', step)
-  console.log('propertyMgrRef', propertyMgrRef.value.table)
-  const {
-    modelFile,
-    infoEncoding: { form, codeNameParamsMapList }
-  } = unref(step)
+  const { modelFile, infoEncoding } = unref(step)
   const {
     table: { dataGroup }
   } = propertyMgrRef.value
-  modelFile.forEach((item: any) => {
+
+  modelFile.fileList.forEach((item: any) => {
     item.name = `${item.fileName}.${item.type}`
   })
   debugger
+  const params = {
+    modelFile,
+    infoEncoding,
+    propertyMgt: dataGroup
+  }
+  const { success, data } = (await fetchService.post(
+    '/sp/elementLibrary/addLibrary.do',
+    params
+  )) as any
+  if (success) {
+    router.push({
+      path: '/resourceSpace/assetLibrary/index'
+    })
+  }
 }
 </script>
 

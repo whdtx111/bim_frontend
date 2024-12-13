@@ -78,15 +78,21 @@
       </ElButton>
       <ElButton size="default" @click="handlePropertyMgt">属性管理</ElButton>
     </section>
-    <AssetLibraryModifyElementComponentsPropertyList ref="propertyListRef" />
+    <AssetLibraryModifyElementComponentsPropertyList
+      ref="propertyListRef"
+      @success="handleSuccess"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
-import { head } from 'lodash-es'
+import { cloneDeep, head } from 'lodash-es'
 import dayjs from 'dayjs'
 
+import { FetchService } from '~/lib/server/fetch/service'
 import { useDict } from '~/lib/common/helpers/dict'
+
+const fetchService = new FetchService()
 
 const BASE_INFO_GROUP = '基本信息'
 const SELECT_FIELD = ['LOI']
@@ -99,19 +105,18 @@ const props: any = defineProps({
     }
   }
 })
+const baseGroup = [
+  { name: '属性变体', type: '基本信息' },
+  { name: '属性变体描述', type: '基本信息' },
+  { name: 'LOI', type: '基本信息' },
+  { name: '创建时间', type: '基本信息' },
+  { name: '构件名称', type: '基本信息' }
+]
 
-const tabs = ref({
+const tabs: any = ref({
   active: '',
   list: [],
-  data: [
-    { name: '属性变体', group: '基本信息' },
-    { name: '属性变体描述', group: '基本信息' },
-    { name: 'LOI', group: '基本信息' },
-    { name: '创建时间', group: '基本信息' },
-    { name: '构件名称', group: '基本信息' },
-    { id: '1', name: 'UNIFOEMAT II名称', group: '施工信息-工序逻辑/质量/安全' },
-    { id: '2', name: 'UNIFOEMAT II编码', group: '施工信息-工序逻辑/质量/安全' }
-  ]
+  data: cloneDeep(baseGroup)
 })
 
 const table: any = ref({
@@ -127,10 +132,10 @@ watch(
   (data) => {
     const { dataGroup } = unref(table)
     const columnGroup: any = data?.reduce((acc: any, cur: any) => {
-      if (cur.group in acc) {
-        acc[cur.group].push(cur)
+      if (cur.type in acc) {
+        acc[cur.type].push(cur)
       } else {
-        acc[cur.group] = [cur]
+        acc[cur.type] = [cur]
       }
       return acc
     }, {})
@@ -203,6 +208,25 @@ const handleDelete = ({ $index }) => {
 const handlePropertyMgt = () => {
   propertyListRef.value.handleOpen(tabs.value.data)
 }
+
+const handleGetList = async () => {
+  const { success, data } = (await fetchService.get(
+    '/sp/elementLibrary/getProperties.do'
+  )) as any
+  if (success) {
+    tabs.value = {
+      ...unref(tabs),
+      data: [...baseGroup, ...data]
+    }
+  }
+}
+const handleSuccess = async () => {
+  await handleGetList()
+}
+
+onMounted(() => {
+  handleGetList()
+})
 
 defineExpose({
   table
