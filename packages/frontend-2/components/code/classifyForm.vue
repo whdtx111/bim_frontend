@@ -2,7 +2,7 @@
   <ElDialog
     v-model="visible"
     width="500"
-    :title="props.id ? '编辑系统编码' : '创建系统编码'"
+    :title="formData.id ? '编辑系统编码' : '创建系统编码'"
   >
     <ElForm
       :model="formData"
@@ -55,7 +55,6 @@ import {
 } from 'element-plus'
 import { addClassifyCode, updateClassifyCode } from '~~/lib/auth/services/codeSys'
 const visible = ref<boolean>(false)
-const props = defineProps<{ id?: string }>()
 const formData = reactive<ClassifyCode>({
   name: '',
   id: '',
@@ -117,13 +116,13 @@ const submit = () => {
   form.value?.validate(async (flag) => {
     const { id, ...otherParams } = formData
     if (flag) {
-      const res = props.id
+      const res = formData.id
         ? await updateClassifyCode(formData)
         : await addClassifyCode(otherParams)
       if (res.success) {
         visible.value = false
         resetForm()
-        if (props.id) {
+        if (formData.id) {
           emits('submitSuccess')
         } else {
           emits('submitSuccess', res.data as string)

@@ -168,7 +168,7 @@
         background
       />
     </div>
-    <CodeClassifyForm :id="targetId" ref="form" @submitSuccess="submitSuccess" />
+    <CodeClassifyForm ref="form" @submitSuccess="submitSuccess" />
     <ClientOnly>
       <ElDialog
         v-model="uploadVisible"
@@ -417,6 +417,7 @@ onMounted(() => {
 
       .ebsName {
         color: #4080ff;
+        margin-left: 8px;
       }
     }
   }

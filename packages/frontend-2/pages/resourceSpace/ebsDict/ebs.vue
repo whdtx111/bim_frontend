@@ -469,6 +469,7 @@ const deleteEbs = async (id: string) => {
 
       .ebsName {
         color: #4080ff;
+        margin-left: 8px;
       }
     }
   }

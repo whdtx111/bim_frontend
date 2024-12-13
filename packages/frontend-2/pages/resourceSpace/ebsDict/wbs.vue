@@ -542,6 +542,7 @@ const deleteWbs = async (id: string) => {
 
       .wbsName {
         color: #4080ff;
+        margin-left: 8px;
       }
     }
   }
