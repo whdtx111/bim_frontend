@@ -146,11 +146,22 @@
               class="cards-item"
             >
               <div class="cards-item-left">
-                <ElImage :src="item.previewImage" class="w-full h-full"></ElImage>
+                <ElImage :src="item.previewImage" class="w-full h-full">
+                  <template #error>
+                    <img
+                      src="~~/assets/images/model-empty.png"
+                      alt=""
+                      class="h-[120px]"
+                    />
+                  </template>
+                </ElImage>
               </div>
-              <div class="cards-item-right flex-1 justify-between">
+              <div
+                class="cards-item-right flex-1 justify-between"
+                @click="handleRowClick(item)"
+              >
                 <div class="title">
-                  <span class="title cursor-pointer" @click="handleRowClick(item)">
+                  <span class="title-label cursor-pointer">
                     {{ item.title }}
                   </span>
                   <MineComponentElementDetailTags :tags="item.tags" />
@@ -246,7 +257,7 @@ const selectTag = computed(() => {
 const drawer = ref({
   opened: false
 })
-const form = ref({
+const form: any = ref({
   library: [],
   name: '',
   tag: '',
@@ -254,44 +265,7 @@ const form = ref({
   propertyList: '',
   software: '',
   category: '',
-  elementCardList: [
-    {
-      id: 1,
-      previewImage: '',
-      title: '水泥搅拌桩-500mm桩-混凝...',
-      tags: ['混凝土预制', '节段梁', '123', '456'],
-      createdTime: '2024-11-05 16:54:32',
-      updatedTime: '2024-11-05 16:54:32',
-      status: '0'
-    },
-    {
-      id: 2,
-      previewImage: '',
-      title: '水泥搅拌桩-500mm桩-混凝...',
-      tags: ['混凝土预制', '节段梁', '123', '456', '789'],
-      createdTime: '2024-11-05 16:54:32',
-      updatedTime: '2024-11-05 16:54:32',
-      status: '1'
-    },
-    {
-      id: 3,
-      previewImage: '',
-      title: '水泥搅拌桩-500mm桩-混凝...',
-      tags: ['混凝土预制', '节段梁'],
-      createdTime: '2024-11-05 16:54:32',
-      updatedTime: '2024-11-05 16:54:32',
-      status: '1'
-    },
-    {
-      id: 4,
-      previewImage: '',
-      title: '水泥搅拌桩-500mm桩-混凝...',
-      tags: ['混凝土预制', '节段梁', '123', '111'],
-      createdTime: '2024-11-05 16:54:32',
-      updatedTime: '2024-11-05 16:54:32',
-      status: '1'
-    }
-  ]
+  elementCardList: []
 })
 const select = ref({
   ...appStore.dictSelect,
@@ -348,7 +322,33 @@ const handleDelete = (item) => {
   })
 }
 
-onMounted(() => {})
+const handleGetList = async () => {
+  const params = {}
+  const { success, data } = (await fetchService.get(
+    '/sp/elementLibrary/getLibrarys.do',
+    params
+  )) as any
+  if (success) {
+    form.value = {
+      ...unref(form),
+      elementCardList: [
+        {
+          id: 1,
+          previewImage: '',
+          title: '水泥搅拌桩-500mm桩-混凝...',
+          tags: ['混凝土预制', '节段梁', '123', '456'],
+          createdTime: '2024-11-05 16:54:32',
+          updatedTime: '2024-11-05 16:54:32',
+          status: '0'
+        }
+      ]
+    }
+  }
+}
+
+onMounted(() => {
+  handleGetList()
+})
 </script>
 
 <style scoped lang="scss">
@@ -449,6 +449,9 @@ onMounted(() => {})
               display: flex;
               flex-direction: column;
               gap: 8px;
+              > .title-label {
+                font-weight: 600;
+              }
               .created-time {
                 color: #86909c;
                 font-size: 14px;

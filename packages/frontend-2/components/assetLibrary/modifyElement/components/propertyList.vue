@@ -20,9 +20,9 @@
         </ElButton>
       </div>
       <div class="table">
-        <ElTable :data="table.data">
+        <ElTable :data="table.data" max-height="400px">
           <ElTableColumn label="名称" prop="name" />
-          <ElTableColumn label="分组" prop="group" />
+          <ElTableColumn label="分组" prop="type" />
           <ElTableColumn label="操作" prop="operate" width="80">
             <template #default="scope">
               <ElButton
@@ -38,7 +38,10 @@
         </ElTable>
       </div>
     </ElDialog>
-    <AssetLibraryModifyElementComponentsPropertyAdd ref="propertyAddRef" />
+    <AssetLibraryModifyElementComponentsPropertyAdd
+      ref="propertyAddRef"
+      v-bind="$attrs"
+    />
   </ClientOnly>
 </template>
 

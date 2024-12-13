@@ -104,6 +104,7 @@ import { FetchService } from '~/lib/server/fetch/service'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { debounce, pickBy } from 'lodash-es'
 
+const emits = defineEmits(['success'])
 const fetchService = new FetchService()
 
 const appStore = useAppStore()
@@ -147,15 +148,32 @@ const handleClose = () => {
     visible: false
   }
 }
-const handleSelectionChange = (selection) => {
+const handleSelectionChange = (selection: any) => {
   table.value = {
     ...unref(table),
     selection
   }
 }
 
-const handleConfirm = () => {}
-const handleOpen = (data) => {
+const handleConfirm = async () => {
+  const { selection } = unref(table)
+  const params = selection.map((item: any) => {
+    return {
+      name: item.name,
+      type: item.parameters
+    }
+  })
+  const { success, data } = (await fetchService.post(
+    '/sp/elementLibrary/addProperties.do',
+    params
+  )) as any
+  if (success) {
+    ElMessage.success('添加成功')
+    emits('success')
+    handleClose()
+  }
+}
+const handleOpen = () => {
   dialog.value = {
     ...unref(dialog),
     visible: true
