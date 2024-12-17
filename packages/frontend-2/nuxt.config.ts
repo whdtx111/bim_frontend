@@ -20,7 +20,8 @@ const {
   SMARTLINK_API_VJMAP,
   SMARTLINK_MINIO,
   SMARTLINK_API_AI,
-  SMARTLINK_AI
+  SMARTLINK_AI,
+  SMARTLINK_MAP_AI
 } = process.env
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
@@ -184,6 +185,15 @@ export default defineNuxtConfig({
           changeOrigin: true,
           rewrite: (path) =>
             path.replace(/^\/ai\/smart_link\/wbs\/detail/, '/smart_link/wbs/detail/')
+        },
+        '/ai/smart_link/file_model/map': {
+          target: SMARTLINK_MAP_AI,
+          changeOrigin: true,
+          rewrite: (path) =>
+            path.replace(
+              /^\/ai\/smart_link\/file_model\/map/,
+              '/smart_link/file_model/map/'
+            )
         }
 
         // 可以添加更多的代理规则

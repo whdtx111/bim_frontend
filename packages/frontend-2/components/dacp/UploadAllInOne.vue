@@ -17,7 +17,7 @@
 <script setup lang="ts">
 import { FetchService } from '~~/lib/server/fetch/service'
 import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables/toast'
-
+import { mapProjectDocByProjectId } from '~~/lib/auth/services/ai'
 import { dwgList, addDwg, deleteDwg } from '~~/lib/auth/services/model'
 import vjmap, { IOpenMapParam } from 'vjmap'
 import { useAppStore } from '#vjmap/store/app'
@@ -34,6 +34,12 @@ const { triggerNotification } = useGlobalToast()
 const route = useRoute()
 const projectId = computed(() => route.params.id as string)
 
+const aiRelateDoc = async () => {
+  try {
+    const res = await mapProjectDocByProjectId(projectId.value)
+  } catch (error) {}
+}
+
 const handleFilesChange = async (file: any) => {
   console.log('file:', file)
   const maxSize = 1024 * 1024 * 1024
@@ -45,22 +51,23 @@ const handleFilesChange = async (file: any) => {
     return
   }
 
-  // 单独处理rvt文件  
+  // 单独处理rvt文件
   if (/\.rvt/i.test(file.name)) {
-    const formData = new FormData();
-    formData.append('file', file.raw);
+    const formData = new FormData()
+    formData.append('file', file.raw)
     fetch('/upload/uploadFile', {
       method: 'POST',
       body: formData
     }).then((res: any) => {
-      if(res.code === 200){
+      if (res.code === 200) {
+        aiRelateDoc()
         ElMessage({
           type: 'success',
           message: '文件上传成功'
-        });
+        })
       }
     })
-    return;
+    return
   }
 
   // 单独处理dwg格式
@@ -153,6 +160,7 @@ const handleFilesChange = async (file: any) => {
           type: ToastNotificationType.Success,
           title: '文件上传成功'
         })
+        aiRelateDoc()
       } else {
         triggerNotification({
           type: ToastNotificationType.Danger,

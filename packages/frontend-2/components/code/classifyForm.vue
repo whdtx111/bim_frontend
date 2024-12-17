@@ -55,7 +55,7 @@ import {
 } from 'element-plus'
 import { addClassifyCode, updateClassifyCode } from '~~/lib/auth/services/codeSys'
 const visible = ref<boolean>(false)
-const formData = reactive<ClassifyCode>({
+const formData = ref<ClassifyCode>({
   name: '',
   id: '',
   version: '',
@@ -98,35 +98,58 @@ const rules = reactive<FormRules<ClassifyCode>>({
   ]
 })
 const form = ref<FormInstance>()
-const open = () => {
+const open = (data?: ClassifyCode) => {
   visible.value = true
+  if (data) {
+    formData.value = data
+  } else {
+    formData.value = {
+      name: '',
+      id: '',
+      version: '',
+      modifyUser: '',
+      auth: '',
+      detail: '',
+      status: '',
+      user: '',
+      isfinished: ''
+    }
+  }
 }
 
 const resetForm = () => {
-  for (const key in formData) {
-    formData[key] = ''
+  formData.value = {
+    name: '',
+    id: '',
+    version: '',
+    modifyUser: '',
+    auth: '',
+    detail: '',
+    status: '',
+    user: '',
+    isfinished: ''
   }
 }
 
 const emits = defineEmits<{
-  (e: 'submitSuccess', id?: string): void
+  (e: 'submitSuccess', data?: string | ClassifyCode): void
 }>()
 
 const submit = () => {
   form.value?.validate(async (flag) => {
-    const { id, ...otherParams } = formData
+    const { id, ...otherParams } = formData.value
     if (flag) {
-      const res = formData.id
-        ? await updateClassifyCode(formData)
+      const res = formData.value.id
+        ? await updateClassifyCode(formData.value)
         : await addClassifyCode(otherParams)
       if (res.success) {
         visible.value = false
-        resetForm()
-        if (formData.id) {
-          emits('submitSuccess')
+        if (formData.value.id) {
+          emits('submitSuccess', formData.value)
         } else {
           emits('submitSuccess', res.data as string)
         }
+        resetForm()
       }
     }
   })

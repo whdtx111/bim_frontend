@@ -4,6 +4,10 @@
       <div class="back">
         <ElIcon style="font-size: 28px" @click="goBack"><Back /></ElIcon>
         <label class="label">{{ codeDetail.name }}</label>
+        <span
+          class="icon iconfont icon-zhongmingming hover-edit"
+          @click="editCode"
+        ></span>
       </div>
       <div class="ebs-detail">
         <div class="detail">
@@ -459,6 +463,7 @@
         </ElButton>
       </template>
     </ElDialog>
+    <CodeClassifyForm ref="form" @submitSuccess="submitSuccess" />
   </div>
 </template>
 
@@ -518,7 +523,21 @@ const codeStepConfigAlertVisible = ref<boolean>(false)
 const resetCodeStepConfig = () => {
   codeStepConfig.value = { ...defaultConfig }
 }
-
+const form = ref()
+const editCode = () => {
+  form?.value?.open(codeInfo.value)
+}
+const submitSuccess = (res) => {
+  debugger
+  const { auth, status, source, modifyUser, name, version } = res
+  codeInfo.value = res
+  codeDetail.name = name
+  codeDetail.version = version
+  codeDetail.status = status === 0 ? '未发布' : '已发布'
+  codeDetail.source = source === 1 ? 'sml' : '用户'
+  codeDetail.modifyUser = modifyUser
+  codeDetail.auth = auth === 'all' ? '所有人' : '仅自己'
+}
 watch(
   () => stepConfigVisible.value,
   (newVal) => {
@@ -970,10 +989,22 @@ const codeDetail = reactive<ClassifyCode>({
   isfinished: ''
 })
 
+const codeInfo = ref<ClassifyCode>({
+  name: '',
+  id: '',
+  version: '',
+  modifyUser: '',
+  auth: '',
+  detail: '',
+  status: '',
+  user: '',
+  isfinished: ''
+})
+
 const loadDetail = async () => {
   const res = await getClassifyCodeDetailById(codeId.value)
   const { auth, status, source, modifyUser, name, version } = res
-
+  codeInfo.value = res
   codeDetail.name = name
   codeDetail.version = version
   codeDetail.status = status === 0 ? '未发布' : '已发布'
@@ -1251,6 +1282,18 @@ onMounted(() => {
         font-size: 24px;
         font-weight: 500;
         color: #1d2129;
+      }
+
+      &:hover {
+        .hover-edit {
+          opacity: 1;
+        }
+      }
+      .hover-edit {
+        opacity: 0;
+        margin-left: 20px;
+        width: 30px;
+        height: 28px;
       }
     }
     .ebs-detail {
