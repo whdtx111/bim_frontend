@@ -28,12 +28,6 @@
               <span style="margin-left: 6px">上传</span>
             </template>
           </ElButton>
-          <ElButton @click="downLoad" size="default">
-            <template #default>
-              <span class="icon iconfont icon-daoru"></span>
-              <span style="margin-left: 6px">导出</span>
-            </template>
-          </ElButton>
           <ElButton icon="Position" @click="publishAll" type="primary" size="default">
             发布
           </ElButton>
@@ -131,123 +125,38 @@
       <div class="tab-pane-body" v-if="(tabList || []).length > 0">
         <ElAutoResizer>
           <template #default="{ height, width }">
-            <ClientOnly>
-              <ElTable
-                :data="tableData"
-                @row-click="(row) => handleCurrentChange(row)"
-                :width="width"
-                highlight-current-row
-                ref="tableRef"
-                size="default"
-                row-key="id"
-                :height="height - 30"
-                class="table-shadow"
-                default-expand-all
-              >
-                <ElTableColumn label="编码" width="320" prop="code">
-                  <template #default="scope">
-                    <ElInput
-                      v-model="scope.row.code"
-                      v-if="scope.row.editMode"
-                      size="default"
-                      style="width: 180px"
-                      maxlength="30"
-                    ></ElInput>
-                    <span v-else>{{ scope.row.code }}</span>
-                  </template>
-                </ElTableColumn>
-                <ElTableColumn label="名称" prop="name">
-                  <template #default="scope">
-                    <ElInput
-                      size="default"
-                      v-if="scope.row.editMode"
-                      v-model="scope.row.name"
-                    ></ElInput>
-                    <span v-else>{{ scope.row.name }}</span>
-                  </template>
-                </ElTableColumn>
-                <ElTableColumn label="状态" width="180" prop="encodingStatus">
-                  <template #default="scope">
-                    <ElTag
-                      :type="scope.row.encodingStatus === '1' ? 'success' : 'info'"
-                    >
-                      {{ scope.row.encodingStatus === '1' ? '已发布' : '未发布' }}
-                    </ElTag>
-                  </template>
-                </ElTableColumn>
-                <ElTableColumn label="操作" width="200">
-                  <template #default="scope">
-                    <ElPopconfirm
-                      width="220"
-                      confirm-button-text="确认"
-                      v-if="scope.row.editMode"
-                      cancel-button-text="取消"
-                      icon="InfoFilled"
-                      icon-color="#626AEF"
-                      title="是否确认删除？"
-                      @confirm="deleteRule(scope.row)"
-                    >
-                      >
-                      <template #reference>
-                        <ElButton primary type="danger" icon="delete">删除</ElButton>
-                      </template>
-                    </ElPopconfirm>
-                    <ElButton
-                      type="primary"
-                      icon="check"
-                      v-if="scope.row.editMode"
-                      @click="updateOrCreateRow(scope.row)"
-                    >
-                      保存
-                    </ElButton>
-                    <ElPopover
-                      placement="top"
-                      trigger="hover"
-                      effect="dark"
-                      content="添加子项"
-                      :width="100"
-                      v-if="!scope.row.editMode"
-                    >
-                      <template #reference>
-                        <span
-                          class="icon iconfont icon-plus-circle"
-                          @click="addChildrenItem(scope.row)"
-                        ></span>
-                      </template>
-                    </ElPopover>
-                    <ElPopover
-                      placement="top"
-                      trigger="hover"
-                      effect="dark"
-                      :width="80"
-                      content="编辑"
-                      v-if="!scope.row.editMode"
-                    >
-                      <template #reference="">
-                        <span
-                          class="icon iconfont icon-bianji1"
-                          @click="editRule(scope.row)"
-                        ></span>
-                      </template>
-                    </ElPopover>
-                  </template>
-                </ElTableColumn>
-                <template #empty>
-                  <div style="margin-top: 20px">
-                    <ElButton
-                      icon="CirclePlus"
-                      size="default"
-                      @click="newRow"
-                      primary
-                      style="margin-left: 12px"
-                      v-if="(tableData || []).length === 0 && activeTab"
-                    >
-                      添加类
-                    </ElButton>
-                  </div>
-                </template>
-              </ElTable>
-            </ClientOnly>
+            <ElTableV2
+              :columns="columns"
+              v-model:expanded-row-keys="expandedRowKeys"
+              expand-column-key="code"
+              :data="tableData"
+              :width="width"
+              :height="height - 30"
+              :row-class="rowClass"
+              row-key="code"
+              :rowEventHandlers="{ onClick: handleCurrentChange }"
+              @row-expand="rowExpand"
+            >
+              <template #empty>
+                <div
+                  :style="{
+                    'margin-top': `${height / 2 - 26}px`,
+                    'padding-left': `${width / 2 - 40}px`
+                  }"
+                >
+                  <ElButton
+                    icon="CirclePlus"
+                    size="default"
+                    @click="newRow"
+                    primary
+                    style="margin-left: 12px"
+                    v-if="(tableData || []).length === 0 && activeTab"
+                  >
+                    添加类
+                  </ElButton>
+                </div>
+              </template>
+            </ElTableV2>
           </template>
         </ElAutoResizer>
       </div>
@@ -467,7 +376,7 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script lang="tsx" setup>
 import type { ClassifyCode, rule } from '~~/lib/auth/services/codeSys'
 import {
   ElPageHeader,
@@ -481,9 +390,11 @@ import {
   ElUpload,
   ElIcon,
   ElPopconfirm,
-  ElLoading
+  ElLoading,
+  ElInput,
+  RowClassNameGetter
 } from 'element-plus'
-import { Edit } from '@element-plus/icons-vue'
+import { Edit, InfoFilled } from '@element-plus/icons-vue'
 import '~/assets/css/common.scss'
 import { TableInstance, UploadInstance } from 'element-plus'
 import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
@@ -506,6 +417,8 @@ import {
 import { DbOrdinateDimension } from 'vjmap'
 import Scope from '~~/components/viewer/Scope.vue'
 import { getAllProjects, Project } from '~~/lib/auth/services/simatinc'
+import { reference } from '@popperjs/core'
+import Item from '~~/components/form/layout/item.vue'
 interface TabDetail {
   name: string
   version: string
@@ -527,8 +440,8 @@ const form = ref()
 const editCode = () => {
   form?.value?.open(codeInfo.value)
 }
+const expandedRowKeys = ref<string[]>([])
 const submitSuccess = (res) => {
-  debugger
   const { auth, status, source, modifyUser, name, version } = res
   codeInfo.value = res
   codeDetail.name = name
@@ -538,6 +451,136 @@ const submitSuccess = (res) => {
   codeDetail.modifyUser = modifyUser
   codeDetail.auth = auth === 'all' ? '所有人' : '仅自己'
 }
+
+const columns = ref([
+  {
+    title: '编码',
+    key: 'code',
+    width: 300,
+    dataKey: 'code',
+    cellRenderer: ({ rowData }: any) => {
+      return rowData.editMode ? (
+        <ElInput
+          v-model={rowData.code}
+          size="default"
+          style="width: 180px"
+          maxlength="30"
+        ></ElInput>
+      ) : (
+        <span>{rowData.code}</span>
+      )
+    }
+  },
+  {
+    title: '名称',
+    key: 'name',
+    width: 320,
+    dataKey: 'name',
+    cellRenderer: ({ rowData }: any) => {
+      return rowData.editMode ? (
+        <ElInput
+          v-model={rowData.name}
+          size="default"
+          style="width: 180px"
+          maxlength="30"
+        ></ElInput>
+      ) : (
+        <span>{rowData.name}</span>
+      )
+    }
+  },
+  {
+    title: '状态',
+    key: 'encodingStatus',
+    width: 180,
+    dataKey: 'encodingStatus',
+    cellRenderer: ({ rowData }: any) => {
+      return (
+        <ElTag type={rowData.encodingStatus === '1' ? 'success' : 'info'}>
+          {rowData.encodingStatus === '1' ? '已发布' : '未发布'}
+        </ElTag>
+      )
+    }
+  },
+  {
+    title: '操作',
+    width: 200,
+    key: 'operations',
+    cellRenderer: ({ rowData }: any) => {
+      return rowData.editMode ? (
+        <>
+          <ElPopconfirm
+            width={220}
+            confirm-button-text="确认"
+            cancel-button-text="取消"
+            icon={<InfoFilled />}
+            icon-color="#626AEF"
+            title="是否确认删除？"
+            onConfirm={($event) => deleteRule(rowData)}
+          >
+            {{
+              reference: () => (
+                <ElButton type="danger" icon="delete">
+                  删除
+                </ElButton>
+              )
+            }}
+          </ElPopconfirm>
+          <ElButton
+            type="primary"
+            icon="check"
+            onClick={($event) => updateOrCreateRow(rowData)}
+          >
+            保存
+          </ElButton>
+        </>
+      ) : (
+        <>
+          <ElPopover
+            placement="top"
+            trigger="hover"
+            effect="dark"
+            content="添加子项"
+            width={100}
+          >
+            {{
+              reference: () => (
+                <span
+                  style={{
+                    height: '24px',
+                    width: '24px',
+                    marginRight: '8px',
+                    cursor: 'pointer'
+                  }}
+                  class="icon iconfont icon-plus-circle"
+                  onClick={($event) => addChildrenItem(rowData)}
+                ></span>
+              )
+            }}
+          </ElPopover>
+          <ElPopover
+            placement="top"
+            trigger="hover"
+            effect="dark"
+            width="80"
+            content="编辑"
+          >
+            {{
+              reference: () => (
+                <span
+                  style={{ height: '24px', width: '24px', cursor: 'pointer' }}
+                  class="icon iconfont icon-bianji1"
+                  onClick={($event) => editRule(rowData)}
+                ></span>
+              )
+            }}
+          </ElPopover>
+        </>
+      )
+    }
+  }
+])
+
 watch(
   () => stepConfigVisible.value,
   (newVal) => {
@@ -750,17 +793,20 @@ const openMapping = () => {
   mapping.value.open()
 }
 const tabList = ref<Array<TabDetail>>([])
-const handleCurrentChange = (val: rule | undefined) => {
+const rowExpand = (params) => {
+  event.stopPropagation()
+}
+const handleCurrentChange = (params) => {
+  const { rowData } = params
   setTimeout(() => {
-    tableRef?.value?.setCurrentRow(val)
-    currentRow.value = val
+    currentRow.value = rowData
   })
 }
-const resetTabDetail = () => {
-  for (const key in targetTabDetail) {
-    targetTabDetail[key] = ''
-  }
-}
+// const resetTabDetail = () => {
+//   for (const key in targetTabDetail) {
+//     targetTabDetail[key] = ''
+//   }
+// }
 
 const openUpload = () => {
   uploadVisible.value = true
@@ -803,6 +849,16 @@ const formatString = (m: number, n: string) => {
   } else {
     // 如果m的长度大于或等于n的长度，直接返回m
     return mStr
+  }
+}
+
+const rowClass = ({
+  rowIndex,
+  rowData,
+  columns
+}: Parameters<RowClassNameGetter<any>>[0]) => {
+  if (rowData.id === (currentRow.value || {}).id) {
+    return 'bg-blue-100'
   }
 }
 
@@ -1043,6 +1099,9 @@ const loadConfig = async () => {
       const newTableData = modifiedRules.find(
         (item) => item.id === selectedTab
       ).children
+      const arr = []
+      arr.push(newTableData[0]?.code)
+      expandedRowKeys.value = arr
       activeTab.value = selectedTab
       tableData.value = newTableData
     } else {
@@ -1184,6 +1243,9 @@ const batchAddChildrenItem = (formData) => {
   const defaultCode = formData.code
   const endCodeNum = extractNumber(defaultCode)
   const preFix = endCodeNum.length ? defaultCode.split(endCodeNum)[0] : defaultCode
+  expandedRowKeys.value = Array.from(
+    new Set([...expandedRowKeys.value, currentRow.value?.code])
+  )
   if (!currentRow.value.children) {
     currentRow.value.children = []
   }
