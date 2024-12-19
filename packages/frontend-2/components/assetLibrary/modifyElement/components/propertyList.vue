@@ -39,17 +39,18 @@
       </div>
     </ElDialog>
     <AssetLibraryModifyElementComponentsPropertyAdd
-      ref="propertyAddRef"
       v-bind="$attrs"
+      ref="propertyAddRef"
+      @success="handleSuccess"
     />
   </ClientOnly>
 </template>
 
 <script lang="ts" setup>
 import { FetchService } from '~/lib/server/fetch/service'
-
 const fetchService = new FetchService()
 
+const emits = defineEmits(['success'])
 const propertyAddRef = ref()
 const dialog = ref({
   visible: false
@@ -75,7 +76,7 @@ const handleOpen = (data) => {
   }
 }
 
-const handleDelete = (scope) => {
+const handleDelete = ({ row: { id } }) => {
   ElMessageBox.confirm('确定要删除该条记录吗?', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -84,19 +85,24 @@ const handleDelete = (scope) => {
     buttonSize: 'default'
   }).then(async () => {
     const params = {
-      ...item
+      id
     }
     const { success, msg } = (await fetchService.bodyPost(
-      '/sp/revit/deleteLibparameters.do',
+      '/sp/elementLibrary/deleteProperty.do',
       params
     )) as any
     if (success) {
       ElMessage.success('删除成功')
+      emits('success')
     } else {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       ElMessage.error(msg)
     }
   })
+}
+
+const handleSuccess = () => {
+  emits('success')
 }
 
 const handlePropertyAdd = () => {

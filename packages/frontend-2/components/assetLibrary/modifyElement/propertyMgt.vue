@@ -79,6 +79,7 @@
       <ElButton size="default" @click="handlePropertyMgt">属性管理</ElButton>
     </section>
     <AssetLibraryModifyElementComponentsPropertyList
+      :data="data"
       ref="propertyListRef"
       @success="handleSuccess"
     />
@@ -130,56 +131,71 @@ const select = ref({
 watch(
   () => tabs.value.data,
   (data) => {
-    const { dataGroup } = unref(table)
-    const columnGroup: any = data?.reduce((acc: any, cur: any) => {
-      if (cur.type in acc) {
-        acc[cur.type].push(cur)
-      } else {
-        acc[cur.type] = [cur]
-      }
-      return acc
-    }, {})
+    handleRenderTabTable?.(data)
+  }
+)
 
-    const list = Object.keys(columnGroup).map((name: string) => {
-      if (!dataGroup.hasOwnProperty(name)) {
-        if (name === BASE_INFO_GROUP) {
-          const row = {
-            属性变体: '变体1',
-            创建时间: dayjs(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
-            构件名称: props.data.infoEncoding.form.name
-          }
-          columnGroup[name].map((columnItem: any) => {
-            if (!row.hasOwnProperty(columnItem.name)) {
-              row[columnItem.name] = ''
-            }
-          })
-          dataGroup[name] = [row]
-        } else {
-          dataGroup[name] = []
-        }
-      }
-      return {
-        name,
-        label: name
-      }
-    })
-    const active = tabs.value.active || head(list)?.name
-    tabs.value = {
-      ...unref(tabs),
-      active,
-      list
+const queryId = computed(() => {
+  return useRoute().query.id
+})
+
+watch(
+  () => props.data.active,
+  (active) => {
+    if (active === 1) {
+      //第一步过后调此方法 主要给表格拿到 props.data.infoEncoding.form.name
+      handleRenderTabTable(tabs.value.data)
     }
-    table.value = {
-      ...unref(table),
-      columnGroup
-    }
-  },
-  {
-    immediate: true
   }
 )
 const propertyListRef = ref()
 
+const handleRenderTabTable = (data: any) => {
+  const { dataGroup } = unref(table)
+  const columnGroup: any = data?.reduce((acc: any, cur: any) => {
+    if (cur.type in acc) {
+      acc[cur.type].push(cur)
+    } else {
+      acc[cur.type] = [cur]
+    }
+    return acc
+  }, {})
+
+  debugger
+  const list = Object.keys(columnGroup).map((name: string) => {
+    if (!dataGroup.hasOwnProperty(name)) {
+      if (name === BASE_INFO_GROUP) {
+        const row = {
+          属性变体: '变体1',
+          创建时间: dayjs(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+          构件名称: props.data.infoEncoding.form.name
+        }
+        columnGroup[name].map((columnItem: any) => {
+          if (!row.hasOwnProperty(columnItem.name)) {
+            row[columnItem.name] = ''
+          }
+        })
+        dataGroup[name] = [row]
+      } else {
+        dataGroup[name] = []
+      }
+    }
+    return {
+      name,
+      label: name
+    }
+  })
+  const active = tabs.value.active || head(list)?.name
+  tabs.value = {
+    ...unref(tabs),
+    active,
+    list
+  }
+  table.value = {
+    ...unref(table),
+    columnGroup
+  }
+}
 const handleCreateProperty = () => {
   const { active } = unref(tabs)
   const { columnGroup, dataGroup } = unref(table)
@@ -205,13 +221,17 @@ const handleDelete = ({ $index }) => {
   dataGroup[active].splice($index, 1)
 }
 
-const handlePropertyMgt = () => {
+const handlePropertyMgt = async () => {
   propertyListRef.value.handleOpen(tabs.value.data)
 }
 
 const handleGetList = async () => {
+  const params = {
+    pid: queryId.value || props.data.infoEncoding.form.id
+  }
   const { success, data } = (await fetchService.get(
-    '/sp/elementLibrary/getProperties.do'
+    '/sp/elementLibrary/getProperties.do',
+    params
   )) as any
   if (success) {
     tabs.value = {
@@ -222,6 +242,7 @@ const handleGetList = async () => {
 }
 const handleSuccess = async () => {
   await handleGetList()
+  await handlePropertyMgt()
 }
 
 onMounted(() => {

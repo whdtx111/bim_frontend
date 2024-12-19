@@ -2,7 +2,7 @@
   <div class="asset-library">
     <section class="page-title mb-3">
       <span class="title">资产库</span>
-      <span class="badge">136</span>
+      <span class="badge">{{ form.elementCardList.length }}</span>
     </section>
     <section class="page-filter">
       <div class="search">
@@ -15,6 +15,7 @@
           multiple
           size="default"
           class="!w-[260px] pl-2"
+          @change="handleGetList"
         >
           <ElOption
             v-for="{ label, value } in select.library"
@@ -29,6 +30,7 @@
           clearable
           size="default"
           class="!w-[320px] pl-3"
+          @input="debounceSearch"
         ></ElInput>
       </div>
       <ElButton
@@ -56,7 +58,9 @@
                   filterable
                   clearable
                   size="default"
+                  multiple
                   placeholder="请选择标签"
+                  @change="handleGetList"
                 >
                   <ElOption
                     v-for="{ label, value } in select.tag"
@@ -75,6 +79,7 @@
                   clearable
                   size="default"
                   placeholder="请选择LOD"
+                  @change="handleGetList"
                 >
                   <ElOption
                     v-for="{ label, value } in select.lod"
@@ -91,6 +96,7 @@
                   clearable
                   size="default"
                   placeholder="请选择属性集合"
+                  @change="handleGetList"
                 >
                   <ElOption
                     v-for="{ label, value } in select.propertyList"
@@ -107,6 +113,7 @@
                   clearable
                   size="default"
                   placeholder="请选择软件"
+                  @change="handleGetList"
                 >
                   <ElOption
                     v-for="{ label, value } in select.software"
@@ -118,14 +125,15 @@
               <div class="content-item">
                 <div class="my-1 title">同步状态</div>
                 <ElSelect
-                  v-model="form.category"
+                  v-model="form.status"
                   filterable
                   clearable
                   size="default"
                   placeholder="请选择状态"
+                  @change="handleGetList"
                 >
                   <ElOption
-                    v-for="{ label, value } in select.category"
+                    v-for="{ label, value } in select.status"
                     :value="value"
                     :label="label"
                   ></ElOption>
@@ -138,79 +146,96 @@
           class="h-full cards"
           :style="{ width: drawer.opened ? 'calc(75% - 480px - 32px)' : '75%' }"
         >
-          <ElScrollbar view-class="flex flex-col gap-4">
-            <ElCard
-              shadow="never"
-              v-for="item in form.elementCardList"
-              :key="item.id"
-              class="cards-item"
-            >
-              <div class="cards-item-left">
-                <ElImage :src="item.previewImage" class="w-full h-full">
-                  <template #error>
-                    <img
-                      src="~~/assets/images/model-empty.png"
-                      alt=""
-                      class="h-[120px]"
-                    />
-                  </template>
-                </ElImage>
-              </div>
-              <div
-                class="cards-item-right flex-1 justify-between"
-                @click="handleRowClick(item)"
+          <ElScrollbar
+            view-class="flex flex-col gap-4"
+            :wrap-class="{ 'empty-wrap': form.elementCardList.length === 0 }"
+          >
+            <template v-if="form.elementCardList.length">
+              <ElCard
+                shadow="never"
+                v-for="item in form.elementCardList"
+                :key="item.id"
+                class="cards-item"
               >
-                <div class="title">
-                  <span class="title-label cursor-pointer">
-                    {{ item.title }}
-                  </span>
-                  <MineComponentElementDetailTags :tags="item.tags" />
-                  <div class="created-time">
-                    <span class="label">创建时间 :</span>
-                    <span class="pl-2">{{ item.createdTime }}</span>
+                <div class="cards-item-left">
+                  <ElImage :src="item.previewImage" class="w-full h-full">
+                    <template #error>
+                      <img
+                        src="~~/assets/images/model-empty.png"
+                        alt=""
+                        class="h-[120px]"
+                      />
+                    </template>
+                  </ElImage>
+                </div>
+                <div
+                  class="cards-item-right flex-1 justify-between"
+                  @click="handleRowClick(item)"
+                >
+                  <div class="title">
+                    <span class="title-label cursor-pointer">
+                      {{ item.name }}
+                    </span>
+                    <MineComponentElementDetailTags :tags="item.tags" />
+                    <div class="created-time">
+                      <span class="label">创建时间 :</span>
+                      <span class="pl-2">{{ item.createTime }}</span>
+                    </div>
+                    <div class="updated-time">
+                      <span class="label">更新时间 :</span>
+                      <span class="pl-2">{{ item.modifyTime }}</span>
+                    </div>
                   </div>
-                  <div class="updated-time">
-                    <span class="label">更新时间 :</span>
-                    <span class="pl-2">{{ item.updatedTime }}</span>
+                  <div class="button mx-4">
+                    <ElButton
+                      type="primary"
+                      link
+                      icon="Edit"
+                      class="edit"
+                      size="default"
+                      @click.stop="handleEdit(item)"
+                      v-if="handleHasEdit(item)"
+                    >
+                      编辑
+                    </ElButton>
+                    <ElButton
+                      type="primary"
+                      link
+                      icon="Download"
+                      class="download"
+                      size="default"
+                      @click.stop="handleDownload(item)"
+                    >
+                      下载
+                    </ElButton>
+                    <ElButton
+                      type="danger"
+                      link
+                      icon="Delete"
+                      class="download"
+                      size="default"
+                      @click.stop="handleDelete(item)"
+                    >
+                      删除
+                    </ElButton>
                   </div>
                 </div>
-                <div class="button mx-4">
-                  <ElButton
-                    type="primary"
-                    link
-                    icon="Edit"
-                    class="edit"
-                    size="default"
-                    @click="handleEdit(item)"
-                  >
-                    编辑
-                  </ElButton>
-                  <ElButton
-                    type="primary"
-                    link
-                    icon="Download"
-                    class="download"
-                    size="default"
-                    @click="handleDownload(item)"
-                  >
-                    下载
-                  </ElButton>
-                  <ElButton
-                    type="danger"
-                    link
-                    icon="Delete"
-                    class="download"
-                    size="default"
-                    @click="handleDelete(item)"
-                  >
-                    删除
-                  </ElButton>
+                <div class="badge" :class="[item.status === 0 ? 'no-sync' : 'sync']">
+                  <span>{{ statusMap[item.status] }}</span>
                 </div>
-              </div>
-              <div class="badge" :class="[item.status === '0' ? 'no-sync' : 'sync']">
-                <span>{{ item.status === '0' ? '未同步' : '已同步' }}</span>
-              </div>
-            </ElCard>
+              </ElCard>
+            </template>
+            <template v-else>
+              <ElEmpty description="暂无构件">
+                <template #image>
+                  <img
+                    src="~~/assets/images/model-empty.png"
+                    alt=""
+                    class="h-[120px]"
+                  />
+                </template>
+              </ElEmpty>
+            </template>
           </ElScrollbar>
         </div>
         <MineComponentElementDetail
@@ -229,14 +254,23 @@ import { Search } from '@element-plus/icons-vue'
 import { FetchService } from '~/lib/server/fetch/service'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { useDict } from '~/lib/common/helpers/dict'
+import { useActiveUser } from '~/lib/auth/composables/activeUser'
+import { debounce } from 'lodash-es'
 
 const fetchService = new FetchService()
-
+const { activeUser } = useActiveUser()
 const appStore = useAppStore()
 
 const { software } = useDict()
 const router = useRouter()
 const elementDetailRef = ref()
+
+const statusMap: any = {
+  0: '未同步',
+  1: '已同步'
+}
+
+const debounceSearch = debounce(() => handleGetList())
 
 const selectTag = computed(() => {
   const { elementCardList } = unref(form) as any
@@ -254,17 +288,47 @@ const selectTag = computed(() => {
     })
 })
 
+const propertyList = computed(() => {
+  const { elementCardList } = unref(form) as any
+  return elementCardList
+    .reduce((acc: any, cur: any) => {
+      const propertyList = cur.propertyMgt['基本信息']
+        .map((item: any) => item['属性变体'])
+        ?.filter((item: string) => !acc.includes(item))
+      acc = acc.concat([...new Set(propertyList)])
+      return acc
+    }, [])
+    .map((tag: string) => {
+      return {
+        label: tag,
+        value: tag
+      }
+    })
+})
+
+const selectStatus = computed(() => {
+  const { elementCardList } = unref(form) as any
+  return [...new Set(elementCardList.map((item: string) => item.status))].map(
+    (status: any) => {
+      return {
+        label: statusMap[status],
+        value: status
+      }
+    }
+  )
+})
+
 const drawer = ref({
   opened: false
 })
 const form: any = ref({
   library: [],
   name: '',
-  tag: '',
+  tag: [],
   lod: '',
   propertyList: '',
   software: '',
-  category: '',
+  status: '',
   elementCardList: []
 })
 const select = ref({
@@ -274,9 +338,9 @@ const select = ref({
     { label: '私有资源库', value: 'private' }
   ],
   tag: selectTag,
-  propertyList: [],
+  propertyList,
   software,
-  category: []
+  status: selectStatus
 })
 
 const handleRowClick = (row: any) => {
@@ -289,7 +353,10 @@ const handleAddElement = () => {
   })
 }
 
-const handleEdit = (item) => {
+const handleHasEdit = (item: any) => {
+  return item.auth === 'onself' ? item.modifyUser === activeUser.value.name : true
+}
+const handleEdit = (item: any) => {
   router.push({
     path: '/resourceSpace/assetLibrary/modifyElement',
     query: {
@@ -298,7 +365,7 @@ const handleEdit = (item) => {
   })
 }
 const handleDownload = (item) => {}
-const handleDelete = (item) => {
+const handleDelete = ({ id }) => {
   ElMessageBox.confirm('确定要删除该条记录吗?', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -307,14 +374,15 @@ const handleDelete = (item) => {
     buttonSize: 'default'
   }).then(async () => {
     const params = {
-      ...item
+      id
     }
     const { success, msg } = (await fetchService.bodyPost(
-      '/sp/revit/deleteLibparameters.do',
+      '/sp/elementLibrary/deleteLibrary.do',
       params
     )) as any
     if (success) {
       ElMessage.success('删除成功')
+      await handleGetList()
     } else {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       ElMessage.error(msg)
@@ -323,25 +391,25 @@ const handleDelete = (item) => {
 }
 
 const handleGetList = async () => {
-  const params = {}
+  const { library, name, tag, lod, propertyList, software, status } = unref(form)
+  const params = {
+    library,
+    name,
+    tag,
+    lod,
+    propertyList,
+    software,
+    status
+  }
   const { success, data } = (await fetchService.get(
     '/sp/elementLibrary/getLibrarys.do',
     params
   )) as any
+
   if (success) {
     form.value = {
       ...unref(form),
-      elementCardList: [
-        {
-          id: 1,
-          previewImage: '',
-          title: '水泥搅拌桩-500mm桩-混凝...',
-          tags: ['混凝土预制', '节段梁', '123', '456'],
-          createdTime: '2024-11-05 16:54:32',
-          updatedTime: '2024-11-05 16:54:32',
-          status: '0'
-        }
-      ]
+      elementCardList: data
     }
   }
 }
@@ -508,6 +576,11 @@ onMounted(() => {
               opacity: 50%;
             }
           }
+        }
+        .empty-wrap {
+          display: flex;
+          align-items: center;
+          justify-content: center;
         }
       }
       .el-overlay {
