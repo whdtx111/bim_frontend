@@ -171,7 +171,8 @@ onMounted(async () => {
   //老子就是手动改props了怎么了 艹
   const parametersRes = await parameterById({
     id: props.object.id,
-    streamId: route.params.id
+    streamId: route.params.id,
+    branchId: route.params.modelId
   })
   if (parametersRes.code === 200) {
     parameters.value = parametersRes.data
