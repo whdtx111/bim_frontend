@@ -219,7 +219,6 @@
 import { ElAutoResizer, ElPagination, UploadInstance } from 'element-plus'
 import type { ClassifyCode } from '~~/lib/auth/services/codeSys'
 import { getClassifyCodeList, deleteClassifyCode } from '~~/lib/auth/services/codeSys'
-import '~/assets/css/common.scss'
 import { EbsSourceList, EbsAuthList, EbsStaus } from '~~/pages/resourceSpace/enum'
 interface FilterCondition {
   source?: string

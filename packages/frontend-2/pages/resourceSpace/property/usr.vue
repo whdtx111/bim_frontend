@@ -325,7 +325,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import '~/assets/css/common.scss'
 import {
   ElTable,
   ElTableColumn,

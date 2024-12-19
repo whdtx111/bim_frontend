@@ -79,104 +79,43 @@
           @create:children="batchAddChildrenItem"
         />
       </div>
-      <div class="table">
-        <ElTable
-          :data="tableData"
-          @current-change="handleCurrentChange"
-          highlight-current-row
-          size="default"
-          v-if="tableVisible"
-          row-key="id"
-          default-expand-all
-          :height="tableHeight"
-        >
-          <template #empty="scope" v-if="editMode">
-            <ElEmpty detail="还没有WBS字典数据">
-              <ElButton icon="CirclePlus" size="default" @click="addItem">
-                手动创建
-              </ElButton>
-              <!-- <ElButton icon="Document" size="default" type="primary" @click="openUpload">
-                导入Excel文件
-              </ElButton> -->
-            </ElEmpty>
-          </template>
-          <ElTableColumn label="编码" width="360">
-            <template #default="scope">
-              <ElInput
-                v-model="scope.row.wbsCode"
-                @blur="publishOrUpdateRow(scope.row)"
-                v-if="editMode"
-                size="default"
-                style="width: 180px"
-                maxlength="30"
-              ></ElInput>
-              <span v-else>{{ scope.row.wbsCode }}</span>
-            </template>
-          </ElTableColumn>
-          <ElTableColumn label="名称">
-            <template #default="scope">
-              <ElInput
-                v-model="scope.row.wbsName"
-                @blur="publishOrUpdateRow(scope.row)"
-                size="default"
-                v-if="editMode"
-              ></ElInput>
-              <span v-else>{{ scope.row.wbsName }}</span>
-            </template>
-          </ElTableColumn>
-          <ElTableColumn label="层级">
-            <template #default="scope">
-              {{ getWbsLevelText(scope.row.wbsLv) }}
-            </template>
-          </ElTableColumn>
-          <ElTableColumn label="描述">
-            <template #default="scope">
-              <ElInput
-                v-model="scope.row.detail"
-                @blur="publishOrUpdateRow(scope.row)"
-                placeholder="输入描述，非必填"
-                size="default"
-                v-if="editMode"
-              ></ElInput>
-              <span v-else>{{ scope.row.detail }}</span>
-            </template>
-          </ElTableColumn>
-          <ElTableColumn label="状态" prop="wbsStatus">
-            <template #default="scope">
-              <ElTag :type="scope.row.wbsStatus === 1 ? 'primary' : 'info'">
-                {{ scope.row.wbsStatus === 1 ? '已发布' : '待发布' }}
-              </ElTag>
-            </template>
-          </ElTableColumn>
-          <ElTableColumn label="操作">
-            <template #default="scope" v-if="editMode">
-              <ElPopconfirm
-                width="220"
-                confirm-button-text="确认"
-                cancel-button-text="取消"
-                icon="InfoFilled"
-                icon-color="#626AEF"
-                title="是否确认删除？"
-                @confirm="deleteRule(scope.row)"
-              >
+      <div class="table-content">
+        <ElAutoResizer>
+          <template #default="{ height, width }">
+            <ElTableV2
+              :columns="columns"
+              v-model:expanded-row-keys="expandedRowKeys"
+              expand-column-key="wbsCode"
+              :data="tableData"
+              :width="width"
+              :height="height - 30"
+              :row-class="rowClass"
+              row-key="id"
+              :rowEventHandlers="{ onClick: handleCurrentChange }"
+              @row-expand="rowExpand"
+            >
+              <template #empty>
+                <div
+                  :style="{
+                    'margin-top': `${height / 2 - 26}px`,
+                    'padding-left': `${width / 2 - 40}px`
+                  }"
                 >
-                <template #reference>
-                  <ElButton primary type="danger" link>删除</ElButton>
-                </template>
-              </ElPopconfirm>
-              <ElButton
-                primary
-                type="primary"
-                text
-                link
-                @click="getDetail(scope.row)"
-                :loading="scope.row.loading"
-              >
-                智能匹配描述
-              </ElButton>
-            </template>
-          </ElTableColumn>
-        </ElTable>
+                  <ElButton
+                    icon="CirclePlus"
+                    size="default"
+                    @click="addItem"
+                    primary
+                    style="margin-left: 12px"
+                    v-if="editMode"
+                  >
+                    手动创建
+                  </ElButton>
+                </div>
+              </template>
+            </ElTableV2>
+          </template>
+        </ElAutoResizer>
       </div>
     </div>
     <ClientOnly>
@@ -256,20 +195,6 @@
               >
                 <span class="icon iconfont icon-shanchu"></span>
               </ElButton>
-              <!-- <ElButton
-                type="text"
-                size="default"
-                icon="Top"
-                v-if="scope.$index !== 0"
-                @click="upper(scope.$index)"
-              ></ElButton>
-              <ElButton
-                type="text"
-                size="default"
-                icon="Bottom"
-                v-if="scope.$index !== levelConfigList.length - 1"
-                @click="downer(scope.$index)"
-              ></ElButton> -->
             </template>
           </ElTableColumn>
         </ElTable>
@@ -296,7 +221,7 @@
     <EbsWbsForm ref="wbsForm" @submit="updateWbsInfo" />
   </div>
 </template>
-<script setup lang="ts">
+<script setup lang="tsx">
 import {
   ElPageHeader,
   ElButton,
@@ -307,7 +232,8 @@ import {
   ElEmpty,
   ElUpload,
   ElIcon,
-  ElPopconfirm
+  ElPopconfirm,
+  ElInput
 } from 'element-plus'
 import {
   getWbsDetail,
@@ -325,9 +251,11 @@ import type { EbsItem, WbsItem } from '~~/lib/auth/services/ebs'
 import { EbsTypeList } from '~~/pages/resourceSpace/enum'
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
-import type { UploadInstance, TableInstance } from 'element-plus'
+import type { UploadInstance, TableInstance, RowClassNameGetter } from 'element-plus'
 import { exportExcel } from '~~/components/Mine/excel'
-import '~/assets/css/common.scss'
+import { Edit, InfoFilled } from '@element-plus/icons-vue'
+
+const expandedRowKeys = ref<string[]>([])
 
 function extractNumber(str: string) {
   const match = str.match(/[0-9]+$/) // 匹配字符串末尾的数字
@@ -336,6 +264,125 @@ function extractNumber(str: string) {
   }
   return '' // 如果没有数字，返回空字符串
 }
+
+const columns = ref([
+  {
+    title: '编码',
+    key: 'wbsCode',
+    width: 300,
+    cellRenderer: ({ rowData }: any) => {
+      return editMode ? (
+        <ElInput
+          v-model={[rowData.wbsCode, ['lazy']]}
+          size="default"
+          style="width: 180px"
+          maxlength="30"
+          onBlur={($e) => publishOrUpdateRow(rowData)}
+        ></ElInput>
+      ) : (
+        <span>{rowData.wbsCode}</span>
+      )
+    }
+  },
+  {
+    title: '名称',
+    key: 'wbsName',
+    width: 400,
+    dataKey: 'wbsName',
+    cellRenderer: ({ rowData }: any) => {
+      return editMode ? (
+        <ElInput
+          v-model={rowData.wbsName}
+          size="default"
+          style="width: 180px"
+          maxlength="30"
+          onBlur={($e) => publishOrUpdateRow(rowData)}
+        ></ElInput>
+      ) : (
+        <span>{rowData.wbsName}</span>
+      )
+    }
+  },
+  {
+    title: '层级',
+    key: 'wbsLv',
+    width: 150,
+    dataKey: 'wbsLv',
+    cellRenderer: ({ rowData }: any) => {
+      return <span>{rowData.wbsLv}</span>
+    }
+  },
+  {
+    title: '描述',
+    key: 'detail',
+    width: 400,
+    dataKey: 'detail',
+    cellRenderer: ({ rowData }: any) => {
+      return editMode ? (
+        <ElInput
+          v-model={rowData.detail}
+          size="default"
+          style="width: 180px"
+          maxlength="30"
+          onBlur={($e) => publishOrUpdateRow(rowData)}
+        ></ElInput>
+      ) : (
+        <span>{rowData.detail}</span>
+      )
+    }
+  },
+  {
+    title: '状态',
+    key: 'ebsStatus',
+    width: 150,
+    dataKey: 'ebsStatus',
+    cellRenderer: ({ rowData }: any) => {
+      return (
+        <ElTag type={rowData.wbsStatus === 1 ? 'primary' : 'info'}>
+          {rowData.wbsStatus === '1' ? '已发布' : '未发布'}
+        </ElTag>
+      )
+    }
+  },
+  {
+    title: '操作',
+    width: 200,
+    key: 'operations',
+    cellRenderer: ({ rowData }: any) => {
+      return editMode ? (
+        <>
+          <ElPopconfirm
+            width={220}
+            confirm-button-text="确认"
+            cancel-button-text="取消"
+            icon={<InfoFilled />}
+            icon-color="#626AEF"
+            title="是否确认删除？"
+            onConfirm={($event) => deleteRule(rowData)}
+          >
+            {{
+              reference: () => (
+                <ElButton type="danger" link>
+                  删除
+                </ElButton>
+              )
+            }}
+          </ElPopconfirm>
+          <ElButton
+            type="primary"
+            link
+            onClick={($event) => getDetail(rowData)}
+            v-bind-loading={rowData.loading}
+          >
+            智能匹配描述
+          </ElButton>
+        </>
+      ) : (
+        <></>
+      )
+    }
+  }
+])
 
 const formatString = (m: number, n: string) => {
   // 将m转为字符串
@@ -584,12 +631,27 @@ const uploadVisible = ref<boolean>(false)
 const mapping = () => {
   mappingRef.value.open()
 }
-const handleCurrentChange = (val: rule | undefined) => {
+const handleCurrentChange = (params) => {
+  const { rowData } = params
   setTimeout(() => {
-    tableRef.value?.setCurrentRow(val)
-    currentRow.value = val
+    currentRow.value = rowData
   })
 }
+
+const rowClass = ({
+  rowIndex,
+  rowData,
+  columns
+}: Parameters<RowClassNameGetter<any>>[0]) => {
+  if (rowData.id === (currentRow.value || {}).id) {
+    return 'bg-blue-100'
+  }
+}
+
+const rowExpand = (params) => {
+  event.stopPropagation()
+}
+
 const bindTableEvent = () => {
   // window.addEventListener('click', clearTableCurrent)
 }
@@ -1002,6 +1064,29 @@ const batchAddItem = (formData) => {
       .el-button.is-link.is-disabled {
         color: var(--el-button-disabled-text-color);
       }
+    }
+
+    .table-content {
+      height: calc(100% - 42px);
+    }
+  }
+}
+
+:deep(.el-table-v2__header) {
+  .el-table-v2__header-cell {
+    background-color: #f5f7fa !important;
+    color: #909399;
+    font-family: Inter;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 22px; /* 157.143% */
+    padding: 9px;
+    .cell {
+      padding: 0 12px;
+      line-height: 22px;
+      display: flex;
+      align-items: center;
     }
   }
 }

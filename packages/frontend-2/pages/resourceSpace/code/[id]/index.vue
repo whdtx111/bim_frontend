@@ -133,7 +133,7 @@
               :width="width"
               :height="height - 30"
               :row-class="rowClass"
-              row-key="code"
+              row-key="id"
               :rowEventHandlers="{ onClick: handleCurrentChange }"
               @row-expand="rowExpand"
             >
@@ -395,7 +395,6 @@ import {
   RowClassNameGetter
 } from 'element-plus'
 import { Edit, InfoFilled } from '@element-plus/icons-vue'
-import '~/assets/css/common.scss'
 import { TableInstance, UploadInstance } from 'element-plus'
 import { listToTree, treeToList } from '~~/lib/core/helpers/tree'
 import { Plus } from '@element-plus/icons-vue'
@@ -1100,7 +1099,7 @@ const loadConfig = async () => {
         (item) => item.id === selectedTab
       ).children
       const arr = []
-      arr.push(newTableData[0]?.code)
+      arr.push(newTableData[0]?.id)
       expandedRowKeys.value = arr
       activeTab.value = selectedTab
       tableData.value = newTableData
@@ -1244,7 +1243,7 @@ const batchAddChildrenItem = (formData) => {
   const endCodeNum = extractNumber(defaultCode)
   const preFix = endCodeNum.length ? defaultCode.split(endCodeNum)[0] : defaultCode
   expandedRowKeys.value = Array.from(
-    new Set([...expandedRowKeys.value, currentRow.value?.code])
+    new Set([...expandedRowKeys.value, currentRow.value?.id])
   )
   if (!currentRow.value.children) {
     currentRow.value.children = []

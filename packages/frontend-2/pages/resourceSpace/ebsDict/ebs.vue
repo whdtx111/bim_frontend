@@ -243,7 +243,6 @@ import {
   copyInnnerEbs
 } from '~~/lib/auth/services/ebs'
 import type { UploadInstance } from 'element-plus'
-import '~/assets/css/common.scss'
 
 const uploadRef = ref<UploadInstance>()
 interface filterCondition {

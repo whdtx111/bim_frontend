@@ -283,7 +283,6 @@ import {
   updateWbs
 } from '~~/lib/auth/services/ebs'
 import type { UploadInstance } from 'element-plus'
-import '~/assets/css/common.scss'
 const ebsList = ref<Array<EBS>>([])
 
 const uploadRef = ref<UploadInstance>()
