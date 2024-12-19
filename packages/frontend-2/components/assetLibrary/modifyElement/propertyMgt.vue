@@ -87,7 +87,7 @@
 </template>
 
 <script lang="ts" setup>
-import { cloneDeep, head } from 'lodash-es'
+import { cloneDeep, head, isEqual } from 'lodash-es'
 import dayjs from 'dayjs'
 
 import { FetchService } from '~/lib/server/fetch/service'
@@ -130,8 +130,13 @@ const select = ref({
 })
 watch(
   () => tabs.value.data,
-  (data) => {
-    handleRenderTabTable?.(data)
+  (data, old) => {
+    if (!isEqual(data, old)) {
+      handleRenderTabTable?.(data)
+    }
+  },
+  {
+    immediate: false
   }
 )
 
@@ -161,7 +166,6 @@ const handleRenderTabTable = (data: any) => {
     return acc
   }, {})
 
-  debugger
   const list = Object.keys(columnGroup).map((name: string) => {
     if (!dataGroup.hasOwnProperty(name)) {
       if (name === BASE_INFO_GROUP) {
