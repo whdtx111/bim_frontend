@@ -15,26 +15,27 @@
     <section class="content px-4 mx-4 py-4">
       <div class="step">
         <ElSteps :active="step.active" finish-status="success" space="40%">
-          <ElStep title="上传模型文件" />
           <ElStep title="信息编码" />
+          <ElStep title="上传模型文件" />
           <ElStep title="属性管理" />
         </ElSteps>
       </div>
       <div class="step-content">
         <AssetLibraryModifyElementInfoEncoding
           ref="infoEncodingRef"
-          v-if="step.active === 1"
+          v-show="step.active === 0"
           :data="step.infoEncoding"
         />
-        <ElScrollbar v-else>
+        <ElScrollbar v-show="step.active !== 0">
           <AssetLibraryModifyElementModelFile
-            v-if="step.active === 0"
+            v-show="step.active === 1"
             :data="step.modelFile"
+            :id="queryId || step.infoEncoding.form.id"
             ref="modelFileRef"
             @success="handleGetFileList"
           />
           <AssetLibraryModifyElementPropertyMgt
-            v-if="step.active === 2"
+            v-show="step.active === 2"
             :data="step"
             ref="propertyMgrRef"
           />
@@ -67,14 +68,12 @@
 <script lang="ts" setup>
 import { ElIcon, ElPageHeader } from 'element-plus'
 import { FetchService } from '~/lib/server/fetch/service'
+import { useActiveUser } from '~/lib/auth/composables/activeUser'
+import { cloneDeep } from 'lodash-es'
 
-const router = useRouter()
-const fetchService = new FetchService()
+const { activeUser } = useActiveUser()
 
-const modelFileRef = ref()
-const infoEncodingRef = ref()
-const propertyMgrRef = ref()
-const step: any = ref({
+const stepData: any = {
   loading: false,
   active: 0,
   modelFile: {
@@ -87,12 +86,20 @@ const step: any = ref({
       auth: 'oneself',
       project: [],
       description: '',
-      tags: ['标签1', '标签2']
+      tags: []
     },
     codeNameParamsMapList: []
   },
   propertyMgt: {}
-})
+}
+
+const router = useRouter()
+const fetchService = new FetchService()
+
+const modelFileRef = ref()
+const infoEncodingRef = ref()
+const propertyMgrRef = ref()
+const step: any = ref(cloneDeep(stepData))
 
 const queryId = computed(() => {
   return useRoute().query.id
@@ -111,14 +118,17 @@ const handlePrev = () => {
 }
 
 const handleNext = async () => {
-  const { active } = unref(step)
+  const { active, infoEncoding } = unref(step)
   if (active === 0) {
-    if (!modelFileRef.value.handleValidateTableFileName()) {
-      return false
+    await infoEncodingRef.value.handleValidateForm()
+    if (!infoEncoding.form.id && !queryId.value) {
+      await handleCreateElement()
     }
   }
   if (active === 1) {
-    await infoEncodingRef.value.handleValidateForm()
+    if (!modelFileRef.value.handleValidateTableFileName()) {
+      return false
+    }
   }
   step.value = {
     ...unref(step),
@@ -132,8 +142,12 @@ const handleGetFileList = async () => {
       ...unref(step),
       loading: true
     }
+    const params = {
+      pid: queryId.value || step.value.infoEncoding.form.id
+    }
     const { success, data } = (await fetchService.get(
-      '/sp/elementLibrary/getFiles.do'
+      '/sp/elementLibrary/getFiles.do',
+      params
     )) as any
     if (success) {
       step.value.modelFile.fileList = data?.map((item: any) => {
@@ -151,7 +165,7 @@ const handleGetFileList = async () => {
   }
 }
 
-const handlePublish = async () => {
+const handleGetRequestParams = (id: string | undefined | null = unref(queryId)) => {
   const { modelFile, infoEncoding } = unref(step)
   const {
     table: { dataGroup }
@@ -160,22 +174,99 @@ const handlePublish = async () => {
   modelFile.fileList.forEach((item: any) => {
     item.name = `${item.fileName}.${item.type}`
   })
-  debugger
-  const params = {
+
+  infoEncoding.form.modifyUser = activeUser.value.name
+
+  if (id) {
+    infoEncoding.form.id = id
+  }
+  return {
     modelFile,
     infoEncoding,
     propertyMgt: dataGroup
   }
+}
+
+const handleCreateElement = async () => {
+  const { modelFile, infoEncoding } = unref(step)
+  const params = handleGetRequestParams()
   const { success, data } = (await fetchService.post(
     '/sp/elementLibrary/addLibrary.do',
     params
   )) as any
   if (success) {
-    router.push({
-      path: '/resourceSpace/assetLibrary/index'
-    })
+    infoEncoding.form.id = data
   }
 }
+
+const handlePublish = async () => {
+  const params = handleGetRequestParams()
+  const { success, msg } = (await fetchService.post(
+    '/sp/elementLibrary/updateLibrary.do',
+    params
+  )) as any
+
+  if (success) {
+    ElMessage.success('操作成功')
+    router.push({
+      path: '/resourceSpace/assetLibrary'
+    })
+  } else {
+    ElMessage.error(msg)
+  }
+}
+
+const handleGetDetailById = async () => {
+  const id = unref(queryId)
+  if (!id) {
+    return false
+  }
+  const params = {
+    id
+  }
+  const { success, data } = (await fetchService.get(
+    '/sp/elementLibrary/getElementLibraryWithFiles.do',
+    params
+  )) as any
+  const {
+    name,
+    version,
+    auth,
+    project,
+    description,
+    tags,
+    codeNameParamsMapList,
+    propertyMgt,
+    files: fileList
+  } = data ?? {}
+  if (success) {
+    fileList.forEach((item: any) => {
+      item.fileName = item.name.substring(0, item.name.lastIndexOf('.'))
+    })
+    step.value = {
+      ...unref(step),
+      modelFile: {
+        fileList
+      },
+      infoEncoding: {
+        form: {
+          name,
+          version,
+          auth,
+          project,
+          description,
+          tags
+        },
+        codeNameParamsMapList
+      }
+    }
+    propertyMgrRef.value.table.dataGroup = propertyMgt
+  }
+}
+
+onMounted(() => {
+  handleGetDetailById()
+})
 </script>
 
 <style scoped lang="scss">

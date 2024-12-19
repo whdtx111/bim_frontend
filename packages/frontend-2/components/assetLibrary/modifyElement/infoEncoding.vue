@@ -161,8 +161,21 @@ const select = ref({
   auth: useDict().EbsAuthList,
   project: [],
   tags: [
-    { label: '标签1', value: '标签1' },
-    { label: '标签2', value: '标签2' }
+    { label: '建筑', value: '建筑' },
+    { label: '结构', value: '结构' },
+    { label: '电气', value: '电气' },
+    { label: '暖通', value: '暖通' },
+    { label: '给排水', value: '给排水' },
+    { label: '装饰', value: '装饰' },
+    { label: '场地', value: '场地' },
+    { label: '交通工具', value: '交通工具' },
+    { label: '路基构件', value: '路基构件' },
+    { label: '路面构件', value: '路面构件' },
+    { label: '桥梁构件', value: '桥梁构件' },
+    { label: '隧道构件', value: '隧道构件' },
+    { label: '混凝土构件', value: '混凝土构件' },
+    { label: '钢结构构件', value: '钢结构构件' },
+    { label: '木结构构件', value: '木结构构件' }
   ]
 })
 

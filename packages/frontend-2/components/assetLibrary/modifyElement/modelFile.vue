@@ -25,7 +25,7 @@
           <em>上传</em>
           或拖拽文件到此区域上传
         </div>
-        <span class="tips">支持Rvt、IFC等格式，可上传多个文件</span>
+        <span class="tips">支持Rvt、IFC、RFA等格式，可上传多个文件</span>
       </ElUpload>
     </section>
     <section class="uploaded text-center mt-3">
@@ -57,10 +57,10 @@
                   ></ElInput>
                 </template>
               </ElTableColumn>
-              <ElTableColumn label="软件" prop="software">
+              <ElTableColumn label="软件" prop="system">
                 <template #default="scope">
                   <ElSelect
-                    v-model="scope.row.software"
+                    v-model="scope.row.system"
                     placeholder="选择软件"
                     clearable
                     filterable
@@ -130,6 +130,9 @@ const emits = defineEmits(['success'])
 const props: any = defineProps({
   data: {
     type: Object
+  },
+  id: {
+    type: String
   }
 })
 const fetchService = new FetchService()
@@ -142,7 +145,8 @@ const upload: any = ref({
   loading: false,
   data: async () => {
     return {
-      modifyUser: activeUser.value.name
+      modifyUser: activeUser.value.name,
+      pid: props.id
     }
   }
 })

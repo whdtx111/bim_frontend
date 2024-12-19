@@ -69,6 +69,7 @@
       </div>
       <div class="table">
         <ElTable
+          ref="tableRef"
           :data="table.data"
           @selection-change="handleSelectionChange"
           max-height="460"
@@ -104,6 +105,15 @@ import { FetchService } from '~/lib/server/fetch/service'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { debounce, pickBy } from 'lodash-es'
 
+const props: any = defineProps({
+  data: {
+    type: Object,
+    default: () => {
+      return {}
+    }
+  }
+})
+
 const emits = defineEmits(['success'])
 const fetchService = new FetchService()
 
@@ -111,6 +121,7 @@ const appStore = useAppStore()
 
 const debounceSearch = debounce(() => handleGetPropertyList(), 300)
 
+const tableRef = ref()
 const dialog = ref({
   visible: false
 })
@@ -142,11 +153,20 @@ const select: any = ref({
   tag: []
 })
 
+const queryId = computed(() => {
+  return useRoute().query.id
+})
+
 const handleClose = () => {
   dialog.value = {
     ...unref(dialog),
     visible: false
   }
+  table.value = {
+    ...unref(table),
+    selection: []
+  }
+  tableRef.value.clearSelection()
 }
 const handleSelectionChange = (selection: any) => {
   table.value = {
@@ -157,10 +177,12 @@ const handleSelectionChange = (selection: any) => {
 
 const handleConfirm = async () => {
   const { selection } = unref(table)
+  const pid = queryId.value || props.data.infoEncoding.form.id
   const params = selection.map((item: any) => {
     return {
       name: item.name,
-      type: item.parameters
+      type: item.parameters,
+      pid
     }
   })
   const { success, data } = (await fetchService.post(
@@ -169,6 +191,7 @@ const handleConfirm = async () => {
   )) as any
   if (success) {
     ElMessage.success('添加成功')
+    debugger
     emits('success')
     handleClose()
   }
