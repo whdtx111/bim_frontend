@@ -372,7 +372,7 @@ const columns = ref([
             type="primary"
             link
             onClick={($event) => getDetail(rowData)}
-            v-bind-loading={rowData.loading}
+            loading={rowData.loading}
           >
             智能匹配描述
           </ElButton>

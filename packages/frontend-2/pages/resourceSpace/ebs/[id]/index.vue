@@ -245,7 +245,7 @@ const columns = ref([
   {
     title: '编码',
     key: 'ebsCode',
-    width: 300,
+    width: 500,
     cellRenderer: ({ rowData }: any) => {
       return editMode ? (
         <ElInput
@@ -263,7 +263,7 @@ const columns = ref([
   {
     title: '名称',
     key: 'ebsName',
-    width: 400,
+    width: 500,
     dataKey: 'ebsName',
     cellRenderer: ({ rowData }: any) => {
       return editMode ? (
@@ -348,7 +348,7 @@ const columns = ref([
             type="primary"
             link
             onClick={($event) => getDetail(rowData)}
-            v-bind-loading={rowData.loading}
+            loading={rowData.loading}
           >
             智能匹配描述
           </ElButton>
@@ -692,7 +692,7 @@ const bindTableEvent = () => {
 
 const loadTableData = async (isInit?: boolean) => {
   const rules = await getEbsRules(ebsId.value)
-
+  expandedRowKeys.value = rules.map((item) => item.id)
   const modifiedRules = listToTree(rules)
   tableData.value = modifiedRules
   nextTick(async () => {
