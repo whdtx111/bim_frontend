@@ -42,7 +42,7 @@
             <div class="file-status">已上传</div>
           </div>
           <div>
-            <ElTable :data="[item]" size="default" border>
+            <ElTable :data="[item]" size="default">
               <ElTableColumn type="index" label="编号" width="80" />
               <ElTableColumn label="名称" prop="name">
                 <template #header="{ column }">
