@@ -168,7 +168,7 @@ const handleGetFileList = async () => {
 const handleGetRequestParams = (id: string | undefined | null = unref(queryId)) => {
   const { modelFile, infoEncoding } = unref(step)
   const {
-    table: { dataGroup }
+    table: { data: dataGroup }
   } = propertyMgrRef.value
 
   modelFile.fileList.forEach((item: any) => {
@@ -260,7 +260,7 @@ const handleGetDetailById = async () => {
         codeNameParamsMapList
       }
     }
-    propertyMgrRef.value.table.dataGroup = propertyMgt
+    propertyMgrRef.value.table.data = propertyMgt
   }
 }
 

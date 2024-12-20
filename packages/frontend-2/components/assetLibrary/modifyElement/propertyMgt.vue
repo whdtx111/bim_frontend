@@ -11,19 +11,20 @@
       </ElTabs>
     </section>
     <section class="table">
-      <ElTable :data="table.dataGroup[tabs.active]">
+      <ElTable :data="table.data">
         <ElTableColumn label="编号" type="index" width="80" />
         <ElTableColumn
           :label="item.name"
-          :prop="item.name"
-          v-for="item in table.columnGroup[tabs.active]"
-          :key="item.name"
+          :prop="item.prop"
+          v-for="item in tableColumns[tabs.active]"
+          :key="item.prop"
+          :width="item.width || 'auto'"
         >
           <template #default="scope">
             <template v-if="tabs.active === BASE_INFO_GROUP">
               <template v-if="SELECT_FIELD.includes(item.name)">
                 <ElSelect
-                  v-model="scope.row[item.name]"
+                  v-model="scope.row[item.prop]"
                   :placeholder="`请选择${item.name}`"
                   clearable
                 >
@@ -37,18 +38,18 @@
               </template>
               <template v-else-if="INPUT_FIELD.includes(item.name)">
                 <ElInput
-                  v-model="scope.row[item.name]"
+                  v-model="scope.row[item.prop]"
                   :placeholder="`请输入${item.name}`"
                   clearable
                 ></ElInput>
               </template>
               <template v-else>
-                <span>{{ scope.row[item.name] }}</span>
+                <span>{{ scope.row[item.prop] }}</span>
               </template>
             </template>
             <template v-else>
               <ElInput
-                v-model="scope.row[item.name]"
+                v-model="scope.row[item.prop]"
                 :placeholder="`请输入${item.name}`"
                 clearable
               ></ElInput>
@@ -60,10 +61,7 @@
             <ElButton
               type="danger"
               link
-              :disabled="
-                tabs.active === BASE_INFO_GROUP &&
-                table.dataGroup[tabs.active].length === 1
-              "
+              :disabled="table.data.length === 1"
               @click="handleDelete(scope)"
             >
               删除
@@ -121,12 +119,40 @@ const tabs: any = ref({
 })
 
 const table: any = ref({
-  dataGroup: {},
+  data: [],
   columnGroup: {}
 })
 
 const select = ref({
   loi: useDict().loi
+})
+
+const tableColumns = computed(() => {
+  const { columnGroup } = unref(table)
+  const { active } = unref(tabs)
+  if (active) {
+    if (active !== BASE_INFO_GROUP) {
+      //给非基础属性 页签加入 属性变体列名
+      if (
+        columnGroup[active].every(
+          (groupColumns: any) => groupColumns.prop !== `${BASE_INFO_GROUP}_属性变体`
+        )
+      ) {
+        columnGroup[active].unshift({
+          name: `属性变体`,
+          prop: `${BASE_INFO_GROUP}_属性变体`,
+          type: active,
+          width: '160'
+        })
+      }
+    } else {
+      const propertyVarItem = columnGroup[active].find(
+        (item: any) => item.prop === `${BASE_INFO_GROUP}_属性变体`
+      )
+      propertyVarItem.width = '160'
+    }
+  }
+  return columnGroup
 })
 watch(
   () => tabs.value.data,
@@ -155,9 +181,9 @@ watch(
 )
 const propertyListRef = ref()
 
-const handleRenderTabTable = (data: any) => {
-  const { dataGroup } = unref(table)
-  const columnGroup: any = data?.reduce((acc: any, cur: any) => {
+const handleGetColumnGroupByData = (dataList: any) => {
+  return dataList?.reduce((acc: any, cur: any) => {
+    cur.prop = `${cur.type}_${cur.name}`
     if (cur.type in acc) {
       acc[cur.type].push(cur)
     } else {
@@ -165,30 +191,46 @@ const handleRenderTabTable = (data: any) => {
     }
     return acc
   }, {})
+}
 
-  const list = Object.keys(columnGroup).map((name: string) => {
-    if (!dataGroup.hasOwnProperty(name)) {
-      if (name === BASE_INFO_GROUP) {
-        const row = {
-          属性变体: '变体1',
-          创建时间: dayjs(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
-          构件名称: props.data.infoEncoding.form.name
-        }
-        columnGroup[name].map((columnItem: any) => {
-          if (!row.hasOwnProperty(columnItem.name)) {
-            row[columnItem.name] = ''
-          }
-        })
-        dataGroup[name] = [row]
-      } else {
-        dataGroup[name] = []
-      }
-    }
+const handleGetTabByColumnGroup = (columnGroup: any) => {
+  return Object.keys(columnGroup).map((name: string) => {
     return {
       name,
       label: name
     }
   })
+}
+
+const handleAddRowByColumnGroup = (columnGroup: any) => {
+  let row: any = {}
+  Object.keys(columnGroup).map((name: string) => {
+    if (name === BASE_INFO_GROUP) {
+      row = {
+        [`${name}_属性变体`]: '变体1',
+        [`${name}_创建时间`]: dayjs(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+        [`${name}_构件名称`]: props.data.infoEncoding.form.name
+      }
+    }
+    columnGroup[name].map((columnItem: any) => {
+      if (!row.hasOwnProperty(`${name}_${columnItem.name}`)) {
+        row[`${name}_${columnItem.name}`] = ''
+      }
+    })
+  })
+  return row
+}
+
+const handleRenderTabTable = (dataList: any) => {
+  const { data } = unref(table)
+  const columnGroup = handleGetColumnGroupByData(dataList)
+
+  const list = handleGetTabByColumnGroup(columnGroup)
+  if (!data.length) {
+    const row = handleAddRowByColumnGroup(columnGroup)
+    data.push(row)
+  }
+
   const active = tabs.value.active || head(list)?.name
   tabs.value = {
     ...unref(tabs),
@@ -201,28 +243,15 @@ const handleRenderTabTable = (data: any) => {
   }
 }
 const handleCreateProperty = () => {
-  const { active } = unref(tabs)
-  const { columnGroup, dataGroup } = unref(table)
-  let row = {}
-  if (active === BASE_INFO_GROUP) {
-    row = {
-      属性变体: '变体1',
-      创建时间: dayjs(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
-      构件名称: props.data.infoEncoding.form.name
-    }
-  }
-  columnGroup[active].map((columnItem: any) => {
-    if (!row.hasOwnProperty(columnItem.name)) {
-      row[columnItem.name] = ''
-    }
-  })
-  dataGroup[active].push(row)
+  const { data } = unref(table)
+  const columnGroup = handleGetColumnGroupByData(unref(tabs).data)
+  const row = handleAddRowByColumnGroup(columnGroup)
+  data.push(row)
 }
 
 const handleDelete = ({ $index }) => {
-  const { active } = unref(tabs)
-  const { dataGroup } = unref(table)
-  dataGroup[active].splice($index, 1)
+  const { data } = unref(table)
+  data.splice($index, 1)
 }
 
 const handlePropertyMgt = async () => {

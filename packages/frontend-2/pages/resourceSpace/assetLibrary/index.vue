@@ -292,8 +292,8 @@ const propertyList = computed(() => {
   const { elementCardList } = unref(form) as any
   return elementCardList
     .reduce((acc: any, cur: any) => {
-      const propertyList = cur.propertyMgt['基本信息']
-        .map((item: any) => item['属性变体'])
+      const propertyList = cur.propertyMgt
+        .map((item: any) => item['基本信息_属性变体'])
         ?.filter((item: string) => !acc.includes(item))
       acc = acc.concat([...new Set(propertyList)])
       return acc
