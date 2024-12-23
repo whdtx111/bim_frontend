@@ -39,7 +39,7 @@
             @click="() => (editMode = false)"
             size="default"
             icon="Edit"
-            v-if="!isSmartLink"
+            v-if="!isSmartLink && hasEditAuth"
           >
             取消编辑
           </ElButton>
@@ -49,7 +49,7 @@
             @click="() => (editMode = true)"
             size="default"
             icon="Edit"
-            v-if="!isSmartLink"
+            v-if="!isSmartLink && hasEditAuth"
           >
             编辑
           </ElButton>
@@ -95,7 +95,7 @@
               expand-column-key="ebsCode"
               :data="tableData"
               :width="width"
-              :height="height - 30"
+              :height="height"
               :row-class="rowClass"
               row-key="id"
               :rowEventHandlers="{ onClick: handleCurrentChange }"
@@ -236,129 +236,183 @@ const copyRows = ref<rule>({ children: [] })
 const route = useRoute()
 const router = useRouter()
 let currentRow = ref()
-const editMode = ref<boolean>(false)
+const editMode = ref<boolean>(true)
 const tableData = ref<Array<rule>>([])
 const ebsId = computed(() => route.params.id as string)
 const expandedRowKeys = ref<string[]>([])
-
-const columns = ref([
-  {
-    title: '编码',
-    key: 'ebsCode',
-    width: 500,
-    cellRenderer: ({ rowData }: any) => {
-      return editMode ? (
-        <ElInput
-          v-model={[rowData.ebsCode, ['lazy']]}
-          size="default"
-          style="width: 180px"
-          maxlength="30"
-          onBlur={($e) => publishOrUpdateRow(rowData)}
-        ></ElInput>
-      ) : (
-        <span>{rowData.ebsCode}</span>
-      )
-    }
-  },
-  {
-    title: '名称',
-    key: 'ebsName',
-    width: 500,
-    dataKey: 'ebsName',
-    cellRenderer: ({ rowData }: any) => {
-      return editMode ? (
-        <ElInput
-          v-model={rowData.ebsName}
-          size="default"
-          style="width: 180px"
-          maxlength="30"
-          onBlur={($e) => publishOrUpdateRow(rowData)}
-        ></ElInput>
-      ) : (
-        <span>{rowData.ebsName}</span>
-      )
-    }
-  },
-  {
-    title: '层级',
-    key: 'ebsLv',
-    width: 150,
-    dataKey: 'ebsLv',
-    cellRenderer: ({ rowData }: any) => {
-      return <span>{rowData.ebsLv}</span>
-    }
-  },
-  {
-    title: '描述',
-    key: 'detail',
-    width: 400,
-    dataKey: 'detail',
-    cellRenderer: ({ rowData }: any) => {
-      return editMode ? (
-        <ElInput
-          v-model={rowData.detail}
-          size="default"
-          style="width: 180px"
-          maxlength="30"
-          onBlur={($e) => publishOrUpdateRow(rowData)}
-        ></ElInput>
-      ) : (
-        <span>{rowData.detail}</span>
-      )
-    }
-  },
-  {
-    title: '状态',
-    key: 'ebsStatus',
-    width: 150,
-    dataKey: 'ebsStatus',
-    cellRenderer: ({ rowData }: any) => {
-      return (
-        <ElTag type={rowData.ebsStatus === 1 ? 'primary' : 'info'}>
-          {rowData.ebsStatus === '1' ? '已发布' : '未发布'}
-        </ElTag>
-      )
-    }
-  },
-  {
-    title: '操作',
-    width: 200,
-    key: 'operations',
-    cellRenderer: ({ rowData }: any) => {
-      return editMode ? (
-        <>
-          <ElPopconfirm
-            width={220}
-            confirm-button-text="确认"
-            cancel-button-text="取消"
-            icon={<InfoFilled />}
-            icon-color="#626AEF"
-            title="是否确认删除？"
-            onConfirm={($event) => deleteRule(rowData)}
-          >
-            {{
-              reference: () => (
-                <ElButton type="danger" link>
-                  删除
+const columns = computed(() => {
+  return editMode.value
+    ? [
+        {
+          title: '编码',
+          key: 'ebsCode',
+          width: 500,
+          cellRenderer: ({ rowData }: any) => {
+            return (
+              <ElInput
+                v-model={[rowData.ebsCode, ['lazy']]}
+                size="default"
+                style="width: 180px"
+                maxlength="30"
+                onBlur={($e) => publishOrUpdateRow(rowData)}
+              ></ElInput>
+            )
+          }
+        },
+        {
+          title: '名称',
+          key: 'ebsName',
+          width: 500,
+          dataKey: 'ebsName',
+          cellRenderer: ({ rowData }: any) => {
+            return (
+              <ElInput
+                v-model={rowData.ebsName}
+                size="default"
+                style="width: 180px"
+                maxlength="30"
+                onBlur={($e) => publishOrUpdateRow(rowData)}
+              ></ElInput>
+            )
+          }
+        },
+        {
+          title: '层级',
+          key: 'ebsLv',
+          width: 150,
+          dataKey: 'ebsLv',
+          cellRenderer: ({ rowData }: any) => {
+            return <span>{rowData.ebsLv}</span>
+          }
+        },
+        {
+          title: '描述',
+          key: 'detail',
+          width: 400,
+          dataKey: 'detail',
+          cellRenderer: ({ rowData }: any) => {
+            return (
+              <ElInput
+                v-model={rowData.detail}
+                size="default"
+                style="width: 180px"
+                maxlength="30"
+                onBlur={($e) => publishOrUpdateRow(rowData)}
+              ></ElInput>
+            )
+          }
+        },
+        {
+          title: '状态',
+          key: 'ebsStatus',
+          width: 150,
+          dataKey: 'ebsStatus',
+          cellRenderer: ({ rowData }: any) => {
+            return (
+              <ElTag type={rowData.ebsStatus === 1 ? 'primary' : 'info'}>
+                {rowData.ebsStatus === '1' ? '已发布' : '未发布'}
+              </ElTag>
+            )
+          }
+        },
+        {
+          title: '操作',
+          width: 200,
+          key: 'operations',
+          cellRenderer: ({ rowData }: any) => {
+            return (
+              <>
+                <ElPopconfirm
+                  width={220}
+                  confirm-button-text="确认"
+                  cancel-button-text="取消"
+                  icon={<InfoFilled />}
+                  icon-color="#626AEF"
+                  title="是否确认删除？"
+                  onConfirm={($event) => deleteRule(rowData)}
+                >
+                  {{
+                    reference: () => (
+                      <ElButton type="danger" link>
+                        删除
+                      </ElButton>
+                    )
+                  }}
+                </ElPopconfirm>
+                <ElButton
+                  type="primary"
+                  link
+                  onClick={($event) => getDetail(rowData)}
+                  loading={rowData.loading}
+                >
+                  智能匹配描述
                 </ElButton>
-              )
-            }}
-          </ElPopconfirm>
-          <ElButton
-            type="primary"
-            link
-            onClick={($event) => getDetail(rowData)}
-            loading={rowData.loading}
-          >
-            智能匹配描述
-          </ElButton>
-        </>
-      ) : (
-        <></>
-      )
-    }
-  }
-])
+              </>
+            )
+          }
+        }
+      ]
+    : [
+        {
+          title: '编码',
+          key: 'ebsCode',
+          width: 500,
+          cellRenderer: ({ rowData }: any) => {
+            return <span>{rowData.ebsCode}</span>
+          }
+        },
+        {
+          title: '名称',
+          key: 'ebsName',
+          width: 500,
+          dataKey: 'ebsName',
+          cellRenderer: ({ rowData }: any) => {
+            return <span>{rowData.ebsName}</span>
+          }
+        },
+        {
+          title: '层级',
+          key: 'ebsLv',
+          width: 150,
+          dataKey: 'ebsLv',
+          cellRenderer: ({ rowData }: any) => {
+            return <span>{rowData.ebsLv}</span>
+          }
+        },
+        {
+          title: '描述',
+          key: 'detail',
+          width: 400,
+          dataKey: 'detail',
+          cellRenderer: ({ rowData }: any) => {
+            return <span>{rowData.detail}</span>
+          }
+        },
+        {
+          title: '状态',
+          key: 'ebsStatus',
+          width: 150,
+          dataKey: 'ebsStatus',
+          cellRenderer: ({ rowData }: any) => {
+            return (
+              <ElTag type={rowData.ebsStatus === 1 ? 'primary' : 'info'}>
+                {rowData.ebsStatus === '1' ? '已发布' : '未发布'}
+              </ElTag>
+            )
+          }
+        },
+        {
+          title: '操作',
+          width: 200,
+          key: 'operations',
+          cellRenderer: ({ rowData }: any) => {
+            return <div></div>
+          }
+        }
+      ]
+})
+
+const hasEditAuth = ref<boolean>(false)
 
 const ebsItem = reactive<EbsItem>({
   ebsName: '',
@@ -413,7 +467,9 @@ const editEbsItem = () => {
 const handleCurrentChange = (params) => {
   const { rowData } = params
   setTimeout(() => {
-    currentRow.value = rowData
+    if (rowData.ebsName && rowData.ebsCode && rowData.id) {
+      currentRow.value = rowData
+    }
   })
 }
 
@@ -663,8 +719,8 @@ const checkDuplicate = (val: string) => {
   }
 }
 onMounted(async () => {
-  const { isEdit } = route.query
-  editMode.value = isEdit === 'true'
+  // const { isEdit } = route.query
+  // editMode.value = isEdit === 'true'
   if (ebsId.value) {
     const res = (await getEbsDetail(ebsId.value)) as EbsItem
     const { auth, ebsCode, ebsName, ebsStatus, source, type, modifyUser } = res
@@ -676,6 +732,8 @@ onMounted(async () => {
     ebsItem.source = source || ebsItem.source
     ebsItem.type = EbsTypeList.find((typeItem) => typeItem.value === type)?.label || ''
     ebsItem.modifyUser = modifyUser || ebsItem.modifyUser
+    hasEditAuth.value = auth === 'all' || modifyUser === activeUser?.value?.name
+    editMode.value = hasEditAuth.value
     loadTableData(true)
     bindTableEvent()
   }

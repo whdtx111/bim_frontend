@@ -38,12 +38,22 @@
           <ElButton icon="Position" @click="publish" type="primary" size="default">
             发布
           </ElButton>
-          <ElButton @click="() => (editMode = false)" size="default" icon="Edit">
+          <ElButton
+            @click="() => (editMode = false)"
+            size="default"
+            icon="Edit"
+            v-if="hasEditAuth"
+          >
             取消编辑
           </ElButton>
         </div>
         <div class="operation" v-else="editMode">
-          <ElButton @click="() => (editMode = true)" size="default" icon="Edit">
+          <ElButton
+            @click="() => (editMode = true)"
+            size="default"
+            icon="Edit"
+            v-if="hasEditAuth"
+          >
             编辑
           </ElButton>
         </div>
@@ -88,7 +98,7 @@
               expand-column-key="wbsCode"
               :data="tableData"
               :width="width"
-              :height="height - 30"
+              :height="height"
               :row-class="rowClass"
               row-key="id"
               :rowEventHandlers="{ onClick: handleCurrentChange }"
@@ -264,125 +274,179 @@ function extractNumber(str: string) {
   }
   return '' // 如果没有数字，返回空字符串
 }
+const hasEditAuth = ref<boolean>(false)
 
-const columns = ref([
-  {
-    title: '编码',
-    key: 'wbsCode',
-    width: 300,
-    cellRenderer: ({ rowData }: any) => {
-      return editMode ? (
-        <ElInput
-          v-model={[rowData.wbsCode, ['lazy']]}
-          size="default"
-          style="width: 180px"
-          maxlength="30"
-          onBlur={($e) => publishOrUpdateRow(rowData)}
-        ></ElInput>
-      ) : (
-        <span>{rowData.wbsCode}</span>
-      )
-    }
-  },
-  {
-    title: '名称',
-    key: 'wbsName',
-    width: 400,
-    dataKey: 'wbsName',
-    cellRenderer: ({ rowData }: any) => {
-      return editMode ? (
-        <ElInput
-          v-model={rowData.wbsName}
-          size="default"
-          style="width: 180px"
-          maxlength="30"
-          onBlur={($e) => publishOrUpdateRow(rowData)}
-        ></ElInput>
-      ) : (
-        <span>{rowData.wbsName}</span>
-      )
-    }
-  },
-  {
-    title: '层级',
-    key: 'wbsLv',
-    width: 150,
-    dataKey: 'wbsLv',
-    cellRenderer: ({ rowData }: any) => {
-      return <span>{rowData.wbsLv}</span>
-    }
-  },
-  {
-    title: '描述',
-    key: 'detail',
-    width: 400,
-    dataKey: 'detail',
-    cellRenderer: ({ rowData }: any) => {
-      return editMode ? (
-        <ElInput
-          v-model={rowData.detail}
-          size="default"
-          style="width: 180px"
-          maxlength="30"
-          onBlur={($e) => publishOrUpdateRow(rowData)}
-        ></ElInput>
-      ) : (
-        <span>{rowData.detail}</span>
-      )
-    }
-  },
-  {
-    title: '状态',
-    key: 'ebsStatus',
-    width: 150,
-    dataKey: 'ebsStatus',
-    cellRenderer: ({ rowData }: any) => {
-      return (
-        <ElTag type={rowData.wbsStatus === 1 ? 'primary' : 'info'}>
-          {rowData.wbsStatus === '1' ? '已发布' : '未发布'}
-        </ElTag>
-      )
-    }
-  },
-  {
-    title: '操作',
-    width: 200,
-    key: 'operations',
-    cellRenderer: ({ rowData }: any) => {
-      return editMode ? (
-        <>
-          <ElPopconfirm
-            width={220}
-            confirm-button-text="确认"
-            cancel-button-text="取消"
-            icon={<InfoFilled />}
-            icon-color="#626AEF"
-            title="是否确认删除？"
-            onConfirm={($event) => deleteRule(rowData)}
-          >
-            {{
-              reference: () => (
-                <ElButton type="danger" link>
-                  删除
+const columns = computed(() => {
+  return editMode.value
+    ? [
+        {
+          title: '编码',
+          key: 'wbsCode',
+          width: 500,
+          cellRenderer: ({ rowData }: any) => {
+            return (
+              <ElInput
+                v-model={[rowData.wbsCode, ['lazy']]}
+                size="default"
+                style="width: 180px"
+                maxlength="30"
+                onBlur={($e) => publishOrUpdateRow(rowData)}
+              ></ElInput>
+            )
+          }
+        },
+        {
+          title: '名称',
+          key: 'wbsName',
+          width: 500,
+          dataKey: 'wbsName',
+          cellRenderer: ({ rowData }: any) => {
+            return (
+              <ElInput
+                v-model={rowData.wbsName}
+                size="default"
+                style="width: 180px"
+                maxlength="30"
+                onBlur={($e) => publishOrUpdateRow(rowData)}
+              ></ElInput>
+            )
+          }
+        },
+        {
+          title: '层级',
+          key: 'wbsLv',
+          width: 150,
+          dataKey: 'wbsLv',
+          cellRenderer: ({ rowData }: any) => {
+            return <span>{rowData.wbsLv}</span>
+          }
+        },
+        {
+          title: '描述',
+          key: 'detail',
+          width: 400,
+          dataKey: 'detail',
+          cellRenderer: ({ rowData }: any) => {
+            return (
+              <ElInput
+                v-model={rowData.detail}
+                size="default"
+                style="width: 180px"
+                maxlength="30"
+                onBlur={($e) => publishOrUpdateRow(rowData)}
+              ></ElInput>
+            )
+          }
+        },
+        {
+          title: '状态',
+          key: 'wbsStatus',
+          width: 150,
+          dataKey: 'wbsStatus',
+          cellRenderer: ({ rowData }: any) => {
+            return (
+              <ElTag type={rowData.wbsStatus === 1 ? 'primary' : 'info'}>
+                {rowData.wbsStatus === '1' ? '已发布' : '未发布'}
+              </ElTag>
+            )
+          }
+        },
+        {
+          title: '操作',
+          width: 200,
+          key: 'operations',
+          cellRenderer: ({ rowData }: any) => {
+            return (
+              <>
+                <ElPopconfirm
+                  width={220}
+                  confirm-button-text="确认"
+                  cancel-button-text="取消"
+                  icon={<InfoFilled />}
+                  icon-color="#626AEF"
+                  title="是否确认删除？"
+                  onConfirm={($event) => deleteRule(rowData)}
+                >
+                  {{
+                    reference: () => (
+                      <ElButton type="danger" link>
+                        删除
+                      </ElButton>
+                    )
+                  }}
+                </ElPopconfirm>
+                <ElButton
+                  type="primary"
+                  link
+                  onClick={($event) => getDetail(rowData)}
+                  loading={rowData.loading}
+                >
+                  智能匹配描述
                 </ElButton>
-              )
-            }}
-          </ElPopconfirm>
-          <ElButton
-            type="primary"
-            link
-            onClick={($event) => getDetail(rowData)}
-            loading={rowData.loading}
-          >
-            智能匹配描述
-          </ElButton>
-        </>
-      ) : (
-        <></>
-      )
-    }
-  }
-])
+              </>
+            )
+          }
+        }
+      ]
+    : [
+        {
+          title: '编码',
+          key: 'wbsCode',
+          width: 500,
+          cellRenderer: ({ rowData }: any) => {
+            return <span>{rowData.wbsCode}</span>
+          }
+        },
+        {
+          title: '名称',
+          key: 'wbsName',
+          width: 500,
+          dataKey: 'wbsName',
+          cellRenderer: ({ rowData }: any) => {
+            return <span>{rowData.wbsName}</span>
+          }
+        },
+        {
+          title: '层级',
+          key: 'wbsLv',
+          width: 150,
+          dataKey: 'wbsLv',
+          cellRenderer: ({ rowData }: any) => {
+            return <span>{rowData.wbsLv}</span>
+          }
+        },
+        {
+          title: '描述',
+          key: 'detail',
+          width: 400,
+          dataKey: 'detail',
+          cellRenderer: ({ rowData }: any) => {
+            return <span>{rowData.detail}</span>
+          }
+        },
+        {
+          title: '状态',
+          key: 'wbsStatus',
+          width: 150,
+          dataKey: 'wbsStatus',
+          cellRenderer: ({ rowData }: any) => {
+            return (
+              <ElTag type={rowData.wbsStatus === 1 ? 'primary' : 'info'}>
+                {rowData.wbsStatus === '1' ? '已发布' : '未发布'}
+              </ElTag>
+            )
+          }
+        },
+        {
+          title: '操作',
+          width: 200,
+          key: 'operations',
+          cellRenderer: ({ rowData }: any) => {
+            return <template></template>
+          }
+        }
+      ]
+})
 
 const formatString = (m: number, n: string) => {
   // 将m转为字符串
@@ -768,8 +832,8 @@ const checkDuplicate = (val: string) => {
   }
 }
 onMounted(async () => {
-  const { isEdit } = route.query
-  editMode.value = isEdit === 'true'
+  // const { isEdit } = route.query
+  // editMode.value = isEdit === 'true'
   if (wbsId.value) {
     const res = (await getWbsDetail(wbsId.value)) as WbsItem
     wbsDetail.value = res
@@ -781,6 +845,8 @@ onMounted(async () => {
     wbsItem.source = source || wbsItem.source
     wbsItem.type = EbsTypeList.find((typeItem) => typeItem.value === type)?.label || ''
     wbsItem.modifyUser = modifyUser || wbsItem.modifyUser
+    hasEditAuth.value = auth === 'all' || modifyUser === activeUser?.value?.name
+    editMode.value = hasEditAuth.value
     loadTableData(true)
     bindTableEvent()
   }
@@ -789,6 +855,8 @@ onMounted(async () => {
 const loadTableData = async (isInit?: boolean) => {
   const rules = await getWbsRules(wbsId.value)
   const modifiedRules = listToTree(rules)
+  expandedRowKeys.value = rules.map((item) => item.id)
+
   tableData.value = modifiedRules
   nextTick(async () => {
     if (rules.length === 0 && isInit && editMode) {

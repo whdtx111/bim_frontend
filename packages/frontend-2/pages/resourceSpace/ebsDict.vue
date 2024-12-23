@@ -68,15 +68,21 @@ const handleClick = () => {}
   width: 100%;
   height: 100%;
   // overflow-y: auto;
-  padding: 12px;
+  padding: 8px 12px 12px 12px;
 
   .header {
     height: 40px;
 
     .title {
-      font-size: 20px;
+      font-size: 24px;
       margin-right: 8px;
       font-weight: 600;
+    }
+
+    :deep() {
+      .el-tabs__nav-scroll {
+        padding-left: 0 !important;
+      }
     }
   }
 

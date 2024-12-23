@@ -1,7 +1,7 @@
 <template>
   <div>
-    <div class="page-mainData px-5">
-      <div class="flex flex-row justify-between my-5">
+    <div class="page-mainData">
+      <div class="flex flex-row justify-between" style="margin: 12px 0">
         <h2>数据资源</h2>
         <el-input
           v-model="search"
@@ -559,6 +559,7 @@ const handleClick = (scope: any) => {
 
 <style scoped lang="scss">
 .page-mainData {
+  padding-left: 12px;
   h2 {
     font-size: 24px;
     font-weight: 700;
@@ -580,7 +581,7 @@ const handleClick = (scope: any) => {
     height: 300px;
   }
   &-privite {
-    height: calc(100vh - 470px);
+    height: calc(100vh - 450px);
   }
   .page-mainData-tabs {
     height: calc(100% - 24px);
