@@ -698,7 +698,9 @@ const mapping = () => {
 const handleCurrentChange = (params) => {
   const { rowData } = params
   setTimeout(() => {
-    currentRow.value = rowData
+    if (rowData.wbsName && rowData.wbsCode && rowData.id) {
+      currentRow.value = rowData
+    }
   })
 }
 
