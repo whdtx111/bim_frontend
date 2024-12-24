@@ -135,7 +135,7 @@ export class Excel {
 }
 
 // 导出Excel
-export const exportExcel = async (columns: any, data: any, mergeProps: any) => {
+export const exportExcel = async (columns: any, data: any, mergeProps: any = []) => {
   // 创建工作簿
   const workbook = new ExcelJS.Workbook()
   // 添加工作表

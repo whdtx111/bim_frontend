@@ -578,8 +578,8 @@ const exportTableData = async () => {
     { header: 'Revit参数组', key: 'revitParameters' },
     { header: '类别映射', key: 'group' }
   ]
-  const file = await exportExcel(columns, treeToList(tableData.value))
-  const url = URL.createObjectURL(file)
+  const blob = await exportExcel(columns, treeToList(tableData.value))
+  const url = URL.createObjectURL(new Blob([blob]))
   const aLink = document.createElement('a')
   aLink.setAttribute('download', '用户属性' + '.xlsx')
   aLink.setAttribute('href', url)

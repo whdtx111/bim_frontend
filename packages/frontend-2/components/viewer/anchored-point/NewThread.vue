@@ -168,13 +168,9 @@ const upLoadScreenShot = (id: string) => {
     body: formData
   }).then((res: any) => {
     if (res.ok === true) {
-      ElMessage({
-        type: 'success',
-        message: '快照保存成功'
-      })
     } else {
       ElMessage({
-        message: res.msg || '快照保存失败',
+        message: res.msg || '评论保存失败',
         type: 'warning'
       })
     }

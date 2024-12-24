@@ -895,7 +895,8 @@ const exportRules = async () => {
     { header: '描述', key: 'detail' }
   ]
   const file = await exportExcel(columns, treeToList(tableData.value))
-  const url = URL.createObjectURL(file)
+  const url = URL.createObjectURL(new Blob([file]))
+
   const aLink = document.createElement('a')
   aLink.setAttribute('download', wbsItem.wbsName + '.xlsx')
   aLink.setAttribute('href', url)
@@ -1004,7 +1005,8 @@ const batchAddChildrenItem = (formData) => {
   const { count, step } = formData
   const defaultCode = formData.code
   const endCodeNum = extractNumber(defaultCode)
-  const preFix = endCodeNum.length ? defaultCode.split(endCodeNum)[0] : defaultCode
+  const len = endCodeNum.length
+  const preFix = len ? defaultCode.slice(0, defaultCode.length - len) : defaultCode
   if (!currentRow.value.children) {
     currentRow.value.children = []
   }
@@ -1030,7 +1032,8 @@ const batchAddItem = (formData) => {
   if (currentRow.value?.id) {
     const code = currentRow.value.wbsCode
     const endCodeNum = extractNumber(code)
-    const preFix = endCodeNum.length ? code.split(endCodeNum)[0] : code
+    const len = endCodeNum.length
+    const preFix = len ? code.slice(0, code.length - len) : code
     const targetNode = findParentNode(tableData.value, currentRow.value)
     for (let i = 0; i < count; i++) {
       const countStr = endCodeNum.length

@@ -189,6 +189,7 @@ const openBatchCreateForm = () => {
 }
 
 const closeBatchCreateForm = () => {
+  onClickOutside2()
   batchCreateFormVis.value = false
   resetBatchCreateFormData()
 }
@@ -205,10 +206,10 @@ const submitBatchCreateForm = () => {
   closeBatchCreateForm()
 }
 const onClickOutside = () => {
-  unref(batchFormPopRef).popperRef?.delayHide?.()
+  unref(batchFormPopRef)?.hide()
 }
 const onClickOutside2 = () => {
-  unref(batchCreateFormPopRef).popperRef?.delayHide?.()
+  unref(batchCreateFormPopRef)?.hide()
 }
 interface BatchCreateChildrenForm {
   code: string
@@ -228,6 +229,7 @@ const openBatchCreateChildrenForm = () => {
 }
 
 const closeBatchCreateChildrenForm = () => {
+  onClickOutside()
   batchCreateChildrenFormVis.value = false
   resetBatchCreateChildrenFormData()
 }

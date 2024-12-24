@@ -333,7 +333,7 @@ const columns = computed(() => {
                 >
                   {{
                     reference: () => (
-                      <ElButton type="danger" link>
+                      <ElButton type="danger" link disabled={rowData.ebsLv === '0'}>
                         删除
                       </ElButton>
                     )
@@ -449,7 +449,7 @@ const exportRules = async () => {
     { header: '描述', key: 'detail' }
   ]
   const file = await exportExcel(columns, treeToList(tableData.value))
-  const url = URL.createObjectURL(file)
+  const url = URL.createObjectURL(new Blob([file]))
   const aLink = document.createElement('a')
   aLink.setAttribute('download', ebsItem.ebsName + '.xlsx')
   aLink.setAttribute('href', url)
@@ -733,6 +733,7 @@ onMounted(async () => {
     ebsItem.type = EbsTypeList.find((typeItem) => typeItem.value === type)?.label || ''
     ebsItem.modifyUser = modifyUser || ebsItem.modifyUser
     hasEditAuth.value = auth === 'all' || modifyUser === activeUser?.value?.name
+    debugger
     editMode.value = hasEditAuth.value
     loadTableData(true)
     bindTableEvent()
@@ -781,7 +782,12 @@ const deleteRule = async (row: rule) => {
   const ids = treeToList([row]).map((item: rule) => item.id)
   const res = await deleteEbsRuleById(ids)
   if (res) {
+    console.log(tableData.value, 'tableData.value')
+    console.log(row, 'row')
+    debugger
     const parentNode = findParentNode(tableData.value, row)
+    console.log(parentNode, 'parentNode')
+
     const index = parentNode.children.findIndex((item) => item.id === row.id)
     parentNode.children.splice(index, 1)
   }
@@ -877,7 +883,8 @@ const batchAddChildrenItem = (formData) => {
   const { count, step } = formData
   const defaultCode = formData.code
   const endCodeNum = extractNumber(defaultCode)
-  const preFix = endCodeNum.length ? defaultCode.split(endCodeNum)[0] : defaultCode
+  const len = endCodeNum.length
+  const preFix = len ? defaultCode.slice(0, defaultCode.length - len) : defaultCode
   if (!currentRow.value.children) {
     currentRow.value.children = []
   }
@@ -903,7 +910,8 @@ const batchAddItem = (formData) => {
   if (currentRow.value?.id) {
     const code = currentRow.value.ebsCode
     const endCodeNum = extractNumber(code)
-    const preFix = endCodeNum.length ? code.split(endCodeNum)[0] : code
+    const len = endCodeNum.length
+    const preFix = len ? code.slice(0, code.length - len) : code
     const targetNode = findParentNode(tableData.value, currentRow.value)
     for (let i = 0; i < count; i++) {
       const countStr = endCodeNum.length

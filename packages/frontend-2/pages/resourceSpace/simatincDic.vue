@@ -32,8 +32,8 @@
         </div>
         <div class="right">
           <ElInput
-            placeholder="搜索字典名称或编码"
-            v-model="filterParams.name"
+            placeholder="搜索字典编码"
+            v-model="filterParams.code"
             style="width: 200px"
             size="default"
           >
