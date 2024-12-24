@@ -70,7 +70,11 @@ import { ElIcon, ElPageHeader } from 'element-plus'
 import { FetchService } from '~/lib/server/fetch/service'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { cloneDeep } from 'lodash-es'
+import { createModelMutation } from '~/lib/projects/graphql/mutations'
+import { convertThrowIntoFetchResult } from '~/lib/common/helpers/graphql'
+import { useApolloClient } from '@vue/apollo-composable'
 
+const apollo = useApolloClient().client
 const { activeUser } = useActiveUser()
 
 const stepData: any = {
@@ -126,7 +130,7 @@ const handleNext = async () => {
     }
   }
   if (active === 1) {
-    if (!modelFileRef.value.handleValidateTableFileName()) {
+    if (!modelFileRef.value.handleValidateTableFile()) {
       return false
     }
   }
@@ -165,6 +169,21 @@ const handleGetFileList = async () => {
   }
 }
 
+const handleTableDataGroupValid = (data: any) => {
+  if (data.length && data.some((item: any) => !item['基本信息_属性变体'])) {
+    ElMessage.warning('属性变体不能为空')
+    return false
+  }
+  if (
+    data.length &&
+    [...new Set(data.map((item: any) => item['基本信息_LOI']))].length !== data.length
+  ) {
+    ElMessage.warning('基本信息列表loi级别不能相同')
+    return false
+  }
+  return true
+}
+
 const handleGetRequestParams = (id: string | undefined | null = unref(queryId)) => {
   const { modelFile, infoEncoding } = unref(step)
   const {
@@ -199,8 +218,55 @@ const handleCreateElement = async () => {
   }
 }
 
+const getBranchIdByName = async (name: string, projectId: string) => {
+  const { data, errors } = await apollo
+    .mutate({
+      mutation: createModelMutation,
+      variables: {
+        input: {
+          name,
+          projectId
+        }
+      },
+      update: (_cache, { data }) => {
+        if (!data?.modelMutations?.create?.id) return
+      }
+    })
+    .catch(convertThrowIntoFetchResult)
+  debugger
+  return data?.modelMutations?.create
+}
+const handleGetFileBranchId = async () => {
+  const {
+    infoEncoding: {
+      form: { project }
+    },
+    modelFile: { fileList }
+  } = unref(step)
+  const fileBranchList = []
+  for (const streamId of project) {
+    for (const fileElement of fileList) {
+      const name = fileElement.id + '_' + fileElement.lod
+      const result: any = await getBranchIdByName(name, streamId)
+      fileBranchList.push({
+        fileId: fileElement.id,
+        streamId,
+        branchId: result?.id
+      })
+      debugger
+    }
+  }
+
+  debugger
+}
+
 const handlePublish = async () => {
   const params = handleGetRequestParams()
+  if (!handleTableDataGroupValid(params.propertyMgt)) {
+    return false
+  }
+  //给文件加入branchId
+  await handleGetFileBranchId()
   const { success, msg } = (await fetchService.post(
     '/sp/elementLibrary/updateLibrary.do',
     params

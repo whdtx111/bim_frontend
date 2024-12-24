@@ -36,31 +36,7 @@ const emits = defineEmits(['opened', 'closed', 'opened-overlay'])
 const drawer: any = ref({
   visible: false,
   visibleType: '1',
-  row: {
-    tags: ['混凝土预制', '节段梁'],
-    propertySetting: '',
-    categoryCode: [
-      { id: '1', name: 'system' },
-      { id: '2', name: 'b30-roofing' }
-    ],
-    filterValue: '',
-    /*查看构件*/
-    filterTags: '',
-    elementCardList: [
-      {
-        id: 1,
-        previewImage: '',
-        title: '水泥搅拌桩-500mm桩-混凝...',
-        tags: ['混凝土预制', '节段梁', '123', '456']
-      }
-    ],
-    /* Lod */
-    codeSystem: 'Ss_20_05_65_41   现浇混凝土钻孔桩',
-    owner: '刘维佳',
-    description: '/',
-    lod: '300',
-    loi: '300'
-  }
+  row: {}
 })
 
 const handleClose = () => {

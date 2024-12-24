@@ -75,6 +75,10 @@
                 </template>
               </ElTableColumn>
               <ElTableColumn label="LOD" prop="lod">
+                <template #header="{ column }">
+                  <span>{{ column.label }}</span>
+                  <span class="text-red-500 pl-1">*</span>
+                </template>
                 <template #default="scope">
                   <ElSelect
                     v-model="scope.row.lod"
@@ -164,7 +168,8 @@ const icons: { [propName: string]: string } = {
   DOC: '#icon-file-doc',
   PPT: '#icon-file-ppt',
   Folder: '#icon-a-wenjianjia1',
-  Rvt: '#icon-file-rvt'
+  Rvt: '#icon-file-rvt',
+  Ifc: '#icon-file-ifc'
 }
 
 const getFileIcon = (suffix = '') => {
@@ -182,6 +187,8 @@ const getFileIcon = (suffix = '') => {
       return 'DWG'
     case 'pdf':
       return 'PDF'
+    case 'ifc':
+      return 'Ifc'
     case 'rvt':
     case 'rfa':
       return 'Rvt'
@@ -239,17 +246,28 @@ const handleDeleteFile = ({ row: { id } }) => {
   })
 }
 
-const handleValidateTableFileName = () => {
+const handleValidateTableFile = () => {
   const { fileList } = props.data
   if (fileList.length && fileList.some((item: any) => !item.fileName)) {
     ElMessage.warning('文件名称不能为空')
+    return false
+  }
+  if (fileList.length && fileList.some((item: any) => !item.lod)) {
+    ElMessage.warning('lod级别不能为空')
+    return false
+  }
+  if (
+    fileList.length &&
+    [...new Set(fileList.map((item: any) => item.lod))].length !== fileList.length
+  ) {
+    ElMessage.warning('文件列表lod级别不能相同')
     return false
   }
   return true
 }
 
 defineExpose({
-  handleValidateTableFileName
+  handleValidateTableFile
 })
 </script>
 

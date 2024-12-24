@@ -343,8 +343,14 @@ const select = ref({
   status: selectStatus
 })
 
-const handleRowClick = (row: any) => {
-  elementDetailRef?.value.handleOpen(row)
+const handleRowClick = async (row: any) => {
+  const { success, data } = (await fetchService.get(
+    '/sp/elementLibrary/getElementLibraryWithFiles.do',
+    { id: row.id }
+  )) as any
+  if (success) {
+    elementDetailRef?.value.handleOpen(data)
+  }
 }
 
 const handleAddElement = () => {

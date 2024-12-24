@@ -90,6 +90,13 @@ import dayjs from 'dayjs'
 
 import { FetchService } from '~/lib/server/fetch/service'
 import { useDict } from '~/lib/common/helpers/dict'
+import { createModelMutation } from '~/lib/projects/graphql/mutations'
+import {
+  convertThrowIntoFetchResult,
+  getFirstErrorMessage
+} from '~/lib/common/helpers/graphql'
+import { ToastNotificationType } from '@speckle/ui-components'
+import { useApolloClient } from '@vue/apollo-composable'
 
 const fetchService = new FetchService()
 
@@ -242,6 +249,7 @@ const handleRenderTabTable = (dataList: any) => {
     columnGroup
   }
 }
+
 const handleCreateProperty = () => {
   const { data } = unref(table)
   const columnGroup = handleGetColumnGroupByData(unref(tabs).data)

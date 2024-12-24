@@ -3,8 +3,16 @@
     <ElRow :gutter="16">
       <ElCol :span="7">
         <div class="wbs-tree-container">
-          <div class="card-title">WBS结构</div>
-          <TemplateComponentWbsTree @current-change="handleCurrentChange" />
+          <div class="card-title">
+            <span>WBS结构</span>
+            <span class="wbs-select-num">
+              {{ `已选择个${data.wbsCodeList?.length}个节点` }}
+            </span>
+          </div>
+          <TemplateComponentWbsTree
+            @current-change="handleCurrentChange"
+            @check-change="handleCheckChange"
+          />
         </div>
       </ElCol>
       <ElCol :span="17">
@@ -48,6 +56,7 @@ const data: any = ref({
   categoryList: [],
   loading: false,
   wbsCode: '',
+  wbsCodeList: [],
   branchId: '',
   tempId: '',
   active: ''
@@ -297,6 +306,12 @@ const handleConditionChange = (params: any) => {
   handleTabChange(active, rest)
 }
 
+const handleCheckChange = (params: any) => {
+  data.value = {
+    ...unref(data),
+    ...params
+  }
+}
 const handleCurrentChange = async (params: any, prevNode: any) => {
   data.value = {
     ...unref(data),
@@ -460,12 +475,17 @@ defineExpose({
   width: 100%;
 
   .card-title {
-    //styleName: regular/large;
-    font-family: Inter;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     font-size: 18px;
     font-weight: 400;
     line-height: 26px;
     color: rgba(0, 0, 0, 1);
+    .wbs-select-num {
+      font-size: 12px;
+      color: rgba(102, 112, 133, 1);
+    }
   }
 
   .wbs-tree-container {
