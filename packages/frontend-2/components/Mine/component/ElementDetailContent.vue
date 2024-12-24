@@ -1,7 +1,11 @@
 <template>
   <section class="preview px-4 mt-4">
     <div class="preview-left">
-      <ElImage src=""></ElImage>
+      <ElImage :src="row.previewImage" class="w-full h-full flex justify-center">
+        <template #error>
+          <img src="~~/assets/images/model-empty.png" alt="" class="h-[120px]" />
+        </template>
+      </ElImage>
     </div>
     <div class="preview-right">
       <div class="title">{{ previewTitle }}</div>
@@ -20,7 +24,13 @@
   <section class="form px-4 mt-4 flex flex-col mt-4 gap-3">
     <div class="flex items-center">
       <span class="w-[90px] inline-block">属性设置</span>
-      <ElSelect v-model="row.propertySetting" clearable size="default" class="flex-1">
+      <ElSelect
+        v-model="row.propertyList"
+        clearable
+        size="default"
+        class="flex-1"
+        @change="handlePropertyListChange"
+      >
         <ElOption
           v-for="{ value, label } in select.propertySetting"
           :key="value"
@@ -33,14 +43,14 @@
     <div class="flex items-center">
       <span class="w-[90px] inline-block">分类编码</span>
       <ElTag
-        v-for="item in row.categoryCode"
-        :key="item.id"
+        v-for="item in row.codeNameParamsMapList"
+        :key="item.name"
         effect="light"
         class="mr-2"
         size="large"
         closable
       >
-        {{ item.name }}
+        {{ item.param }}
       </ElTag>
     </div>
   </section>
@@ -73,27 +83,27 @@
         </div>
       </div>
       <div class="collapse-group px-4">
-        <ElCollapse v-model="collapse.active">
+        <ElCollapse v-model="collapse.active" :key="row.propertyList">
           <ElCollapseItem
-            v-for="{ name, title, data } in collapse.propertyList"
+            v-for="(values, name) in collapse.propertyList"
             :key="name"
-            :title="title"
+            :title="name"
             :name="name"
             class="mb-2"
           >
             <template #title>
-              <span class="title">{{ title }}</span>
+              <span class="title">{{ name }}</span>
             </template>
             <div
               class="flex collapse-group-content-item"
-              v-for="{ name, value } in data"
-              :key="name"
+              v-for="item in values"
+              :key="item.name"
             >
               <div class="!w-1/2 pr-3">
-                <span class="truncate pr-1">{{ name }}</span>
+                <span class="truncate pr-1">{{ item.name }}</span>
               </div>
               <div class="!w-1/2 pl-3">
-                <span class="truncate pl-1">{{ value }}</span>
+                <span class="truncate pl-1">{{ handleGetValue(name, item.name) }}</span>
               </div>
             </div>
           </ElCollapseItem>
@@ -151,7 +161,10 @@
 
 <script lang="ts" setup>
 import { Search } from '@element-plus/icons-vue'
-import { debounce } from 'lodash-es'
+import { debounce, groupBy } from 'lodash-es'
+import { FetchService } from '~/lib/server/fetch/service'
+
+const fetchService = new FetchService()
 
 const props = defineProps({
   row: {
@@ -161,6 +174,34 @@ const props = defineProps({
 })
 const emits = defineEmits(['view-element', 'view-lod'])
 const debounceSearch = debounce(() => handleDebounceSearch, 100)
+
+const baseGroup: any = [
+  { name: '属性变体', type: '基本信息' },
+  { name: '属性变体描述', type: '基本信息' },
+  { name: 'LOI', type: '基本信息' },
+  { name: '创建时间', type: '基本信息' },
+  { name: '构件名称', type: '基本信息' }
+]
+
+const previewTitle = computed(() => {
+  const { row } = unref(props)
+  return `${row.name}`
+})
+
+watch(
+  () => props.row.id,
+  (id: string) => {
+    if (id) {
+      nextTick(() => {
+        handleSetPropertySetting()
+        handleGetPropertyList(id)
+      })
+    }
+  },
+  {
+    immediate: true
+  }
+)
 
 const tabs = ref({
   active: 'propertyParameter',
@@ -176,43 +217,9 @@ const tabs = ref({
   ]
 })
 
-const collapse = ref({
+const collapse: any = ref({
   active: ['categoryCode'],
-  propertyList: [
-    {
-      name: 'categoryCode',
-      title: '分类编码',
-      data: [
-        { name: 'Element_code_Codigo_del_element', value: 'L1T1_214_11_60_GMO_0122' },
-        { name: 'Execution_unit-Unidad_de_ejecuci...', value: '106' },
-        { name: 'Location_code-Codigo_de_localiz...', value: '214' },
-        { name: 'Object_code-Codigo', value: '11_60_GMO' },
-        { name: 'Uniclass_Level_1-Nivel_1_Uniclass', value: 'Ss_20_10_75_65' }
-      ]
-    },
-    {
-      name: 'baseInfo',
-      title: '基本信息',
-      data: [
-        { name: 'Element_code_Codigo_del_element', value: 'L1T1_214_11_60_GMO_0122' },
-        { name: 'Execution_unit-Unidad_de_ejecuci...', value: '106' },
-        { name: 'Location_code-Codigo_de_localiz...', value: '214' },
-        { name: 'Object_code-Codigo', value: '11_60_GMO' },
-        { name: 'Uniclass_Level_1-Nivel_1_Uniclass', value: 'Ss_20_10_75_65' }
-      ]
-    },
-    {
-      name: 'productProperty',
-      title: '产品属性_技术规格',
-      data: [
-        { name: 'Element_code_Codigo_del_element', value: 'L1T1_214_11_60_GMO_0122' },
-        { name: 'Execution_unit-Unidad_de_ejecuci...', value: '106' },
-        { name: 'Location_code-Codigo_de_localiz...', value: '214' },
-        { name: 'Object_code-Codigo', value: '11_60_GMO' },
-        { name: 'Uniclass_Level_1-Nivel_1_Uniclass', value: 'Ss_20_10_75_65' }
-      ]
-    }
-  ],
+  propertyList: [],
   fileList: [
     {
       id: '1',
@@ -242,7 +249,8 @@ const icons: { [propName: string]: string } = {
   DOC: '#icon-file-doc',
   PPT: '#icon-file-ppt',
   Folder: '#icon-a-wenjianjia1',
-  Rvt: '#icon-file-rvt'
+  Rvt: '#icon-file-rvt',
+  Ifc: '#icon-file-ifc'
 }
 
 const getFileIcon = (suffix = '') => {
@@ -260,6 +268,8 @@ const getFileIcon = (suffix = '') => {
       return 'DWG'
     case 'pdf':
       return 'PDF'
+    case 'ifc':
+      return 'Ifc'
     case 'rvt':
     case 'rfa':
       return 'Rvt'
@@ -272,12 +282,7 @@ const getSuffixName = (name: string) =>
   getFileIcon(name.match(/(?<=\.)([^.]*?)$/g)?.[0] || '')
 
 const select: any = ref({
-  propertySetting: [{ value: '1', label: '属性1' }]
-})
-
-const previewTitle = computed(() => {
-  const { row } = unref(props)
-  return `${row.type}-${row.category}`
+  propertySetting: []
 })
 
 const handleDebounceSearch = async () => {}
@@ -287,6 +292,51 @@ const handleViewElement = () => {
 }
 const handleViewLod = () => {
   emits('view-lod')
+}
+
+const handleSetPropertySetting = () => {
+  const { propertyMgt } = unref(props.row) as any
+  const propertySetting = propertyMgt
+    .map((item: any) => item['基本信息_属性变体'])
+    .map((tag: string) => {
+      return {
+        label: tag,
+        value: tag
+      }
+    })
+  const [{ value }] = propertySetting
+  select.value = {
+    ...unref(select),
+    propertySetting
+  }
+  props.row.propertyList = value
+}
+
+const handlePropertyListChange = () => {}
+
+const handleGetValue = (type: string, name: string) => {
+  debugger
+  const { propertyMgt, propertyList } = unref(props.row)
+  const findItem = propertyMgt.find(
+    (item: any) => item['基本信息_属性变体'] === propertyList
+  )
+  return findItem[`${type}_${name}`]
+}
+const handleGetPropertyList = async (id: string) => {
+  const params = {
+    pid: id
+  }
+  const { success, data } = (await fetchService.get(
+    '/sp/elementLibrary/getProperties.do',
+    params
+  )) as any
+  if (success) {
+    const propertyList = groupBy([...baseGroup, ...data], 'type')
+    collapse.value = {
+      ...unref(collapse),
+      propertyList
+    }
+  }
 }
 </script>
 
