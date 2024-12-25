@@ -13,7 +13,7 @@
 
       <div class="buttons">
         <ElButton type="primary" size="default" @click="handleViewElement">
-          查看构件
+          替换构件
         </ElButton>
         <ElButton type="primary" size="default" @click="handleViewLod">
           查看LOD/LOI
@@ -23,7 +23,7 @@
   </section>
   <section class="form px-4 mt-4 flex flex-col mt-4 gap-3">
     <div class="flex items-center">
-      <span class="w-[90px] inline-block">属性设置</span>
+      <span class="w-[90px] inline-block flex-none">属性设置</span>
       <ElSelect
         v-model="row.propertyList"
         clearable
@@ -41,17 +41,18 @@
       </ElSelect>
     </div>
     <div class="flex items-center">
-      <span class="w-[90px] inline-block">分类编码</span>
-      <ElTag
-        v-for="item in row.codeNameParamsMapList"
-        :key="item.name"
-        effect="light"
-        class="mr-2"
-        size="large"
-        closable
-      >
-        {{ item.param }}
-      </ElTag>
+      <span class="w-[90px] inline-block flex-none">分类编码</span>
+      <span>
+        <ElTag
+          v-for="item in row.codeNameParamsMapList"
+          :key="item.name"
+          effect="light"
+          class="mr-2 mb-2"
+          size="large"
+        >
+          {{ item.param }}
+        </ElTag>
+      </span>
     </div>
   </section>
   <section class="tab mt-4">
@@ -71,10 +72,13 @@
           placeholder="搜索"
           clearable
           :prefix-icon="Search"
-          @input="debounceSearch"
+          @input="handleDebounceSearch"
         />
       </div>
-      <div class="flex px-4 my-3 collapse-column">
+      <div
+        class="flex px-4 my-3 collapse-column"
+        v-show="!isEmpty(collapse.propertyList)"
+      >
         <div class="!w-1/2 title">
           <span>属性名称</span>
         </div>
@@ -83,31 +87,42 @@
         </div>
       </div>
       <div class="collapse-group px-4">
-        <ElCollapse v-model="collapse.active" :key="row.propertyList">
-          <ElCollapseItem
-            v-for="(values, name) in collapse.propertyList"
-            :key="name"
-            :title="name"
-            :name="name"
-            class="mb-2"
-          >
-            <template #title>
-              <span class="title">{{ name }}</span>
-            </template>
-            <div
-              class="flex collapse-group-content-item"
-              v-for="item in values"
-              :key="item.name"
+        <template v-if="!isEmpty(collapse.propertyList)">
+          <ElCollapse v-model="collapse.active" :key="row.propertyList">
+            <ElCollapseItem
+              v-for="(values, name) in collapse.propertyList"
+              :key="name"
+              :title="name"
+              :name="name"
+              class="mb-2"
             >
-              <div class="!w-1/2 pr-3">
-                <span class="truncate pr-1">{{ item.name }}</span>
+              <template #title>
+                <span class="title">{{ name }}</span>
+              </template>
+              <div
+                class="flex collapse-group-content-item"
+                v-for="item in values"
+                :key="item.name"
+              >
+                <div class="!w-1/2 pr-3">
+                  <span class="truncate pr-1">{{ item.name }}</span>
+                </div>
+                <div class="!w-1/2 pl-3">
+                  <span class="truncate pl-1">
+                    {{ handleGetValue(name, item.name) }}
+                  </span>
+                </div>
               </div>
-              <div class="!w-1/2 pl-3">
-                <span class="truncate pl-1">{{ handleGetValue(name, item.name) }}</span>
-              </div>
-            </div>
-          </ElCollapseItem>
-        </ElCollapse>
+            </ElCollapseItem>
+          </ElCollapse>
+        </template>
+        <template v-else>
+          <ElEmpty>
+            <template #image>
+              <img src="~~/assets/images/template-empty.png" alt="" />
+            </template>
+          </ElEmpty>
+        </template>
       </div>
     </template>
     <template v-else-if="tabs.active === 'file'">
@@ -118,42 +133,55 @@
           placeholder="搜索"
           clearable
           :prefix-icon="Search"
-          @input="debounceSearch"
+          @input="handleDebounceSearch"
         />
       </div>
-      <div class="flex px-4 my-3 table-column">
-        <div class="!w-1/4 title">
+      <div class="flex px-4 my-3 table-column" v-if="collapse.fileList.length">
+        <div class="!w-1/2 title">
           <span>文件名</span>
         </div>
-        <div class="!w-1/4 title">
+        <div class="!w-1/5 title">
           <span>软件</span>
         </div>
-        <div class="!w-1/4 title">
-          <span>文件类型</span>
+        <div class="!w-1/6 title">
+          <span>LOD</span>
         </div>
-        <div class="!w-1/4 title">
+        <div class="title">
           <span>操作</span>
         </div>
       </div>
       <div class="column-group px-4">
-        <div class="column-group-item" v-for="item in collapse.fileList" :key="item.id">
-          <div class="!w-1/4 title flex items-center">
-            <svg class="icon pr-1" aria-hidden="true" style="font-size: 28px">
-              <use :xlink:href="icons[getSuffixName(item.fileName)]"></use>
-            </svg>
-            <span class="truncate" :title="item.fileName">{{ item.fileName }}</span>
+        <template v-if="collapse.fileList.length">
+          <div
+            class="column-group-item"
+            v-for="item in collapse.fileList"
+            :key="item.id"
+          >
+            <div class="!w-1/2 title flex items-center">
+              <svg class="icon pr-1" aria-hidden="true">
+                <use :xlink:href="icons[getSuffixName(item.name)]"></use>
+              </svg>
+              <span class="truncate" :title="item.fileName">{{ item.name }}</span>
+            </div>
+            <div class="!w-1/5 pl-3 title">
+              <span>{{ item.system }}</span>
+            </div>
+            <div class="!w-1/6 pl-3 title">
+              <span>{{ item.lod }}</span>
+            </div>
+            <div class="pl-3 title">
+              <!--            <ElButton type="text">查看</ElButton>-->
+              <ElButton type="text" @click="downloadFile(item)">下载</ElButton>
+            </div>
           </div>
-          <div class="!w-1/4 pl-3 title">
-            <span>{{ item.software }}</span>
-          </div>
-          <div class="!w-1/4 pl-3 title">
-            <span>{{ item.fileType }}</span>
-          </div>
-          <div class="!w-1/4 pl-3 title">
-            <ElButton type="text">查看</ElButton>
-            <ElButton type="text">下载</ElButton>
-          </div>
-        </div>
+        </template>
+        <template v-else>
+          <ElEmpty>
+            <template #image>
+              <img src="~~/assets/images/template-empty.png" alt="" />
+            </template>
+          </ElEmpty>
+        </template>
       </div>
     </template>
   </section>
@@ -161,7 +189,7 @@
 
 <script lang="ts" setup>
 import { Search } from '@element-plus/icons-vue'
-import { debounce, groupBy } from 'lodash-es'
+import { cloneDeep, debounce, groupBy, head, isEmpty, pickBy } from 'lodash-es'
 import { FetchService } from '~/lib/server/fetch/service'
 
 const fetchService = new FetchService()
@@ -173,7 +201,6 @@ const props = defineProps({
   }
 })
 const emits = defineEmits(['view-element', 'view-lod'])
-const debounceSearch = debounce(() => handleDebounceSearch, 100)
 
 const baseGroup: any = [
   { name: '属性变体', type: '基本信息' },
@@ -194,6 +221,7 @@ watch(
     if (id) {
       nextTick(() => {
         handleSetPropertySetting()
+        handleSetFileList()
         handleGetPropertyList(id)
       })
     }
@@ -218,28 +246,11 @@ const tabs = ref({
 })
 
 const collapse: any = ref({
-  active: ['categoryCode'],
-  propertyList: [],
-  fileList: [
-    {
-      id: '1',
-      fileName: '截断梁12345678.rfa',
-      software: 'Revit2020',
-      fileType: '3D模型'
-    },
-    {
-      id: '2',
-      fileName: '截断梁.rvt',
-      software: 'Revit2020',
-      fileType: '3D模型'
-    },
-    {
-      id: '3',
-      fileName: '截断梁.dwg',
-      software: 'Revit2020',
-      fileType: '图纸'
-    }
-  ]
+  active: ['基本信息'],
+  propertyList: {},
+  propertyListClone: {},
+  fileList: [],
+  fileListClone: []
 })
 
 const icons: { [propName: string]: string } = {
@@ -285,7 +296,29 @@ const select: any = ref({
   propertySetting: []
 })
 
-const handleDebounceSearch = async () => {}
+const handleDebounceSearch = async () => {
+  const { filterValue } = unref(props.row)
+  const { active } = unref(tabs)
+  const { propertyListClone, fileListClone } = unref(collapse)
+  if (active === 'file') {
+    collapse.value = {
+      ...unref(collapse),
+      fileList: cloneDeep(fileListClone).filter((item: any) =>
+        item.name.includes(filterValue)
+      )
+    }
+  }
+  if (active === 'propertyParameter') {
+    const propertyList = pickBy(cloneDeep(propertyListClone), (pickValues) => {
+      return pickValues.some((pickValue: any) => pickValue.name.includes(filterValue))
+    })
+    collapse.value = {
+      ...unref(collapse),
+      active: [head(Object.keys(propertyList))],
+      propertyList
+    }
+  }
+}
 
 const handleViewElement = () => {
   emits('view-element')
@@ -312,10 +345,22 @@ const handleSetPropertySetting = () => {
   props.row.propertyList = value
 }
 
+const handleSetFileList = () => {
+  const { files: fileList } = unref(props.row) as any
+  collapse.value = {
+    ...unref(collapse),
+    fileList,
+    fileListClone: cloneDeep(fileList)
+  }
+}
+
 const handlePropertyListChange = () => {}
 
+const downloadFile = (item) => {
+  location.href = item.fileUrl
+}
+
 const handleGetValue = (type: string, name: string) => {
-  debugger
   const { propertyMgt, propertyList } = unref(props.row)
   const findItem = propertyMgt.find(
     (item: any) => item['基本信息_属性变体'] === propertyList
@@ -334,7 +379,8 @@ const handleGetPropertyList = async (id: string) => {
     const propertyList = groupBy([...baseGroup, ...data], 'type')
     collapse.value = {
       ...unref(collapse),
-      propertyList
+      propertyList,
+      propertyListClone: cloneDeep(propertyList)
     }
   }
 }
@@ -430,6 +476,13 @@ const handleGetPropertyList = async (id: string) => {
         padding-left: 12px;
         height: 24px;
         line-height: 24px;
+        .icon {
+          font-size: 20px;
+          width: 20px;
+        }
+        .truncate {
+          width: calc(100% - 20px);
+        }
         .el-button--small {
           padding: 5px 0;
         }

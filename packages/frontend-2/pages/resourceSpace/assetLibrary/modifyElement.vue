@@ -233,7 +233,6 @@ const getBranchIdByName = async (name: string, projectId: string) => {
       }
     })
     .catch(convertThrowIntoFetchResult)
-  debugger
   return data?.modelMutations?.create
 }
 const handleGetFileBranchId = async () => {
@@ -266,7 +265,7 @@ const handlePublish = async () => {
     return false
   }
   //给文件加入branchId
-  await handleGetFileBranchId()
+  // await handleGetFileBranchId()
   const { success, msg } = (await fetchService.post(
     '/sp/elementLibrary/updateLibrary.do',
     params

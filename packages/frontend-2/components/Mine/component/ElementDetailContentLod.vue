@@ -10,11 +10,13 @@
     <section class="form-detail px-4">
       <div class="form-detail-item">
         <span class="label">编码系统</span>
-        <span class="value">{{ row.codeSystem }}</span>
+        <span class="value">
+          {{ row.codeNameParamsMapList.map((item) => item.param).join(',') }}
+        </span>
       </div>
       <div class="form-detail-item">
         <span class="label">交付负责人</span>
-        <span class="value">{{ row.owner }}</span>
+        <span class="value">{{ row.modifyUser }}</span>
       </div>
       <div class="form-detail-item">
         <span class="label">描述说明</span>
@@ -108,6 +110,7 @@ import { ElPageHeader } from 'element-plus'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { useDict } from '~/lib/common/helpers/dict'
 import LodLevel from '~/assets/images/lod-level.png'
+import { head } from 'lodash-es'
 const appStore = useAppStore()
 
 const props = defineProps({
@@ -252,6 +255,19 @@ const tab = ref({
 const handleToContent = () => {
   emits('to-content')
 }
+
+const handleSetDefault = () => {
+  const { lod, loi } = props.row
+  if (!lod) {
+    props.row.lod = head(unref(select).lod).value
+  }
+  if (!loi) {
+    props.row.loi = head(unref(select).loi).value
+  }
+}
+onMounted(() => {
+  handleSetDefault()
+})
 </script>
 
 <style scoped lang="scss">
@@ -281,6 +297,10 @@ const handleToContent = () => {
       align-items: center;
       gap: 20px;
       font-size: 14px;
+      .label {
+        width: 70px;
+        flex: none;
+      }
     }
     &-level {
       display: flex;
