@@ -6,7 +6,7 @@
         class="mt-3"
         ref="uploadRef"
         drag
-        accept=".rvt,.ifc,rfa,"
+        accept=".3dm,.ifc,.rfa,"
         action="/wbe/sp/elementLibrary/uploadFile.do"
         v-model:file-list="upload.uploadFileList"
         :data="upload.data"
@@ -25,7 +25,7 @@
           <em>上传</em>
           或拖拽文件到此区域上传
         </div>
-        <span class="tips">支持Rvt、IFC、RFA等格式，可上传多个文件</span>
+        <span class="tips">支持3DM、IFC、RFA等格式，可上传多个文件</span>
       </ElUpload>
     </section>
     <section class="uploaded text-center mt-3">

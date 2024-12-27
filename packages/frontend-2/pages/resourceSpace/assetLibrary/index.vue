@@ -407,8 +407,8 @@ const handleGetList = async () => {
     software,
     status
   }
-  const { success, data } = (await fetchService.get(
-    '/sp/elementLibrary/getLibrarys.do',
+  const { success, data } = (await fetchService.bodyPost(
+    '/sp/elementLibrary/filterElementLibraryList.do',
     params
   )) as any
 

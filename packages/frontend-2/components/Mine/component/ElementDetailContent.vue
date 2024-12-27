@@ -100,18 +100,24 @@
                 <span class="title">{{ name }}</span>
               </template>
               <div
-                class="flex collapse-group-content-item"
+                class="flex"
+                :class="{
+                  'collapse-group-content-item': !!handleGetValue(name, item.name)
+                }"
                 v-for="item in values"
                 :key="item.name"
               >
-                <div class="!w-1/2 pr-3">
-                  <span class="truncate pr-1">{{ item.name }}</span>
-                </div>
-                <div class="!w-1/2 pl-3">
-                  <span class="truncate pl-1">
-                    {{ handleGetValue(name, item.name) }}
-                  </span>
-                </div>
+                <!--                有值才展示属性-->
+                <template v-if="handleGetValue(name, item.name)">
+                  <div class="!w-1/2 pr-3">
+                    <span class="truncate pr-1">{{ item.name }}</span>
+                  </div>
+                  <div class="!w-1/2 pl-3">
+                    <span class="truncate pl-1">
+                      {{ handleGetValue(name, item.name) }}
+                    </span>
+                  </div>
+                </template>
               </div>
             </ElCollapseItem>
           </ElCollapse>
