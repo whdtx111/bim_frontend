@@ -117,9 +117,9 @@ const handleGetPropertyRelatedMulti = async ({ wbsCodes, tempId }: any) => {
     '/sp/library/getLinkList.do',
     params
   )) as any
-  if (success) {
+  if (success && result?.length) {
     const propertyRelated: any = []
-    result?.forEach((resultItem: any) => {
+    result.forEach((resultItem: any) => {
       const { librarys, parameters } = resultItem
       librarys.filter(Boolean).forEach((item: any) => {
         propertyRelated.push({
