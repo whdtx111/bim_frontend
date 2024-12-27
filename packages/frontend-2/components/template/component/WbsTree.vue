@@ -56,13 +56,12 @@ const handleGetWbsTree = async () => {
   }
 }
 const handleNodeCheck = (data, check) => {
-  debugger
   const {
     modelId: branchId,
     templateSelect: { id: tempId }
   } = appStore as any
   emits('check-change', {
-    wbsCodeList: check.checkedKeys,
+    wbsCodes: check.checkedKeys,
     branchId,
     tempId
   })

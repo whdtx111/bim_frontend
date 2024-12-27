@@ -6,7 +6,7 @@
           <div class="card-title">
             <span>WBS结构</span>
             <span class="wbs-select-num">
-              {{ `已选择个${data.wbsCodeList?.length}个节点` }}
+              {{ `已选择${data.wbsCodes?.length}个节点` }}
             </span>
           </div>
           <TemplateComponentWbsTree
@@ -56,7 +56,7 @@ const data: any = ref({
   categoryList: [],
   loading: false,
   wbsCode: '',
-  wbsCodeList: [],
+  wbsCodes: [],
   branchId: '',
   tempId: '',
   active: ''
@@ -108,6 +108,45 @@ const handleRemoveUseless = (data: any) => {
   }, [])
 }
 
+const handleGetPropertyRelatedMulti = async ({ wbsCodes, tempId }: any) => {
+  const params = {
+    wbsCodes,
+    tempId
+  }
+  const { success, data: result } = (await fetchService.post(
+    '/sp/library/getLinkList.do',
+    params
+  )) as any
+  if (success) {
+    const propertyRelated: any = []
+    result?.forEach((resultItem: any) => {
+      const { librarys, parameters } = resultItem
+      librarys.filter(Boolean).forEach((item: any) => {
+        propertyRelated.push({
+          ...item,
+          selectType: 'userProperty',
+          isRelated: true
+        })
+      })
+      parameters.filter(Boolean).forEach((item: any) => {
+        propertyRelated.push({
+          ...item,
+          selectType: 'modelProperty',
+          isRelated: true
+        })
+      })
+      data.value = {
+        ...unref(data),
+        propertyRelated
+      }
+    })
+  } else {
+    data.value = {
+      ...unref(data),
+      propertyRelated: []
+    }
+  }
+}
 const handleGetPropertyRelated = async ({ wbsCode, tempId }: any) => {
   const params = {
     wbsCode,
@@ -194,6 +233,27 @@ const handleSetRelated = (active: string) => {
   }
 }
 
+const handleTabChangeMulti = async (active: string, rest = null as any) => {
+  const { name, category, parameters, tag } = rest || unref(data)
+  const { wbsCodes, branchId, tempId } = unref(data)
+  if (!wbsCodes.length) {
+    return false
+  }
+  handleInitTable(active, rest)
+  if (active === 'userProperty') {
+    const params = {
+      name: name || '',
+      parameters: parameters || '',
+      tag: tag || ''
+    }
+    await handleGetUserProperty(params)
+  }
+  if (active === 'modelProperty') {
+    await handleGetModelPropertyMulti({ wbsCodes, branchId, tempId, name, category })
+  }
+  handleSetRelated(active)
+}
+
 const handleTabChange = async (active: string, rest = null as any) => {
   const { name, category, parameters, tag } = rest || unref(data)
   const { wbsCode, branchId, tempId } = unref(data)
@@ -239,6 +299,70 @@ const handleGetUserProperty = async (params: any) => {
     }
   }
 }
+const handleGetModelPropertyMulti = async ({
+  wbsCodes,
+  branchId,
+  tempId,
+  name,
+  category
+}: any) => {
+  try {
+    data.value = {
+      ...unref(data),
+      loading: true,
+      wbsCodes,
+      branchId,
+      tempId
+    }
+    const params = {
+      branchId,
+      wbsCodes,
+      tempId,
+      name: name || '',
+      category: category || ''
+    }
+    const {
+      success,
+      msg,
+      data: result
+    } = (await fetchService.bodyPost(
+      '/sp/library/getParameterListByWbs.do',
+      params
+    )) as any
+    if (success) {
+      const propertySelect = handleRemoveUseless(result)
+      const categoryList = [
+        ...new Set(propertySelect.map((item: any) => item.category))
+      ]
+        .filter(Boolean)
+        .map((item: any) => {
+          return {
+            value: item,
+            label: item
+          }
+        })
+      data.value = {
+        ...unref(data),
+        propertySelect,
+        categoryList,
+        modelPropertyList: propertySelect
+      }
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.warning(msg)
+      data.value = {
+        ...unref(data),
+        propertySelect: []
+      }
+    }
+  } finally {
+    data.value = {
+      ...unref(data),
+      loading: false
+    }
+  }
+}
+
 const handleGetModelProperty = async ({
   wbsCode,
   branchId,
@@ -306,11 +430,15 @@ const handleConditionChange = (params: any) => {
   handleTabChange(active, rest)
 }
 
-const handleCheckChange = (params: any) => {
+const handleCheckChange = async (params: any) => {
   data.value = {
     ...unref(data),
     ...params
   }
+  const activeTab = 'modelProperty'
+  templateComponentPropertySelect.value.handleSetTabActive(activeTab)
+  await handleGetPropertyRelatedMulti(params)
+  await handleTabChangeMulti(activeTab)
 }
 const handleCurrentChange = async (params: any, prevNode: any) => {
   data.value = {
