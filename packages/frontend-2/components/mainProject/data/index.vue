@@ -3,11 +3,6 @@
     <div class="page-mainData">
       <div class="flex flex-row justify-between" style="margin: 12px 0">
         <h2>数据资源</h2>
-        <el-input
-          v-model="search"
-          style="width: 240px; height: 32px"
-          placeholder="搜索"
-        />
       </div>
       <div class="page-mainData-common bg-white shadow p-5 rounded-md tab">
         <h3>公共资源</h3>
@@ -559,7 +554,7 @@ const handleClick = (scope: any) => {
 
 <style scoped lang="scss">
 .page-mainData {
-  padding-left: 12px;
+  padding: 0 12px;
   h2 {
     font-size: 24px;
     font-weight: 700;
