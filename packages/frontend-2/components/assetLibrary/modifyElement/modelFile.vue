@@ -169,7 +169,8 @@ const icons: { [propName: string]: string } = {
   PPT: '#icon-file-ppt',
   Folder: '#icon-a-wenjianjia1',
   Rvt: '#icon-file-rvt',
-  Ifc: '#icon-file-ifc'
+  Ifc: '#icon-file-ifc',
+  '3dm': '#icon-file-3dm'
 }
 
 const getFileIcon = (suffix = '') => {
@@ -192,6 +193,8 @@ const getFileIcon = (suffix = '') => {
     case 'rvt':
     case 'rfa':
       return 'Rvt'
+    case '3dm':
+      return '3dm'
     default:
       return 'Folder'
   }

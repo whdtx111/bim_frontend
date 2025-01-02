@@ -53,7 +53,7 @@
             <i class="iconfont icon-tongbu icon"></i>
             <span class="pl-1 title">同步数据</span>
           </span>
-          <span class="icon-title">
+          <span class="icon-title" @click="handleImport">
             <i class="iconfont icon-wenjian-daoru icon"></i>
             <span class="pl-1 title">导入</span>
           </span>
@@ -109,6 +109,7 @@
       @flush-wbs-tree="handleFlushWbsTree"
     />
     <TemplateSyncDataToRevit ref="syncDataToRevitRef" />
+    <TemplateImportDataToRevit ref="importDataToRevitRef" />
   </ClientOnly>
 </template>
 <script setup lang="ts">
@@ -141,6 +142,7 @@ const router = useRouter()
 const resolveRef = ref()
 const infoPreviewRef = ref()
 const syncDataToRevitRef = ref()
+const importDataToRevitRef = ref()
 
 const isCreate = computed(() => appStore.templateSelect.type !== 'template')
 
@@ -198,6 +200,10 @@ const copyUrl = () => {
 
 const handleRequest = () => {
   syncDataToRevitRef.value.handleOpen()
+}
+
+const handleImport = () => {
+  importDataToRevitRef.value.handleOpen()
 }
 
 const handlePartShow = () => {
