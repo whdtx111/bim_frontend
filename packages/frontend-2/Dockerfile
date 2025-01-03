@@ -1,4 +1,4 @@
-FROM node:16.18.0-bullseye-slim as build-stage
+FROM node:16.18.0-bullseye-slim AS build-stage
 ARG NODE_ENV=production
 ARG SPECKLE_SERVER_VERSION=custom
 
@@ -10,6 +10,7 @@ COPY package.json yarn.lock ./
 COPY utils/ensure-tailwind-deps.mjs ./utils/
 
 COPY packages/viewer/package.json ./packages/viewer/
+COPY packages/core/package.json ./core/viewer/
 COPY packages/objectloader/package.json ./packages/objectloader/
 COPY packages/shared/package.json ./packages/shared/
 COPY packages/ui-components/package.json ./packages/ui-components/
@@ -20,6 +21,7 @@ COPY packages/frontend-2/type-augmentations ./packages/frontend-2/
 
 COPY packages/objectloader ./packages/objectloader/
 COPY packages/viewer ./packages/viewer/
+COPY packages/core ./packages/core/
 COPY packages/shared ./packages/shared/
 COPY packages/ui-components ./packages/ui-components/
 COPY packages/ui-components-nuxt ./packages/ui-components-nuxt/

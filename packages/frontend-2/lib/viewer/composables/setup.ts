@@ -259,6 +259,7 @@ export type InjectableViewerState = Readonly<{
     lightConfig: Ref<SunLightConfiguration>
     explodeFactor: Ref<number>
     isMeasure: Ref<boolean>
+    idDisassemble: Ref<boolean>
     isMoveEnabled: Ref<boolean>
     isOnlyWeld: Ref<boolean>
     vjData: Ref<{
@@ -864,6 +865,7 @@ function setupInterfaceState(
   const revitData = ref({ revitId2Id: {}, id2RevitId: {} })
   const lightConfig = ref(DefaultLightConfiguration)
   const isMeasure = ref(false)
+  const idDisassemble = ref(false)
   const isMoveEnabled = ref(false)
   const isOnlyWeld = ref(false)
   const vjData = ref({
@@ -927,6 +929,7 @@ function setupInterfaceState(
       lightConfig,
       explodeFactor,
       isMeasure,
+      idDisassemble,
       isMoveEnabled,
       isOnlyWeld,
       vjData,

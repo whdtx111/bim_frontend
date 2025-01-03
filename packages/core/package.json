@@ -9,7 +9,6 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "^0.2.7",
-    "@vjmap-vue3/core": "^0.1.0",
     "@vueuse/core": "^7.6.2",
     "blueimp-load-image": "^5.16.0",
     "deepmerge": "^4.2.2",

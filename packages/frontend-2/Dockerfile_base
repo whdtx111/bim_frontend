@@ -1,0 +1,36 @@
+# 基础镜像
+FROM node:18 AS dependencies-stage
+
+ARG NODE_ENV=production
+ARG SPECKLE_SERVER_VERSION=custom
+
+WORKDIR /speckle-server
+
+COPY .yarnrc.yml .
+COPY .yarn ./.yarn
+COPY package.json yarn.lock ./
+COPY utils/ensure-tailwind-deps.mjs ./utils/
+
+COPY packages/viewer/package.json ./packages/viewer/
+COPY packages/core/package.json ./packages/core/
+COPY packages/objectloader/package.json ./packages/objectloader/
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/ui-components/package.json ./packages/ui-components/
+COPY packages/ui-components-nuxt/package.json ./packages/ui-components-nuxt/
+COPY packages/tailwind-theme/package.json ./packages/tailwind-theme/
+COPY packages/frontend-2/package.json ./packages/frontend-2/
+COPY packages/frontend-2/type-augmentations ./packages/frontend-2/ 
+
+COPY packages/objectloader ./packages/objectloader/
+COPY packages/viewer ./packages/viewer/
+COPY packages/core ./packages/core/
+COPY packages/shared ./packages/shared/
+COPY packages/ui-components ./packages/ui-components/
+COPY packages/ui-components-nuxt ./packages/ui-components-nuxt/
+COPY packages/tailwind-theme ./packages/tailwind-theme/
+COPY packages/frontend-2 ./packages/frontend-2/
+
+# 安装所有依赖
+RUN yarn workspaces focus -A
+
+CMD ["tail", "-f", "/dev/null"]

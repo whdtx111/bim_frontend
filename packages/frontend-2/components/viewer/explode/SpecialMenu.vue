@@ -39,7 +39,7 @@
             </ElFormItem>
 
             <ElFormItem label="拆解确认">
-              <ElButton @click="startDisassemble" type="primary">开始拆解</ElButton>
+              <ElButton type="primary" @click="startDisassemble">开始拆解</ElButton>
             </ElFormItem>
           </ElForm>
         </div>
@@ -53,7 +53,7 @@ import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 
 const {
-  ui: { isMeasure, isMoveEnabled }
+  ui: { idDisassemble }
 } = useInjectedViewerState()
 
 const {
@@ -68,7 +68,6 @@ watch(isOpen, (val) => {
 })
 
 watch(opt, (val) => {
-  console.log('选项:', val)
   instance.disassembleExplode.setGizmoDirection(val)
 })
 const startDisassemble = () => {
