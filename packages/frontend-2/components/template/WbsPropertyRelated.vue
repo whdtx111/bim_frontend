@@ -62,12 +62,17 @@ const data: any = ref({
   active: ''
 })
 
-const handleSavePropertyRelated = async (wbsCode: string) => {
+const handleSavePropertyRelated = async (wbsCodeList: array) => {
   const { tempId, propertyRelated } = unref(data)
+  const wbsCodes =
+    wbsCodeList || unref(data).wbsCodes.length
+      ? unref(data).wbsCodes
+      : [unref(data).wbsCode]
   const librarys: any = []
   const parameters: any = []
   const propertyRelatedFilter = propertyRelated.filter((item: any) => !item.extra)
   if (!propertyRelatedFilter.length) {
+    ElMessage.warning('请至少选择一个属性')
     return false
   }
   propertyRelatedFilter.forEach((item: any) => {
@@ -79,15 +84,17 @@ const handleSavePropertyRelated = async (wbsCode: string) => {
     }
   })
   const params = {
-    wbsCode: wbsCode || unref(data).wbsCode,
+    wbsCodes,
     tempId,
     librarys,
     parameters
   }
-  const { success } = (await fetchService.post('/sp/library/link.do', params)) as any
+  const { success } = (await fetchService.post('/sp/library/links.do', params)) as any
   if (success) {
     ElMessage.success('保存成功')
-    await handleSyncRevit({ wbsCode: wbsCode || unref(data).wbsCode })
+    for (const wbsCode of wbsCodes) {
+      await handleSyncRevit({ wbsCode })
+    }
     return true
   } else {
     return false
@@ -441,6 +448,11 @@ const handleCheckChange = async (params: any) => {
   await handleTabChangeMulti(activeTab)
 }
 const handleCurrentChange = async (params: any, prevNode: any) => {
+  //如果有勾选，不触发单个事件
+  const { wbsCodes } = unref(data)
+  if (wbsCodes?.length) {
+    return false
+  }
   data.value = {
     ...unref(data),
     ...params
@@ -449,7 +461,7 @@ const handleCurrentChange = async (params: any, prevNode: any) => {
   templateComponentPropertySelect.value.handleSetTabActive(activeTab)
   //保存之前属性
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  await handleSavePropertyRelated(prevNode?.wbsCode || '')
+  // await handleSavePropertyRelated(prevNode?.wbsCode ? [prevNode?.wbsCod] || [])
   await handleGetPropertyRelated(params)
   await handleTabChange(activeTab)
 }
