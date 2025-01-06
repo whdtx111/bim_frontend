@@ -73,6 +73,7 @@ const handleFilesChange = async (file: any) => {
   // 单独处理dwg格式
   if (/\.dwg$/i.test(file.name)) {
     //首先是验证上传文件
+
     const form = {
       mapId: '',
       maptype: '',
@@ -95,20 +96,29 @@ const handleFilesChange = async (file: any) => {
     }
     //第二部上传自己后端 同时扔到 vjmap 的 server 处理
     //这里插入己方后端逻辑
-    const res = await addDwg({
-      name: form.uploadname,
-      mapId: form.mapId,
-      projectId: projectId.value,
-      detail: {},
-      modifyUser: ''
+    const formD = new FormData()
+    formD.append('name', form.uploadname)
+    formD.append('mapId', form.mapId)
+    formD.append('detail', '{}')
+    formD.append('projectId', projectId.value)
+    formD.append('modifyUser', '{}')
+    formD.append('uploadFile', file.raw)
+
+    fetch('/wbe/sp/dwg/addDwgFile.do', {
+      method: 'POST',
+      // headers: {
+      //   'Content-Type': 'multipart/form-data'
+      // },
+      body: formD
+    }).then((res: any) => {
+      if (res.code === 200) {
+        aiRelateDoc()
+        ElMessage({
+          type: 'success',
+          message: '文件上传成功'
+        })
+      }
     })
-    if (res.code !== 200) {
-      triggerNotification({
-        type: ToastNotificationType.Danger,
-        title: res.msg
-      })
-      return
-    }
     try {
       //写死矢量打开
       const mapopenway = vjmap.MapOpenWay.GeomRender
