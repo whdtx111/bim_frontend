@@ -474,6 +474,7 @@ const closeBox = () => {
 const init = async () => {
   //这里融合一下dwg文件列表
   const list = await dwgList({ projectId: projectId.value })
+  console.log(55555555)
   fetchService
     .get('/sp/modelMain/getAllStreamFiles.do', {
       streamId: projectId.value || ''

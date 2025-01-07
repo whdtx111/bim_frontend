@@ -29,7 +29,7 @@
         <PencilIcon
           v-if="canEdit"
           class="shrink-0 ml-2 mt-3 w-4 h-4 cursor-pointer opacity-0 group-hover:opacity-100 transition text-foreground-2"
-          @click = "handleAddPropertyInfo"
+          @click="handleAddPropertyInfo"
         />
       </div>
       <div class="flex items-center flex-wrap">
@@ -127,7 +127,11 @@
         </div>
       </div>
     </div>
-    <ProjectPropertyInfo ref = "propertyInfoRef" v-model:form = "descriptionState" @save = "save"/>
+    <ProjectPropertyInfo
+      ref="propertyInfoRef"
+      v-model:form="descriptionState"
+      @save="save"
+    />
     <ProjectPageTeamDialog v-model:open="dialogOpen" :project="project" />
   </div>
 </template>
@@ -142,7 +146,7 @@ import { graphql } from '~~/lib/common/generated/gql'
 import { PencilIcon } from '@heroicons/vue/20/solid'
 import { UsersIcon } from '@heroicons/vue/24/outline'
 import { ProjectUpdateInput } from '~~/lib/common/generated/gql/graphql'
-import { omit, debounce, trim ,cloneDeep} from 'lodash-es'
+import { omit, debounce, trim, cloneDeep } from 'lodash-es'
 import { isNullOrUndefined, Nullable } from '@speckle/shared'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { useMutationLoading } from '@vue/apollo-composable'
@@ -150,7 +154,7 @@ import { useUpdateProject } from '~~/lib/projects/composables/projectManagement'
 import { canEditProject } from '~~/lib/projects/helpers/permissions'
 import { FetchService } from '~~/lib/server/fetch/service'
 import { dwgList } from '~~/lib/auth/services/model'
-import {useAppStore} from "~/lib/core/helpers/pinia";
+import { useAppStore } from '~/lib/core/helpers/pinia'
 
 graphql(`
   fragment ProjectPageProjectHeader on Project {
@@ -169,26 +173,26 @@ const props = defineProps<{
 
 const appStore = useAppStore()
 const propertyInfo = {
-  projectName : '',
-  projectCode : '',
-  projectType : '',
-  projectNature : '',
-  projectAddress : '',
-  projectUnit : '',
-  projectDesignUnit : '',
-  projectConstructUnit : '',
-  projectScale : '',
-  projectScope : '',
-  projectFunctionPosition : '',
-  projectContent : '',
-  projectDivider : '',
-  projectRoadLevel : '',
-  projectMoneyResource : '',
-  projectDesignPlan : '',
-  startPlaceName : '',
-  endPlaceName : '',
-  startPile : '',
-  endPile : '',
+  projectName: '',
+  projectCode: '',
+  projectType: '',
+  projectNature: '',
+  projectAddress: '',
+  projectUnit: '',
+  projectDesignUnit: '',
+  projectConstructUnit: '',
+  projectScale: '',
+  projectScope: '',
+  projectFunctionPosition: '',
+  projectContent: '',
+  projectDivider: '',
+  projectRoadLevel: '',
+  projectMoneyResource: '',
+  projectDesignPlan: '',
+  startPlaceName: '',
+  endPlaceName: '',
+  startPile: '',
+  endPile: ''
 }
 const mp = useMixpanel()
 const anyMutationsLoading = useMutationLoading()
@@ -250,7 +254,9 @@ const anythingToUpdate = computed(() => {
 
 const resetTitle = () => (titleState.value = props.project.name || '')
 const resetDescription = () => {
-  descriptionState.value = props.project.description ? JSON.parse(props.project.description ) : cloneDeep(propertyInfo)
+  descriptionState.value = props.project.description
+    ? JSON.parse(props.project.description)
+    : cloneDeep(propertyInfo)
 }
 const resetInputs = () => {
   resetTitle()
@@ -325,6 +331,7 @@ const handleAddPropertyInfo = () => {
 onMounted(async () => {
   const dwgs = await dwgList({ projectId: projectId.value })
   const dwgsCount = dwgs.code === 200 ? dwgs.data.length : 0
+  console.log(2222222)
   fetchService
     .get('/sp/modelMain/getAllStreamFiles.do', { streamId: projectId.value })
     .then((res: any) => {

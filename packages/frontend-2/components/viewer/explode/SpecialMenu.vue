@@ -53,10 +53,6 @@ import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 
 const {
-  ui: { idDisassemble }
-} = useInjectedViewerState()
-
-const {
   viewer: { instance }
 } = useInjectedViewerState()
 
@@ -72,6 +68,7 @@ watch(opt, (val) => {
 })
 const startDisassemble = () => {
   instance.disassembleExplode.confirmDisassemble()
+  instance.disassembleExplode.setGizmoDirection(opt.value)
 }
 </script>
 

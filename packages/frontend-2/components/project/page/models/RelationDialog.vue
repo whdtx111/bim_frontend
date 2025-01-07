@@ -186,6 +186,8 @@ const init = async () => {
           }
         })
       : []
+  console.log(333333333)
+
   fetchService
     .get('/sp/modelMain/getAllStreamFiles.do', {
       streamId: projectId.value || ''
