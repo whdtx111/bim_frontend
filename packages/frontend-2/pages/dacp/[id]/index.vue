@@ -483,7 +483,6 @@ const init = async () => {
       if (res.code === 200) {
         allFiles.value = res.data
         drawing.value = res.data.filter((item: any) => item.type === 'drawing')
-
         for (const oneDwg of list.data) {
           drawing.value.push({
             name: oneDwg.name,
@@ -491,7 +490,8 @@ const init = async () => {
             type: 'drawing',
             modifyTime: oneDwg.modifyTime,
             mapId: oneDwg.mapId,
-            objectId: oneDwg.objectId
+            objectId: oneDwg.objectId,
+            url: oneDwg.url
           })
         }
         files.value = res.data.filter((item: any) => item.type === 'file')

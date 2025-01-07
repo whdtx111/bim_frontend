@@ -174,7 +174,6 @@ console.log('card drawing:', drawing)
 
 const linkModels = computed(() => {
   const { objectId } = drawing.value
-  console.log('objectId', objectId)
   const res = models.value.items.filter((item: any) => {
     return objectId.includes(item.id)
   })
@@ -205,7 +204,7 @@ const handleDownload = () => {
   const a = document.createElement('a')
   a.style.display = 'none' // 创建一个隐藏的a标签
   a.download = drawing.value.name
-  a.href = drawing.value.fileUrl
+  a.href = drawing.value.url
   document.body.appendChild(a)
   a.click() // 触发a标签的click事件
   document.body.removeChild(a)
