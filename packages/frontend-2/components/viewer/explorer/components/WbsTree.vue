@@ -30,7 +30,10 @@
           >
             <template #default="{ node, data }">
               <span class="custom-tree-node">
-                <span v-if="node.data.color" class="color-container">
+                <span
+                  v-if="node.data.color && !node.data.isElementId"
+                  class="color-container"
+                >
                   <ElColorPicker
                     v-model="node.data.color"
                     @change="handleColorChange(node, data)"
@@ -96,6 +99,9 @@ import { useFilterUtilities, useSelectionUtilities } from '~/lib/viewer/composab
 import { useInjectedViewerState } from '~/lib/viewer/composables/setup'
 import { getTemplateList } from '~/lib/auth/services/template'
 import { isEmpty, sample } from 'lodash-es'
+import { FetchService } from '~/lib/server/fetch/service'
+
+const fetchService = new FetchService()
 
 const props: any = defineProps({
   data: {
@@ -182,6 +188,12 @@ const defaultCheckedKeys = computed(() => {
   return unref(treeList).map((item: any) => item.wbsCode)
 })
 
+const wbsGroup = computed(() => {
+  const { templateId } = unref(tree)
+  const { templateList } = unref(select)
+  return templateList?.find((item: any) => item.id === templateId)?.wbsGroup
+})
+
 const handleGetProjectIdsByElementIds = (elementIds: any) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return Object.values(appStore.elementList)
@@ -212,6 +224,7 @@ const handleColorChange = (node: any, data: any) => {
   instance.selection.setUserObjectColors([
     { objectIds: projectIds, color: node.data.color, alpha: 1 }
   ])
+  handleSetWbsCodeColorRelated(data)
 }
 
 const handleSetObjectColorsByNode = (node: any) => {
@@ -259,7 +272,6 @@ const handleSetObjectColorsByNode = (node: any) => {
     }
     return acc
   }, [])
-  debugger
   //instance.selection.resetColor()
   instance.selection.clearChangedColorObj()
   instance.selection.setUserObjectColors(userObjectColors)
@@ -352,11 +364,14 @@ const handleGetCheckedKeys = (node: any, checked: any) => {
   hiddenObjectIds.value = hideObjetIds
 }
 
-const handleIsAddColor = (isAdd: boolean) => {
+const handleIsAddColor = async (isAdd: boolean) => {
   const { data } = unref(tree)
   if (isAdd) {
     const [{ wbsCode }] = data
-    handleAddRandomColor(data)
+    //从后台获取 wbsCode 与 颜色关系
+    const wbsWithColors = await handleGetWbsCodeColorRelated()
+    const treeWithColors = handleAddRandomColor(data, wbsWithColors)
+    await handleCommitTreeWithColors(treeWithColors)
     nextTick(() => {
       handleSetObjectColorsByNode(treeRef.value?.getNode(wbsCode))
     })
@@ -381,10 +396,22 @@ const handleDeleteRandomColor = (data: any) => {
   }
 }
 
-const handleAddRandomColor = (data: any) => {
+const handleAddRandomColor = (data: any, wbsWithColors: any) => {
+  const findOrderColorByWbsCode = (code: string) => {
+    const [{ wbsCode, children }] = data
+    const wbsCodeList = children.map((item: any) => item.wbsCode)
+    wbsCodeList.unshift(wbsCode)
+    const findIndex = wbsCodeList.findIndex((wbsCode: string) => wbsCode === code)
+    return randomColorList[findIndex] ?? sample(randomColorList)
+  }
+  debugger
   eachTree(data, (current: any, parent: any) => {
     if (Number(current.wbsLv) <= 1) {
-      current.color = current.color || sample(randomColorList)
+      //current.defaultColor  未关联预设颜色 不入库
+      current.color =
+        current.color ||
+        current.defaultColor ||
+        findOrderColorByWbsCode(current.wbsCode)
     } else {
       current.color = parent.color || current.color
     }
@@ -409,6 +436,62 @@ const handleGetWbsTree = async () => {
     treeRef.value.setExpandedKeys(unref(defaultExpandKeys))
     handleIsAddColor(props?.data.isAddColor)
   })
+}
+
+const handleGetWbsCodeColorRelated = async () => {
+  const params = {
+    wbsId: unref(wbsGroup)
+  }
+  const { success, data } = (await fetchService.get(
+    '/sp/backend/getAllWbsParametersCopyColorByWbsId.do',
+    params
+  )) as any
+  if (success) {
+    return data
+  }
+  return []
+}
+
+const handleSetWbsCodeColorRelated = async (data: any) => {
+  const { defaultColor, color, children } = data
+  if (defaultColor) {
+    //未关联节点不入库
+    return false
+  }
+  const omitElementIdWbsCodeList = findNodeAll(
+    children,
+    (treeItem) => treeItem.wbsCode && !treeItem.isElementId
+  )
+  const wbsCodes = omitElementIdWbsCodeList.map((item: any) => item.wbsCode)
+  debugger
+  const params = {
+    wbsCodes,
+    color
+  }
+  //const { success, data } = (await fetchService.get('/sp/backend/getWbsById.do', params)) as any
+}
+
+const handleCommitTreeWithColors = async (data: any) => {
+  //过滤掉未关联 / 最下级为elementId 项
+  const omitElementIdWbsCodeList = findNodeAll(
+    data,
+    (treeItem) => treeItem.wbsCode && !treeItem.isElementId && !treeItem.defaultColor
+  )
+  const params = omitElementIdWbsCodeList.map((item: any) => {
+    return {
+      wbsCode: item.wbsCode,
+      color: item.color,
+      wbsId: unref(wbsGroup)
+    }
+  })
+
+  const { success } = (await fetchService.post(
+    '/sp/backend/addWbsParametersCopyColorList.do',
+    params
+  )) as any
+  if (success) {
+  }
+  debugger
 }
 
 const handleTemplateChange = async () => {

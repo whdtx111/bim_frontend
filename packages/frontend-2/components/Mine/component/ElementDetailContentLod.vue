@@ -111,6 +111,7 @@ import { useAppStore } from '~/lib/core/helpers/pinia'
 import { useDict } from '~/lib/common/helpers/dict'
 import LodLevel from '~/assets/images/lod-level.png'
 import { head } from 'lodash-es'
+
 const appStore = useAppStore()
 
 const props = defineProps({
@@ -240,10 +241,35 @@ const loiMap: any = {
   }
 }
 
+const select = computed(() => {
+  const { files, propertyMgt } = props.row
+  const loi = propertyMgt
+    .map((item: any) => item['基本信息_LOI'])
+    .map((loi: string) => {
+      return {
+        label: loi,
+        value: loi
+      }
+    })
+  const lod = files
+    .map((item: any) => item['lod'])
+    .map((lod: string) => {
+      return {
+        label: lod,
+        value: lod
+      }
+    })
+  return {
+    lod,
+    loi
+  }
+})
+/*
 const select = ref({
   ...appStore.dictSelect,
   loi: useDict().loi
 })
+*/
 
 const tab = ref({
   active: 'lod',
@@ -278,37 +304,45 @@ onMounted(() => {
         .el-page-header__icon {
           font-size: 20px;
         }
+
         .el-page-header__title {
           font-size: 18px;
           font-weight: 600;
         }
       }
+
       .el-divider {
         display: none;
       }
     }
   }
+
   .form-detail {
     display: flex;
     flex-direction: column;
     gap: 10px;
+
     &-item {
       display: flex;
       align-items: center;
       gap: 20px;
       font-size: 14px;
+
       .label {
         width: 70px;
         flex: none;
       }
     }
+
     &-level {
       display: flex;
       flex-direction: column;
       gap: 6px;
+
       > .title {
         font-size: 14px;
       }
+
       .content {
         display: flex;
         flex-direction: row !important;
@@ -316,16 +350,21 @@ onMounted(() => {
       }
     }
   }
+
   :deep .tab {
     font-size: 14px;
+
     .el-tabs {
       &__header {
         background: var(--Color-Fill-fill-color-light, rgba(245, 247, 250, 1));
+
         .el-tabs__nav-scroll {
           padding-left: 0;
+
           .el-tabs__nav {
             border-right: none;
           }
+
           .el-tabs__item {
             &.is-active {
               background-color: #fff;
@@ -334,10 +373,12 @@ onMounted(() => {
         }
       }
     }
+
     .title-overview {
       font-size: 14px;
       font-weight: 600;
     }
+
     .drawing {
       .title {
         font-size: 14px;
@@ -345,22 +386,26 @@ onMounted(() => {
         color: rgba(78, 89, 105, 1);
       }
     }
+
     .description {
       .title {
         font-size: 14px;
         font-weight: 600;
         color: rgba(78, 89, 105, 1);
       }
+
       .content {
         color: rgba(134, 144, 156, 1);
       }
     }
+
     .purpose {
       .title {
         font-size: 14px;
         font-weight: 600;
         color: rgba(78, 89, 105, 1);
       }
+
       .content {
         color: rgba(134, 144, 156, 1);
       }

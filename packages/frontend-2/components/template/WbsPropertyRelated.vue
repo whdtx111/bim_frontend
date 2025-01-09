@@ -71,10 +71,10 @@ const handleSavePropertyRelated = async (wbsCodeList: array) => {
   const librarys: any = []
   const parameters: any = []
   const propertyRelatedFilter = propertyRelated.filter((item: any) => !item.extra)
-  if (!propertyRelatedFilter.length) {
+  /* if (!propertyRelatedFilter.length) {
     ElMessage.warning('请至少选择一个属性')
     return false
-  }
+  }*/
   propertyRelatedFilter.forEach((item: any) => {
     if (item.selectType === 'modelProperty') {
       parameters.push(item)
@@ -263,10 +263,10 @@ const handleTabChangeMulti = async (active: string, rest = null as any) => {
 
 const handleTabChange = async (active: string, rest = null as any) => {
   const { name, category, parameters, tag } = rest || unref(data)
-  const { wbsCode, branchId, tempId } = unref(data)
-  if (!wbsCode) {
+  const { wbsCode, wbsCodes, branchId, tempId } = unref(data)
+  /*if (!wbsCode) {
     return false
-  }
+  }*/
   handleInitTable(active, rest)
   if (active === 'userProperty') {
     const params = {
