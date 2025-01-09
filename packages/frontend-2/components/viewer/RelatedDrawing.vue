@@ -229,7 +229,6 @@ const exportImage = async (map: any, svc: any) => {
   //获取对应url的base64
   const base64 = await imageBase64({ url: wmsUrl })
   console.log(wmsUrl)
-  debugger
   viewer.diagramModelLinkage.receiveBase64Map(
     base64.data,
     bounds.width(),

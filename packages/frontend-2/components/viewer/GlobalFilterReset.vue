@@ -15,7 +15,11 @@
       leave-from-class="opacity-100"
       leave-to-class="opacity-0"
     >
-      <FormButton size="sm" class="pointer-events-auto" @click="trackAndResetFilters">
+      <FormButton
+        size="sm"
+        class="pointer-events-auto"
+        @mousedown="trackAndResetFilters"
+      >
         全部重置
       </FormButton>
     </Transition>
@@ -42,7 +46,8 @@ const {
     isMoveEnabled,
     isPackEnabled,
     vjWidth,
-    isOnlyWeld
+    isOnlyWeld,
+    isDisassemble
   }
 } = useInjectedViewerState()
 const { instance } = useInjectedViewer()
@@ -61,9 +66,13 @@ const trackAndResetFilters = () => {
   instance.selection.clearChangedColorObj()
   //这一行报错 先注释了
   instance.getRenderer().resetMaterials()
+  instance.disassembleExplode.resetAllObject()
   instance.requestRender()
   //关闭单独构建移动
   instance.selection.toggleGizmo(false)
+  //拆解
+  isDisassemble.value = false
+  instance.disassembleExplode.resetAllObject()
   //重置推箱子
   instance.categorize.compose()
   isMeasure.value = false

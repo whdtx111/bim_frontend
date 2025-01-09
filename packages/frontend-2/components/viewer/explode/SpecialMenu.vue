@@ -1,15 +1,20 @@
 <template>
   <Popover as="div" class="relative z-30">
-    <PopoverButton v-slot="{ open }" as="template">
-      <ViewerControlsButtonToggle flat secondary :active="open" @click="isOpen = !open">
+    <PopoverButton as="template">
+      <ViewerControlsButtonToggle
+        flat
+        secondary
+        :active="isDisassemble"
+        @click="isDisassemble = !isDisassemble"
+      >
         <img
-          v-show="!open"
+          v-show="!isDisassemble"
           src="~~/assets/images/model/disassemble1.svg"
           class="h-4"
           alt="Projection"
         />
         <img
-          v-show="open"
+          v-show="isDisassemble"
           src="~~/assets/images/model/disassemble2.svg"
           class="h-4"
           alt="Projection"
@@ -23,10 +28,12 @@
       leave-active-class="transition ease-in duration-100"
       leave-from-class="opacity-100"
       leave-to-class="opacity-0"
+      @after-enter="onAfterEnter"
+      @after-leave="onAfterLeave"
     >
       <PopoverPanel
         style="transform: translate(-50%, 10%)"
-        class="w-80 bg-white absolute translate-x-0 bottom-20 max-h-64 simple-scrollbar overflow-y-auto outline outline-2 outline-primary-muted rounded-lg shadow-lg overflow-hidden flex flex-col divide-y divide-slate-200"
+        class="w-80 bg-white absolute translate-x-0 bottom-24 max-h-64 simple-scrollbar overflow-y-auto outline outline-2 outline-primary-muted rounded-lg shadow-lg overflow-hidden flex flex-col divide-y divide-slate-200"
       >
         <div>
           <ElForm label-width="80px" style="margin-top: 10px">
@@ -52,14 +59,25 @@
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 
+const onAfterEnter = () => {
+  isDisassemble.value = true
+}
+
+const onAfterLeave = () => {
+  isDisassemble.value = false
+}
+
+const {
+  ui: { isDisassemble }
+} = useInjectedViewerState()
+
 const {
   viewer: { instance }
 } = useInjectedViewerState()
 
 const opt = ref('x')
-const isOpen = ref(false)
 
-watch(isOpen, (val) => {
+watch(isDisassemble, (val) => {
   instance.disassembleExplode.toggleGizmo(val)
 })
 
@@ -68,7 +86,6 @@ watch(opt, (val) => {
 })
 const startDisassemble = () => {
   instance.disassembleExplode.confirmDisassemble()
-  instance.disassembleExplode.setGizmoDirection(opt.value)
 }
 </script>
 

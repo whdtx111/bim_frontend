@@ -205,6 +205,7 @@ const onSubmit = (comment?: CommentEditorValue) => {
       isPostingNewThread.value = false
       updateIsTyping(false)
       pauseAutomaticUpdates.value = false
+      emit('close')
     })
 
   mp.track('Comment Action', { type: 'action', name: 'create' })

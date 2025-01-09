@@ -137,7 +137,6 @@ export function useViewerAnchoredPoints<
 
       const result = calculate(location)
       //   console.log(result)
-
       updatePositionCallback(point, result, options)
     }
   }

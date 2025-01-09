@@ -2,40 +2,35 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2024-11-15 11:16:52
+ * @lastTime : 2024-12-18 14:53:59
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
  */
-import {
-  Box3,
-  ObjectLayers,
-  SelectionEvent,
-  SelectionExtension,
-  Vector3,
-  BatchObject
-} from '@speckle/viewer'
+import { UpdateFlags } from '@speckle/viewer'
+import { ObjectLayers, SelectionEvent, SelectionExtension } from '@speckle/viewer'
 import {
   Object3D,
-  BoxGeometry,
+  Vector3,
+  Box3,
   MeshBasicMaterial,
   LineDashedMaterial,
-  Mesh,
-  Line,
+  BufferAttribute,
   BufferGeometry,
-  LineBasicMaterial,
-  BufferAttribute
+  Line
 } from 'three'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls'
-import { transformList } from './transform'
-import { TreeNode } from 'element-plus'
+
 export class ExtendedSelection extends SelectionExtension {
   /** This object will recieve the TransformControls translation */
   private dummyAnchor: Object3D = new Object3D()
   /** Stock three.js gizmo */
-  private transformControls: TransformControls = null
+  private transformControls: TransformControls | undefined
   private isOpenDummyAnchor = false
 
   public transformChangeObjList: any[] = []
+
+  private lastGizmoTranslation: Vector3 = new Vector3()
+
   // box功能改版
   private objClones = new Map()
   private rvsLines = new Map()
@@ -53,15 +48,176 @@ export class ExtendedSelection extends SelectionExtension {
     this.initGizmo()
   }
 
+  public selectObjects(ids: Array<string>, multiSelect = false) {
+    super.selectObjects(ids, multiSelect)
+    this.updateGizmo(ids.length ? true : false)
+  }
+
+  protected onObjectClicked(selection: SelectionEvent) {
+    /** Do whatever the base extension is doing */
+    super.onObjectClicked(selection)
+    /** Update the anchor and gizmo location */
+    this.updateGizmo(selection ? true : false)
+  }
+
+  private initGizmo() {
+    const camera = this.viewer.getRenderer().renderingCamera
+    if (!camera) {
+      throw new Error('Cannot init move gizmo with no camera')
+    }
+    /** Create a new TransformControls gizmo */
+    this.transformControls = new TransformControls(
+      camera,
+      this.viewer.getRenderer().renderer.domElement
+    )
+    /** The gizmo creates an entire hierarchy of children internally,
+     *  and three.js objects do not inherit parent layer values, so
+     *  we must set all the child gizmo objects to the desired layer manually
+     */
+    for (let k = 0; k < this.transformControls.children.length; k++) {
+      this.transformControls.children[k].traverse((obj) => {
+        obj.layers.set(ObjectLayers.PROPS)
+      })
+    }
+    /** Set the raycaster's layer as well */
+    this.transformControls.getRaycaster().layers.set(ObjectLayers.PROPS)
+    /** We set the overall gizmo size */
+    this.transformControls.setSize(0.5)
+
+    /** These are the TransformControls events */
+    this.transformControls.addEventListener('change', () => {
+      /** We request a render each time we interact with the gizmo */
+      this.viewer.requestRender()
+    })
+    this.transformControls.addEventListener('dragging-changed', (event) => {
+      /** When we start dragging the gizmo, we disable the camera controls
+       *  and re-enable them once we're done
+       */
+      const val = !!event.value
+      if (val) {
+        this.cameraProvider.enabled = !val
+      } else {
+        setTimeout(() => {
+          const box = new Box3()
+          for (const k in this.selectionRvs) {
+            if (this.objClones.has(k)) {
+              const cube = this.objClones.get(k)
+              const cubeBox = new Box3()
+              cubeBox.setFromObject(cube)
+              box.union(cubeBox)
+              const moves = cubeBox.clone()
+              const currentCenter = moves.getCenter(new Vector3())
+              const offset = this.dummyAnchor.position.clone().sub(currentCenter)
+              moves.min.add(offset)
+              moves.max.add(offset)
+              this.markingLine(k, cubeBox, moves)
+            }
+          }
+          this.cameraProvider.enabled = !val
+        }, 100)
+      }
+    })
+    this.transformControls.addEventListener(
+      'objectChange',
+      this.onAnchorChanged.bind(this)
+    )
+
+    /** We add the gizmo to the scene */
+    this.viewer.getRenderer().scene.add(this.transformControls)
+  }
+
+  /** This positions the anchor and gizmo to the center of the selected objects
+   *  bounds. Note that a single selection might yield multiple individual objects
+   *  to getting selected
+   */
+  private updateGizmo(attach: boolean) {
+    if (!this.isOpenDummyAnchor) return
+    const box = new Box3()
+    for (const k in this.selectionRvs) {
+      const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
+      if (!batchObject) continue
+      box.union(batchObject.aabb)
+    }
+    const center = box.getCenter(new Vector3())
+    this.dummyAnchor.position.copy(center)
+    this.lastGizmoTranslation.copy(this.dummyAnchor.position)
+    if (this.transformControls) {
+      if (attach) {
+        this.transformControls.attach(this.dummyAnchor)
+      } else {
+        this.transformControls.detach()
+      }
+    }
+  }
+
+  /** This is where the transformation gets applied */
+  private onAnchorChanged() {
+    /** We get the bounds of the entire group on rvs, since clicking
+     *  on a single object might yield multiple objects (hosted elements,
+     *  multiple display values, etc)
+     */
+    // const box = new Box3()
+    // for (const k in this.selectionRvs) {
+    //   box.union(this.selectionRvs[k].aabb)
+    // }
+    // /** We get the center of the accumulated box */
+    // const center = box.getCenter(new Vector3())
+
+    for (const k in this.selectionRvs) {
+      const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
+
+      this.selectedNodes.forEach((item, index) => {
+        const _res = this.transformChangeObjList.find((_item) => {
+          return _item.objectId === item.model.raw.id
+        })
+        if (!_res) {
+          this.transformChangeObjList.push({
+            batchObject,
+            objectId: item.model.raw.id
+          })
+        } else {
+          this.transformChangeObjList.map((_item) => {
+            if (_item.objectId === item.model.raw.id) {
+              return {
+                batchObject,
+                objectId: item.model.raw.id
+              }
+            } else {
+              return _item
+            }
+          })
+        }
+      })
+      /** Only objects of type mesh can have batch objects.
+       *  Lines and points do not
+       */
+      if (!batchObject) continue
+      /** This is where we moved the gizmo to */
+      const anchorPos = new Vector3().copy(this.dummyAnchor.position)
+      const anchorPosDelta = anchorPos.sub(this.lastGizmoTranslation)
+      /** We subtract the group's bounds center, to keep individual object
+       *  offsets consistent
+       */
+      // anchorPos.sub(center)
+      /** Apply the transformation */
+      batchObject.transformTRS(
+        anchorPosDelta.add(batchObject.translation),
+        undefined,
+        undefined,
+        undefined
+      )
+    }
+    this.lastGizmoTranslation.copy(this.dummyAnchor.position)
+    this.viewer.requestRender(UpdateFlags.RENDER_RESET | UpdateFlags.SHADOWS)
+  }
+
   public toggleGizmo(visible: boolean) {
     this.clearSelection()
-
     if (!visible) {
-      this.transformControls.detach()
+      this.transformControls?.detach()
     }
     this.isOpenDummyAnchor = visible
   }
-
   public resetAllObject() {
     this.transformChangeObjList.forEach((item) => {
       const nodes = this.viewer.getWorldTree().findId(item.objectId)
@@ -94,6 +250,7 @@ export class ExtendedSelection extends SelectionExtension {
       }
     }
     this.rvsLines.clear()
+    this.viewer.requestRender(UpdateFlags.RENDER_RESET | UpdateFlags.SHADOWS)
   }
 
   public resetObject() {
@@ -108,6 +265,7 @@ export class ExtendedSelection extends SelectionExtension {
       this.viewer.getRenderer().scene.remove(cube)
     }
     this.objClones.clear()
+    this.viewer.requestRender(UpdateFlags.RENDER_RESET | UpdateFlags.SHADOWS)
   }
 
   public getResetObject() {
@@ -127,10 +285,9 @@ export class ExtendedSelection extends SelectionExtension {
   }
 
   public setObjectPosition(objList?: any[]) {
-    if (!objList) objList = transformList
+    if (!objList) return
     objList.forEach((item) => {
       const nodes = this.viewer.getWorldTree().findId(item.objectId)
-
       nodes.forEach((node) => {
         const rvsNodes = this.viewer
           .getWorldTree()
@@ -155,216 +312,6 @@ export class ExtendedSelection extends SelectionExtension {
       })
     })
     this.viewer.requestRender()
-  }
-
-  public selectObjects(ids: Array<string>, multiSelect = false) {
-    super.selectObjects(ids, multiSelect)
-    this.updateGizmo(ids.length ? true : false)
-  }
-
-  protected onObjectClicked(selection: SelectionEvent) {
-    if (!this.clickEventBool) return
-    // /** Do whatever the base extension is doing */
-    super.onObjectClicked(selection)
-    /** Update the anchor and gizmo location */
-    this.updateGizmo(selection ? true : false)
-  }
-
-  private initGizmo() {
-    /** Create a new TransformControls gizmo */
-    this.transformControls = new TransformControls(
-      this.viewer.getRenderer().renderingCamera,
-      this.viewer.getRenderer().renderer.domElement
-    )
-    /** The gizmo creates an entire hierarchy of children internally,
-     *  and three.js objects do not inherit parent layer values, so
-     *  we must set all the child gizmo objects to the desired layer manually
-     */
-    for (let k = 0; k < this.transformControls.children.length; k++) {
-      this.transformControls.children[k].traverse((obj) => {
-        obj.layers.set(ObjectLayers.PROPS)
-      })
-    }
-    /** Set the raycaster's layer as well */
-    this.transformControls.getRaycaster().layers.set(ObjectLayers.PROPS)
-    /** We set the overall gizmo size */
-    this.transformControls.setSize(0.5)
-
-    /** These are the TransformControls events */
-    this.transformControls.addEventListener('change', (event) => {
-      /** We request a render each time we interact with the gizmo */
-      this.viewer.requestRender()
-    })
-    this.transformControls.addEventListener('dragging-changed', (event) => {
-      /** When we start dragging the gizmo, we disable the camera controls
-       *  and re-enable them once we're done
-       */
-      const val = !!event.value
-      if (val) {
-        this.cameraProvider.enabled = !val
-      } else {
-        setTimeout(() => {
-          const box = new Box3()
-          for (const k in this.selectionRvs) {
-            if (this.objClones.has(k)) {
-              const cube = this.objClones.get(k)
-              const cubeBox = new Box3()
-              cubeBox.setFromObject(cube)
-              box.union(cubeBox)
-              const moves = cubeBox.clone()
-              const currentCenter = moves.getCenter(new Vector3())
-              const offset = this.dummyAnchor.position.clone().sub(currentCenter)
-              moves.min.add(offset)
-              moves.max.add(offset)
-              this.markingLine(k, cubeBox, moves)
-              this.selectionRvs[k].movePosition = offset
-            }
-          }
-          this.cameraProvider.enabled = !val
-        }, 100)
-      }
-    })
-    this.transformControls.addEventListener(
-      'objectChange',
-      this.onAnchorChanged.bind(this)
-    )
-
-    /** We add the gizmo to the scene */
-    this.viewer.getRenderer().scene.add(this.transformControls)
-  }
-
-  private getBoxFacesFromBox3(box3: Box3) {
-    // 获取包围盒的最小和最大点
-    const min = box3.min
-    const max = box3.max
-
-    // 生成包围盒的 8 个顶点
-    const vertices = [
-      new Vector3(min.x, min.y, min.z), // 0
-      new Vector3(max.x, min.y, min.z), // 1
-      new Vector3(max.x, max.y, min.z), // 2
-      new Vector3(min.x, max.y, min.z), // 3
-      new Vector3(min.x, min.y, max.z), // 4
-      new Vector3(max.x, min.y, max.z), // 5
-      new Vector3(max.x, max.y, max.z), // 6
-      new Vector3(min.x, max.y, max.z) // 7
-    ]
-
-    // 定义 6 个面，每个面由 4 个顶点组成
-    const faces = [
-      // 前面
-      [vertices[0], vertices[1], vertices[2], vertices[3]],
-      // 后面
-      [vertices[4], vertices[5], vertices[6], vertices[7]],
-      // 左面
-      [vertices[0], vertices[3], vertices[7], vertices[4]],
-      // 右面
-      [vertices[1], vertices[2], vertices[6], vertices[5]],
-      // 上面
-      [vertices[3], vertices[2], vertices[6], vertices[7]],
-      // 下面
-      [vertices[0], vertices[1], vertices[5], vertices[4]]
-    ]
-
-    return faces
-  }
-
-  private creatBox(box: Box3) {
-    const center = box.getCenter(new Vector3())
-    const size = new Vector3()
-    box.getSize(size)
-    const geometry = new BoxGeometry(size.x, size.y, size.z)
-    const cube = new Mesh(geometry, this.material)
-    cube.position.copy(center)
-    this.viewer.getRenderer().scene.add(cube)
-    cube.layers.set(ObjectLayers.PROPS)
-    return cube
-  }
-  private getFaceCenter(vertices: Vector3[]) {
-    if (vertices.length !== 4) {
-      throw new Error('输入必须包含 4 个顶点')
-    }
-
-    // 初始化中心点
-    const center = new Vector3(0, 0, 0)
-
-    // 计算所有顶点的总和
-    for (const vertex of vertices) {
-      center.add(vertex)
-    }
-
-    // 计算平均值
-    center.divideScalar(vertices.length)
-
-    return center
-  }
-  private getBoxClosestFace(faces1: Array<Vector3[]>, faces2: Array<Vector3[]>) {
-    let closestDistance = Infinity
-    let closestFaceVertices1: Vector3[] = []
-    let closestFaceVertices2: Vector3[] = []
-    for (const face1 of faces1) {
-      const center1 = this.getFaceCenter(face1)
-      for (const face2 of faces2) {
-        const center2 = this.getFaceCenter(face2)
-        // 计算两个面中心点之间的距离
-        const distance = center1.distanceTo(center2)
-        // 找到最小距离的面
-        if (distance < closestDistance) {
-          closestDistance = distance
-          closestFaceVertices1 = face1
-          closestFaceVertices2 = face2
-        }
-      }
-    }
-    return {
-      faceBegin: closestFaceVertices1,
-      faceEnd: closestFaceVertices2
-    }
-  }
-  /** This positions the anchor and gizmo to the center of the selected objects
-   *  bounds. Note that a single selection might yield multiple individual objects
-   *  to getting selected
-   */
-  private updateGizmo(attach: boolean) {
-    if (!this.isOpenDummyAnchor) return
-    const box = new Box3()
-    for (const k in this.selectionRvs) {
-      const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
-      if (!batchObject) continue
-      //   if (!this.objClones.has(k)) {
-      //     const cube = this.creatBox(batchObject.aabb)
-      //     this.objClones.set(k, cube)
-      //   }
-      box.union(batchObject.aabb)
-    }
-    this.selectBoxUnion = box
-    const center = box.getCenter(new Vector3())
-    this.dummyAnchor.position.copy(center)
-    if (attach) this.transformControls.attach(this.dummyAnchor)
-    else {
-      this.transformControls.detach()
-    }
-    this.viewer.requestRender()
-    // if (this.objClones.size > 2) {
-    //   const cube1 = this.objClones.values().next().value
-    //   const cbue2 = [...this.objClones][this.objClones.size - 1][1]
-    //   const cube1box = new Box3()
-    //   cube1box.setFromObject(cube1)
-    //   const faces1 = this.getBoxFacesFromBox3(cube1box)
-    //   const cube2box = new Box3()
-    //   cube2box.setFromObject(cbue2)
-    //   const faces2 = this.getBoxFacesFromBox3(cube2box)
-    //   const facesBE = this.getBoxClosestFace(faces1, faces2)
-    //   for (let index = 0; index < facesBE.faceBegin.length; index++) {
-    //     const start = facesBE.faceBegin[index]
-    //     const end = facesBE.faceEnd[index]
-    //     const geometry = new BufferGeometry().setFromPoints([start, end])
-    //     const line = new Line(geometry, this.lineMaterial)
-    //     line.computeLineDistances()
-    //     this.viewer.getRenderer().scene.add(line)
-    //     line.layers.set(ObjectLayers.PROPS)
-    //   }
-    // }
   }
 
   private markingLine(id: string, b1: Box3, b2: Box3) {
@@ -417,108 +364,81 @@ export class ExtendedSelection extends SelectionExtension {
     }
   }
 
-  /** This is where the transformation gets applied */
-  private onAnchorChanged(event) {
-    /** We get the bounds of the entire group on rvs, since clicking
-     *  on a single object might yield multiple objects (hosted elements,
-     *  multiple display values, etc)
-     */
-    const box = new Box3()
-    for (const k in this.selectionRvs) {
-      // if (this.objClones.has(k)) {
-      //   const cube = this.objClones.get(k)
-      //   const cubeBox = new Box3()
-      //   cubeBox.setFromObject(cube)
-      //   this.markingLine(k, cubeBox, this.selectionRvs[k].aabb)
-      // }
-      box.union(this.selectionRvs[k].aabb)
-    }
-    /** We get the center of the accumulated box */
-    const center = box.getCenter(new Vector3())
+  private getBoxFacesFromBox3(box3: Box3) {
+    // 获取包围盒的最小和最大点
+    const min = box3.min
+    const max = box3.max
 
-    for (const k in this.selectionRvs) {
-      const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
+    // 生成包围盒的 8 个顶点
+    const vertices = [
+      new Vector3(min.x, min.y, min.z), // 0
+      new Vector3(max.x, min.y, min.z), // 1
+      new Vector3(max.x, max.y, min.z), // 2
+      new Vector3(min.x, max.y, min.z), // 3
+      new Vector3(min.x, min.y, max.z), // 4
+      new Vector3(max.x, min.y, max.z), // 5
+      new Vector3(max.x, max.y, max.z), // 6
+      new Vector3(min.x, max.y, max.z) // 7
+    ]
 
-      this.selectedNodes.forEach((item, index) => {
-        const _res = this.transformChangeObjList.find((_item) => {
-          return _item.objectId === item.model.raw.id
-        })
-        if (!_res) {
-          this.transformChangeObjList.push({
-            batchObject,
-            objectId: item.model.raw.id,
-            groupId: this.selectGroup[index].model.id
-          })
-        } else {
-          this.transformChangeObjList.map((_item) => {
-            if (_item.objectId === item.model.raw.id) {
-              return {
-                batchObject,
-                objectId: item.model.raw.id,
-                groupId: this.selectGroup[index].model.id
-              }
-            } else {
-              return _item
-            }
-          })
-        }
-      })
+    // 定义 6 个面，每个面由 4 个顶点组成
+    const faces = [
+      // 前面
+      [vertices[0], vertices[1], vertices[2], vertices[3]],
+      // 后面
+      [vertices[4], vertices[5], vertices[6], vertices[7]],
+      // 左面
+      [vertices[0], vertices[3], vertices[7], vertices[4]],
+      // 右面
+      [vertices[1], vertices[2], vertices[6], vertices[5]],
+      // 上面
+      [vertices[3], vertices[2], vertices[6], vertices[7]],
+      // 下面
+      [vertices[0], vertices[1], vertices[5], vertices[4]]
+    ]
 
-      /** Only objects of type mesh can have batch objects.
-       *  Lines and points do not
-       */
-      if (!batchObject) continue
-
-      /** This is where we moved the gizmo to */
-      const anchorPos = new Vector3().copy(this.dummyAnchor.position)
-      /** We subtract the group's bounds center, to keep individual object
-       *  offsets consistent
-       */
-      anchorPos.sub(center)
-
-      /** Apply the transformation */
-
-      //   console.log(anchorPos)
-
-      batchObject.transformTRS(anchorPos, undefined, undefined, undefined)
-      console.log(this.selectionRvs[k], batchObject)
-    }
+    return faces
   }
 
-  public cloneSelectedObject() {
-    // 遍历选中的对象
-    for (const key in this.selectionRvs) {
-      const selectedObject = this.viewer.getRenderer().getObject(this.selectionRvs[key])
-
-      if (selectedObject) {
-        // 克隆对象
-        const clonedObject = selectedObject.clone()
-
-        // 调整克隆体的位置（这里稍微移动一下以区分）
-        clonedObject.position.x += 1
-        clonedObject.position.y += 1
-        clonedObject.position.z += 1
-
-        // 将克隆体添加到场景中
-        this.viewer.getRenderer().scene.add(clonedObject)
-
-        // 重新渲染场景
-        this.viewer.requestRender()
+  private getBoxClosestFace(faces1: Array<Vector3[]>, faces2: Array<Vector3[]>) {
+    let closestDistance = Infinity
+    let closestFaceVertices1: Vector3[] = []
+    let closestFaceVertices2: Vector3[] = []
+    for (const face1 of faces1) {
+      const center1 = this.getFaceCenter(face1)
+      for (const face2 of faces2) {
+        const center2 = this.getFaceCenter(face2)
+        // 计算两个面中心点之间的距离
+        const distance = center1.distanceTo(center2)
+        // 找到最小距离的面
+        if (distance < closestDistance) {
+          closestDistance = distance
+          closestFaceVertices1 = face1
+          closestFaceVertices2 = face2
+        }
       }
     }
-  }
-
-  public containsObjectid(node, groupId) {
-    const idList: any[] = []
-    this.findNodeParent(node, idList)
-    if (idList.indexOf(groupId) > -1) return true
-    else return false
-  }
-
-  public findNodeParent(node: any, idList: any[]) {
-    if (node.parent) {
-      this.findNodeParent(node.parent, idList)
-      idList.push(node.model.id)
+    return {
+      faceBegin: closestFaceVertices1,
+      faceEnd: closestFaceVertices2
     }
+  }
+  private getFaceCenter(vertices: Vector3[]) {
+    if (vertices.length !== 4) {
+      throw new Error('输入必须包含 4 个顶点')
+    }
+
+    // 初始化中心点
+    const center = new Vector3(0, 0, 0)
+
+    // 计算所有顶点的总和
+    for (const vertex of vertices) {
+      center.add(vertex)
+    }
+
+    // 计算平均值
+    center.divideScalar(vertices.length)
+
+    return center
   }
 }

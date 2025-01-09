@@ -342,9 +342,10 @@ function useViewerCameraIntegration() {
         position.value.equals(new Vector3()) && target.value.equals(new Vector3())
       if (hasInitCoords) {
         loadCameraDataFromViewer()
-      } else {
-        forceViewToViewerSync()
       }
+      //    else {
+      //     forceViewToViewerSync()
+      //   }
 
       // Only now set projection, we can't do it too early
       orthoProjectionUpdate(isOrthoProjection.value)
@@ -371,7 +372,7 @@ function useViewerCameraIntegration() {
     }
 
     // reset camera pos, cause we've switched cameras now and it might not have the new ones
-    forceViewToViewerSync()
+    // forceViewToViewerSync()
   }
 
   // state -> viewer

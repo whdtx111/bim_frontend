@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-09-19 09:29:19
- * @lastTime : 2024-10-11 10:22:45
+ * @lastTime : 2024-12-19 14:09:27
  * @LastAuthor : Do not edit
  * @文件路径 : /components/viewer/welding-seam-point/index.vue
 -->
@@ -28,8 +28,8 @@ import { Nullable } from '@speckle/shared'
 import { PointQuery } from '@speckle/viewer'
 import { round } from 'lodash-es'
 import { Vector3, Vector2 } from 'three'
-import { BatchObject } from '@speckle/viewer'
-import { InputEvent, CameraControllerEvent } from '@speckle/viewer'
+import { BatchObject, CameraController } from '@speckle/viewer'
+import { InputEvent, CameraEvent } from '@speckle/viewer'
 const emit = defineEmits(['label-click'])
 const props: any = defineProps({
   weldCheckedData: {
@@ -112,9 +112,7 @@ const updatePoisition = () => {
 }
 instance.getRenderer().input.on(InputEvent.PointerMove, updatePoisition)
 instance.getRenderer().input.on(InputEvent.KeyUp, updatePoisition)
-instance
-  .getRenderer()
-  .cameraProvider.on(CameraControllerEvent.FrameUpdate, updatePoisition)
+instance.getExtension(CameraController).on(CameraEvent.FrameUpdate, updatePoisition)
 </script>
 <style scoped>
 .border {

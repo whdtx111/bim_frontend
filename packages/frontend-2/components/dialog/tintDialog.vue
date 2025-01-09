@@ -44,6 +44,7 @@ import { getSnapshot } from '~~/lib/auth/services/model'
 import { WorldTree } from '@speckle/viewer/dist/modules/tree/WorldTree'
 import html2canvas from 'html2canvas'
 import { position } from 'html2canvas/dist/types/css/property-descriptors/position'
+import { CameraController } from '@speckle/viewer'
 const { instance } = useInjectedViewer()
 import { Vector3 } from 'three'
 const route = useRoute()
@@ -161,10 +162,10 @@ const setSnapshotDetail = (formData: TFormData) => {
       if (moveDict[commitId] || colorDict[commitId]) {
         const formData = new FormData()
         const direction = new Vector3()
-        instance
-          .getRenderer()
-          .cameraProvider.renderingCamera.getWorldDirection(direction)
-        const camera = instance.getRenderer().cameraProvider.renderingCamera
+        instance.getRenderer().renderingCamera?.getWorldDirection(direction)
+
+        const camera = instance.getExtension(CameraController).renderingCamera
+
         const cameraData = {
           position: camera.position,
           target: direction
@@ -211,10 +212,10 @@ const setSnapshotDetail = (formData: TFormData) => {
   } else {
     const resouceID = resourceItems.value[0].versionId as string
     const direction = new Vector3()
-    instance.getRenderer().cameraProvider.renderingCamera.getWorldDirection(direction)
-    const camera = instance.getRenderer().cameraProvider.renderingCamera
+    instance.getRenderer().renderingCamera?.getWorldDirection(direction)
+    const camera = instance.getRenderer().renderingCamera
     const cameraData = {
-      position: camera.position,
+      position: camera?.position,
       target: direction
     }
     console.log(cameraData)

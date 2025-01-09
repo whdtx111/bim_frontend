@@ -13,7 +13,7 @@
     <div class="flex flex-col px-1">
       <div
         v-show="showVisibilityOptions"
-        class="sticky top-10 px-0 py-2 flex flex-col justify-start text-left border-b-2 border-primary-muted bg-foundation"
+        class="sticky z-10 top-10 px-0 py-2 flex flex-col justify-start text-left border-b-2 border-primary-muted bg-foundation"
       >
         <div>
           <FormButton
@@ -128,9 +128,7 @@ const {
     openThread: { newThreadEditor }
   }
 } = useInjectedViewerInterfaceState()
-
 console.log(commentThreads.value)
-
 const screenShots = ref([])
 const getScreenShow = () => {
   const ids = commentThreads.value.map((item) => {

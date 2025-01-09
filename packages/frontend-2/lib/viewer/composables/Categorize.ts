@@ -2,16 +2,15 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-12-11 11:14:34
- * @lastTime : 2024-08-02 17:08:20
+ * @lastTime : 2024-12-11 10:56:32
  * @LastAuthor : Do not edit
- * @文件路径 : /lib/viewer/composables/Categorize.ts
+ * @文件路径 : /packages/frontend-2/lib/viewer/composables/Categorize.ts
  */
-import { Vector3 } from '@speckle/viewer'
+import { Vector3, Box3 } from 'three'
 import { BatchObject } from '@speckle/viewer'
 import { ObjectLayers } from '@speckle/viewer'
 import { SpeckleTextMaterial } from '@speckle/viewer'
 import { SpeckleText } from '@speckle/viewer'
-import { Box3 } from '@speckle/viewer'
 import { Extension, IViewer, TreeNode } from '@speckle/viewer'
 import { NodeRenderView } from '@speckle/viewer'
 

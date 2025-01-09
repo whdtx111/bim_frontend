@@ -48,7 +48,7 @@ import { TreeNode } from '@speckle/viewer'
 import { NodeRenderView } from '@speckle/viewer'
 import { SpeckleType } from '@speckle/viewer'
 import { ObjLoader } from '@speckle/viewer'
-import { GltfLoader } from '@speckle/viewer'
+// import { GltfLoader } from '@speckle/viewer'
 import { findUsefulIds } from '~~/lib/viewer/helpers/three'
 import { FetchService } from '~~/lib/server/fetch/service'
 const fetchService = new FetchService()
@@ -202,21 +202,9 @@ watch(
       groups.push({ objectIds: [key], color: columnColor.value[key] })
     }
     const result = hexToAlpha(val)
-    const oldResult = hexToAlpha(oldVal)
-    console.log(result)
-    console.log(oldResult)
-
-    if (
-      result.color.toLowerCase().replace('#', '') ===
-        oldResult.color.toLowerCase().replace('#', '') &&
-      result.opacity !== 0
-    ) {
-      instance.selection.changeOpacity(ids.value, result.opacity)
-    } else {
-      instance.selection.setUserObjectColors([
-        { objectIds: ids.value, color: result.color, alpha: result.opacity }
-      ])
-    }
+    instance.selection.setUserObjectColors([
+      { objectIds: ids.value, color: result.color, alpha: result.opacity }
+    ])
   }
 )
 
@@ -328,12 +316,12 @@ const objModelLoading = () => {
     'http://localhost:3000/U11.obj',
     ''
   )
-  const loader = new GltfLoader(
-    instance.getWorldTree(),
-    // 'http://localhost:3000/nolodGlb/NoLod_0.glb',
-    'http://localhost:3000/IronMan.gltf',
-    ''
-  )
+  //   const loader = new GltfLoader(
+  //     instance.getWorldTree(),
+  //     // 'http://localhost:3000/nolodGlb/NoLod_0.glb',
+  //     'http://localhost:3000/IronMan.gltf',
+  //     ''
+  //   )
   instance.loadObject(loader, true)
   // for (let index = 0; index < 17; index++) {
   //   // if (index !== 16) {

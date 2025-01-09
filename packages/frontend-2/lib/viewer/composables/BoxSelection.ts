@@ -1,19 +1,9 @@
-/*
- * @description : /* eslint-disable @typescript-eslint/ban-ts-comment */
-import { InputEvent, UpdateFlags } from '@speckle/viewer'
+/* eslint-disable @typescript-eslint/ban-ts-comment */
+import { CONTAINED, InputEvent } from '@speckle/viewer'
 import { ObjectLayers } from '@speckle/viewer'
 import { SelectionExtension } from '@speckle/viewer'
 import { BatchObject } from '@speckle/viewer'
-import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
-
-import {
-  Extension,
-  ICameraProvider,
-  IViewer,
-  GeometryType,
-  MeshBatch
-} from '@speckle/viewer'
-import { NodeRenderView } from '@speckle/viewer/dist/modules/tree/NodeRenderView'
+import { Extension, IViewer, GeometryType, CameraController } from '@speckle/viewer'
 import {
   Matrix4,
   ShaderMaterial,
@@ -25,14 +15,10 @@ import {
   Box3,
   Vector4
 } from 'three'
-import { useAppStore } from '~~/lib/core/helpers/pinia'
-const store = useAppStore()
-import { emit, MessageType } from '~~/lib/common/helpers/emitter'
-import { isMobileDevice } from '~/lib/common/helpers/utils'
 
 export class BoxSelection extends Extension {
   get inject() {
-    return [ICameraProvider.Symbol]
+    return [CameraController]
   }
 
   private selectionExtension: SelectionExtension
@@ -40,12 +26,27 @@ export class BoxSelection extends Extension {
 
   private dragging = false
   private frameLock = false
+  private _realTimeSelection = true
 
-  private idsToSelect: Array<string> | null = null
-  public constructor(viewer: IViewer, private cameraController: ICameraProvider) {
+  private idsToSelect: Set<string> | null = new Set()
+
+  get enabled(): boolean {
+    return this._enabled
+  }
+  set enabled(value: boolean) {
+    this._enabled = value
+  }
+
+  set realtimeSelection(value: boolean) {
+    this._realTimeSelection = value
+  }
+
+  public constructor(viewer: IViewer, private cameraController: CameraController) {
     super(viewer)
     /** Get the SelectionExtension. We'll need it to remotely enable/disable it */
+    //@ts-ignore
     this.selectionExtension = this.viewer.selection
+
     /** Create the drag box */
     this.makeNDCBox()
 
@@ -56,17 +57,16 @@ export class BoxSelection extends Extension {
   }
 
   public onEarlyUpdate() {
-    if (this.idsToSelect) {
+    if (this.idsToSelect?.size) {
       /** Send the ids to the selection extension to be selected */
       this.selectionExtension.clearSelection()
-      this.selectionExtension.selectObjects(this.idsToSelect, true)
+      this.selectionExtension.selectObjects(Array.from(this.idsToSelect), true)
       this.idsToSelect = null
       this.viewer.requestRender()
     }
     this.frameLock = false
   }
-
-  private onPointerDown(e) {
+  private onPointerDown(e: Vector2 & { event: PointerEvent }) {
     if (e.event.altKey) {
       /** Disable camera controller. We want to be able to drag the selection box */
       this.cameraController.enabled = false
@@ -74,14 +74,9 @@ export class BoxSelection extends Extension {
       /** Copy pointer's starting point */
       this.ndcFrom.copy(e)
     }
-    if (isMobileDevice() && store.isBoxSelect) {
-      this.cameraController.enabled = false
-      this.dragging = true
-      this.ndcFrom.copy(e)
-    }
   }
 
-  private onPointerUp() {
+  private onPointerUp(e: Vector2 & { event: PointerEvent }) {
     /** Re-enable the camera controller */
     this.cameraController.enabled = true
     /** Hide the selection box */
@@ -89,25 +84,27 @@ export class BoxSelection extends Extension {
     this.dragBoxMaterial.needsUpdate = true
 
     this.dragging = false
-    this.viewer.requestRender()
-    if (isMobileDevice() && store.isBoxSelect) {
-      store.isBoxSelect = false
+
+    if (!this._realTimeSelection && e.event.altKey) {
+      /** Get the ids of objects that fall withing the selection box */
+      this.idsToSelect = this.getSelectionIds(this.ndcBox)
     }
+
+    this.ndcBox.makeEmpty()
+
+    this.viewer.requestRender()
   }
 
-  private onPointerMove(e) {
-    if (isMobileDevice()) {
-      if (!store.isBoxSelect || !this.dragging || this.frameLock) return
-    } else {
-      if (!e.event.altKey || !this.dragging || this.frameLock) return
-    }
+  private onPointerMove(e: Vector2 & { event: PointerEvent }) {
     /** Selection box only when holding the alt key */
+    if (!e.event.altKey || !this.dragging || this.frameLock) return
     /** Copy the current point */
     this.ndcTo.copy(e)
     /** Coompute transform */
     const ndcTransform = this.getNDCTransform(this.ndcFrom, this.ndcTo)
 
     /** Update the selection box visual */
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
     this.dragBoxMaterial.uniforms.transform.value.copy(ndcTransform)
     this.dragBoxMaterial.needsUpdate = true
 
@@ -116,55 +113,54 @@ export class BoxSelection extends Extension {
     this.ndcBox.max.set(1, 1, 0)
     this.ndcBox.applyMatrix4(ndcTransform)
 
-    /** Get the ids of objects that fall withing the selection box */
-    if (isMobileDevice()) {
-      this.idsToSelect = this.getSelectionIds(this.ndcBox).filter((id) =>
-        store.weldIds.has(id)
-      )
-    } else {
+    if (this._realTimeSelection) {
+      /** Get the ids of objects that fall withing the selection box */
       this.idsToSelect = this.getSelectionIds(this.ndcBox)
     }
-    this.idsToSelect = [...new Set(this.idsToSelect)]
-    emit.emit(MessageType.ONLY_WELD, this.idsToSelect)
+
     this.frameLock = true
+    this.viewer.requestRender()
   }
 
   /** Gets the object ids that fall withing the provided selection box */
   private getSelectionIds(selectionBox: Box3) {
+    /** Get the renderer */
+    const renderer = this.viewer.getRenderer()
     /** Get the mesh batches */
-    const batches = this.viewer
-      .getRenderer()
-      .batcher.getBatches(undefined, GeometryType.MESH) as MeshBatch[]
-
+    const batches = renderer.batcher.getBatches(undefined, GeometryType.MESH)
     /** Compute the clip matrix */
     const clipMatrix = new Matrix4()
-    clipMatrix.multiplyMatrices(
-      this.viewer.getRenderer().renderingCamera.projectionMatrix,
-      this.viewer.getRenderer().renderingCamera.matrixWorldInverse
-    )
+    if (renderer.renderingCamera) {
+      clipMatrix.multiplyMatrices(
+        renderer.renderingCamera.projectionMatrix,
+        renderer.renderingCamera.matrixWorldInverse
+      )
+    }
 
     /** We're using three-mesh-bvh library for out BVH
      *  Go over each batch and test it against the TAS only.
      **/
-    const selectionRvs: Array<NodeRenderView> = []
+    const selection: Set<string> = new Set()
     for (let b = 0; b < batches.length; b++) {
       batches[b].mesh.TAS.shapecast({
         /** This is the callback from the TAS's bounds internal nodes */
         intersectsTAS: (box: Box3) => {
           /** We continue traversion only if the selection box intersects an internal node */
           const ndcBox = this.worldBoxToNDC(box, clipMatrix)
+          if (selectionBox.containsBox(ndcBox)) {
+            return CONTAINED
+          }
           const ret = selectionBox.intersectsBox(ndcBox)
           return ret
         },
         /** This is the callback from the TAS box leaf nodes */
         intersectTASRange: (batchObject: BatchObject) => {
-          const objectBox = new Box3()
-          objectBox.union(batchObject.aabb)
+          const objectBox = batchObject.aabb
           const ndcBox = this.worldBoxToNDC(objectBox, clipMatrix)
           /** We consider an object selected only it's NDC AABB is contained in the selection box */
-          //   if (selectionBox.intersectsBox(ndcBox))
           if (selectionBox.containsBox(ndcBox))
-            selectionRvs.push(batchObject.renderView)
+            selection.add(batchObject.renderView.renderData.id)
+          /** We always return false here because we don't want to continue intersecting batch object triangles. */
           return false
         },
         /** This is the callback from the BAS bounds internal nodes */
@@ -177,7 +173,7 @@ export class BoxSelection extends Extension {
         }
       })
     }
-    return selectionRvs.map((rv: NodeRenderView) => rv.renderData.id)
+    return selection
   }
 
   /** Buffers for reading/writing */

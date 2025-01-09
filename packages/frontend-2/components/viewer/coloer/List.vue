@@ -59,7 +59,7 @@ import {
 } from '~~/lib/viewer/composables/setup'
 import { getSnapshot, removeSnapshot } from '~~/lib/auth/services/model'
 import { MinusIcon, PlusIcon } from '@heroicons/vue/24/outline'
-
+import { Vector3 } from 'three'
 const { instance } = useInjectedViewer()
 const {
   ui: { colorTableData, columnColor },
@@ -89,21 +89,31 @@ const setObjectColors = () => {
   const snapshotList = JSON.parse(colorData)
   const modelDataList = JSON.parse(modelData)
   const camera = JSON.parse(cameraData)
+  console.log(modelDataList, snapshotList, camera)
+
   // 设置位置快照
   instance.selection.setObjectPosition(modelDataList)
   // 设置颜色快照
   instance.selection.setUserObjectColors(snapshotList)
+
   instance
     .getRenderer()
-    .cameraProvider.controls.setLookAt(
-      camera.position.x,
-      camera.position.y,
-      camera.position.z,
-      camera.target.x,
-      camera.target.y,
-      camera.target.z,
-      true
+    ?.speckleCamera?.controls?.fromPositionAndTarget(
+      new Vector3(camera.position.x, camera.position.y, camera.position.z),
+      new Vector3(camera.target.x, camera.target.y, camera.target.z)
     )
+
+  //   instance
+  //     .getRenderer()
+  //     ?.speckleCamera?.controls?.setLookAt(
+  //       camera.position.x,
+  //       camera.position.y,
+  //       camera.position.z,
+  //       camera.target.x,
+  //       camera.target.y,
+  //       camera.target.z,
+  //       true
+  //     )
 }
 
 const removeObjectColors = async () => {

@@ -21,6 +21,7 @@
       @update:expanded="onThreadExpandedChange"
       @next="(model) => openNextThread(model)"
       @prev="(model) => openPrevThread(model)"
+      @close="hideBubbles = true"
     />
 
     <!-- Active users -->

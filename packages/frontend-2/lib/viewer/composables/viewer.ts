@@ -3,7 +3,7 @@ import {
   InjectableViewerState,
   useInjectedViewerState
 } from '~~/lib/viewer/composables/setup'
-import { SelectionEvent, ViewerEvent } from '@speckle/viewer'
+import { SelectionEvent, ViewerEvent, CameraEvent } from '@speckle/viewer'
 import { debounce, isArray, throttle } from 'lodash-es'
 import { until } from '@vueuse/core'
 import { MaybeAsync, Nullable, TimeoutError, timeoutAt } from '@speckle/shared'
@@ -133,12 +133,9 @@ export function useViewerCameraTracker(
     }
 
     // Only invoke callback if position/target changed in a meaningful way
-    const controls = instance.getExtension(CameraController).controls
-    const viewerPos = new Vector3()
-    const viewerTarget = new Vector3()
-
-    controls.getPosition(viewerPos)
-    controls.getTarget(viewerTarget)
+    const extension = instance.getExtension(CameraController)
+    const viewerPos = new Vector3().copy(extension.renderingCamera.position)
+    const viewerTarget = new Vector3().copy(extension.getTarget())
 
     let meaningfulChangeFound = false
     if (!lastPos.value || !areVectorsLooselyEqual(lastPos.value, viewerPos)) {
@@ -164,13 +161,13 @@ export function useViewerCameraTracker(
   onMounted(() => {
     const extension = instance.getExtension(CameraController)
 
-    extension.controls.addEventListener('update', finalCallback)
+    extension.on(CameraEvent.LateFrameUpdate, finalCallback)
   })
 
   onBeforeUnmount(() => {
     instance
       .getExtension(CameraController)
-      .controls.removeEventListener('update', finalCallback)
+      .removeListener(CameraEvent.LateFrameUpdate, finalCallback)
   })
 }
 
@@ -182,12 +179,10 @@ export function useViewerCameraControlStartTracker(callback: () => void) {
   const removeListener = () =>
     instance
       .getExtension(CameraController)
-      .controls.removeEventListener('controlstart', callback)
+      .removeListener(CameraEvent.InteractionStarted, callback)
 
   onMounted(() => {
-    instance
-      .getExtension(CameraController)
-      .controls.addEventListener('controlstart', callback)
+    instance.getExtension(CameraController).on(CameraEvent.InteractionStarted, callback)
   })
 
   onBeforeUnmount(() => {
@@ -211,13 +206,11 @@ export function useViewerCameraRestTracker(
   const removeListener = () => {
     const extension = instance.getExtension(CameraController)
 
-    extension.controls.removeEventListener('rest', finalCallback)
+    extension.on(CameraEvent.Stationary, finalCallback)
   }
 
   onMounted(() => {
-    instance
-      .getExtension(CameraController)
-      .controls.addEventListener('rest', finalCallback)
+    instance.getExtension(CameraController).on(CameraEvent.Stationary, finalCallback)
   })
 
   onBeforeUnmount(() => {
@@ -235,10 +228,10 @@ export function useViewerCameraControlEndTracker(callback: () => void) {
   const removeListener = () =>
     instance
       .getExtension(CameraController)
-      .controls.removeEventListener('rest', callback)
+      .removeListener(CameraEvent.Stationary, callback)
 
   onMounted(() => {
-    instance.getExtension(CameraController).controls.addEventListener('rest', callback)
+    instance.getExtension(CameraController).on(CameraEvent.Stationary, callback)
   })
 
   onBeforeUnmount(() => {

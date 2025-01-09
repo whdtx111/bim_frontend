@@ -7,7 +7,7 @@
     @click="open(thread.id)"
   >
     <div style="width: 40%">
-      <div style="width: 106px; height: 80px; position: relative">
+      <div style="width: 106px; height: 80px; position: relative; overflow: hidden">
         <img
           v-if="screenShot.url"
           class="w-full"

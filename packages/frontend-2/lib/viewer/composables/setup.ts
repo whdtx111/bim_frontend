@@ -258,6 +258,7 @@ export type InjectableViewerState = Readonly<{
     highlightedObjectIds: Ref<string[]>
     lightConfig: Ref<SunLightConfiguration>
     explodeFactor: Ref<number>
+    isDisassemble: Ref<boolean>
     isMeasure: Ref<boolean>
     idDisassemble: Ref<boolean>
     isMoveEnabled: Ref<boolean>
@@ -794,9 +795,9 @@ function setupResponseResourceData(
     { keepPreviousResult: true }
   )
 
-  const commentThreadsMetadata = computed(
-    () => viewerLoadedThreadsResult.value?.project?.commentThreads
-  )
+  const commentThreadsMetadata = computed(() => {
+    return viewerLoadedThreadsResult.value?.project?.commentThreads
+  })
   const commentThreads = computed(() => commentThreadsMetadata.value?.items || [])
 
   onViewerLoadedThreadsError((err) => {
@@ -865,7 +866,7 @@ function setupInterfaceState(
   const revitData = ref({ revitId2Id: {}, id2RevitId: {} })
   const lightConfig = ref(DefaultLightConfiguration)
   const isMeasure = ref(false)
-  const idDisassemble = ref(false)
+  const isDisassemble = ref(false)
   const isMoveEnabled = ref(false)
   const isOnlyWeld = ref(false)
   const vjData = ref({
@@ -896,8 +897,8 @@ function setupInterfaceState(
     if (Object.keys(columnColor.value).length !== 0) return true
     if (isMoveEnabled.value) return true
     if (isOnlyWeld.value) return true
-
     if (isPackEnabled.value) return true
+    if (isDisassemble.value) return true
     return false
   })
 
@@ -929,7 +930,7 @@ function setupInterfaceState(
       lightConfig,
       explodeFactor,
       isMeasure,
-      idDisassemble,
+      isDisassemble,
       isMoveEnabled,
       isOnlyWeld,
       vjData,

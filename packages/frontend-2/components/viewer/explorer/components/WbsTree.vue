@@ -243,7 +243,7 @@ const handleSetObjectColorsByNode = (node: any) => {
       acc.push({
         objectIds: [cur.projectId],
         color: cur.color,
-        opacity: 1
+        alpha: 1
       })
     } else {
       const findItem = acc.find((item: any) => item.color === cur.color)
@@ -253,13 +253,12 @@ const handleSetObjectColorsByNode = (node: any) => {
         acc.push({
           objectIds: [cur.projectId],
           color: cur.color,
-          opacity: 1
+          alpha: 1
         })
       }
     }
     return acc
   }, [])
-  debugger
   //instance.selection.resetColor()
   instance.selection.clearChangedColorObj()
   instance.selection.setUserObjectColors(userObjectColors)

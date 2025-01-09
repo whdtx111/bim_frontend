@@ -277,7 +277,7 @@ const weldSelectDeb = debounce((objectIds) => {
       }
       objectPropArray.push(objectProps)
       /*instance.selection.setUserObjectColors([
-        { objectIds: [objectId], color: 'ffa500', opacity: 1 }
+        { objectIds: [objectId], color: 'ffa500', alpha: 1 }
       ])*/
     }
   }
@@ -534,7 +534,7 @@ const handleSetWeldColor = async () => {
         acc.push({
           objectIds: [cur.id],
           color: bgColorMap[cur.checkStatus],
-          opacity: 1,
+          alpha: 1,
           checkStatus: cur.checkStatus
         })
       } else {
@@ -545,7 +545,7 @@ const handleSetWeldColor = async () => {
           acc.push({
             objectIds: [cur.id],
             color: bgColorMap[cur.checkStatus],
-            opacity: 1,
+            alpha: 1,
             checkStatus: cur.checkStatus
           })
         }

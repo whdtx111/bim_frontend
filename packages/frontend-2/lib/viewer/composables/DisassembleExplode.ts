@@ -2,19 +2,18 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-08-09 14:07:49
- * @lastTime : 2024-08-26 14:58:35
+ * @lastTime : 2025-01-08 16:43:39
  * @LastAuthor : Do not edit
- * @文件路径 : /lib/viewer/composables/DisassembleExplode.ts
+ * @文件路径 : /packages/frontend-2/lib/viewer/composables/DisassembleExplode.ts
  */
 
 import {
-  Box3,
   ObjectLayers,
   SelectionEvent,
   SelectionExtension,
-  Vector3,
   BatchObject
 } from '@speckle/viewer'
+import { UpdateFlags } from '@speckle/viewer'
 import {
   Object3D,
   BufferGeometry,
@@ -25,6 +24,8 @@ import {
   Mesh,
   BoxGeometry,
   BufferAttribute,
+  Box3,
+  Vector3,
   LineDashedMaterial
 } from 'three'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls'
@@ -47,9 +48,7 @@ export class DisassembleExplode extends SelectionExtension {
     gapSize: 0.2 // 虚线中的间隔长度
   })
 
-  public clickEventBool = false
   public startCenter: Vector3 = new Vector3()
-  public selectBatchs: any[] = []
   //   public explodeDiretion = 'x'
   public isDisassemble = false
 
@@ -64,13 +63,15 @@ export class DisassembleExplode extends SelectionExtension {
     this.clearSelection()
 
     this.isOpenDummyAnchor = visible
-    this.viewer.selection.clickEventBool = !visible
-    this.clickEventBool = visible
+    this.viewer.selection.enabled = !visible
+    this.enabled = visible
+    this.updateGizmo(false)
+    this.transformControls?.detach()
 
-    if (!visible) {
-      this.updateGizmo(false)
-      this.resetAllObject()
-    }
+    // if (!visible) {
+    //   this.updateGizmo(false)
+    //   this.resetAllObject()
+    // }
   }
 
   public selectObjects(ids: Array<string>, multiSelect = false) {
@@ -79,7 +80,6 @@ export class DisassembleExplode extends SelectionExtension {
   }
 
   protected onObjectClicked(selection: SelectionEvent) {
-    if (!this.clickEventBool) return
     // /** Do whatever the base extension is doing */
     super.onObjectClicked(selection)
     /** Update the anchor and gizmo location */
@@ -110,7 +110,7 @@ export class DisassembleExplode extends SelectionExtension {
     /** These are the TransformControls events */
     this.transformControls.addEventListener('change', (event) => {
       /** We request a render each time we interact with the gizmo */
-      this.viewer.requestRender()
+      this.viewer.requestRender(UpdateFlags.RENDER_RESET | UpdateFlags.SHADOWS)
     })
     this.transformControls.addEventListener('dragging-changed', (event) => {
       /** When we start dragging the gizmo, we disable the camera controls
@@ -184,8 +184,6 @@ export class DisassembleExplode extends SelectionExtension {
     /** We get the center of the accumulated box */
     const center = box.getCenter(new Vector3())
 
-    this.selectBatchs = []
-
     for (const k in this.selectionRvs) {
       const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
 
@@ -227,11 +225,6 @@ export class DisassembleExplode extends SelectionExtension {
       /** Apply the transformation */
 
       batchObject.transformTRS(anchorPos, undefined, undefined, undefined)
-      this.selectBatchs.push({
-        batchObject,
-        localOrigin: new Vector3().copy(anchorPos),
-        center: batchObject.aabb.getCenter(new Vector3())
-      })
     }
   }
 
@@ -251,7 +244,7 @@ export class DisassembleExplode extends SelectionExtension {
     const cube = new Mesh(geometry, material)
     cube.position.copy(center)
     this.viewer.getRenderer().scene.add(cube)
-    cube.layers.set(ObjectLayers.PROPS)
+    cube.layers.set(ObjectLayers.STREAM_CONTENT)
     return cube
   }
 
@@ -285,7 +278,7 @@ export class DisassembleExplode extends SelectionExtension {
         line.geometry.attributes.position.needsUpdate = true
         // 重新计算线段距离
         line.computeLineDistances()
-        line.layers.set(ObjectLayers.PROPS)
+        line.layers.set(ObjectLayers.STREAM_CONTENT)
       }
     } else {
       const lines = []
@@ -298,7 +291,7 @@ export class DisassembleExplode extends SelectionExtension {
         line.computeLineDistances()
         this.viewer.getRenderer().scene.add(line)
         geometry.attributes.position.needsUpdate = true
-        line.layers.set(ObjectLayers.PROPS)
+        line.layers.set(ObjectLayers.STREAM_CONTENT)
         lines.push(line)
       }
       this.rvsLines.set(id, lines)
@@ -437,5 +430,7 @@ export class DisassembleExplode extends SelectionExtension {
     this.transformControls.showX = true
     this.transformControls.showY = true
     this.transformControls.showZ = true
+    this.transformChangeObjList = []
+    this.viewer.requestRender(UpdateFlags.RENDER_RESET | UpdateFlags.SHADOWS)
   }
 }
