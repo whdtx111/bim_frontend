@@ -1,22 +1,23 @@
-import {
-  Vector3,
-  BufferAttribute,
-  BufferGeometry,
-  Line,
-  LineBasicMaterial,
-  PointsMaterial,
-  Points
-} from 'three'
-import { Extension } from './core-extensions/Extension'
-import { UpdateFlags } from '../..'
-import { IViewer, ObjectLayers } from '../../IViewer'
-import { mean } from 'lodash-es'
+import { Vector3 } from 'three'
+import { Extension } from './Extension.js'
+import { UpdateFlags } from '../../IViewer.js'
 
 export class ExplodeExtension extends Extension {
+  protected _enabled: boolean = true
+
+  public get enabled(): boolean {
+    return this._enabled
+  }
+  public set enabled(value: boolean) {
+    this._enabled = value
+  }
+
   private explodeTime = -1
   private explodeRange = 0
 
   public onEarlyUpdate() {
+    if (!this._enabled) return
+
     if (this.explodeTime > -1) {
       this.explode(this.explodeTime, this.explodeRange)
       this.explodeTime = -1
@@ -38,15 +39,6 @@ export class ExplodeExtension extends Extension {
 
       objects[i].transformTRS(dir, undefined, undefined, undefined)
     }
-    // for (let i = 0; i < objects.length; i++) {
-    //   const center = objects[i].aabb.getCenter(vecBuff)
-    //   const dir = center.sub(this.viewer.World.worldOrigin)
-
-    //   const _v3 = new Vector3(dir.x * time, 0, 0)
-
-    //   objects[i].transformTRS(_v3, undefined, undefined, undefined)
-
-    // }
-    this.viewer.requestRender(UpdateFlags.RENDER | UpdateFlags.SHADOWS)
+    this.viewer.requestRender(UpdateFlags.RENDER_RESET | UpdateFlags.SHADOWS)
   }
 }

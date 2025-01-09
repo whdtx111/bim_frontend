@@ -1,14 +1,22 @@
 /*
  * @description :
  * @author : Chi11ax
+ * @date : 2024-12-11 15:59:21
+ * @lastTime : 2024-12-11 15:59:35
+ * @LastAuthor : Do not edit
+ * @文件路径 : /src/modules/extensions/AxisExplodeExtension.ts
+ */
+/*
+ * @description :
+ * @author : Chi11ax
  * @date : 2024-07-30 16:34:29
  * @lastTime : 2024-08-06 10:12:15
  * @LastAuthor : Do not edit
  * @文件路径 : /src/modules/extensions/AxisExplodeExtension.ts
  */
 import { Vector3 } from 'three'
-import { Extension } from './core-extensions/Extension'
-import { UpdateFlags } from '../..'
+import { Extension } from './extensions/Extension.js'
+import { UpdateFlags } from '../../IViewer.js'
 
 export class AxisExplodeExtension extends Extension {
   private axisExplodeTime = -1

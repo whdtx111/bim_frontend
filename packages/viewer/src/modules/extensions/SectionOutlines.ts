@@ -5,23 +5,24 @@ import {
   Group,
   InterleavedBufferAttribute,
   Line3,
+  Material,
   Plane,
   Vector2,
   Vector3
 } from 'three'
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
-import MeshBatch from '../batching/MeshBatch'
-import { Geometry } from '../converter/Geometry'
-import SpeckleGhostMaterial from '../materials/SpeckleGhostMaterial'
-import SpeckleLineMaterial from '../materials/SpeckleLineMaterial'
-import { Extension } from './core-extensions/Extension'
-import { IViewer } from '../..'
-import { ISectionProvider } from './core-extensions/Providers'
-import { SectionToolEvent } from './SectionTool'
-import { GeometryType } from '../batching/Batch'
-import { ObjectLayers } from '../../IViewer'
-import Logger from 'js-logger'
+import { Geometry } from '../converter/Geometry.js'
+import SpeckleGhostMaterial from '../materials/SpeckleGhostMaterial.js'
+import SpeckleLineMaterial from '../materials/SpeckleLineMaterial.js'
+import { Extension } from './Extension.js'
+import { type IViewer } from '../../index.js'
+import { SectionTool, SectionToolEvent } from './SectionTool.js'
+import { DiagramModelLinkage, DiagramModelEvent } from './DiagramModelLinkage.js'
+import { GeometryType } from '../batching/Batch.js'
+import { ObjectLayers } from '../../IViewer.js'
+import { MeshBatch } from '../batching/MeshBatch.js'
+import Logger from '../utils/Logger.js'
 
 export enum PlaneId {
   POSITIVE_X = 'POSITIVE_X',
@@ -38,13 +39,13 @@ export interface PlaneOutline {
 
 export class SectionOutlines extends Extension {
   public get inject() {
-    return [ISectionProvider.Symbol]
+    return [DiagramModelLinkage, SectionTool]
   }
+
+  private static readonly OUTLINE_Z_OFFSET = 0.0001
   private static readonly INITIAL_BUFFER_SIZE = 60000 // Must be a multiple of 6
-  private static readonly Z_OFFSET = -0.001
 
   private tmpVec: Vector3 = new Vector3()
-  private tmpVec2: Vector3 = new Vector3()
   private up: Vector3 = new Vector3(0, 1, 0)
   private down: Vector3 = new Vector3(0, -1, 0)
   private left: Vector3 = new Vector3(-1, 0, 0)
@@ -55,14 +56,15 @@ export class SectionOutlines extends Extension {
   private planeOutlines: Record<string, PlaneOutline> = {}
   private lastSectionPlanes: Plane[] = []
   private sectionPlanesChanged: Plane[] = []
-  private _enabled = false
 
   public constructor(
     viewer: IViewer,
-    protected sectionProvider: ISectionProvider,
-    protected linkageProvider: ISectionProvider
+    protected sectionProvider: SectionTool,
+    protected linkageProvider: DiagramModelLinkage
   ) {
     super(viewer)
+    console.log(sectionProvider, linkageProvider)
+
     this.planeOutlines[PlaneId.POSITIVE_X] = this.createPlaneOutline(PlaneId.POSITIVE_X)
     this.planeOutlines[PlaneId.NEGATIVE_X] = this.createPlaneOutline(PlaneId.NEGATIVE_X)
     this.planeOutlines[PlaneId.POSITIVE_Y] = this.createPlaneOutline(PlaneId.POSITIVE_Y)
@@ -93,6 +95,11 @@ export class SectionOutlines extends Extension {
       SectionToolEvent.DragStart,
       this.onSectionBoxDragStart.bind(this)
     )
+    this.linkageProvider.on(
+      DiagramModelEvent.DragStart,
+      this.onSectionBoxDragStart.bind(this)
+    )
+
     this.sectionProvider.on(
       SectionToolEvent.DragEnd,
       this.onSectionBoxDragEnd.bind(this)
@@ -100,21 +107,21 @@ export class SectionOutlines extends Extension {
     this.sectionProvider.on(SectionToolEvent.Updated, this.sectionUpdated.bind(this))
 
     this.linkageProvider.on(
-      SectionToolEvent.DragStart,
-      this.onSectionBoxDragStart.bind(this)
-    )
-    this.linkageProvider.on(
-      SectionToolEvent.DragEnd,
+      DiagramModelEvent.DragEnd,
       this.onSectionBoxDragEnd.bind(this)
     )
-    this.linkageProvider.on(SectionToolEvent.Updated, this.sectionUpdated.bind(this))
+    this.linkageProvider.on(DiagramModelEvent.Updated, this.sectionUpdated.bind(this))
   }
 
-  public getPlaneOutline(planeId: PlaneId) {
+  private getPlaneOutline(planeId: PlaneId) {
     return this.planeOutlines[planeId]
   }
 
-  public enable(value: boolean) {
+  public get enabled(): boolean {
+    return this._enabled
+  }
+
+  public set enabled(value: boolean) {
     this._enabled = value
     for (const k in this.planeOutlines) {
       this.planeOutlines[k].renderable.visible = value
@@ -123,16 +130,23 @@ export class SectionOutlines extends Extension {
 
   public sectionUpdated(planes: Plane[]) {
     if (!this.sectionProvider.enabled && !this.linkageProvider.enabled)
-      this.enable(false)
+      this.enabled = false
     for (const plane in this.planeOutlines) {
-      const clippingPlanes = planes.filter(
-        (value) => this.getPlaneId(value ?? new Plane()) !== plane
-      )
+      const clippingPlanes = planes.filter((value) => this.getPlaneId(value) !== plane)
       this.planeOutlines[plane].renderable.material.clippingPlanes = clippingPlanes
     }
   }
 
-  private updatePlaneOutline(batches: MeshBatch[], _plane: Plane) {
+  public requestUpdate() {
+    this.setSectionPlaneChanged(this.viewer.getRenderer().clippingPlanes)
+    this.updateOutlines(this.sectionPlanesChanged)
+  }
+
+  private updatePlaneOutline(
+    batches: MeshBatch[],
+    _plane: Plane,
+    outlineOffset: number
+  ) {
     const tempVector = new Vector3()
     const tempVector1 = new Vector3()
     const tempVector2 = new Vector3()
@@ -140,6 +154,10 @@ export class SectionOutlines extends Extension {
     const tempVector4 = new Vector3()
     const tempLine = new Line3()
     const planeId = this.getPlaneId(_plane)
+    if (!planeId) {
+      Logger.error(`Invalid plane! Aborting section outline update`)
+      return
+    }
     const clipOutline = this.planeOutlines[planeId].renderable
     let index = 0
     let posAttr = (
@@ -165,13 +183,17 @@ export class SectionOutlines extends Extension {
           const localPlane = plane
           return localPlane.intersectsBox(box)
         },
-        intersectsTriangle(tri, i, contained, depth, batchObject) {
-          i
-          contained
-          depth
+        intersectsTriangle(tri, _i, _contained, _depth, batchObject) {
+          /** Catering to typescript */
+          /** We're intersecting the AS for meshes. There will always be a batchObject */
+          if (!batchObject) {
+            throw new Error('Null batch object in AS intersection!')
+          }
           // check each triangle edge to see if it intersects with the plane. If so then
           // add it to the list of segments.
-          const material = batches[b].mesh.getBatchObjectMaterial(batchObject)
+          const material = batches[b].mesh.getBatchObjectMaterial(
+            batchObject
+          ) as Material
           if (
             material instanceof SpeckleGhostMaterial ||
             material.visible === false ||
@@ -185,7 +207,7 @@ export class SectionOutlines extends Extension {
           tempLine.end.copy(tri.b)
           if (localPlane.intersectLine(tempLine, tempVector)) {
             tempVector.add(
-              tempVector4.copy(plane.normal).multiplyScalar(SectionOutlines.Z_OFFSET)
+              tempVector4.copy(plane.normal).multiplyScalar(-outlineOffset)
             )
             scratchBuffer[index * 3] = tempVector.x
             scratchBuffer[index * 3 + 1] = tempVector.y
@@ -197,7 +219,7 @@ export class SectionOutlines extends Extension {
           tempLine.end.copy(tri.c)
           if (localPlane.intersectLine(tempLine, tempVector)) {
             tempVector.add(
-              tempVector4.copy(plane.normal).multiplyScalar(SectionOutlines.Z_OFFSET)
+              tempVector4.copy(plane.normal).multiplyScalar(-outlineOffset)
             )
             scratchBuffer[index * 3] = tempVector.x
             scratchBuffer[index * 3 + 1] = tempVector.y
@@ -209,7 +231,7 @@ export class SectionOutlines extends Extension {
           tempLine.end.copy(tri.a)
           if (localPlane.intersectLine(tempLine, tempVector)) {
             tempVector.add(
-              tempVector4.copy(plane.normal).multiplyScalar(SectionOutlines.Z_OFFSET)
+              tempVector4.copy(plane.normal).multiplyScalar(-outlineOffset)
             )
             scratchBuffer[index * 3] = tempVector.x
             scratchBuffer[index * 3 + 1] = tempVector.y
@@ -243,7 +265,7 @@ export class SectionOutlines extends Extension {
               // Set the penultimate point as a distinct point and delete the last point
               tempVector3.set(tempVector.x, tempVector.y, tempVector.z)
               tempVector3.add(
-                tempVector4.copy(plane.normal).multiplyScalar(SectionOutlines.Z_OFFSET)
+                tempVector4.copy(plane.normal).multiplyScalar(-outlineOffset)
               )
               scratchBuffer[(index - 2) * 3] = tempVector3.x
               scratchBuffer[(index - 2) * 3 + 1] = tempVector3.y
@@ -292,7 +314,6 @@ export class SectionOutlines extends Extension {
     clipOutline.geometry.attributes['instanceEndLow'].needsUpdate = true
     clipOutline.geometry.computeBoundingBox()
     clipOutline.geometry.computeBoundingSphere()
-    console.log(clipOutline)
   }
 
   private createPlaneOutline(planeId: string): PlaneOutline {
@@ -323,7 +344,7 @@ export class SectionOutlines extends Extension {
 
     const clipOutline = new LineSegments2(lineGeometry, material)
     clipOutline.name = `${planeId}-outline`
-    clipOutline.frustumCulled = true
+    clipOutline.frustumCulled = false
     clipOutline.renderOrder = 1
     clipOutline.layers.set(ObjectLayers.PROPS)
 
@@ -333,7 +354,7 @@ export class SectionOutlines extends Extension {
   }
 
   private onSectionBoxDragStart() {
-    this.enable(false)
+    this.enabled = false
   }
 
   private onSectionBoxDragEnd() {
@@ -341,11 +362,10 @@ export class SectionOutlines extends Extension {
       this.setSectionPlaneChanged(this.viewer.getRenderer().clippingPlanes)
       this.updateOutlines(this.sectionPlanesChanged)
       this.sectionProvider.removeListener(SectionToolEvent.Updated, generate)
-      this.linkageProvider.removeListener(SectionToolEvent.Updated, generate)
-      this.enable(true)
+      this.linkageProvider.removeListener(DiagramModelEvent.Updated, generate)
     }
     this.sectionProvider.on(SectionToolEvent.Updated, generate)
-    this.linkageProvider.on(SectionToolEvent.Updated, generate)
+    this.linkageProvider.on(DiagramModelEvent.Updated, generate)
   }
 
   private setSectionPlaneChanged(planes: Plane[]) {
@@ -359,15 +379,18 @@ export class SectionOutlines extends Extension {
 
   private updateOutlines(planes: Plane[]) {
     const start = performance.now()
+    const outlineOffset = this.viewer.World.getRelativeOffset(
+      SectionOutlines.OUTLINE_Z_OFFSET
+    )
     for (let k = 0; k < planes.length; k++) {
       this.updatePlaneOutline(
-        this.viewer
-          .getRenderer()
-          .batcher.getBatches(undefined, GeometryType.MESH) as MeshBatch[],
-        planes[k]
+        this.viewer.getRenderer().batcher.getBatches(undefined, GeometryType.MESH),
+        planes[k],
+        outlineOffset
       )
     }
-    this.enable(this.sectionProvider.enabled || this.linkageProvider.enabled)
+
+    this.enabled = this.sectionProvider.enabled || this.linkageProvider.enabled
     Logger.warn('Outline time: ', performance.now() - start)
   }
 
@@ -385,7 +408,7 @@ export class SectionOutlines extends Extension {
     Geometry.updateRTEGeometry(outline.renderable.geometry, buffer)
   }
 
-  private getPlaneId(plane: Plane) {
+  private getPlaneId(plane: Plane): PlaneId | undefined {
     this.tmpVec.set(
       Math.round(plane.normal.x),
       Math.round(plane.normal.y),
@@ -397,6 +420,7 @@ export class SectionOutlines extends Extension {
     if (this.tmpVec.equals(this.down)) return PlaneId.NEGATIVE_Y
     if (this.tmpVec.equals(this.back)) return PlaneId.NEGATIVE_Z
     if (this.tmpVec.equals(this.forward)) return PlaneId.POSITIVE_Z
-    else return PlaneId.POSITIVE_Y
+
+    return undefined
   }
 }

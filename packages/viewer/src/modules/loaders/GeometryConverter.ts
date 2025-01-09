@@ -1,5 +1,5 @@
-import { NodeData } from '../..'
-import { GeometryData } from '../converter/Geometry'
+import { type GeometryData } from '../converter/Geometry.js'
+import type { NodeData } from '../tree/WorldTree.js'
 
 export enum SpeckleType {
   View3D = 'View3D',
@@ -19,6 +19,9 @@ export enum SpeckleType {
   RevitInstance = 'RevitInstance',
   Text = 'Text',
   Transform = 'Transform',
+  InstanceProxy = 'InstanceProxy',
+  RenderMaterialProxy = 'RenderMaterialProxy',
+  ColorProxy = 'ColorProxy',
   Unknown = 'Unknown'
 }
 
@@ -40,6 +43,6 @@ export const SpeckleTypeAllRenderables: SpeckleType[] = [
 
 export abstract class GeometryConverter {
   public abstract getSpeckleType(node: NodeData): SpeckleType
-  public abstract convertNodeToGeometryData(node: NodeData): GeometryData
+  public abstract convertNodeToGeometryData(node: NodeData): GeometryData | null
   public abstract disposeNodeGeometryData(node: NodeData): void
 }

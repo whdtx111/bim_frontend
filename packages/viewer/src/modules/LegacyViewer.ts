@@ -1,42 +1,50 @@
+import { Box3, MathUtils, Vector2, Vector3 } from 'three'
 import {
-  Viewer,
-  BatchObject,
-  PropertyInfo,
-  DataTree,
-  WorldTree,
-  QueryResult,
-  SunLightConfiguration,
-  SpeckleView,
-  CanonicalView,
-  InlineView,
-  VisualDiffMode,
-  DiffResult,
-  MeasurementOptions,
-  CameraController,
-  DiffExtension,
-  ExplodeExtension,
-  AxisExplodeExtension,
-  MeasurementsExtension,
-  SectionOutlines,
-  SectionTool,
+  FilteringExtension,
+  type FilteringState
+} from './extensions/FilteringExtension.js'
+import {
+  type InlineView,
+  type PolarView,
+  type CanonicalView,
+  CameraController
+} from './extensions/CameraController.js'
+import { SpeckleType } from './loaders/GeometryConverter.js'
+import { Queries } from './queries/Queries.js'
+import type { Query, QueryArgsResultMap, QueryResult } from './queries/Query.js'
+import {
   SelectionExtension,
-  TreeNode,
-  SpeckleLoader,
+  type SelectionExtensionOptions
+} from './extensions/SelectionExtension.js'
+import {
   DefaultViewerParams,
-  ViewerParams,
-  SelectionEvent,
-  DiagramModelLinkage,
-  ObjLoader,
-  Box3,
-  Vector3
-} from '..'
-
-import { FilteringExtension, FilteringState } from './extensions/FilteringExtension'
-import { PolarView } from './extensions/core-extensions/Providers'
-import { SpeckleType } from './loaders/GeometryConverter'
-import { Queries } from './queries/Queries'
-import { Query, QueryArgsResultMap } from './queries/Query'
-import { DataTreeBuilder } from './tree/DataTree'
+  type IViewer,
+  type SelectionEvent,
+  type SpeckleView,
+  type SunLightConfiguration,
+  type ViewerParams,
+  StencilOutlineType
+} from '../IViewer.js'
+import { Viewer } from './Viewer.js'
+import { SectionTool } from './extensions/SectionTool.js'
+import { DiagramModelLinkage } from './extensions/DiagramModelLinkage.js'
+import { SectionOutlines } from './extensions/SectionOutlines.js'
+import { type TreeNode, WorldTree } from './tree/WorldTree.js'
+import {
+  type MeasurementOptions,
+  MeasurementsExtension
+} from './extensions/measurements/MeasurementsExtension.js'
+import { ExplodeExtension } from './extensions/ExplodeExtension.js'
+import {
+  DiffExtension,
+  type DiffResult,
+  VisualDiffMode
+} from './extensions/DiffExtension.js'
+import { type PropertyInfo } from './filtering/PropertyManager.js'
+import { BatchObject } from './batching/BatchObject.js'
+import { SpeckleLoader } from './loaders/Speckle/SpeckleLoader.js'
+import Logger from './utils/Logger.js'
+import { ViewModes } from './extensions/ViewModes.js'
 
 class LegacySelectionExtension extends SelectionExtension {
   /** FE2 'manually' selects objects pon it's own, so we're disabling the extension's event handler
@@ -48,17 +56,67 @@ class LegacySelectionExtension extends SelectionExtension {
   }
 }
 
+class HighlightExtension extends SelectionExtension {
+  public constructor(viewer: IViewer, protected cameraProvider: CameraController) {
+    super(viewer, cameraProvider)
+    const highlightMaterialData: SelectionExtensionOptions = {
+      selectionMaterialData: {
+        id: MathUtils.generateUUID(),
+        color: 0x04cbfb,
+        emissive: 0x0,
+        opacity: 1,
+        roughness: 1,
+        metalness: 0,
+        vertexColors: false,
+        lineWeight: 1,
+        stencilOutlines: StencilOutlineType.OVERLAY,
+        pointSize: 4
+      }
+    }
+    this.options = highlightMaterialData
+  }
+
+  public unselectObjects(ids: Array<string>) {
+    if (!this._enabled) return
+    if (!this.selectedNodes.length) return
+
+    const nodes = []
+    for (let k = 0; k < ids.length; k++) {
+      const foundNodes = this.viewer.getWorldTree().findId(ids[k])
+      if (foundNodes) nodes.push(...foundNodes)
+    }
+    this.clearSelection(
+      nodes.filter((node: TreeNode) => {
+        return this.selectedNodes.includes(node)
+      })
+    )
+  }
+
+  /** Disable default events */
+  protected onObjectClicked(selection: SelectionEvent) {
+    selection
+  }
+
+  protected onObjectDoubleClick(selection: SelectionEvent) {
+    selection
+  }
+
+  protected onPointerMove(e: Vector2) {
+    e
+  }
+}
+
 export class LegacyViewer extends Viewer {
-  private cameraController: CameraController = null
-  private selection: SelectionExtension = null
-  private sections: SectionTool = null
-  private sectionOutlines: SectionOutlines = null
-  private measurements: MeasurementsExtension = null
-  private filtering: FilteringExtension = null
-  private explodeExtension: ExplodeExtension = null
-  private axisExplodeExtension: AxisExplodeExtension = null
-  private diffExtension: DiffExtension = null
-  public diagramModelLinkage: DiagramModelLinkage = null
+  private cameraController: CameraController
+  public selection: SelectionExtension
+  private sections: SectionTool
+  private measurements: MeasurementsExtension
+  private filtering: FilteringExtension
+  private explodeExtension: ExplodeExtension
+  private diffExtension: DiffExtension
+  private highlightExtension: HighlightExtension
+  public diagramModelLinkage: DiagramModelLinkage
+
   public constructor(
     container: HTMLElement,
     params: ViewerParams = DefaultViewerParams
@@ -67,19 +125,16 @@ export class LegacyViewer extends Viewer {
     this.cameraController = this.createExtension(CameraController)
     this.selection = this.createExtension(LegacySelectionExtension)
     this.sections = this.createExtension(SectionTool)
-    // this.sectionOutlines = this.createExtension(SectionOutlines)
+
     this.measurements = this.createExtension(MeasurementsExtension)
     this.filtering = this.createExtension(FilteringExtension)
     this.explodeExtension = this.createExtension(ExplodeExtension)
-    this.axisExplodeExtension = this.createExtension(AxisExplodeExtension)
     this.diffExtension = this.createExtension(DiffExtension)
+    this.highlightExtension = this.createExtension(HighlightExtension)
     this.diagramModelLinkage = this.createExtension(DiagramModelLinkage)
+    this.createExtension(ViewModes)
 
-    this.sectionOutlines = new SectionOutlines(
-      this,
-      this.sections,
-      this.diagramModelLinkage
-    )
+    new SectionOutlines(this, this.sections, this.diagramModelLinkage)
   }
 
   public async init(): Promise<void> {
@@ -105,7 +160,13 @@ export class LegacyViewer extends Viewer {
     if (!box) {
       box = this.speckleRenderer.sceneBox
     }
-    this.sections.setBox(box, offset)
+    this.sections.setBox(
+      new Box3(
+        new Vector3(box.min.x, box.min.y, box.min.z),
+        new Vector3(box.max.x, box.max.y, box.max.z)
+      ),
+      offset
+    )
   }
 
   public getSectionBoxFromObjects(objectIds: string[]) {
@@ -117,7 +178,7 @@ export class LegacyViewer extends Viewer {
   }
 
   public getCurrentSectionBox() {
-    return this.sections.getCurrentBox()
+    return this.sections.getBox()
   }
 
   public toggleSectionBox() {
@@ -134,16 +195,19 @@ export class LegacyViewer extends Viewer {
 
   /** FILTERING */
   public selectObjects(objectIds: string[]): Promise<FilteringState> {
+    if (objectIds.length) this.highlightExtension.unselectObjects(objectIds)
+
     this.selection.selectObjects(objectIds)
     if (!this.filtering.filteringState.selectedObjects)
       this.filtering.filteringState.selectedObjects = []
     this.filtering.filteringState.selectedObjects.push(
-      ...this.selection.getSelectedObjects().map((obj) => obj.id)
+      ...this.selection.getSelectedObjects().map((obj) => obj.id as string)
     )
     return Promise.resolve(this.filtering.filteringState)
   }
 
   public resetSelection(): Promise<FilteringState> {
+    this.highlightExtension.clearSelection()
     this.selection.clearSelection()
     if (this.filtering.filteringState.selectedObjects)
       this.filtering.filteringState.selectedObjects.length = 0
@@ -152,133 +216,144 @@ export class LegacyViewer extends Viewer {
 
   public hideObjects(
     objectIds: string[],
-    stateKey: string = null,
+    stateKey: string | undefined = undefined,
     includeDescendants = false,
     ghost = false
   ): Promise<FilteringState> {
-    this.selection.hideObjects(objectIds)
     return new Promise<FilteringState>((resolve) => {
-      this.selection.unselectObjects(objectIds)
-      const filteringState = this.filtering.hideObjects(
-        objectIds,
-        stateKey,
-        includeDescendants,
-        ghost
-      )
-      if (!filteringState.selectedObjects) filteringState.selectedObjects = []
-      filteringState.selectedObjects.push(
-        ...this.selection.getSelectedObjects().map((obj) => obj.id)
-      )
+      const filteringState = this.preserveSelectionHighlightFilter(() => {
+        return this.filtering.hideObjects(
+          objectIds,
+          stateKey,
+          includeDescendants,
+          ghost
+        )
+      })
       resolve(filteringState)
     })
   }
 
   public showObjects(
     objectIds: string[],
-    stateKey: string = null,
+    stateKey: string | undefined = undefined,
     includeDescendants = false
   ): Promise<FilteringState> {
-    this.selection.showObjects(objectIds)
     return new Promise<FilteringState>((resolve) => {
-      const filteringState = this.filtering.showObjects(
-        objectIds,
-        stateKey,
-        includeDescendants
-      )
-      if (!filteringState.selectedObjects) filteringState.selectedObjects = []
-      filteringState.selectedObjects.push(
-        ...this.selection.getSelectedObjects().map((obj) => obj.id)
-      )
+      const filteringState = this.preserveSelectionHighlightFilter(() => {
+        return this.filtering.showObjects(objectIds, stateKey, includeDescendants)
+      })
       resolve(filteringState)
     })
   }
 
   public isolateObjects(
     objectIds: string[],
-    stateKey: string = null,
+    stateKey: string | undefined = undefined,
     includeDescendants = false,
     ghost = true
   ): Promise<FilteringState> {
-    // this.selection.removeSelection()
-    this.selection.clearChangedColorObj()
     return new Promise<FilteringState>((resolve) => {
-      const filteringState = this.filtering.isolateObjects(
-        objectIds,
-        stateKey,
-        includeDescendants,
-        ghost
-      )
-      if (!filteringState.selectedObjects) filteringState.selectedObjects = []
-      filteringState.selectedObjects.push(
-        ...this.selection.getSelectedObjects().map((obj) => obj.id)
-      )
+      const filteringState = this.preserveSelectionHighlightFilter(() => {
+        return this.filtering.isolateObjects(
+          objectIds,
+          stateKey,
+          includeDescendants,
+          ghost
+        )
+      })
       resolve(filteringState)
     })
   }
 
   public unIsolateObjects(
     objectIds: string[],
-    stateKey: string = null,
+    stateKey: string | undefined = undefined,
     includeDescendants = false
   ): Promise<FilteringState> {
     return new Promise<FilteringState>((resolve) => {
-      const filteringState = this.filtering.unIsolateObjects(
-        objectIds,
-        stateKey,
-        includeDescendants
-      )
-      if (!filteringState.selectedObjects) filteringState.selectedObjects = []
-      filteringState.selectedObjects.push(
-        ...this.selection.getSelectedObjects().map((obj) => obj.id)
-      )
+      const filteringState = this.preserveSelectionHighlightFilter(() => {
+        return this.filtering.unIsolateObjects(objectIds, stateKey, includeDescendants)
+      })
       resolve(filteringState)
     })
   }
 
-  public highlightObjects(objectIds: string[], ghost = false): Promise<FilteringState> {
-    ghost
+  public highlightObjects(objectIds: string[]): Promise<FilteringState> {
+    if (!objectIds.length) this.highlightExtension.clearSelection()
+    else this.highlightExtension.selectObjects(objectIds)
     return Promise.resolve(this.filtering.filteringState)
-    // return new Promise<FilteringState>((resolve) => {
-    //   resolve(this.filteringManager.highlightObjects(objectIds, ghost))
-    // })
   }
 
   public resetHighlight(): Promise<FilteringState> {
+    this.highlightExtension.clearSelection()
     return Promise.resolve(this.filtering.filteringState)
-    // return new Promise<FilteringState>((resolve) => {
-    //   resolve(this.filteringManager.resetHighlight())
-    // })
   }
 
   public setColorFilter(property: PropertyInfo, ghost = true): Promise<FilteringState> {
     return new Promise<FilteringState>((resolve) => {
-      resolve(this.filtering.setColorFilter(property, ghost))
+      const filteringState = this.preserveSelectionHighlightFilter(() => {
+        return this.filtering.setColorFilter(property, ghost)
+      })
+      resolve(filteringState)
     })
   }
 
   public removeColorFilter(): Promise<FilteringState> {
     return new Promise<FilteringState>((resolve) => {
-      resolve(this.filtering.removeColorFilter())
+      const filteringState = this.preserveSelectionHighlightFilter(() => {
+        return this.filtering.removeColorFilter()
+      })
+      resolve(filteringState)
     })
   }
 
   public setUserObjectColors(
-    groups: { objectIds: string[]; color: string }[]
+    groups: { objectIds: string[]; color: string; alpha: number }[]
   ): Promise<FilteringState> {
     return new Promise<FilteringState>((resolve) => {
-      resolve(this.filtering.setUserObjectColors(groups))
+      const filteringState = this.preserveSelectionHighlightFilter(() => {
+        return this.filtering.setUserObjectColors(groups)
+      })
+      resolve(filteringState)
     })
   }
 
-  public resetFilters(): Promise<FilteringState> {
+  public resetFilters(): Promise<FilteringState | null> {
     return new Promise<FilteringState>((resolve) => {
-      resolve(this.filtering.resetFilters())
+      const filteringState = this.preserveSelectionHighlightFilter(() => {
+        return this.filtering.resetFilters()
+      })
+      resolve(filteringState)
     })
+  }
+
+  private preserveSelectionHighlightFilter(
+    filterFn: () => FilteringState | null
+  ): FilteringState {
+    const selectedObjects = this.selection
+      .getSelectedObjects()
+      .map((obj) => obj.id) as string[]
+    const highLightedObjects = this.highlightExtension
+      .getSelectedObjects()
+      .map((obj) => obj.id) as string[]
+    if (selectedObjects.length) this.selection.clearSelection()
+    if (highLightedObjects.length)
+      this.highlightExtension.unselectObjects(highLightedObjects)
+    const filteringState = filterFn()
+    if (filteringState) {
+      if (!filteringState.selectedObjects)
+        filteringState.selectedObjects = selectedObjects
+
+      this.selection.selectObjects(filteringState.selectedObjects)
+    }
+    if (highLightedObjects.length)
+      this.highlightExtension.selectObjects(highLightedObjects)
+    return filteringState || this.filtering.filteringState
   }
 
   /** TREE */
-  public getDataTree(): DataTree {
-    return DataTreeBuilder.build(this.tree)
+  public getDataTree(): void {
+    Logger.error('DataTree is obsolete, please use WorldTree instead')
   }
 
   public getWorldTree(): WorldTree {
@@ -295,9 +370,10 @@ export class LegacyViewer extends Viewer {
       Queries.DefaultIntersectionQuerySolver.setContext(this.speckleRenderer)
       return Queries.DefaultIntersectionQuerySolver.solve(query)
     }
+    return null
   }
 
-  public queryAsync(query: Query): Promise<QueryResult> {
+  public queryAsync(query: Query): Promise<QueryResult> | null {
     //TO DO
     query
     return null
@@ -332,13 +408,7 @@ export class LegacyViewer extends Viewer {
       .findAll((node: TreeNode) => {
         return node.model.renderView?.speckleType === SpeckleType.View3D
       })
-      .map((v) => {
-        return {
-          name: v.model.raw.applicationId,
-          id: v.model.id,
-          view: v.model.raw
-        } as SpeckleView
-      })
+      .map((v: TreeNode) => v.model.raw)
   }
 
   public setView(
@@ -353,11 +423,11 @@ export class LegacyViewer extends Viewer {
     return new Promise((resolve) => {
       const sectionBoxVisible = this.sections.enabled
       if (sectionBoxVisible) {
-        this.sections.displayOff()
+        this.sections.visible = false
       }
       const screenshot = this.speckleRenderer.renderer.domElement.toDataURL('image/png')
       if (sectionBoxVisible) {
-        this.sections.displayOn()
+        this.sections.visible = true
       }
       resolve(screenshot)
     })
@@ -367,17 +437,17 @@ export class LegacyViewer extends Viewer {
     this.explodeExtension.setExplode(time)
   }
 
-  public axisExplode(time: number) {
-    this.axisExplodeExtension.setAxisExplode(time)
-  }
-
   public getObjects(id: string): BatchObject[] {
     const nodes = this.tree.findId(id)
-    const objects = []
-    nodes.forEach((node: TreeNode) => {
-      if (node.model.renderView)
-        objects.push(this.speckleRenderer.getObject(node.model.renderView))
-    })
+    const objects: BatchObject[] = []
+    if (nodes) {
+      nodes.forEach((node: TreeNode) => {
+        if (node.model.renderView)
+          objects.push(
+            this.speckleRenderer.getObject(node.model.renderView) as BatchObject
+          )
+      })
+    }
     return objects
   }
 
@@ -387,12 +457,11 @@ export class LegacyViewer extends Viewer {
 
   public async loadObjectAsync(
     url: string,
-    token: string = null,
+    token: string | undefined = undefined,
     enableCaching = true,
     zoomToObject = true
   ) {
     const loader = new SpeckleLoader(this.tree, url, token, enableCaching)
-    // const loader = new ObjLoader(this.tree, url)
     return this.loadObject(loader, zoomToObject)
   }
 
@@ -409,11 +478,11 @@ export class LegacyViewer extends Viewer {
     return this.diffExtension.undiff()
   }
 
-  public setDiffTime(diffResult: DiffResult, time: number) {
+  public setDiffTime(_diffResult: DiffResult, time: number) {
     this.diffExtension.updateVisualDiff(time)
   }
 
-  public setVisualDiffMode(diffResult: DiffResult, mode: VisualDiffMode) {
+  public setVisualDiffMode(_diffResult: DiffResult, mode: VisualDiffMode) {
     this.diffExtension.updateVisualDiff(undefined, mode)
   }
 
@@ -422,16 +491,8 @@ export class LegacyViewer extends Viewer {
     this.selection.enabled = !value
   }
 
-  public enableSelection(value: boolean) {
-    this.selection.enabled = value
-  }
-
   public setMeasurementOptions(options: MeasurementOptions) {
     this.measurements.options = options
-  }
-
-  public getMeasurementOptions() {
-    return this.measurements.options
   }
 
   public removeMeasurement() {
@@ -440,9 +501,5 @@ export class LegacyViewer extends Viewer {
 
   public dispose() {
     // TODO: currently it's easier to simply refresh the page :)
-  }
-
-  public drawAxisNumber() {
-    this.speckleRenderer.drawAxisNumber()
   }
 }

@@ -1,19 +1,36 @@
-import { Box3, Vector3 } from 'three'
-import sampleHdri from './assets/sample-hdri.png'
-import { PropertyInfo } from './modules/filtering/PropertyManager'
-import { Query, QueryArgsResultMap, QueryResult } from './modules/queries/Query'
-import { DataTree } from './modules/tree/DataTree'
-import { TreeNode, WorldTree } from './modules/tree/WorldTree'
-import { Utils } from './modules/Utils'
-import { World } from './modules/World'
-import SpeckleRenderer from './modules/SpeckleRenderer'
-import { Extension } from './modules/extensions/core-extensions/Extension'
-import Input from './modules/input/Input'
-import { Loader } from './modules/loaders/Loader'
+import { Vector3 } from 'three'
+import { type PropertyInfo } from './modules/filtering/PropertyManager.js'
+import type { Query, QueryArgsResultMap } from './modules/queries/Query.js'
+import { type TreeNode, WorldTree } from './modules/tree/WorldTree.js'
+import { type Utils } from './modules/Utils.js'
+import defaultHdri from './assets/hdri/Mild-dwab.png'
+import { World } from './modules/World.js'
+import SpeckleRenderer from './modules/SpeckleRenderer.js'
+import { Extension } from './modules/extensions/Extension.js'
+import { Loader } from './modules/loaders/Loader.js'
+import { type Constructor } from 'type-fest'
+import type { Vector3Like } from './modules/batching/BatchObject.js'
+import type { FilteringState } from './modules/extensions/FilteringExtension.js'
+
+export type SpeckleReference = {
+  referencedId: string
+}
+
+export type SpeckleObject = {
+  [k: string]: unknown
+  speckle_type: string
+  id: string
+  elements?: SpeckleReference[]
+  children?: SpeckleObject[] | SpeckleReference[]
+  name?: string
+  referencedId?: string
+  units?: string
+  applicationId?: string
+}
 
 export interface ViewerParams {
   showStats: boolean
-  environmentSrc: Asset | string
+  environmentSrc: Asset
   verbose: boolean
 }
 export enum AssetType {
@@ -24,6 +41,7 @@ export enum AssetType {
 }
 
 export interface Asset {
+  id: string
   src: string
   type: AssetType
 }
@@ -40,33 +58,45 @@ export interface Asset {
  * a .png will work just fine.
  */
 export const DefaultViewerParams: ViewerParams = {
-  showStats: true,
+  showStats: false,
   verbose: false,
   environmentSrc: {
-    src: sampleHdri,
+    id: 'defaultHDRI',
+    src: defaultHdri,
     type: AssetType.TEXTURE_EXR
   }
 }
 
 export enum ViewerEvent {
   ObjectClicked = 'object-clicked',
+  Contextmenu = 'context-menu',
   ObjectDoubleClicked = 'object-doubleclicked',
-  DownloadComplete = 'download-complete',
   LoadComplete = 'load-complete',
-  LoadProgress = 'load-progress',
   UnloadComplete = 'unload-complete',
-  LoadCancelled = 'load-cancelled',
   UnloadAllComplete = 'unload-all-complete',
   Busy = 'busy',
   FilteringStateSet = 'filtering-state-set',
-  LightConfigUpdated = 'light-config-updated',
-  Contextmenu = 'context-menu'
+  LightConfigUpdated = 'light-config-updated'
 }
 
-export type SpeckleView = {
-  name: string
-  id: string
-  view: Record<string, unknown>
+export interface ViewerEventPayload {
+  [ViewerEvent.ObjectClicked]: SelectionEvent | null
+  [ViewerEvent.Contextmenu]: SelectionEvent | null
+  [ViewerEvent.ObjectDoubleClicked]: SelectionEvent | null
+  [ViewerEvent.LoadComplete]: string
+  [ViewerEvent.UnloadComplete]: string
+  [ViewerEvent.UnloadAllComplete]: void
+  [ViewerEvent.Busy]: boolean
+  [ViewerEvent.FilteringStateSet]: FilteringState
+  [ViewerEvent.LightConfigUpdated]: LightConfiguration
+}
+
+export type SpeckleView = SpeckleObject & {
+  origin: Vector3Like
+  target: Vector3Like
+  name?: string
+  upDirection?: Vector3Like
+  forwardDirection?: Vector3Like
 }
 
 export type SelectionEvent = {
@@ -121,19 +151,34 @@ export enum ObjectLayers {
 }
 
 export enum UpdateFlags {
-  RENDER = 1,
-  SHADOWS = 2
+  RENDER = 0b1,
+  SHADOWS = 0b10,
+  CLIPPING_PLANES = 0b100,
+  RENDER_RESET = 0b1000
+}
+
+export interface MaterialOptions {
+  stencilOutlines?: StencilOutlineType
+  pointSize?: number
+  depthWrite?: number
+}
+export enum StencilOutlineType {
+  NONE,
+  OVERLAY,
+  OUTLINE_ONLY
 }
 
 export interface IViewer {
-  get input(): Input
   get Utils(): Utils
   get World(): World
 
   init(): Promise<void>
   resize(): void
-  on(eventType: ViewerEvent, handler: (arg) => void)
-  requestRender(flags?: number): void
+  on<T extends ViewerEvent>(
+    eventType: T,
+    handler: (arg: ViewerEventPayload[T]) => void
+  ): void
+  requestRender(flags?: UpdateFlags): void
 
   setLightConfiguration(config: LightConfiguration): void
 
@@ -152,15 +197,14 @@ export interface IViewer {
   ): Promise<PropertyInfo[]>
 
   /** Data ops */
-  getDataTree(): DataTree
   getWorldTree(): WorldTree
-  query<T extends Query>(query: T): QueryArgsResultMap[T['operation']]
-  queryAsync(query: Query): Promise<QueryResult>
+  query<T extends Query>(query: T): QueryArgsResultMap[T['operation']] | null
 
   getRenderer(): SpeckleRenderer
   getContainer(): HTMLElement
 
-  createExtension<T extends Extension>(type: new () => T): T
-  getExtension<T extends Extension>(type: new () => T): T
+  createExtension<T extends Extension>(type: Constructor<T>): T
+  getExtension<T extends Extension>(type: Constructor<T>): T
+  hasExtension<T extends Extension>(type: Constructor<T>): boolean
   dispose(): void
 }

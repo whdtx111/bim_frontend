@@ -1,3 +1,11 @@
+/*
+ * @description :
+ * @author : Chi11ax
+ * @date : 2024-12-11 15:59:14
+ * @lastTime : 2024-12-23 10:27:54
+ * @LastAuthor : Do not edit
+ * @文件路径 : /src/modules/extensions/DiagramModelLinkage.ts
+ */
 import {
   Group,
   Box3,
@@ -9,31 +17,29 @@ import {
   PlaneGeometry,
   Vector3,
   Plane,
-  Material,
   BufferAttribute,
   Raycaster,
   DoubleSide,
   SphereGeometry,
   CircleGeometry,
   MeshBasicMaterial,
-  Line3,
   Vector2,
-  TextureLoader,
-  Object3D
+  TextureLoader
 } from 'three'
-import SpeckleBasicMaterial from '../materials/SpeckleBasicMaterial'
-import SpeckleRenderer from '../SpeckleRenderer'
-import { ExtendedIntersection } from '../objects/SpeckleRaycaster'
-import { TransformControls } from 'three/examples/jsm/controls/TransformControls'
-import { IViewer, ObjectLayers } from '../../IViewer'
-import { Extension } from './core-extensions/Extension'
-import { CameraControllerEvent, ICameraProvider } from './core-extensions/Providers'
-import { ISectionProvider } from './core-extensions/Providers'
-import { InputEvent } from '../input/Input'
-import base64 from './base64Img'
+import SpeckleBasicMaterial from '../materials/SpeckleBasicMaterial.js'
+import SpeckleRenderer from '../SpeckleRenderer.js'
+import { ExtendedIntersection } from '../objects/SpeckleRaycaster.js'
+import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js'
+import { IViewer, ObjectLayers } from '../../IViewer.js'
+import { Extension } from './Extension.js'
+// import { CameraControllerEvent, ICameraProvider } from './core-extensions/Providers.js'
+import { CameraEvent } from '../objects/SpeckleCamera.js'
+import { CameraController } from './CameraController.js'
+
+import { InputEvent } from '../input/Input.js'
 export type ClipDirection = 'front' | 'back' | 'top' | 'bottom' | 'right' | 'left'
 
-export enum SectionToolEvent {
+export enum DiagramModelEvent {
   DragStart = 'section-box-drag-start',
   DragEnd = 'section-box-drag-end',
   Updated = 'section-box-changed'
@@ -68,14 +74,14 @@ export interface MeasurementPointGizmoStyle {
   pointPixelHeight?: number
 }
 
-export class DiagramModelLinkage extends Extension implements ISectionProvider {
+export class DiagramModelLinkage extends Extension {
   public get inject() {
-    return [ICameraProvider.Symbol]
+    return [CameraController]
   }
 
-  public get provide(): string {
-    return ISectionProvider.Symbol
-  }
+  //   public get provide(): string {
+  //     return ISectionProvider.Symbol
+  //   }
 
   private _style: MeasurementPointGizmoStyle = Object.assign(
     {},
@@ -115,11 +121,11 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   public point2: Mesh
   public step: number
   public beforeCentre: Vector3
-  public recordPointV3
+  public recordPointV3: any
   public recordTransfrom
   public mapPlane: Mesh
 
-  private _enabled = false
+  public _enabled = false
   public get enabled() {
     return this._enabled
   }
@@ -129,12 +135,14 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     // this.viewer.enableSelection(!value)
     this.display.visible = value
     this.viewer.getRenderer().renderer.localClippingEnabled = value
-    this.emit(SectionToolEvent.Updated, this.planes)
+    this.emit(DiagramModelEvent.Updated, this.planes)
     this.viewer.requestRender()
   }
 
-  constructor(viewer: IViewer, protected cameraProvider: ICameraProvider) {
+  constructor(viewer: IViewer, protected cameraProvider: CameraController) {
     super(viewer)
+    console.log(cameraProvider, 'DiagramModelLinkage')
+
     this.viewer = viewer
     this.renderer = viewer.getRenderer()
 
@@ -220,11 +228,11 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     this._setupControls()
     this._attachControlsToBox()
 
-    this.cameraProvider.on(CameraControllerEvent.ProjectionChanged, () => {
+    this.cameraProvider.on(CameraEvent.ProjectionChanged, () => {
       this._setupControls()
       this._attachControlsToBox()
     })
-    this.cameraProvider.on(CameraControllerEvent.FrameUpdate, (data: boolean) => {
+    this.cameraProvider.on(CameraEvent.FrameUpdate, (data: boolean) => {
       this.allowSelection = !data
     })
     this.enabled = false
@@ -273,11 +281,11 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
       if (!this.display.visible) return
       const val = !!event.value
       if (val) {
-        this.emit(SectionToolEvent.DragStart)
+        this.emit(DiagramModelEvent.DragStart)
         this.dragging = val
         this.cameraProvider.enabled = !val
       } else {
-        this.emit(SectionToolEvent.DragEnd)
+        this.emit(DiagramModelEvent.DragEnd)
         setTimeout(() => {
           this.dragging = val
           this.cameraProvider.enabled = !val
@@ -317,7 +325,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     this.viewer.getRenderer().clippingPlanes = [this.selectPlane]
 
     this.viewer.getRenderer().clippingVolume = this.getCurrentBox()
-    this.emit(SectionToolEvent.Updated, this.planes)
+    this.emit(DiagramModelEvent.Updated, this.planes)
     this.viewer.requestRender()
   }
 
@@ -481,7 +489,7 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     this._generateOrUpdatePlanes()
     this._attachControlsToBox()
     this.boxMeshHelper.box.copy(this.boxGeometry.boundingBox)
-    this.emit(SectionToolEvent.Updated, this.planes)
+    this.emit(DiagramModelEvent.Updated, this.planes)
     this.viewer.getRenderer().clippingPlanes = this.planes
     this.viewer.getRenderer().clippingVolume = this.getCurrentBox()
     this.viewer.requestRender()
@@ -621,6 +629,8 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     this.raycaster.setFromCamera(args, this.cameraProvider.renderingCamera)
 
     let intersectedObjects = []
+    console.log(this.display)
+
     if (this.display.visible)
       intersectedObjects = this.raycaster.intersectObject(this.boxMesh)
     const result =
@@ -628,10 +638,11 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
         this.renderer.scene,
         this.renderer.renderingCamera,
         args,
+        undefined,
         true,
-        this.renderer.clippingVolume,
-        [ObjectLayers.STREAM_CONTENT_MESH]
+        this.renderer.clippingVolume
       ) as ExtendedIntersection[]) || []
+    console.log(result)
 
     if (intersectedObjects.length > 0 && result.length > 0)
       this.updatePoint(intersectedObjects, result)
@@ -845,14 +856,9 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
     _origin.copy(newPointV3).lerp(_cameraPosition, t)
     console.log('转换过来的坐标', _origin, newPointV3)
 
-    this.cameraProvider.controls.setLookAt(
-      _origin.x,
-      _origin.y,
-      _origin.z,
-      newPointV3.x,
-      newPointV3.y,
-      newPointV3.z,
-      true
+    this.renderer.speckleCamera?.controls?.fromPositionAndTarget(
+      new Vector3(_origin.x, _origin.y, _origin.z),
+      new Vector3(newPointV3.x, newPointV3.y, newPointV3.z)
     )
   }
 
@@ -919,11 +925,6 @@ export class DiagramModelLinkage extends Extension implements ISectionProvider {
   }
 
   public receiveBase64Map(source, width, height) {
-    if (!source) {
-      source = base64.imageDataURL
-      width = base64.width
-      height = base64.height
-    }
     const loader = new TextureLoader()
     const geometry = new PlaneGeometry(width, height)
     const texture = loader.load(source, () => {

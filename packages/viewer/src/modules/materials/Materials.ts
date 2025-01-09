@@ -1,39 +1,43 @@
 import { Color, DoubleSide, FrontSide, Material, Texture, Vector2 } from 'three'
-import { GeometryType } from '../batching/Batch'
-import { TreeNode } from '../tree/WorldTree'
-import { NodeRenderView } from '../tree/NodeRenderView'
-import SpeckleLineMaterial from './SpeckleLineMaterial'
-import SpeckleStandardMaterial from './SpeckleStandardMaterial'
-import SpecklePointMaterial from './SpecklePointMaterial'
-import SpeckleStandardColoredMaterial from './SpeckleStandardColoredMaterial'
-import defaultGradient from '../../assets/gradient.png'
-import { Assets } from '../Assets'
-import { getConversionFactor } from '../converter/Units'
-import SpeckleGhostMaterial from './SpeckleGhostMaterial'
-import SpeckleTextMaterial from './SpeckleTextMaterial'
-import { SpeckleMaterial } from './SpeckleMaterial'
-import SpecklePointColouredMaterial from './SpecklePointColouredMaterial'
+import { GeometryType } from '../batching/Batch.js'
+import { type TreeNode } from '../tree/WorldTree.js'
+import { NodeRenderView } from '../tree/NodeRenderView.js'
+import SpeckleLineMaterial from './SpeckleLineMaterial.js'
+import SpeckleStandardMaterial from './SpeckleStandardMaterial.js'
+import SpecklePointMaterial from './SpecklePointMaterial.js'
+import SpeckleStandardColoredMaterial from './SpeckleStandardColoredMaterial.js'
+import defaultGradientTexture from '../../assets/gradient.png'
+import { Assets } from '../Assets.js'
+import { getConversionFactor } from '../converter/Units.js'
+import SpeckleGhostMaterial from './SpeckleGhostMaterial.js'
+import SpeckleTextMaterial from './SpeckleTextMaterial.js'
+import { SpeckleMaterial } from './SpeckleMaterial.js'
+import SpecklePointColouredMaterial from './SpecklePointColouredMaterial.js'
+import { type Asset, AssetType, type MaterialOptions } from '../../IViewer.js'
 
-export interface RenderMaterial {
+const defaultGradient: Asset = {
+  id: 'defaultGradient',
+  src: defaultGradientTexture,
+  type: AssetType.TEXTURE_8BPP
+}
+
+export interface RenderMaterial extends MinimalMaterial {
   id: string
-  color: number
+  emissive: number
   opacity: number
   roughness: number
   metalness: number
   vertexColors: boolean
 }
 
-export interface DisplayStyle {
+export interface DisplayStyle extends MinimalMaterial {
   id: string
-  color: number
   lineWeight: number
   opacity?: number
 }
 
-export interface MaterialOptions {
-  stencilOutlines?: boolean
-  pointSize?: number
-  depthWrite?: number
+export interface MinimalMaterial {
+  color: number
 }
 
 export enum FilterMaterialType {
@@ -43,11 +47,13 @@ export enum FilterMaterialType {
   HIDDEN
 }
 
+/** TO DO: This still sucks */
 export interface FilterMaterial {
   filterType: FilterMaterialType
   rampIndex?: number
   rampIndexColor?: Color
   rampTexture?: Texture
+  opacity?: number
 }
 
 export interface FilterMaterialOptions {
@@ -59,27 +65,28 @@ export interface FilterMaterialOptions {
 
 export default class Materials {
   public static readonly UNIFORM_VECTORS_USED = 33
+  public static readonly DEFAULT_ARTIFICIAL_ROUGHNESS = 0.6 /** The inverse of "shininess" */
   private readonly materialMap: { [hash: number]: Material } = {}
-  private meshGhostMaterial: Material = null
-  private meshGradientMaterial: Material = null
-  private meshTransparentGradientMaterial: Material = null
-  private meshColoredMaterial: Material = null
-  private meshTransparentColoredMaterial: Material = null
-  private meshHiddenMaterial: Material = null
+  private meshGhostMaterial: Material
+  private meshGradientMaterial: Material
+  private meshTransparentGradientMaterial: Material
+  private meshColoredMaterial: Material
+  private meshTransparentColoredMaterial: Material
+  private meshHiddenMaterial: Material
 
-  private lineGhostMaterial: Material = null
-  private lineColoredMaterial: Material = null
-  private lineHiddenMaterial: Material = null
+  private lineGhostMaterial: Material
+  private lineColoredMaterial: Material
+  private lineHiddenMaterial: Material
 
-  private pointGhostMaterial: Material = null
-  private pointCloudColouredMaterial: Material = null
-  private pointCloudGradientMaterial: Material = null
+  private pointGhostMaterial: Material
+  private pointCloudColouredMaterial: Material
+  private pointCloudGradientMaterial: Material
 
-  private textGhostMaterial: Material = null
-  private textColoredMaterial: Material = null
-  private textHiddenMaterial: Material = null
+  private textGhostMaterial: Material
+  private textColoredMaterial: Material
+  private textHiddenMaterial: Material
 
-  private defaultGradientTextureData: ImageData = null
+  private defaultGradientTextureData!: ImageData
 
   private static readonly NullRenderMaterialHash = this.hashCode(
     GeometryType.MESH.toString()
@@ -89,6 +96,9 @@ export default class Materials {
   )
   private static readonly NullDisplayStyleHash = this.hashCode(
     GeometryType.LINE.toString()
+  )
+  private static readonly NullTextDisplayStyle = this.hashCode(
+    GeometryType.TEXT.toString()
   )
   private static readonly NullPointMaterialHash = this.hashCode(
     GeometryType.POINT.toString()
@@ -107,33 +117,34 @@ export default class Materials {
   )
 
   public static renderMaterialFromNode(
-    materialNode: TreeNode,
-    geometryNode: TreeNode
-  ): RenderMaterial {
+    materialNode: TreeNode | null,
+    geometryNode: TreeNode | null
+  ): RenderMaterial | null {
     if (!materialNode) return null
-    let renderMaterial: RenderMaterial = null
+    let renderMaterial: RenderMaterial | null = null
     if (materialNode.model.raw.renderMaterial) {
       renderMaterial = {
         id: materialNode.model.raw.renderMaterial.id,
         color: materialNode.model.raw.renderMaterial.diffuse,
+        emissive: materialNode.model.raw.renderMaterial.emissive,
         opacity:
           materialNode.model.raw.renderMaterial.opacity !== undefined
             ? materialNode.model.raw.renderMaterial.opacity
             : 1,
         roughness: materialNode.model.raw.renderMaterial.roughness,
         metalness: materialNode.model.raw.renderMaterial.metalness,
-        // roughness: 0.5,
-        // metalness: 0.5,
         vertexColors:
-          geometryNode.model.raw.colors && geometryNode.model.raw.colors.length > 0
+          geometryNode &&
+          geometryNode.model.raw.colors &&
+          geometryNode.model.raw.colors.length > 0
       }
     }
     return renderMaterial
   }
 
-  public static displayStyleFromNode(node: TreeNode): DisplayStyle {
+  public static displayStyleFromNode(node: TreeNode | null): DisplayStyle | null {
     if (!node) return null
-    let displayStyle: DisplayStyle = null
+    let displayStyle: DisplayStyle | null = null
     if (node.model.raw.displayStyle) {
       /** If there are no units specified, we ignore the line width value */
       let lineWeight = node.model.raw.displayStyle.lineweight || 0
@@ -154,6 +165,18 @@ export default class Materials {
       }
     }
     return displayStyle
+  }
+
+  public static colorMaterialFromNode(node: TreeNode | null): MinimalMaterial | null {
+    if (!node) return null
+
+    let colorMaterial: MinimalMaterial | null = null
+    if (node.model.color) {
+      colorMaterial = {
+        color: node.model.color
+      }
+    }
+    return colorMaterial
   }
 
   public static fastCopy(from: Material, to: Material) {
@@ -186,21 +209,36 @@ export default class Materials {
     return plm
   }
 
-  private static hashCode(s: string) {
-    let h
+  private static minimalMaterialToString(minimalMaterial: MinimalMaterial) {
+    return minimalMaterial.color.toString()
+  }
+
+  private static hashCode(s: string): number {
+    let h = 0
     for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0
     return h
   }
 
-  public static isMaterialInstance(material): material is Material {
+  public static isMaterialInstance(
+    material: Material | FilterMaterial | RenderMaterial | DisplayStyle
+  ): material is Material {
     return material instanceof Material
   }
 
-  public static isFilterMaterial(material): material is FilterMaterial {
+  public static isFilterMaterial(
+    material: Material | FilterMaterial | RenderMaterial | DisplayStyle
+  ): material is FilterMaterial {
     return 'filterType' in material
   }
 
-  public static isRendeMaterial(materialData): materialData is RenderMaterial {
+  public static isRendeMaterial(
+    materialData:
+      | Material
+      | FilterMaterial
+      | RenderMaterial
+      | DisplayStyle
+      | MaterialOptions
+  ): materialData is RenderMaterial {
     return (
       'color' in materialData &&
       'opacity' in materialData &&
@@ -210,32 +248,60 @@ export default class Materials {
     )
   }
 
-  public static isDisplayStyle(materialData): materialData is DisplayStyle {
+  public static isDisplayStyle(
+    materialData:
+      | Material
+      | FilterMaterial
+      | RenderMaterial
+      | DisplayStyle
+      | MaterialOptions
+  ): materialData is DisplayStyle {
     return 'color' in materialData && 'lineWeight' in materialData
   }
 
   public static getMaterialHash(
     renderView: NodeRenderView,
-    materialData?: RenderMaterial | DisplayStyle
-  ) {
+    materialData?: RenderMaterial | DisplayStyle | MaterialOptions | null
+  ): number {
+    /** See if we need to get the hash from the DUI3 color material. In DUI3, Points and Lines
+     *  always use the color material exclusively. Any other render material or display style is ignored
+     */
+    const colorMaterialData = renderView.renderData.colorMaterial
+    let mat = ''
+    const useColorMaterialHash =
+      colorMaterialData &&
+      !materialData &&
+      (renderView.geometryType === GeometryType.LINE ||
+        renderView.geometryType === GeometryType.POINT)
+
     if (!materialData) {
       materialData =
         renderView.renderData.renderMaterial || renderView.renderData.displayStyle
     }
-    let mat = ''
-    if (materialData) {
+    /** DUI3 rules which apply only if the technical material exist (color proxies) in absence of a render material or display style from DUI2
+     *  The technical material will contribute to the material hash
+     */
+    if (useColorMaterialHash) {
+      mat += Materials.minimalMaterialToString(colorMaterialData)
+    } else if (materialData) {
       mat =
         Materials.isRendeMaterial(materialData) &&
         (renderView.geometryType === GeometryType.MESH ||
-          renderView.geometryType === GeometryType.POINT ||
+          renderView.geometryType === GeometryType.POINT || // Maybe even include GeometryType.POINT_CLOUD actually?
           renderView.geometryType === GeometryType.TEXT)
-          ? Materials.renderMaterialToString(materialData as RenderMaterial)
+          ? Materials.renderMaterialToString(materialData)
           : Materials.isDisplayStyle(materialData) &&
-            renderView.geometryType !== GeometryType.MESH &&
-            renderView.geometryType !== GeometryType.POINT
-          ? Materials.displayStyleToString(materialData as DisplayStyle)
+            renderView.geometryType !== GeometryType.MESH
+          ? Materials.displayStyleToString(materialData)
           : ''
+      if ((materialData as MaterialOptions).stencilOutlines) {
+        mat += '/' + (materialData as MaterialOptions).stencilOutlines
+      }
+      if ((materialData as MaterialOptions).pointSize) {
+        mat += '/' + (materialData as MaterialOptions).pointSize
+      }
     }
+
     let geometry = ''
     if (renderView.renderData.geometry.attributes)
       geometry = renderView.renderData.geometry.attributes.COLOR ? 'vertexColors' : ''
@@ -260,8 +326,13 @@ export default class Materials {
     )
   }
 
+  public static isSpeckleMaterial(
+    material: Material
+  ): material is SpeckleMaterial & Material {
+    return 'speckleUserData' in material
+  }
+
   private async createDefaultMeshMaterials() {
-    //TODO：隔离虚影的默认材质
     this.meshGhostMaterial = new SpeckleGhostMaterial(
       {
         color: 0xffffff,
@@ -349,6 +420,7 @@ export default class Materials {
     ;(<SpeckleLineMaterial>this.lineGhostMaterial).vertexColors = true
     ;(<SpeckleLineMaterial>this.lineGhostMaterial).pixelThreshold = 0.5
     ;(<SpeckleLineMaterial>this.lineGhostMaterial).resolution = new Vector2()
+    ;(<SpeckleLineMaterial>this.lineGhostMaterial).toneMapped = false
 
     this.lineColoredMaterial = new SpeckleLineMaterial(
       {
@@ -367,6 +439,7 @@ export default class Materials {
     ;(<SpeckleLineMaterial>this.lineColoredMaterial).vertexColors = true
     ;(<SpeckleLineMaterial>this.lineColoredMaterial).pixelThreshold = 0.5
     ;(<SpeckleLineMaterial>this.lineColoredMaterial).resolution = new Vector2()
+    ;(<SpeckleLineMaterial>this.lineColoredMaterial).toneMapped = false
 
     this.lineHiddenMaterial = new SpeckleLineMaterial(
       {
@@ -407,7 +480,7 @@ export default class Materials {
         size: 2,
         sizeAttenuation: false
       },
-      ['USE_RTE']
+      ['USE_RTE', 'USE_GRADIENT_RAMP']
     )
     ;(this.pointCloudColouredMaterial as SpecklePointMaterial).toneMapped = false
     this.pointCloudGradientMaterial = new SpecklePointColouredMaterial(
@@ -417,7 +490,7 @@ export default class Materials {
         size: 2,
         sizeAttenuation: false
       },
-      ['USE_RTE']
+      ['USE_RTE', 'USE_GRADIENT_RAMP']
     )
     ;(
       this.pointCloudGradientMaterial as SpecklePointColouredMaterial
@@ -536,6 +609,21 @@ export default class Materials {
     ;(<SpeckleLineMaterial>this.materialMap[hash]).pixelThreshold = 0.5
     ;(<SpeckleLineMaterial>this.materialMap[hash]).resolution = new Vector2()
 
+    this.materialMap[Materials.NullTextDisplayStyle] = new SpeckleTextMaterial(
+      {
+        color: 0x7f7f7f,
+        opacity: 1,
+        side: DoubleSide
+      },
+      ['USE_RTE']
+    )
+    this.materialMap[Materials.NullTextDisplayStyle].transparent = false
+    this.materialMap[Materials.NullTextDisplayStyle].depthWrite = true
+    this.materialMap[Materials.NullTextDisplayStyle].toneMapped = false
+    ;(
+      this.materialMap[Materials.NullTextDisplayStyle] as SpeckleTextMaterial
+    ).color.convertSRGBToLinear()
+
     this.materialMap[Materials.NullPointMaterialHash] = new SpecklePointMaterial(
       {
         color: 0x7f7f7f,
@@ -615,10 +703,10 @@ export default class Materials {
   }
 
   private makeMeshMaterial(materialData: RenderMaterial): Material {
-    const mat = new SpeckleStandardMaterial(
+    const mat: SpeckleStandardMaterial = new SpeckleStandardMaterial(
       {
         color: materialData.color,
-        emissive: 0x0,
+        emissive: 0x0, // materialData.emissive. Disabling this for now
         roughness: materialData.roughness,
         metalness: materialData.metalness,
         opacity: materialData.opacity,
@@ -631,6 +719,8 @@ export default class Materials {
     mat.depthWrite = mat.transparent ? false : true
     mat.clipShadows = true
     mat.color.convertSRGBToLinear()
+    mat.emissive.convertSRGBToLinear()
+    mat.updateArtificialRoughness(Materials.DEFAULT_ARTIFICIAL_ROUGHNESS)
     return mat
   }
 
@@ -654,6 +744,7 @@ export default class Materials {
     mat.vertexColors = true
     mat.pixelThreshold = 0.5
     mat.resolution = new Vector2()
+    mat.toneMapped = false
 
     return mat
   }
@@ -674,14 +765,16 @@ export default class Materials {
     const mat = new SpecklePointMaterial(
       {
         color: safeColor,
-        opacity: materialData.opacity,
-        vertexColors: materialData.vertexColors,
+        ...(materialData.opacity !== undefined && { opacity: materialData.opacity }),
+        ...(materialData.vertexColors !== undefined && {
+          vertexColors: materialData.vertexColors
+        }),
         size: 2,
         sizeAttenuation: false
       },
       ['USE_RTE']
     )
-    mat.transparent = mat.opacity < 1 ? true : false
+    if (mat.opacity !== undefined) mat.transparent = mat.opacity < 1 ? true : false
     mat.depthWrite = mat.transparent ? false : true
     mat.toneMapped = false
     mat.color.convertSRGBToLinear()
@@ -689,6 +782,12 @@ export default class Materials {
   }
 
   private makeTextMaterial(materialData: DisplayStyle): Material {
+    /** !This should not be neccessary anymore once we implement proper text batching!
+     *  If the text had no render material or display style, we simply use the default
+     *  null text material
+     */
+    if (!materialData) return this.materialMap[Materials.NullTextDisplayStyle]
+
     const mat = new SpeckleTextMaterial(
       {
         color: materialData.color,
@@ -702,12 +801,12 @@ export default class Materials {
     mat.toneMapped = false
     mat.color.convertSRGBToLinear()
 
-    return mat.getDerivedMaterial()
+    return mat
   }
 
   public getMaterial(
     hash: number,
-    material: RenderMaterial | DisplayStyle,
+    material: RenderMaterial | DisplayStyle | MinimalMaterial | null,
     type: GeometryType
   ): Material {
     let mat
@@ -716,7 +815,7 @@ export default class Materials {
         mat = this.getMeshMaterial(hash, material as RenderMaterial)
         break
       case GeometryType.LINE:
-        mat = this.getLineMaterial(hash, material)
+        mat = this.getLineMaterial(hash, material as DisplayStyle)
         break
       case GeometryType.POINT:
         mat = this.getPointMaterial(hash, material as RenderMaterial)
@@ -725,7 +824,7 @@ export default class Materials {
         mat = this.getPointCloudMaterial(hash, material as RenderMaterial)
         break
       case GeometryType.TEXT:
-        mat = this.getTextMaterial(hash, material)
+        mat = this.getTextMaterial(hash, material as DisplayStyle)
         break
     }
     // }
@@ -753,7 +852,7 @@ export default class Materials {
 
   private getPointMaterial(hash: number, material: RenderMaterial) {
     if (!this.materialMap[hash]) {
-      this.materialMap[hash] = this.makePointMaterial(material as RenderMaterial)
+      this.materialMap[hash] = this.makePointMaterial(material)
     }
     return this.materialMap[hash]
   }
@@ -769,13 +868,13 @@ export default class Materials {
     if (!this.materialMap[hash]) {
       this.materialMap[hash] = this.makeTextMaterial(material as DisplayStyle)
     }
-    return this.materialMap[hash]
+    return (this.materialMap[hash] as SpeckleTextMaterial).getDerivedMaterial()
   }
 
   public getGhostMaterial(
     renderView: NodeRenderView,
     filterMaterial?: FilterMaterial
-  ): Material {
+  ): Material | null {
     filterMaterial
     switch (renderView.geometryType) {
       case GeometryType.MESH:
@@ -794,7 +893,7 @@ export default class Materials {
   public getGradientMaterial(
     renderView: NodeRenderView,
     filterMaterial?: FilterMaterial
-  ): Material {
+  ): Material | null {
     switch (renderView.geometryType) {
       case GeometryType.MESH: {
         const material = renderView.transparent
@@ -832,7 +931,7 @@ export default class Materials {
   public getColoredMaterial(
     renderView: NodeRenderView,
     filterMaterial?: FilterMaterial
-  ): Material {
+  ): Material | null {
     switch (renderView.geometryType) {
       case GeometryType.MESH: {
         const material = renderView.transparent
@@ -842,6 +941,11 @@ export default class Materials {
           (material as SpeckleStandardColoredMaterial).setGradientTexture(
             filterMaterial.rampTexture
           )
+
+        if (filterMaterial?.opacity) {
+          material.opacity = filterMaterial.opacity
+          material.transparent = true
+        }
         return material
       }
       case GeometryType.LINE:
@@ -870,7 +974,7 @@ export default class Materials {
   public getHiddenMaterial(
     renderView: NodeRenderView,
     filterMaterial?: FilterMaterial
-  ): Material {
+  ): Material | null {
     filterMaterial
     switch (renderView.geometryType) {
       case GeometryType.MESH:
@@ -889,8 +993,8 @@ export default class Materials {
   public getFilterMaterial(
     renderView: NodeRenderView,
     filterMaterial: FilterMaterial
-  ): Material {
-    let retMaterial: Material
+  ): Material | null {
+    let retMaterial: Material | null = null
     switch (filterMaterial.filterType) {
       case FilterMaterialType.GHOST:
         retMaterial = this.getGhostMaterial(renderView, filterMaterial)
@@ -908,13 +1012,13 @@ export default class Materials {
     /** There's a bug in three.js where it checks for the length of the planes without checking if they exist first
      *  It's been allegedly fixed in a later version but until we update we'll just assing an empty array
      */
-    retMaterial.clippingPlanes = []
+    if (retMaterial) retMaterial.clippingPlanes = []
     return retMaterial
   }
 
   public getDataMaterial(
     renderView: NodeRenderView,
-    materialData: RenderMaterial & DisplayStyle
+    materialData: RenderMaterial & DisplayStyle & MaterialOptions
   ): Material {
     const materialHash = Materials.getMaterialHash(renderView, materialData)
     return this.getMaterial(materialHash, materialData, renderView.geometryType)
@@ -922,7 +1026,7 @@ export default class Materials {
 
   public getFilterMaterialOptions(
     filterMaterial: FilterMaterial
-  ): FilterMaterialOptions {
+  ): FilterMaterialOptions | null {
     switch (filterMaterial.filterType) {
       case FilterMaterialType.COLORED:
         return {
@@ -947,7 +1051,8 @@ export default class Materials {
           rampIndexColor:
             filterMaterial.rampIndexColor !== undefined
               ? filterMaterial.rampIndexColor
-              : new Color()
+              : filterMaterial.rampIndex
+              ? new Color()
                   .setRGB(
                     this.defaultGradientTextureData.data[
                       Math.floor(
@@ -972,7 +1077,8 @@ export default class Materials {
                         2
                     ] / 255
                   )
-                  .convertSRGBToLinear(),
+                  .convertSRGBToLinear()
+              : undefined,
           rampTexture: filterMaterial.rampTexture
             ? filterMaterial.rampTexture
             : this.meshGradientMaterial.userData.gradientRamp.value,
@@ -980,6 +1086,8 @@ export default class Materials {
             ? filterMaterial.rampTexture.image.width
             : this.meshGradientMaterial.userData.gradientRamp.value.image.width
         }
+      default:
+        return null
     }
   }
 

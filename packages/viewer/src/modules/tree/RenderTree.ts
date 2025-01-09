@@ -1,23 +1,27 @@
-import { Box3, Matrix4 } from 'three'
-import { TreeNode, WorldTree } from './WorldTree'
-import Materials from '../materials/Materials'
-import { NodeRenderData, NodeRenderView } from './NodeRenderView'
-import Logger from 'js-logger'
-import { GeometryConverter, SpeckleType } from '../loaders/GeometryConverter'
-import { Geometry } from '../converter/Geometry'
+import { Matrix4 } from 'three'
+import { type TreeNode, WorldTree } from './WorldTree.js'
+import Materials from '../materials/Materials.js'
+import { type NodeRenderData, NodeRenderView } from './NodeRenderView.js'
+import { GeometryConverter, SpeckleType } from '../loaders/GeometryConverter.js'
+import { Geometry } from '../converter/Geometry.js'
+import Logger from '../utils/Logger.js'
 
 export class RenderTree {
   private tree: WorldTree
   private root: TreeNode
-  private _treeBounds: Box3 = new Box3()
   private cancel = false
-
-  public get treeBounds(): Box3 {
-    return this._treeBounds
-  }
+  public buildNodeTime = 0
+  public applyTransformTime = 0
+  public convertTime = 0
+  public getNodeTime = 0
+  public otherTime = 0
 
   public get id(): string {
     return this.root.model.id
+  }
+
+  public get subtreeId(): number {
+    return this.root.model.subtreeId
   }
 
   public constructor(tree: WorldTree, subtreeRoot: TreeNode) {
@@ -27,9 +31,13 @@ export class RenderTree {
 
   public buildRenderTree(geometryConverter: GeometryConverter): Promise<boolean> {
     const p = this.tree.walkAsync((node: TreeNode): boolean => {
+      let start = performance.now()
       const rendeNode = this.buildRenderNode(node, geometryConverter)
       node.model.renderView = rendeNode ? new NodeRenderView(rendeNode) : null
+      this.buildNodeTime += performance.now() - start
+      start = performance.now()
       this.applyTransforms(node)
+      this.applyTransformTime += performance.now() - start
       if (!node.model.instanced) geometryConverter.disposeNodeGeometryData(node.model)
       return !this.cancel
     }, this.root)
@@ -55,7 +63,6 @@ export class RenderTree {
           )
         }
         node.model.renderView.computeAABB()
-        this._treeBounds.union(node.model.renderView.aabb)
       } else if (node.model.renderView.hasMetadata) {
         node.model.renderView.renderData.geometry.bakeTransform.premultiply(transform)
       }
@@ -65,12 +72,18 @@ export class RenderTree {
   private buildRenderNode(
     node: TreeNode,
     geometryConverter: GeometryConverter
-  ): NodeRenderData {
-    let ret: NodeRenderData = null
+  ): NodeRenderData | null {
+    let ret: NodeRenderData | null = null
+    let start = performance.now()
     const geometryData = geometryConverter.convertNodeToGeometryData(node.model)
+    this.convertTime += performance.now() - start
     if (geometryData) {
+      start = performance.now()
       const renderMaterialNode = this.getRenderMaterialNode(node)
       const displayStyleNode = this.getDisplayStyleNode(node)
+      const colorMaterialNode = this.getColorMaterialNode(node)
+      this.getNodeTime += performance.now() - start
+      start = performance.now()
       ret = {
         id: node.model.id,
         subtreeId: node.model.subtreeId,
@@ -83,13 +96,15 @@ export class RenderTree {
         /** Line-type geometry can also use a renderMaterial*/
         displayStyle: Materials.displayStyleFromNode(
           displayStyleNode || renderMaterialNode
-        )
+        ),
+        colorMaterial: Materials.colorMaterialFromNode(colorMaterialNode)
       }
+      this.otherTime += performance.now() - start
     }
     return ret
   }
 
-  private getRenderMaterialNode(node: TreeNode): TreeNode {
+  private getRenderMaterialNode(node: TreeNode): TreeNode | null {
     if (node.model.raw.renderMaterial) {
       return node
     }
@@ -99,9 +114,10 @@ export class RenderTree {
         return ancestors[k]
       }
     }
+    return null
   }
 
-  private getDisplayStyleNode(node: TreeNode): TreeNode {
+  private getDisplayStyleNode(node: TreeNode): TreeNode | null {
     if (node.model.raw.displayStyle) {
       return node
     }
@@ -111,6 +127,20 @@ export class RenderTree {
         return ancestors[k]
       }
     }
+    return null
+  }
+
+  private getColorMaterialNode(node: TreeNode): TreeNode | null {
+    if (node.model.color) {
+      return node
+    }
+    const ancestors = this.tree.getAncestors(node)
+    for (let k = 0; k < ancestors.length; k++) {
+      if (ancestors[k].model.color) {
+        return ancestors[k]
+      }
+    }
+    return null
   }
 
   public computeTransform(node: TreeNode): Matrix4 {
@@ -123,7 +153,10 @@ export class RenderTree {
     for (let k = 0; k < ancestors.length; k++) {
       if (ancestors[k].model.renderView) {
         const renderNode: NodeRenderData = ancestors[k].model.renderView.renderData
-        if (renderNode.speckleType === SpeckleType.Transform) {
+        if (
+          renderNode.speckleType === SpeckleType.Transform &&
+          renderNode.geometry.transform
+        ) {
           transform.premultiply(renderNode.geometry.transform)
         }
       }
@@ -144,48 +177,33 @@ export class RenderTree {
   public getRenderableNodes(...types: SpeckleType[]): TreeNode[] {
     return this.root.all((node: TreeNode): boolean => {
       return (
-        node.model.renderView !== null &&
+        node.model.renderView &&
         (node.model.renderView.hasGeometry || node.model.renderView.hasMetadata) &&
         types.includes(node.model.renderView.renderData.speckleType)
       )
     })
   }
 
-  /** This gets the render views for a particular node/id.
-   *  Currently it doesn't treat Blocks in a special way, but
-   *  we might want to.
-   */
-  public getRenderViewsForNode(node: TreeNode, parent?: TreeNode): NodeRenderView[] {
-    if (
-      node.model.atomic &&
-      node.model.renderView &&
-      node.model.renderView.renderData.speckleType !== SpeckleType.RevitInstance &&
-      node.model.renderView.renderData.speckleType !== SpeckleType.BlockInstance
-    ) {
-      return [node.model.renderView]
-    }
-
-    return (parent ? parent : node.parent)
-      .all((_node: TreeNode): boolean => {
-        return (
-          _node.model.renderView &&
-          (_node.model.renderView.hasGeometry || _node.model.renderView.hasMetadata)
-        )
-      })
-      .map((val: TreeNode) => val.model.renderView)
+  public getRenderViewsForNode(node: TreeNode): NodeRenderView[] {
+    return this.getRenderViewNodesForNode(node).map(
+      (val: TreeNode) => val.model.renderView
+    )
   }
 
-  public getRenderViewNodesForNode(node: TreeNode, parent?: TreeNode): TreeNode[] {
+  public getRenderViewNodesForNode(node: TreeNode): TreeNode[] {
     if (
       node.model.atomic &&
-      node.model.renderView &&
+      node.model.renderView
+      /** This should not be needed anymore. */
+      /*&&
       node.model.renderView.renderData.speckleType !== SpeckleType.RevitInstance &&
       node.model.renderView.renderData.speckleType !== SpeckleType.BlockInstance
+      */
     ) {
       return [node]
     }
 
-    return (parent ? parent : node.parent).all((_node: TreeNode): boolean => {
+    return node.all((_node: TreeNode): boolean => {
       return (
         _node.model.renderView &&
         (_node.model.renderView.hasGeometry || _node.model.renderView.hasMetadata)
@@ -193,45 +211,36 @@ export class RenderTree {
     })
   }
 
-  public getAtomicParent(node: TreeNode) {
-    if (node.model.atomic) {
-      return node
-    }
-    return this.tree.getAncestors(node).find((node) => node.model.atomic)
-  }
-
-  public getRenderViewsForNodeId(id: string): NodeRenderView[] {
-    const nodes = this.tree.findId(id)
+  public getRenderViewsForNodeId(
+    id: string,
+    subtreeId?: number
+  ): NodeRenderView[] | null {
+    const nodes = this.tree.findId(id, subtreeId)
     if (!nodes) {
       Logger.warn(`Id ${id} does not exist`)
       return null
     }
-    const ret = []
+    const ret: Array<NodeRenderView> = []
     nodes.forEach((node: TreeNode) => {
-      ret.push(...this.getRenderViewsForNode(node, node))
+      ret.push(...this.getRenderViewsForNode(node))
     })
     return ret
   }
 
-  public getRenderViewForNodeId(id: string): NodeRenderView {
-    const nodes = this.tree.findId(id)
-    if (!nodes) {
-      Logger.warn(`Id ${id} does not exist`)
-      return null
+  public getAtomicParent(node: TreeNode): TreeNode {
+    if (node.model.atomic) {
+      return node
     }
-    if (nodes.length > 1) {
-      Logger.warn(`Multiple nodes with ${id} found. Returning first only`)
-    }
-    return nodes[0].model.renderView
+    /** There will always the root of the tree as the atomic parent for all nodes */
+    return this.tree.getAncestors(node).find((node) => node.model.atomic) as TreeNode
   }
 
-  public purge() {
-    this.tree = null
-  }
+  public purge() {}
 
-  public cancelBuild(subtreeId: string) {
+  /** TO DO: Need to purge only if currently building */
+  public cancelBuild(): void {
     this.cancel = true
-    this.tree.purge(subtreeId)
+    this.tree.purge(this.id)
     this.purge()
   }
 }

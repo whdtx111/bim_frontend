@@ -1,18 +1,22 @@
-import { Box3, Vector3 } from 'three'
-import { GeometryType } from '../batching/Batch'
-import { GeometryData } from '../converter/Geometry'
-import Materials, { DisplayStyle, RenderMaterial } from '../materials/Materials'
-import { SpeckleType } from '../loaders/GeometryConverter'
-import { OBB } from 'three/examples/jsm/math/OBB.js'
+import { Box3 } from 'three'
+import { GeometryType } from '../batching/Batch.js'
+import { GeometryAttributes, type GeometryData } from '../converter/Geometry.js'
+import Materials, {
+  MinimalMaterial,
+  type DisplayStyle,
+  type RenderMaterial
+} from '../materials/Materials.js'
+import { SpeckleType } from '../loaders/GeometryConverter.js'
+
 export interface NodeRenderData {
   id: string
   subtreeId: number
   speckleType: SpeckleType
   geometry: GeometryData
-  renderMaterial: RenderMaterial
-  displayStyle: DisplayStyle
+  renderMaterial: RenderMaterial | null
+  displayStyle: DisplayStyle | null
+  colorMaterial: MinimalMaterial | null
 }
-console.log(new OBB())
 
 export class NodeRenderView {
   private _batchId: string
@@ -24,35 +28,23 @@ export class NodeRenderView {
   private readonly _renderData: NodeRenderData
   private _materialHash: number
   private _geometryType: GeometryType
-  private _guid: string = null
+  private _guid: string | null = null
 
-  private _aabb: Box3 = null
-  private _movePosition: Vector3 = null
+  private _aabb: Box3
 
-  private _oobb: Box3 = null
-
-  /**
-   * get _movePosition
-   */
-  public get movePosition() {
-    return this._movePosition
-  }
-  public set movePosition(v: Vector3) {
-    this._movePosition = v
-  }
-
-  public get guid() {
+  /** TO DO: Not sure if we should store it */
+  public get guid(): string {
     if (!this._guid) {
       this._guid = this._renderData.subtreeId + this._renderData.id
     }
     return this._guid
   }
 
-  public get renderData() {
+  public get renderData(): NodeRenderData {
     return this._renderData
   }
 
-  public get renderMaterialHash() {
+  public get renderMaterialHash(): number {
     return this._materialHash
   }
 
@@ -64,15 +56,15 @@ export class NodeRenderView {
     return this._renderData.geometry && this._renderData.geometry.metaData
   }
 
-  public get speckleType() {
+  public get speckleType(): SpeckleType {
     return this._renderData.speckleType
   }
 
-  public get geometryType() {
+  public get geometryType(): GeometryType {
     return this._geometryType
   }
 
-  public get batchStart() {
+  public get batchStart(): number {
     return this._batchIndexStart
   }
 
@@ -80,37 +72,35 @@ export class NodeRenderView {
     return this._batchIndexStart + this._batchIndexCount
   }
 
-  public get batchCount() {
+  public get batchCount(): number {
     return this._batchIndexCount
   }
 
-  public get batchId() {
+  public get batchId(): string {
     return this._batchId
   }
 
-  public get aabb() {
+  public get aabb(): Box3 {
     return this._aabb
   }
 
-  public get oobb() {
-    return this._oobb
-  }
-
-  public get transparent() {
+  public get transparent(): boolean {
     return (
-      this._renderData.renderMaterial && this._renderData.renderMaterial.opacity < 1
+      (this._renderData.renderMaterial &&
+        this._renderData.renderMaterial.opacity < 1) ||
+      false
     )
   }
 
-  public get vertStart() {
+  public get vertStart(): number {
     return this._batchVertexStart
   }
 
-  public get vertEnd() {
+  public get vertEnd(): number {
     return this._batchVertexEnd
   }
 
-  public get needsSegmentConversion() {
+  public get needsSegmentConversion(): boolean {
     return (
       this._renderData.speckleType === SpeckleType.Curve ||
       this._renderData.speckleType === SpeckleType.Polyline ||
@@ -121,15 +111,16 @@ export class NodeRenderView {
     )
   }
 
-  public get validGeometry() {
+  public get validGeometry(): boolean {
     return (
-      this._renderData.geometry.attributes &&
-      this._renderData.geometry.attributes.POSITION &&
-      this._renderData.geometry.attributes.POSITION.length > 0 &&
-      (this._geometryType === GeometryType.MESH
-        ? this._renderData.geometry.attributes.INDEX &&
-          this._renderData.geometry.attributes.INDEX.length > 0
-        : true)
+      (this._renderData.geometry.attributes &&
+        this._renderData.geometry.attributes.POSITION &&
+        this._renderData.geometry.attributes.POSITION.length > 0 &&
+        (this._geometryType === GeometryType.MESH
+          ? this._renderData.geometry.attributes.INDEX &&
+            this._renderData.geometry.attributes.INDEX.length > 0
+          : true)) ||
+      false
     )
   }
 
@@ -138,11 +129,11 @@ export class NodeRenderView {
     this._geometryType = this.getGeometryType()
     this._materialHash = Materials.getMaterialHash(this)
 
-    this._batchId
-    this._batchIndexCount
-    this._batchIndexStart
-    this._batchVertexStart
-    this._batchVertexEnd
+    this._batchId = ''
+    this._batchIndexCount = 0
+    this._batchIndexStart = -1
+    this._batchVertexStart = -1
+    this._batchVertexEnd = -1
   }
 
   public setBatchData(
@@ -160,11 +151,12 @@ export class NodeRenderView {
   }
 
   public computeAABB() {
-    this._aabb = new Box3().setFromArray(this._renderData.geometry.attributes.POSITION)
-    this._oobb = new Box3().setFromArray(this._renderData.geometry.attributes.POSITION)
+    this._aabb = new Box3()
+    if (this._renderData.geometry.attributes)
+      this._aabb.setFromArray(this._renderData.geometry.attributes.POSITION)
   }
 
-  public getGeometryType(): GeometryType {
+  private getGeometryType(): GeometryType {
     switch (this._renderData.speckleType) {
       case SpeckleType.Mesh:
         return GeometryType.MESH
@@ -184,7 +176,7 @@ export class NodeRenderView {
 
   public disposeGeometry() {
     for (const attr in this._renderData.geometry.attributes) {
-      this._renderData.geometry.attributes[attr] = []
+      this._renderData.geometry.attributes[attr as GeometryAttributes] = []
     }
   }
 }

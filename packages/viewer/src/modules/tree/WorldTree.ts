@@ -1,31 +1,32 @@
-import TreeModel from 'tree-model'
-import { NodeRenderView } from './NodeRenderView'
-import { RenderTree } from './RenderTree'
-import Logger from 'js-logger'
-import { AsyncPause } from '../World'
-import { NodeMap } from './NodeMap'
+import TreeModel, { type Model } from 'tree-model'
+import { NodeRenderView } from './NodeRenderView.js'
+import { RenderTree } from './RenderTree.js'
+import { AsyncPause } from '../World.js'
+import { NodeMap } from './NodeMap.js'
+import Logger from '../utils/Logger.js'
 
 export type TreeNode = TreeModel.Node<NodeData>
 export type SearchPredicate = (node: TreeNode) => boolean
-export type AsyncSearchPredicate = (node: TreeNode) => Promise<boolean>
 
 export interface NodeData {
+  id: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   raw: { [prop: string]: any }
   children: TreeNode[]
-  nestedNodes: TreeNode[]
   atomic: boolean
+  nestedNodes?: TreeNode[]
   subtreeId?: number
-  renderView?: NodeRenderView
+  renderView?: NodeRenderView | null
   instanced?: boolean
+  color?: number
 }
 
 export class WorldTree {
   private renderTreeInstances: { [id: string]: RenderTree } = {}
-  public nodeMaps: { [id: string]: NodeMap } = {}
+  private nodeMaps: { [id: string]: NodeMap } = {}
   private readonly supressWarnings = true
   public static readonly ROOT_ID = 'ROOT'
-  private subtreeId = 0
+  private subtreeId: number = 0
 
   public constructor() {
     this.tree = new TreeModel()
@@ -38,25 +39,22 @@ export class WorldTree {
     })
   }
 
-  public getRenderTree(subtreeId?: string): RenderTree {
+  /** The root render tree will always be non-null because it will always contain the root */
+  public getRenderTree(): RenderTree
+  public getRenderTree(subtreeId: string): RenderTree | null
+  public getRenderTree(subtreeId?: string): RenderTree | null {
     if (!this._root) {
       console.error(`WorldTree not initialised`)
       return null
     }
-    const renderTreeRoot = subtreeId ? this.findSubtree(subtreeId) : this.root
 
+    const renderTreeRoot = subtreeId ? this.findSubtree(subtreeId) : this.root
+    if (!renderTreeRoot) {
+      return null
+    }
     const subtreeRootId = renderTreeRoot.model.id
     if (!this.renderTreeInstances[subtreeRootId]) {
-      this.renderTreeInstances[subtreeRootId] = new RenderTree(
-        this,
-        renderTreeRoot
-        // renderTreeRoot.children[0].children[3]
-      )
-      //   this.renderTreeInstances[`${subtreeRootId}222`] = new RenderTree(
-      //     this,
-      //     // renderTreeRoot
-      //     renderTreeRoot.children[0].children[5]
-      //   )
+      this.renderTreeInstances[subtreeRootId] = new RenderTree(this, renderTreeRoot)
     }
 
     return this.renderTreeInstances[subtreeRootId]
@@ -69,17 +67,17 @@ export class WorldTree {
     return this._root
   }
 
-  public get nextSubtreeId(): number {
+  private get nextSubtreeId(): number {
     return ++this.subtreeId
   }
 
-  public get nodeCount() {
+  public get nodeCount(): number {
     let nodeCount = 0
     for (const k in this.nodeMaps) nodeCount += this.nodeMaps[k].nodeCount
     return nodeCount
   }
 
-  public isRoot(node: TreeNode) {
+  public isRoot(node: TreeNode): boolean {
     return node === this._root
   }
 
@@ -87,7 +85,7 @@ export class WorldTree {
     return node.parent === this._root
   }
 
-  public parse(model) {
+  public parse(model: Model<NodeData>): TreeNode {
     return this.tree.parse(model)
   }
 
@@ -102,17 +100,23 @@ export class WorldTree {
     this._root.addChild(node)
   }
 
-  public addNode(node: TreeNode, parent: TreeNode) {
+  public addNode(node: TreeNode, parent: TreeNode | null) {
     if (parent === null || parent.model.subtreeId === undefined) {
       Logger.error(`Invalid parent node!`)
       return
     }
     node.model.subtreeId = parent.model.subtreeId
-    if (this.nodeMaps[parent.model.subtreeId].addNode(node)) parent.addChild(node)
+    if (this.nodeMaps[parent.model.subtreeId]?.addNode(node)) parent.addChild(node)
   }
 
-  public removeNode(node: TreeNode) {
+  public removeNode(node: TreeNode, removeChildren: boolean): void {
+    const children = node.children
+    this.nodeMaps[node.model.subtreeId]?.removeNode(node)
     node.drop()
+    if (!removeChildren || !children) return
+    for (let k = 0; k < children.length; k++) {
+      this.removeNode(children[k], removeChildren)
+    }
   }
 
   public findAll(predicate: SearchPredicate, node?: TreeNode): Array<TreeNode> {
@@ -122,7 +126,9 @@ export class WorldTree {
     return (node ? node : this.root).all(predicate)
   }
 
-  public findId(id: string, subtreeId?: number) {
+  public findId(id: string, subtreeId?: number): TreeNode[] | null {
+    if (!id) return null
+
     let idNode = null
     if (subtreeId) {
       idNode = this.nodeMaps[subtreeId].getNodeById(id)
@@ -135,6 +141,7 @@ export class WorldTree {
     return idNode
   }
 
+  /** TODO: Would rather not have this */
   public findSubtree(id: string) {
     let idNode = null
     for (const k in this.nodeMaps) {
@@ -147,15 +154,15 @@ export class WorldTree {
     return node.getPath().reverse().slice(1) // We skip the node itself
   }
 
-  public getInstances(subtree: string): { [id: string]: Record<string, TreeNode> } {
-    return this.nodeMaps[subtree].instances
+  public getInstances(subtreeId: string): { [id: string]: Record<string, TreeNode> } {
+    return this.nodeMaps[subtreeId].instances
   }
 
+  /** TO DO: We might want to add boolean as return type here too */
   public walk(predicate: SearchPredicate, node?: TreeNode): void {
     if (!node && !this.supressWarnings) {
       Logger.warn(`Root will be used for searching. You might not want that`)
     }
-
     this._root.walk(predicate, node)
   }
 
@@ -169,7 +176,10 @@ export class WorldTree {
     const pause = new AsyncPause()
 
     let success = true
-    async function depthFirstPreOrderAsync(callback, context) {
+    async function depthFirstPreOrderAsync(
+      callback: SearchPredicate,
+      context: TreeNode
+    ) {
       let i, childCount
       pause.tick(100)
       if (pause.needsWait) {
@@ -190,10 +200,13 @@ export class WorldTree {
   public purge(subtreeId?: string) {
     if (subtreeId) {
       delete this.renderTreeInstances[subtreeId]
-      const subtreeNode = this.findId(subtreeId)[0]
-      this.nodeMaps[subtreeNode.model.subtreeId].purge()
-      delete this.nodeMaps[subtreeNode.model.subtreeId]
-      this.removeNode(subtreeNode)
+      const subtreeNode = this.findId(subtreeId)
+      if (subtreeNode) {
+        this.nodeMaps[subtreeNode[0].model.subtreeId].purge()
+        delete this.nodeMaps[subtreeNode[0].model.subtreeId]
+        // Potentially true?
+        this.removeNode(subtreeNode[0], false)
+      }
       return
     }
 

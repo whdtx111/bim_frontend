@@ -1,11 +1,20 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable camelcase */
-import { speckleNormalVert } from './shaders/speckle-normal-vert'
-import { speckleNormalFrag } from './shaders/speckle-normal-frag'
-import { ShaderLib, Vector3, IUniform } from 'three'
+import { speckleNormalVert } from './shaders/speckle-normal-vert.js'
+import { speckleNormalFrag } from './shaders/speckle-normal-frag.js'
+import {
+  BufferGeometry,
+  Camera,
+  Material,
+  Object3D,
+  Scene,
+  ShaderLib,
+  Vector3,
+  type IUniform,
+  type MeshNormalMaterialParameters
+} from 'three'
 import { Matrix4 } from 'three'
-import { Geometry } from '../converter/Geometry'
-import { ExtendedMeshNormalMaterial, Uniforms } from './SpeckleMaterial'
+import { ExtendedMeshNormalMaterial, type Uniforms } from './SpeckleMaterial.js'
+import type { SpeckleWebGLRenderer } from '../objects/SpeckleWebGLRenderer.js'
 
 class SpeckleNormalMaterial extends ExtendedMeshNormalMaterial {
   protected get vertexProgram(): string {
@@ -29,7 +38,7 @@ class SpeckleNormalMaterial extends ExtendedMeshNormalMaterial {
     }
   }
 
-  constructor(parameters, defines = ['USE_RTE']) {
+  constructor(parameters: MeshNormalMaterialParameters, defines = ['USE_RTE']) {
     super(parameters)
     this.init(defines)
   }
@@ -39,19 +48,27 @@ class SpeckleNormalMaterial extends ExtendedMeshNormalMaterial {
     return this.constructor.name
   }
 
-  public copy(source) {
+  public copy(source: Material) {
     super.copy(source)
     this.copyFrom(source)
     return this
   }
 
   /** Called by three.js render loop */
-  public onBeforeRender(_this, scene, camera, geometry, object, group) {
-    object.modelViewMatrix.copy(_this.RTEBuffers.rteViewModelMatrix)
-    this.userData.uViewer_low.value.copy(_this.RTEBuffers.viewerLow)
-    this.userData.uViewer_high.value.copy(_this.RTEBuffers.viewerHigh)
+  public onBeforeRender(
+    _this: SpeckleWebGLRenderer,
+    _scene: Scene,
+    _camera: Camera,
+    _geometry: BufferGeometry,
+    object: Object3D
+  ) {
+    if (this.defines && this.defines['USE_RTE']) {
+      object.modelViewMatrix.copy(_this.RTEBuffers.rteViewModelMatrix)
+      this.userData.uViewer_low.value.copy(_this.RTEBuffers.viewerLow)
+      this.userData.uViewer_high.value.copy(_this.RTEBuffers.viewerHigh)
 
-    this.needsUpdate = true
+      this.needsUpdate = true
+    }
   }
 }
 

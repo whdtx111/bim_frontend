@@ -1,39 +1,45 @@
 import { Vector2 } from 'three'
-import EventEmitter from '../EventEmitter'
-
-export interface InputOptions {
-  hover: boolean
-}
-
-export const InputOptionsDefault = {
-  hover: false
-}
+import EventEmitter from '../EventEmitter.js'
 
 export enum InputEvent {
-  PointerDown,
-  PointerUp,
-  PointerMove,
-  Click,
-  DoubleClick,
-  KeyUp,
-  Contextmenu
+  PointerDown = 'pointer-down',
+  PointerUp = 'pointer-up',
+  PointerMove = 'pointer-move',
+  PointerCancel = 'pointer-cancel',
+  Wheel = 'wheel',
+  Click = 'click',
+  DoubleClick = 'double-click',
+  KeyUp = 'key-up',
+  Contextmenu = 'context-menu'
 }
 
+export interface InputEventPayload {
+  [InputEvent.PointerDown]: Vector2 & { event: PointerEvent }
+  [InputEvent.PointerUp]: Vector2 & { event: PointerEvent }
+  [InputEvent.PointerMove]: Vector2 & { event: PointerEvent }
+  [InputEvent.PointerCancel]: void
+  [InputEvent.Wheel]: WheelEvent
+  [InputEvent.Click]: Vector2 & { event: PointerEvent; multiSelect: boolean }
+  [InputEvent.Contextmenu]: Vector2 & { event: PointerEvent; multiSelect: boolean }
+  [InputEvent.DoubleClick]: Vector2 & { event: PointerEvent; multiSelect: boolean }
+  [InputEvent.KeyUp]: KeyboardEvent
+}
+
+//TO DO: Define proper interface for InputEvent data
 export default class Input extends EventEmitter {
   private static readonly MAX_DOUBLE_CLICK_TIMING = 500
-  private tapTimeout
+  private tapTimeout: number = 0
   private lastTap = 0
   private lastClick = 0
-  private touchLocation: Touch
+  private touchLocation: Touch | undefined
   private container
 
-  constructor(container: HTMLElement, _options: InputOptions) {
+  constructor(container: HTMLElement) {
     super()
-    _options
     this.container = container
 
     // Handle mouseclicks
-    let mdTime
+    let mdTime: number
     this.container.addEventListener('pointerdown', (e) => {
       e.preventDefault()
       const loc = this._getNormalisedClickPosition(e)
@@ -55,6 +61,8 @@ export default class Input extends EventEmitter {
       if (delta > 250 || deltaClick < Input.MAX_DOUBLE_CLICK_TIMING) return
 
       if (e.shiftKey) (loc as unknown as Record<string, unknown>).multiSelect = true
+      console.log(e)
+
       if (e.button === 2) {
         this.emit(InputEvent.Contextmenu, loc)
       } else {
@@ -77,10 +85,14 @@ export default class Input extends EventEmitter {
       const tapLength = currentTime - this.lastTap
       clearTimeout(this.tapTimeout)
       if (tapLength < 500 && tapLength > 0) {
-        const loc = this._getNormalisedClickPosition(this.touchLocation)
-        this.emit(InputEvent.DoubleClick, loc)
+        if (this.touchLocation) {
+          const loc = this._getNormalisedClickPosition(this.touchLocation)
+          this.emit(InputEvent.DoubleClick, loc)
+        }
       } else {
-        this.tapTimeout = setTimeout(function () {
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        //@ts-ignore
+        this.tapTimeout = setTimeout(() => {
           clearTimeout(this.tapTimeout)
         }, 500)
       }
@@ -90,36 +102,43 @@ export default class Input extends EventEmitter {
     this.container.addEventListener('dblclick', (e) => {
       const data = this._getNormalisedClickPosition(e)
       ;(data as unknown as Record<string, unknown>).event = e
+      if (e.shiftKey) (data as unknown as Record<string, unknown>).multiSelect = true
       this.emit(InputEvent.DoubleClick, data)
     })
 
     this.container.addEventListener('pointermove', (e) => {
       const data = this._getNormalisedClickPosition(e)
       ;(data as unknown as Record<string, unknown>).event = e
-      this.emit('pointer-move', data)
       this.emit(InputEvent.PointerMove, data)
     })
 
     document.addEventListener('keyup', (e) => {
-      this.emit('key-up', e)
       this.emit(InputEvent.KeyUp, e)
     })
 
-    // Handle multiple object selection
-    // document.addEventListener('keydown', (e) => {
-    //   if (e.isComposing || e.keyCode === 229) return
-    //   if (e.key === 'Shift') this.multiSelect = true
-    // })
+    document.addEventListener('wheel', (e) => {
+      this.emit(InputEvent.Wheel, e)
+    })
 
-    // document.addEventListener('keyup', (e) => {
-    //   if (e.isComposing || e.keyCode === 229) return
-    //   if (e.key === 'Shift') this.multiSelect = false
-    // })
+    document.addEventListener('pointercancel', (e) => {
+      const loc = this._getNormalisedClickPosition(e)
+      ;(loc as unknown as Record<string, unknown>).event = e
+
+      this.emit(InputEvent.PointerUp, loc)
+      this.emit(InputEvent.PointerCancel, loc)
+    })
   }
 
-  _getNormalisedClickPosition(e) {
+  public on<T extends InputEvent>(
+    eventType: T,
+    listener: (arg: InputEventPayload[T]) => void
+  ): void {
+    super.on(eventType, listener)
+  }
+
+  _getNormalisedClickPosition(e: MouseEvent | Touch) {
     // Reference: https://threejsfundamentals.org/threejs/lessons/threejs-picking.html
-    const canvas = this.container
+    const canvas = this.container as HTMLCanvasElement
     const rect = this.container.getBoundingClientRect()
 
     const pos = {

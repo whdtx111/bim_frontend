@@ -13,14 +13,16 @@ import {
   BufferAttribute,
   Raycaster,
   DoubleSide,
-  SphereGeometry
+  SphereGeometry,
+  type Intersection,
+  Vector2
 } from 'three'
-import { TransformControls } from 'three/examples/jsm/controls/TransformControls'
-import { IViewer, ObjectLayers } from '../../IViewer'
-import { Extension } from './core-extensions/Extension'
-import { CameraControllerEvent, ICameraProvider } from './core-extensions/Providers'
-import { InputEvent } from '../input/Input'
-import { ISectionProvider } from './core-extensions/Providers'
+import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js'
+import { type IViewer, ObjectLayers, UpdateFlags } from '../../IViewer.js'
+import { Extension } from './Extension.js'
+import { CameraEvent } from '../objects/SpeckleCamera.js'
+import { InputEvent } from '../input/Input.js'
+import { CameraController } from './CameraController.js'
 
 export enum SectionToolEvent {
   DragStart = 'section-box-drag-start',
@@ -28,13 +30,15 @@ export enum SectionToolEvent {
   Updated = 'section-box-changed'
 }
 
-export class SectionTool extends Extension implements ISectionProvider {
-  public get inject() {
-    return [ICameraProvider.Symbol]
-  }
+export interface SectionToolEventPayload {
+  [SectionToolEvent.DragStart]: void
+  [SectionToolEvent.DragEnd]: void
+  [SectionToolEvent.Updated]: Plane[]
+}
 
-  public get provide(): string {
-    return ISectionProvider.Symbol
+export class SectionTool extends Extension {
+  public get inject() {
+    return [CameraController]
   }
 
   protected dragging = false
@@ -43,24 +47,23 @@ export class SectionTool extends Extension implements ISectionProvider {
   protected boxMaterial: MeshStandardMaterial
   protected boxMesh: Mesh
   protected boxMeshHelper: Box3Helper
-  protected boxMeshHelperMaterial: LineBasicMaterial
+  protected boxMeshHelperMaterial!: LineBasicMaterial
   protected plane: PlaneGeometry
   protected hoverPlane: Mesh
   protected sphere: Mesh
 
   protected sidesSimple: { [id: string]: { verts: number[]; axis: string } }
-  protected currentRange: number[]
-  public planes: Plane[]
+  protected currentRange: number[] | null
+  protected planes!: Plane[]
 
-  protected prevPosition: Vector3
+  protected prevPosition: Vector3 | null
   protected attachedToBox: boolean
 
-  public controls: TransformControls
-  protected allowSelection: boolean
+  protected controls!: TransformControls
+  protected allowSelection!: boolean
 
   protected raycaster: Raycaster
 
-  private _enabled = false
   public get enabled() {
     return this._enabled
   }
@@ -70,10 +73,18 @@ export class SectionTool extends Extension implements ISectionProvider {
     this.display.visible = value
     this.viewer.getRenderer().renderer.localClippingEnabled = value
     this.emit(SectionToolEvent.Updated, this.planes)
-    this.viewer.requestRender()
+    this.viewer.requestRender(UpdateFlags.RENDER_RESET | UpdateFlags.SHADOWS)
   }
 
-  constructor(viewer: IViewer, protected cameraProvider: ICameraProvider) {
+  public get visible(): boolean {
+    return this.display.visible
+  }
+
+  public set visible(value: boolean) {
+    this.display.visible = value
+  }
+
+  constructor(viewer: IViewer, protected cameraProvider: CameraController) {
     super(viewer)
     this.viewer = viewer
 
@@ -86,7 +97,7 @@ export class SectionTool extends Extension implements ISectionProvider {
     this.viewer.getRenderer().scene.add(this.display)
 
     // box
-    this.boxGeometry = this._generateSimpleCube(0.1, 0.1, 0.1)
+    this.boxGeometry = this._generateSimpleCube(5, 5, 5)
     this.boxMaterial = new MeshStandardMaterial({
       color: 0x00ffff,
       opacity: 0,
@@ -99,7 +110,7 @@ export class SectionTool extends Extension implements ISectionProvider {
 
     this.display.add(this.boxMesh)
 
-    this.boxMeshHelper = new Box3Helper(this.boxGeometry.boundingBox)
+    this.boxMeshHelper = new Box3Helper(this.boxGeometry.boundingBox || new Box3())
     this.boxMeshHelper.material = new LineBasicMaterial({
       color: 0x0a66ff,
       opacity: 0.4
@@ -160,22 +171,34 @@ export class SectionTool extends Extension implements ISectionProvider {
     this._setupControls()
     this._attachControlsToBox()
 
-    this.cameraProvider.on(CameraControllerEvent.ProjectionChanged, () => {
+    this.cameraProvider.on(CameraEvent.ProjectionChanged, () => {
       this._setupControls()
       this._attachControlsToBox()
     })
-    this.cameraProvider.on(CameraControllerEvent.FrameUpdate, (data: boolean) => {
+    this.cameraProvider.on(CameraEvent.FrameUpdate, (data: boolean) => {
       this.allowSelection = !data
     })
-    this.viewer.getRenderer().input.on(InputEvent.Click, this._clickHandler.bind(this))
+    this.viewer.getRenderer().input.on(InputEvent.Click, this.clickHandler.bind(this))
     this.enabled = false
   }
 
+  public on<T extends SectionToolEvent>(
+    eventType: T,
+    listener: (arg: SectionToolEventPayload[T]) => void
+  ): void {
+    super.on(eventType, listener)
+  }
+
   private _setupControls() {
+    const camera = this.viewer.getRenderer().renderingCamera
+    if (!camera) {
+      throw new Error('Cannot create SectionTool extension. No rendering camera found')
+    }
+
     this.controls?.dispose()
     this.controls?.detach()
     this.controls = new TransformControls(
-      this.viewer.getRenderer().renderingCamera,
+      camera,
       this.viewer.getRenderer().renderer.domElement
     )
     for (let k = 0; k < this.controls?.children.length; k++) {
@@ -207,63 +230,64 @@ export class SectionTool extends Extension implements ISectionProvider {
 
   private _draggingChangeHandler() {
     if (!this.display.visible) return
+
     this.boxGeometry.computeBoundingBox()
-    this.boxMeshHelper.box.copy(this.boxGeometry.boundingBox)
+    this.boxMeshHelper.box.copy(this.boxGeometry.boundingBox || new Box3())
 
-    // Dragging a side / plane
-    if (this.dragging && this.currentRange) {
-      this._generateOrUpdatePlanes()
-      if (this.prevPosition === null)
+    if (this.dragging) {
+      // Dragging a side / plane
+      if (this.currentRange) {
+        this._generateOrUpdatePlanes()
+        if (this.prevPosition === null)
+          this.prevPosition = this.hoverPlane.position.clone()
+        this.prevPosition.sub(this.hoverPlane.position)
+        this.prevPosition.negate()
+        const boxArr = this.boxGeometry.attributes.position.array as number[]
+        for (let i = 0; i < this.currentRange.length; i++) {
+          const index = this.currentRange[i]
+          boxArr[3 * index] += this.prevPosition.x
+          boxArr[3 * index + 1] += this.prevPosition.y
+          boxArr[3 * index + 2] += this.prevPosition.z
+        }
+
         this.prevPosition = this.hoverPlane.position.clone()
-      this.prevPosition.sub(this.hoverPlane.position)
-      this.prevPosition.negate()
-      const boxArr = this.boxGeometry.attributes.position.array as number[]
-      for (let i = 0; i < this.currentRange.length; i++) {
-        const index = this.currentRange[i]
-        boxArr[3 * index] += this.prevPosition.x
-        boxArr[3 * index + 1] += this.prevPosition.y
-        boxArr[3 * index + 2] += this.prevPosition.z
+        this.boxGeometry.attributes.position.needsUpdate = true
+        this.boxGeometry.computeVertexNormals()
+        this.boxGeometry.computeBoundingBox()
+        this.boxGeometry.computeBoundingSphere()
       }
 
-      this.prevPosition = this.hoverPlane.position.clone()
-      this.boxGeometry.attributes.position.needsUpdate = true
-      this.boxGeometry.computeVertexNormals()
-      this.boxGeometry.computeBoundingBox()
-      this.boxGeometry.computeBoundingSphere()
-    }
+      // Dragging the whole section box. This legacy bit seems to never happen ¯\_(ツ)_/¯
+      else {
+        this._generateOrUpdatePlanes()
+        if (this.prevPosition === null) this.prevPosition = this.sphere.position.clone()
+        this.prevPosition.sub(this.sphere.position)
+        this.prevPosition.negate()
+        const verts = this.boxGeometry.attributes.position.array as number[]
+        for (let i = 0; i < verts.length; i += 3) {
+          verts[i] += this.prevPosition.x
+          verts[i + 1] += this.prevPosition.y
+          verts[i + 2] += this.prevPosition.z
+        }
+        this.boxGeometry.attributes.position.needsUpdate = true
+        this.boxGeometry.computeVertexNormals()
+        this.boxGeometry.computeBoundingBox()
+        this.boxGeometry.computeBoundingSphere()
 
-    // Dragging the whole section box
-    if (this.dragging && !this.currentRange) {
-      this._generateOrUpdatePlanes()
-      if (this.prevPosition === null) this.prevPosition = this.sphere.position.clone()
-      this.prevPosition.sub(this.sphere.position)
-      this.prevPosition.negate()
-      const verts = this.boxGeometry.attributes.position.array as number[]
-      for (let i = 0; i < verts.length; i += 3) {
-        verts[i] += this.prevPosition.x
-        verts[i + 1] += this.prevPosition.y
-        verts[i + 2] += this.prevPosition.z
+        this.prevPosition = this.sphere.position.clone()
       }
-      this.boxGeometry.attributes.position.needsUpdate = true
-      this.boxGeometry.computeVertexNormals()
-      this.boxGeometry.computeBoundingBox()
-      this.boxGeometry.computeBoundingSphere()
-
-      this.prevPosition = this.sphere.position.clone()
+      this.viewer.getRenderer().clippingPlanes = this.planes
+      this.viewer.getRenderer().clippingVolume = this.getBox()
+      this.emit(SectionToolEvent.Updated, this.planes)
     }
-    this.viewer.getRenderer().clippingPlanes = this.planes
-    this.viewer.getRenderer().clippingVolume = this.viewer
-      .getRenderer()
-      .boxFromObjects([])
-    this.emit(SectionToolEvent.Updated, this.planes)
     this.viewer.requestRender()
   }
 
-  private _clickHandler(args) {
+  private clickHandler(args: Vector2 & { event: PointerEvent; multiSelect: boolean }) {
     if (!this.allowSelection || this.dragging) return
 
     this.raycaster.setFromCamera(args, this.cameraProvider.renderingCamera)
-    let intersectedObjects = []
+    let intersectedObjects: Array<Intersection> = []
     if (this.display.visible) {
       intersectedObjects = this.raycaster.intersectObject(this.boxMesh)
     }
@@ -279,9 +303,14 @@ export class SectionTool extends Extension implements ISectionProvider {
     this.hoverPlane.visible = true
     const side =
       this.sidesSimple[
-        `${intersectedObjects[0].face.a}${intersectedObjects[0].face.b}${intersectedObjects[0].face.c}`
+        `${intersectedObjects[0].face?.a}${intersectedObjects[0].face?.b}${intersectedObjects[0].face?.c}`
       ]
-
+    /** Catering to typescript
+     *  We're intersection an indexed mesh. There will always be an intersected face
+     */
+    if (!side) {
+      throw new Error('Cannot determine section side')
+    }
     this.controls.showX = side.axis === 'x'
     this.controls.showY = side.axis === 'y'
     this.controls.showZ = side.axis === 'z'
@@ -421,12 +450,12 @@ export class SectionTool extends Extension implements ISectionProvider {
     this.controls.showZ = true
   }
 
-  public getCurrentBox() {
+  public getBox(): Box3 {
     if (!this.display.visible) return new Box3()
-    return this.boxGeometry.boundingBox
+    return this.boxGeometry.boundingBox || new Box3()
   }
 
-  public setBox(targetBox, offset = 0.05) {
+  public setBox(targetBox: Box3, offset = 0): void {
     let box
 
     if (targetBox) box = targetBox
@@ -438,12 +467,24 @@ export class SectionTool extends Extension implements ISectionProvider {
       box = new Box3(new Vector3(-1, -1, -1), new Vector3(1, 1, 1))
     }
 
-    const x1 = box.min.x - (box.max.x - box.min.x) * offset
-    const y1 = box.min.y - (box.max.y - box.min.y) * offset
-    const z1 = box.min.z - (box.max.z - box.min.z) * offset
-    const x2 = box.max.x + (box.max.x - box.min.x) * offset
-    const y2 = box.max.y + (box.max.y - box.min.y) * offset
-    const z2 = box.max.z + (box.max.z - box.min.z) * offset
+    let x1, y1, z1, x2, y2, z2
+
+    if (offset === 0) {
+      const offsetBox = this.viewer.World.getRelativeOffsetBox(box, 0.0001)
+      x1 = offsetBox.min.x //box.min.x - (box.max.x - box.min.x) * offset
+      y1 = offsetBox.min.y //box.min.y - (box.max.y - box.min.y) * offset
+      z1 = offsetBox.min.z //box.min.z - (box.max.z - box.min.z) * offset
+      x2 = offsetBox.max.x //box.max.x + (box.max.x - box.min.x) * offset
+      y2 = offsetBox.max.y //box.max.y + (box.max.y - box.min.y) * offset
+      z2 = offsetBox.max.z //box.max.z + (box.max.z - box.min.z) * offset
+    } else {
+      x1 = box.min.x - (box.max.x - box.min.x) * offset
+      y1 = box.min.y - (box.max.y - box.min.y) * offset
+      z1 = box.min.z - (box.max.z - box.min.z) * offset
+      x2 = box.max.x + (box.max.x - box.min.x) * offset
+      y2 = box.max.y + (box.max.y - box.min.y) * offset
+      z2 = box.max.z + (box.max.z - box.min.z) * offset
+    }
 
     const newVertices = [
       x1,
@@ -483,48 +524,14 @@ export class SectionTool extends Extension implements ISectionProvider {
     this.boxGeometry.computeBoundingSphere()
     this._generateOrUpdatePlanes()
     this._attachControlsToBox()
-    this.boxMeshHelper.box.copy(this.boxGeometry.boundingBox)
+    this.boxMeshHelper.box.copy(this.boxGeometry.boundingBox || new Box3())
     this.emit(SectionToolEvent.Updated, this.planes)
     this.viewer.getRenderer().clippingPlanes = this.planes
-    this.viewer.getRenderer().clippingVolume = this.viewer
-      .getRenderer()
-      .boxFromObjects([])
+    this.viewer.getRenderer().clippingVolume = this.getBox()
     this.viewer.requestRender()
   }
 
-  public toggle() {
-    const box = this.viewer.getRenderer().boxFromObjects([])
-    this.setBox(box)
+  public toggle(): void {
     this.enabled = !this._enabled
-  }
-
-  public displayOff() {
-    this.display.visible = false
-  }
-
-  public displayOn() {
-    this.display.visible = true
-  }
-
-  public monitorObjectsContains(objectIds: string[]) {
-    // objectIds = ['e5da8bc3f62c9597f8f8d4aa6d53cc61', '9ee4990e10c4077b3443254472e0d295']
-    if (!this.enabled) return []
-    const result = []
-    objectIds.forEach((id) => {
-      const nodes = this.viewer.getWorldTree().findId(id)
-      nodes.forEach((node) => {
-        const rvsNodes = this.viewer
-          .getWorldTree()
-          .getRenderTree()
-          .getRenderViewNodesForNode(node, node)
-          .map((rvNode) => rvNode.model.renderView)
-        rvsNodes.forEach((rv) => {
-          const batchObject = this.viewer.getRenderer().getObject(rv)
-          if (!batchObject) return
-          if (this.getCurrentBox().containsBox(batchObject.aabb)) result.push(id)
-        })
-      })
-    })
-    return Array.from(new Set(result))
   }
 }
