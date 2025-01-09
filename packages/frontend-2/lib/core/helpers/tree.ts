@@ -67,6 +67,8 @@ export function listToTreeWithPushElementIdToChild<T = any>(
       pid: list.find((item: any) => item.wbsLv === '0')?.id,
       wbsCode: uuid,
       wbsName: '未关联',
+      wbsLv: '1',
+      defaultColor: '#808080',
       elementId: unRelatedElementIdList
     }
   }
@@ -83,7 +85,8 @@ export function listToTreeWithPushElementIdToChild<T = any>(
             id: uuid,
             pid: node.id,
             wbsCode: uuid,
-            wbsName: elementId
+            wbsName: elementId,
+            isElementId: true
           }
         })
       ]
@@ -226,5 +229,3 @@ export function eachTree(treeDatas: any[], callBack: any, parentNode = {}) {
     }
   })
 }
-
-

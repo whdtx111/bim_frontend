@@ -12,6 +12,7 @@
         :empty-text="'未搜索到匹配结果'"
         highlight-current
         show-checkbox
+        check-strictly
         @current-change="handleNodeCurrentChange"
         @check="handleNodeCheck"
       />

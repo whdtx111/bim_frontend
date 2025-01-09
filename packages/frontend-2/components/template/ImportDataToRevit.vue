@@ -1,12 +1,12 @@
 <template>
   <ElDialog
     v-model="dialog.visible"
-    v-loading="dialog.loading"
     title="导入数据"
     class="dialog import-data-dialog"
     width="800"
     destroy-on-close
     draggable
+    :close-on-click-modal="false"
   >
     <section class="import-explain">
       <div class="label">
@@ -31,15 +31,12 @@
           class="mt-3"
           ref="uploadRef"
           drag
+          :limit="1"
           accept=".xls,.xlsx,"
-          action="/wbe/sp/elementLibrary/uploadFile.do"
+          v-loading="dialog.loading"
           v-model:file-list="upload.uploadFileList"
-          :data="upload.data"
-          name="file"
-          :show-file-list="false"
-          v-loading="upload.loading"
-          :on-progress="handleUploadProgress"
-          :on-success="handleUploadSuccess"
+          :auto-upload="false"
+          :http-request="handleFileHttpRequest"
         >
           <ElIcon class="el-icon--upload" size="64">
             <UploadFilled />
@@ -57,7 +54,14 @@
     <template #footer>
       <div class="dialog-footer">
         <ElButton size="default" @click="handleClose">取消</ElButton>
-        <ElButton size="default" type="primary" @click="handleConfirm">导入</ElButton>
+        <ElButton
+          size="default"
+          type="primary"
+          @click="handleConfirm"
+          :loading="dialog.loading"
+        >
+          导入
+        </ElButton>
       </div>
     </template>
   </ElDialog>
@@ -66,6 +70,9 @@
 <script lang="ts" setup>
 import { ElIcon } from 'element-plus'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
+import { useAppStore } from '~/lib/core/helpers/pinia'
+
+const appStore = useAppStore()
 
 const { activeUser } = useActiveUser()
 
@@ -74,21 +81,19 @@ const dialog = ref({
   loading: false
 })
 
+const uploadRef = ref()
 const upload: any = ref({
-  uploadFileList: [],
-  fileList: [],
-  loading: false,
-  data: async () => {
-    return {
-      modifyUser: activeUser.value.name
-    }
-  }
+  uploadFileList: []
 })
 
 const handleClose = () => {
   dialog.value = {
     ...unref(dialog),
     visible: false
+  }
+  upload.value = {
+    ...unref(upload),
+    uploadFileList: []
   }
 }
 const handleOpen = () => {
@@ -98,29 +103,42 @@ const handleOpen = () => {
   }
 }
 const handleConfirm = () => {
-  dialog.value = {
-    ...unref(dialog),
-    visible: false
+  const { templateId } = appStore
+  if (!templateId) {
+    ElMessage.warning('请选择一个数据交换模板')
+    return false
   }
+  uploadRef.value?.submit()
 }
 
-const handleUploadProgress = () => {
-  upload.value = {
-    ...unref(upload),
-    loading: true
-  }
-}
-const handleUploadSuccess = (response: any) => {
-  if (response.success) {
-    ElMessage.closeAll()
-    ElMessage({
-      type: 'success',
-      message: '文件上传成功'
+const handleFileHttpRequest = async (file: any) => {
+  const { templateId } = appStore
+  try {
+    dialog.value = {
+      ...unref(dialog),
+      loading: true
+    }
+    const formData = new FormData()
+    formData.append('file', file.file)
+    formData.append('modifyUser', activeUser.value.name)
+    formData.append('templateId', templateId)
+    fetch('/wbe/sp/encoding/uploadEncoding.do', {
+      method: 'POST',
+      body: formData
+    }).then((res: any) => {
+      if (res.ok) {
+        ElMessage({
+          type: 'success',
+          message: '文件上传成功'
+        })
+        handleClose()
+      }
     })
-  }
-  upload.value = {
-    ...unref(upload),
-    loading: false
+  } finally {
+    dialog.value = {
+      ...unref(dialog),
+      loading: false
+    }
   }
 }
 
@@ -133,26 +151,31 @@ defineExpose({
 .import-data-dialog {
   .import-explain {
     margin-bottom: 1.5rem;
+
     .label {
       font-size: 16px;
       font-weight: 600;
       line-height: 22px;
     }
+
     .content {
       font-size: 14px;
       color: rgba(102, 112, 133, 1);
       line-height: 22px;
+
       .note {
         color: rgba(255, 125, 0, 1);
       }
     }
   }
+
   .import-detail {
     .label {
       font-size: 16px;
       font-weight: 600;
       line-height: 22px;
     }
+
     :deep .content {
       .el-upload-dragger {
         background-color: rgba(247, 248, 250, 1);
