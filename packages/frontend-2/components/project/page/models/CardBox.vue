@@ -62,6 +62,9 @@
 </template>
 
 <script setup lang="ts">
+const {
+  public: { IS_DEV }
+} = useRuntimeConfig()
 import dayjs from 'dayjs'
 import {
   ProjectPageLatestItemsModelsFragment,
@@ -106,21 +109,26 @@ const handleModel = async () => {
   const projectId = project.value.id
   const modelId = model.value.id
   const { data: commitId } = await appStore.getResourceId(modelId)
-  try {
-    const params = {
-      streamId: projectId,
-      commitId
-    }
-    const { code, data } = (await fetchService.get(
-      '/bff/psql/xiasan/vipUser',
-      params
-    )) as any
-    if (code === 200) {
-      isVip = data?.includes(activeUser.value.id)
-    }
-  } finally {
-    const path = modelRoute(projectId, modelId, '', isVip)
+  if (IS_DEV) {
+    const path = modelRoute(projectId, modelId, '', false)
     router.push(path)
+  } else {
+    try {
+      const params = {
+        streamId: projectId,
+        commitId
+      }
+      const { code, data } = (await fetchService.get(
+        '/bff/psql/xiasan/vipUser',
+        params
+      )) as any
+      if (code === 200) {
+        isVip = data?.includes(activeUser.value.id)
+      }
+    } finally {
+      const path = modelRoute(projectId, modelId, '', isVip)
+      router.push(path)
+    }
   }
 }
 

@@ -72,7 +72,8 @@ export default defineNuxtConfig({
       // SMARTLINK_MINIO: '/minio'
       SMARTLINK_MINIO,
       SMARTLINK_API_AI: '/ai',
-      SMARTLINK_AI: '/ai'
+      SMARTLINK_AI: '/ai',
+      IS_DEV: process.env.IS_DEV
     }
   },
   alias: {

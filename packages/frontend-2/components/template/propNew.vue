@@ -108,7 +108,6 @@ watch(
 )
 
 const handleSetTemplateInfo = () => {
-  debugger
   const {
     templateSelect: { name, modifyUser, detail, pid }
   } = store
