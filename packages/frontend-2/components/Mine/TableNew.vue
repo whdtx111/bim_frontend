@@ -36,10 +36,9 @@
       <MineComponentElementDetail
         ref="elementDetailRef"
         :model="false"
-        @closed="drawer.opened = false"
       />
     </div>
-    <MineComponentEmptyWbs v-else />
+    <MineComponentEmptyWbs />
 
     <DialogClassDialog
       ref="dialogClass"

@@ -1,5 +1,5 @@
 <template>
-  <ElEmpty class="translate-y-[100px]">
+  <ElEmpty class="translate-y-[100px]" v-loading = "modelTable.loading">
     <template #image>
       <img src="~~/assets/images/model-empty.png" alt=""/>
     </template>
@@ -28,6 +28,8 @@ import {emit, MessageType} from "~/lib/common/helpers/emitter";
 
 const projectDialogRef = ref()
 const showProjectDialog = ref<boolean>(false)
+
+const modelTable = useModelTableData().value
 
 const handleRelationProp =  () => {
   emit.emit(MessageType.SHOW_TEMPLATE_DIALOG)
