@@ -2,9 +2,9 @@
  * @description :
  * @author : Chi11ax
  * @date : 2024-08-09 14:07:49
- * @lastTime : 2025-01-08 16:43:39
+ * @lastTime : 2025-01-10 11:26:34
  * @LastAuthor : Do not edit
- * @文件路径 : /packages/frontend-2/lib/viewer/composables/DisassembleExplode.ts
+ * @文件路径 : /lib/viewer/composables/DisassembleExplode.ts
  */
 
 import {
@@ -122,7 +122,12 @@ export class DisassembleExplode extends SelectionExtension {
       } else {
         const box = new Box3()
         for (const k in this.selectionRvs) {
-          if (this.objClones.has(k)) {
+          const batchObject = this.viewer.getRenderer().getObject(this.selectionRvs[k])
+          if (!batchObject) return
+          if (
+            this.objClones.has(k) &&
+            !batchObject?.renderView.renderData.id.includes('~')
+          ) {
             const cube = this.objClones.get(k)
             const cubeBox = new Box3()
             cubeBox.setFromObject(cube)
@@ -293,6 +298,7 @@ export class DisassembleExplode extends SelectionExtension {
         geometry.attributes.position.needsUpdate = true
         line.layers.set(ObjectLayers.STREAM_CONTENT)
         lines.push(line)
+        console.log([start, end])
       }
       this.rvsLines.set(id, lines)
     }

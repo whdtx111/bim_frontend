@@ -390,7 +390,9 @@ export class CameraController extends Extension implements SpeckleCamera {
         nearPlane
       )
     if (nearPlane) {
-      renderer.renderingCamera.near = nearPlane
+      console.log(nearPlane)
+
+      renderer.renderingCamera.near = nearPlane > 1 ? 1 : nearPlane
       renderer.renderingCamera.updateProjectionMatrix()
     }
     this.updateFarCameraPlane()

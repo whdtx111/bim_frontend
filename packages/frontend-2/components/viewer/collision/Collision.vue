@@ -330,10 +330,12 @@ const boxCheck = async (
           break
         }
         for (const c_rv of c_rvs) {
+          const c_batch = instance.getRenderer().getObject(c_rv)
+          const t_batch = instance.getRenderer().getObject(t_rv)
           if (
-            t_rv.aabb.intersectsBox(c_rv.aabb) &&
-            !t_rv.aabb.containsBox(c_rv.aabb) &&
-            !c_rv.aabb.containsBox(t_rv.aabb)
+            t_batch.aabb.intersectsBox(c_batch.aabb) &&
+            !t_batch.aabb.containsBox(c_batch.aabb) &&
+            !c_batch.aabb.containsBox(t_batch.aabb)
           ) {
             t_Collided.add(t_rv)
             c_Collided.add(c_rv)
