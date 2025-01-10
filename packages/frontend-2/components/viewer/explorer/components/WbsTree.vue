@@ -17,6 +17,7 @@
           <ElTreeV2
             ref="treeRef"
             :data="tree.data"
+            v-loading="tree.loading"
             :props="tree.props"
             highlight-current
             expand-on-click-node
@@ -146,7 +147,8 @@ const tree = ref({
   },
   templateId: '',
   currentNode: {},
-  unRelatedTree: {}
+  unRelatedTree: {},
+  loading: false
 })
 
 const dialog: any = ref({
@@ -217,15 +219,26 @@ const handleGetNodeAllElementIds = (node: any) => {
   return elementIds
 }
 
-const handleColorChange = (node: any, data: any) => {
-  const elementIds = handleGetNodeAllElementIds(node)
-  const projectIds = handleGetProjectIdsByElementIds(elementIds)
-  // instance.selection.changeOpacity(Object.keys(appStore.elementList), 1)
-  handleAddRandomColor([data])
-  instance.selection.setUserObjectColors([
-    { objectIds: projectIds, color: node.data.color, alpha: 1 }
-  ])
-  handleCommitTreeWithColors([data])
+const handleColorChange = async (node: any, data: any) => {
+  try {
+    tree.value = {
+      ...unref(tree),
+      loading: true
+    }
+    const elementIds = handleGetNodeAllElementIds(node)
+    const projectIds = handleGetProjectIdsByElementIds(elementIds)
+    // instance.selection.changeOpacity(Object.keys(appStore.elementList), 1)
+    handleAddRandomColor([data])
+    instance.selection.setUserObjectColors([
+      { objectIds: projectIds, color: node.data.color, alpha: 1 }
+    ])
+    await handleCommitTreeWithColors([data])
+  } finally {
+    tree.value = {
+      ...unref(tree),
+      loading: false
+    }
+  }
 }
 
 const handleSetObjectColorsByNode = (node: any) => {
@@ -367,18 +380,29 @@ const handleGetCheckedKeys = (node: any, checked: any) => {
 
 const handleIsAddColor = async (isAdd: boolean) => {
   const { data } = unref(tree)
-  if (isAdd) {
-    const [{ wbsCode }] = data
-    //从后台获取 wbsCode 与 颜色关系
-    const wbsWithColors = await handleGetWbsCodeColorRelated()
-    const treeWithColors = handleAddRandomColor(data, wbsWithColors)
-    await handleCommitTreeWithColors(treeWithColors)
-    await nextTick(() => {
-      handleSetObjectColorsByNode(treeRef.value?.getNode(wbsCode))
-    })
-  } else {
-    handleDeleteRandomColor(data)
-    instance.selection.resetColor()
+  try {
+    tree.value = {
+      ...unref(tree),
+      loading: true
+    }
+    if (isAdd) {
+      const [{ wbsCode }] = data
+      //从后台获取 wbsCode 与 颜色关系
+      const wbsWithColors = await handleGetWbsCodeColorRelated()
+      const treeWithColors = handleAddRandomColor(data, wbsWithColors)
+      await handleCommitTreeWithColors(treeWithColors)
+      await nextTick(() => {
+        handleSetObjectColorsByNode(treeRef.value?.getNode(wbsCode))
+      })
+    } else {
+      handleDeleteRandomColor(data)
+      instance.selection.resetColor()
+    }
+  } finally {
+    tree.value = {
+      ...unref(tree),
+      loading: false
+    }
   }
 }
 
