@@ -14,12 +14,21 @@
       <ElTable :data="table.data">
         <ElTableColumn label="编号" type="index" width="80" />
         <ElTableColumn
-          :label="item.name"
-          :prop="item.prop"
           v-for="item in tableColumns[tabs.active]"
           :key="item.prop"
+          :label="item.name"
+          :prop="item.prop"
           :width="item.width || 'auto'"
         >
+          <template #header="{ column }">
+            <span>{{ column.label }}</span>
+            <span
+              v-if="['基本信息_属性变体', '基本信息_LOI'].includes(column.property)"
+              class="text-red-500 pl-1"
+            >
+              *
+            </span>
+          </template>
           <template #default="scope">
             <template v-if="tabs.active === BASE_INFO_GROUP">
               <template v-if="SELECT_FIELD.includes(item.name)">
@@ -77,8 +86,8 @@
       <ElButton size="default" @click="handlePropertyMgt">属性管理</ElButton>
     </section>
     <AssetLibraryModifyElementComponentsPropertyList
-      :data="data"
       ref="propertyListRef"
+      :data="data"
       @success="handleSuccess"
     />
   </div>

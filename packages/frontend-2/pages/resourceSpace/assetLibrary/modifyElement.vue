@@ -1,5 +1,5 @@
 <template>
-  <div class="modify-element" v-loading="step.loading">
+  <div v-loading="step.loading" class="modify-element">
     <section class="header py-4 px-4">
       <ElPageHeader @back="handleToAssetLibrary">
         <template #title>
@@ -22,41 +22,41 @@
       </div>
       <div class="step-content">
         <AssetLibraryModifyElementInfoEncoding
-          ref="infoEncodingRef"
           v-show="step.active === 0"
+          ref="infoEncodingRef"
           :data="step.infoEncoding"
         />
         <ElScrollbar v-show="step.active !== 0">
           <AssetLibraryModifyElementModelFile
             v-show="step.active === 1"
-            :data="step.modelFile"
             :id="queryId || step.infoEncoding.form.id"
             ref="modelFileRef"
+            :data="step.modelFile"
             @success="handleGetFileList"
           />
           <AssetLibraryModifyElementPropertyMgt
             v-show="step.active === 2"
-            :data="step"
             ref="propertyMgrRef"
+            :data="step"
           />
         </ElScrollbar>
       </div>
     </section>
     <section class="footer">
       <ElButton
+        v-if="step.active !== 0"
         size="default"
         class="!px-6"
-        v-if="step.active !== 0"
-        @click="handlePrev"
         :type="step.active === 2 ? 'primary' : 'default'"
+        @click="handlePrev"
       >
         上一步
       </ElButton>
       <ElButton
+        v-if="step.active !== 2"
         type="primary"
         size="default"
         class="!px-6"
-        v-if="step.active !== 2"
         @click="handleNext"
       >
         下一步
@@ -171,14 +171,18 @@ const handleGetFileList = async () => {
 
 const handleTableDataGroupValid = (data: any) => {
   if (data.length && data.some((item: any) => !item['基本信息_属性变体'])) {
-    ElMessage.warning('属性变体不能为空')
+    ElMessage.warning('基本信息列表属性变体列不能为空')
+    return false
+  }
+  if (data.length && data.some((item: any) => !item['基本信息_LOI'])) {
+    ElMessage.warning('基本信息列表LOI列不能为空')
     return false
   }
   if (
     data.length &&
     [...new Set(data.map((item: any) => item['基本信息_LOI']))].length !== data.length
   ) {
-    ElMessage.warning('基本信息列表loi级别不能相同')
+    ElMessage.warning('基本信息列表lOI列不能相同')
     return false
   }
   return true
