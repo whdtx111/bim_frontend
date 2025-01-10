@@ -240,9 +240,9 @@
       </ElDialog>
     </ClientOnly>
     <ClientOnly>
-      <ElDialog v-model="simanticVisible" title="补充语义字典" width="800">
+      <ElDialog v-model="simanticVisible" title="补充数据字典" width="800">
         <ElAlert
-          title="检测到部分编码不存在字典中，请补充语义字典说明，将存入语义字典"
+          title="检测到部分编码不存在字典中，请补充数据字典说明，将存入数据字典"
           type="warning"
           show-icon
         />

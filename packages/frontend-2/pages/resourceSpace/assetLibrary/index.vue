@@ -1,7 +1,7 @@
 <template>
   <div class="asset-library">
     <section class="page-title mb-3">
-      <span class="title">资产库</span>
+      <span class="title">构件库</span>
       <span class="badge">{{ form.elementCardList.length }}</span>
     </section>
     <section class="page-filter">

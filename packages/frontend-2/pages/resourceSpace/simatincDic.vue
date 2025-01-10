@@ -1,6 +1,6 @@
 <template>
   <div class="simatinc-page">
-    <h3>语义字典</h3>
+    <h3>数据字典</h3>
     <div class="page-body">
       <div class="filter-area">
         <div class="left">
@@ -54,7 +54,7 @@
             size="default"
             @click="formVisible = true"
           >
-            新增语义字典
+            新增数据字典
           </ElButton>
         </div>
       </div>
@@ -150,7 +150,7 @@
     <ElDialog
       v-model="formVisible"
       width="500"
-      :title="formData.id ? '编辑语义字典' : '新增语义字典'"
+      :title="formData.id ? '编辑数据字典' : '新增数据字典'"
     >
       <template #default>
         <ElForm :model="formData" label-width="auto" size="default">
