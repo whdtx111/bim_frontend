@@ -58,13 +58,20 @@ const handleClosed = () => {
 }
 
 const handleOpen = (row: any) => {
+  const {
+    public: { apiOrigin }
+  } = useRuntimeConfig()
   drawer.value = {
     ...unref(drawer),
     visible: true,
     visibleType: '1',
     row: {
       ...unref(drawer).row,
-      ...row
+      ...row,
+      previewImage: row.commitId
+        ? // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+          `${apiOrigin}/preview/${row.streamId}/commits/${row.commitId}`
+        : ''
     }
   }
 }

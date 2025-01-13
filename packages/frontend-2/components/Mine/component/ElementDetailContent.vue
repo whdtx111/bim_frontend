@@ -1,7 +1,12 @@
 <template>
   <section class="preview px-4 mt-4">
     <div class="preview-left">
-      <ElImage :src="row.previewImage" class="w-full h-full flex justify-center">
+      <PreviewImage v-if="row.previewImage" :preview-url="row.previewImage" />
+      <ElImage
+        v-else
+        :src="row.previewImage"
+        class="w-full h-full !flex justify-center"
+      >
         <template #error>
           <img src="~~/assets/images/model-empty.png" alt="" class="h-[120px]" />
         </template>
@@ -67,8 +72,8 @@
     <template v-if="tabs.active === 'propertyParameter'">
       <div class="search px-4">
         <ElInput
-          size="default"
           v-model="row.filterValue"
+          size="default"
           placeholder="搜索"
           clearable
           :prefix-icon="Search"
@@ -76,8 +81,8 @@
         />
       </div>
       <div
-        class="flex px-4 my-3 collapse-column"
         v-show="!isEmpty(collapse.propertyList)"
+        class="flex px-4 my-3 collapse-column"
       >
         <div class="!w-1/2 title">
           <span>属性名称</span>
@@ -88,7 +93,7 @@
       </div>
       <div class="collapse-group px-4">
         <template v-if="!isEmpty(collapse.propertyList)">
-          <ElCollapse v-model="collapse.active" :key="row.propertyList">
+          <ElCollapse :key="row.propertyList" v-model="collapse.active">
             <ElCollapseItem
               v-for="(values, name) in collapse.propertyList"
               :key="name"
@@ -100,12 +105,12 @@
                 <span class="title">{{ name }}</span>
               </template>
               <div
+                v-for="item in values"
+                :key="item.name"
                 class="flex"
                 :class="{
                   'collapse-group-content-item': !!handleGetValue(name, item.name)
                 }"
-                v-for="item in values"
-                :key="item.name"
               >
                 <!--                有值才展示属性-->
                 <template v-if="handleGetValue(name, item.name)">
@@ -134,15 +139,15 @@
     <template v-else-if="tabs.active === 'file'">
       <div class="search px-4">
         <ElInput
-          size="default"
           v-model="row.filterValue"
+          size="default"
           placeholder="搜索"
           clearable
           :prefix-icon="Search"
           @input="handleDebounceSearch"
         />
       </div>
-      <div class="flex px-4 my-3 table-column" v-if="collapse.fileList.length">
+      <div v-if="collapse.fileList.length" class="flex px-4 my-3 table-column">
         <div class="!w-1/2 title">
           <span>文件名</span>
         </div>
@@ -159,9 +164,9 @@
       <div class="column-group px-4">
         <template v-if="collapse.fileList.length">
           <div
-            class="column-group-item"
             v-for="item in collapse.fileList"
             :key="item.id"
+            class="column-group-item"
           >
             <div class="!w-1/2 title flex items-center">
               <svg class="icon pr-1" aria-hidden="true">
@@ -334,7 +339,8 @@ const handleViewLod = () => {
 }
 
 const handleSetPropertySetting = () => {
-  const { propertyMgt } = unref(props.row) as any
+  const { propertyMgt, loiNow } = unref(props.row) as any
+
   const propertySetting = propertyMgt
     .map((item: any) => item['基本信息_属性变体'])
     .map((tag: string) => {
@@ -343,12 +349,15 @@ const handleSetPropertySetting = () => {
         value: tag
       }
     })
-  const [{ value }] = propertySetting
+  const [{ 基本信息_属性变体 }] = loiNow
+    ? propertyMgt.filter((item: any) => item['基本信息_LOI'] === loiNow)
+    : propertyMgt
+
   select.value = {
     ...unref(select),
     propertySetting
   }
-  props.row.propertyList = value
+  props.row.propertyList = 基本信息_属性变体
 }
 
 const handleSetFileList = () => {
@@ -407,6 +416,7 @@ const handleGetPropertyList = async (id: string) => {
     width: 160px;
     height: 120px;
     border: 1px solid var(---9, rgba(234, 236, 240, 1));
+    display: flex;
     justify-content: center;
     align-items: center;
   }
