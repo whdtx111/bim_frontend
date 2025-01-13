@@ -152,13 +152,17 @@
           >
             <template v-if="form.elementCardList.length">
               <ElCard
-                shadow="never"
                 v-for="item in form.elementCardList"
                 :key="item.id"
+                shadow="never"
                 class="cards-item"
               >
                 <div class="cards-item-left">
-                  <ElImage :src="item.previewImage" class="w-full h-full">
+                  <PreviewImage
+                    v-if="item.previewImage"
+                    :preview-url="item.previewImage"
+                  />
+                  <ElImage v-else :src="item.previewImage" class="w-full h-full">
                     <template #error>
                       <img
                         src="~~/assets/images/model-empty.png"
@@ -188,13 +192,13 @@
                   </div>
                   <div class="button mx-4">
                     <ElButton
+                      v-if="handleHasEdit(item)"
                       type="primary"
                       link
                       icon="Edit"
                       class="edit"
                       size="default"
                       @click.stop="handleEdit(item)"
-                      v-if="handleHasEdit(item)"
                     >
                       编辑
                     </ElButton>
@@ -413,9 +417,23 @@ const handleGetList = async () => {
   )) as any
 
   if (success) {
+    const {
+      public: { apiOrigin }
+    } = useRuntimeConfig()
+    console.log('process.env', useRuntimeConfig())
     form.value = {
       ...unref(form),
-      elementCardList: data
+      elementCardList: data.map((item: any) => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        return {
+          ...item,
+          // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+          previewImage: item.commitId
+            ? // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+              `${apiOrigin}/preview/${item.streamId}/commits/${item.commitId}`
+            : ''
+        }
+      })
     }
   }
 }
