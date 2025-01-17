@@ -155,77 +155,78 @@
                 v-for="item in form.elementCardList"
                 :key="item.id"
                 shadow="never"
-                class="cards-item"
               >
-                <div class="cards-item-left">
-                  <PreviewImage
-                    v-if="item.previewImage"
-                    :preview-url="item.previewImage"
-                  />
-                  <ElImage v-else :src="item.previewImage" class="w-full h-full">
-                    <template #error>
-                      <img
-                        src="~~/assets/images/model-empty.png"
-                        alt=""
-                        class="h-[120px]"
-                      />
-                    </template>
-                  </ElImage>
-                </div>
-                <div
-                  class="cards-item-right flex-1 justify-between"
-                  @click="handleRowClick(item)"
-                >
-                  <div class="title">
-                    <span class="title-label cursor-pointer">
-                      {{ item.name }}
-                    </span>
-                    <MineComponentElementDetailTags :tags="item.tags" />
-                    <div class="created-time">
-                      <span class="label">创建时间 :</span>
-                      <span class="pl-2">{{ item.createTime }}</span>
+                <div class="cards-item">
+                  <div class="cards-item-left">
+                    <PreviewImage
+                      v-if="item.previewImage"
+                      :preview-url="item.previewImage"
+                    />
+                    <ElImage v-else :src="item.previewImage" class="w-full h-full">
+                      <template #error>
+                        <img
+                          src="~~/assets/images/model-empty.png"
+                          alt=""
+                          class="h-[120px]"
+                        />
+                      </template>
+                    </ElImage>
+                  </div>
+                  <div
+                    class="cards-item-right flex-1 justify-between"
+                    @click="handleRowClick(item)"
+                  >
+                    <div class="title">
+                      <span class="title-label cursor-pointer">
+                        {{ item.name }}
+                      </span>
+                      <MineComponentElementDetailTags :tags="item.tags" />
+                      <div class="created-time">
+                        <span class="label">创建时间 :</span>
+                        <span class="pl-2">{{ item.createTime }}</span>
+                      </div>
+                      <div class="updated-time">
+                        <span class="label">更新时间 :</span>
+                        <span class="pl-2">{{ item.modifyTime }}</span>
+                      </div>
                     </div>
-                    <div class="updated-time">
-                      <span class="label">更新时间 :</span>
-                      <span class="pl-2">{{ item.modifyTime }}</span>
+                    <div class="button mx-4">
+                      <ElButton
+                        v-if="handleHasEdit(item)"
+                        type="primary"
+                        link
+                        icon="Edit"
+                        class="edit"
+                        size="default"
+                        @click.stop="handleEdit(item)"
+                      >
+                        编辑
+                      </ElButton>
+                      <ElButton
+                        type="primary"
+                        link
+                        icon="Download"
+                        class="download"
+                        size="default"
+                        @click.stop="handleDownload(item)"
+                      >
+                        下载
+                      </ElButton>
+                      <ElButton
+                        type="danger"
+                        link
+                        icon="Delete"
+                        class="download"
+                        size="default"
+                        @click.stop="handleDelete(item)"
+                      >
+                        删除
+                      </ElButton>
                     </div>
                   </div>
-                  <div class="button mx-4">
-                    <ElButton
-                      v-if="handleHasEdit(item)"
-                      type="primary"
-                      link
-                      icon="Edit"
-                      class="edit"
-                      size="default"
-                      @click.stop="handleEdit(item)"
-                    >
-                      编辑
-                    </ElButton>
-                    <ElButton
-                      type="primary"
-                      link
-                      icon="Download"
-                      class="download"
-                      size="default"
-                      @click.stop="handleDownload(item)"
-                    >
-                      下载
-                    </ElButton>
-                    <ElButton
-                      type="danger"
-                      link
-                      icon="Delete"
-                      class="download"
-                      size="default"
-                      @click.stop="handleDelete(item)"
-                    >
-                      删除
-                    </ElButton>
+                  <div class="badge" :class="[item.status === 0 ? 'no-sync' : 'sync']">
+                    <span>{{ statusMap[item.status] }}</span>
                   </div>
-                </div>
-                <div class="badge" :class="[item.status === 0 ? 'no-sync' : 'sync']">
-                  <span>{{ statusMap[item.status] }}</span>
                 </div>
               </ElCard>
             </template>
@@ -244,6 +245,7 @@
         </div>
         <MineComponentElementDetail
           ref="elementDetailRef"
+          from="assetLibrary"
           @opened="drawer.opened = true"
           @closed="drawer.opened = false"
         />
@@ -524,15 +526,15 @@ onMounted(() => {
         transition: all 0.3s;
         &-item {
           display: flex;
-          .el-card__body {
-            display: flex;
-            align-items: center;
-            width: 100%;
-            position: relative;
-          }
+          align-items: center;
+          width: 100%;
+          position: relative;
           &-left {
             width: 156px;
             height: 123px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
           }
           &-right {
             display: flex;
@@ -568,8 +570,8 @@ onMounted(() => {
           }
           .badge {
             position: absolute;
-            right: 0;
-            top: 0;
+            right: -20px;
+            top: -20px;
             font-size: 14px;
             text-align: center;
             width: 80px;

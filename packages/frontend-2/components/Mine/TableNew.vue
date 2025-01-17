@@ -35,6 +35,7 @@
       <!--        构件详情-->
       <MineComponentElementDetail
         ref="elementDetailRef"
+        from="dataTemplate"
         :model="false"
       />
     </div>
