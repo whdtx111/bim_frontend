@@ -17,7 +17,12 @@
       <MineComponentElementDetailTags :tags="row.tags" />
 
       <div class="buttons">
-        <ElButton type="primary" size="default" @click="handleViewElement">
+        <ElButton
+          type="primary"
+          size="default"
+          @click="handleViewElement"
+          v-show="from === 'dataTemplate'"
+        >
           替换构件
         </ElButton>
         <ElButton type="primary" size="default" @click="handleViewLod">
@@ -46,7 +51,7 @@
       </ElSelect>
     </div>
     <div class="flex items-center">
-      <span class="w-[90px] inline-block flex-none">分类编码</span>
+      <span class="w-[90px] inline-block flex-none mb-2">分类编码</span>
       <span>
         <ElTag
           v-for="item in row.codeNameParamsMapList"
@@ -209,6 +214,10 @@ const props = defineProps({
   row: {
     type: Object,
     default: () => {}
+  },
+  // assetLibrary | dataTemplate
+  from: {
+    type: String
   }
 })
 const emits = defineEmits(['view-element', 'view-lod'])
@@ -272,7 +281,8 @@ const icons: { [propName: string]: string } = {
   PPT: '#icon-file-ppt',
   Folder: '#icon-a-wenjianjia1',
   Rvt: '#icon-file-rvt',
-  Ifc: '#icon-file-ifc'
+  Ifc: '#icon-file-ifc',
+  '3dm': '#icon-file-3dm'
 }
 
 const getFileIcon = (suffix = '') => {
@@ -295,6 +305,8 @@ const getFileIcon = (suffix = '') => {
     case 'rvt':
     case 'rfa':
       return 'Rvt'
+    case '3dm':
+      return '3dm'
     default:
       return 'Folder'
   }

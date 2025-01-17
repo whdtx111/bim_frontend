@@ -14,6 +14,7 @@
         :row="drawer.row"
         @view-element="handleViewElement"
         @view-lod="handleViewLod"
+        v-bind="$attrs"
       />
       <MineComponentElementDetailContentRelated
         v-if="drawer.visibleType === '2'"
