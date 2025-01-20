@@ -80,16 +80,16 @@ const filter = (value: any) => treeRef.value.filter(value)
 
 const handleRemoveBinding = (item: any, index: any) => {
   const elementId = [...item.elementId]
-  elementId.splice(index, 1)
+  // elementId.splice(index, 1)
 
   const data = {
     wbsCode: item.wbsCode,
     branchId: appStore.modelId,
     tempId: appStore.templateId,
-    elementId
+    elementId: elementId[index]
   }
 
-  fetchService.bodyPost('/sp/library/linkElementWbs.do', data).then((res: any) => {
+  fetchService.bodyPost('/sp/library/unlinkElementWbs.do', data).then((res: any) => {
     if (res.code === 200) {
       item.elementId.splice(index, 1)
       emits('refreshComponentTree')
