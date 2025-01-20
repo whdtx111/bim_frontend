@@ -681,14 +681,14 @@ const getDetail = async (row?: rule) => {
     .filter((item) => {
       return (
         (item.detail || '').trim().length === 0 &&
-        (item.wbsName || '').trim().length > 0 &&
-        (item.wbsCode || '').trim().length > 0
+        (item.ebsName || '').trim().length > 0 &&
+        (item.ebsCode || '').trim().length > 0
       )
     })
     .map((item) => {
       return {
         id: item.id,
-        name: item.wbsName
+        name: item.ebsName
       }
     })
   if (row) {
