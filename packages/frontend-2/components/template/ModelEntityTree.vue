@@ -290,7 +290,7 @@ const handleUnRelation = () => {
 
 const projectId = computed(() => (route.params.id || '') as string)
 const modelId = computed(() => (route.params.modelId || '') as string)
-const aiDisabled = computed(() => store.aiMatchElementWbsList.length === 0)
+const aiDisabled = computed(() => store.aiMatchElementWbsList?.length === 0)
 
 const checkedCategory = computed(() => {
   const checkedWbsCode = checkedLeaf.value

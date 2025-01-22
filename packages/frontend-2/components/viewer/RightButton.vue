@@ -193,6 +193,7 @@ const ids = ref()
 watch(
   () => pureColor.value,
   (val, oldVal) => {
+    debugger
     //TODO: 这里要修改为, 只给选定的颜色着色
     for (const id of ids.value) {
       columnColor.value[id] = pureColor.value

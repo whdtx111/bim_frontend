@@ -42,6 +42,10 @@ import { FetchService } from '~/lib/server/fetch/service'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
 
+const emits = defineEmits(['update:isSyncRevit'])
+const props = defineProps({
+  isSyncRevit: Boolean
+})
 const modelTable: any = useModelTableData().value
 
 const appStore = useAppStore()
@@ -91,7 +95,8 @@ const handleSavePropertyRelated = async (wbsCodeList: array) => {
   }
   const { success } = (await fetchService.post('/sp/library/links.do', params)) as any
   if (success) {
-    ElMessage.success('保存成功')
+    ElMessage.success('属性保存成功,等待同步至revit')
+    emits('update:isSyncRevit', true)
     for (const wbsCode of wbsCodes) {
       await handleSyncRevit({ wbsCode })
     }

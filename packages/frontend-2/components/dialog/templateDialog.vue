@@ -189,7 +189,10 @@
         </template>
       </ElRow>
       <ElRow v-if="active === 3">
-        <TemplateWbsPropertyRelated ref="templateWbsPropertyRelatedRef" />
+        <TemplateWbsPropertyRelated
+          ref="templateWbsPropertyRelatedRef"
+          v-model:is-sync-revit="isSyncRevit"
+        />
       </ElRow>
       <template #footer>
         <div class="float-right">
@@ -213,8 +216,9 @@
               size="default"
               type="primary"
               @click="handleSave(active)"
+              :loading="isSyncRevit && active === 3"
             >
-              保存
+              {{ isSyncRevit ? '同步中...' : '保存' }}
             </ElButton>
           </template>
         </div>
@@ -311,6 +315,8 @@ const dialogWidth = computed(() => {
 const formRef = ref()
 const templateModelEntityTreeRef = ref()
 const templateWbsPropertyRelatedRef = ref()
+
+const isSyncRevit = ref(false)
 const tableData: any = ref([])
 
 const handleFinish = () => {
@@ -407,6 +413,7 @@ const handleSave = async (active: any) => {
     const success: boolean =
       await templateWbsPropertyRelatedRef.value.handleSavePropertyRelated()
     if (success) {
+      isSyncRevit.value = false
       closeDialog()
     }
   }
