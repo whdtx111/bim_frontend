@@ -57,6 +57,7 @@
         <ElButton
           size="default"
           type="primary"
+          :disabled="upload.uploadFileList?.length !== 1"
           @click="handleConfirm"
           :loading="dialog.loading"
         >
@@ -112,17 +113,21 @@ const handleConfirm = () => {
 }
 
 const handleFileHttpRequest = async (file: any) => {
-  const { templateId } = appStore
+  const { templateId, projectId, modelId } = appStore
   try {
     dialog.value = {
       ...unref(dialog),
       loading: true
     }
+    const { data: commitId } = await appStore.getResourceId(modelId)
     const formData = new FormData()
     formData.append('file', file.file)
     formData.append('modifyUser', activeUser.value.name)
     formData.append('templateId', templateId)
-    fetch('/wbe/sp/encoding/uploadEncoding.do', {
+    formData.append('streamId', projectId)
+    formData.append('branchId', modelId)
+    formData.append('commitId', commitId)
+    fetch('/bff/bff/psql/template/elementExcel', {
       method: 'POST',
       body: formData
     }).then((res: any) => {

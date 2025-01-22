@@ -416,14 +416,14 @@ export const useAppStore = defineStore('SMART_LINKS', {
         params: { id: streamId, modelId }
       } = useRoute()
       const { data: commitId } = await this.getResourceId(modelId as string)
-      const { data } = (await fetchService.get('/ai/smart_link/map_data/', {
+      const { data = [] } = (await fetchService.get('/ai/smart_link/map_data/', {
         wbsId: this.wbsGroup,
         streamId,
         commitId,
         branchId: useRoute().params.modelId,
         tempId: this.templateId
       })) as any
-      this.aiMatchElementWbsList = data
+      this.aiMatchElementWbsList = data ?? []
       return data
     },
     async getWbsLvByWbsId() {

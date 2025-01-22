@@ -82,4 +82,6 @@ const trackAndResetFilters = () => {
   mp.track('Viewer Action', { type: 'action', name: 'filters', action: 'reset' })
   emit.emit('reset-models-state')
 }
+
+emit.on('trackAndResetFilters', trackAndResetFilters)
 </script>

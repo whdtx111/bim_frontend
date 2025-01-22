@@ -116,7 +116,7 @@ const route = useRoute()
 
 const {
   viewer: { instance },
-  ui: { treeData, treeNodeDict, revitData }
+  ui: { treeData, treeNodeDict, revitData, columnColor }
 } = useInjectedViewerState()
 // debugger;
 const { setSelectionFromObjectIds } = useSelectionUtilities()
@@ -124,6 +124,8 @@ const { setSelectionFromObjectIds } = useSelectionUtilities()
 const {
   filters: { isolatedObjectIds, hiddenObjectIds }
 } = useFilterUtilities()
+
+import { emit } from '~/lib/common/helpers/emitter'
 
 const randomColorList = [
   '#ff4d4f',
@@ -228,7 +230,12 @@ const handleColorChange = async (node: any, data: any) => {
     const elementIds = handleGetNodeAllElementIds(node)
     const projectIds = handleGetProjectIdsByElementIds(elementIds)
     // instance.selection.changeOpacity(Object.keys(appStore.elementList), 1)
+    const columnColorMap = projectIds.reduce((acc: any, projectId: string) => {
+      acc[projectId] = node.data.color
+      return acc
+    }, {})
     handleAddRandomColor([data])
+    columnColor.value = columnColorMap
     instance.selection.setUserObjectColors([
       { objectIds: projectIds, color: node.data.color, alpha: 1 }
     ])
@@ -286,8 +293,15 @@ const handleSetObjectColorsByNode = (node: any) => {
     }
     return acc
   }, [])
-  //instance.selection.resetColor()
+
+  const columnColorMap = projectIdColorMaps.reduce((acc: any, cur: any) => {
+    acc[cur.projectId] = cur.color
+    return acc
+  }, {})
+
+  instance.selection.resetColor()
   instance.selection.clearChangedColorObj()
+  columnColor.value = columnColorMap
   instance.selection.setUserObjectColors(userObjectColors)
 }
 
@@ -396,7 +410,7 @@ const handleIsAddColor = async (isAdd: boolean) => {
       })
     } else {
       handleDeleteRandomColor(data)
-      instance.selection.resetColor()
+      emit.emit('trackAndResetFilters')
     }
   } finally {
     tree.value = {
