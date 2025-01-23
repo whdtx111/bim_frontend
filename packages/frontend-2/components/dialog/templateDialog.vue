@@ -192,6 +192,7 @@
         <TemplateWbsPropertyRelated
           ref="templateWbsPropertyRelatedRef"
           v-model:is-sync-revit="isSyncRevit"
+          v-model:loading="loading"
         />
       </ElRow>
       <template #footer>
