@@ -42,9 +42,10 @@ import { FetchService } from '~/lib/server/fetch/service'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
 
-const emits = defineEmits(['update:isSyncRevit'])
+const emits = defineEmits(['update:isSyncRevit', 'update:loading'])
 const props = defineProps({
-  isSyncRevit: Boolean
+  isSyncRevit: Boolean,
+  loading: Boolean
 })
 const modelTable: any = useModelTableData().value
 
@@ -67,6 +68,7 @@ const data: any = ref({
 })
 
 const handleSavePropertyRelated = async (wbsCodeList: array) => {
+  emits('update:loading', true)
   const { tempId, propertyRelated } = unref(data)
   const wbsCodes =
     wbsCodeList || unref(data).wbsCodes.length
@@ -96,6 +98,7 @@ const handleSavePropertyRelated = async (wbsCodeList: array) => {
   const { success } = (await fetchService.post('/sp/library/links.do', params)) as any
   if (success) {
     ElMessage.success('属性保存成功,等待同步至revit')
+    emits('update:loading', false)
     emits('update:isSyncRevit', true)
     for (const wbsCode of wbsCodes) {
       await handleSyncRevit({ wbsCode })
@@ -269,6 +272,10 @@ const handleTabChangeMulti = async (active: string, rest = null as any) => {
 const handleTabChange = async (active: string, rest = null as any) => {
   const { name, category, parameters, tag } = rest || unref(data)
   const { wbsCode, wbsCodes, branchId, tempId } = unref(data)
+  if (wbsCodes?.length) {
+    await handleTabChangeMulti(active, rest)
+    return false
+  }
   /*if (!wbsCode) {
     return false
   }*/
