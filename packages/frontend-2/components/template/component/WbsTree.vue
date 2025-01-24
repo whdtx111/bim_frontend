@@ -12,23 +12,27 @@
         :empty-text="'未搜索到匹配结果'"
         highlight-current
         show-checkbox
-        check-strictly
         @current-change="handleNodeCurrentChange"
-        @check="handleNodeCheck"
+        @check="handleNodeCheckDebounce"
       />
     </ElScrollbar>
   </div>
 </template>
 <script lang="ts" setup>
-import { listToTree, treeMap } from '~/lib/core/helpers/tree'
+import { findNodeAll, listToTree, treeMap } from '~/lib/core/helpers/tree'
 import { useAppStore } from '~/lib/core/helpers/pinia'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, debounce } from 'lodash-es'
 
 const wbsContext = useWbsContext().value
 
 const appStore = useAppStore()
 
 const emits = defineEmits(['current-change', 'check-change'])
+
+const handleNodeCheckDebounce = debounce(
+  (data, check) => handleNodeCheck(data, check),
+  800
+)
 const wbsTreeRef = ref()
 const tree = ref({
   data: [],
@@ -40,6 +44,13 @@ const tree = ref({
   },
   prevNodeData: {}
 })
+
+const notLastTreeItems = computed(() => {
+  const { data } = unref(tree)
+  return findNodeAll(data, (treeItem) => {
+    return !treeItem?.hasOwnProperty('elementId')
+  })
+})
 const handleGetWbsTree = async () => {
   const wbsTree = await appStore.getWbsTree()
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -48,7 +59,14 @@ const handleGetWbsTree = async () => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     data: treeMap(listToTree(wbsTree), {
       conversion: (treeItem: any) => {
-        if (treeItem.hasOwnProperty('children') && treeItem.children.length > 0) {
+        const isLastSecondsLevel = treeItem?.children.some((item: any) =>
+          item.hasOwnProperty('elementId')
+        )
+        const isLastLevel =
+          !treeItem.hasOwnProperty('children') || treeItem.children.length === 0
+        if (isLastSecondsLevel || isLastLevel) {
+          treeItem.disabled = false
+        } else {
           treeItem.disabled = true
         }
         return treeItem
@@ -61,8 +79,14 @@ const handleNodeCheck = (data, check) => {
     modelId: branchId,
     templateSelect: { id: tempId }
   } = appStore as any
+  const lastSecondTreeItemsWbsCodes = notLastTreeItems.value.map(
+    (item: any) => item.wbsCode
+  )
+  const wbsCodes = check.checkedKeys.filter(
+    (checkedWbsCode: string) => !lastSecondTreeItemsWbsCodes.includes(checkedWbsCode)
+  )
   emits('check-change', {
-    wbsCodes: check.checkedKeys,
+    wbsCodes,
     branchId,
     tempId
   })

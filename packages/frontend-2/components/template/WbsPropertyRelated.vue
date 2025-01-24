@@ -99,9 +99,13 @@ const handleSavePropertyRelated = async (wbsCodeList: array) => {
   if (success) {
     ElMessage.success('属性保存成功,等待同步至revit')
     emits('update:loading', false)
-    emits('update:isSyncRevit', true)
-    for (const wbsCode of wbsCodes) {
-      await handleSyncRevit({ wbsCode })
+    try {
+      emits('update:isSyncRevit', true)
+      for (const wbsCode of wbsCodes) {
+        await handleSyncRevit({ wbsCode })
+      }
+    } catch (e) {
+      emits('update:isSyncRevit', false)
     }
     return true
   } else {
