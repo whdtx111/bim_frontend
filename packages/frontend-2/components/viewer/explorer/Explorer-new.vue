@@ -1,29 +1,42 @@
 <template>
   <div class="h-full">
     <section class="px-4">
-      <ElRow class = "pt-4">
-        <ElInput v-model="form.wbsName" placeholder="请输入搜索内容" size="default" clearable></ElInput>
+      <ElRow class="pt-4">
+        <ElInput
+          v-model="form.wbsName"
+          placeholder="请输入搜索内容"
+          size="default"
+          clearable
+        ></ElInput>
       </ElRow>
       <ElRow class="flex items-center gap-2 py-2">
-           <span class="flex">
-              <ElImage :src="addColor" class="w-[18px] flex"></ElImage>
-           </span>
+        <span class="flex">
+          <ElImage :src="addColor" class="w-[18px] flex"></ElImage>
+        </span>
         <span class="text-sm leading-tight">着色模式</span>
         <span class="px-2">
-            <ElSwitch v-model="form.isAddColor" size="default"></ElSwitch>
+          <ElSwitch
+            v-model="form.isAddColor"
+            size="default"
+            :loading="form.loading"
+          ></ElSwitch>
         </span>
       </ElRow>
     </section>
     <section>
       <ElRow>
-        <ElDivider class="!my-0"/>
+        <ElDivider class="!my-0" />
       </ElRow>
     </section>
     <section class="py-3 px-4">
-      <ElSegmented v-model="segment.active" :options="segment.options" size="default"/>
+      <ElSegmented v-model="segment.active" :options="segment.options" size="default" />
     </section>
-    <template v-if = "segment.active === '1'">
-      <ViewerExplorerComponentsWbsTree ref = "wbsTreeRef" :data = "form"/>
+    <template v-if="segment.active === '1'">
+      <ViewerExplorerComponentsWbsTree
+        ref="wbsTreeRef"
+        v-model:data="form"
+        @switch-loading="handleSwitchLoading"
+      />
     </template>
     <template v-else>
       <div class="flex justify-end mb-1">
@@ -75,7 +88,6 @@ import { markRaw } from 'vue'
 import { useViewerEventListener } from '~~/lib/viewer/composables/viewer'
 import addColor from '~~/assets/images/add-color.png'
 
-
 defineEmits(['close'])
 
 const { modelsAndVersionIds } = useInjectedViewerLoadedResources()
@@ -92,14 +104,15 @@ const wbsTreeRef = ref()
 const form = ref({
   isAddColor: false,
   wbsName: '',
-  templateId: ''
+  templateId: '',
+  loading: false
 })
 
 const segment = ref({
   active: '1',
   options: [
-    {label: 'WBS结构', value: '1'},
-    {label: '分类成组', value: '2'},
+    { label: 'WBS结构', value: '1' },
+    { label: '分类成组', value: '2' }
   ]
 })
 
@@ -148,4 +161,11 @@ const rootNodes = computed(() => {
   }
   return nodes
 })
+
+const handleSwitchLoading = (loading: boolean) => {
+  form.value = {
+    ...unref(form),
+    loading
+  }
+}
 </script>
