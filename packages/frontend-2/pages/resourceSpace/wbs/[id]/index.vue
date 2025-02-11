@@ -847,7 +847,8 @@ onMounted(async () => {
     wbsItem.source = source || wbsItem.source
     wbsItem.type = EbsTypeList.find((typeItem) => typeItem.value === type)?.label || ''
     wbsItem.modifyUser = modifyUser || wbsItem.modifyUser
-    hasEditAuth.value = auth === 'all' || modifyUser === activeUser?.value?.name
+    hasEditAuth.value =
+      source === 'SMARTLINK' || auth === 'all' || modifyUser === activeUser?.value?.name
     editMode.value = hasEditAuth.value
     loadTableData(true)
     bindTableEvent()
