@@ -93,18 +93,20 @@ import {
   findNodeAll,
   findNode,
   listToTreeWithPushElementIdToChild,
-  treeToList
+  treeToList,
+  findParentNodes
 } from '~/lib/core/helpers/tree'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import type Node from 'element-plus/es/components/tree/src/model/node'
 import { useFilterUtilities, useSelectionUtilities } from '~/lib/viewer/composables/ui'
 import { useInjectedViewerState } from '~/lib/viewer/composables/setup'
 import { getTemplateList } from '~/lib/auth/services/template'
-import { isEmpty, sample } from 'lodash-es'
+import { isEmpty, last, sample } from 'lodash-es'
 import { FetchService } from '~/lib/server/fetch/service'
 
 const fetchService = new FetchService()
 
+const emits = defineEmits(['update:data', 'switch-loading'])
 const props: any = defineProps({
   data: {
     type: Object
@@ -116,7 +118,13 @@ const route = useRoute()
 
 const {
   viewer: { instance },
-  ui: { treeData, treeNodeDict, revitData, columnColor }
+  ui: {
+    treeData,
+    treeNodeDict,
+    revitData,
+    columnColor,
+    filters: { selectedObjects }
+  }
 } = useInjectedViewerState()
 // debugger;
 const { setSelectionFromObjectIds } = useSelectionUtilities()
@@ -126,6 +134,7 @@ const {
 } = useFilterUtilities()
 
 import { emit } from '~/lib/common/helpers/emitter'
+import { watch } from 'vue'
 
 const randomColorList = [
   '#ff4d4f',
@@ -178,6 +187,33 @@ watch(
   (val: boolean) => {
     handleIsAddColor(val)
   }
+)
+
+watch(
+  selectedObjects,
+  () => {
+    if (selectedObjects.value?.length) {
+      const { id, elementId } = last(unref(selectedObjects))
+      const { data } = unref(tree)
+      const { wbsCode } = findNode(
+        data,
+        (treeItem: any) => treeItem.wbsName === elementId
+      )
+      const parentNodes = findParentNodes(data, elementId, 'wbsName')
+      const parentWbsCodes = parentNodes?.map((item: any) => item.wbsCode)
+      if (elementId) {
+        treeRef.value?.setExpandedKeys(parentWbsCodes)
+        nextTick(() => {
+          treeRef.value?.scrollToNode(wbsCode, 'center')
+          treeRef.value?.setCurrentKey(wbsCode)
+        })
+      } else {
+        //TODO: 先保留这个debug
+        // console.log('id为:  ' + id + '  的元素在结构树中不存在')
+      }
+    }
+  },
+  { immediate: true, flush: 'sync' }
 )
 
 const treeList = computed(() => {
@@ -235,7 +271,7 @@ const handleColorChange = async (node: any, data: any) => {
       return acc
     }, {})
     handleAddRandomColor([data])
-    columnColor.value = columnColorMap
+    // columnColor.value = columnColorMap
     instance.selection.setUserObjectColors([
       { objectIds: projectIds, color: node.data.color, alpha: 1 }
     ])
@@ -299,8 +335,9 @@ const handleSetObjectColorsByNode = (node: any) => {
     return acc
   }, {})
 
-  instance.selection.resetColor()
-  instance.selection.clearChangedColorObj()
+  //instance.selection.resetColor()
+  //instance.selection.clearChangedColorObj()
+  debugger
   columnColor.value = columnColorMap
   instance.selection.setUserObjectColors(userObjectColors)
 }
@@ -399,6 +436,7 @@ const handleIsAddColor = async (isAdd: boolean) => {
       ...unref(tree),
       loading: true
     }
+    emits('switch-loading', true)
     if (isAdd) {
       const [{ wbsCode }] = data
       //从后台获取 wbsCode 与 颜色关系
@@ -417,6 +455,7 @@ const handleIsAddColor = async (isAdd: boolean) => {
       ...unref(tree),
       loading: false
     }
+    emits('switch-loading', false)
   }
 }
 
@@ -557,9 +596,18 @@ const handleGetTemplate = async () => {
   }
 }
 
+const handleListener = () => {
+  emit.on('reset-models-state', () => {
+    emits('update:data', { ...props.data, isAddColor: false })
+  })
+}
+
 onMounted(() => {
   handleGetTemplate()
+  handleListener()
 })
+
+defineExpose(tree)
 </script>
 
 <style scoped lang="scss">

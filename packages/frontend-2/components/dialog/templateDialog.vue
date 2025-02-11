@@ -2,7 +2,6 @@
   <ClientOnly>
     <ElDialog
       v-model="getVisible"
-      v-loading="loading"
       append-to-body
       align-center
       :show-close="false"
@@ -193,6 +192,7 @@
           ref="templateWbsPropertyRelatedRef"
           v-model:is-sync-revit="isSyncRevit"
           v-model:loading="loading"
+          v-loading="loading"
         />
       </ElRow>
       <template #footer>

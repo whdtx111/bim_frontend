@@ -491,7 +491,7 @@ export class SelectionExtension extends Extension {
 
     for (const key in this.selectionMaterials) {
       const element = this.selectionMaterials[key]
-      element.opacity = 1
+      if (element && element.opacity) element.opacity = 1
     }
   }
 

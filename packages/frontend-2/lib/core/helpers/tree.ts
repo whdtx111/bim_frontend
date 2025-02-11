@@ -229,3 +229,42 @@ export function eachTree(treeDatas: any[], callBack: any, parentNode = {}) {
     }
   })
 }
+
+/**
+ * 根据节点ID查找所有父级节点
+ * @param {Array} tree 树形数据
+ * @param {string|number} targetId 目标节点ID
+ * @param {string} [childrenKey='children'] 子节点字段名
+ * @returns {Array} 父级节点数组（从根到父级，不包含目标节点本身）
+ */
+export function findParentNodes(
+  tree: any,
+  targetId: any,
+  targetKey = 'id',
+  childrenKey = 'children'
+) {
+  const path: any = [] // 存储遍历路径
+
+  const traverse = (node: any, parentPath: any) => {
+    const currentPath = [...parentPath, node] // 记录当前路径
+
+    if (node[targetKey] === targetId) {
+      // 找到目标节点，将路径保存到外部变量
+      path.push(...currentPath.slice(0, -1)) // 排除目标节点自身
+      return true
+    }
+
+    if (node[childrenKey]) {
+      for (const child of node[childrenKey]) {
+        if (traverse(child, currentPath)) return true // 提前终止遍历
+      }
+    }
+    return false
+  }
+
+  for (const node of tree) {
+    if (traverse(node, [])) break
+  }
+
+  return path
+}
