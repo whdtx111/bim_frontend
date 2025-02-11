@@ -60,7 +60,13 @@
       <div class="operation" v-if="editMode">
         <label>编辑工具</label>
         <ElDivider direction="vertical"></ElDivider>
-        <ElButton @click="addItem" icon="CirclePlus" size="default" type="text">
+        <ElButton
+          @click="addItem"
+          icon="CirclePlus"
+          size="default"
+          type="text"
+          :disabled="tableData.length > 0"
+        >
           新增
         </ElButton>
         <ElButton
@@ -556,15 +562,17 @@ const rowExpand = (params) => {
 
 const addItem = () => {
   const ebsCode = tableData.value.length === 0 ? ebsItem.ebsCode : ''
-  tableData.value.push({
-    ebsCode,
-    ebsName: ebsCode,
-    ebsLv: 0,
-    detail: '',
-    ebsStatus: 0,
-    pid: '0',
-    ebsId: ''
-  })
+  if (tableData.value.length === 0) {
+    tableData.value.push({
+      ebsCode,
+      ebsName: ebsCode,
+      ebsLv: 0,
+      detail: '',
+      ebsStatus: 0,
+      pid: '0',
+      ebsId: ''
+    })
+  }
 }
 
 const handleFilesChange = async (file: any) => {
