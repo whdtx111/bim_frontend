@@ -369,7 +369,7 @@ const columns = computed(() => {
                 >
                   {{
                     reference: () => (
-                      <ElButton type="danger" link>
+                      <ElButton type="danger" link disabled={rowData.wbsLv === '0'}>
                         删除
                       </ElButton>
                     )

@@ -94,13 +94,19 @@
                         v-model="singleCode"
                         @change="getName(data)"
                       >
-                        <div style="white-space: pre">
+                        <div
+                          style="white-space: pre"
+                          :title="data.code + '  ' + data.name"
+                        >
                           {{ data.code + '  ' + data.name }}
                         </div>
                       </ElRadio>
                     </template>
                     <template v-else>
-                      <div style="white-space: pre">
+                      <div
+                        style="white-space: pre"
+                        :title="data.code + '  ' + data.name"
+                      >
                         {{ data.code + '  ' + data.name }}
                       </div>
                     </template>
