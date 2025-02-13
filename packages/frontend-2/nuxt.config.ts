@@ -53,6 +53,7 @@ export default defineNuxtConfig({
   ],
   elementPlus: {
     /** Options */
+    importStyle: 'scss' // 确保使用 SCSS 预处理
   },
   runtimeConfig: {
     public: {
