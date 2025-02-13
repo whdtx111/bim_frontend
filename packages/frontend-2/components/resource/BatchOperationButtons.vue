@@ -4,13 +4,10 @@
     trigger="click"
     placement="bottom"
     :width="250"
+    :virtual-ref="batchCreateBtnRef"
+    virtual-triggering
   >
-    <ElForm
-      ref="batchCreateFormRef"
-      :model="batchCreateFormData"
-      label-width="auto"
-      size="default"
-    >
+    <ElForm :model="batchCreateFormData" label-width="auto" size="default">
       <ElFormItem label="新增节点数量" prop="count">
         <ElInput
           :formatter="(value: string) => value.replace(/[^0-9]/g, '')"
@@ -35,21 +32,26 @@
       </ElButton>
       <ElButton size="default" @click="closeBatchCreateForm">取消</ElButton>
     </div>
-    <template #reference>
-      <ElButton
-        @click.stop="openBatchCreateForm"
-        size="default"
-        type="text"
-        v-click-outside="onClickOutside2"
-      >
-        <template #default>
-          <span class="icon iconfont icon-piliangxinzeng"></span>
-          <span style="margin-left: 6px">批量新增</span>
-        </template>
-      </ElButton>
-    </template>
   </ElPopover>
-  <ElPopover placement="bottom" :width="250" ref="batchFormPopRef" trigger="click">
+  <ElButton
+    size="default"
+    type="text"
+    v-click-outside="onClickOutside2"
+    ref="batchCreateBtnRef"
+  >
+    <template #default>
+      <span class="icon iconfont icon-piliangxinzeng"></span>
+      <span style="margin-left: 6px">批量新增</span>
+    </template>
+  </ElButton>
+  <ElPopover
+    placement="bottom"
+    :width="250"
+    ref="batchFormPopRef"
+    trigger="click"
+    :virtual-ref="batchCreateChildrenBtnRef"
+    virtual-triggering
+  >
     <ElForm
       ref="batchCreateChildrenFormRef"
       :model="batchCreateChildrenFormData"
@@ -83,21 +85,19 @@
       </ElButton>
       <ElButton size="default" @click="closeBatchCreateChildrenForm">取消</ElButton>
     </div>
-    <template #reference>
-      <ElButton
-        @click.stop="openBatchCreateChildrenForm"
-        size="default"
-        type="text"
-        :disabled="props.disableState"
-        v-click-outside="onClickOutside"
-      >
-        <template #default>
-          <span class="icon iconfont icon-piliangxinzeng"></span>
-          <span style="margin-left: 6px">批量下级新增</span>
-        </template>
-      </ElButton>
-    </template>
   </ElPopover>
+  <ElButton
+    size="default"
+    type="text"
+    ref="batchCreateChildrenBtnRef"
+    :disabled="props.disableState"
+    v-click-outside="onClickOutside"
+  >
+    <template #default>
+      <span class="icon iconfont icon-piliangxinzeng"></span>
+      <span style="margin-left: 6px">批量下级新增</span>
+    </template>
+  </ElButton>
   <ElButton size="default" type="text" :disabled="props.disableState" @click="moveup">
     <template #default>
       <span class="icon iconfont icon-shangyi"></span>
@@ -163,6 +163,8 @@ const props = defineProps<{
 }>()
 const batchFormPopRef = ref()
 const batchCreateFormPopRef = ref()
+const batchCreateBtnRef = ref()
+const batchCreateChildrenBtnRef = ref()
 const emit = defineEmits<{
   (e: 'create', p: BatchCreateForm): void
   (e: 'create:children', p: BatchCreateChildrenForm): void
@@ -177,20 +179,13 @@ interface BatchCreateForm {
   count: number
   step: number
 }
-const batchCreateFormVis = ref<boolean>(false)
 const batchCreateFormData = ref<BatchCreateForm>({
   count: 0,
   step: 1
 })
-const batchCreateFormRef = ref<FormInstance>()
-
-const openBatchCreateForm = () => {
-  batchCreateFormVis.value = true
-}
 
 const closeBatchCreateForm = () => {
   onClickOutside2()
-  batchCreateFormVis.value = false
   resetBatchCreateFormData()
 }
 
@@ -206,17 +201,16 @@ const submitBatchCreateForm = () => {
   closeBatchCreateForm()
 }
 const onClickOutside = () => {
-  unref(batchFormPopRef)?.hide()
+  unref(batchFormPopRef).popperRef?.hide()
 }
 const onClickOutside2 = () => {
-  unref(batchCreateFormPopRef)?.hide()
+  unref(batchCreateFormPopRef).popperRef?.hide()
 }
 interface BatchCreateChildrenForm {
   code: string
   count: number
   step: number
 }
-const batchCreateChildrenFormVis = ref<boolean>(false)
 const batchCreateChildrenFormData = ref<BatchCreateChildrenForm>({
   code: '',
   count: 0,
@@ -224,13 +218,8 @@ const batchCreateChildrenFormData = ref<BatchCreateChildrenForm>({
 })
 const batchCreateChildrenFormRef = ref<FormInstance>()
 
-const openBatchCreateChildrenForm = () => {
-  batchCreateChildrenFormVis.value = true
-}
-
 const closeBatchCreateChildrenForm = () => {
   onClickOutside()
-  batchCreateChildrenFormVis.value = false
   resetBatchCreateChildrenFormData()
 }
 
