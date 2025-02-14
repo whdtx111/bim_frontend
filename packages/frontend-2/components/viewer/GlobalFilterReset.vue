@@ -72,6 +72,7 @@ const trackAndResetFilters = () => {
   instance.selection.toggleGizmo(false)
   //拆解
   isDisassemble.value = false
+  instance.selection.enabled = true
   instance.disassembleExplode.resetAllObject()
   //重置推箱子
   instance.categorize.compose()

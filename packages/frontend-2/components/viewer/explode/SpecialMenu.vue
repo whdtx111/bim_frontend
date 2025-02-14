@@ -61,10 +61,12 @@ import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 
 const onAfterEnter = () => {
   isDisassemble.value = true
+  instance.selection.enabled = false
 }
 
 const onAfterLeave = () => {
   isDisassemble.value = false
+  instance.selection.enabled = true
 }
 
 const {
