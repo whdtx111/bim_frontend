@@ -256,7 +256,6 @@ watch(search, (newVal) => {
 
 const init = () => {
   fetchService.get('/sp/library/getAllLibrary.do').then((res: any) => {
-    console.log('library res:', res)
     if (res.code === 200) {
       originData = res.data;
       tableData.value = originData

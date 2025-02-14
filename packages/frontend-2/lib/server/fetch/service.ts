@@ -20,47 +20,70 @@ function getHeaders() {
 }
 
 function getUrl(url: string) {
+  const config = useRuntimeConfig()
+  const baseURL = process.server ? config.public.apiOrigin : ''
+
   if (!urlHasPrefix(url)) {
-    const {
-      public: { SMARTLINK_API_JAVA, SMARTLINK_API_BFF, SMARTLINK_API_AI }
-    } = useRuntimeConfig()
+    const { SMARTLINK_API_JAVA, SMARTLINK_API_BFF } = config.public
+
     if (url.startsWith('/bff')) {
       url = SMARTLINK_API_BFF + url
-      // url = 'http://localhost:9000' + url
     } else {
       if (!url.startsWith('/ai')) {
         url = SMARTLINK_API_JAVA + url
       }
     }
-
-    // 超
-    // url = 'http://10.5.120.150:80' + url
   }
-  return url
+
+  return baseURL + url
 }
 
 export class FetchService {
   async get<T>(url: string, params?: any): Promise<T> {
-    url = getUrl(url)
-    if (params) {
-      const currentParams: Record<string, string> = {
-        ...params
+    try {
+      url = getUrl(url)
+      if (params) {
+        const currentParams: Record<string, string> = {
+          ...params
+        }
+        const queryString = Object.keys(currentParams)
+          .map(
+            (key) =>
+              `${encodeURIComponent(key)}=${encodeURIComponent(currentParams[key])}`
+          )
+          .join('&')
+        url = url + '?' + queryString
       }
-      // 将参数添加到 URL 查询字符串中
-      const queryString = Object.keys(currentParams)
-        .map(
-          (key) =>
-            `${encodeURIComponent(key)}=${encodeURIComponent(currentParams[key])}`
-        )
-        .join('&')
-      url = url + '?' + queryString
-    }
-    const response = await fetch(url, {
-      headers: getHeaders()
-    })
 
-    const data: T = await response.json()
-    return data
+      const response = await fetch(url, {
+        headers: getHeaders()
+      })
+
+      // 检查响应状态
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+
+      // 检查内容类型
+      const contentType = response.headers.get('content-type')
+      if (!contentType || !contentType.includes('application/json')) {
+        throw new Error(`Expected JSON response but got ${contentType}`)
+      }
+
+      const data: T = await response.json()
+      return data
+    } catch (error) {
+      console.error('Fetch error:', error, 'URL:', url)
+      // 在开发环境下打印更多信息
+      if (process.dev) {
+        console.error('Request details:', {
+          url,
+          params,
+          headers: getHeaders()
+        })
+      }
+      throw error
+    }
   }
 
   async post<T>(url: string, body: any): Promise<T> {
