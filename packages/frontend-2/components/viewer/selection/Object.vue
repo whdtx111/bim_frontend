@@ -46,9 +46,9 @@
           </td>
           <td
             class="col-span-2 truncate text-xs border border-slate-300 p-1"
-            :title="(kvp.value as string)"
+            :title="(formatStringFloat(kvp.value) as string)"
           >
-            {{ kvp.value === null ? 'null' : kvp.value }}
+            {{ kvp.value === null ? 'null' : formatStringFloat(kvp.value) }}
           </td>
         </tr>
       </table>
@@ -257,7 +257,11 @@ const keyValuePairs = computed(() => {
 const categorisedValuePairs = computed(() => {
   return {
     primitives: keyValuePairs.value.filter(
-      (item) => item.type !== 'object' && item.type !== 'array' && item.value !== null && !['speckleType', 'speckle_type'].includes(item.key as string)
+      (item) =>
+        item.type !== 'object' &&
+        item.type !== 'array' &&
+        item.value !== null &&
+        !['speckleType', 'speckle_type'].includes(item.key as string)
     ),
     objects: keyValuePairs.value.filter(
       (item) => item.type === 'object' && item.value !== null
@@ -277,4 +281,22 @@ const categorisedValuePairs = computed(() => {
     nulls: keyValuePairs.value.filter((item) => item.value === null)
   }
 })
+
+const formatStringFloat = (str: any) => {
+  // 判断是否为浮点型数字（支持科学计数法）
+  const isFloat = /^-?\d+(\.\d+)?(e-?\d+)?$/i.test(str)
+
+  if (isFloat) {
+    const num = parseFloat(str)
+    // 如果是整数且没有小数部分，直接返回整数
+    if (Number.isInteger(num)) {
+      return num.toString()
+    }
+    // 否则保留两位小数
+    return num.toFixed(2)
+  }
+
+  // 如果不是浮点型，返回原字符串
+  return str
+}
 </script>

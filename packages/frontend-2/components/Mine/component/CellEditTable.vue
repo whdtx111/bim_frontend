@@ -138,7 +138,11 @@
           @click="handleInput(scope)"
         >
           <span v-if="scope.row[item.prop]" class="pl-2">
-            {{ scope.row[item.prop] }}
+            <!--增加标准构件标识-->
+            <span v-if="item.prop === 'elementId' && scope.row.smartLinkFamilyId">
+              <i class="iconfont icon-moxingchakan pr-1"></i>
+            </span>
+            <span>{{ scope.row[item.prop] }}</span>
           </span>
           <!--          <span v-else class="placeholder">请输入</span>-->
         </div>
