@@ -268,7 +268,6 @@ const ignoredProps = [
 
 const keyValuePairs = computed(() => {
   const kvps = [] as Record<string, unknown>[]
-
   // handle revit paramters
   if (props.title === 'parameters') {
     const paramKeys = Object.keys(props.object)

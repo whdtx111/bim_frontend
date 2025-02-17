@@ -30,6 +30,7 @@
           v-model:active-column="activeColumn"
           v-model:data="data"
           :columns="tableData.filterHeader"
+          @row-click="handleRowClick"
         ></MineComponentGroupList>
       </div>
       <!--        构件详情-->
@@ -53,6 +54,8 @@ import '~/assets/css/popper/table.scss'
 import { onSort } from '~~/lib/common/helpers/utils'
 import { FetchService } from '~~/lib/server/fetch/service'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
+
+const fetchService = new FetchService()
 
 const elementDetailRef = ref()
 
@@ -191,9 +194,15 @@ const classSubmit = (val: any) => {
   dialogClass.value && dialogClass.value.closeDialog()
 }
 
-const handleRowClick = (row: any, column: any) => {
-  if (column?.property === 'elementId') {
-    elementDetailRef.value.handleOpen(row)
+const handleRowClick = async (row: any, column: any) => {
+  if (column?.property === 'elementId' && row.smartLinkFamilyId) {
+    const { success, data } = (await fetchService.get(
+      '/sp/elementLibrary/getElementLibraryWithFiles.do',
+      { id: row.smartLinkFamilyId }
+    )) as any
+    if (success) {
+      elementDetailRef?.value.handleOpen(data)
+    }
   }
 }
 </script>
