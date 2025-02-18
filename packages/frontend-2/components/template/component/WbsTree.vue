@@ -48,7 +48,7 @@ const tree = ref({
 const notLastTreeItems = computed(() => {
   const { data } = unref(tree)
   return findNodeAll(data, (treeItem) => {
-    return !treeItem?.hasOwnProperty('elementId')
+    return !treeItem?.hasOwnProperty('elementId') && treeItem.children?.length > 0
   })
 })
 const handleGetWbsTree = async () => {
@@ -59,9 +59,9 @@ const handleGetWbsTree = async () => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     data: treeMap(listToTree(wbsTree), {
       conversion: (treeItem: any) => {
-        const isLastSecondsLevel = treeItem?.children.some((item: any) =>
-          item.hasOwnProperty('elementId')
-        )
+        const isLastSecondsLevel = treeItem?.children.some((item: any) => {
+          return item.hasOwnProperty('elementId') || item.children.length === 0
+        })
         const isLastLevel =
           !treeItem.hasOwnProperty('children') || treeItem.children.length === 0
         if (isLastSecondsLevel || isLastLevel) {
@@ -79,6 +79,7 @@ const handleNodeCheck = (data, check) => {
     modelId: branchId,
     templateSelect: { id: tempId }
   } = appStore as any
+  debugger
   const lastSecondTreeItemsWbsCodes = notLastTreeItems.value.map(
     (item: any) => item.wbsCode
   )
