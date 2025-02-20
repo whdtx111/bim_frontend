@@ -29,17 +29,28 @@ function generateChallenge() {
 
 onMounted(async () => {
   try {
+    const route = useRoute()
+    const base64Param = route.query.data as string
+
+    if (!base64Param) {
+      throw new Error('缺少必要的参数')
+    }
+
+    // 解码 base64
+    const decodedString = atob(base64Param)
+    const { email, password, url } = JSON.parse(decodedString)
+
     const credentials = {
-      email: 'qingyixiangmu@smartlinks.com', // 替换为实际的邮箱
-      password: 'qingyixiangmu@smartlinks.com',        // 替换为实际的密码
+      email,
+      password,
       challenge: generateChallenge()
     }
 
     await loginWithServer(credentials)
     
-    // 登录成功后的跳转
+    // 登录成功后跳转到解码得到的 url
     const router = useRouter()
-    router.push('/')  // 替换为你想要跳转的路径
+    router.push(url)
   } catch (e) {
     const err = ensureError(e)
     error.value = err.message
