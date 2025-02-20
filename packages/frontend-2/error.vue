@@ -1,6 +1,6 @@
 <!-- eslint-disable vue/no-v-html -->
 <template>
-  <div id="speckle" class="bg-foundation-page text-foreground">
+  <div id="smartlink" class="bg-foundation-page text-foreground">
     <NuxtLayout name="default">
       <div class="flex flex-col items-center space-y-8">
         <ErrorPageProjectInviteBanner />
