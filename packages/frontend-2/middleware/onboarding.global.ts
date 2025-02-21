@@ -8,7 +8,7 @@ import { homeRoute, onboardingRoute } from '~~/lib/common/helpers/route'
  */
 export default defineNuxtRouteMiddleware(async (to) => {
   const client = useApolloClientFromNuxt()
-  const unAuthnPages = ['/authn/login', '/authn/register']
+  const unAuthnPages = ['/authn/login', '/authn/register', '/auto-login']
   const { data } = await client
     .query({
       query: activeUserQuery
