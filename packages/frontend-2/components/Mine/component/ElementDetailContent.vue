@@ -17,16 +17,16 @@
       <MineComponentElementDetailTags :tags="row.tags" />
 
       <div class="buttons">
-        <ElButton
+        <!--        <ElButton
           type="primary"
           size="default"
           @click="handleViewElement"
           v-show="from === 'dataTemplate'"
         >
           替换构件
-        </ElButton>
+        </ElButton>-->
         <ElButton type="primary" size="default" @click="handleViewLod">
-          查看LOD/LOI
+          替换LOD/LOI
         </ElButton>
       </div>
     </div>

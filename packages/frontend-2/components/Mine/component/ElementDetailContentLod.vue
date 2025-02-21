@@ -33,7 +33,12 @@
       <div class="content gap-3">
         <div class="flex flex-1 items-center">
           <span class="w-[115px]">LOD（详细级别）</span>
-          <ElSelect v-model="row.lod" size="default" class="flex-1">
+          <ElSelect
+            v-model="row.lod"
+            size="default"
+            class="flex-1"
+            @change="handleLodChange"
+          >
             <ElOption
               v-for="{ value, label } in select.lod"
               :key="value"
@@ -44,7 +49,12 @@
         </div>
         <div class="flex flex-1 items-center">
           <span class="w-[110px]">LOI（详细级别）</span>
-          <ElSelect v-model="row.loi" size="default" class="flex-1">
+          <ElSelect
+            v-model="row.loi"
+            size="default"
+            class="flex-1"
+            @change="handleLoiChange"
+          >
             <ElOption
               v-for="{ value, label } in select.loi"
               :key="value"
@@ -65,56 +75,66 @@
           ></ElTabPane>
         </ElTabs>
       </section>
-      <template v-if="tab.active === 'lod'">
-        <section class="drawing">
-          <div class="title">图纸示例</div>
-          <ElImage :src="LodLevel"></ElImage>
-        </section>
-        <section class="description mb-4">
-          <div class="title">{{ lodMap[row.lod]?.description.title }}</div>
-          <div class="content">
-            <span>{{ lodMap[row.lod]?.description.content }}</span>
-          </div>
-        </section>
-        <section class="purpose mb-4">
-          <div class="title">{{ lodMap[row.lod].purpose.title }}</div>
-          <div class="content">
-            <span>
-              {{ lodMap[row.lod].purpose.content }}
-            </span>
-          </div>
-        </section>
-      </template>
-      <template v-if="tab.active === 'loi'">
-        <section class="description mb-4">
-          <div class="title">{{ loiMap[row.loi]?.description.title }}</div>
-          <div class="content">
-            <span>{{ loiMap[row.loi]?.description.content }}</span>
-          </div>
-        </section>
-        <section class="purpose mb-4">
-          <div class="title">{{ loiMap[row.loi].purpose.title }}</div>
-          <div class="content">
-            <span>
-              {{ loiMap[row.loi].purpose.content }}
-            </span>
-          </div>
-        </section>
-      </template>
+      <section class="tab-content">
+        <template v-if="tab.active === 'lod'">
+          <section class="drawing">
+            <div class="title">图纸示例</div>
+            <ElImage :src="LodLevel"></ElImage>
+          </section>
+          <section class="description mb-4">
+            <div class="title">{{ lodMap[row.lod]?.description.title }}</div>
+            <div class="content">
+              <span>{{ lodMap[row.lod]?.description.content }}</span>
+            </div>
+          </section>
+          <section class="purpose mb-4">
+            <div class="title">{{ lodMap[row.lod].purpose.title }}</div>
+            <div class="content">
+              <span>
+                {{ lodMap[row.lod].purpose.content }}
+              </span>
+            </div>
+          </section>
+        </template>
+        <template v-if="tab.active === 'loi'">
+          <section class="description mb-4">
+            <div class="title">{{ loiMap[row.loi]?.description.title }}</div>
+            <div class="content">
+              <span>{{ loiMap[row.loi]?.description.content }}</span>
+            </div>
+          </section>
+          <section class="purpose mb-4">
+            <div class="title">{{ loiMap[row.loi].purpose.title }}</div>
+            <div class="content">
+              <span>
+                {{ loiMap[row.loi].purpose.content }}
+              </span>
+            </div>
+          </section>
+        </template>
+      </section>
+    </section>
+    <section class="footer-btn">
+      <ElButton type="primary" size="default" @click="handleConfirmExchange">
+        确定替换
+      </ElButton>
     </section>
   </div>
 </template>
 
-<script lang="ts" setup>
+<script lang="tsx" setup>
 import { ElPageHeader } from 'element-plus'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { useDict } from '~/lib/common/helpers/dict'
 import LodLevel from '~/assets/images/lod-level.png'
 import { head } from 'lodash-es'
+import { FetchService } from '~/lib/server/fetch/service'
 
 const appStore = useAppStore()
 
-const props = defineProps({
+const fetchService = new FetchService()
+
+const props: any = defineProps({
   row: {
     type: Object,
     default: () => {}
@@ -283,14 +303,96 @@ const handleToContent = () => {
 }
 
 const handleSetDefault = () => {
-  const { lod, loi } = props.row
-  if (!lod) {
-    props.row.lod = head(unref(select).lod).value
-  }
-  if (!loi) {
-    props.row.loi = head(unref(select).loi).value
+  const { lodNow, loiNow } = props.row
+  props.row.lod = lodNow || head(unref(select).lod).value
+  props.row.loi = loiNow || head(unref(select).loi).value
+}
+
+const handleLodChange = () => {
+  tab.value = {
+    ...unref(tab),
+    active: 'lod'
   }
 }
+
+const handleLoiChange = () => {
+  tab.value = {
+    ...unref(tab),
+    active: 'loi'
+  }
+}
+
+const handleConfirmExchange = () => {
+  const {
+    row: { loiNow, loi, lodNow, lod }
+  } = props
+  if (Number(lod) === Number(lodNow) && Number(loi) === Number(loiNow)) {
+    ElMessage.warning('请选择要替换的LOI或LOD')
+    return false
+  }
+  ElMessageBox({
+    title: '提示',
+    message: () => {
+      return (
+        <>
+          <div class="flex gap-2">
+            <div class="text-xs flex items-center">
+              <span>是否确认变更当前构件：</span>
+            </div>
+            <div class="flex gap-1">
+              <div class="text-xs flex items-center">
+                {Number(lodNow) !== Number(lod) ? (
+                  <span class="pr-1">{`【LOD ${lodNow} -> LOD ${lod} 】`}</span>
+                ) : null}
+              </div>
+              <div class="text-xs flex items-center">
+                {Number(loiNow) !== Number(loi) ? (
+                  <span class="pr-1">{`【LOI ${loiNow} -> LOI ${loi} 】`}</span>
+                ) : null}
+              </div>
+            </div>
+          </div>
+          <div class="mt-3">说明：</div>
+          <div>1、前往Revit插件接收构件数据，Revit将同步构件文件和属性数据；</div>
+          <div>2、Revit插件上传构件更新模型查看器构件数据；</div>
+          <div>
+            3、Revit插件接收/上传构件数据期间，不可编辑构件，否则将导致同步失败！
+          </div>
+        </>
+      )
+    },
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    showCancelButton: true,
+    type: 'warning',
+    draggable: true,
+    buttonSize: 'default',
+    customStyle: {
+      width: '530px',
+      minWidth: '530px'
+    }
+  }).then(async () => {
+    const {
+      row: { id, lod, loi }
+    } = props
+    const params = {
+      id,
+      lodNow: lod,
+      loiNow: loi
+    }
+    const { success, msg } = (await fetchService.bodyPost(
+      '/sp/elementLibrary/updateNow.do',
+      params
+    )) as any
+    if (success) {
+      ElMessage.success('操作成功')
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.error(msg)
+    }
+  })
+}
+
 onMounted(() => {
   handleSetDefault()
 })
@@ -357,6 +459,7 @@ onMounted(() => {
     .el-tabs {
       &__header {
         background: var(--Color-Fill-fill-color-light, rgba(245, 247, 250, 1));
+        margin-bottom: 0 !important;
 
         .el-tabs__nav-scroll {
           padding-left: 0;
@@ -372,6 +475,12 @@ onMounted(() => {
           }
         }
       }
+    }
+
+    &-content {
+      border: 1px solid var(--el-border-color);
+      padding: 16px;
+      margin-bottom: 28px;
     }
 
     .title-overview {
@@ -410,6 +519,18 @@ onMounted(() => {
         color: rgba(134, 144, 156, 1);
       }
     }
+  }
+
+  .footer-btn {
+    background: #fff;
+    position: absolute;
+    width: 100%;
+    height: 40px;
+    bottom: 0;
+    right: 16px;
+    display: flex;
+    align-items: end;
+    justify-content: flex-end;
   }
 }
 </style>

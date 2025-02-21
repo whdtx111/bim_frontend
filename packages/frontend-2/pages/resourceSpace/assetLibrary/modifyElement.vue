@@ -191,6 +191,10 @@ const handleTableDataGroupValid = (data: any) => {
 const handleGetRequestParams = (id: string | undefined | null = unref(queryId)) => {
   const { modelFile, infoEncoding } = unref(step)
   const {
+    form: { lodNow, loiNow }
+  } = infoEncoding
+  debugger
+  const {
     table: { data: dataGroup }
   } = propertyMgrRef.value
 
@@ -198,7 +202,12 @@ const handleGetRequestParams = (id: string | undefined | null = unref(queryId)) 
     item.name = `${item.fileName}.${item.type}`
   })
 
-  infoEncoding.form.modifyUser = activeUser.value.name
+  infoEncoding.form = {
+    ...infoEncoding.form,
+    modifyUser: activeUser.value.name,
+    lodNow: lodNow || modelFile.fileList?.[0]?.lod,
+    loiNow: loiNow || dataGroup?.[0]?.['基本信息_LOI']
+  }
 
   if (id) {
     infoEncoding.form.id = id
@@ -306,7 +315,9 @@ const handleGetDetailById = async () => {
     tags,
     codeNameParamsMapList,
     propertyMgt,
-    files: fileList
+    files: fileList,
+    loiNow,
+    lodNow
   } = data ?? {}
   if (success) {
     fileList.forEach((item: any) => {
@@ -324,7 +335,9 @@ const handleGetDetailById = async () => {
           auth,
           project,
           description,
-          tags
+          tags,
+          loiNow,
+          lodNow
         },
         codeNameParamsMapList
       }
