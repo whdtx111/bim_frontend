@@ -346,7 +346,7 @@ const columns = computed(() => {
           cellRenderer: ({ rowData }: any) => {
             return (
               <ElTag type={rowData.wbsStatus === 1 ? 'primary' : 'info'}>
-                {rowData.wbsStatus === '1' ? '已发布' : '未发布'}
+                {rowData.wbsStatus === 1 ? '已发布' : '未发布'}
               </ElTag>
             )
           }

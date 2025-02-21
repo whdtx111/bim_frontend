@@ -100,10 +100,10 @@
               </template>
             </ElTableColumn>
             <ElTableColumn prop="modifyUser" width="260" label="创建人"></ElTableColumn>
-            <ElTableColumn label="状态" width="180" prop="encodingStatus">
+            <ElTableColumn label="状态" width="180" prop="status">
               <template #default="scope">
-                <ElTag :type="scope.row.encodingStatus === '1' ? 'success' : 'info'">
-                  {{ scope.row.encodingStatus === '1' ? '已发布' : '未发布' }}
+                <ElTag :type="scope.row.status === 1 ? 'success' : 'info'">
+                  {{ scope.row.status === 1 ? '已发布' : '未发布' }}
                 </ElTag>
               </template>
             </ElTableColumn>

@@ -316,7 +316,7 @@ const columns = computed(() => {
           cellRenderer: ({ rowData }: any) => {
             return (
               <ElTag type={rowData.ebsStatus === 1 ? 'primary' : 'info'}>
-                {rowData.ebsStatus === '1' ? '已发布' : '未发布'}
+                {rowData.ebsStatus === 1 ? '已发布' : '未发布'}
               </ElTag>
             )
           }
@@ -402,7 +402,7 @@ const columns = computed(() => {
           cellRenderer: ({ rowData }: any) => {
             return (
               <ElTag type={rowData.ebsStatus === 1 ? 'primary' : 'info'}>
-                {rowData.ebsStatus === '1' ? '已发布' : '未发布'}
+                {rowData.ebsStatus === 1 ? '已发布' : '未发布'}
               </ElTag>
             )
           }
