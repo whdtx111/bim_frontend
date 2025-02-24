@@ -196,6 +196,8 @@ const props = defineProps<{
   modelValue: CommentBubbleModel
 }>()
 
+console.log(props.modelValue)
+
 const threadId = computed(() => props.modelValue.id)
 const { copy } = useClipboard({ legacy: true })
 const { activeUser } = useActiveUser()

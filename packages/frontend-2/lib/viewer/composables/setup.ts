@@ -71,6 +71,7 @@ import { flatten, reduce } from 'lodash-es'
 import { setupViewerCommentBubbles } from '~~/lib/viewer/composables/setup/comments'
 import { FilteringExtension } from '@speckle/viewer'
 import { ExtendedSelection } from './ExtendedSelection'
+import { PanoramaExtension } from './PanoramaExtension'
 import { DisassembleExplode } from './DisassembleExplode'
 import { Categorize } from './Categorize'
 import { BoxSelection } from './BoxSelection'
@@ -353,6 +354,9 @@ function createViewerData(): CachedViewerState {
   viewer['selection'] = extendedSelection
   extendedSelection.init()
   extendedSelection.toggleGizmo(false)
+
+  //   const panoramaExtension = viewer.createExtension(PanoramaExtension)
+  //   viewer['panorama'] = panoramaExtension
 
   const disassembleExplode = viewer.createExtension(DisassembleExplode)
   viewer['disassembleExplode'] = disassembleExplode
@@ -796,6 +800,10 @@ function setupResponseResourceData(
   )
 
   const commentThreadsMetadata = computed(() => {
+<<<<<<< HEAD
+=======
+    console.log(viewerLoadedThreadsResult)
+>>>>>>> e3da5b59 (update：全景测试  以及修改bug)
     return viewerLoadedThreadsResult.value?.project?.commentThreads
   })
   const commentThreads = computed(() => commentThreadsMetadata.value?.items || [])

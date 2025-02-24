@@ -189,7 +189,6 @@ const onThreadExpandedChange = (isExpanded: boolean) => {
 
 const allThreadsChronologicalOrder = computed(() => {
   const vals = Object.values(commentThreads.value)
-
   return vals.sort(
     (a, b) => new Date(b.createdAt).getUTCDate() - new Date(a.createdAt).getUTCDate()
   )
