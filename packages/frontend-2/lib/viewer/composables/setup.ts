@@ -800,10 +800,6 @@ function setupResponseResourceData(
   )
 
   const commentThreadsMetadata = computed(() => {
-<<<<<<< HEAD
-=======
-    console.log(viewerLoadedThreadsResult)
->>>>>>> e3da5b59 (update：全景测试  以及修改bug)
     return viewerLoadedThreadsResult.value?.project?.commentThreads
   })
   const commentThreads = computed(() => commentThreadsMetadata.value?.items || [])
