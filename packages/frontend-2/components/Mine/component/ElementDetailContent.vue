@@ -28,6 +28,9 @@
         <ElButton type="primary" size="default" @click="handleViewLod">
           替换LOD/LOI
         </ElButton>
+        <ElButton type="primary" size="default" @click="handleViewModel">
+          预览构件
+        </ElButton>
       </div>
     </div>
   </section>
@@ -208,6 +211,8 @@ import { Search } from '@element-plus/icons-vue'
 import { cloneDeep, debounce, groupBy, head, isEmpty, pickBy } from 'lodash-es'
 import { FetchService } from '~/lib/server/fetch/service'
 
+const router = useRouter()
+
 const fetchService = new FetchService()
 
 const props = defineProps({
@@ -348,6 +353,17 @@ const handleViewElement = () => {
 }
 const handleViewLod = () => {
   emits('view-lod')
+}
+
+const handleViewModel = () => {
+  const {
+    row: { streamId, branchId }
+  } = props
+  if (branchId) {
+    router.push(`/dacp/${streamId}/models/${branchId}`)
+  } else {
+    ElMessage.warning('未同步过模型,请先去插件端完成同步再进行预览')
+  }
 }
 
 const handleSetPropertySetting = () => {
