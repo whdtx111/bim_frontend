@@ -41,6 +41,8 @@ export function useRouteHashState() {
     },
     set: async (newVal) => {
       const hashString = serializeHashState(newVal)
+      console.log(hashString, 'hashStringhashStringhashString')
+
       await router.push({
         query: route.query,
         hash: hashString

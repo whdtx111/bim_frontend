@@ -2,7 +2,7 @@
  * @description :
  * @author : Chi11ax
  * @date : 2025-02-11 10:54:26
- * @lastTime : 2025-02-12 14:17:05
+ * @lastTime : 2025-02-24 11:00:50
  * @LastAuthor : Do not edit
  * @文件路径 : /lib/viewer/composables/PanoramaExtension.ts
  */
@@ -20,7 +20,8 @@ export class PanoramaExtension extends Extension {
   public async init() {
     const _asset = await Assets.getTexture({
       src: room,
-      type: AssetType.TEXTURE_EXR
+      type: AssetType.TEXTURE_EXR,
+      id: ''
     })
     const geometry = new SphereGeometry(10, 100, 100)
     geometry.scale(-1, 1, 1)

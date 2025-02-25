@@ -390,9 +390,15 @@ function useViewerCameraIntegration() {
   watch(
     position,
     (newVal, oldVal) => {
-      if ((!newVal && !oldVal) || (oldVal && areVectorsLooselyEqual(newVal, oldVal))) {
+      if (
+        (!newVal && !oldVal) ||
+        (oldVal && areVectorsLooselyEqual(newVal, oldVal)) ||
+        (newVal.x === 0 && newVal.y === 0 && newVal.z === 0)
+      ) {
         return
       }
+      //   console.log(newVal, target.value, 'positionpositionposition')
+
       instance.setView({
         position: newVal,
         target: target.value
@@ -407,6 +413,7 @@ function useViewerCameraIntegration() {
       if ((!newVal && !oldVal) || (oldVal && areVectorsLooselyEqual(newVal, oldVal))) {
         return
       }
+      //   console.log(newVal, target.value, 'targettargettarget')
 
       instance.setView({
         position: position.value,
