@@ -132,7 +132,7 @@ export default defineNuxtConfig({
     ...(process.env.IS_STORYBOOK_BUILD
       ? {}
       : {
-          assetsInclude: ['**/*.mdx', '**/*.gltf']
+          assetsInclude: ['**/*.mdx', '**/*.gltf', '**/*.exr']
         }),
     server: {
       proxy: {

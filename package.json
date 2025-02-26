@@ -32,7 +32,8 @@
     "dev:shared": "yarn workspace @speckle/shared dev",
     "prepare": "husky install",
     "postinstall": "husky install",
-    "cm": "cz"
+    "cm": "cz",
+    "build:shit": "yarn workspace @speckle/viewer build &&         yarn workspace @speckle/objectloader build &&       yarn workspace @speckle/shared build &&       yarn workspace @speckle/ui-components build &&        yarn workspace @speckle/tailwind-theme build"
   },
   "devDependencies": {
     "@rollup/plugin-typescript": "^11.1.0",

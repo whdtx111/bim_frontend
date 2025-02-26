@@ -152,9 +152,13 @@ export function useViewerCameraTracker(
     }
   }
 
-  const finalCallback = debounceWait
-    ? debounce(callbackChangeTrackerWrapper, debounceWait)
-    : throttleWait
+  //   const finalCallback = debounceWait
+  //     ? debounce(callbackChangeTrackerWrapper, debounceWait)
+  //     : throttleWait
+  //     ? throttle(callbackChangeTrackerWrapper, throttleWait)
+  //     : callbackChangeTrackerWrapper
+
+  const finalCallback = throttleWait
     ? throttle(callbackChangeTrackerWrapper, throttleWait)
     : callbackChangeTrackerWrapper
 

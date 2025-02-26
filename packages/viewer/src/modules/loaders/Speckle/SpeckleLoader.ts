@@ -74,7 +74,10 @@ export class SpeckleLoader extends Loader {
     const start = performance.now()
     let first = true
     let current = 0
-    const total = await this.loader.getTotalObjectCount()
+    //  await this.loader.getTotalObjectCount()
+    console.log(this.loader)
+
+    const total = 0
     let viewerLoads = 0
     let firstObjectPromise = null
 

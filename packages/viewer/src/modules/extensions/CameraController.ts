@@ -390,8 +390,6 @@ export class CameraController extends Extension implements SpeckleCamera {
         nearPlane
       )
     if (nearPlane) {
-      console.log(nearPlane)
-
       renderer.renderingCamera.near = nearPlane > 1 ? 1 : nearPlane
       renderer.renderingCamera.updateProjectionMatrix()
     }
@@ -588,6 +586,8 @@ export class CameraController extends Extension implements SpeckleCamera {
     view: CanonicalView | SpeckleView | InlineView | PolarView,
     transition = true
   ): void {
+    console.log('setViewsetViewsetViewsetView')
+
     if (this.isSpeckleView(view)) {
       this.setViewSpeckle(view, transition)
     }

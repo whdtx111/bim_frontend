@@ -2,9 +2,9 @@
  * @description :
  * @author : Chi11ax
  * @date : 2023-11-27 09:16:03
- * @lastTime : 2024-12-18 14:53:59
+ * @lastTime : 2025-02-24 09:41:29
  * @LastAuthor : Do not edit
- * @文件路径 : /lib/viewer/composables/ExtendedSelection.ts
+ * @文件路径 : /packages/frontend-2/lib/viewer/composables/ExtendedSelection.ts
  */
 import { UpdateFlags } from '@speckle/viewer'
 import { ObjectLayers, SelectionEvent, SelectionExtension } from '@speckle/viewer'

@@ -260,12 +260,12 @@ const mp = useMixpanel()
 watch(
   () => props.modelValue.style.transform,
   (newVal, oldVal) => {
-    console.log('Transform changed:', {
-      newValue: newVal,
-      oldValue: oldVal,
-      trace: new Error().stack, // 获取调用栈
-      timestamp: new Date().toISOString()
-    })
+    // console.log('Transform changed:', {
+    //   newValue: newVal,
+    //   oldValue: oldVal,
+    //   trace: new Error().stack, // 获取调用栈
+    //   timestamp: new Date().toISOString()
+    // })
   }
 )
 
@@ -289,7 +289,7 @@ const { x, y, isDragging, position } = useDraggable(threadContainer, {
 const iconStyle = computed(() => {
   const scale = tourStage.value.isShowDWG ? 0.51 : 1
   const originalTransform = props.modelValue.style.transform
-//   console.log('style', props.modelValue.style)
+  //   console.log('style', props.modelValue.style)
 
   if (originalTransform !== null && originalTransform !== undefined) {
     // 使用正则表达式提取x和y坐标
