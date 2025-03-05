@@ -34,6 +34,7 @@
         size="default"
         style="font-size: 14px"
         @click="handleEdit"
+        v-permission="['dataTemplate:1,2']"
       >
         <i class="iconfont icon-shujumoban pr-1"></i>
         数据模板

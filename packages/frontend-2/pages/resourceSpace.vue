@@ -30,6 +30,12 @@
 </template>
 <script setup lang="ts">
 import { ElMenu, ElMenuItem } from 'element-plus'
+
+definePageMeta({
+  middleware: 'auth', // 使用 auth Middleware
+  permissionCodes: ['resourceSpace:1,2'] // 拥有资源空间查看编辑权限
+})
+
 const route = useRoute()
 const activeIndex = ref<string>('')
 const router = useRouter()

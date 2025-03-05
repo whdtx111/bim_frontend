@@ -127,7 +127,9 @@ import { FetchService } from '~/lib/server/fetch/service'
 const appStore = useAppStore()
 
 definePageMeta({
-  layout: 'fullscreen'
+  // layout: 'fullscreen'
+  middleware: 'auth', // 使用 auth Middleware
+  permissionCodes: ['dataTemplate:1,2'] // 拥有数据模板查看编辑权限*/
 })
 
 interface TabItem {

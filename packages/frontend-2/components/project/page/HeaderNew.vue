@@ -132,7 +132,8 @@
       v-model:form="descriptionState"
       @save="save"
     />
-    <ProjectPageTeamDialog v-model:open="dialogOpen" :project="project" />
+    <!--    <ProjectPageTeamDialog v-model:open="dialogOpen" :project="project" />-->
+    <ProjectPageTeamDialogNew v-model:open="dialogOpen" :project="project" />
   </div>
 </template>
 <script setup lang="ts">

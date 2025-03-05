@@ -6,6 +6,48 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "43464140",
+      "name": "订阅管理",
+      "font_class": "dingyueguanli",
+      "unicode": "e6c8",
+      "unicode_decimal": 59080
+    },
+    {
+      "icon_id": "43464139",
+      "name": "预置资源",
+      "font_class": "yuzhiziyuan",
+      "unicode": "e6c9",
+      "unicode_decimal": 59081
+    },
+    {
+      "icon_id": "43464138",
+      "name": "财务管理",
+      "font_class": "caiwuguanli",
+      "unicode": "e6ca",
+      "unicode_decimal": 59082
+    },
+    {
+      "icon_id": "43464136",
+      "name": "订阅配置",
+      "font_class": "dingyuepeizhi",
+      "unicode": "e6cb",
+      "unicode_decimal": 59083
+    },
+    {
+      "icon_id": "43464137",
+      "name": "角色管理",
+      "font_class": "jiaoseguanli",
+      "unicode": "e6cc",
+      "unicode_decimal": 59084
+    },
+    {
+      "icon_id": "42958087",
+      "name": "file-3dm",
+      "font_class": "file-3dm",
+      "unicode": "e6c7",
+      "unicode_decimal": 59079
+    },
+    {
       "icon_id": "42499126",
       "name": "AI",
       "font_class": "AI",

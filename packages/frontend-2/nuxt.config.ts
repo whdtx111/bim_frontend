@@ -82,7 +82,10 @@ export default defineNuxtConfig({
     lodash: 'lodash-es',
     '@vue/apollo-composable': '@speckle/vue-apollo-composable'
   },
-  plugins: [{ src: './plugins/colorpicker.ts', mode: 'client' }],
+  plugins: [
+    { src: './plugins/colorpicker.ts', mode: 'client' },
+    { src: './plugins/permission.ts', mode: 'client' }
+  ],
   vite: {
     css: {
       preprocessorOptions: {

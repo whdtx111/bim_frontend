@@ -5,7 +5,8 @@ export const topNavigation = [
     disabled: true,
     title: '项目空间',
     activeIcon: '#icon-xiangmuguanli-xuanzhong',
-    icon: '#icon-xiangmuguanli-moren'
+    icon: '#icon-xiangmuguanli-moren',
+    permissionCodes: ['*']
   },
   {
     index: 3,
@@ -13,7 +14,8 @@ export const topNavigation = [
     disabled: true,
     title: '资源空间',
     activeIcon: '#icon-gongchengzhushuju-xuanzhong',
-    icon: '#icon-gongchengzhushuju-moren'
+    icon: '#icon-gongchengzhushuju-moren',
+    permissionCodes: ['resourceSpace:1,2']
   }
   // {
   //   index: 4,

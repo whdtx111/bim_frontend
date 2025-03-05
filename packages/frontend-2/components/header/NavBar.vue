@@ -14,6 +14,7 @@
                   : 'text-white'
               } ${item.disabled ? 'cursor-pointer' : 'cursor-no-drop'}`"
               @click="handleSelect(item)"
+              v-permission="item.permissionCodes"
             >
               <svg class="icon" aria-hidden="true" style="font-size: 24px">
                 <use
