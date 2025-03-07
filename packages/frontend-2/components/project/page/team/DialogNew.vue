@@ -84,7 +84,7 @@
               </div>
             </div>
             <div class="role">
-              <span v-if="activeUser.id === userListItem.id">
+              <span v-if="handleIsOwner(userListItem.id)">
                 <ElTag type="primary" size="default">拥有者</ElTag>
               </span>
               <ProjectPageTeamDialogNewRoleSelect
@@ -167,8 +167,6 @@ const { collaboratorListItems, isOwner } = useTeamDialogInternals({
 
 const { currentRoute } = useRouter()
 
-const role = ref(Roles.Stream.Contributor)
-
 const tabs = ref({
   active: 'personMgt',
   list: [
@@ -177,7 +175,7 @@ const tabs = ref({
   ]
 })
 
-const form = ref({
+const form: any = ref({
   userSearch: '',
   userSearchList: [],
   userSelect: {},
@@ -192,6 +190,13 @@ const isOpen = computed({
 })
 
 const loading = ref(false)
+
+const handleIsOwner = (userId: string) => {
+  const { role } = collaboratorListItems.value.find(
+    (item: any) => item.user.id === userId
+  )
+  return role === Roles.Stream.Owner
+}
 
 const handleGetUserSearchList = async (str: string, cb: (arg: any) => void) => {
   try {
