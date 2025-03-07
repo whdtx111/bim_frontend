@@ -58,21 +58,23 @@
             <ElIcon><Search /></ElIcon>
           </template>
         </ElInput>
-        <ElDivider direction="vertical"></ElDivider>
-        <ElButton size="default" @click="uploadVisible = true">
-          <template #default>
-            <span class="icon iconfont icon-wenjian-daoru"></span>
-            <span style="margin-left: 6px">上传</span>
-          </template>
-        </ElButton>
-        <ElButton
-          icon="CirclePlus"
-          type="primary"
-          size="default"
-          @click="() => ebsForm?.open()"
-        >
-          新增EBS字典
-        </ElButton>
+        <span v-permission="['resourceSpace:2']">
+          <ElDivider direction="vertical"></ElDivider>
+          <ElButton size="default" @click="uploadVisible = true">
+            <template #default>
+              <span class="icon iconfont icon-wenjian-daoru"></span>
+              <span style="margin-left: 6px">上传</span>
+            </template>
+          </ElButton>
+          <ElButton
+            icon="CirclePlus"
+            type="primary"
+            size="default"
+            @click="() => ebsForm?.open()"
+          >
+            新增EBS字典
+          </ElButton>
+        </span>
       </div>
     </div>
     <div class="table-content table">
@@ -119,7 +121,7 @@
               <label>{{ scope.row.source === 'user' ? '用户' : 'SmartLink' }}</label>
             </template>
           </ElTableColumn>
-          <ElTableColumn width="200" label="操作">
+          <ElTableColumn width="200" label="操作" v-permission="['resourceSpace:2']">
             <template #default="scope">
               <ElButton
                 type="primary"

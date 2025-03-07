@@ -26,7 +26,9 @@ dayjs.locale('zh-cn')
 
 const { isDarkTheme } = useTheme()
 appStore.handleGetAllDict()
-userStore.handleGetUserPermissionByUserId(activeUser.value?.id)
+if (!userStore.userPermissions?.length) {
+  userStore.handleGetUserPermissionByUserId(activeUser.value?.id)
+}
 
 useHead({
   // Title suffix

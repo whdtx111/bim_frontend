@@ -117,7 +117,11 @@
           </ElButton>
           <ElDropdown>
             <template #default>
-              <ElButton size="default" style="margin: 0 12px">
+              <ElButton
+                size="default"
+                style="margin: 0 12px"
+                v-permission="['resourceSpace:2']"
+              >
                 <template #default>
                   <i class="iconfont icon-wenjian-daoru"></i>
                   <span style="margin-left: 6px">导入</span>
@@ -148,7 +152,13 @@
           </ElDropdown>
         </template>
 
-        <ElButton icon="CirclePlus" type="primary" size="default" @click="newProperty">
+        <ElButton
+          icon="CirclePlus"
+          type="primary"
+          size="default"
+          @click="newProperty"
+          v-permission="['resourceSpace:2']"
+        >
           新增属性
         </ElButton>
       </div>
@@ -214,9 +224,19 @@
                 ></PropertyTableTags>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="操作" width="110" fixed="right">
+            <ElTableColumn
+              label="操作"
+              width="110"
+              fixed="right"
+              v-permission="['resourceSpace:2']"
+            >
               <template #default="scope">
-                <ElButton type="primary" link @click="editRow(scope.row.id)">
+                <ElButton
+                  type="primary"
+                  link
+                  @click="editRow(scope.row.id)"
+                  v-permission="['resourceSpace:2']"
+                >
                   编辑
                 </ElButton>
                 <ElPopconfirm
@@ -227,6 +247,7 @@
                   icon-color="#626AEF"
                   title="是否确认删除？"
                   @confirm="deleteRow(scope.row.id)"
+                  v-permission="['resourceSpace:2']"
                 >
                   >
                   <template #reference>

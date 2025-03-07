@@ -58,40 +58,42 @@
             <ElIcon><Search /></ElIcon>
           </template>
         </ElInput>
-        <ElDivider direction="vertical"></ElDivider>
-        <ElPopover placement="bottom-start" :width="72" trigger="hover">
-          <template #reference>
-            <ElButton size="default">
-              <template #default>
-                <span class="icon iconfont icon-wenjian-daoru"></span>
-                <span style="margin-left: 6px">上传</span>
-              </template>
-            </ElButton>
-          </template>
-          <template #default>
-            <div class="slot-buttons">
-              <ElButton link size="default" @click="uploadVisible = true">
-                导入Excel文件
+        <span v-permission="['resourceSpace:2']">
+          <ElDivider direction="vertical"></ElDivider>
+          <ElPopover placement="bottom-start" :width="72" trigger="hover">
+            <template #reference>
+              <ElButton size="default">
+                <template #default>
+                  <span class="icon iconfont icon-wenjian-daoru"></span>
+                  <span style="margin-left: 6px">上传</span>
+                </template>
               </ElButton>
-              <ElButton
-                link
-                style="margin-left: 0; margin-top: 8px"
-                size="default"
-                @click="ebsVisible = true"
-              >
-                从EBS字典导入
-              </ElButton>
-            </div>
-          </template>
-        </ElPopover>
-        <ElButton
-          icon="CirclePlus"
-          type="primary"
-          size="default"
-          @click="() => wbsForm?.open()"
-        >
-          新增WBS字典
-        </ElButton>
+            </template>
+            <template #default>
+              <div class="slot-buttons">
+                <ElButton link size="default" @click="uploadVisible = true">
+                  导入Excel文件
+                </ElButton>
+                <ElButton
+                  link
+                  style="margin-left: 0; margin-top: 8px"
+                  size="default"
+                  @click="ebsVisible = true"
+                >
+                  从EBS字典导入
+                </ElButton>
+              </div>
+            </template>
+          </ElPopover>
+          <ElButton
+            icon="CirclePlus"
+            type="primary"
+            size="default"
+            @click="() => wbsForm?.open()"
+          >
+            新增WBS字典
+          </ElButton>
+        </span>
       </div>
     </div>
     <div class="table-content table">
@@ -138,7 +140,7 @@
               <label>{{ scope.row.source === 'user' ? '用户' : 'SmartLink' }}</label>
             </template>
           </ElTableColumn>
-          <ElTableColumn width="200" label="操作">
+          <ElTableColumn width="200" label="操作" v-permission="['resourceSpace:2']">
             <template #default="scope">
               <ElButton type="primary" link @click="editRow(scope.row.id)">
                 编辑

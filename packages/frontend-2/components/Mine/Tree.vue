@@ -69,7 +69,7 @@
           </svg>
           <span class="pl-1">{{ scope.node.label }}</span>
         </div>
-        <div class="extra">
+        <div class="extra" v-permission="['dataTemplate:2']">
           <el-icon @click.stop="(e) => handleExtraClick(scope, e)">
             <MoreFilled />
           </el-icon>
@@ -81,13 +81,22 @@
         <template #image>
           <img src="~~/assets/images/empty-box.png" alt="" class="!w-[100px]" />
         </template>
-        <el-button size="default" icon="CirclePlus" @click="handleAction.addRoot">
+        <el-button
+          size="default"
+          icon="CirclePlus"
+          @click="handleAction.addRoot"
+          v-permission="['dataTemplate:2']"
+        >
           创建根节点
         </el-button>
       </el-empty>
     </template>
     <ClientOnly>
-      <ContextMenu v-model:show="settingShow" :options="optionsComponent">
+      <ContextMenu
+        v-model:show="settingShow"
+        :options="optionsComponent"
+        v-if="userStore?.hasPermission(['dataTemplate:2'])"
+      >
         <ContextMenuItem
           v-for="(item, index) in treeList"
           v-if="isRightClickNode"
@@ -109,6 +118,7 @@
           </div>
         </ContextMenuItem>
       </ContextMenu>
+
       <ElDialog
         v-model="visible"
         class="dialog"
@@ -196,8 +206,10 @@ import { ElTree } from 'element-plus'
 const { activeUser } = useActiveUser()
 import { useAppStore } from '~~/lib/core/helpers/pinia'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
+import { useUserStore } from '~/store/user'
 
 const store = useAppStore()
+const userStore = useUserStore()
 const route = useRoute()
 const isCreate = computed(() => store.templateSelect.type !== 'template')
 const currentSelectTemplate = computed(() => {

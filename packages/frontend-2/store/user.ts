@@ -1,7 +1,6 @@
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { FetchService } from '~/lib/server/fetch/service'
 
-const fetchService = new FetchService()
 export const useUserStore = defineStore('user', {
   state: () => {
     return {
@@ -10,9 +9,9 @@ export const useUserStore = defineStore('user', {
         {
           label: '项目空间',
           name: 'projectSpace',
-          value: '0',
+          value: '1',
           list: [
-            { label: '无权限', name: 'noPermission', value: '0' },
+            /*   { label: '无权限', name: 'noPermission', value: '0' },*/
             { label: '查看', name: 'view', value: '1' },
             { label: '编辑', name: 'edit', value: '2' }
           ]
@@ -85,7 +84,8 @@ export const useUserStore = defineStore('user', {
         })
       }
     },
-    async handleGetUserPermissionByUserId(userId) {
+    async handleGetUserPermissionByUserId(userId: string) {
+      const fetchService = new FetchService()
       const params = {
         userId
       }

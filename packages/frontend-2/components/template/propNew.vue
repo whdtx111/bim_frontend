@@ -29,6 +29,7 @@
           class="page-exchange-btn w-[120px]"
           :disabled="store.templateSelect.type !== 'template'"
           @click="handlePropDialogShow"
+          v-permission="['dataTemplate:2']"
         >
           编辑
         </ElButton>
@@ -41,6 +42,7 @@
           class="page-exchange-btn w-[120px]"
           :disabled="store.templateSelect.type !== 'template'"
           @click="handleMetaDialogShow"
+          v-permission="['dataTemplate:2']"
         >
           编辑
         </ElButton>
@@ -53,6 +55,7 @@
           class="page-exchange-btn w-[120px]"
           :disabled="isStructureRelatedBtnDisabled"
           @click="handleProjectDialogShow"
+          v-permission="['dataTemplate:2']"
         >
           编辑
         </ElButton>

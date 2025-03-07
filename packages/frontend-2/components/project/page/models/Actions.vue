@@ -7,7 +7,12 @@
       @click.stop.prevent
       @chosen="onActionChosen"
     >
-      <FormButton size="sm" text @click="onButtonClick">
+      <FormButton
+        size="sm"
+        text
+        @click="onButtonClick"
+        v-permission="['projectSpace:2']"
+      >
         <EllipsisVerticalIcon class="w-4 h-4" />
       </FormButton>
     </LayoutMenu>
@@ -75,7 +80,7 @@ const actionsItems = computed<LayoutMenuItem[][]>(() => [
       id: ActionTypes.Delete,
       disabled: isMain.value || !props.canEdit
     }
-  ],
+  ]
   // [{ title: '分享', id: ActionTypes.Share }],
   // [
   //   {

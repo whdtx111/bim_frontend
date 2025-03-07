@@ -1,5 +1,5 @@
 <template>
-  <div class="">
+  <div class="mt-16">
     <div>
       <p class="px-2">
         Hello, {{ user?.name || 'guest' }}! Here are some design system examples.

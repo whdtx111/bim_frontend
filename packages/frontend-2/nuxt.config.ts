@@ -276,6 +276,7 @@ export default defineNuxtConfig({
       cors: true,
       headers: { 'access-control-allow-methods': 'GET' }
     },
+    '/401': { ssr: false, cache: false },
     '/vjmap': { ssr: false }
   },
 

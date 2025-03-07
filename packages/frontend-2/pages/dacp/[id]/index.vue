@@ -53,7 +53,10 @@
             批量关联文件
           </ElButton>
           <ClientOnly>
-            <DacpUploadAllInOne @init-event="handleInitEvent" />
+            <DacpUploadAllInOne
+              @init-event="handleInitEvent"
+              v-permission="['projectSpace:2']"
+            />
           </ClientOnly>
           <!-- <ElUpload
             ref="upload"

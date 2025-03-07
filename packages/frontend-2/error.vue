@@ -1,12 +1,12 @@
 <!-- eslint-disable vue/no-v-html -->
 <template>
-  <div id="smartlink" class="bg-foundation-page text-foreground">
+  <div id="smartlink" class="bg-foundation-page text-foreground h-full">
     <NuxtLayout name="default">
-      <div class="flex flex-col items-center space-y-8">
+      <div class="flex flex-col items-center error">
         <ErrorPageProjectInviteBanner />
         <h1 class="h1 font-bold">{{ error.statusCode || 500 }}</h1>
         <h2 class="h3 text-foreground-2">{{ capitalize(error.message || '') }}</h2>
-        <div v-if="isDev && error.stack" class="max-w-xl" v-html="error.stack" />
+        <div v-if="isDev && error.stack" v-html="error.stack" />
         <el-empty :image="ErrorEmpty">
           <template #description>尚未登录，为获得完整的服务体验，请先登录账号</template>
           <FormButton :to="loginRoute" size="lg">前往登录</FormButton>
@@ -39,3 +39,10 @@ useHead({
 
 const isDev = ref(process.dev)
 </script>
+<style lang="scss" scoped>
+.error {
+  height: 100%;
+  padding-top: 56px;
+  gap: 12px;
+}
+</style>

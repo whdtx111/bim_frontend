@@ -30,16 +30,21 @@
 </template>
 <script setup lang="ts">
 import { ElMenu, ElMenuItem } from 'element-plus'
+import { useUserStore } from '~/store/user'
+import { useActiveUser } from '~/lib/auth/composables/activeUser'
+import { definePageMeta } from '#imports'
+const userStore = useUserStore()
+const route = useRoute()
+const router = useRouter()
+
+const activeIndex = ref<string>('')
+const showContent = ref<boolean>(true)
 
 definePageMeta({
-  middleware: 'auth', // 使用 auth Middleware
-  permissionCodes: ['resourceSpace:1,2'] // 拥有资源空间查看编辑权限
+  permissionCodes: ['resourceSpace:1,2'],
+  middleware: 'auth'
 })
 
-const route = useRoute()
-const activeIndex = ref<string>('')
-const router = useRouter()
-const showContent = ref<boolean>(true)
 const menus = ref([
   {
     name: '资源空间',
@@ -86,19 +91,18 @@ const menus = ref([
 ])
 
 onMounted(() => {
-  var matchMenu
+  let matchMenu
   if (route.path === '/resourceSpace') {
     matchMenu = menus.value[0]
   } else {
     matchMenu = menus.value.find((menu) => route.path === menu.path)
   }
-
   matchMenu && router.push(matchMenu.path)
 })
 
 watch(
   () => route.path,
-  (newPath) => {
+  (newPath, path) => {
     if (newPath.includes('ebs') || newPath.includes('wbs')) {
       activeIndex.value = 'resourceSpace-ebsDict'
     } else if (newPath.includes('property')) {
@@ -122,7 +126,7 @@ watch(
   }
 )
 
-const changePath = async (key: { index: string }) => {
+async function changePath(key: { index: string }) {
   const matchMenu = menus.value.find((menu) => menu.id === key.index)
   if (matchMenu) {
     showContent.value = false

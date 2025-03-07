@@ -2,7 +2,7 @@ import { activeUserQuery } from '~~/lib/auth/composables/activeUser'
 import { usePostAuthRedirect } from '~~/lib/auth/composables/postAuthRedirect'
 import { useApolloClientFromNuxt } from '~~/lib/common/composables/graphql'
 import { convertThrowIntoFetchResult } from '~~/lib/common/helpers/graphql'
-import { loginRoute } from '~~/lib/common/helpers/route'
+import { loginRoute, registerRoute } from '~~/lib/common/helpers/route'
 import { useUserStore } from '~/store/user'
 
 /**
@@ -14,8 +14,10 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const postAuthRedirect = usePostAuthRedirect()
   const userStore = useUserStore()
   const router = useRouter()
-  console.log('process.server', process.server)
-  debugger
+
+  if (process.server) {
+    return
+  }
   const { data } = await client
     .query({
       query: activeUserQuery
@@ -34,17 +36,13 @@ export default defineNuxtRouteMiddleware(async (to) => {
     const {
       meta: { permissionCodes }
     } = to
-    if (permissionCodes?.length) {
+    if (Array.isArray(permissionCodes) && permissionCodes?.length) {
+      await userStore.handleGetUserPermissionByUserId(data?.activeUser?.id)
       const hasPermission = userStore.hasPermission(permissionCodes)
-      debugger
       if (!hasPermission) {
-        //return navigateTo('/401')
-        //await router.push('/401')
-      } else {
-        return
+        return navigateTo('/401', { replace: true })
       }
     }
   }
-  debugger
   return undefined
 })

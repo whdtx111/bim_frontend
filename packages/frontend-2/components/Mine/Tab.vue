@@ -24,6 +24,7 @@
           'disabled-icon': !isCreate
         }"
         @click="handleTemplateDialog"
+        v-permission="['dataTemplate:2']"
       >
         <i class="iconfont icon-jiahao"></i>
         新建
@@ -100,7 +101,6 @@ console.log('tabs:', tabs)
     font-weight: 600;
   }
   &-nav {
-
   }
 }
 

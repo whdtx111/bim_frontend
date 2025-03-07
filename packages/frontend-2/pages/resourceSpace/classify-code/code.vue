@@ -72,11 +72,13 @@
             <ElIcon><Search /></ElIcon>
           </template>
         </ElInput>
-        <ElDivider direction="vertical"></ElDivider>
+        <span v-permission="['resourceSpace:2']">
+          <ElDivider direction="vertical"></ElDivider>
 
-        <ElButton icon="CirclePlus" type="primary" size="default" @click="newCode">
-          新增编码
-        </ElButton>
+          <ElButton icon="CirclePlus" type="primary" size="default" @click="newCode">
+            新增编码
+          </ElButton>
+        </span>
       </div>
     </div>
     <div class="table-content table">
@@ -114,7 +116,12 @@
                 }}
               </template>
             </ElTableColumn>
-            <ElTableColumn label="操作" width="210" fixed="right">
+            <ElTableColumn
+              label="操作"
+              width="210"
+              fixed="right"
+              v-permission="['resourceSpace:2']"
+            >
               <template #default="scope">
                 <template v-if="scope.row.source === 'smartLink'">
                   <ElButton type="primary" link @click="downLoadRow(scope.row.id)">
@@ -216,7 +223,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ElAutoResizer, ElPagination, UploadInstance } from 'element-plus'
+import { ElAutoResizer, ElButton, ElPagination, UploadInstance } from 'element-plus'
 import type { ClassifyCode } from '~~/lib/auth/services/codeSys'
 import { getClassifyCodeList, deleteClassifyCode } from '~~/lib/auth/services/codeSys'
 import { EbsSourceList, EbsAuthList, EbsStaus } from '~~/pages/resourceSpace/enum'

@@ -3,7 +3,7 @@
     <div class="part-top">
       <div class="w-full flex flex-row justify-between items-center p-3">
         <span class="card-title">{{ wbsContext.nameCn + '列表' }}</span>
-        <div>
+        <div v-permission="['dataTemplate:2']">
           <span class="icon-text mr-3" @click="handlePart">
             <i class="iconfont icon-plus-circle align-middle icon"></i>
             <span class="text">新增</span>
@@ -36,7 +36,7 @@
     <div class="h-[420px] part-bottom">
       <div class="w-full p-3 flex flex-row justify-between items-center">
         <span class="card-title">{{ wbsContext.nameCn + '属性' }}</span>
-        <div>
+        <div v-permission="['dataTemplate:2']">
           <span class="icon-text mr-3" @click="handlePropShow({})">
             <i class="iconfont icon-plus-circle align-middle icon"></i>
             <span class="text">新增</span>
@@ -403,7 +403,7 @@ const handleGetTableDataByElements = async (elementIds: any, attributes: any) =>
   return await getAllElementProp(data)
 }
 const handleGetTableDataByHeaderProp = async (attributes: any) => {
-  debugger;
+  debugger
   const { data: allLink } = (await fetchService.get('/sp/library/getAllElementWbs.do', {
     branchId: modelId.value,
     tempId: store.templateId

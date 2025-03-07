@@ -123,13 +123,16 @@ import { Excel, ExcelInfo, exportExcel } from '~~/components/Mine/excel'
 import '~/assets/css/common.scss'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { FetchService } from '~/lib/server/fetch/service'
+import { useUserStore } from '~/store/user'
 
 const appStore = useAppStore()
 
+const userStore = useUserStore()
+
 definePageMeta({
-  // layout: 'fullscreen'
-  middleware: 'auth', // 使用 auth Middleware
-  permissionCodes: ['dataTemplate:1,2'] // 拥有数据模板查看编辑权限*/
+  keepalive: false,
+  permissionCodes: ['dataTemplate:1,2'],
+  middleware: 'auth'
 })
 
 interface TabItem {

@@ -41,21 +41,23 @@
               <ElIcon><Search /></ElIcon>
             </template>
           </ElInput>
-          <ElDivider direction="vertical"></ElDivider>
-          <ElButton size="default" @click="uploadVisible = true">
-            <template #default>
-              <span class="icon iconfont icon-wenjian-daoru"></span>
-              <span style="margin-left: 6px">上传</span>
-            </template>
-          </ElButton>
-          <ElButton
-            icon="CirclePlus"
-            type="primary"
-            size="default"
-            @click="formVisible = true"
-          >
-            新增数据字典
-          </ElButton>
+          <span v-permission="['resourceSpace:2']">
+            <ElDivider direction="vertical"></ElDivider>
+            <ElButton size="default" @click="uploadVisible = true">
+              <template #default>
+                <span class="icon iconfont icon-wenjian-daoru"></span>
+                <span style="margin-left: 6px">上传</span>
+              </template>
+            </ElButton>
+            <ElButton
+              icon="CirclePlus"
+              type="primary"
+              size="default"
+              @click="formVisible = true"
+            >
+              新增数据字典
+            </ElButton>
+          </span>
         </div>
       </div>
       <div class="table table-content">
@@ -80,7 +82,12 @@
               <ElTableColumn prop="code" label="编码" width="200"></ElTableColumn>
               <ElTableColumn prop="detail" label="说明"></ElTableColumn>
               <ElTableColumn prop="lv" label="层级" width="70"></ElTableColumn>
-              <ElTableColumn label="操作" width="110" fixed="right">
+              <ElTableColumn
+                label="操作"
+                width="110"
+                fixed="right"
+                v-permission="['resourceSpace:2']"
+              >
                 <template #default="scope">
                   <ElButton type="primary" link @click="editRow(scope.row)">
                     编辑

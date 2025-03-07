@@ -6,7 +6,7 @@
     <template #description>
       <div>
         <p>还没有数据</p>
-        <div class="mt-4">
+        <div class="mt-4" v-permission="['dataTemplate:2']">
           <ElButton size="default" @click="handleRelationProp">关联属性</ElButton>
           <ElButton type="primary" size="default" @click="handleRelationWbs">
             关联构件
