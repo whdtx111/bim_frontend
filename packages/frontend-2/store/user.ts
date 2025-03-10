@@ -53,8 +53,7 @@ export const useUserStore = defineStore('user', {
           list: [
             { label: '无权限', name: 'noPermission', value: '0' },
             { label: '查看', name: 'view', value: '1' },
-            { label: '编辑', name: 'edit', value: '2' },
-            { label: '管理', name: 'management', value: '3' }
+            { label: '管理', name: 'management', value: '2' }
           ]
         }
       ]

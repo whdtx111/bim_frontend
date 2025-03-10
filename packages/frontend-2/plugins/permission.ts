@@ -8,6 +8,8 @@ export default defineNuxtPlugin((nuxtApp) => {
       const userStore = useUserStore() // 获取 Pinia store
       if (value && value instanceof Array && value.length > 0) {
         const hasPermission = userStore.hasPermission(value)
+        console.log('value', value)
+        console.log('hasPermission', hasPermission)
         if (!hasPermission) {
           el.parentNode && el.parentNode.removeChild(el)
         }

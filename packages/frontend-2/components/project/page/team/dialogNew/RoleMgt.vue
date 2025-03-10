@@ -5,7 +5,7 @@
         v-model="tabs.active"
         tab-position="left"
         type="border-card"
-        closable
+        :closable="ifHandle"
         :before-leave="handleTabBeforeLeave"
         @tab-remove="handleTabRemove"
       >
@@ -38,11 +38,13 @@
                 v-model="item.value"
                 size="default"
                 @change="handleRolePermissionChange"
+                :disabled="userStore.hasPermission(['permissionMgt:1']) && !isOwner"
               >
                 <ElRadio
                   v-for="radioItem in item.list"
                   :key="radioItem.name"
                   :value="radioItem.value"
+                  :disabled="item.disabled"
                 >
                   {{ radioItem.label }}
                 </ElRadio>
@@ -60,51 +62,78 @@
 </template>
 
 <script lang="tsx" setup>
+import { ElButton } from 'element-plus'
 import { useUserStore } from '~/store/user'
 import { cloneDeep, head } from 'lodash-es'
 import { FetchService } from '~/lib/server/fetch/service'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
+import { useTeamDialogInternals } from '~/lib/projects/composables/team'
 
 const userStore = useUserStore()
 
 const { activeUser } = useActiveUser()
+
 const emits = defineEmits(['success'])
-const props = defineProps({
+const props: any = defineProps({
   roleList: {
     type: Array
+  },
+  project: {
+    type: Object
   }
+})
+
+const { collaboratorListItems, isOwner } = useTeamDialogInternals({
+  props: toRefs(props)
 })
 
 const fetchService = new FetchService()
 
 const roleAddRef = ref()
-const tabs = ref({
+const tabs: any = ref({
   active: '',
   list: [],
   permissionList: cloneDeep(userStore.permissionList)
 })
 
+const ifShow = computed(() => {
+  return (
+    props.project.role === 'stream:owner' ||
+    userStore.hasPermission(['permissionMgt:1,2'])
+  )
+})
+
+const ifHandle = computed(() => {
+  return (
+    props.project.role === 'stream:owner' ||
+    userStore.hasPermission(['permissionMgt:2'])
+  )
+})
+
 watch(
   () => props.roleList,
-  (roleList) => {
+  (roleList: any) => {
     const { active } = unref(tabs)
+    const defaultActive =
+      roleList?.length > 0 ? active || head<any>(roleList)?.name : ''
+
+    const list = ifHandle.value
+      ? [...roleList, { label: '添加角色', name: 'addRole', icon: 'icon-jiahao' }]
+      : roleList
     nextTick(() => {
       tabs.value = {
         ...unref(tabs),
-        active: roleList?.length > 0 ? active || head(roleList)?.name : '',
-        list: [
-          { label: '角色列表', name: 'roleList' },
-          ...roleList,
-          { label: '添加角色', name: 'addRole', icon: 'icon-jiahao' }
-        ]
+        active: defaultActive,
+        list
       }
+      handleGetRolePermissionByRoleId(defaultActive)
     })
   },
   {
     immediate: true
   }
 )
-const handleTabBeforeLeave = (roleId) => {
+const handleTabBeforeLeave = (roleId: string) => {
   const stopSwitch = ['roleList', 'addRole'].includes(roleId)
   if (!stopSwitch) {
     handleGetRolePermissionByRoleId(roleId)
@@ -116,7 +145,7 @@ const handleTabBeforeLeave = (roleId) => {
   return !stopSwitch
 }
 
-const handleTabRemove = (roleId) => {
+const handleTabRemove = (roleId: string) => {
   const { list } = unref(tabs)
   const roleName = list?.find((item: any) => item.name === roleId)?.label
   ElMessageBox({
@@ -160,7 +189,7 @@ const handleTabRemove = (roleId) => {
   })
 }
 
-const handleSuccess = (roleId) => {
+const handleSuccess = (roleId: string) => {
   emits('success')
   handleBindPermissionByRoleId(roleId, true)
 }
@@ -170,7 +199,7 @@ const handleRolePermissionChange = () => {
   handleBindPermissionByRoleId(roleId, false)
 }
 
-const handleBindPermissionByRoleId = async (roleId, isInit) => {
+const handleBindPermissionByRoleId = async (roleId: string, isInit: boolean) => {
   const { permissionList } = unref(tabs)
   const roleAuthDetailVOList = permissionList.map((item: any) => {
     return {
@@ -188,12 +217,12 @@ const handleBindPermissionByRoleId = async (roleId, isInit) => {
   )) as any
   if (success) {
     //刷新权限
-    await userStore.handleGetUserPermissionByUserId(activeUser.value.id)
+    await userStore.handleGetUserPermissionByUserId(activeUser.value?.id)
     ElMessage.success(isInit ? '权限新增成功' : '权限变更成功')
   }
 }
 
-const handleGetRolePermissionByRoleId = async (roleId) => {
+const handleGetRolePermissionByRoleId = async (roleId: string) => {
   const params = {
     roleId
   }
@@ -209,6 +238,7 @@ const handleGetRolePermissionByRoleId = async (roleId) => {
         const { authLevel = '' } =
           data?.find((item: any) => permItem.name === item.authName) ?? {}
         permItem.value = authLevel
+        //permItem.disabled = permItem.name === 'permissionMgt' ? isOwner.value : false
         return permItem
       })
     }

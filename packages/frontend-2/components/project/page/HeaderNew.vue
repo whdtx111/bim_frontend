@@ -120,6 +120,7 @@
             :icon-left="UsersIcon"
             style="font-size: 14px"
             @click="dialogOpen = true"
+            v-if="ifShow"
           >
             {{ project.role === 'stream:owner' ? '管理团队' : '查看团队' }}
           </FormButton>
@@ -156,6 +157,7 @@ import { canEditProject } from '~~/lib/projects/helpers/permissions'
 import { FetchService } from '~~/lib/server/fetch/service'
 import { dwgList } from '~~/lib/auth/services/model'
 import { useAppStore } from '~/lib/core/helpers/pinia'
+import { useUserStore } from '~/store/user'
 
 graphql(`
   fragment ProjectPageProjectHeader on Project {
@@ -172,6 +174,7 @@ const props = defineProps<{
   project: any
 }>()
 
+const userStore = useUserStore()
 const appStore = useAppStore()
 const propertyInfo = {
   projectName: '',
@@ -222,6 +225,13 @@ const { result: baseResult, variables: latestModelsVariables } = useQuery(
 
 const canEdit = computed(() => canEditProject(props.project))
 const projectId = computed(() => route.params.id)
+
+const ifShow = computed(() => {
+  return (
+    props.project.role === 'stream:owner' ||
+    userStore.hasPermission(['permissionMgt:1,2'])
+  )
+})
 
 const inputResetClasses = computed(() => [
   'p-0 bg-transparent border-transparent focus:outline-none focus:ring-0'

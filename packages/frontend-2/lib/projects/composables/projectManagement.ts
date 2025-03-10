@@ -104,7 +104,7 @@ export function useCreateProject() {
         variables: { input }
       })
       .catch(convertThrowIntoFetchResult)
-
+    debugger
     if (!res.data?.projectMutations.create.id) {
       const err = getFirstErrorMessage(res.errors)
       triggerNotification({
@@ -113,6 +113,16 @@ export function useCreateProject() {
         description: err
       })
     } else {
+      const { id: streamId, team } = res.data?.projectMutations.create
+      const { id: ownerId } = team?.find(
+        (item: any) => item.role === 'stream:owner'
+      )?.user
+
+      const params = {
+        streamId,
+        ownerId
+      }
+
       triggerNotification({
         type: ToastNotificationType.Success,
         title: '项目创建成功'

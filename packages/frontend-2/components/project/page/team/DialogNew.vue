@@ -30,7 +30,7 @@
       <section class="flex gap-4 px-4 items-center">
         <ElAutocomplete
           v-model="form.userSearch"
-          placeholder="搜索用户名或电子右键"
+          placeholder="搜索用户名或电子邮件"
           size="large"
           class="flex-1 input-select"
           clearable
@@ -47,6 +47,7 @@
               v-model:role="form.role"
               :role-list="form.roleList"
               hide-remove
+              v-if="ifHandle"
             />
           </template>
           <template #default="{ item }">
@@ -64,6 +65,7 @@
           @click="onInviteUser"
           :loading="loading"
           :disabled="!form.userSearch"
+          v-if="ifHandle"
         >
           发送邀请
         </ElButton>
@@ -94,7 +96,7 @@
                 class="!w-[140px]"
                 hide-remove
                 @change="handleBindRoleByUserId(userListItem, false)"
-                v-if="form.roleList?.length"
+                v-if="ifHandle && form.roleList?.length"
               />
             </div>
           </div>
@@ -104,6 +106,7 @@
     </section>
     <section v-show="tabs.active === 'roleMgt'" class="h-full">
       <ProjectPageTeamDialogNewRoleMgt
+        :project="project"
         :role-list="form.roleList"
         @success="handleGetRoleList"
       />
@@ -182,6 +185,20 @@ const form: any = ref({
   userList: [],
   role: '',
   roleList: []
+})
+
+const ifShow = computed(() => {
+  return (
+    props.project.role === 'stream:owner' ||
+    userStore.hasPermission(['permissionMgt:1,2'])
+  )
+})
+
+const ifHandle = computed(() => {
+  return (
+    props.project.role === 'stream:owner' ||
+    userStore.hasPermission(['permissionMgt:2'])
+  )
 })
 
 const isOpen = computed({
