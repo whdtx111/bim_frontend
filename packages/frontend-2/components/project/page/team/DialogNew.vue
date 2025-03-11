@@ -250,7 +250,10 @@ const handleGetUserList = async () => {
     if (success) {
       form.value = {
         ...unref(form),
-        userList: data ?? []
+        userList: (data ?? []).map((item: any) => {
+          item.roleId = item.roleId || head(item.roleIds)
+          return item
+        })
       }
     }
   } finally {
@@ -300,11 +303,11 @@ const isValidEmail = (val: string) =>
 
 const handleBindRoleByUserId = async ({ id, roleId }, isInit: Boolean) => {
   const params = {
-    id,
-    roleId,
+    userId: id,
+    roleId: [roleId],
     streamId: appStore.projectId
   }
-  const { success, data } = (await fetchService.bodyPost(
+  const { success, data } = (await fetchService.post(
     '/sp/role/updateRole.do',
     params
   )) as any

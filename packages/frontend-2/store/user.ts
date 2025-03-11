@@ -19,7 +19,7 @@ export const useUserStore = defineStore('user', {
         {
           label: '资源空间',
           name: 'resourceSpace',
-          value: '0',
+          value: '2',
           list: [
             { label: '无权限', name: 'noPermission', value: '0' },
             { label: '查看', name: 'view', value: '1' },
