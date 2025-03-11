@@ -403,7 +403,6 @@ const handleGetTableDataByElements = async (elementIds: any, attributes: any) =>
   return await getAllElementProp(data)
 }
 const handleGetTableDataByHeaderProp = async (attributes: any) => {
-  debugger
   const { data: allLink } = (await fetchService.get('/sp/library/getAllElementWbs.do', {
     branchId: modelId.value,
     tempId: store.templateId

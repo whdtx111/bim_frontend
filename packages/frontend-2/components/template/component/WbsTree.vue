@@ -79,7 +79,6 @@ const handleNodeCheck = (data, check) => {
     modelId: branchId,
     templateSelect: { id: tempId }
   } = appStore as any
-  debugger
   const lastSecondTreeItemsWbsCodes = notLastTreeItems.value.map(
     (item: any) => item.wbsCode
   )

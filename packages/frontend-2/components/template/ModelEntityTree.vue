@@ -167,7 +167,6 @@ const handleCheckChange = (...data: any) => {
 }
 
 const handleGetUnRelatedTree = (relatedWbsList: any) => {
-  debugger
   const [{ children: omitParentTreeData }] = cloneDeep(rightTreeData.value)
   const omitParentTreeList = store.wbsTree.filter((item: any) => item.wbsLv !== '0')
   let result = cloneDeep(omitParentTreeList)
