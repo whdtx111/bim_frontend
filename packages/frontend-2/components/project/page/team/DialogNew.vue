@@ -144,6 +144,7 @@ import { useMixpanel } from '~/lib/core/composables/mp'
 import { isEmail } from '~/lib/common/helpers/validation'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '~/store/user'
+import { useAppStore } from '~/lib/core/helpers/pinia'
 const fetchService = new FetchService()
 
 const emits = defineEmits<{
@@ -157,6 +158,7 @@ const props = defineProps<{
 
 const userStore = useUserStore()
 const mp = useMixpanel()
+const appStore = useAppStore()
 const { activeUser } = useActiveUser()
 const apollo = useApolloClient().client
 const updateRole = useUpdateUserRole()
@@ -257,7 +259,14 @@ const handleGetUserList = async () => {
 }
 
 const handleGetRoleList = async () => {
-  const { success, data } = (await fetchService.get('/sp/role/getRoleList.do')) as any
+  const params = {
+    modifyUser: unref(activeUser)?.name,
+    streamId: appStore.projectId
+  }
+  const { success, data } = (await fetchService.get(
+    '/sp/role/getRoleList.do',
+    params
+  )) as any
   if (success) {
     const { roleId = '' } = head(isEmpty(data ?? []) ? [{}] : data ?? [{}])
     form.value = {
@@ -292,7 +301,8 @@ const isValidEmail = (val: string) =>
 const handleBindRoleByUserId = async ({ id, roleId }, isInit: Boolean) => {
   const params = {
     id,
-    roleId
+    roleId,
+    streamId: appStore.projectId
   }
   const { success, data } = (await fetchService.bodyPost(
     '/sp/role/updateRole.do',
@@ -380,15 +390,21 @@ onMounted(() => {
     }
   }
   .person-mgt {
-    margin-top: 16px;
-    height: calc(100% - 39px - 16px);
+    margin-top: 8px;
+    height: calc(100% - 39px - 8px);
     .user-list {
-      padding: 16px 16px;
+      padding: 8px 16px;
       height: calc(100% - 40px);
       &-item {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        transition: all 0.3s;
+        &:hover {
+          background-color: var(--el-fill-color-light);
+          padding: 8px 16px;
+          border-right: var(--el-border-radius-base);
+        }
         .user {
           display: flex;
           align-items: center;

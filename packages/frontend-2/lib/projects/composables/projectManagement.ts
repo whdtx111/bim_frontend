@@ -32,6 +32,9 @@ import {
   useProjectInviteMutation
 } from '~~/lib/projects/graphql/mutations'
 import { onProjectUpdatedSubscription } from '~~/lib/projects/graphql/subscriptions'
+import { FetchService } from '~/lib/server/fetch/service'
+
+const fetchService = new FetchService()
 
 /**
  * Note: Only invoke this once per project per page, because it handles all kinds of cache updates
@@ -104,7 +107,6 @@ export function useCreateProject() {
         variables: { input }
       })
       .catch(convertThrowIntoFetchResult)
-    debugger
     if (!res.data?.projectMutations.create.id) {
       const err = getFirstErrorMessage(res.errors)
       triggerNotification({
@@ -114,13 +116,20 @@ export function useCreateProject() {
       })
     } else {
       const { id: streamId, team } = res.data?.projectMutations.create
-      const { id: ownerId } = team?.find(
+      const { id: userId } = team?.find(
         (item: any) => item.role === 'stream:owner'
       )?.user
 
       const params = {
         streamId,
-        ownerId
+        userId
+      }
+
+      const { success, data } = (await fetchService.bodyPost(
+        '/sp/role/checkIsOwner.do',
+        params
+      )) as any
+      if (success) {
       }
 
       triggerNotification({

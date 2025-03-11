@@ -47,10 +47,15 @@
 
 <script lang="ts" setup>
 import { FetchService } from '~/lib/server/fetch/service'
+import { useActiveUser } from '~/lib/auth/composables/activeUser'
+import { useAppStore } from '~/lib/core/helpers/pinia'
 
 const fetchService = new FetchService()
 const emits = defineEmits(['success'])
 
+const activeUser = useActiveUser() as any
+
+const appStore = useAppStore()
 const formRef = ref()
 
 const form = ref({
@@ -87,7 +92,9 @@ const handleConfirm = async () => {
       loading: true
     }
     const params = {
-      ...unref(form)
+      ...unref(form),
+      modifyUser: unref(activeUser)?.name,
+      streamId: appStore.projectId
     }
     const { success, data } = (await fetchService.post(
       '/sp/role/addSLRole.do',

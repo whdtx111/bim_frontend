@@ -5,16 +5,16 @@
         v-model="tabs.active"
         tab-position="left"
         type="border-card"
-        :closable="ifHandle"
         :before-leave="handleTabBeforeLeave"
         @tab-remove="handleTabRemove"
       >
         <ElTabPane
-          v-for="{ name, label, icon, disabled } in tabs.list"
+          v-for="{ name, label, icon, disabled, status } in tabs.list"
           :key="name"
           :name="name"
           :label="label"
           :disabled="!!disabled"
+          :closable="ifHandle && status !== 1"
         >
           <template #label>
             <span class="flex items-center px-2">
@@ -38,7 +38,7 @@
                 v-model="item.value"
                 size="default"
                 @change="handleRolePermissionChange"
-                :disabled="userStore.hasPermission(['permissionMgt:1']) && !isOwner"
+                :disabled="isPermissionDisabled"
               >
                 <ElRadio
                   v-for="radioItem in item.list"
@@ -68,10 +68,13 @@ import { cloneDeep, head } from 'lodash-es'
 import { FetchService } from '~/lib/server/fetch/service'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { useTeamDialogInternals } from '~/lib/projects/composables/team'
+import { useAppStore } from '~/lib/core/helpers/pinia'
 
 const userStore = useUserStore()
 
-const { activeUser } = useActiveUser()
+const appStore = useAppStore()
+
+const { activeUser } = useActiveUser() as any
 
 const emits = defineEmits(['success'])
 const props: any = defineProps({
@@ -108,6 +111,18 @@ const ifHandle = computed(() => {
     props.project.role === 'stream:owner' ||
     userStore.hasPermission(['permissionMgt:2'])
   )
+})
+
+const isPermissionDisabled = computed(() => {
+  return (
+    isPresetRole.value ||
+    (userStore.hasPermission(['permissionMgt:1']) && !isOwner.value)
+  )
+})
+
+const isPresetRole = computed(() => {
+  const { active, list } = unref(tabs)
+  return list.find((item: any) => item.name === active)?.status === 1
 })
 
 watch(
@@ -201,7 +216,9 @@ const handleRolePermissionChange = () => {
 
 const handleBindPermissionByRoleId = async (roleId: string, isInit: boolean) => {
   const { permissionList } = unref(tabs)
-  const roleAuthDetailVOList = permissionList.map((item: any) => {
+  const roleAuthDetailVOList = cloneDeep(
+    isInit ? userStore.permissionList : permissionList
+  ).map((item: any) => {
     return {
       authName: item.name,
       authLevel: item.value
@@ -209,6 +226,8 @@ const handleBindPermissionByRoleId = async (roleId: string, isInit: boolean) => 
   })
   const params = {
     roleId,
+    modifyUser: unref(activeUser)?.name,
+    streamId: appStore.projectId,
     roleAuthDetailVOList
   }
   const { success, msg } = (await fetchService.post(

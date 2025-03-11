@@ -6,7 +6,7 @@
           <HeaderLogoBlock :active="false" class="" />
           <div v-if="!isMobileDevice()" class="flex items-center h-full ml-10">
             <div
-              v-for="(item, index) in topNavigation"
+              v-for="(item, index) in topNavigationFilter"
               :key="index"
               :class="`flex flex-row items-center text-base pb-3 pt-2 mt-3 rounded-t-lg px-3 md:px-3 lg:px-6 truncate ${
                 active === item.index
@@ -14,7 +14,6 @@
                   : 'text-white'
               } ${item.disabled ? 'cursor-pointer' : 'cursor-no-drop'}`"
               @click="handleSelect(item)"
-              v-permission="item.permissionCodes"
             >
               <svg class="icon" aria-hidden="true" style="font-size: 24px">
                 <use
@@ -53,14 +52,22 @@ import { topNavigation } from '~~/lib/common/helpers/menu'
 import { isMobileDevice } from '~~/lib/common/helpers/utils'
 import { useFullscreen } from '@vueuse/core'
 import { emit } from '~/lib/common/helpers/emitter'
+import { useUserStore } from '~/store/user'
 
 const { isFullscreen, enter, exit, toggle } = useFullscreen()
 
+const userStore = useUserStore()
 const router = useRouter()
 const { activeUser } = useActiveUser()
 const tourState = useTourStageState()
 // const active = ref(3)
 const active = useNavActive()
+
+const topNavigationFilter = computed(() => {
+  return topNavigation.filter((item: any) =>
+    userStore.hasPermission(item.permissionCodes)
+  )
+})
 
 if (isMobileDevice()) {
   tourState.value.isMobileDevice = true

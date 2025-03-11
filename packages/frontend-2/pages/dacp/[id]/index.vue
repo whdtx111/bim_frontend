@@ -54,7 +54,7 @@
               @update:model-value="updateDebouncedSearch"
             ></FormTextInput>
 
-            <span v-permission="['projectSpace:2']">
+            <span class="flex gap-4" v-permission="['projectSpace:2']">
               <ElButton size="default" @click="showRelationDialog = true">
                 <span class="iconfont icon-link pr-1"></span>
                 批量关联文件

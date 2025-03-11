@@ -58,7 +58,7 @@ const getRole = computed({
   :deep .el-select__wrapper,
   :deep .el-select__wrapper.is-hovering {
     box-shadow: none !important;
-    padding: 0;
+    /*padding: 0;*/
   }
   :deep .el-select__selected-item.el-select__placeholder {
     text-align: right;
