@@ -85,8 +85,10 @@ export const useUserStore = defineStore('user', {
     },
     async handleGetUserPermissionByUserId(userId: string) {
       const fetchService = new FetchService()
+      const route = useRoute()
       const params = {
-        userId
+        userId,
+        streamId: route.params.id
       }
       const { success, data } = (await fetchService.get(
         '/sp/role/getRoleAuthByUserId.do',

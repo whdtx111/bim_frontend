@@ -6,7 +6,7 @@
           <HeaderLogoBlock :active="false" class="" />
           <div v-if="!isMobileDevice()" class="flex items-center h-full ml-10">
             <div
-              v-for="(item, index) in topNavigationFilter"
+              v-for="(item, index) in topNavigation"
               :key="index"
               :class="`flex flex-row items-center text-base pb-3 pt-2 mt-3 rounded-t-lg px-3 md:px-3 lg:px-6 truncate ${
                 active === item.index

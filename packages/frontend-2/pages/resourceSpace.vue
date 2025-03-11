@@ -32,7 +32,6 @@
 import { ElMenu, ElMenuItem } from 'element-plus'
 import { useUserStore } from '~/store/user'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
-import { definePageMeta } from '#imports'
 const userStore = useUserStore()
 const route = useRoute()
 const router = useRouter()
@@ -40,10 +39,10 @@ const router = useRouter()
 const activeIndex = ref<string>('')
 const showContent = ref<boolean>(true)
 
-definePageMeta({
+/*definePageMeta({
   permissionCodes: ['resourceSpace:1,2'],
   middleware: 'auth'
-})
+})*/
 
 const menus = ref([
   {

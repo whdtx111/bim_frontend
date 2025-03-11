@@ -21,14 +21,11 @@ import { useActiveUser } from '~/lib/auth/composables/activeUser'
 
 const { activeUser } = useActiveUser()
 const appStore = useAppStore()
-const userStore = useUserStore()
+
 dayjs.locale('zh-cn')
 
 const { isDarkTheme } = useTheme()
 appStore.handleGetAllDict()
-if (!userStore.userPermissions?.length) {
-  userStore.handleGetUserPermissionByUserId(activeUser.value?.id)
-}
 
 useHead({
   // Title suffix

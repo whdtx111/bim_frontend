@@ -304,7 +304,7 @@ const isValidEmail = (val: string) =>
 const handleBindRoleByUserId = async ({ id, roleId }, isInit: Boolean) => {
   const params = {
     userId: id,
-    roleId: [roleId],
+    roleId,
     streamId: appStore.projectId
   }
   const { success, data } = (await fetchService.post(

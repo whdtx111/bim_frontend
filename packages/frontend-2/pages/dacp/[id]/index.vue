@@ -273,6 +273,7 @@ import { useAppStore } from '~/lib/core/helpers/pinia'
 import { showError } from '#vjmap/utils/ui'
 import { Plus } from '@element-plus/icons-vue'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
+import { useUserStore } from '~/store/user'
 
 graphql(`
   fragment ProjectPageProject on Project {
@@ -306,6 +307,8 @@ interface UploadProgress {
 const { $eventBus } = useNuxtApp()
 // const app = useAppStore()
 // const svc = new vjmap.Service(app.serviceUrl, app.accessToken)
+
+const userStore = useUserStore()
 
 const fetchService = new FetchService()
 const { triggerNotification } = useGlobalToast()
@@ -539,10 +542,11 @@ watch(search, (newVal) => {
 
 watch(queryLoading, (newVal) => (showLoadingBar.value = newVal))
 
-onMounted(() => {
+onMounted(async () => {
+  await userStore.handleGetUserPermissionByUserId(activeUser.value?.id)
   active.value = 1
   uploadList.value && uploadList.value.changeStatus('success', fileList)
-  init()
+  await init()
   ;($eventBus as any).on('dacp-update', () => {
     init()
   })
