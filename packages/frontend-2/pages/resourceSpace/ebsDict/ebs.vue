@@ -58,7 +58,7 @@
             <ElIcon><Search /></ElIcon>
           </template>
         </ElInput>
-        <span v-permission="['resourceSpace:2']">
+        <span>
           <ElDivider direction="vertical"></ElDivider>
           <ElButton size="default" @click="uploadVisible = true">
             <template #default>
@@ -121,7 +121,7 @@
               <label>{{ scope.row.source === 'user' ? '用户' : 'SmartLink' }}</label>
             </template>
           </ElTableColumn>
-          <ElTableColumn width="200" label="操作" v-permission="['resourceSpace:2']">
+          <ElTableColumn width="200" label="操作">
             <template #default="scope">
               <ElButton
                 type="primary"

@@ -16,7 +16,7 @@ export const useUserStore = defineStore('user', {
             { label: '编辑', name: 'edit', value: '2' }
           ]
         },
-        {
+        /* {
           label: '资源空间',
           name: 'resourceSpace',
           value: '2',
@@ -25,7 +25,7 @@ export const useUserStore = defineStore('user', {
             { label: '查看', name: 'view', value: '1' },
             { label: '编辑', name: 'edit', value: '2' }
           ]
-        },
+        },*/
         {
           label: '数据模板',
           name: 'dataTemplate',

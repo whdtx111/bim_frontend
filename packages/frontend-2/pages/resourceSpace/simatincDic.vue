@@ -41,7 +41,7 @@
               <ElIcon><Search /></ElIcon>
             </template>
           </ElInput>
-          <span v-permission="['resourceSpace:2']">
+          <span>
             <ElDivider direction="vertical"></ElDivider>
             <ElButton size="default" @click="uploadVisible = true">
               <template #default>
@@ -82,12 +82,7 @@
               <ElTableColumn prop="code" label="编码" width="200"></ElTableColumn>
               <ElTableColumn prop="detail" label="说明"></ElTableColumn>
               <ElTableColumn prop="lv" label="层级" width="70"></ElTableColumn>
-              <ElTableColumn
-                label="操作"
-                width="110"
-                fixed="right"
-                v-permission="['resourceSpace:2']"
-              >
+              <ElTableColumn label="操作" width="110" fixed="right">
                 <template #default="scope">
                   <ElButton type="primary" link @click="editRow(scope.row)">
                     编辑

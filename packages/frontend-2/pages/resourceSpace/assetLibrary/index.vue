@@ -38,7 +38,6 @@
         icon="CirclePlus"
         size="default"
         @click="handleAddElement"
-        v-permission="['resourceSpace:2']"
       >
         创建构件
       </ElButton>
@@ -191,7 +190,7 @@
                         <span class="pl-2">{{ item.modifyTime }}</span>
                       </div>
                     </div>
-                    <div class="button mx-4" v-permission="['resourceSpace:2']">
+                    <div class="button mx-4">
                       <ElButton
                         v-if="handleHasEdit(item)"
                         type="primary"

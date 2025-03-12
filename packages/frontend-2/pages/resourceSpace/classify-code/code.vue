@@ -72,7 +72,7 @@
             <ElIcon><Search /></ElIcon>
           </template>
         </ElInput>
-        <span v-permission="['resourceSpace:2']">
+        <span>
           <ElDivider direction="vertical"></ElDivider>
 
           <ElButton icon="CirclePlus" type="primary" size="default" @click="newCode">
@@ -116,12 +116,7 @@
                 }}
               </template>
             </ElTableColumn>
-            <ElTableColumn
-              label="操作"
-              width="210"
-              fixed="right"
-              v-permission="['resourceSpace:2']"
-            >
+            <ElTableColumn label="操作" width="210" fixed="right">
               <template #default="scope">
                 <template v-if="scope.row.source === 'smartLink'">
                   <ElButton type="primary" link @click="downLoadRow(scope.row.id)">
