@@ -37,7 +37,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
       meta: { permissionCodes }
     } = to
     if (Array.isArray(permissionCodes) && permissionCodes?.length) {
-      await userStore.handleGetUserPermissionByUserId(data?.activeUser?.id)
       const hasPermission = userStore.hasPermission(permissionCodes)
       if (!hasPermission) {
         return navigateTo('/401', { replace: true })

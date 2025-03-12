@@ -338,6 +338,8 @@ onMounted(() => {
 }
 .page-box {
   border-bottom: 1px solid #d0d5dd;
+  margin-top: 56px;
+  height: 60px;
   .page-toolbar {
     display: flex;
     align-items: center;
@@ -361,7 +363,7 @@ onMounted(() => {
   }
 }
 .page-template {
-  height: calc(100% - 66px);
+  height: calc(100% - 56px - 60px);
   margin-top: 1px;
   &-tree {
   }

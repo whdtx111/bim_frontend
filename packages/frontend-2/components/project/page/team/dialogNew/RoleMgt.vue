@@ -235,8 +235,6 @@ const handleBindPermissionByRoleId = async (roleId: string, isInit: boolean) => 
     params
   )) as any
   if (success) {
-    //刷新权限
-    await userStore.handleGetUserPermissionByUserId(activeUser.value?.id)
     ElMessage.success(isInit ? '权限新增成功' : '权限变更成功')
   }
 }

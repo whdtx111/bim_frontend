@@ -30,6 +30,10 @@
 </template>
 <script setup lang="ts">
 import { ElMenu, ElMenuItem } from 'element-plus'
+
+definePageMeta({
+  layout: 'platform'
+})
 const route = useRoute()
 const activeIndex = ref<string>('')
 const router = useRouter()

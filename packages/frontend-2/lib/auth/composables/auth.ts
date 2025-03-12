@@ -8,7 +8,11 @@ import {
 import { ensureError, Optional, SafeLocalStorage } from '@speckle/shared'
 import { CookieKeys, LocalStorageKeys } from '~~/lib/common/helpers/constants'
 import { useSynchronizedCookie } from '~~/lib/common/composables/reactiveCookie'
-import { useNavigateToHome, useNavigateToLogin } from '~~/lib/common/helpers/route'
+import {
+  useNavigateToHome,
+  useNavigateToLogin,
+  useNavigateToPlatform
+} from '~~/lib/common/helpers/route'
 import { useApolloClient } from '@vue/apollo-composable'
 import { speckleWebAppId } from '~~/lib/auth/helpers/strategies'
 import { randomString } from '~~/lib/common/helpers/random'
@@ -17,6 +21,7 @@ import { useMixpanel, useMixpanelUserIdentification } from '~~/lib/core/composab
 import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 import { usePostAuthRedirect } from '~~/lib/auth/composables/postAuthRedirect'
 import { FetchService } from '~~/lib/server/fetch/service'
+import { useUserStore } from '~/store/user'
 const fetchService = new FetchService()
 
 /**
@@ -64,6 +69,7 @@ export const useAuthManager = () => {
   const route = useRoute()
   const goHome = useNavigateToHome()
   const goToLogin = useNavigateToLogin()
+  const goToPlatform = useNavigateToPlatform()
   const { triggerNotification } = useGlobalToast()
   const mixpanel = useMixpanel()
   const postAuthRedirect = usePostAuthRedirect()
@@ -85,6 +91,7 @@ export const useAuthManager = () => {
     newToken?: string,
     options?: Partial<{ skipRedirect: boolean }>
   ) => {
+    const userStore = useUserStore()
     // write to cookie
     authToken.value = newToken
 
@@ -95,7 +102,14 @@ export const useAuthManager = () => {
     await resetAuthState()
 
     // redirect home & wipe access code from querystring
-    if (!options?.skipRedirect) goHome({ query: {} })
+    if (!options?.skipRedirect) {
+      const adminEmailList: any = ['admin@smarklinks.com']
+      if (adminEmailList.includes(userStore.userInfo.email)) {
+        await goToPlatform({ query: {} })
+      } else {
+        await goHome({ query: {} })
+      }
+    }
   }
 
   /**
@@ -240,7 +254,7 @@ export const useAuthManager = () => {
   }) => {
     const { email, password, challenge } = params
 
-    const { tokenString } = await getTokenFromPhone({
+    const { tokenString, user } = await getTokenFromPhone({
       email,
       password,
       apiOrigin,

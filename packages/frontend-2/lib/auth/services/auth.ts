@@ -5,7 +5,9 @@ import {
   InvalidRegisterParametersError
 } from '~~/lib/auth/errors/errors'
 import { speckleWebAppId } from '~~/lib/auth/helpers/strategies'
+
 import { FetchService } from '~~/lib/server/fetch/service'
+import { useUserStore } from '~/store/user'
 const fetchService = new FetchService()
 
 // TODO: Should these differ from the old frontend values?
@@ -80,10 +82,20 @@ export async function getTokenFromPhone(params: LoginParams) {
     throw new Error(body.msg)
   }
   if (body.data) {
-    const data = JSON.parse(body.data) as { token: string; refreshToken: string }
-    return { tokenString: data.token }
+    const { token, refreshToken, authRole, user } = JSON.parse(body.data) as {
+      token: string
+      refreshToken: string
+      authRole: any
+      user: any
+    }
+    const userStore = useUserStore()
+    userStore.handleSetToken(token)
+    userStore.handleSetRefreshToken(refreshToken)
+    userStore.handleSetUserInfo(user)
+    userStore.handleSetUserPermissionsAll(authRole)
+    return { tokenString: token, user }
   } else {
-    return { tokenString: '' }
+    return { tokenString: '', user: {} }
   }
 }
 

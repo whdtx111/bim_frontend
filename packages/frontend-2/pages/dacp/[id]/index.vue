@@ -396,7 +396,7 @@ const fileList: UploadProgress[] = [
 
 const active = useNavActive()
 const router = useRouter()
-const { activeUser } = useActiveUser()
+const { activeUser } = useActiveUser() as any
 const appStore = useAppStore()
 const route = useRoute()
 const projectId = computed(() => route.params.id as string)
@@ -542,8 +542,10 @@ watch(search, (newVal) => {
 
 watch(queryLoading, (newVal) => (showLoadingBar.value = newVal))
 
+onBeforeMount(async () => {
+  await userStore.handleGetUserPermission()
+})
 onMounted(async () => {
-  await userStore.handleGetUserPermissionByUserId(activeUser.value?.id)
   active.value = 1
   uploadList.value && uploadList.value.changeStatus('success', fileList)
   await init()

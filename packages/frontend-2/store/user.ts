@@ -1,10 +1,14 @@
-import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { FetchService } from '~/lib/server/fetch/service'
 
-export const useUserStore = defineStore('user', {
+// @ts-ignore
+export const useUserStore: any = defineStore('user', {
   state: () => {
     return {
       userPermissions: [],
+      userPermissionsAll: [],
+      userInfo: {},
+      token: '',
+      refreshToken: '',
       permissionList: [
         {
           label: '项目空间',
@@ -59,6 +63,15 @@ export const useUserStore = defineStore('user', {
       ]
     }
   },
+  persist: {
+    enabled: true, // 启用持久化
+    strategies: [
+      {
+        key: 'USER_PERMISSION', // 存储的 key，默认为 store 的 id（'user'）
+        storage: process.client ? localStorage : null // 存储方式，默认为 localStorage
+      }
+    ]
+  },
   getters: {},
   actions: {
     hasPermission(permissionCodes: any) {
@@ -83,11 +96,30 @@ export const useUserStore = defineStore('user', {
         })
       }
     },
-    async handleGetUserPermissionByUserId(userId: string) {
+    handleSetToken(token: string) {
+      this.token = token
+    },
+    handleSetRefreshToken(refreshToken: string) {
+      this.refreshToken = refreshToken
+    },
+    handleSetUserInfo(useInfo: any) {
+      this.userInfo = useInfo
+    },
+    handleSetUserPermissionsAll(userPermission: any) {
+      this.userPermissionsAll = userPermission
+    },
+    handleGetUserPermission() {
+      const route = useRoute()
+      const streamId = route.params.id
+      this.userPermissions = this.userPermissionsAll.filter(
+        (item: any) => item.streamId === streamId
+      )
+    },
+    async handleGetUserPermissionByUserId() {
       const fetchService = new FetchService()
       const route = useRoute()
       const params = {
-        userId,
+        userId: this.userInfo.id,
         streamId: route.params.id
       }
       const { success, data } = (await fetchService.get(
@@ -95,7 +127,7 @@ export const useUserStore = defineStore('user', {
         params
       )) as any
       if (success) {
-        this.userPermissions = data ?? []
+        // this.userPermissions = data ?? []
       }
     }
   }

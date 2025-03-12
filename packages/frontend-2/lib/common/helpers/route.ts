@@ -6,6 +6,7 @@ import boolean from 'async-validator/dist-types/validator/boolean'
 
 export const homeRoute = '/'
 export const loginRoute = '/authn/login'
+export const platformRoute = '/platformMgt'
 export const registerRoute = '/authn/register'
 export const forgottenPasswordRoute = '/authn/forgotten-password'
 export const onboardingRoute = '/onboarding'
@@ -50,6 +51,7 @@ const buildNavigationComposable = (route: string) => () => {
 
 export const useNavigateToHome = buildNavigationComposable(homeRoute)
 export const useNavigateToLogin = buildNavigationComposable(loginRoute)
+export const useNavigateToPlatform = buildNavigationComposable(platformRoute)
 export const useNavigateToRegistration = buildNavigationComposable(registerRoute)
 export const useNavigateToForgottenPassword =
   buildNavigationComposable(forgottenPasswordRoute)
