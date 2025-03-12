@@ -1,246 +1,238 @@
 <template>
-  <ClientOnly>
-    <div class="page-dacp my-4 px-10 pb-20 mt-20">
-      <div v-if="project">
-        <ProjectsInviteBanner
-          v-if="invite"
-          :invite="invite"
-          :show-stream-name="false"
-        />
-        <!-- Heading text w/ actions -->
-        <ProjectPageHeaderNew :project="project" class="mb-8" />
+  <div class="page-dacp my-4 px-10 pb-20 mt-20">
+    <div v-if="project">
+      <ProjectsInviteBanner v-if="invite" :invite="invite" :show-stream-name="false" />
+      <!-- Heading text w/ actions -->
+      <ProjectPageHeaderNew :project="project" class="mb-8" />
+      <div
+        class="flex justify-between items-center mb-4 sm:flex-row flex-wrap sm:space-y-0"
+      >
         <div
-          class="flex justify-between items-center mb-4 sm:flex-row flex-wrap sm:space-y-0"
+          class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:space-x-4 flex-[3_3_0%]"
         >
-          <div
-            class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:space-x-4 flex-[3_3_0%]"
+          <FormButton
+            v-tippy="'列表视图/卡片视图'"
+            color="card"
+            :icon-left="
+              gridOrList === GridListToggleValue.List ? Squares2X2Icon : Bars3Icon
+            "
+            style="font-size: 14px"
+            @click="switchView"
           >
-            <FormButton
-              v-tippy="'列表视图/卡片视图'"
-              color="card"
-              :icon-left="
-                gridOrList === GridListToggleValue.List ? Squares2X2Icon : Bars3Icon
-              "
-              style="font-size: 14px"
-              @click="switchView"
-            >
-              {{ gridOrList === GridListToggleValue.List ? '卡片视图' : '列表视图' }}
-            </FormButton>
-            <FormButton
-              color="card"
-              :icon-left="CubeIcon"
-              style="font-size: 14px"
-              @click="toModelsRoute"
-            >
-              合模查看
-            </FormButton>
-          </div>
-          <div
-            class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:space-x-4 grow sm:pt-2"
+            {{ gridOrList === GridListToggleValue.List ? '卡片视图' : '列表视图' }}
+          </FormButton>
+          <FormButton
+            color="card"
+            :icon-left="CubeIcon"
+            style="font-size: 14px"
+            @click="toModelsRoute"
           >
-            <FormTextInput
-              v-model="search"
-              class="mr-4"
-              name="模式搜索"
-              :show-label="false"
-              placeholder="搜索"
-              :custom-icon="MagnifyingGlassIcon"
-              color="foundation"
-              size="large"
-              style="font-size: 14px"
-              wrapper-classes="grow sm:w-32"
-              :show-clear="search !== ''"
-              @change="($event) => updateSearchImmediately($event.value)"
-              @update:model-value="updateDebouncedSearch"
-            ></FormTextInput>
+            合模查看
+          </FormButton>
+        </div>
+        <div
+          class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:space-x-4 grow sm:pt-2"
+        >
+          <FormTextInput
+            v-model="search"
+            class="mr-4"
+            name="模式搜索"
+            :show-label="false"
+            placeholder="搜索"
+            :custom-icon="MagnifyingGlassIcon"
+            color="foundation"
+            size="large"
+            style="font-size: 14px"
+            wrapper-classes="grow sm:w-32"
+            :show-clear="search !== ''"
+            @change="($event) => updateSearchImmediately($event.value)"
+            @update:model-value="updateDebouncedSearch"
+          ></FormTextInput>
 
-            <span class="flex gap-4" v-permission="['projectSpace:2']">
-              <ElButton size="default" @click="showRelationDialog = true">
-                <span class="iconfont icon-link pr-1"></span>
-                批量关联文件
-              </ElButton>
-              <DacpUploadAllInOne @init-event="handleInitEvent" />
-            </span>
-            <!-- <ElUpload
-            ref="upload"
-            action="#"
-            :multiple="true"
-            :on-change="handleFilesChange"
-            :show-file-list="false"
-            :auto-upload="false"
-            accept=".rvt, .ifc, .obj, .stl, .dwg, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx"
-          >
-            <ElButton type="primary" size="default">
-              <i class="iconfont icon-share-01"></i>
-              <span class="pl-1">上传文件</span>
+          <ClientOnly>
+            <ElButton
+              size="default"
+              @click="showRelationDialog = true"
+              v-permission="['projectSpace:2']"
+            >
+              <span class="iconfont icon-link pr-1"></span>
+              批量关联文件
             </ElButton>
-          </ElUpload> -->
-            <!-- <el-button size="large" type="primary" @click="handleUpload">上传文件</el-button>
-            <input
-              type="file"
-              class="hidden"
-              name="file"
-              multiple
-              ref="file"
-              @change="handleFilesChange"
-              accept=".rvt, .ifc, .obj, .stl, .dwg, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx"
-              /> -->
-          </div>
+            <DacpUploadAllInOne @init-event="handleInitEvent" />
+          </ClientOnly>
+          <!-- <ElUpload
+          ref="upload"
+          action="#"
+          :multiple="true"
+          :on-change="handleFilesChange"
+          :show-file-list="false"
+          :auto-upload="false"
+          accept=".rvt, .ifc, .obj, .stl, .dwg, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx"
+        >
+          <ElButton type="primary" size="default">
+            <i class="iconfont icon-share-01"></i>
+            <span class="pl-1">上传文件</span>
+          </ElButton>
+        </ElUpload> -->
+          <!-- <el-button size="large" type="primary" @click="handleUpload">上传文件</el-button>
+          <input
+            type="file"
+            class="hidden"
+            name="file"
+            multiple
+            ref="file"
+            @change="handleFilesChange"
+            accept=".rvt, .ifc, .obj, .stl, .dwg, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx"
+            /> -->
         </div>
-        <div class="w-full flex flex-row flex-nowrap">
-          <div class="flex-1">
-            <ElScrollbar class="!h-[70vh]">
-              <ProjectPageLatestItemsNew
-                :count="project.modelCount.totalCount"
-                hide-heading-bottom-margin
-                :hide-filters="true"
-              >
-                <template #default>
-                  <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
-                  <ProjectPageModelsListViewNew
-                    v-if="gridOrList === GridListToggleValue.List"
-                    :search="debouncedSearch"
-                    :project="project"
-                    disable-pagination
-                    :empty-description="'暂无模型文件，待上传'"
-                    @update:loading="queryLoading = $event"
-                    @clear-search=";(search = ''), updateSearchImmediately()"
-                  />
-                  <ProjectPageModelsCardViewNew
-                    v-if="gridOrList === GridListToggleValue.Grid"
-                    :search="debouncedSearch"
-                    :project="project"
-                    disable-pagination
-                    :type="'model'"
-                    :empty-description="'暂无模型文件，待上传'"
-                    @update:loading="queryLoading = $event"
-                    @clear-search=";(search = ''), updateSearchImmediately()"
-                    @model-clicked="handleCardBox"
-                  >
-                    <template #default>
-                      <ProjectPageModelsViewTitle
-                        :title="'模型文件'"
-                        :icon="'icon-moxingchakan'"
-                        :type="'model'"
-                      >
-                        <template #addModel>
-                          <ElButton
-                            v-if="canContribute"
-                            text
-                            type="primary"
-                            :icon="Plus"
-                            @click="showNewDialog = true"
-                          >
-                            新增模型
-                          </ElButton>
-                        </template>
-                      </ProjectPageModelsViewTitle>
-                    </template>
-                  </ProjectPageModelsCardViewNew>
-                </template>
-              </ProjectPageLatestItemsNew>
-              <ElDivider border-style="dashed" />
-              <ProjectPageLatestItemsNew
-                hide-heading-bottom-margin
-                :hide-filters="true"
-              >
-                <template #default>
-                  <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
-                  <ProjectPageDrawListView
-                    v-if="gridOrList === GridListToggleValue.List"
-                    :search="debouncedSearch"
-                    :project="[]"
-                    disable-pagination
-                    :empty-description="'暂无图纸文件，待上传'"
-                    @update:loading="queryLoading = $event"
-                    @clear-search=";(search = ''), updateSearchImmediately()"
-                  />
-                  <ProjectPageDrawCardView
-                    v-if="gridOrList === GridListToggleValue.Grid"
-                    :search="debouncedSearch"
-                    :project="drawing"
-                    disable-pagination
-                    :empty-description="'暂无图纸文件，待上传'"
-                    :type="'drawing'"
-                    @update:loading="queryLoading = $event"
-                    @clear-search=";(search = ''), updateSearchImmediately()"
-                  >
-                    <template #default>
-                      <ProjectPageModelsViewTitle
-                        :title="'图纸文件'"
-                        :icon="'icon-tuzhiziliao'"
-                        :type="'drawing'"
-                      />
-                    </template>
-                  </ProjectPageDrawCardView>
-                </template>
-              </ProjectPageLatestItemsNew>
-              <ElDivider border-style="dashed" />
-              <ProjectPageLatestItemsNew
-                hide-heading-bottom-margin
-                :hide-filters="true"
-              >
-                <template #default>
-                  <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
-                  <ProjectPageFilesListView
-                    v-if="gridOrList === GridListToggleValue.List"
-                    :search="debouncedSearch"
-                    :project="[]"
-                    disable-pagination
-                    :empty-description="'暂无文档文件，待上传'"
-                    @update:loading="queryLoading = $event"
-                    @clear-search=";(search = ''), updateSearchImmediately()"
-                  />
-                  <ProjectPageFilesCardView
-                    v-if="gridOrList === GridListToggleValue.Grid"
-                    :search="debouncedSearch"
-                    :project="files"
-                    disable-pagination
-                    :empty-description="'暂无文档文件，待上传'"
-                    :type="'document'"
-                    @update:loading="queryLoading = $event"
-                    @clear-search=";(search = ''), updateSearchImmediately()"
-                  >
-                    <template #default>
-                      <ProjectPageModelsViewTitle
-                        :title="'文档文件'"
-                        :icon="'icon-documentation-files'"
-                        :type="'document'"
-                      />
-                    </template>
-                  </ProjectPageFilesCardView>
-                </template>
-              </ProjectPageLatestItemsNew>
-            </ElScrollbar>
-          </div>
-          <Transition name="fade">
-            <ProjectPageModelsCardBox
-              v-if="isShowBox"
-              :model="boxParams.model"
-              :project="boxParams.project"
-              @close="closeBox"
-            />
-          </Transition>
-        </div>
-        <!-- <ProjectPageLatestItemsComments :gridOrList="gridOrList" :project="project" class="mt-8" /> -->
-        <ProjectPageModelsRelationDialog
-          v-model:relationVisible="showRelationDialog"
-          :project="project"
-          :model="models"
-          :file="allFiles"
-        />
-        <ProjectPageModelsNewDialog
-          v-model:open="showNewDialog"
-          :project-id="projectId"
-        />
-        <DacpFileUploadList
-          v-if="showFileList"
-          ref="uploadList"
-          v-model:listVisible="showFileList"
-        />
       </div>
+      <div class="w-full flex flex-row flex-nowrap">
+        <div class="flex-1">
+          <ElScrollbar class="!h-[70vh]">
+            <ProjectPageLatestItemsNew
+              :count="project.modelCount.totalCount"
+              hide-heading-bottom-margin
+              :hide-filters="true"
+            >
+              <template #default>
+                <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
+                <ProjectPageModelsListViewNew
+                  v-if="gridOrList === GridListToggleValue.List"
+                  :search="debouncedSearch"
+                  :project="project"
+                  disable-pagination
+                  :empty-description="'暂无模型文件，待上传'"
+                  @update:loading="queryLoading = $event"
+                  @clear-search=";(search = ''), updateSearchImmediately()"
+                />
+                <ProjectPageModelsCardViewNew
+                  v-if="gridOrList === GridListToggleValue.Grid"
+                  :search="debouncedSearch"
+                  :project="project"
+                  disable-pagination
+                  :type="'model'"
+                  :empty-description="'暂无模型文件，待上传'"
+                  @update:loading="queryLoading = $event"
+                  @clear-search=";(search = ''), updateSearchImmediately()"
+                  @model-clicked="handleCardBox"
+                >
+                  <template #default>
+                    <ProjectPageModelsViewTitle
+                      :title="'模型文件'"
+                      :icon="'icon-moxingchakan'"
+                      :type="'model'"
+                    >
+                      <template #addModel>
+                        <ElButton
+                          v-if="canContribute"
+                          text
+                          type="primary"
+                          :icon="Plus"
+                          @click="showNewDialog = true"
+                        >
+                          新增模型
+                        </ElButton>
+                      </template>
+                    </ProjectPageModelsViewTitle>
+                  </template>
+                </ProjectPageModelsCardViewNew>
+              </template>
+            </ProjectPageLatestItemsNew>
+            <ElDivider border-style="dashed" />
+            <ProjectPageLatestItemsNew hide-heading-bottom-margin :hide-filters="true">
+              <template #default>
+                <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
+                <ProjectPageDrawListView
+                  v-if="gridOrList === GridListToggleValue.List"
+                  :search="debouncedSearch"
+                  :project="[]"
+                  disable-pagination
+                  :empty-description="'暂无图纸文件，待上传'"
+                  @update:loading="queryLoading = $event"
+                  @clear-search=";(search = ''), updateSearchImmediately()"
+                />
+                <ProjectPageDrawCardView
+                  v-if="gridOrList === GridListToggleValue.Grid"
+                  :search="debouncedSearch"
+                  :project="drawing"
+                  disable-pagination
+                  :empty-description="'暂无图纸文件，待上传'"
+                  :type="'drawing'"
+                  @update:loading="queryLoading = $event"
+                  @clear-search=";(search = ''), updateSearchImmediately()"
+                >
+                  <template #default>
+                    <ProjectPageModelsViewTitle
+                      :title="'图纸文件'"
+                      :icon="'icon-tuzhiziliao'"
+                      :type="'drawing'"
+                    />
+                  </template>
+                </ProjectPageDrawCardView>
+              </template>
+            </ProjectPageLatestItemsNew>
+            <ElDivider border-style="dashed" />
+            <ProjectPageLatestItemsNew hide-heading-bottom-margin :hide-filters="true">
+              <template #default>
+                <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
+                <ProjectPageFilesListView
+                  v-if="gridOrList === GridListToggleValue.List"
+                  :search="debouncedSearch"
+                  :project="[]"
+                  disable-pagination
+                  :empty-description="'暂无文档文件，待上传'"
+                  @update:loading="queryLoading = $event"
+                  @clear-search=";(search = ''), updateSearchImmediately()"
+                />
+                <ProjectPageFilesCardView
+                  v-if="gridOrList === GridListToggleValue.Grid"
+                  :search="debouncedSearch"
+                  :project="files"
+                  disable-pagination
+                  :empty-description="'暂无文档文件，待上传'"
+                  :type="'document'"
+                  @update:loading="queryLoading = $event"
+                  @clear-search=";(search = ''), updateSearchImmediately()"
+                >
+                  <template #default>
+                    <ProjectPageModelsViewTitle
+                      :title="'文档文件'"
+                      :icon="'icon-documentation-files'"
+                      :type="'document'"
+                    />
+                  </template>
+                </ProjectPageFilesCardView>
+              </template>
+            </ProjectPageLatestItemsNew>
+          </ElScrollbar>
+        </div>
+        <Transition name="fade">
+          <ProjectPageModelsCardBox
+            v-if="isShowBox"
+            :model="boxParams.model"
+            :project="boxParams.project"
+            @close="closeBox"
+          />
+        </Transition>
+      </div>
+      <!-- <ProjectPageLatestItemsComments :gridOrList="gridOrList" :project="project" class="mt-8" /> -->
+      <ProjectPageModelsRelationDialog
+        v-model:relationVisible="showRelationDialog"
+        :project="project"
+        :model="models"
+        :file="allFiles"
+      />
+      <ProjectPageModelsNewDialog
+        v-model:open="showNewDialog"
+        :project-id="projectId"
+      />
+      <DacpFileUploadList
+        v-if="showFileList"
+        ref="uploadList"
+        v-model:listVisible="showFileList"
+      />
     </div>
-  </ClientOnly>
+  </div>
 </template>
 <script setup lang="ts">
 import { useQuery, useQueryLoading } from '@vue/apollo-composable'
@@ -545,10 +537,10 @@ watch(queryLoading, (newVal) => (showLoadingBar.value = newVal))
 onBeforeMount(async () => {
   await userStore.handleGetUserPermission()
 })
-onMounted(async () => {
+onMounted(() => {
   active.value = 1
   uploadList.value && uploadList.value.changeStatus('success', fileList)
-  await init()
+  init()
   ;($eventBus as any).on('dacp-update', () => {
     init()
   })
@@ -566,10 +558,12 @@ onMounted(async () => {
     opacity: 0;
     width: 0;
   }
+
   :deep() {
     .el-divider--horizontal {
       margin-bottom: 0px;
     }
+
     .el-scrollbar__wrap {
       padding: 10px 0;
     }

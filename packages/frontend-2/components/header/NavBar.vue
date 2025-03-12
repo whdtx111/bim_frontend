@@ -63,12 +63,6 @@ const tourState = useTourStageState()
 // const active = ref(3)
 const active = useNavActive()
 
-const topNavigationFilter = computed(() => {
-  return topNavigation.filter((item: any) =>
-    userStore.hasPermission(item.permissionCodes)
-  )
-})
-
 if (isMobileDevice()) {
   tourState.value.isMobileDevice = true
   tourState.value.isStructure = false

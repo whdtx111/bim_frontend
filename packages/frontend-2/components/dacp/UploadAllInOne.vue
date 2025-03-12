@@ -8,7 +8,7 @@
     :auto-upload="false"
     accept=".rvt, .ifc, .obj, .stl, .dwg, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx"
   >
-    <ElButton type="primary" size="default">
+    <ElButton type="primary" size="default" v-permission="['projectSpace:2']">
       <i class="iconfont icon-share-01"></i>
       <span class="pl-1">上传文件</span>
     </ElButton>
