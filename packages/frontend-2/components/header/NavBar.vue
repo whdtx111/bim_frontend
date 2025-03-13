@@ -28,9 +28,11 @@
         </div>
         <div>
           <div class="flex items-center">
-            <div v-if="isMobileDevice()" class="text-white mr-3">
-              <ElIcon @click="toggle"><FullScreen /></ElIcon>
-            </div>
+            <ClientOnly>
+              <div v-if="isMobileDevice()" class="text-white mr-3">
+                <ElIcon @click="toggle"><FullScreen /></ElIcon>
+              </div>
+            </ClientOnly>
             <div class="hidden sm:flex">
               <PortalTarget name="secondary-actions"></PortalTarget>
               <PortalTarget name="primary-actions"></PortalTarget>

@@ -69,7 +69,7 @@
           </svg>
           <span class="pl-1">{{ scope.node.label }}</span>
         </div>
-        <div class="extra" v-permission="['dataTemplate:2']">
+        <div class="extra" v-if="userStore.hasPermission(['dataTemplate:2'])">
           <el-icon @click.stop="(e) => handleExtraClick(scope, e)">
             <MoreFilled />
           </el-icon>
@@ -85,7 +85,7 @@
           size="default"
           icon="CirclePlus"
           @click="handleAction.addRoot"
-          v-permission="['dataTemplate:2']"
+          v-if="userStore.hasPermission(['dataTemplate:2'])"
         >
           创建根节点
         </el-button>

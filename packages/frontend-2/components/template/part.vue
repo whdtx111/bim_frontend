@@ -3,7 +3,7 @@
     <div class="part-top">
       <div class="w-full flex flex-row justify-between items-center p-3">
         <span class="card-title">{{ wbsContext.nameCn + '列表' }}</span>
-        <div v-permission="['dataTemplate:2']">
+        <div v-if="userStore.hasPermission(['dataTemplate:2'])">
           <span class="icon-text mr-3" @click="handlePart">
             <i class="iconfont icon-plus-circle align-middle icon"></i>
             <span class="text">新增</span>
@@ -36,7 +36,7 @@
     <div class="h-[420px] part-bottom">
       <div class="w-full p-3 flex flex-row justify-between items-center">
         <span class="card-title">{{ wbsContext.nameCn + '属性' }}</span>
-        <div v-permission="['dataTemplate:2']">
+        <div v-if="userStore.hasPermission(['dataTemplate:2'])">
           <span class="icon-text mr-3" @click="handlePropShow({})">
             <i class="iconfont icon-plus-circle align-middle icon"></i>
             <span class="text">新增</span>
@@ -84,10 +84,12 @@ import { useAppStore } from '~~/lib/core/helpers/pinia'
 import { findNodeAll } from '~~/lib/core/helpers/tree'
 import { isEmpty } from 'lodash-es'
 import { emit } from '~/lib/common/helpers/emitter'
+import { useUserStore } from '~/store/user'
 
 const emits = defineEmits(['part-show', 'flush-wbsTree'])
 
 const { $eventBus } = useNuxtApp() as any
+const userStore = useUserStore()
 const store = useAppStore()
 const route = useRoute()
 

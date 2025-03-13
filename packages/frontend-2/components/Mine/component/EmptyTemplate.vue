@@ -11,7 +11,7 @@
           type="primary"
           class="!p-0"
           :disabled="!isCreate"
-          v-permission="['dataTemplate:2']"
+          v-if="userStore.hasPermission(['dataTemplate:2'])"
           @click="handleTemplateCreate"
         >
           创建模板
@@ -24,7 +24,9 @@
 <script lang="ts" setup>
 import { emit, MessageType } from '~/lib/common/helpers/emitter'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
+import { useUserStore } from '~/store/user'
 
+const userStore = useUserStore()
 const appStore = useAppStore()
 
 const isCreate = computed(() => appStore.templateSelect?.type !== 'template')

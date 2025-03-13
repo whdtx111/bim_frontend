@@ -9,6 +9,7 @@ export const useUserStore: any = defineStore('user', {
       userInfo: {},
       token: '',
       refreshToken: '',
+      platformAdminEmailAllowList: ['admin@smarklinks.com'],
       permissionList: [
         {
           label: '项目空间',
@@ -72,7 +73,11 @@ export const useUserStore: any = defineStore('user', {
       }
     ]
   },
-  getters: {},
+  getters: {
+    hasAllowVisitPlatform(state) {
+      return state.platformAdminEmailAllowList.includes(state.userInfo?.email)
+    }
+  },
   actions: {
     hasPermission(permissionCodes: any) {
       if (

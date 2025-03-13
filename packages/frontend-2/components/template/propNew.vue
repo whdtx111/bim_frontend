@@ -29,7 +29,7 @@
           class="page-exchange-btn w-[120px]"
           :disabled="store.templateSelect.type !== 'template'"
           @click="handlePropDialogShow"
-          v-permission="['dataTemplate:2']"
+          v-if="userStore.hasPermission(['dataTemplate:2'])"
         >
           编辑
         </ElButton>
@@ -42,7 +42,7 @@
           class="page-exchange-btn w-[120px]"
           :disabled="store.templateSelect.type !== 'template'"
           @click="handleMetaDialogShow"
-          v-permission="['dataTemplate:2']"
+          v-if="userStore.hasPermission(['dataTemplate:2'])"
         >
           编辑
         </ElButton>
@@ -55,7 +55,7 @@
           class="page-exchange-btn w-[120px]"
           :disabled="isStructureRelatedBtnDisabled"
           @click="handleProjectDialogShow"
-          v-permission="['dataTemplate:2']"
+          v-if="userStore.hasPermission(['dataTemplate:2'])"
         >
           编辑
         </ElButton>
@@ -72,6 +72,8 @@
 <script setup lang="ts">
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
+import { useUserStore } from '~/store/user'
+const userStore = useUserStore()
 const store: any = useAppStore()
 const { $eventBus } = useNuxtApp()
 

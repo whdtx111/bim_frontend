@@ -84,7 +84,7 @@ export default defineNuxtConfig({
   },
   plugins: [
     { src: './plugins/colorpicker.ts', mode: 'client' },
-    { src: './plugins/permission.ts', mode: 'client' }
+    { src: './plugins/permission.ts', mode: 'all' }
   ],
   vite: {
     css: {

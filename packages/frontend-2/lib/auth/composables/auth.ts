@@ -103,8 +103,7 @@ export const useAuthManager = () => {
 
     // redirect home & wipe access code from querystring
     if (!options?.skipRedirect) {
-      const adminEmailList: any = ['admin@smarklinks.com']
-      if (adminEmailList.includes(userStore.userInfo.email)) {
+      if (userStore.hasAllowVisitPlatform) {
         await goToPlatform({ query: {} })
       } else {
         await goHome({ query: {} })

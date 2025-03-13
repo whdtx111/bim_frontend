@@ -49,12 +49,8 @@
             @update:model-value="updateDebouncedSearch"
           ></FormTextInput>
 
-          <ClientOnly>
-            <ElButton
-              size="default"
-              @click="showRelationDialog = true"
-              v-permission="['projectSpace:2']"
-            >
+          <ClientOnly v-if="userStore.hasPermission(['projectSpace:2'])">
+            <ElButton size="default" @click="showRelationDialog = true">
               <span class="iconfont icon-link pr-1"></span>
               批量关联文件
             </ElButton>

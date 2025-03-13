@@ -72,36 +72,49 @@
       </section>
       <section class="user-list" v-loading="loading">
         <ElScrollbar>
-          <div
-            class="user-list-item"
-            v-for="userListItem in form.userList"
-            :key="userListItem.id"
-            v-if="form.userList?.length"
-          >
-            <div class="user">
-              <ElAvatar :src="userListItem.avatar" class="user-avatar"></ElAvatar>
-              <div class="user-info">
-                <span class="name">{{ userListItem.name }}</span>
-                <span class="email">{{ userListItem.email }}</span>
+          <template v-if="form.userList?.length">
+            <div
+              class="user-list-item"
+              v-for="userListItem in form.userList"
+              :key="userListItem.id"
+            >
+              <div class="user">
+                <ElAvatar :src="userListItem.avatar" class="user-avatar"></ElAvatar>
+                <div class="user-info">
+                  <span class="name">{{ userListItem.name }}</span>
+                  <span class="email">{{ userListItem.email }}</span>
+                </div>
+              </div>
+              <div class="role">
+                <span v-if="handleIsOwner(userListItem.id)">
+                  <ElTag type="primary" size="default">拥有者</ElTag>
+                </span>
+                <ProjectPageTeamDialogNewRoleSelect
+                  v-else
+                  v-model:role="userListItem.roleId"
+                  :role-list="form.roleList"
+                  class="!w-[140px]"
+                  hide-remove
+                  @change="handleBindRoleByUserId(userListItem, false)"
+                  v-if="ifShow && form.roleList?.length"
+                  :disabled="userStore.hasPermission(['permissionMgt:1'])"
+                />
               </div>
             </div>
-            <div class="role">
-              <span v-if="handleIsOwner(userListItem.id)">
-                <ElTag type="primary" size="default">拥有者</ElTag>
-              </span>
-              <ProjectPageTeamDialogNewRoleSelect
-                v-else
-                v-model:role="userListItem.roleId"
-                :role-list="form.roleList"
-                class="!w-[140px]"
-                hide-remove
-                @change="handleBindRoleByUserId(userListItem, false)"
-                v-if="ifHandle && form.roleList?.length"
-              />
-            </div>
-          </div>
+          </template>
           <ElEmpty description="暂无人员列表" v-else></ElEmpty>
         </ElScrollbar>
+        <div class="del" v-if="isOwner">
+          <ElButton
+            type="danger"
+            link
+            icon="Delete"
+            size="default"
+            @click="handleDelProject"
+          >
+            删除项目
+          </ElButton>
+        </div>
       </section>
     </section>
     <section v-show="tabs.active === 'roleMgt'" class="h-full">
@@ -114,7 +127,7 @@
   </ElDialog>
 </template>
 
-<script lang="ts" setup>
+<script lang="tsx" setup>
 import {
   Project,
   ProjectInviteCreateInput,
@@ -137,6 +150,7 @@ import {
 import { useApolloClient } from '@vue/apollo-composable'
 import {
   useCancelProjectInvite,
+  useDeleteProject,
   useInviteUserToProject,
   useUpdateUserRole
 } from '~/lib/projects/composables/projectManagement'
@@ -145,6 +159,7 @@ import { isEmail } from '~/lib/common/helpers/validation'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '~/store/user'
 import { useAppStore } from '~/lib/core/helpers/pinia'
+import { useNavigateToHome } from '~/lib/common/helpers/route'
 const fetchService = new FetchService()
 
 const emits = defineEmits<{
@@ -165,6 +180,10 @@ const updateRole = useUpdateUserRole()
 const cancelInvite = useCancelProjectInvite()
 
 const createInvite = useInviteUserToProject()
+
+const deleteProject = useDeleteProject()
+
+const navigateHome = useNavigateToHome()
 
 const { collaboratorListItems, isOwner } = useTeamDialogInternals({
   props: toRefs(props)
@@ -210,11 +229,65 @@ const isOpen = computed({
 
 const loading = ref(false)
 
+watch(
+  () => isOpen.value,
+  (visible) => {
+    if (visible) {
+      handleGetUserList()
+      handleGetRoleList()
+    }
+  }
+)
+
 const handleIsOwner = (userId: string) => {
   const { role } = collaboratorListItems.value.find(
     (item: any) => item.user.id === userId
   )
   return role === Roles.Stream.Owner
+}
+
+const handleDelProject = () => {
+  ElMessageBox({
+    title: '提示',
+    message: () => {
+      return (
+        <>
+          <div class="flex items-center">
+            <div class="flex">
+              <span>是否确认删除</span>
+            </div>
+            <ElButton type="text" class="!px-1" size="default">
+              {props.project.name}
+            </ElButton>
+            <span>项目?</span>
+          </div>
+        </>
+      )
+    },
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    showCancelButton: true,
+    type: 'warning',
+    draggable: true,
+    buttonSize: 'default'
+  }).then(async () => {
+    if (!isOwner.value) return
+    await deleteProject(props.project.id, { goHome: false })
+    mp.track('Stream Action', { type: 'action', name: 'delete' })
+    const params = {
+      streamId: props.project.id
+    }
+    const { success, msg } = (await fetchService.bodyPost(
+      '/sp/role/deleteStreamRoles.do',
+      params
+    )) as any
+    if (success) {
+      await navigateHome()
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.error(msg)
+    }
+  })
 }
 
 const handleGetUserSearchList = async (str: string, cb: (arg: any) => void) => {
@@ -264,7 +337,7 @@ const handleGetUserList = async () => {
 const handleGetRoleList = async () => {
   const params = {
     modifyUser: unref(activeUser)?.name,
-    streamId: appStore.projectId
+    streamId: props.project.id
   }
   const { success, data } = (await fetchService.get(
     '/sp/role/getRoleList.do',
@@ -305,7 +378,7 @@ const handleBindRoleByUserId = async ({ id, roleId }, isInit: Boolean) => {
   const params = {
     userId: id,
     roleId,
-    streamId: appStore.projectId
+    streamId: props.project.id
   }
   const { success, data } = (await fetchService.post(
     '/sp/role/updateRole.do',
@@ -392,7 +465,7 @@ onMounted(() => {
   }
   .person-mgt {
     margin-top: 8px;
-    height: calc(100% - 39px - 8px);
+    height: calc(100% - 39px - 8px - 50px);
     .user-list {
       padding: 8px 16px;
       height: calc(100% - 40px);
@@ -400,12 +473,6 @@ onMounted(() => {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        transition: all 0.3s;
-        &:hover {
-          background-color: var(--el-fill-color-light);
-          padding: 8px 16px;
-          border-right: var(--el-border-radius-base);
-        }
         .user {
           display: flex;
           align-items: center;
@@ -432,6 +499,16 @@ onMounted(() => {
         :deep .role {
         }
         margin-bottom: 8px;
+      }
+      .del {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 50px;
+        left: 0;
+        background: #fff;
+        padding-left: 16px;
+        display: flex;
       }
     }
   }

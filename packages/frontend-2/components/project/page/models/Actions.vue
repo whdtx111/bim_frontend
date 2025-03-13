@@ -11,7 +11,7 @@
         size="sm"
         text
         @click="onButtonClick"
-        v-permission="['projectSpace:2']"
+        v-if="userStore.hasPermission(['projectSpace:2'])"
       >
         <EllipsisVerticalIcon class="w-4 h-4" />
       </FormButton>
@@ -38,6 +38,7 @@ import { useCopyModelLink } from '~~/lib/projects/composables/modelManagement'
 import { EllipsisVerticalIcon } from '@heroicons/vue/24/solid'
 import { graphql } from '~~/lib/common/generated/gql'
 import { useMixpanel } from '~~/lib/core/composables/mp'
+import { useUserStore } from '~/store/user'
 
 graphql(`
   fragment ProjectPageModelsActions on Model {
@@ -66,6 +67,7 @@ const props = defineProps<{
   canEdit?: boolean
 }>()
 
+const userStore = useUserStore()
 const copyModelLink = useCopyModelLink()
 
 const showActionsMenu = ref(false)

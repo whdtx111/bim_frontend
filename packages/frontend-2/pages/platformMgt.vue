@@ -30,9 +30,20 @@
 </template>
 <script setup lang="ts">
 import { ElMenu, ElMenuItem } from 'element-plus'
+import { useUserStore } from '~/store/user'
 
 definePageMeta({
-  layout: 'platform'
+  layout: 'platform',
+  middleware(to, from) {
+    if (process.server) {
+      return
+    }
+    const userStore = useUserStore()
+    if (!userStore.hasAllowVisitPlatform) {
+      return navigateTo('/401')
+    }
+    return undefined
+  }
 })
 const route = useRoute()
 const activeIndex = ref<string>('')

@@ -1,6 +1,6 @@
 <template>
-  <div class="min-h-full">
-    <main class="layout-container">
+  <div class="h-full">
+    <main class="h-full">
       <slot />
     </main>
   </div>

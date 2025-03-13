@@ -265,10 +265,24 @@ const anythingToUpdate = computed(() => {
 
 const resetTitle = () => (titleState.value = props.project.name || '')
 const resetDescription = () => {
-  descriptionState.value = props.project.description
-    ? JSON.parse(props.project.description)
-    : cloneDeep(propertyInfo)
+  descriptionState.value =
+    props.project.description && isJSON(props.project.description)
+      ? JSON.parse(props.project.description)
+      : cloneDeep(propertyInfo)
 }
+
+const isJSON = (str: any) => {
+  if (typeof str !== 'string') {
+    return false
+  }
+  try {
+    JSON.parse(str)
+    return true
+  } catch (e) {
+    return false
+  }
+}
+
 const resetInputs = () => {
   resetTitle()
   resetDescription()

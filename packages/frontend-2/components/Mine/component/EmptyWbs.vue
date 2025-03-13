@@ -6,7 +6,7 @@
     <template #description>
       <div>
         <p>还没有数据</p>
-        <div class="mt-4" v-permission="['dataTemplate:2']">
+        <div class="mt-4" v-if="userStore.hasPermission(['dataTemplate:2'])">
           <ElButton size="default" @click="handleRelationProp">关联属性</ElButton>
           <ElButton type="primary" size="default" @click="handleRelationWbs">
             关联构件
@@ -22,12 +22,13 @@
 </template>
 
 <script lang="ts" setup>
-import { ElSkeleton, ElSkeletonItem } from 'element-plus'
 import { emit, MessageType } from '~/lib/common/helpers/emitter'
+import { useUserStore } from '~/store/user'
 
 const projectDialogRef = ref()
 const showProjectDialog = ref<boolean>(false)
 
+const userStore = useUserStore()
 const modelTable = useModelTableData().value
 
 const handleRelationProp = () => {

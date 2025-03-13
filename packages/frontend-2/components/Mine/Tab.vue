@@ -24,7 +24,7 @@
           'disabled-icon': !isCreate
         }"
         @click="handleTemplateDialog"
-        v-permission="['dataTemplate:2']"
+        v-if="userStore.hasPermission(['dataTemplate:2'])"
       >
         <i class="iconfont icon-jiahao"></i>
         新建
@@ -42,6 +42,9 @@
 <script setup lang="ts">
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { useAppStore } from '~~/lib/core/helpers/pinia'
+import { useUserStore } from '~/store/user'
+
+const userStore = useUserStore()
 const store = useAppStore()
 
 const isCreate = computed(() => store.templateSelect?.type !== 'template')
