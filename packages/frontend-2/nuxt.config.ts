@@ -235,6 +235,7 @@ export default defineNuxtConfig({
       // optionally disable minification for debugging
       // minify: false
       minify: 'terser',
+      sourcemap: true, // 确保开启
       terserOptions: {
         compress: {
           drop_console: true

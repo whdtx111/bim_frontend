@@ -467,7 +467,7 @@ onMounted(() => {
     margin-top: 8px;
     height: calc(100% - 39px - 8px - 50px);
     .user-list {
-      padding: 8px 16px;
+      padding: 8px 16px 0 16px;
       height: calc(100% - 40px);
       &-item {
         display: flex;

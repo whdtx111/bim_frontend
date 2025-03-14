@@ -1,4 +1,5 @@
 import md5 from '~~/lib/common/helpers/md5'
+import { useUserStore } from '~/store/user'
 
 function urlHasPrefix(url: string) {
   return url.includes('http://') || url.includes('https://')
@@ -9,13 +10,17 @@ function getHeaders() {
   const appSecret = 'smartlink_secret'
   const timestamp = Date.now().toString()
   const nonce = (Math.floor(Math.random() * 900) + 100).toString()
+  const userStore = useUserStore()
+  const Authorization = `Bearer ${userStore.token}`
   let sign = `${appId}${appSecret}${timestamp}${nonce}`
+
   sign = md5(sign)
   return {
     appId,
     timestamp,
     nonce,
-    sign
+    sign,
+    Authorization
   }
 }
 
