@@ -1,11 +1,12 @@
 <template>
   <ElSelect
+    v-bind="$attrs"
     v-model="getRole"
     class="w-full no-border-select"
-    :suffix-icon="CaretBottom"
+    :suffix-icon="disabled ? null : CaretBottom"
     fit-input-width
     :show-arrow="false"
-    v-bind="$attrs"
+    :disabled="disabled"
   >
     <ElOption
       v-for="{ name, label } in roleList"
@@ -29,7 +30,8 @@ const props = defineProps({
   roleList: {
     type: Array
   },
-  hideRemove: Boolean
+  hideRemove: Boolean,
+  disabled: Boolean
 })
 
 const items = ref(
@@ -59,6 +61,7 @@ const getRole = computed({
   :deep .el-select__wrapper.is-hovering {
     box-shadow: none !important;
     /*padding: 0;*/
+    background-color: transparent !important;
   }
   :deep .el-select__selected-item.el-select__placeholder {
     text-align: right;
