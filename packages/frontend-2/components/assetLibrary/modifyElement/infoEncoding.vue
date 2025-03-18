@@ -197,7 +197,7 @@ const handleCreateTagSuccess = (tagName: string) => {
 const handleGetProjects = async () => {
   const params = {
     userId: activeUser.value.id,
-    roles: 'stream:owner'
+    roles: 'stream:owner,stream:contributor'
   }
   const { code, data } = (await fetchService.get('/bff/psql/userStream', params)) as any
   if (code === 200) {

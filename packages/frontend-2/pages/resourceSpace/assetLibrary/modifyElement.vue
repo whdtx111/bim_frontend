@@ -392,7 +392,7 @@ onMounted(() => {
             width: 94%;
 
             .el-step__line {
-              left: 128px !important;
+              left: 100px !important;
               width: initial;
               right: 0;
             }
@@ -404,7 +404,7 @@ onMounted(() => {
             width: 94%;
 
             .el-step__line {
-              left: 102px !important;
+              left: 124px !important;
               width: initial;
               right: 0;
             }
