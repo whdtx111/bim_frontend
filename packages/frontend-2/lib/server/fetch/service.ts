@@ -11,7 +11,7 @@ function getHeaders() {
   const timestamp = Date.now().toString()
   const nonce = (Math.floor(Math.random() * 900) + 100).toString()
   const userStore = useUserStore()
-  const Authorization = `Bearer ${userStore.token}`
+  const Authorization = `${userStore.token}`
   let sign = `${appId}${appSecret}${timestamp}${nonce}`
 
   sign = md5(sign)
