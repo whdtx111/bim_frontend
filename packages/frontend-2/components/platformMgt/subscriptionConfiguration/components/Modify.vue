@@ -3,7 +3,7 @@
     v-model="dialog.visible"
     title="创建配置"
     class="dialog"
-    width="800"
+    width="700"
     destroy-on-close
     align-center
     :close-on-click-modal="false"
@@ -234,10 +234,16 @@ const handleClose = () => {
     visible: false
   }
 }
-const handleOpen = () => {
+const handleOpen = (row) => {
   dialog.value = {
     ...unref(dialog),
     visible: true
+  }
+  if (row) {
+    form.value = {
+      ...unref(form),
+      ...row
+    }
   }
 }
 

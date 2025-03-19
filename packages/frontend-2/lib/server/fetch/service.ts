@@ -69,11 +69,11 @@ export class FetchService {
         throw new Error(`HTTP error! status: ${response.status}`)
       }
 
-      // 检查内容类型
+      /*// 检查内容类型
       const contentType = response.headers.get('content-type')
       if (!contentType || !contentType.includes('application/json')) {
         throw new Error(`Expected JSON response but got ${contentType}`)
-      }
+      }*/
 
       const data: T = await response.json()
       return data

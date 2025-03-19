@@ -2,8 +2,6 @@
   <PlatformMgtSubscriptionConfiguration />
 </template>
 
-<script lang="ts" setup>
-import { defineComponent } from 'vue'
-</script>
+<script lang="ts" setup></script>
 
 <style scoped lang="scss"></style>

@@ -1,0 +1,205 @@
+<template>
+  <ElDialog
+    v-model="dialog.visible"
+    title="创建用户订阅"
+    class="dialog"
+    width="400"
+    destroy-on-close
+    align-center
+    :close-on-click-modal="false"
+    draggable
+    @closed="handleClose"
+    append-to-body
+  >
+    <ElForm
+      ref="formRef"
+      :model="form"
+      :rules="rules"
+      size="default"
+      label-position="top"
+    >
+      <ElFormItem label="选择用户" prop="userSearch">
+        <ElAutocomplete
+          v-model="form.userSearch"
+          placeholder="搜索用户名或电子邮件"
+          class="flex-1 input-select"
+          clearable
+          value-key="name"
+          :trigger-on-focus="false"
+          :fetch-suggestions="handleGetUserSearchList"
+          @select="handleSelectUser"
+          @clear="handleClearUser"
+        >
+          <template #prefix>
+            <Transition>
+              <ElImage
+                :src="form.userSelect?.avatar"
+                size="4"
+                v-if="form.userSelect?.avatar"
+                class="!w-[20px] !h-[20px] text-xs rounded-full"
+              ></ElImage>
+              <ElAvatar
+                :icon="UserFilled"
+                size="4"
+                class="!w-[20px] !h-[20px] !text-xs"
+                v-else
+              ></ElAvatar>
+            </Transition>
+          </template>
+          <template #default="{ item }">
+            <div class="flex items-center gap-2">
+              <ElAvatar :src="item.avatar" size="small"></ElAvatar>
+              <div>
+                {{ item.name }}
+              </div>
+            </div>
+          </template>
+        </ElAutocomplete>
+      </ElFormItem>
+      <ElFormItem label="选择订阅套餐" prop="projectName">
+        <ElSelect v-model="form.projectName" placeholder="请选择" clearable>
+          <ElOption
+            v-for="{ value, label } in select.projectName"
+            :key="value"
+            :label="label"
+            :value="value"
+          />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="选择订阅生效时间" prop="email">
+        <ElDatePicker
+          v-model="form.createTime"
+          type="datetime"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          class="!w-full"
+        ></ElDatePicker>
+      </ElFormItem>
+    </ElForm>
+    <template #footer>
+      <div class="dialog-footer">
+        <ElButton size="default" @click="handleClose">取消</ElButton>
+        <ElButton
+          size="default"
+          type="primary"
+          @click="handleConfirm"
+          :loading="dialog.loading"
+        >
+          确定
+        </ElButton>
+      </div>
+    </template>
+  </ElDialog>
+</template>
+
+<script lang="ts" setup>
+import { FetchService } from '~/lib/server/fetch/service'
+import { ElOption, ElSelect } from 'element-plus'
+import { UserFilled } from '@element-plus/icons-vue'
+
+const fetchService = new FetchService()
+const emits = defineEmits(['success'])
+
+const formRef = ref()
+
+const form = ref({
+  userSearch: '',
+  userSearchList: [],
+  userSelect: {},
+  createTime: ''
+})
+const rules = ref({
+  userSearch: [{ required: true, message: '必填', trigger: 'change' }],
+  projectName: [{ required: true, message: '必填', trigger: 'change' }],
+  createTime: [{ required: true, message: '必填', trigger: 'change' }]
+})
+
+const select = ref({
+  projectName: []
+})
+
+const dialog = ref({
+  visible: false,
+  loading: false
+})
+
+const handleClose = () => {
+  formRef.value.resetFields()
+  dialog.value = {
+    ...unref(dialog),
+    visible: false
+  }
+}
+const handleOpen = () => {
+  dialog.value = {
+    ...unref(dialog),
+    visible: true
+  }
+}
+
+const handleConfirm = async () => {
+  await formRef.value.validate()
+  try {
+    dialog.value = {
+      ...unref(dialog),
+      loading: true
+    }
+    const params = {
+      ...unref(form)
+    }
+    const { success, data } = (await fetchService.post(
+      '/sp/role/addSLRole.do',
+      params
+    )) as any
+    if (success) {
+      ElMessage.success('新增成功')
+      emits('success', data)
+      handleClose()
+    }
+  } finally {
+    dialog.value = {
+      ...unref(dialog),
+      loading: false
+    }
+  }
+}
+
+const handleSelectUser = (userSelect: Record<string, any>) => {
+  form.value = {
+    ...unref(form),
+    userSelect
+  }
+}
+
+const handleClearUser = () => {
+  form.value = {
+    ...unref(form),
+    userSelect: {}
+  }
+}
+
+const handleGetUserSearchList = async (str: string, cb: (arg: any) => void) => {
+  try {
+    const params = {
+      str
+    }
+    const { success, data } = (await fetchService.get(
+      '/sp/user/userByPhoneNameEmail',
+      params
+    )) as any
+    if (success) {
+      form.value = {
+        ...unref(form),
+        userSearchList: data ?? []
+      }
+      cb(data ?? [])
+    }
+  } finally {
+  }
+}
+
+defineExpose({
+  handleOpen
+})
+</script>
+
+<style scoped lang="scss"></style>

@@ -1,5 +1,5 @@
 <template>
-  <PlatformMgtUserMgt />
+  <PlatformMgtUserMgt v-if="false" />
 </template>
 
 <script lang="ts" setup></script>

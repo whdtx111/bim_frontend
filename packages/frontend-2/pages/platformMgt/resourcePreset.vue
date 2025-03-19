@@ -1,5 +1,5 @@
 <template>
-  <PlatformMgtResourcePreset />
+  <PlatformMgtResourcePreset v-if="false" />
 </template>
 
 <script lang="ts">
