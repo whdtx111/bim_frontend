@@ -10,7 +10,12 @@
           <ElDivider direction="vertical"></ElDivider>
 
           <ElFormItem label="状态">
-            <ElSelect v-model="form.status" placeholder="请选择" clearable>
+            <ElSelect
+              v-model="form.status"
+              placeholder="请选择"
+              clearable
+              @change="handleGetTableData"
+            >
               <ElOption
                 v-for="{ value, label } in select.status"
                 :key="value"
@@ -28,6 +33,7 @@
               start-placeholder="开始时间"
               end-placeholder="结束时间"
               value-format="YYYY-MM-DD HH:mm:ss"
+              @change="handleGetTableData"
             ></ElDatePicker>
           </ElFormItem>
         </ElForm>
@@ -42,26 +48,32 @@
       <ElAutoResizer>
         <template #default="{ height, width }">
           <ElTable
-            :data="table.data"
             ref="tableRef"
-            :height="height"
             v-loading="table.loading"
+            :data="table.data"
+            :height="height"
             show-overflow-tooltip
           >
             <template #empty>
               <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
             </template>
-            <ElTableColumn label="套餐名称" prop="projectName" width="180">
+            <ElTableColumn label="套餐名称" prop="name" width="180">
               <template #default="{ row }">
                 <div class="flex items-center gap-1">
-                  <ElText type="primary">{{ row.projectName }}</ElText>
+                  <ElText
+                    type="primary"
+                    class="cursor-pointer"
+                    @click="handleView(row)"
+                  >
+                    {{ row.name }}
+                  </ElText>
                 </div>
               </template>
             </ElTableColumn>
             <ElTableColumn label="状态" prop="status" width="120">
               <template #default="{ row }">
-                <ElTag type="success" v-if="row.status?.toString() === '1'">上线</ElTag>
-                <ElTag type="danger" v-else>下线</ElTag>
+                <ElTag v-if="row.status?.toString() === '1'" type="success">上线</ElTag>
+                <ElTag v-else type="danger">下线</ElTag>
               </template>
             </ElTableColumn>
             <ElTableColumn label="项目数量" prop="projectNum" width="120">
@@ -72,18 +84,19 @@
             </ElTableColumn>
             <ElTableColumn label="人员数量" prop="projectPersonNum" width="120">
               <template #default="{ row }">
-                <span v-if="Number(row.projectPersonNum) >= 999">♾️无限</span>
-                <span v-else>{{ row.projectPersonNum }}</span>
+                <span v-if="Number(row.userNum) >= 999">♾️无限</span>
+                <span v-else>{{ row.userNum }}</span>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="存储空间" prop="storeSpaceNum" width="120">
+            <ElTableColumn label="存储空间" prop="storage" width="120">
               <template #default="{ row }">
-                <span>{{ row.storeSpaceNum + row.storeSpaceUnit }}</span>
+                <span v-if="Number(row.storage) >= 999">♾️无限</span>
+                <span v-else>{{ row.storage + row.storageUnit }}</span>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="使用期限" prop="serviceLife" width="120">
+            <ElTableColumn label="使用期限" prop="duration" width="120">
               <template #default="{ row }">
-                <span>{{ handleMonthFormat(row.serviceLife) }}</span>
+                <span>{{ handleMonthFormat(row.duration) }}</span>
               </template>
             </ElTableColumn>
             <ElTableColumn label="价格" prop="price" width="120"></ElTableColumn>
@@ -112,25 +125,25 @@
                 <ElButton
                   type="primary"
                   link
-                  @click="handleEdit(row)"
                   :disabled="row.status?.toString() === '1'"
+                  @click="handleEdit(row)"
                 >
                   编辑
                 </ElButton>
                 <ElButton
+                  v-if="row.status?.toString() === '0'"
                   type="primary"
                   link
-                  @click="handleOffline(row)"
-                  v-if="row.status === '0'"
+                  @click="handleOnline(row)"
                 >
                   上线
                 </ElButton>
                 <ElPopconfirm
+                  v-else
                   placement="left"
                   width="220"
                   title="确定下线此订阅配置吗？下线后前台用户不可见"
                   @confirm="handleOffline(row)"
-                  v-else
                 >
                   <template #reference>
                     <ElButton type="danger" link>下线</ElButton>
@@ -147,7 +160,6 @@
                     <ElButton
                       type="danger"
                       link
-                      @click="handleDelete(row)"
                       :disabled="row.status?.toString() === '1'"
                     >
                       删除
@@ -162,14 +174,18 @@
     </section>
     <section class="table-footer">
       <PlatformMgtComponentsPagination
+        ref="paginationRef"
         :total="table.total"
         :table-data="table.data"
-        ref="paginationRef"
         @size-change="handleGetTableData"
         @current-change="handleGetTableData"
       />
     </section>
-    <PlatformMgtSubscriptionConfigurationComponentsModify ref="modifyRef" />
+    <PlatformMgtSubscriptionConfigurationComponentsModify
+      ref="modifyRef"
+      @success="handleSuccess"
+    />
+    <PlatformMgtSubscriptionConfigurationComponentsView ref="viewRef" />
   </div>
 </template>
 
@@ -181,8 +197,6 @@ import {
   ElDivider,
   ElEmpty,
   ElFormItem,
-  ElIcon,
-  ElInput,
   ElOption,
   ElSelect,
   ElTable,
@@ -193,58 +207,31 @@ import { FetchService } from '~/lib/server/fetch/service'
 const fetchService = new FetchService()
 
 const modifyRef = ref()
+const viewRef = ref()
+const paginationRef = ref()
 const form = ref({
   status: '',
   createTime: []
 })
 const select = ref({
   status: [
-    { label: '上线', value: '1' },
-    { label: '下线', value: '0' }
+    { label: '上线', value: 1 },
+    { label: '下线', value: 0 }
   ]
 })
 const table = ref({
-  data: [
-    {
-      projectName: '试用版',
-      status: '1',
-      projectNum: 999,
-      projectPersonNum: 2,
-      storeSpaceNum: 20,
-      storeSpaceUnit: 'G',
-      serviceLife: 3,
-      price: 0,
-      discount: 20,
-      createTime: '2025.01.01  12:24',
-      onlineTime: '2025.01.01  16:30',
-      offlineTime: null
-    },
-    {
-      projectName: '个人版',
-      status: '0',
-      projectNum: 2,
-      projectPersonNum: 999,
-      storeSpaceNum: 20,
-      storeSpaceUnit: 'T',
-      serviceLife: 30,
-      price: 0,
-      discount: null,
-      createTime: '2025.01.01  12:24',
-      onlineTime: '2025.01.01  16:30',
-      offlineTime: null
-    }
-  ],
+  data: [],
   total: 0,
   loading: false
 })
 
 const handleMonthFormat = (months: number) => {
   if (months < 0) return '无效输入'
-
+  if (months >= 999) return '♾️无限'
   const years = Math.floor(months / 12)
   const remainingMonths = months % 12
 
-  let result = []
+  const result = []
   if (years > 0) result.push(`${years}年`)
   if (remainingMonths > 0) result.push(`${remainingMonths}个月`)
 
@@ -254,29 +241,101 @@ const handleMonthFormat = (months: number) => {
 const handleCreate = () => {
   modifyRef.value.handleOpen()
 }
-const handleEdit = (row) => {
+const handleEdit = (row: any) => {
   modifyRef.value.handleOpen(row)
 }
-const handleOffline = (row) => {}
-const handleDelete = (row) => {}
+const handleView = (row: any) => {
+  viewRef.value.handleOpen({
+    ...row,
+    projectNum: Number(row.projectNum) >= 999 ? '♾️无限' : row.projectNum,
+    userNum: Number(row.userNum) >= 999 ? '♾️无限' : row.userNum,
+    // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
+    storage: Number(row.storage) >= 999 ? '♾️无限' : row.storage + row.storageUnit,
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    duration: handleMonthFormat(row.duration),
+    discount: row.discount ? row.discount + '%' : '-'
+  })
+}
+const handleOnline = async (row: any) => {
+  const params = {
+    id: row.id
+  }
+  const { success, msg } = (await fetchService.bodyPost(
+    '/sp/subscription/online.do',
+    params
+  )) as any
+  if (success) {
+    ElMessage.success('上线成功')
+    handleSuccess()
+  } else {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    ElMessage.error(msg)
+  }
+}
+const handleOffline = async (row: any) => {
+  const params = {
+    id: row.id
+  }
+  const { success, msg } = (await fetchService.bodyPost(
+    '/sp/subscription/offline.do',
+    params
+  )) as any
+  if (success) {
+    ElMessage.success('下线成功')
+    handleSuccess()
+  } else {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    ElMessage.error(msg)
+  }
+}
+const handleDelete = async (row: any) => {
+  const params = {
+    id: row.id
+  }
+  const { success, msg } = (await fetchService.bodyPost(
+    '/sp/subscription/deleteSubscriptionConfig.do',
+    params
+  )) as any
+  if (success) {
+    ElMessage.success('删除成功')
+    handleSuccess()
+  } else {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    ElMessage.error(msg)
+  }
+}
+
+const handleSuccess = () => {
+  handleGetTableData()
+}
 const handleGetTableData = async () => {
   try {
     table.value = {
       ...unref(table),
       loading: true
     }
+    const { status, createTime } = unref(form)
+    const [createTimeStart = '', createTimeEnd = ''] = createTime ?? []
+    const {
+      pagination: { currentPage, pageSize }
+    } = paginationRef.value
     const params = {
-      str: ''
+      status,
+      createTimeStart,
+      createTimeEnd,
+      currentPage,
+      pageSize
     }
     const { success, data } = (await fetchService.get(
-      '/sp/user/userByPhoneNameEmail',
+      '/sp/subscription/selectSubscriptionConfigList.do',
       params
     )) as any
     if (success) {
+      const { page, total } = data
       table.value = {
         ...unref(table),
-        data: data ?? [],
-        total: data?.length
+        data: page ?? [],
+        total
       }
     }
   } finally {
@@ -288,7 +347,7 @@ const handleGetTableData = async () => {
 }
 
 onMounted(() => {
-  //handleGetTableData()
+  handleGetTableData()
 })
 </script>
 

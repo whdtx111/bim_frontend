@@ -3,9 +3,9 @@
     <div class="menu-content">
       <ClientOnly>
         <ElMenu :default-active="activeIndex">
-          <el-menu-item
-            :index="menu.id"
+          <ElMenuItem
             v-for="menu in menus"
+            :index="menu.id"
             :disabled="!menu.enable"
             @click="changePath"
           >
@@ -17,11 +17,11 @@
                 <label>{{ menu.name }}</label>
               </div>
             </template>
-          </el-menu-item>
+          </ElMenuItem>
         </ElMenu>
       </ClientOnly>
     </div>
-    <div class="page-content" v-if="showContent">
+    <div v-if="showContent" class="page-content">
       <ClientOnly>
         <NuxtPage />
       </ClientOnly>

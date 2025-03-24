@@ -54,6 +54,10 @@ const pageRange = computed<PageRange>(() => {
     endIndex
   }
 })
+
+defineExpose({
+  pagination
+})
 </script>
 
 <style scoped lang="scss">

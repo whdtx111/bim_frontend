@@ -42,10 +42,10 @@
       <ElAutoResizer>
         <template #default="{ height, width }">
           <ElTable
-            :data="table.data"
             ref="tableRef"
-            :height="height"
             v-loading="table.loading"
+            :data="table.data"
+            :height="height"
             show-overflow-tooltip
           >
             <template #empty>
@@ -59,35 +59,31 @@
                 </div>
               </template>
             </ElTableColumn>
-            <ElTableColumn
-              label="订阅套餐"
-              prop="projectName"
-              width="180"
-            ></ElTableColumn>
+            <ElTableColumn label="订阅套餐" prop="configId" width="180"></ElTableColumn>
             <ElTableColumn label="状态" prop="status" width="120">
               <template #default="{ row }">
-                <ElTag type="success" v-if="row.status?.toString() === '1'">
+                <ElTag v-if="row.status?.toString() === '1'" type="success">
                   使用中
                 </ElTag>
-                <ElTag type="danger" v-else>已过期</ElTag>
+                <ElTag v-else type="danger">已过期</ElTag>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="项目数量" prop="projectNum" width="120">
+            <ElTableColumn label="项目数量" prop="usedProjectNum" width="120">
               <template #default="{ row }">
-                <span v-if="Number(row.projectNum) >= 999">♾️无限</span>
-                <span v-else>{{ row.projectNum }}</span>
+                <span v-if="Number(row.usedProjectNum) >= 999">♾️无限</span>
+                <span v-else>{{ row.usedProjectNum }}</span>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="人员数量" prop="projectPersonNum" width="120">
+            <ElTableColumn label="人员数量" prop="usedUserNum" width="120">
               <template #default="{ row }">
-                <span v-if="Number(row.projectPersonNum) >= 999">♾️无限</span>
-                <span v-else>{{ row.projectPersonNum }}</span>
+                <span v-if="Number(row.usedUserNum) >= 999">♾️无限</span>
+                <span v-else>{{ row.usedUserNum }}</span>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="存储空间" prop="storeSpaceNum" width="180">
+            <ElTableColumn label="存储空间" prop="usedStorage" width="180">
               <template #default="{ row }">
                 <span>
-                  <ElProgress :percentage="row.storeSpaceNum"></ElProgress>
+                  <ElProgress :percentage="row.usedStorage"></ElProgress>
                 </span>
               </template>
             </ElTableColumn>
@@ -113,14 +109,13 @@
                 <ElButton type="primary" link @click="handleRenewal(row)">
                   续期
                 </ElButton>
-                <ElButton type="primary" link @click="handleOffline(row)">
+                <ElButton type="primary" link @click="handleExpansion(row)">
                   扩容
                 </ElButton>
                 <ElPopconfirm
                   placement="left"
                   width="220"
                   title="确定要停用此订阅配置吗？停用后前台用户不可见"
-                  @confirm="handleOffline(row)"
                 >
                   <template #reference>
                     <ElButton type="danger" link>停用</ElButton>
@@ -134,14 +129,16 @@
     </section>
     <section class="table-footer">
       <PlatformMgtComponentsPagination
+        ref="paginationRef"
         :total="table.total"
         :table-data="table.data"
-        ref="paginationRef"
         @size-change="handleGetTableData"
         @current-change="handleGetTableData"
       />
     </section>
     <PlatformMgtSubscriptionMgtComponentsCreate ref="createRef" />
+    <PlatformMgtSubscriptionMgtComponentsRenewal ref="renewalRef" />
+    <PlatformMgtSubscriptionMgtComponentsExpansion ref="expansionRef" />
   </div>
 </template>
 
@@ -166,6 +163,8 @@ import { FetchService } from '~/lib/server/fetch/service'
 const fetchService = new FetchService()
 
 const createRef = ref()
+const renewalRef = ref()
+const expansionRef = ref()
 const form = ref({
   status: '',
   createTime: []
@@ -179,7 +178,9 @@ const select = ref({
 const table = ref({
   data: [
     {
-      projectName: '试用版',
+      avatar: '',
+      userName: '张三',
+      name: '试用版',
       status: '1',
       projectNum: 999,
       projectPersonNum: 2,
@@ -193,7 +194,9 @@ const table = ref({
       offlineTime: null
     },
     {
-      projectName: '个人版',
+      avatar: '',
+      userName: '李四',
+      name: '个人版',
       status: '0',
       projectNum: 2,
       projectPersonNum: 999,
@@ -217,7 +220,7 @@ const handleMonthFormat = (months: number) => {
   const years = Math.floor(months / 12)
   const remainingMonths = months % 12
 
-  let result = []
+  const result = []
   if (years > 0) result.push(`${years}年`)
   if (remainingMonths > 0) result.push(`${remainingMonths}个月`)
 
@@ -227,10 +230,12 @@ const handleMonthFormat = (months: number) => {
 const handleCreate = () => {
   createRef.value.handleOpen()
 }
-const handleRenewal = (row) => {
-  modifyRef.value.handleOpen(row)
+const handleRenewal = (row: any) => {
+  renewalRef.value.handleOpen(row)
 }
-const handleOffline = (row) => {}
+const handleExpansion = (row: any) => {
+  expansionRef.value.handleOpen(row)
+}
 const handleDelete = (row) => {}
 const handleGetTableData = async () => {
   try {

@@ -8,8 +8,8 @@
     align-center
     :close-on-click-modal="false"
     draggable
-    @closed="handleClose"
     append-to-body
+    @closed="handleClose"
   >
     <ElForm
       ref="formRef"
@@ -20,7 +20,7 @@
     >
       <ElFormItem label="选择用户" prop="userSearch">
         <ElAutocomplete
-          v-model="form.userSearch"
+          v-model="form.userId"
           placeholder="搜索用户名或电子邮件"
           class="flex-1 input-select"
           clearable
@@ -33,16 +33,16 @@
           <template #prefix>
             <Transition>
               <ElImage
+                v-if="form.userSelect?.avatar"
                 :src="form.userSelect?.avatar"
                 size="4"
-                v-if="form.userSelect?.avatar"
                 class="!w-[20px] !h-[20px] text-xs rounded-full"
               ></ElImage>
               <ElAvatar
+                v-else
                 :icon="UserFilled"
                 size="4"
                 class="!w-[20px] !h-[20px] !text-xs"
-                v-else
               ></ElAvatar>
             </Transition>
           </template>
@@ -56,13 +56,13 @@
           </template>
         </ElAutocomplete>
       </ElFormItem>
-      <ElFormItem label="选择订阅套餐" prop="projectName">
-        <ElSelect v-model="form.projectName" placeholder="请选择" clearable>
+      <ElFormItem label="选择订阅套餐" prop="configId">
+        <ElSelect v-model="form.configId" placeholder="请选择" clearable>
           <ElOption
-            v-for="{ value, label } in select.projectName"
-            :key="value"
-            :label="label"
-            :value="value"
+            v-for="{ id, name } in select.configSubscriptionList"
+            :key="id"
+            :label="name"
+            :value="id"
           />
         </ElSelect>
       </ElFormItem>
@@ -81,8 +81,8 @@
         <ElButton
           size="default"
           type="primary"
-          @click="handleConfirm"
           :loading="dialog.loading"
+          @click="handleConfirm"
         >
           确定
         </ElButton>
@@ -102,19 +102,20 @@ const emits = defineEmits(['success'])
 const formRef = ref()
 
 const form = ref({
-  userSearch: '',
+  userId: '',
   userSearchList: [],
   userSelect: {},
+  configId: '',
   createTime: ''
 })
 const rules = ref({
-  userSearch: [{ required: true, message: '必填', trigger: 'change' }],
-  projectName: [{ required: true, message: '必填', trigger: 'change' }],
+  userId: [{ required: true, message: '必填', trigger: 'change' }],
+  configId: [{ required: true, message: '必填', trigger: 'change' }],
   createTime: [{ required: true, message: '必填', trigger: 'change' }]
 })
 
-const select = ref({
-  projectName: []
+const select: any = ref({
+  configSubscriptionList: []
 })
 
 const dialog = ref({
@@ -177,6 +178,21 @@ const handleClearUser = () => {
   }
 }
 
+const handleGetConfigSubscriptionList = async () => {
+  const params = {
+    status: 1
+  }
+  const { success, data } = (await fetchService.get(
+    '/sp/subscription/selectSubscriptionConfigList.do',
+    params
+  )) as any
+  if (success) {
+    select.value = {
+      ...unref(select),
+      configSubscriptionList: data?.page ?? []
+    }
+  }
+}
 const handleGetUserSearchList = async (str: string, cb: (arg: any) => void) => {
   try {
     const params = {
@@ -196,6 +212,10 @@ const handleGetUserSearchList = async (str: string, cb: (arg: any) => void) => {
   } finally {
   }
 }
+
+onMounted(() => {
+  handleGetConfigSubscriptionList()
+})
 
 defineExpose({
   handleOpen
