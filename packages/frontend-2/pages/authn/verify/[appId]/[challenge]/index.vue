@@ -66,7 +66,7 @@
           <FormButton full-width size="lg" @click="allow">Allow</FormButton>
         </div>
         <div class="w-full text-foreground-2 text-center label-light">
-          点击“允许”将重定向到{{ app.redirectUrl }}
+          点击"允许"将重定向到{{ app.redirectUrl }}
         </div>
       </div>
       <div v-else-if="action" class="w-full flex flex-col items-center">
@@ -134,13 +134,13 @@ const denyUrl = computed(() => {
   return finalUrl.toString()
 })
 const allowUrl = computed(() => {
-  if (!app.value || !authToken.value) return null
+  if (!app.value || !authToken.value || !activeUser.value) return null
 
   const finalUrl = new URL('/auth/accesscode', apiOrigin)
   finalUrl.searchParams.set('appId', app.value.id)
   finalUrl.searchParams.set('challenge', challenge.value)
   finalUrl.searchParams.set('token', authToken.value)
-
+  finalUrl.searchParams.set('userId', activeUser.value.id)
   return finalUrl.toString()
 })
 
