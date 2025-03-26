@@ -57,7 +57,7 @@
         </ElAutocomplete>
       </ElFormItem>
       <ElFormItem label="选择订阅套餐" prop="configId">
-        <ElSelect v-model="form.configId" placeholder="请选择" clearable>
+        <ElSelect v-model="form.configId" placeholder="选择订阅套餐" clearable>
           <ElOption
             v-for="{ id, name } in select.configSubscriptionList"
             :key="id"
@@ -72,6 +72,7 @@
           type="datetime"
           value-format="YYYY-MM-DD HH:mm:ss"
           class="!w-full"
+          placeholder="选择订阅生效时间"
         ></ElDatePicker>
       </ElFormItem>
     </ElForm>

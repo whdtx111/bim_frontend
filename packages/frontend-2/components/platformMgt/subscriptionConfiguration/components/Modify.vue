@@ -74,17 +74,20 @@
 
       <ElRow :gutter="32">
         <ElCol :span="12">
-          <ElFormItem label="使用期限" prop="duration">
-            <ElInput
-              v-model.number="form.duration"
-              placeholder="输入时长,1-999"
+          <ElFormItem label="使用期限(月)" prop="duration">
+            <ElSelect
+              v-model="form.duration"
+              placeholder="选择时长"
               class="!w-full"
               clearable
             >
-              <template #append>
-                <span>月</span>
-              </template>
-            </ElInput>
+              <ElOption
+                v-for="{ value, label } in select.duration"
+                :key="value"
+                :label="label"
+                :value="value"
+              />
+            </ElSelect>
           </ElFormItem>
         </ElCol>
       </ElRow>
@@ -114,6 +117,33 @@
                 <span>%</span>
               </template>
             </ElInput>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+
+      <ElRow>
+        <ElDivider />
+      </ElRow>
+
+      <ElRow :gutter="32">
+        <ElCol :span="12">
+          <ElFormItem label="套餐简介" prop="introduction">
+            <ElInput
+              v-model="form.introduction"
+              type="textarea"
+              placeholder="输入套餐简介"
+              :rows="4"
+            ></ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="套餐描述" prop="description">
+            <ElInput
+              v-model="form.description"
+              type="textarea"
+              placeholder="输入套餐描述"
+              :rows="4"
+            ></ElInput>
           </ElFormItem>
         </ElCol>
       </ElRow>
@@ -152,7 +182,9 @@ const formInit = {
   storageUnit: 'G',
   duration: undefined,
   price: undefined,
-  discount: undefined
+  discount: undefined,
+  introduction: '',
+  description: ''
 }
 const form = ref(cloneDeep(formInit))
 
@@ -160,6 +192,10 @@ const select = ref({
   storageUnit: [
     { label: 'G', value: 'G' },
     { label: 'T', value: 'T' }
+  ],
+  duration: [
+    { label: 1, value: 1 },
+    { label: 12, value: 12 }
   ]
 })
 
@@ -187,26 +223,14 @@ const rules = ref({
   ],
   duration: [
     {
-      type: 'number',
       required: true,
-      min: 1,
-      max: 999,
-      transform: (value: unknown) => Number(value),
-      message: '请输入1到999之间的数字'
-    },
-    {
-      validator: (rule: any, value: any, callback: any) => {
-        if (Number.isInteger(value)) {
-          callback()
-        } else {
-          callback(new Error('请输入整数'))
-        }
-      }
+      message: '必填',
+      trigger: 'change'
     }
   ],
   price: [
     {
-      required: true,
+      required: false,
       type: 'number',
       message: '请输入数字'
     }

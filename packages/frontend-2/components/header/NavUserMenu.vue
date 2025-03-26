@@ -37,13 +37,24 @@
                 active ? 'bg-foundation-focus' : '',
                 'flex items-center justify-between px-2 py-3 text-sm text-foreground cursor-pointer transition'
               ]"
+              @click="handleToSubscriptionCenter"
+            >
+              订阅中心
+            </NuxtLink>
+          </MenuItem>
+          <MenuItem v-if="activeUser" v-slot="{ active }">
+            <NuxtLink
+              :class="[
+                active ? 'bg-foundation-focus' : '',
+                'flex items-center justify-between px-2 py-3 text-sm text-foreground cursor-pointer transition'
+              ]"
               @click="() => (showProfileEditDialog = true)"
             >
               修改用户信息
               <UserAvatar :user="activeUser" size="sm" class="mr-1" />
             </NuxtLink>
           </MenuItem>
-<!-- 
+          <!--
           <MenuItem v-slot="{ active }">
             <NuxtLink
               :class="[
@@ -161,4 +172,9 @@ const loginUrl = computed(() =>
     }
   })
 )
+
+const handleToSubscriptionCenter = () => {
+  //router.push('/subscriptionPackage')
+  router.push('/subscriptionDetail')
+}
 </script>

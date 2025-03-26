@@ -99,10 +99,10 @@
                 <span>{{ handleMonthFormat(row.duration) }}</span>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="价格" prop="price" width="120"></ElTableColumn>
+            <ElTableColumn label="价格(元)" prop="price" width="120"></ElTableColumn>
             <ElTableColumn label="折扣" prop="discount" width="120">
               <template #default="{ row }">
-                <span>{{ isNumber(row.discount) ? `${row.discount}%` : '-' }}</span>
+                <span>{{ row.discount ? `${row.discount}%` : '-' }}</span>
               </template>
             </ElTableColumn>
             <ElTableColumn
