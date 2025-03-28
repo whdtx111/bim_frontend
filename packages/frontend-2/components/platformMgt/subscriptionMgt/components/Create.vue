@@ -20,7 +20,7 @@
     >
       <ElFormItem label="选择用户" prop="userSearch">
         <ElAutocomplete
-          v-model="form.userId"
+          v-model="form.userName"
           placeholder="搜索用户名或电子邮件"
           class="flex-1 input-select"
           clearable
@@ -68,7 +68,7 @@
       </ElFormItem>
       <ElFormItem label="选择订阅生效时间" prop="email">
         <ElDatePicker
-          v-model="form.createTime"
+          v-model="form.orderTime"
           type="datetime"
           value-format="YYYY-MM-DD HH:mm:ss"
           class="!w-full"
@@ -96,23 +96,24 @@
 import { FetchService } from '~/lib/server/fetch/service'
 import { ElOption, ElSelect } from 'element-plus'
 import { UserFilled } from '@element-plus/icons-vue'
+import { cloneDeep } from 'lodash-es'
 
 const fetchService = new FetchService()
 const emits = defineEmits(['success'])
 
 const formRef = ref()
-
-const form = ref({
-  userId: '',
+const formInit = {
+  userName: '',
   userSearchList: [],
   userSelect: {},
   configId: '',
-  createTime: ''
-})
+  orderTime: ''
+}
+const form = ref(cloneDeep(formInit))
 const rules = ref({
-  userId: [{ required: true, message: '必填', trigger: 'change' }],
+  userName: [{ required: true, message: '必填', trigger: 'change' }],
   configId: [{ required: true, message: '必填', trigger: 'change' }],
-  createTime: [{ required: true, message: '必填', trigger: 'change' }]
+  orderTime: [{ required: true, message: '必填', trigger: 'change' }]
 })
 
 const select: any = ref({
@@ -125,6 +126,7 @@ const dialog = ref({
 })
 
 const handleClose = () => {
+  form.value = cloneDeep(formInit)
   formRef.value.resetFields()
   dialog.value = {
     ...unref(dialog),
@@ -145,11 +147,15 @@ const handleConfirm = async () => {
       ...unref(dialog),
       loading: true
     }
+    const { configId, orderTime, userSelect } = unref(form)
+    const { id: userId } = userSelect
     const params = {
-      ...unref(form)
+      userId,
+      configId,
+      orderTime
     }
     const { success, data } = (await fetchService.post(
-      '/sp/role/addSLRole.do',
+      '/sp/subscription/addSubscriptionOrder.do',
       params
     )) as any
     if (success) {

@@ -1,89 +1,123 @@
 <template>
-  <div class="package">
-    <section class="back">
-      <ElPageHeader title="返回" @back="handleBack"></ElPageHeader>
-    </section>
-    <section class="content">
-      <div class="content-title">选择合适的套餐订阅</div>
-      <div class="content-card">
-        <ElRow :gutter="32">
-          <ElCol v-for="item in subscriptionPackages" :span="6">
-            <ElCard>
-              <div class="package-header">
-                <div class="title">{{ item.name }}</div>
-                <div class="introduction">{{ item.introduction }}</div>
-                <div class="price">
-                  <span>￥{{ item.price }}</span>
-                  <span class="duration">
-                    {{ item.duration % 12 === 0 ? '/年' : '/月' }}
-                  </span>
-                </div>
-                <div class="mt-3">
-                  <ElButton type="primary" size="default" class="w-full">
-                    立即订阅
-                  </ElButton>
-                </div>
-              </div>
-              <div class="package-body">
-                <div class="project-num">
-                  <span class="label">
-                    <span></span>
-                    <span>项目数量</span>
-                  </span>
-                  <span class="value">
-                    <span v-if="Number(item.projectNum) >= 999">无限</span>
-                    <span v-else>
-                      <span>{{ item.projectNum }}</span>
-                      <span>个</span>
-                    </span>
-                  </span>
-                </div>
-                <div class="user-num">
-                  <span class="label">
-                    <span></span>
-                    <span>单项目协作成员数</span>
-                  </span>
-                  <span class="value">
-                    <span v-if="Number(item.userNum) >= 999">无限</span>
-                    <span v-else>
-                      <span>{{ item.userNum }}</span>
-                      <span>名</span>
-                    </span>
-                  </span>
-                </div>
-                <div class="storage">
-                  <span class="label">
-                    <span></span>
-                    <span>存储空间</span>
-                  </span>
-                  <span class="value">
-                    <span v-if="Number(item.storage) >= 999">无限</span>
-                    <span v-else>
-                      <span>{{ item.storage }}</span>
-                      <span>{{ item.storageUnit }}</span>
-                    </span>
-                  </span>
-                </div>
-                <ElDivider />
-                <div class="description">
-                  <div
-                    v-for="descriptionItem in (item.description || '')?.split(',')"
-                    :key="descriptionItem"
-                    class="description-item"
-                  >
-                    <span class="label">{{ descriptionItem }}</span>
-                    <span class="value">
-                      <ElIcon><Select /></ElIcon>
+  <ElScrollbar>
+    <div class="package">
+      <section class="back">
+        <ElPageHeader title="返回" @back="handleBack"></ElPageHeader>
+      </section>
+      <section class="content">
+        <div class="content-title">选择合适的套餐订阅</div>
+
+        <div class="content-card">
+          <ElRow :gutter="32">
+            <ElCol
+              v-for="(item, index) in subscriptionPackages"
+              :span="6"
+              :class="{ 'pt-8': index > 3 }"
+            >
+              <ElCard>
+                <div class="package-header">
+                  <div class="title">{{ item.name }}</div>
+                  <div class="introduction">{{ item.introduction }}</div>
+                  <div class="price">
+                    <span>￥{{ item.price }}</span>
+                    <span class="duration">
+                      {{ item.duration % 12 === 0 ? '/年' : '/月' }}
                     </span>
                   </div>
+                  <div class="mt-3">
+                    <ElButton
+                      v-if="item.price && Number(item.price) === 0"
+                      size="large"
+                      class="w-full"
+                      plain
+                      @click="handleUse(item)"
+                    >
+                      开始使用
+                    </ElButton>
+                    <ElButton
+                      v-else
+                      type="primary"
+                      size="large"
+                      class="w-full"
+                      @click="handleSubscribe(item)"
+                    >
+                      立即订阅
+                    </ElButton>
+                  </div>
                 </div>
-              </div>
-            </ElCard>
-          </ElCol>
-        </ElRow>
-      </div>
-    </section>
-  </div>
+                <div class="package-body">
+                  <div class="project-num">
+                    <span class="label">
+                      <span class="pr-1">
+                        <i class="iconfont icon-xiangmu text-lg"></i>
+                      </span>
+                      <span>项目数量</span>
+                    </span>
+                    <span class="value">
+                      <span v-if="Number(item.projectNum) >= 999">无限</span>
+                      <span v-else>
+                        <span>{{ item.projectNum }}</span>
+                        <span>个</span>
+                      </span>
+                    </span>
+                  </div>
+                  <div class="user-num">
+                    <span class="label">
+                      <span class="pr-1">
+                        <i class="iconfont icon-xiezuochengyuan text-lg"></i>
+                      </span>
+                      <span>单项目协作成员数</span>
+                    </span>
+                    <span class="value">
+                      <span v-if="Number(item.userNum) >= 999">无限</span>
+                      <span v-else>
+                        <span>{{ item.userNum }}</span>
+                        <span>名</span>
+                      </span>
+                    </span>
+                  </div>
+                  <div class="storage">
+                    <span class="label">
+                      <span class="pr-1">
+                        <i class="iconfont icon-cunchukongjian text-lg"></i>
+                      </span>
+                      <span>存储空间</span>
+                    </span>
+                    <span class="value">
+                      <span v-if="Number(item.storage) >= 999">无限</span>
+                      <span v-else>
+                        <span>{{ item.storage }}</span>
+                        <span>{{ item.storageUnit }}</span>
+                      </span>
+                    </span>
+                  </div>
+                  <ElDivider />
+                  <div class="description">
+                    <div
+                      v-for="descriptionItem in (item.description || '')?.split(',')"
+                      :key="descriptionItem"
+                      class="description-item"
+                    >
+                      <span class="label">{{ descriptionItem }}</span>
+                      <span class="value">
+                        <ElIcon><Select /></ElIcon>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </ElCard>
+            </ElCol>
+          </ElRow>
+        </div>
+      </section>
+
+      <UserSubscriptionDetailExchange
+        ref="exchangeRef"
+        :order-type="exchange.orderType"
+        :package-select="exchange.packageSelect"
+      />
+    </div>
+  </ElScrollbar>
 </template>
 <script lang="ts" setup>
 import { Select } from '@element-plus/icons-vue'
@@ -94,10 +128,27 @@ const router = useRouter()
 
 const fetchService = new FetchService()
 
+const exchangeRef = ref()
+const exchange = ref({
+  orderType: '2', //升级套餐,
+  packageSelect: {}
+})
+
 const subscriptionPackages: any = ref([])
+
 const handleBack = () => {
   router.go(-1)
 }
+
+const handleSubscribe = (packageSelect) => {
+  exchange.value = {
+    ...unref(exchange),
+    packageSelect
+  }
+  exchangeRef.value.handleOpen()
+}
+
+const handleUse = (item) => {}
 
 const handleGetSubscriptionPackages = async () => {
   const params = {
@@ -108,7 +159,10 @@ const handleGetSubscriptionPackages = async () => {
     params
   )) as any
   if (success) {
-    subscriptionPackages.value = sortBy(data?.page ?? [], (item) => item.price)
+    subscriptionPackages.value = sortBy(
+      data?.page ?? [],
+      (item: any) => item.price && Number(item.price)
+    )
   }
 }
 
@@ -119,7 +173,7 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .package {
-  height: 100%;
+  height: calc(100%);
   padding: 2rem 5rem;
   background-color: #fafcff;
   background-image: url('../../assets/images/subscription/package-header.png');

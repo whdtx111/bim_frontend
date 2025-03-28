@@ -54,56 +54,69 @@
             <ElTableColumn label="用户名称" prop="name">
               <template #default="{ row }">
                 <div class="flex items-center gap-1">
-                  <ElAvatar :src="row.avatar" size="small"></ElAvatar>
-                  <span>{{ row.name }}</span>
+                  <ElAvatar :src="row.userAvatar" size="small"></ElAvatar>
+                  <span>{{ row.userName }}</span>
                 </div>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="订阅套餐" prop="configId" width="180"></ElTableColumn>
+            <ElTableColumn
+              label="订阅套餐"
+              prop="configName"
+              width="180"
+            ></ElTableColumn>
             <ElTableColumn label="状态" prop="status" width="120">
               <template #default="{ row }">
-                <ElTag v-if="row.status?.toString() === '1'" type="success">
+                <ElTag v-if="row.status?.toString() === '0'" type="success">
                   使用中
                 </ElTag>
-                <ElTag v-else type="danger">已过期</ElTag>
+                <ElTag v-else-if="row.status?.toString() === '1'" type="warning">
+                  已过期
+                </ElTag>
+                <ElTag v-else-if="row.status?.toString() === '2'" type="warning">
+                  停用
+                </ElTag>
               </template>
             </ElTableColumn>
             <ElTableColumn label="项目数量" prop="usedProjectNum" width="120">
               <template #default="{ row }">
                 <span v-if="Number(row.usedProjectNum) >= 999">♾️无限</span>
-                <span v-else>{{ row.usedProjectNum }}</span>
+                <span v-else>
+                  {{ `${row.usedProjectNum} / ${row.configProjectNum}` }}
+                </span>
               </template>
             </ElTableColumn>
             <ElTableColumn label="人员数量" prop="usedUserNum" width="120">
               <template #default="{ row }">
                 <span v-if="Number(row.usedUserNum) >= 999">♾️无限</span>
-                <span v-else>{{ row.usedUserNum }}</span>
+                <span v-else>{{ `${row.usedUserNum} / ${row.configUserNum}` }}</span>
               </template>
             </ElTableColumn>
             <ElTableColumn label="存储空间" prop="usedStorage" width="180">
               <template #default="{ row }">
                 <span>
-                  <ElProgress :percentage="row.usedStorage"></ElProgress>
+                  <ElProgress
+                    :percentage="row.usedStorage"
+                    :format="() => handleStorageFormatter(row)"
+                  ></ElProgress>
                 </span>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="使用期限" prop="serviceLife" width="180">
+            <ElTableColumn label="使用期限" prop="usedDuration" width="180">
               <template #default="{ row }">
                 <span>
-                  <ElProgress :percentage="row.serviceLife"></ElProgress>
+                  <ElProgress
+                    :percentage="row.usedDuration"
+                    :format="() => handleDurationFormatter(row)"
+                  ></ElProgress>
                 </span>
               </template>
             </ElTableColumn>
             <ElTableColumn
               label="订阅时间"
-              prop="createTime"
+              prop="orderTime"
               width="180"
             ></ElTableColumn>
-            <ElTableColumn
-              label="到期时间"
-              prop="onlineTime"
-              width="180"
-            ></ElTableColumn>
+            <ElTableColumn label="到期时间" prop="deadTime" width="180"></ElTableColumn>
             <ElTableColumn label="操作" prop="operate" width="150" fixed="right">
               <template #default="{ row, $index }">
                 <ElButton type="primary" link @click="handleRenewal(row)">
@@ -136,7 +149,10 @@
         @current-change="handleGetTableData"
       />
     </section>
-    <PlatformMgtSubscriptionMgtComponentsCreate ref="createRef" />
+    <PlatformMgtSubscriptionMgtComponentsCreate
+      ref="createRef"
+      @success="handleSuccess"
+    />
     <PlatformMgtSubscriptionMgtComponentsRenewal ref="renewalRef" />
     <PlatformMgtSubscriptionMgtComponentsExpansion ref="expansionRef" />
   </div>
@@ -162,6 +178,7 @@ import { FetchService } from '~/lib/server/fetch/service'
 
 const fetchService = new FetchService()
 
+const paginationRef = ref()
 const createRef = ref()
 const renewalRef = ref()
 const expansionRef = ref()
@@ -171,49 +188,24 @@ const form = ref({
 })
 const select = ref({
   status: [
-    { label: '使用中', value: '1' },
-    { label: '已过期', value: '0' }
+    { label: '使用中', value: 0 },
+    { label: '已过期', value: 1 },
+    { label: '停用', value: 2 }
   ]
 })
 const table = ref({
-  data: [
-    {
-      avatar: '',
-      userName: '张三',
-      name: '试用版',
-      status: '1',
-      projectNum: 999,
-      projectPersonNum: 2,
-      storeSpaceNum: 20,
-      storeSpaceUnit: 'G',
-      serviceLife: 33,
-      price: 0,
-      discount: 20,
-      createTime: '2025.01.01  12:24',
-      onlineTime: '2025.01.01  16:30',
-      offlineTime: null
-    },
-    {
-      avatar: '',
-      userName: '李四',
-      name: '个人版',
-      status: '0',
-      projectNum: 2,
-      projectPersonNum: 999,
-      storeSpaceNum: 20,
-      storeSpaceUnit: 'T',
-      serviceLife: 40,
-      price: 0,
-      discount: null,
-      createTime: '2025.01.01  12:24',
-      onlineTime: '2025.01.01  16:30',
-      offlineTime: null
-    }
-  ],
+  data: [],
   total: 0,
   loading: false
 })
 
+const handleStorageFormatter = (row: any) => {
+  return `${row.configStorage + row.configStorageUnit}`
+}
+
+const handleDurationFormatter = (row: any) => {
+  return handleMonthFormat(row.configDuration)
+}
 const handleMonthFormat = (months: number) => {
   if (months < 0) return '无效输入'
 
@@ -237,24 +229,38 @@ const handleExpansion = (row: any) => {
   expansionRef.value.handleOpen(row)
 }
 const handleDelete = (row) => {}
+
+const handleSuccess = () => {
+  handleGetTableData()
+}
 const handleGetTableData = async () => {
   try {
     table.value = {
       ...unref(table),
       loading: true
     }
+    const { status, createTime } = unref(form)
+    const [startTime = '', endTime = ''] = createTime ?? []
+    const {
+      pagination: { currentPage, pageSize }
+    } = paginationRef.value
     const params = {
-      str: ''
+      status,
+      startTime,
+      endTime,
+      currentPage,
+      pageSize
     }
     const { success, data } = (await fetchService.get(
-      '/sp/user/userByPhoneNameEmail',
+      '/sp/subscription/selectSubscriptionOrderList.do',
       params
     )) as any
     if (success) {
+      const { page, total } = data
       table.value = {
         ...unref(table),
-        data: data ?? [],
-        total: data?.length
+        data: page ?? [],
+        total
       }
     }
   } finally {
@@ -266,7 +272,7 @@ const handleGetTableData = async () => {
 }
 
 onMounted(() => {
-  //handleGetTableData()
+  handleGetTableData()
 })
 </script>
 

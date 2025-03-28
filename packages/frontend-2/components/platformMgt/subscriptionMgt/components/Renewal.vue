@@ -21,10 +21,10 @@
       <ElFormItem label="当前订阅用户">
         <div class="flex items-center justify-around w-full">
           <div class="flex items-center gap-1">
-            <ElAvatar :src="form.avatar" size="small"></ElAvatar>
+            <ElAvatar :src="form.userAvatar" size="small"></ElAvatar>
             <span>{{ form.userName }}</span>
           </div>
-          <div>{{ form.name }}</div>
+          <div>{{ form.configName }}</div>
         </div>
         <ElDivider class="!mt-3 !mb-0" />
       </ElFormItem>
@@ -66,6 +66,7 @@ const formRef = ref()
 
 const form = ref({
   userId: '',
+  configName: '',
   userSearchList: [],
   userSelect: {},
   configId: '',

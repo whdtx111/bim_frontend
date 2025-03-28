@@ -31,27 +31,47 @@
               <CloudArrowDownIcon class="w-5 h-5 mr-2 text-primary" />
             </NuxtLink>
           </MenuItem> -->
-          <MenuItem v-if="activeUser" v-slot="{ active }">
+          <MenuItem v-slot="{ active }" disabled>
+            <div class="flex items-center hover-bg gap-2 py-2 px-2">
+              <ElAvatar :src="userStore.userInfo.avatar" :size="40"></ElAvatar>
+              <span class="flex flex-col">
+                <span class="font-bold">{{ userStore.userInfo.name }}</span>
+                <span class="email text-xs color-gray">
+                  {{ userStore.userInfo.email }}
+                </span>
+              </span>
+            </div>
+          </MenuItem>
+          <MenuItem v-slot="{ active }">
             <NuxtLink
               :class="[
-                active ? 'bg-foundation-focus' : '',
+                active ? 'hover-bg' : '',
                 'flex items-center justify-between px-2 py-3 text-sm text-foreground cursor-pointer transition'
               ]"
               @click="handleToSubscriptionCenter"
             >
-              订阅中心
+              <span class="subscription-center flex items-center gap-2">
+                <span>
+                  <i class="iconfont icon-dingyuezhongxin flex"></i>
+                </span>
+                <span>订阅中心</span>
+              </span>
             </NuxtLink>
           </MenuItem>
           <MenuItem v-if="activeUser" v-slot="{ active }">
             <NuxtLink
               :class="[
-                active ? 'bg-foundation-focus' : '',
+                active ? 'hover-bg' : '',
                 'flex items-center justify-between px-2 py-3 text-sm text-foreground cursor-pointer transition'
               ]"
               @click="() => (showProfileEditDialog = true)"
             >
-              修改用户信息
-              <UserAvatar :user="activeUser" size="sm" class="mr-1" />
+              <span class="flex items-center gap-2">
+                <span>
+                  <i class="iconfont icon-zhongmingming flex"></i>
+                </span>
+                <span>修改用户信息</span>
+              </span>
             </NuxtLink>
           </MenuItem>
           <!--
@@ -82,20 +102,20 @@
           <MenuItem v-if="activeUser" v-slot="{ active }">
             <NuxtLink
               :class="[
-                active ? 'bg-foundation-focus' : '',
-                'flex items-center  justify-between px-2 py-3 text-sm text-danger cursor-pointer transition'
+                active ? 'hover-bg' : '',
+                'flex items-center gap-2 px-2 py-3 text-sm cursor-pointer transition divider-top'
               ]"
               @click="logout"
             >
-              登出
-              <ArrowLeftOnRectangleIcon class="w-5 h-5 mr-2" />
+              <ArrowLeftOnRectangleIcon class="w-5 h-5 flex" />
+              <span>退出登录</span>
             </NuxtLink>
           </MenuItem>
           <MenuItem v-if="!activeUser" v-slot="{ active }">
             <NuxtLink
               :class="[
-                active ? 'bg-foundation-focus' : '',
-                'flex items-center  justify-between px-2 py-3 text-sm text-primary cursor-pointer transition'
+                active ? 'hover-bg' : '',
+                'flex items-center  justify-between px-2 py-3 text-sm cursor-pointer transition'
               ]"
               :to="loginUrl"
             >
@@ -103,11 +123,11 @@
               <ArrowRightOnRectangleIcon class="w-5 h-5 mr-2" />
             </NuxtLink>
           </MenuItem>
-          <MenuItem v-if="version">
+          <!--          <MenuItem v-if="version">
             <div class="px-2 pb-1 text-tiny text-foreground-2">
               Version {{ version }}
             </div>
-          </MenuItem>
+          </MenuItem>-->
         </MenuItems>
       </Transition>
     </Menu>
@@ -133,9 +153,11 @@ import { useAuthManager } from '~~/lib/auth/composables/auth'
 import { loginRoute } from '~~/lib/common/helpers/route'
 import { useTheme, AppTheme } from '~~/lib/core/composables/theme'
 import { serverVersionInfoQuery } from '~~/lib/core/graphql/queries'
+import { useUserStore } from '~/store/user'
 
 const { logout } = useAuthManager()
 const { activeUser } = useActiveUser()
+const userStore = useUserStore()
 const { isDarkTheme, setTheme } = useTheme()
 const { result } = useQuery(serverVersionInfoQuery)
 const route = useRoute()
@@ -174,7 +196,21 @@ const loginUrl = computed(() =>
 )
 
 const handleToSubscriptionCenter = () => {
-  //router.push('/subscriptionPackage')
-  router.push('/subscriptionDetail')
+  router.push('/subscriptionCenter')
 }
 </script>
+
+<style scoped lang="scss">
+.hover-bg {
+  background-color: var(--el-fill-color-light) !important;
+}
+.color-gray {
+  color: rgba(102, 112, 133, 1);
+}
+.subscription-center {
+  color: rgba(255, 153, 0, 1);
+}
+.divider-top {
+  border-top: 1px solid rgba(234, 236, 240, 1);
+}
+</style>

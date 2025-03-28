@@ -15,9 +15,13 @@
           </div>
           <div>
             <ElButton type="warning" size="default" @click="handleUpgrade">
-              升级订阅
+              <i class="iconfont icon-shengjidingyue"></i>
+              <span class="px-1">升级订阅</span>
             </ElButton>
-            <ElButton type="primary" size="default">续费订阅</ElButton>
+            <ElButton type="primary" size="default" @click="handleRenew">
+              <i class="iconfont icon-xufeidingyue"></i>
+              <span class="px-1">续费订阅</span>
+            </ElButton>
           </div>
         </div>
         <div class="subscription">
@@ -46,7 +50,10 @@
               <ElCard shadow="never">
                 <div class="title">已使用项目数量</div>
                 <div class="chart">
-                  <div></div>
+                  <div class="num">
+                    <span class="total">56%</span>
+                    <span class="rate">17 / 30</span>
+                  </div>
                   <div ref="projectUsageRef" class="h-[70px]"></div>
                 </div>
               </ElCard>
@@ -56,7 +63,11 @@
       </ElCard>
       <UserSubscriptionDetailProjectDetail />
     </section>
-    <!--    <UserSubscriptionDetailSubscriptionExchange ref="subscriptionExchangeRef" />-->
+    <UserSubscriptionDetailExchange
+      ref="exchangeRef"
+      :order-type="exchange.orderType"
+      :package-select="exchange.packageSelect"
+    />
   </div>
 </template>
 <script lang="ts" setup>
@@ -72,8 +83,12 @@ const fetchService = new FetchService()
 
 const storageUsageRef = ref()
 const projectUsageRef = ref()
-const subscriptionExchangeRef = ref()
+const exchangeRef = ref()
 
+const exchange = ref({
+  orderType: '1', //续费套餐,
+  packageSelect: {}
+})
 const fieldNameMap = {
   modelFile: '模型文件',
   docFile: '文档文件'
@@ -90,7 +105,19 @@ const handleBack = () => {
 }
 
 const handleUpgrade = () => {
-  subscriptionExchangeRef.value.handleOpen()
+  exchange.value = {
+    ...unref(exchange),
+    orderType: '2'
+  }
+  exchangeRef.value.handleOpen()
+}
+
+const handleRenew = () => {
+  exchange.value = {
+    ...unref(exchange),
+    orderType: '1'
+  }
+  exchangeRef.value.handleOpen()
 }
 
 const handleGetSubscriptionDetail = async () => {
@@ -115,8 +142,8 @@ const handleSetStorageUsageChart = () => {
     },
     legend: {
       bottom: '0%',
-      itemWidth: 14,
-      itemHeight: 14
+      itemWidth: 12,
+      itemHeight: 12
     },
     grid: {
       left: '0%',
@@ -165,7 +192,49 @@ const handleSetStorageUsageChart = () => {
 const handleSetProjectUsageChart = () => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const chart = echarts.init(projectUsageRef.value)
-  const option = {}
+  const option = {
+    tooltip: {
+      show: false
+    },
+    legend: {
+      bottom: '0%',
+      itemWidth: 12,
+      itemHeight: 12,
+      textStyle: {}
+    },
+    grid: {
+      left: '0%',
+      right: '0%',
+      top: '0%',
+      bottom: '40%'
+    },
+    xAxis: {
+      type: 'value',
+      show: false,
+      min: 0,
+      max: 30,
+      interval: 30
+    },
+    yAxis: {
+      type: 'category',
+      show: false
+    },
+    color: ['rgba(64, 128, 255, 1)', 'rgba(46, 188, 127, 1)'],
+    series: [
+      {
+        name: '已使用项目数量',
+        type: 'bar',
+        //stack: 'total',
+        showBackground: true,
+        backgroundStyle: {
+          color: 'rgba(15, 41, 112, 0.08)'
+        },
+        barWidth: 36,
+        barMinWidth: 36,
+        data: [17]
+      }
+    ]
+  }
   chart.setOption(option)
 }
 onMounted(() => {

@@ -142,6 +142,22 @@ async function changePath(key: { index: string }) {
 
   .menu-content {
     width: 240px;
+    .el-menu {
+      &-item {
+        &:hover {
+          background: none;
+          color: var(--el-menu-active-color);
+        }
+        &.is-active {
+          padding: 0 12px;
+          .menu-item {
+            background: rgba(64, 158, 255, 0.1);
+            border-radius: 8px;
+            padding: 4px 16px;
+          }
+        }
+      }
+    }
   }
 
   .page-content {
@@ -170,12 +186,13 @@ async function changePath(key: { index: string }) {
     height: 100%;
 
     .el-menu-item {
-      padding: 4px !important;
+      padding: 0 16px !important;
       width: 100%;
-      height: fit-content;
+      height: 48px;
       text-align: center;
-      display: block;
       cursor: pointer;
+      display: flex;
+      align-items: center;
     }
 
     .menu-item {
@@ -184,6 +201,7 @@ async function changePath(key: { index: string }) {
       align-items: center;
       gap: 12px;
       padding-left: 16px;
+      width: 100%;
       .icon-content {
         line-height: 32px;
         span {
