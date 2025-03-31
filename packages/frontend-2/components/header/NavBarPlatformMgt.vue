@@ -3,7 +3,7 @@
     <div class="px-4">
       <div class="flex items-center h-14 transition-all justify-between">
         <div class="flex items-center">
-          <HeaderLogoBlock :active="false" class="" />
+          <HeaderLogoBlock :active="false" :is-go-home="false" />
           <ElTag type="primary" class="mx-2" size="default">管理平台</ElTag>
         </div>
         <div>

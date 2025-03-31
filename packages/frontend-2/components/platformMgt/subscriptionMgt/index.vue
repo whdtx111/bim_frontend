@@ -126,14 +126,19 @@
                   扩容
                 </ElButton>
                 <ElPopconfirm
+                  v-if="row.status.toString() !== '2'"
                   placement="left"
                   width="220"
                   title="确定要停用此订阅配置吗？停用后前台用户不可见"
+                  @confirm="handleStop(row)"
                 >
                   <template #reference>
                     <ElButton type="danger" link>停用</ElButton>
                   </template>
                 </ElPopconfirm>
+                <ElButton v-else type="primary" link @click="handleEnable(row)">
+                  启用
+                </ElButton>
               </template>
             </ElTableColumn>
           </ElTable>
@@ -228,7 +233,42 @@ const handleRenewal = (row: any) => {
 const handleExpansion = (row: any) => {
   expansionRef.value.handleOpen(row)
 }
-const handleDelete = (row) => {}
+
+const handleEnable = async (row: any) => {
+  const params = {
+    id: row.id,
+    status: 0
+  }
+  const { success, msg } = (await fetchService.bodyPost(
+    '/sp/subscription/updateSubscriptionOrderStatus.do',
+    params
+  )) as any
+  if (success) {
+    ElMessage.success('启用成功')
+    handleSuccess()
+  } else {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    ElMessage.error(msg)
+  }
+}
+
+const handleStop = async (row: any) => {
+  const params = {
+    id: row.id,
+    status: 2
+  }
+  const { success, msg } = (await fetchService.bodyPost(
+    '/sp/subscription/updateSubscriptionOrderStatus.do',
+    params
+  )) as any
+  if (success) {
+    ElMessage.success('停用成功')
+    handleSuccess()
+  } else {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    ElMessage.error(msg)
+  }
+}
 
 const handleSuccess = () => {
   handleGetTableData()

@@ -1,5 +1,5 @@
 <template>
-  <NuxtLink class="flex items-center" to="/">
+  <NuxtLink class="flex items-center" @click="handleGoHome">
     <img
       class="block w-[200px] max-w-none"
       :class="{ 'mr-2': !minimal, grayscale: active }"
@@ -9,7 +9,8 @@
   </NuxtLink>
 </template>
 <script setup lang="ts">
-defineProps({
+const router = useRouter()
+const props = defineProps({
   minimal: {
     type: Boolean,
     default: false
@@ -17,6 +18,16 @@ defineProps({
   active: {
     type: Boolean,
     default: true
+  },
+  isGoHome: {
+    type: Boolean,
+    default: true
   }
 })
+
+const handleGoHome = () => {
+  if (props.isGoHome) {
+    router.push('/')
+  }
+}
 </script>
