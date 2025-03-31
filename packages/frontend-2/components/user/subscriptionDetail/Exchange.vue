@@ -253,7 +253,7 @@ const dialog = ref({
 watch(
   () => props.orderType,
   (value) => {
-    const orderTypeNameMap = {
+    const orderTypeNameMap: any = {
       '1': '续费套餐',
       '2': '升级套餐'
     }
@@ -333,6 +333,7 @@ const handlePaySelect = (current: any) => {
 }
 
 const handleValidCommit = () => {
+  ElMessage.closeAll()
   const { durationName, orderTypeName, payWayName, agree } = unref(form)
   if (!durationName) {
     ElMessage.warning(`请选择${orderTypeName}时长`)
@@ -475,9 +476,20 @@ defineExpose({
                   font-weight: 600;
                   font-size: 14px;
                   color: rgba(24, 34, 48, 1);
+                  display: flex;
+                  align-items: center;
+                  &::before {
+                    content: '';
+                    display: inline-block;
+                    width: 8px;
+                    height: 8px;
+                    background: rgba(102, 112, 133, 1); /* 圆点颜色 */
+                    border-radius: 50%; /* 圆形 */
+                    margin-right: 6px; /* 圆点与文字间距 */
+                  }
                 }
                 .value {
-                  padding-left: 1px;
+                  padding-left: 2px;
                   font-weight: 700;
                   font-size: 14px;
                   color: rgba(64, 128, 255, 1);

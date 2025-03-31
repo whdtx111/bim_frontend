@@ -1,5 +1,5 @@
 <template>
-  <ElScrollbar>
+  <ElScrollbar view-class="h-full">
     <div class="package">
       <section class="back">
         <ElPageHeader title="返回" @back="handleBack"></ElPageHeader>
@@ -8,27 +8,29 @@
         <div class="content-title">选择合适的套餐订阅</div>
 
         <div class="content-card">
-          <ElRow :gutter="32">
+          <ElRow :gutter="28">
             <ElCol
               v-for="(item, index) in subscriptionPackages"
               :span="6"
-              :class="{ 'pt-8': index > 3 }"
+              :class="{ 'pt-7': index > 3 }"
             >
               <ElCard>
                 <div class="package-header">
                   <div class="title">{{ item.name }}</div>
-                  <div class="introduction">{{ item.introduction }}</div>
+                  <div class="introduction truncate w-full">
+                    {{ item.introduction }}
+                  </div>
                   <div class="price">
                     <span>￥{{ item.price }}</span>
                     <span class="duration">
                       {{ item.duration % 12 === 0 ? '/年' : '/月' }}
                     </span>
                   </div>
-                  <div class="mt-3">
+                  <div class="mt-3 btn">
                     <ElButton
                       v-if="item.price && Number(item.price) === 0"
                       size="large"
-                      class="w-full"
+                      class="w-full btn-plain"
                       plain
                       @click="handleUse(item)"
                     >
@@ -174,7 +176,7 @@ onMounted(() => {
 <style scoped lang="scss">
 .package {
   height: calc(100%);
-  padding: 2rem 5rem;
+  padding: 2rem 4rem;
   background-color: #fafcff;
   background-image: url('../../assets/images/subscription/package-header.png');
   background-size: 100%;
@@ -196,12 +198,14 @@ onMounted(() => {
   }
   .content {
     padding-top: 2rem;
+    height: calc(100% - 24px);
     &-title {
       font-size: 40px;
       font-weight: 700;
     }
     &-card {
       margin-top: 1rem;
+      height: calc(100% - 60px - 1rem);
       .el-card {
         min-height: 680px;
         .package-header {
@@ -230,6 +234,13 @@ onMounted(() => {
             .duration {
               font-weight: 700;
               font-size: 16px;
+            }
+          }
+          .btn {
+            &-plain {
+              color: var(--el-button-hover-text-color);
+              border-color: var(--el-button-hover-border-color);
+              background-color: var(--el-button-hover-bg-color);
             }
           }
         }

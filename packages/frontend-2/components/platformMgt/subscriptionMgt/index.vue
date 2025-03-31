@@ -51,7 +51,7 @@
             <template #empty>
               <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
             </template>
-            <ElTableColumn label="用户名称" prop="name">
+            <ElTableColumn label="用户名称" prop="name" width="140">
               <template #default="{ row }">
                 <div class="flex items-center gap-1">
                   <ElAvatar :src="row.userAvatar" size="small"></ElAvatar>
@@ -64,7 +64,7 @@
               prop="configName"
               width="180"
             ></ElTableColumn>
-            <ElTableColumn label="状态" prop="status" width="120">
+            <ElTableColumn label="状态" prop="status" width="130">
               <template #default="{ row }">
                 <ElTag v-if="row.status?.toString() === '0'" type="success">
                   使用中
