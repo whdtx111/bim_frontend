@@ -154,6 +154,10 @@ async function changePath(key: { index: string }) {
             background: rgba(64, 158, 255, 0.1);
             border-radius: 8px;
             padding: 4px 16px;
+            font-weight: 600;
+            > label {
+              font-weight: 600;
+            }
           }
         }
       }
