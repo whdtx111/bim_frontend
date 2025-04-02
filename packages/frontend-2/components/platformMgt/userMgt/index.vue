@@ -34,19 +34,30 @@
       </div>
       <div class="operation-area">
         <ElInput
-          placeholder="搜索名称"
+          placeholder="搜索用户名称、手机号、邮箱"
           v-model="form.name"
-          class="w-[200px]"
+          class="!w-[300px]"
           size="default"
           clearable
         >
           <template #prefix>
-            <ElIcon><Search /></ElIcon>
+            <ElIcon>
+              <Search />
+            </ElIcon>
           </template>
         </ElInput>
         <ElDivider direction="vertical"></ElDivider>
         <ElButton icon="Plus" type="primary" size="default" @click="handleCreate">
           创建用户
+        </ElButton>
+        <ElButton
+          icon="Delete"
+          type="danger"
+          size="default"
+          @click="handleDeleteBatch"
+          v-show="table.selection.length > 0"
+        >
+          批量删除
         </ElButton>
       </div>
     </section>
@@ -55,13 +66,16 @@
         <template #default="{ height, width }">
           <ElTable
             :data="table.data"
+            row-key="id"
             ref="tableRef"
             :height="height"
             v-loading="table.loading"
+            @selection-change="handleSelectionChange"
           >
             <template #empty>
               <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
             </template>
+            <ElTableColumn type="selection" reserve-selection></ElTableColumn>
             <ElTableColumn label="用户名称" prop="name">
               <template #default="{ row }">
                 <div class="flex items-center gap-1">
@@ -84,14 +98,16 @@
               width="180"
             ></ElTableColumn>
             <ElTableColumn label="操作" prop="operate" width="200">
-              <template #default="scope">
+              <template #default="{ row }">
                 <ElButton type="primary" link @click="handleResetPwd(row)">
                   重置密码
                 </ElButton>
                 <ElButton type="primary" link @click="handleSendNote(row)">
                   发送通知
                 </ElButton>
-                <ElButton type="danger" link @click="handleDelete(row)">删除</ElButton>
+                <ElButton type="danger" link @click="handleDelete([row])">
+                  删除
+                </ElButton>
               </template>
             </ElTableColumn>
           </ElTable>
@@ -112,24 +128,14 @@
 </template>
 
 <script lang="ts" setup>
-import {
-  ElButton,
-  ElDivider,
-  ElEmpty,
-  ElFormItem,
-  ElIcon,
-  ElInput,
-  ElOption,
-  ElSelect,
-  ElTable,
-  ElTableColumn
-} from 'element-plus'
+import { ElText } from 'element-plus'
 import { FetchService } from '~/lib/server/fetch/service'
 
 const fetchService = new FetchService()
 
 const createRef = ref()
 const form = ref({
+  name: '',
   isSubscribe: '',
   createTime: []
 })
@@ -141,16 +147,130 @@ const select = ref({
 })
 const table = ref({
   data: [],
+  selection: [],
   total: 0,
   loading: false
 })
 
+const handleSelectionChange = (selection: any) => {
+  table.value = {
+    ...unref(table),
+    selection
+  }
+}
+
 const handleCreate = () => {
   createRef.value.handleOpen()
 }
-const handleResetPwd = (row) => {}
+const handleResetPwd = (row) => {
+  const message = () =>
+    h('div', { class: 'flex items-center gap-2' }, [
+      h('div', { class: 'flex' }, [h('span', {}, '是否把用户')]),
+      h(
+        ElText,
+        {
+          type: 'danger',
+          class: '!px-0',
+          size: 'default'
+        },
+        row.name
+      ),
+      h('span', '密码重置为'),
+      h(
+        ElText,
+        {
+          type: 'primary',
+          class: '!px-0',
+          size: 'default'
+        },
+        'ZL1123456'
+      )
+    ])
+  ElMessageBox({
+    title: '提示',
+    message,
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    showCancelButton: true,
+    type: 'warning',
+    draggable: true,
+    buttonSize: 'default'
+  }).then(async () => {
+    const params = {
+      id: ''
+    }
+    const { success, msg } = (await fetchService.bodyPost(
+      '/sp/role/deleteRoleById.do',
+      params
+    )) as any
+    if (success) {
+      ElMessage.success('操作成功')
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.error(msg)
+    }
+  })
+}
 const handleSendNote = (row) => {}
-const handleDelete = (row) => {}
+
+const handleDeleteBatch = () => {
+  const { selection } = unref(table)
+  handleDelete(selection)
+}
+const handleDelete = (rows: any) => {
+  const message = () =>
+    h('div', { class: 'flex items-center gap-2' }, [
+      h('div', { class: 'flex' }, [h('span', {}, '是否确认删除用户')]),
+      // 动态内容
+      ...rows
+        .flatMap((row, index) => [
+          h(
+            ElText,
+            {
+              type: 'danger',
+              class: '!px-0',
+              size: 'default',
+              key: row.id // 确保 row 有唯一 id
+            },
+            row.name
+          ),
+          // 添加逗号（非最后一项时显示）
+          index < rows.length - 1 &&
+            h(
+              'span',
+              {
+                style: { display: 'inline' }
+              },
+              ','
+            )
+        ])
+        .filter(Boolean) // 过滤 false 值
+    ])
+  ElMessageBox({
+    title: '提示',
+    message,
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    showCancelButton: true,
+    type: 'warning',
+    draggable: true,
+    buttonSize: 'default'
+  }).then(async () => {
+    const params = {
+      id: ''
+    }
+    const { success, msg } = (await fetchService.bodyPost(
+      '/sp/role/deleteRoleById.do',
+      params
+    )) as any
+    if (success) {
+      ElMessage.success('操作成功')
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.error(msg)
+    }
+  })
+}
 const handleGetTableData = async () => {
   try {
     table.value = {
@@ -189,6 +309,7 @@ onMounted(() => {
   height: 100%;
   padding: 16px;
   position: relative;
+
   .table-header {
     display: flex;
     justify-content: space-between;
@@ -198,6 +319,7 @@ onMounted(() => {
     .el-divider--vertical {
       margin: 0 12px;
     }
+
     .filter-area {
       .form-inline {
         .el-button {
@@ -217,11 +339,13 @@ onMounted(() => {
     .operation-area {
       display: flex;
       align-items: center;
+
       .el-divider--vertical {
         height: 32px;
       }
     }
   }
+
   .table-content {
     height: calc(100% - 92px - 50px);
     box-shadow: 0px 0px 12px 0px #0000001f;

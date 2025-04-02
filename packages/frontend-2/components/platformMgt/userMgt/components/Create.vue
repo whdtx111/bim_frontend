@@ -20,18 +20,41 @@
     >
       <ElFormItem label="用户名称" prop="name">
         <ElInput
-          v-model="form.roleName"
+          v-model="form.username"
           placeholder="输入用户名称"
           clearable
           maxlength="20"
           show-word-limit
+          prefix-icon="User"
+        ></ElInput>
+      </ElFormItem>
+      <ElFormItem label="用户密码" prop="password">
+        <ElInput
+          v-model="form.password"
+          type="password"
+          show-password
+          placeholder="输入用户密码"
+          prefix-icon="Lock"
+          clearable
         ></ElInput>
       </ElFormItem>
       <ElFormItem label="手机号" prop="phone">
-        <ElInput v-model="form.phone" placeholder="输入手机号" clearable></ElInput>
+        <ElInput
+          v-model="form.phone"
+          placeholder="输入手机号"
+          clearable
+          maxlength="11"
+          show-word-limit
+          prefix-icon="Iphone"
+        ></ElInput>
       </ElFormItem>
       <ElFormItem label="邮箱" prop="email">
-        <ElInput v-model="form.email" placeholder="输入邮箱" clearable></ElInput>
+        <ElInput
+          v-model="form.email"
+          placeholder="输入邮箱"
+          clearable
+          prefix-icon="Message"
+        ></ElInput>
       </ElFormItem>
       <ElFormItem label="是否订阅" prop="isSubscribe" required>
         <ElRadioGroup v-model="form.isSubscribe">
@@ -65,13 +88,14 @@ const emits = defineEmits(['success'])
 const formRef = ref()
 
 const form = ref({
-  name: '',
+  username: '',
+  password: '',
   phone: '',
   email: '',
   isSubscribe: '1'
 })
 const rules = ref({
-  name: [{ required: true, message: '必填', trigger: 'change' }],
+  username: [{ required: true, message: '必填', trigger: 'change' }],
   phone: [
     { required: true, message: '必填', trigger: 'change' },
     { pattern: /^1[3-9]\d{9}$/, message: '手机号码有误', trigger: 'change' }

@@ -101,9 +101,7 @@ const handleSavePropertyRelated = async (wbsCodeList: array) => {
     emits('update:loading', false)
     try {
       emits('update:isSyncRevit', true)
-      for (const wbsCode of wbsCodes) {
-        await handleSyncRevit({ wbsCode })
-      }
+      await handleSyncRevit(wbsCodes)
     } catch (e) {
       emits('update:isSyncRevit', false)
     }
@@ -565,22 +563,55 @@ const getLink = async (wbsCode: any) => {
   return data
 }
 
-const handleSyncRevit = async ({ wbsCode }: any) => {
-  const params = await getLink(wbsCode)
-  const { attributes, columns } = await handleGetTableColumnByLink(params)
-  if (attributes) {
-    const link: any = await fetchService.get('/sp/library/getElementWbs.do', {
-      branchId: appStore.modelId,
-      tempId: appStore.templateId,
-      wbsCode
-    })
-    const elementIds = link?.data?.elementId || []
-    if (elementIds?.length) {
-      const { header, tableData, editable, isTemp } =
-        (await handleGetTableDataByElements(elementIds, attributes)) as any
-      await handleSyncRevitUpdate({ header, tableData, columns, editable })
+const handleGetElementsByWbsCodes = async (wbsCodes: any) => {
+  const { code, data } = (await fetchService.post('/bff/psql/wbsElements', {
+    streamId: appStore.projectId,
+    branchId: appStore.modelId,
+    tempId: appStore.templateId,
+    wbsCodes
+  })) as any
+  if (code === 200) {
+    const { tableData, header, editable, isTemp } = data
+    const columns = [
+      ...modelTable.disabledEditColumns,
+      ...Object.values(header).map((item: any) => {
+        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+        return {
+          prop: `${item.category}_${item.name}`,
+          label: item.name,
+          minWidth: '120',
+          dataType: item.data_type_en || 'Text'
+        }
+      })
+    ]
+    return {
+      tableData,
+      header,
+      editable,
+      isTemp,
+      columns
     }
   }
+}
+
+const handleSyncRevit = async (wbsCodes: any) => {
+  const { tableData, header, editable, isTemp, columns } =
+    await handleGetElementsByWbsCodes(wbsCodes)
+  await handleSyncRevitUpdate({ header, tableData, columns, editable })
+  /* const params = await getLink(wbsCode)
+   const { attributes, columns } = await handleGetTableColumnByLink(params)
+   if (attributes) {
+     const link: any = await fetchService.get('/sp/library/getElementWbs.do', {
+       branchId: appStore.modelId,
+       tempId: appStore.templateId,
+       wbsCode
+     })
+     const elementIds = link?.data?.elementId || []
+     if (elementIds?.length) {
+       const { header, tableData, editable, isTemp } =
+         (await handleGetTableDataByElements(elementIds, attributes)) as any
+       await handleSyncRevitUpdate({ header, tableData, columns, editable })
+     }*/
 }
 
 const handleSyncRevitUpdate = async ({ header, tableData, columns, editable }: any) => {
@@ -638,6 +669,7 @@ defineExpose({
     font-weight: 400;
     line-height: 26px;
     color: rgba(0, 0, 0, 1);
+
     .wbs-select-num {
       font-size: 12px;
       color: rgba(102, 112, 133, 1);

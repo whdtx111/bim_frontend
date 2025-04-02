@@ -404,6 +404,38 @@ const handleGetTableDataByElements = async (elementIds: any, attributes: any) =>
   }
   return await getAllElementProp(data)
 }
+
+const handleGetElementsByWbsCodes = async (wbsCodes: any) => {
+  const { code, data } = (await fetchService.post('/bff/psql/wbsElements', {
+    streamId: projectId.value,
+    branchId: modelId.value,
+    tempId: store.templateId,
+    wbsCodes
+  })) as any
+  if (code === 200) {
+    const { tableData, header, editable, isTemp } = data
+    const columns = [
+      ...modelTable.disabledEditColumns,
+      ...Object.values(header).map((item: any) => {
+        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+        return {
+          prop: `${item.category}_${item.name}`,
+          label: item.name,
+          minWidth: '120',
+          dataType: item.data_type_en || 'Text'
+        }
+      })
+    ]
+    return {
+      tableData,
+      header,
+      editable,
+      isTemp,
+      columns
+    }
+  }
+}
+
 const handleGetTableDataByHeaderProp = async (attributes: any) => {
   const { data: allLink } = (await fetchService.get('/sp/library/getAllElementWbs.do', {
     branchId: modelId.value,
@@ -497,9 +529,19 @@ onMounted(() => {
 
     try {
       modelTable.loading = true
-      const { attributes, columns } = await handleGetTableColumnByCode(partData)
-      const { tableData, header, editable, isTemp } =
+
+      const allWbsLeaf = getAllWbsCode(partData)
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      const allWbsCode = allWbsLeaf.map((item: any) => item.wbsCode || '')
+
+      /*
+        const { attributes, columns } = await handleGetTableColumnByCode(partData)
+        const { tableData, header, editable, isTemp } =
         await handleGetTableDataByHeaderProp(attributes)
+      */
+
+      const { tableData, header, editable, isTemp, columns } =
+        await handleGetElementsByWbsCodes(allWbsCode)
       modelTable.filterHeader = columns
       modelTable.tableList = tableData
       modelTable.header = header

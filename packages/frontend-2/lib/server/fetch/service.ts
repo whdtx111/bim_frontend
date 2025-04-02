@@ -230,6 +230,7 @@ export class FetchService {
       })
 
       xhr.open('POST', url)
+      xhr.setRequestHeader('Authorization', getHeaders().Authorization) // 设置请求头传token
       xhr.send(formData)
     })
   }
