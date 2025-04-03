@@ -36,14 +36,7 @@
           clearable
         >
           <template #append>
-            <ElSelect v-model="form.storageUnit" class="!w-[80px]">
-              <ElOption
-                v-for="{ value, label } in select.storageUnit"
-                :key="value"
-                :label="label"
-                :value="value"
-              />
-            </ElSelect>
+            <span>{{ form.configStorageUnit }}</span>
           </template>
         </ElInput>
       </ElFormItem>
@@ -80,13 +73,6 @@ const form = ref({
   configId: '',
   storage: '',
   storageUnit: 'G'
-})
-
-const select = ref({
-  storageUnit: [
-    { label: 'G', value: 'G' },
-    { label: 'T', value: 'T' }
-  ]
 })
 
 const rules: any = ref({

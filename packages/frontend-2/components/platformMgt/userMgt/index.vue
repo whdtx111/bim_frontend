@@ -102,7 +102,7 @@
                 <ElButton type="primary" link @click="handleResetPwd(row)">
                   重置密码
                 </ElButton>
-                <ElButton type="primary" link @click="handleSendNote(row)">
+                <ElButton type="primary" link @click="handleSendNote(row)" disabled>
                   发送通知
                 </ElButton>
                 <ElButton type="danger" link @click="handleDelete([row])">
@@ -219,32 +219,36 @@ const handleDeleteBatch = () => {
 }
 const handleDelete = (rows: any) => {
   const message = () =>
-    h('div', { class: 'flex items-center gap-2' }, [
-      h('div', { class: 'flex' }, [h('span', {}, '是否确认删除用户')]),
-      // 动态内容
-      ...rows
-        .flatMap((row, index) => [
-          h(
-            ElText,
-            {
-              type: 'danger',
-              class: '!px-0',
-              size: 'default',
-              key: row.id // 确保 row 有唯一 id
-            },
-            row.name
-          ),
-          // 添加逗号（非最后一项时显示）
-          index < rows.length - 1 &&
-            h(
-              'span',
-              {
-                style: { display: 'inline' }
-              },
-              ','
-            )
-        ])
-        .filter(Boolean) // 过滤 false 值
+    h('div', { class: 'block items-center gap-2' }, [
+      // 第一部分：提示语
+      rows.length > 1
+        ? h('span', { class: 'inline-block' }, [
+            h('span', {}, '是否确认删除这'),
+            h(ElText, { type: 'danger', class: '!px-1 font-bold' }, rows.length),
+            h('span', {}, '个用户')
+          ])
+        : h('span', { class: 'inline-block' }, [h('span', {}, '是否确认删除用户')]),
+
+      // 第二部分：动态内容（仅在 rows.length > 0 时渲染）
+      ...(rows.length === 1
+        ? rows
+            .flatMap((row: any, index: number) => [
+              h(
+                ElText,
+                {
+                  type: 'danger',
+                  class: '!px-1 font-bold',
+                  size: 'default',
+                  key: row.id
+                },
+                row.name
+              ),
+              // 添加逗号（非最后一项时显示）
+              index < rows.length - 1 &&
+                h('span', { style: { display: 'inline' } }, ',')
+            ])
+            .filter(Boolean)
+        : [])
     ])
   ElMessageBox({
     title: '提示',

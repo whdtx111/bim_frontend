@@ -91,7 +91,12 @@
                 <span v-else>{{ `${row.usedUserNum} / ${row.configUserNum}` }}</span>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="存储空间" prop="usedStorage" width="180">
+            <ElTableColumn
+              label="存储空间"
+              prop="usedStorage"
+              width="180"
+              :show-overflow-tooltip="false"
+            >
               <template #default="{ row }">
                 <span>
                   <ElProgress
@@ -101,7 +106,12 @@
                 </span>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="使用期限" prop="usedDuration" width="180">
+            <ElTableColumn
+              label="使用期限"
+              prop="usedDuration"
+              width="180"
+              :show-overflow-tooltip="false"
+            >
               <template #default="{ row }">
                 <span>
                   <ElProgress
@@ -180,6 +190,7 @@ import {
   ElTableColumn
 } from 'element-plus'
 import { FetchService } from '~/lib/server/fetch/service'
+import dayjs from 'dayjs'
 
 const fetchService = new FetchService()
 
@@ -211,6 +222,64 @@ const handleStorageFormatter = (row: any) => {
 const handleDurationFormatter = (row: any) => {
   return handleMonthFormat(row.configDuration)
 }
+
+/**
+ * 将存储单位转换为目标单位或自动选择最合适的单位
+ * @param {number} value - 输入的数值
+ * @param {string} currentUnit - 当前单位（'KB', 'MB', 'GB', 'TB'）
+ * @param {string} [targetUnit] - 可选，目标单位（'KB', 'MB', 'GB', 'TB'）
+ * @returns {string} 转换后的值及单位（如 "5.00 GB" 或 "0.01 TB"）
+ * @throws {Error} 当单位无效时抛出错误
+ */
+const handleUnitConvert = (value: number, currentUnit: string, targetUnit?: string) => {
+  const UNIT_BYTE_FACTORS = {
+    KB: 1024,
+    K: 1024,
+    MB: 1024 ** 2,
+    M: 1024 ** 2,
+    GB: 1024 ** 3,
+    G: 1024 ** 3,
+    TB: 1024 ** 4,
+    T: 1024 ** 4
+  }
+
+  // 统一单位为大写
+  currentUnit = currentUnit.toUpperCase() as keyof typeof UNIT_BYTE_FACTORS
+
+  // 校验当前单位
+  if (!(currentUnit in UNIT_BYTE_FACTORS)) {
+    throw new Error(`Invalid current unit: ${currentUnit}`)
+  }
+
+  // 转换为字节
+  const bytes = value * UNIT_BYTE_FACTORS[currentUnit]
+
+  // 确定目标单位
+  let targetUnit_: keyof typeof UNIT_BYTE_FACTORS
+  if (targetUnit) {
+    targetUnit_ = targetUnit.toUpperCase() as keyof typeof UNIT_BYTE_FACTORS
+    if (!(targetUnit_ in UNIT_BYTE_FACTORS)) {
+      throw new Error(`Invalid target unit: ${targetUnit}`)
+    }
+  } else {
+    // 自动选择最合适的单位（从大到小检测）
+    const units: (keyof typeof UNIT_BYTE_FACTORS)[] = ['TB', 'GB', 'MB', 'KB']
+    for (const unit of units) {
+      const convertedValue = bytes / UNIT_BYTE_FACTORS[unit]
+      if (convertedValue >= 1) {
+        targetUnit_ = unit
+        break
+      }
+    }
+    // 默认使用KB（当所有单位均小于1时）
+    targetUnit_ = targetUnit_ || 'KB'
+  }
+
+  // 计算转换结果并格式化
+  const convertedValue = bytes / UNIT_BYTE_FACTORS[targetUnit_]
+  return `${convertedValue.toFixed(6)} ${targetUnit_}`
+}
+
 const handleMonthFormat = (months: number) => {
   if (months < 0) return '无效输入'
 
@@ -296,10 +365,21 @@ const handleGetTableData = async () => {
       params
     )) as any
     if (success) {
-      const { page, total } = data
+      const { page = [], total } = data
+      page.forEach((item: any) => {
+        const storageConvert = handleUnitConvert(
+          item.usedStorage,
+          'KB',
+          item.configStorageUnit
+        )
+        item.usedStorage = (parseFloat(storageConvert) * 100) / item.configStorage
+        item.usedDuration =
+          (dayjs(Date.now()).diff(dayjs(item.orderTime), 'hour') * 100) /
+          (item.configDuration * 30 * 24)
+      })
       table.value = {
         ...unref(table),
-        data: page ?? [],
+        data: page,
         total
       }
     }
