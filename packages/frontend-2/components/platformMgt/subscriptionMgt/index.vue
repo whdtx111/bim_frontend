@@ -168,8 +168,14 @@
       ref="createRef"
       @success="handleSuccess"
     />
-    <PlatformMgtSubscriptionMgtComponentsRenewal ref="renewalRef" />
-    <PlatformMgtSubscriptionMgtComponentsExpansion ref="expansionRef" />
+    <PlatformMgtSubscriptionMgtComponentsRenewal
+      ref="renewalRef"
+      @success="handleSuccess"
+    />
+    <PlatformMgtSubscriptionMgtComponentsExpansion
+      ref="expansionRef"
+      @success="handleSuccess"
+    />
   </div>
 </template>
 
@@ -220,7 +226,9 @@ const handleStorageFormatter = (row: any) => {
 }
 
 const handleDurationFormatter = (row: any) => {
-  return handleMonthFormat(row.configDuration)
+  //row.configDuration
+  const durationMonth = dayjs(row.deadTime).diff(dayjs(row.orderTime), 'month')
+  return handleMonthFormat(durationMonth)
 }
 
 /**
@@ -263,7 +271,15 @@ const handleUnitConvert = (value: number, currentUnit: string, targetUnit?: stri
     }
   } else {
     // 自动选择最合适的单位（从大到小检测）
-    const units: (keyof typeof UNIT_BYTE_FACTORS)[] = ['TB', 'GB', 'MB', 'KB']
+    const units: (keyof typeof UNIT_BYTE_FACTORS)[] = [
+      'TB',
+      'T',
+      'GB',
+      'G',
+      'MB',
+      'M',
+      'KB'
+    ]
     for (const unit of units) {
       const convertedValue = bytes / UNIT_BYTE_FACTORS[unit]
       if (convertedValue >= 1) {

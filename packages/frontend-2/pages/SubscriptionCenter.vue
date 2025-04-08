@@ -1,5 +1,5 @@
 <template>
-  <UserSubscriptionPackage v-if="isEmpty(subscriptionInfo)" />
+  <UserSubscriptionPackage v-if="!isEmpty(subscriptionInfo)" />
   <UserSubscriptionDetail v-else />
 </template>
 <script lang="ts" setup>

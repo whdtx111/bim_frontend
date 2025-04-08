@@ -77,6 +77,21 @@ import { FetchService } from '~/lib/server/fetch/service'
 import { sortBy } from 'lodash-es'
 import { useUserStore } from '~/store/user'
 
+const props = defineProps({
+  subscriptionDetail: {
+    type: Object,
+    default: () => {
+      return {
+        name: '企业标注版',
+        offlineTime: '2026年2月1日',
+        modelFile: 200,
+        docFile: 100,
+        configProjectNum: 2,
+        usedProjectNum: 1
+      }
+    }
+  }
+})
 const router = useRouter()
 const userStore = useUserStore()
 const fetchService = new FetchService()
@@ -93,12 +108,6 @@ const fieldNameMap = {
   modelFile: '模型文件',
   docFile: '文档文件'
 }
-const subscriptionDetail = ref({
-  name: '企业标注版',
-  offlineTime: '2026年2月1日',
-  modelFile: 200,
-  docFile: 100
-})
 
 const handleBack = () => {
   router.go(-1)

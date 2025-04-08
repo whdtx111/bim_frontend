@@ -65,7 +65,7 @@ const emits = defineEmits(['success'])
 
 const formRef = ref()
 
-const form = ref({
+const form: any = ref({
   userId: '',
   configName: '',
   userSearchList: [],
@@ -126,17 +126,21 @@ const handleConfirm = async () => {
       ...unref(dialog),
       loading: true
     }
+    const { storage, id } = unref(form)
     const params = {
-      ...unref(form)
+      id,
+      storage
     }
-    const { success, data } = (await fetchService.post(
-      '/sp/role/addSLRole.do',
+    const { success, msg } = (await fetchService.bodyPost(
+      '/sp/subscription/expandTotalStorage.do',
       params
     )) as any
     if (success) {
-      ElMessage.success('新增成功')
-      emits('success', data)
+      ElMessage.success('扩容成功')
+      emits('success')
       handleClose()
+    } else {
+      ElMessage.error(msg)
     }
   } finally {
     dialog.value = {

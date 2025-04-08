@@ -16,35 +16,33 @@
             <template #empty>
               <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
             </template>
-            <ElTableColumn label="项目名称" prop="projectName"></ElTableColumn>
+            <ElTableColumn label="项目名称" prop="name"></ElTableColumn>
             <ElTableColumn label="存储空间用量" prop="usedStorage" width="380">
               <template #default="{ row }">
                 <span>
-                  <ElProgress :percentage="row.usedStorage"></ElProgress>
+                  <ElProgress
+                    :percentage="row.usedStorage"
+                    :format="() => handleStorageFormatter(row)"
+                  ></ElProgress>
                 </span>
               </template>
             </ElTableColumn>
-            <ElTableColumn
-              label="团队人员数量"
-              prop="teamNum"
-              width="180"
-            ></ElTableColumn>
+            <ElTableColumn label="团队人员数量" prop="teamNum" width="180">
+              <template #default="{ row }">
+                <span>{{ `${row.userNum} / ${row.projectNum}` }}</span>
+              </template>
+            </ElTableColumn>
             <ElTableColumn label="项目拥有者" prop="name">
               <template #default="{ row }">
                 <div class="flex items-center gap-1">
                   <ElAvatar :src="row.avatar" size="small"></ElAvatar>
-                  <span>{{ row.name }}</span>
+                  <span>{{ row.owner }}</span>
                 </div>
               </template>
             </ElTableColumn>
             <ElTableColumn
               label="创建时间"
               prop="createTime"
-              width="180"
-            ></ElTableColumn>
-            <ElTableColumn
-              label="到期时间"
-              prop="onlineTime"
               width="180"
             ></ElTableColumn>
           </ElTable>
@@ -55,44 +53,48 @@
 </template>
 <script lang="ts" setup>
 import { ElEmpty, ElProgress, ElTable, ElTableColumn } from 'element-plus'
+import { FetchService } from '~/lib/server/fetch/service'
+
+const fetchService = new FetchService()
 
 const table = ref({
-  data: [
-    {
-      avatar: '',
-      userName: '张三',
-      name: '试用版',
-      status: '1',
-      projectNum: 999,
-      projectPersonNum: 2,
-      storeSpaceNum: 20,
-      storeSpaceUnit: 'G',
-      serviceLife: 33,
-      price: 0,
-      discount: 20,
-      createTime: '2025.01.01  12:24',
-      onlineTime: '2025.01.01  16:30',
-      offlineTime: null
-    },
-    {
-      avatar: '',
-      userName: '李四',
-      name: '个人版',
-      status: '0',
-      projectNum: 2,
-      projectPersonNum: 999,
-      storeSpaceNum: 20,
-      storeSpaceUnit: 'T',
-      serviceLife: 40,
-      price: 0,
-      discount: null,
-      createTime: '2025.01.01  12:24',
-      onlineTime: '2025.01.01  16:30',
-      offlineTime: null
-    }
-  ],
+  data: [],
   total: 0,
   loading: false
+})
+
+const handleStorageFormatter = (row: any) => {
+  return ``
+}
+
+const handleGetTableData = async () => {
+  try {
+    table.value = {
+      ...unref(table),
+      loading: true
+    }
+    const { success, data } = (await fetchService.get(
+      '/sp/subscription/getSubscriptionOrderStreams.do'
+    )) as any
+    if (success) {
+      data?.forEach((item: any) => {
+        item.usedStorage = (item.usedStorage * 100) / item.totalStorage
+      })
+      table.value = {
+        ...unref(table),
+        data: data ?? []
+      }
+    }
+  } finally {
+    table.value = {
+      ...unref(table),
+      loading: false
+    }
+  }
+}
+
+onMounted(() => {
+  handleGetTableData()
 })
 </script>
 
