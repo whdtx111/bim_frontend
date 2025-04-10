@@ -72,7 +72,7 @@
                 <ElTag v-else-if="row.status?.toString() === '1'" type="warning">
                   已过期
                 </ElTag>
-                <ElTag v-else-if="row.status?.toString() === '2'" type="warning">
+                <ElTag v-else-if="row.status?.toString() === '2'" type="danger">
                   停用
                 </ElTag>
               </template>
@@ -222,7 +222,7 @@ const table = ref({
 })
 
 const handleStorageFormatter = (row: any) => {
-  return `${row.configStorage + row.configStorageUnit}`
+  return `${handleUnitConvert(row.totalStorage, 'KB', row.configStorageUnit)}`
 }
 
 const handleDurationFormatter = (row: any) => {
@@ -291,9 +291,10 @@ const handleUnitConvert = (value: number, currentUnit: string, targetUnit?: stri
     targetUnit_ = targetUnit_ || 'KB'
   }
 
-  // 计算转换结果并格式化
+  // 计算并格式化结果
   const convertedValue = bytes / UNIT_BYTE_FACTORS[targetUnit_]
-  return `${convertedValue.toFixed(6)} ${targetUnit_}`
+  const formatted = convertedValue.toFixed(2)
+  return `${formatted.replace(/\.00$/, '')}${targetUnit_}`
 }
 
 const handleMonthFormat = (months: number) => {

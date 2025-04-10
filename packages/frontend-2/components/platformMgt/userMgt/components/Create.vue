@@ -18,7 +18,7 @@
       size="default"
       label-position="top"
     >
-      <ElFormItem label="用户名称" prop="name">
+      <ElFormItem label="用户名称" prop="username">
         <ElInput
           v-model="form.username"
           placeholder="输入用户名称"
@@ -56,8 +56,8 @@
           prefix-icon="Message"
         ></ElInput>
       </ElFormItem>
-      <ElFormItem label="是否订阅" prop="isSubscribe" required>
-        <ElRadioGroup v-model="form.isSubscribe">
+      <ElFormItem label="是否订阅" prop="isOrder" required>
+        <ElRadioGroup v-model="form.isOrder">
           <ElRadio value="1">是</ElRadio>
           <ElRadio value="0">否</ElRadio>
         </ElRadioGroup>
@@ -81,8 +81,12 @@
 
 <script lang="ts" setup>
 import { FetchService } from '~/lib/server/fetch/service'
+import { useLoginOrRegisterUtils } from '~/lib/auth/composables/auth'
 
 const fetchService = new FetchService()
+
+const { appId, challenge } = useLoginOrRegisterUtils()
+
 const emits = defineEmits(['success'])
 
 const formRef = ref()
@@ -92,10 +96,12 @@ const form = ref({
   password: '',
   phone: '',
   email: '',
-  isSubscribe: '1'
+  isOrder: '1',
+  company: ''
 })
 const rules = ref({
   username: [{ required: true, message: '必填', trigger: 'change' }],
+  password: [{ required: true, message: '必填', trigger: 'change' }],
   phone: [
     { required: true, message: '必填', trigger: 'change' },
     { pattern: /^1[3-9]\d{9}$/, message: '手机号码有误', trigger: 'change' }
@@ -134,14 +140,16 @@ const handleConfirm = async () => {
     const params = {
       ...unref(form)
     }
-    const { success, data } = (await fetchService.post(
-      '/sp/role/addSLRole.do',
+    const { success, data, msg } = (await fetchService.bodyPost(
+      '/sp/subscription/addUser.do',
       params
     )) as any
     if (success) {
       ElMessage.success('新增成功')
       emits('success', data)
       handleClose()
+    } else {
+      ElMessage.error(msg)
     }
   } finally {
     dialog.value = {

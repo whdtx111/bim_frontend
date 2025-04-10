@@ -10,9 +10,9 @@
           <ElDivider direction="vertical"></ElDivider>
 
           <ElFormItem label="是否订阅">
-            <ElSelect v-model="form.isSubscribe" placeholder="请选择" clearable>
+            <ElSelect v-model="form.isOrder" placeholder="请选择" clearable>
               <ElOption
-                v-for="{ value, label } in select.isSubscribe"
+                v-for="{ value, label } in select.isOrder"
                 :key="value"
                 :label="label"
                 :value="value"
@@ -39,6 +39,7 @@
           class="!w-[300px]"
           size="default"
           clearable
+          @input="debounceSearch"
         >
           <template #prefix>
             <ElIcon>
@@ -66,35 +67,36 @@
         <template #default="{ height, width }">
           <ElTable
             :data="table.data"
-            row-key="id"
+            row-key="userId"
             ref="tableRef"
             :height="height"
             v-loading="table.loading"
             @selection-change="handleSelectionChange"
+            show-overflow-tooltip
           >
             <template #empty>
               <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
             </template>
             <ElTableColumn type="selection" reserve-selection></ElTableColumn>
-            <ElTableColumn label="用户名称" prop="name">
+            <ElTableColumn label="用户名称" prop="userName">
               <template #default="{ row }">
                 <div class="flex items-center gap-1">
                   <ElAvatar :src="row.avatar" size="small"></ElAvatar>
-                  <span>{{ row.name }}</span>
+                  <span>{{ row.userName }}</span>
                 </div>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="是否订阅" prop="isSubscribe" width="120">
+            <ElTableColumn label="是否订阅" prop="isOrder" width="120">
               <template #default="{ row }">
-                <ElTag type="success" v-if="row.isSubscribe">是</ElTag>
+                <ElTag type="success" v-if="Boolean(Number(row.isOrder))">是</ElTag>
                 <ElTag type="danger" v-else>否</ElTag>
               </template>
             </ElTableColumn>
             <ElTableColumn label="手机号" prop="phone" width="160"></ElTableColumn>
-            <ElTableColumn label="邮箱" prop="email" width="200"></ElTableColumn>
+            <ElTableColumn label="邮箱" prop="email" width="300"></ElTableColumn>
             <ElTableColumn
               label="创建时间"
-              prop="createTime"
+              prop="createdAt"
               width="180"
             ></ElTableColumn>
             <ElTableColumn label="操作" prop="operate" width="200">
@@ -123,24 +125,28 @@
         @current-change="handleGetTableData"
       />
     </section>
-    <PlatformMgtUserMgtComponentsCreate ref="createRef" />
+    <PlatformMgtUserMgtComponentsCreate ref="createRef" @success="handleSuccess" />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { ElText } from 'element-plus'
 import { FetchService } from '~/lib/server/fetch/service'
+import { debounce } from 'lodash-es'
 
 const fetchService = new FetchService()
 
+const debounceSearch = debounce(() => handleGetTableData(), 300)
 const createRef = ref()
+const tableRef = ref()
+const paginationRef = ref()
 const form = ref({
   name: '',
-  isSubscribe: '',
+  isOrder: '',
   createTime: []
 })
 const select = ref({
-  isSubscribe: [
+  isOrder: [
     { label: '是', value: '1' },
     { label: '否', value: '0' }
   ]
@@ -241,7 +247,7 @@ const handleDelete = (rows: any) => {
                   size: 'default',
                   key: row.id
                 },
-                row.name
+                row.userName
               ),
               // 添加逗号（非最后一项时显示）
               index < rows.length - 1 &&
@@ -259,33 +265,55 @@ const handleDelete = (rows: any) => {
     type: 'warning',
     draggable: true,
     buttonSize: 'default'
-  }).then(async () => {
-    const params = {
-      id: ''
-    }
-    const { success, msg } = (await fetchService.bodyPost(
-      '/sp/role/deleteRoleById.do',
-      params
-    )) as any
-    if (success) {
-      ElMessage.success('操作成功')
-    } else {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      ElMessage.error(msg)
-    }
   })
+    .then(async () => {
+      const params = {
+        userIds: rows.map((item: any) => item.userId)
+      }
+      const { success, msg } = (await fetchService.post(
+        '/sp/subscription/deleteUser.do',
+        params
+      )) as any
+      if (success) {
+        ElMessage.success('操作成功')
+      } else {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+        ElMessage.error(msg)
+      }
+    })
+    .catch((action: any) => {
+      tableRef.value.clearSelection()
+      table.value = {
+        ...unref(table),
+        selection: []
+      }
+    })
 }
+
+const handleSuccess = () => {
+  handleGetTableData()
+}
+
 const handleGetTableData = async () => {
   try {
     table.value = {
       ...unref(table),
       loading: true
     }
+    const { isOrder, createTime } = unref(form)
+    const [startTime = '', endTime = ''] = createTime ?? []
+    const {
+      pagination: { currentPage, pageSize }
+    } = paginationRef.value
     const params = {
-      str: ''
+      isOrder,
+      startTime,
+      endTime,
+      currentPage,
+      pageSize
     }
     const { success, data } = (await fetchService.get(
-      '/sp/user/userByPhoneNameEmail',
+      '/sp/subscription/getSubscriptionUserList.do',
       params
     )) as any
     if (success) {
