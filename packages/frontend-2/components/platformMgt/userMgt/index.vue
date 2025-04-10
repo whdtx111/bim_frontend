@@ -67,7 +67,7 @@
         <template #default="{ height, width }">
           <ElTable
             :data="table.data"
-            row-key="userId"
+            row-key="id"
             ref="tableRef"
             :height="height"
             v-loading="table.loading"
@@ -78,11 +78,11 @@
               <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
             </template>
             <ElTableColumn type="selection" reserve-selection></ElTableColumn>
-            <ElTableColumn label="用户名称" prop="userName">
+            <ElTableColumn label="用户名称" prop="name">
               <template #default="{ row }">
                 <div class="flex items-center gap-1">
                   <ElAvatar :src="row.avatar" size="small"></ElAvatar>
-                  <span>{{ row.userName }}</span>
+                  <span>{{ row.name }}</span>
                 </div>
               </template>
             </ElTableColumn>
@@ -247,7 +247,7 @@ const handleDelete = (rows: any) => {
                   size: 'default',
                   key: row.id
                 },
-                row.userName
+                row.name
               ),
               // 添加逗号（非最后一项时显示）
               index < rows.length - 1 &&
@@ -268,7 +268,7 @@ const handleDelete = (rows: any) => {
   })
     .then(async () => {
       const params = {
-        userIds: rows.map((item: any) => item.userId)
+        ids: rows.map((item: any) => item.id)
       }
       const { success, msg } = (await fetchService.post(
         '/sp/subscription/deleteUser.do',
@@ -276,6 +276,7 @@ const handleDelete = (rows: any) => {
       )) as any
       if (success) {
         ElMessage.success('操作成功')
+        await handleGetTableData()
       } else {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
         ElMessage.error(msg)
@@ -318,10 +319,10 @@ const handleGetTableData = async () => {
       params
     )) as any
     if (success) {
-      const { page = [], total } = data
+      const { records = [], total } = data
       table.value = {
         ...unref(table),
-        data: page ?? [],
+        data: records ?? [],
         total
       }
     }

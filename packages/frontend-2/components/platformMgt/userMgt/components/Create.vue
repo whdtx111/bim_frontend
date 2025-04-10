@@ -18,9 +18,9 @@
       size="default"
       label-position="top"
     >
-      <ElFormItem label="用户名称" prop="username">
+      <ElFormItem label="用户名称" prop="name">
         <ElInput
-          v-model="form.username"
+          v-model="form.name"
           placeholder="输入用户名称"
           clearable
           maxlength="20"
@@ -92,7 +92,7 @@ const emits = defineEmits(['success'])
 const formRef = ref()
 
 const form = ref({
-  username: '',
+  name: '',
   password: '',
   phone: '',
   email: '',
@@ -100,7 +100,7 @@ const form = ref({
   company: ''
 })
 const rules = ref({
-  username: [{ required: true, message: '必填', trigger: 'change' }],
+  name: [{ required: true, message: '必填', trigger: 'change' }],
   password: [{ required: true, message: '必填', trigger: 'change' }],
   phone: [
     { required: true, message: '必填', trigger: 'change' },
