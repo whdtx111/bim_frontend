@@ -35,7 +35,7 @@
       <div class="operation-area">
         <ElInput
           placeholder="搜索用户名称、手机号、邮箱"
-          v-model="form.name"
+          v-model="form.filterInput"
           class="!w-[300px]"
           size="default"
           clearable
@@ -141,8 +141,8 @@ const createRef = ref()
 const tableRef = ref()
 const paginationRef = ref()
 const form = ref({
-  name: '',
   isOrder: '',
+  filterInput: '',
   createTime: []
 })
 const select = ref({
@@ -300,7 +300,7 @@ const handleGetTableData = async () => {
       ...unref(table),
       loading: true
     }
-    const { isOrder, createTime } = unref(form)
+    const { isOrder, createTime, filterInput } = unref(form)
     const [startTime = '', endTime = ''] = createTime ?? []
     const {
       pagination: { currentPage, pageSize }
@@ -310,17 +310,19 @@ const handleGetTableData = async () => {
       startTime,
       endTime,
       currentPage,
-      pageSize
+      pageSize,
+      filterInput
     }
     const { success, data } = (await fetchService.get(
-      '/sp/subscription/getSubscriptionUserList.do',
+      '/sp/subscription/filterSubscriptionUsers.do',
       params
     )) as any
     if (success) {
+      const { page = [], total } = data
       table.value = {
         ...unref(table),
-        data: data ?? [],
-        total: data?.length
+        data: page ?? [],
+        total
       }
     }
   } finally {

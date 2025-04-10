@@ -138,7 +138,8 @@ const handleConfirm = async () => {
       loading: true
     }
     const params = {
-      ...unref(form)
+      ...unref(form),
+      challenge: challenge.value
     }
     const { success, data, msg } = (await fetchService.bodyPost(
       '/sp/subscription/addUser.do',
