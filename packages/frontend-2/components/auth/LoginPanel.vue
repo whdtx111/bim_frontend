@@ -1,5 +1,10 @@
 <template>
-  <Component :is="concreteComponent" fancy-glow no-shadow class="max-w-lg mx-auto lg:w-[500px]">
+  <Component
+    :is="concreteComponent"
+    fancy-glow
+    no-shadow
+    class="max-w-lg lg:w-[500px] mr-[150px]"
+  >
     <div class="space-y-4">
       <div class="flex flex-col items-center space-y-2">
         <h1

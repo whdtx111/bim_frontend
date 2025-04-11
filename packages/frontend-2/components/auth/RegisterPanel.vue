@@ -1,5 +1,5 @@
 <template>
-  <LayoutPanel fancy-glow no-shadow class="max-w-lg mx-auto w-full">
+  <LayoutPanel fancy-glow no-shadow class="max-w-lg mr-[150px] w-full">
     <div class="space-y-4">
       <div class="flex flex-col items-center space-y-2">
         <h1
@@ -7,16 +7,12 @@
         >
           创建您的帐户
         </h1>
-        <h2 class="text-center text-foreground-2">
-          3D的互操作性、协作和自动化
-        </h2>
+        <h2 class="text-center text-foreground-2">3D的互操作性、协作和自动化</h2>
       </div>
       <template v-if="isInviteOnly && !inviteToken">
         <div class="flex space-x-2 items-center">
           <ExclamationTriangleIcon class="h-8 w-8 text-warning" />
-          <div>
-            此服务器仅限邀请。如果您已收到邀请邮件，请按照上面的说明去做。
-          </div>
+          <div>此服务器仅限邀请。如果您已收到邀请邮件，请按照上面的说明去做。</div>
         </div>
         <div class="flex space-x-2 items-center justify-center">
           <span>已经有账户了吗?</span>

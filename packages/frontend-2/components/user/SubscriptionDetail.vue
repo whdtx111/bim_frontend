@@ -146,6 +146,7 @@ const handleSetStorageUsageChart = () => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const chart = echarts.init(storageUsageRef.value)
   const option = {
+    animation: false,
     tooltip: {
       show: false
     },
@@ -202,6 +203,7 @@ const handleSetProjectUsageChart = () => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const chart = echarts.init(projectUsageRef.value)
   const option = {
+    animation: false,
     tooltip: {
       show: false
     },

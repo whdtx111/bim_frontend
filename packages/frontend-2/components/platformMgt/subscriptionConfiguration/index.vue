@@ -61,6 +61,7 @@
               <template #default="{ row }">
                 <div class="flex items-center gap-1">
                   <ElText
+                    size="default"
                     type="primary"
                     class="cursor-pointer"
                     @click="handleView(row)"
@@ -315,14 +316,14 @@ const handleGetTableData = async () => {
       loading: true
     }
     const { status, createTime } = unref(form)
-    const [createTimeStart = '', createTimeEnd = ''] = createTime ?? []
+    const [startTime = '', endTime = ''] = createTime ?? []
     const {
       pagination: { currentPage, pageSize }
     } = paginationRef.value
     const params = {
       status,
-      createTimeStart,
-      createTimeEnd,
+      startTime,
+      endTime,
       currentPage,
       pageSize
     }

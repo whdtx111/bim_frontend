@@ -26,7 +26,9 @@
         Forgot your password?
       </CommonTextLink> -->
     </div>
-    <FormButton submit full-width class="my-8" :disabled="loading">登录</FormButton>
+    <FormButton submit full-width class="my-8" size="xl" :disabled="loading">
+      登录
+    </FormButton>
     <div class="text-center">
       <span class="mr-2">还没拥有自己的账号?</span>
       <CommonTextLink :to="finalRegisterRoute" :icon-right="ArrowRightIcon">

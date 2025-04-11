@@ -52,11 +52,13 @@
       :password="password"
       :class="`mt-2 overflow-hidden ${pwdFocused ? 'h-8' : 'h-0'} transition-[height]`"
     />
-    <FormButton submit full-width class="mt-4" :disabled="loading">注册</FormButton>
+    <FormButton submit full-width class="mt-4" size="xl" :disabled="loading">
+      注册
+    </FormButton>
     <div
       class="mt-3 text-xs flex items-center justify-center text-foreground-2 space-x-2"
     >
-      <!-- 
+      <!--
         Note the newsletter consent box is here because i got very confused re layout of the panel
         and didn't figure out a better way to put it where i needed it to be
        -->

@@ -10,7 +10,12 @@
           <ElDivider direction="vertical"></ElDivider>
 
           <ElFormItem label="状态">
-            <ElSelect v-model="form.status" placeholder="请选择" clearable>
+            <ElSelect
+              v-model="form.status"
+              placeholder="请选择"
+              clearable
+              @change="handleGetTableData"
+            >
               <ElOption
                 v-for="{ value, label } in select.status"
                 :key="value"
@@ -28,6 +33,7 @@
               start-placeholder="开始时间"
               end-placeholder="结束时间"
               value-format="YYYY-MM-DD HH:mm:ss"
+              @change="handleGetTableData"
             ></ElDatePicker>
           </ElFormItem>
         </ElForm>

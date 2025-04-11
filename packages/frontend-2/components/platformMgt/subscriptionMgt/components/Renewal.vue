@@ -124,17 +124,21 @@ const handleConfirm = async () => {
       ...unref(dialog),
       loading: true
     }
+    const { duration: month, id } = unref(form)
     const params = {
-      ...unref(form)
+      month,
+      id
     }
-    const { success, data } = (await fetchService.post(
-      '/sp/role/addSLRole.do',
+    const { success, data, msg } = (await fetchService.bodyPost(
+      '/sp/subscription/renewSubscriptionOrder.do',
       params
     )) as any
     if (success) {
       ElMessage.success('新增成功')
       emits('success', data)
       handleClose()
+    } else {
+      ElMessage.error(msg)
     }
   } finally {
     dialog.value = {

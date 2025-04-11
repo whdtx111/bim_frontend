@@ -9,7 +9,10 @@ export const useUserStore: any = defineStore('user', {
       userInfo: {},
       token: '',
       refreshToken: '',
-      platformAdminEmailAllowList: ['smartlinks@smartlinks.com'],
+      platformAdminEmailAllowList: [
+        'smartlinks@smartlinks.com',
+        'admin@smartlinks.com'
+      ],
       permissionList: [
         {
           label: '项目空间',

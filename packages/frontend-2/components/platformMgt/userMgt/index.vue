@@ -10,7 +10,12 @@
           <ElDivider direction="vertical"></ElDivider>
 
           <ElFormItem label="是否订阅">
-            <ElSelect v-model="form.isOrder" placeholder="请选择" clearable>
+            <ElSelect
+              v-model="form.isOrder"
+              placeholder="请选择"
+              clearable
+              @change="handleGetTableData"
+            >
               <ElOption
                 v-for="{ value, label } in select.isOrder"
                 :key="value"
@@ -28,6 +33,7 @@
               start-placeholder="开始时间"
               end-placeholder="结束时间"
               value-format="YYYY-MM-DD HH:mm:ss"
+              @change="handleGetTableData"
             ></ElDatePicker>
           </ElFormItem>
         </ElForm>
@@ -107,7 +113,12 @@
                 <ElButton type="primary" link @click="handleSendNote(row)" disabled>
                   发送通知
                 </ElButton>
-                <ElButton type="danger" link @click="handleDelete([row])">
+                <ElButton
+                  type="danger"
+                  link
+                  @click="handleDelete([row])"
+                  :disabled="handleIsAdminUser(row.email)"
+                >
                   删除
                 </ElButton>
               </template>
@@ -133,7 +144,9 @@
 import { ElText } from 'element-plus'
 import { FetchService } from '~/lib/server/fetch/service'
 import { debounce } from 'lodash-es'
+import { useUserStore } from '~/store/user'
 
+const userStore = useUserStore()
 const fetchService = new FetchService()
 
 const debounceSearch = debounce(() => handleGetTableData(), 300)
@@ -158,10 +171,18 @@ const table = ref({
   loading: false
 })
 
+const handleIsAdminUser = (email: string) => {
+  return userStore.platformAdminEmailAllowList.includes(email) as boolean
+}
+
 const handleSelectionChange = (selection: any) => {
   table.value = {
     ...unref(table),
-    selection
+    selection: selection.some((item: any) =>
+      userStore.platformAdminEmailAllowList.includes(item.email)
+    )
+      ? []
+      : selection
   }
 }
 
@@ -217,6 +238,15 @@ const handleResetPwd = (row) => {
     }
   })
 }
+
+const handleClearSelection = () => {
+  tableRef.value.clearSelection()
+  table.value = {
+    ...unref(table),
+    selection: []
+  }
+}
+
 const handleSendNote = (row) => {}
 
 const handleDeleteBatch = () => {
@@ -276,6 +306,7 @@ const handleDelete = (rows: any) => {
       )) as any
       if (success) {
         ElMessage.success('操作成功')
+        handleClearSelection()
         await handleGetTableData()
       } else {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -283,11 +314,7 @@ const handleDelete = (rows: any) => {
       }
     })
     .catch((action: any) => {
-      tableRef.value.clearSelection()
-      table.value = {
-        ...unref(table),
-        selection: []
-      }
+      handleClearSelection()
     })
 }
 
