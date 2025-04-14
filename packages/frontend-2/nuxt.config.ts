@@ -251,7 +251,7 @@ export default defineNuxtConfig({
       })
     ]
   },
-
+  css: ['vxe-table/lib/style.css'],
   app: {
     pageTransition: { name: 'page', mode: 'out-in' },
     head: {

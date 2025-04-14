@@ -96,7 +96,9 @@
     "vue3-colorpicker": "^2.3",
     "vue3-histogram-slider": "^0.4.16",
     "vuedraggable": "^4.0.1",
-    "ws": "^8.9.0"
+    "vxe-table": "^4.13.3",
+    "ws": "^8.9.0",
+    "xe-utils": "^3.7.4"
   },
   "devDependencies": {
     "@babel/core": "^7.19.6",

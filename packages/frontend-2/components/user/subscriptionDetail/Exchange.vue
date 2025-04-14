@@ -276,7 +276,7 @@ watch(
     }
     form.value = {
       ...unref(form),
-      packageName: packageSelect.subscriptionConfig.configName,
+      packageName: packageSelect.subscriptionConfig.name,
       payNum: packageSelect.subscriptionConfig.price
     }
   },
