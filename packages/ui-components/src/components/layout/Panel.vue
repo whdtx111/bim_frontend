@@ -65,7 +65,7 @@ const secondarySlotPaddingClasses = computed(() =>
   props.customPadding ? '' : 'px-4 py-4 sm:px-6'
 )
 const defaultSlotPaddingClasses = computed(() =>
-  props.customPadding ? '' : 'px-4 py-4 sm:p-6'
+  props.customPadding ? '' : 'px-4 py-4 sm:p-6 container-box'
 )
 
 const computedClasses = computed(() => {
@@ -79,3 +79,11 @@ const computedClasses = computed(() => {
   return classParts.join(' ')
 })
 </script>
+<style scoped lang="scss">
+.container-box {
+  min-height: 36rem;
+  padding-right: 32px;
+  padding-left: 32px;
+  padding-top: 40px;
+}
+</style>

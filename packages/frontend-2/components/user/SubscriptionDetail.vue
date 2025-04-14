@@ -18,19 +18,24 @@
               <i class="iconfont icon-shengjidingyue"></i>
               <span class="px-1">升级订阅</span>
             </ElButton>
-            <ElButton type="primary" size="default" @click="handleRenew">
+            <ElButton
+              type="primary"
+              size="default"
+              @click="handleRenew"
+              v-show="parseInt(subscriptionDetail.subscriptionConfig.price) !== 0"
+            >
               <i class="iconfont icon-xufeidingyue"></i>
               <span class="px-1">续费订阅</span>
             </ElButton>
           </div>
         </div>
         <div class="subscription">
-          <span>{{ subscriptionDetail.name }}</span>
+          <span>{{ subscriptionDetail.subscriptionConfig.name }}</span>
           <span>
             <ElDivider direction="vertical" class="!flex" />
           </span>
           <span>到期时间:</span>
-          <span class="pl-1">{{ subscriptionDetail.offlineTime }}</span>
+          <span class="pl-1">{{ subscriptionDetail.deadTime }}</span>
         </div>
         <div class="usage">
           <ElRow :gutter="32">
@@ -39,8 +44,25 @@
                 <div class="title">已使用存储空间</div>
                 <div class="chart">
                   <div class="num">
-                    <span class="total">30%</span>
-                    <span class="rate">300.4G / 1T</span>
+                    <span class="total">
+                      {{
+                        handleToPercentage(
+                          subscriptionDetail.usedStorage,
+                          subscriptionDetail.totalStorage
+                        )
+                      }}
+                    </span>
+                    <span class="rate">
+                      {{
+                        `${handleUnitConvert(
+                          subscriptionDetail.usedStorage,
+                          'KB'
+                        )} / ${handleUnitConvert(
+                          subscriptionDetail.totalStorage,
+                          'KB'
+                        )}`
+                      }}
+                    </span>
                   </div>
                   <div ref="storageUsageRef" class="h-[70px]"></div>
                 </div>
@@ -51,8 +73,19 @@
                 <div class="title">已使用项目数量</div>
                 <div class="chart">
                   <div class="num">
-                    <span class="total">56%</span>
-                    <span class="rate">17 / 30</span>
+                    <span class="total">
+                      {{
+                        handleToPercentage(
+                          subscriptionDetail.usedProjectNum,
+                          subscriptionDetail.totalProjectNum
+                        )
+                      }}
+                    </span>
+                    <span class="rate">
+                      {{
+                        `${subscriptionDetail.usedProjectNum} / ${subscriptionDetail.totalProjectNum}`
+                      }}
+                    </span>
                   </div>
                   <div ref="projectUsageRef" class="h-[70px]"></div>
                 </div>
@@ -74,7 +107,7 @@
 import * as echarts from 'echarts'
 import { ElPageHeader } from 'element-plus'
 import { FetchService } from '~/lib/server/fetch/service'
-import { sortBy } from 'lodash-es'
+import { isEmpty, sortBy } from 'lodash-es'
 import { useUserStore } from '~/store/user'
 
 const props = defineProps({
@@ -82,16 +115,17 @@ const props = defineProps({
     type: Object,
     default: () => {
       return {
-        name: '企业标注版',
-        offlineTime: '2026年2月1日',
+        configName: '企业标注版',
+        deadTime: '2026年2月1日',
         modelFile: 200,
         docFile: 100,
-        configProjectNum: 2,
+        totalProjectNum: 2,
         usedProjectNum: 1
       }
     }
   }
 })
+
 const router = useRouter()
 const userStore = useUserStore()
 const fetchService = new FetchService()
@@ -107,6 +141,94 @@ const exchange = ref({
 const fieldNameMap = {
   modelFile: '模型文件',
   docFile: '文档文件'
+}
+
+watch(
+  props.subscriptionDetail,
+  (data) => {
+    if (!isEmpty(data)) {
+      exchange.value = {
+        ...unref(exchange),
+        packageSelect: data
+      }
+      nextTick(() => {
+        handleSetStorageUsageChart(data)
+        handleSetProjectUsageChart(data)
+      })
+    }
+  },
+  { immediate: true }
+)
+
+const handleToPercentage = (numerator, denominator) => {
+  const rate = (numerator * 100) / denominator
+  return `${Number.isInteger(rate) ? rate : rate.toFixed(2)}%`
+}
+
+/**
+ * 将存储单位转换为目标单位或自动选择最合适的单位
+ * @param {number} value - 输入的数值
+ * @param {string} currentUnit - 当前单位（'KB', 'MB', 'GB', 'TB'）
+ * @param {string} [targetUnit] - 可选，目标单位（'KB', 'MB', 'GB', 'TB'）
+ * @returns {string} 转换后的值及单位（如 "5.00 GB" 或 "0.01 TB"）
+ * @throws {Error} 当单位无效时抛出错误
+ */
+const handleUnitConvert = (value: number, currentUnit: string, targetUnit?: string) => {
+  const UNIT_BYTE_FACTORS = {
+    KB: 1024,
+    K: 1024,
+    MB: 1024 ** 2,
+    M: 1024 ** 2,
+    GB: 1024 ** 3,
+    G: 1024 ** 3,
+    TB: 1024 ** 4,
+    T: 1024 ** 4
+  }
+
+  // 统一单位为大写
+  currentUnit = currentUnit.toUpperCase() as keyof typeof UNIT_BYTE_FACTORS
+
+  // 校验当前单位
+  if (!(currentUnit in UNIT_BYTE_FACTORS)) {
+    throw new Error(`Invalid current unit: ${currentUnit}`)
+  }
+
+  // 转换为字节
+  const bytes = value * UNIT_BYTE_FACTORS[currentUnit]
+
+  // 确定目标单位
+  let targetUnit_: keyof typeof UNIT_BYTE_FACTORS
+  if (targetUnit) {
+    targetUnit_ = targetUnit.toUpperCase() as keyof typeof UNIT_BYTE_FACTORS
+    if (!(targetUnit_ in UNIT_BYTE_FACTORS)) {
+      throw new Error(`Invalid target unit: ${targetUnit}`)
+    }
+  } else {
+    // 自动选择最合适的单位（从大到小检测）
+    const units: (keyof typeof UNIT_BYTE_FACTORS)[] = [
+      'TB',
+      'T',
+      'GB',
+      'G',
+      'MB',
+      'M',
+      'KB'
+    ]
+    for (const unit of units) {
+      const convertedValue = bytes / UNIT_BYTE_FACTORS[unit]
+      if (convertedValue >= 1) {
+        targetUnit_ = unit
+        break
+      }
+    }
+    // 默认使用KB（当所有单位均小于1时）
+    targetUnit_ = targetUnit_ || 'KB'
+  }
+
+  // 计算并格式化结果
+  const convertedValue = bytes / UNIT_BYTE_FACTORS[targetUnit_]
+  const formatted = convertedValue.toFixed(2)
+  return `${formatted.replace(/\.00$/, '')}${targetUnit_}`
 }
 
 const handleBack = () => {
@@ -129,20 +251,7 @@ const handleRenew = () => {
   exchangeRef.value.handleOpen()
 }
 
-const handleGetSubscriptionDetail = async () => {
-  const params = {
-    status: 1
-  }
-  const { success, data } = (await fetchService.get(
-    '/sp/subscription/selectSubscriptionConfigList.do',
-    params
-  )) as any
-  if (success) {
-    subscriptionDetail.value = sortBy(data?.page ?? [], (item) => item.price)
-  }
-}
-
-const handleSetStorageUsageChart = () => {
+function handleSetStorageUsageChart(data) {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const chart = echarts.init(storageUsageRef.value)
   const option = {
@@ -199,7 +308,7 @@ const handleSetStorageUsageChart = () => {
   }
   chart.setOption(option)
 }
-const handleSetProjectUsageChart = () => {
+function handleSetProjectUsageChart(data) {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const chart = echarts.init(projectUsageRef.value)
   const option = {
@@ -223,8 +332,8 @@ const handleSetProjectUsageChart = () => {
       type: 'value',
       show: false,
       min: 0,
-      max: 30,
-      interval: 30
+      max: data.totalProjectNum,
+      interval: data.totalProjectNum
     },
     yAxis: {
       type: 'category',
@@ -242,7 +351,7 @@ const handleSetProjectUsageChart = () => {
         },
         barWidth: 36,
         barMinWidth: 36,
-        data: [17]
+        data: [data.usedProjectNum]
       }
     ]
   }
@@ -250,8 +359,8 @@ const handleSetProjectUsageChart = () => {
 }
 onMounted(() => {
   //handleGetSubscriptionDetail()
-  handleSetStorageUsageChart()
-  handleSetProjectUsageChart()
+  //handleSetStorageUsageChart()
+  //handleSetProjectUsageChart()
 })
 </script>
 

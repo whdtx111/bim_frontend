@@ -269,15 +269,27 @@ watch(
 
 watch(
   () => props.packageSelect,
-  (current = {}) => {
+  (packageSelect = {}) => {
     subscriptionPackages.value = {
       ...unref(subscriptionPackages),
-      current
+      current: packageSelect.subscriptionConfig
     }
     form.value = {
       ...unref(form),
-      packageName: current.name,
-      payNum: current.price
+      packageName: packageSelect.subscriptionConfig.configName,
+      payNum: packageSelect.subscriptionConfig.price
+    }
+  },
+  {
+    immediate: true
+  }
+)
+
+watch(
+  () => dialog.value.visible,
+  (isVisible) => {
+    if (isVisible) {
+      handleGetSubscriptionPackages()
     }
   },
   {
@@ -374,9 +386,18 @@ const handleGetSubscriptionPackages = async () => {
     params
   )) as any
   if (success) {
+    debugger
+    const {
+      packageSelect: { subscriptionConfig },
+      orderType
+    } = props
+    // 1是 续费套餐  2 是升级套餐
     const exceptFreePackages = (data?.page ?? []).filter(
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      (item: any) => item.price && Number(item.price) !== 0
+      (item: any) =>
+        orderType === '2'
+          ? item.id !== subscriptionConfig.id && parseInt(item.price) !== 0
+          : item.id === subscriptionConfig.id
     )
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     subscriptionPackages.value.list = sortBy(exceptFreePackages, (item: any) =>
@@ -386,7 +407,7 @@ const handleGetSubscriptionPackages = async () => {
 }
 
 onMounted(() => {
-  handleGetSubscriptionPackages()
+  // handleGetSubscriptionPackages()
 })
 
 defineExpose({
