@@ -292,7 +292,7 @@ export const useAuthManager = () => {
     })
 
     // eslint-disable-next-line camelcase
-    goHome({ query: { access_code: accessCode } })
+    goToLogin()
 
     mixpanel.track('Sign Up', {
       type: 'action',
