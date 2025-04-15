@@ -1,190 +1,173 @@
 <template>
-  <ElAutoResizer>
-    <template #default={width,height}>
-      <vxe-table
-        ref="xTableRef"
-        v-loading="modelTable.loading"
-        class="!w-full !h-full vxe-scrollbar"
-        highlight-current-row
-        show-overflow="tooltip"
-        auto-resize
-        border="none"
-        stripe
-        :data="data"
-        :height="height"
-        :width="width"
-        :cell-class-name="handleCellClassName"
-        :cell-config="table.cellConfig"
-        :column-config="table.columnConfig"
-        :virtual-y-config="table.virtualYConfig"
-        :edit-config="table.editConfig"
-        :keyboard-config="table.keyboardConfig"
-        @cell-click="handleCellClick"
-      >
-        <vxe-column
-          v-for="item in columns"
-          :key="item.prop"
-          :title="item.label"
-          :field="item.prop"
-          :fixed="item.fixed || false"
-          :width="item.width || 'auto'"
-          :min-width="item.minWidth || 'auto'"
+  <ElTable
+    v-loading="modelTable.loading"
+    ref="table"
+    :data="data"
+    class="!w-full !h-full"
+    highlight-current-row
+    show-overflow-tooltip
+    border
+    stripe
+    :cell-class-name="handleCellClassName"
+    @row-click="handleRowClick"
+  >
+    <ElTableColumn
+      v-for="item in columns"
+      :key="item.prop"
+      :label="item.label"
+      :prop="item.prop"
+      :fixed="item.fixed || false"
+      :width="item.width || 'auto' || item.minWidth"
+      :min-width="item.minWidth || 'auto'"
+    >
+      <template #header>
+        <span class="editable-row">{{ item.label }}</span>
+        <ElPopover
+          v-if="showColumnFilter"
+          v-model:visible="visible[item.prop]"
+          placement="top"
+          :width="400"
+          trigger="click"
         >
-          <template #header>
-            <span class="editable-row">{{ item.label }}</span>
-            <ElPopover
-              v-if="showColumnFilter"
-              v-model:visible="visible[item.prop]"
-              placement="top"
-              :width="400"
-              trigger="click"
-            >
-              <template #reference>
-                <ElIcon class="cursor-pointer hover:text-primary">
-                  <Filter/>
-                </ElIcon>
-              </template>
-              <ElForm ref="formRef" :model="form[item.prop]" label-width="80px">
-                <ElFormItem label="排序：">
-                  <ElRadioGroup v-model="form[item.prop].sortType">
-                    <ElRadio value="1">升序</ElRadio>
-                    <ElRadio value="2">降序</ElRadio>
-                  </ElRadioGroup>
-                </ElFormItem>
-                <ElFormItem label="筛选器：">
-                  <ElRow class="w-full">
-                    <ElCol :span="10">
-                      <ElSelect
-                        v-model="form[item.prop].inputType"
-                        placeholder="请选择"
-                        :teleported="false"
-                        @change="setSelector(item.prop)"
-                      >
-                        <ElOption label="包含" value="1"/>
-                        <ElOption label="不包含" value="2"/>
-                        <ElOption label="等于" value="3"/>
-                        <ElOption label="不等于" value="4"/>
-                      </ElSelect>
-                    </ElCol>
-                    <ElCol :span="14" class="pl-3">
-                      <ElInput
-                        v-model="form[item.prop].keyword"
-                        @input="setSelector(item.prop)"
-                      />
-                    </ElCol>
-                  </ElRow>
-                </ElFormItem>
-                <ElFormItem>
-                  <ElScrollbar class="w-full">
-                    <div
-                      class="flex flex-col border rounded border-inherit w-full p-2 h-auto transition"
+          <template #reference>
+            <ElIcon class="cursor-pointer hover:text-primary">
+              <Filter />
+            </ElIcon>
+          </template>
+          <ElForm ref="formRef" :model="form[item.prop]" label-width="80px">
+            <ElFormItem label="排序：">
+              <ElRadioGroup v-model="form[item.prop].sortType">
+                <ElRadio value="1">升序</ElRadio>
+                <ElRadio value="2">降序</ElRadio>
+              </ElRadioGroup>
+            </ElFormItem>
+            <ElFormItem label="筛选器：">
+              <ElRow class="w-full">
+                <ElCol :span="10">
+                  <ElSelect
+                    v-model="form[item.prop].inputType"
+                    placeholder="请选择"
+                    :teleported="false"
+                    @change="setSelector(item.prop)"
+                  >
+                    <ElOption label="包含" value="1" />
+                    <ElOption label="不包含" value="2" />
+                    <ElOption label="等于" value="3" />
+                    <ElOption label="不等于" value="4" />
+                  </ElSelect>
+                </ElCol>
+                <ElCol :span="14" class="pl-3">
+                  <ElInput
+                    v-model="form[item.prop].keyword"
+                    @input="setSelector(item.prop)"
+                  />
+                </ElCol>
+              </ElRow>
+            </ElFormItem>
+            <ElFormItem>
+              <ElScrollbar class="w-full">
+                <div
+                  class="flex flex-col border rounded border-inherit w-full p-2 h-auto transition"
+                >
+                  <template v-if="groupList[item.prop]?.length">
+                    <ElCheckbox
+                      v-model="checkAll[item.prop]"
+                      :indeterminate="isIndeterminate[item.prop]"
+                      label="全选"
+                      @change="(val: any) => handleCheckAllChange(val, item.prop)"
                     >
-                      <template v-if="groupList[item.prop]?.length">
-                        <ElCheckbox
-                          v-model="checkAll[item.prop]"
-                          :indeterminate="isIndeterminate[item.prop]"
-                          label="全选"
-                          @change="(val: any) => handleCheckAllChange(val, item.prop)"
-                        >
-                          全选
-                        </ElCheckbox>
-                        <ElCheckboxGroup
-                          v-model="form[item.prop].typeList"
-                          class="flex flex-col"
-                          @change="(val: any) => changeChecked(val, item.prop)"
-                        >
-                          <ElCheckbox
-                            v-for="(i, index) in groupList[item.prop]"
-                            :key="index"
-                            :value="i"
-                          >
-                            {{ i }}
-                          </ElCheckbox>
-                          <!-- <el-checkbox label="空白">空白</el-checkbox> -->
-                        </ElCheckboxGroup>
-                      </template>
-                      <template v-else>
-                        <ElEmpty
-                          description="暂无匹配"
-                          :image-size="60"
-                          class="!p-0"
-                        ></ElEmpty>
-                      </template>
-                    </div>
-                  </ElScrollbar>
-                </ElFormItem>
-                <ElFormItem>
-                  <ElButton type="primary" @click="onSubmit(formRef, item.prop)">
-                    确定
-                  </ElButton>
-                  <ElButton @click="reset(item)">重置</ElButton>
-                  <ElButton @click="visible[item.prop] = false">取消</ElButton>
-                </ElFormItem>
-              </ElForm>
-            </ElPopover>
-          </template>
-
-          <template #default="scope">
-            <div v-if="handleIsCanEdit(scope, item)">
-              <ElInput
-                v-if="handleIsInputNumber(scope, item)"
-                type="number"
-                :ref="setInputRef"
-                v-model="scope.row[item.prop]"
-                :placeholder="`请输入${item.label}`"
-                @blur="handleEditHide(scope)"
-              ></ElInput>
-              <ElInput
-                v-else
-                :ref="setInputRef"
-                v-model="scope.row[item.prop]"
-                :placeholder="`请输入${item.label}`"
-                clearable
-                @blur="handleEditHide(scope)"
-              />
-            </div>
-
-            <div
-              v-else
-              :class="{ 'edit-trigger': handleEditTrigger(scope, item) }"
-              @click="handleInput(scope)"
-            >
-
-              <span v-if="scope.row[item.prop]" class="pl-2">
-                <!--增加标准构件标识-->
-                <span v-if="item.prop === 'elementId' && scope.row.smartLinkFamilyId">
-                  <i class="iconfont icon-moxingchakan pr-1"></i>
-                </span>
-                <span>{{ scope.row[item.prop] }}</span>
-              </span>
-              <!--          <span v-else class="placeholder">请输入</span>-->
-            </div>
-          </template>
-
-        </vxe-column>
-        <template #empty>
-          <slot name="empty"></slot>
-        </template>
-      </vxe-table>
+                      全选
+                    </ElCheckbox>
+                    <ElCheckboxGroup
+                      v-model="form[item.prop].typeList"
+                      class="flex flex-col"
+                      @change="(val: any) => changeChecked(val, item.prop)"
+                    >
+                      <ElCheckbox
+                        v-for="(i, index) in groupList[item.prop]"
+                        :key="index"
+                        :value="i"
+                      >
+                        {{ i }}
+                      </ElCheckbox>
+                      <!-- <el-checkbox label="空白">空白</el-checkbox> -->
+                    </ElCheckboxGroup>
+                  </template>
+                  <template v-else>
+                    <ElEmpty
+                      description="暂无匹配"
+                      :image-size="60"
+                      class="!p-0"
+                    ></ElEmpty>
+                  </template>
+                </div>
+              </ElScrollbar>
+            </ElFormItem>
+            <ElFormItem>
+              <ElButton type="primary" @click="onSubmit(formRef, item.prop)">
+                确定
+              </ElButton>
+              <ElButton @click="reset(item)">重置</ElButton>
+              <ElButton @click="visible[item.prop] = false">取消</ElButton>
+            </ElFormItem>
+          </ElForm>
+        </ElPopover>
+      </template>
+      <template #default="scope">
+        <div v-if="handleIsCanEdit(scope, item)">
+          <ElInput
+            v-if="handleIsInputNumber(scope, item)"
+            type="number"
+            :ref="setInputRef"
+            v-model="scope.row[item.prop]"
+            :placeholder="`请输入${item.label}`"
+            @blur="handleEditHide(scope)"
+          ></ElInput>
+          <ElInput
+            v-else
+            :ref="setInputRef"
+            v-model="scope.row[item.prop]"
+            :placeholder="`请输入${item.label}`"
+            clearable
+            @blur="handleEditHide(scope)"
+          />
+        </div>
+        <div
+          v-else
+          :class="{ 'edit-trigger': handleEditTrigger(scope, item) }"
+          @click="handleInput(scope)"
+        >
+          <span v-if="scope.row[item.prop]" class="pl-2">
+            <!--增加标准构件标识-->
+            <span v-if="item.prop === 'elementId' && scope.row.smartLinkFamilyId">
+              <i class="iconfont icon-moxingchakan pr-1"></i>
+            </span>
+            <span>{{ scope.row[item.prop] }}</span>
+          </span>
+          <!--          <span v-else class="placeholder">请输入</span>-->
+        </div>
+      </template>
+    </ElTableColumn>
+    <template #empty>
+      <slot name="empty"></slot>
     </template>
-  </ElAutoResizer>
+  </ElTable>
 </template>
 
 <script lang="ts" setup>
-import type {FormInstance, TableInstance} from 'element-plus'
-import {onSort} from '~~/lib/common/helpers/utils'
-import {cloneDeep, isEmpty} from 'lodash-es'
-import {useAppStore} from '~~/lib/core/helpers/pinia'
-import {FetchService} from '~/lib/server/fetch/service'
-import {useActiveUser} from '~/lib/auth/composables/activeUser'
-import {emit} from '~/lib/common/helpers/emitter'
+import type { FormInstance, TableInstance } from 'element-plus'
+import { onSort } from '~~/lib/common/helpers/utils'
+import { cloneDeep, isEmpty } from 'lodash-es'
+import { useAppStore } from '~~/lib/core/helpers/pinia'
+import { FetchService } from '~/lib/server/fetch/service'
+import { useActiveUser } from '~/lib/auth/composables/activeUser'
+import { emit } from '~/lib/common/helpers/emitter'
 
 interface Position {
   row: number
   column: number
 }
-
-const {activeUser} = useActiveUser()
+const { activeUser } = useActiveUser()
 const appStore = useAppStore()
 const fetchService = new FetchService()
 
@@ -210,42 +193,6 @@ const props: any = defineProps({
   },
   showColumnFilter: {
     type: Boolean
-  }
-})
-
-const xTableRef = ref()
-const table = ref({
-  cellConfig: {
-    height: '40px'
-  },
-  columnConfig: {
-    resizable: true,
-    width: 'auto'
-  },
-  virtualYConfig: {enabled: true, gt: 0},
-  editConfig: {
-    trigger: 'click',
-    mode: 'cell',
-    /*beforeEditMethod ({ columnIndex }) {
-      if (columnIndex === 1) {
-        return false
-      }
-      return true
-    }*/
-  },
-  keyboardConfig: {
-    arrowCursorLock: true, // 方向键光标锁，开启后处于非聚焦式编辑状态，将支持在编辑状态中通过方向键切换单元格。（切换为聚焦编辑状态，可以按 F2 键或者鼠标左键点击输入框，就可以用方向键左右移动输入框的光标）
-    isClip: true, // 是否开启复制粘贴
-    isArrow: true, // 是否开启方向键功能
-    isShift: true, // 是否开启同时按住方向键以活动区域为起始，向指定方向扩展单元格区域
-    isTab: false, // 是否开启 Tab 键功能
-    isEnter: true, // 是否开启回车键功能
-    isEdit: true, // 是否开启任意键进入编辑（功能键除外）
-    isBack: true, // 是否开启回退键功能
-    isDel: true, // 是否开启删除键功能
-    isEsc: true, // 是否开启Esc键关闭编辑功能
-    isFNR: true, // 是否开启查找与替换
-    isMerge: true // 是否开启单元格合并功能
   }
 })
 
@@ -288,28 +235,24 @@ const editPosition = ref<Position>({
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
 watch(
   () => props.columns,
- () => {
+  () => {
     handleInitColumnFilter()
-    nextTick(()=>{
-      xTableRef.value?.refreshColumn()
-      xTableRef.value?.recalculate()
-    })
   }
 )
 
 const handleInput = (scope: {
-  rowIndex: number
-  columnIndex: number
+  $index: number
+  cellIndex: number
   row: any
   column: any
 }) => {
-  const {rowIndex, columnIndex, row, column} = scope
-  emits('update:activeRow', rowIndex)
-  emits('update:activeColumn', columnIndex)
+  const { $index, cellIndex, row, column } = scope
+  emits('update:activeRow', $index)
+  emits('update:activeColumn', cellIndex)
   beforeCellValue = row[column.property]
   editPosition.value = {
-    row: rowIndex,
-    column: columnIndex
+    row: $index,
+    column: cellIndex
   }
 }
 
@@ -325,43 +268,43 @@ const handleCellClassName = (data: {
   rowIndex: number
   columnIndex: number
 }) => {
-  const {tableCellIsTemp} = modelTable
-  const {rowIndex, column} = data
+  const { tableCellIsTemp } = modelTable
+  const { rowIndex, column } = data
   return tableCellIsTemp[rowIndex]?.[column.property] ? 'cell-temp' : ''
 }
 
 const handleEditTrigger = (scope: any, item: any) => {
-  const {rowIndex} = scope
-  const {disabledEditColumnProps, tableCellEditable} = modelTable
+  const { $index } = scope
+  const { disabledEditColumnProps, tableCellEditable } = modelTable
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   if (disabledEditColumnProps.includes(item.prop)) {
     return false
   }
-  if (rowIndex > -1) {
-    const isEdit = tableCellEditable[rowIndex]?.[item.prop] || false
+  if ($index > -1) {
+    const isEdit = tableCellEditable[$index]?.[item.prop] || false
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     return !disabledEditColumnProps.includes(item.prop) && isEdit
   }
 }
 
 const handleIsCanEdit = (scope: any, item: any) => {
-  const {rowIndex, columnIndex} = scope
-  const {disabledEditColumnProps, tableCellEditable} = modelTable
+  const { $index, cellIndex } = scope
+  const { disabledEditColumnProps, tableCellEditable } = modelTable
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   if (disabledEditColumnProps.includes(item.prop)) {
     return false
   }
-  if (rowIndex > -1) {
+  if ($index > -1) {
     const isClickCell =
-      rowIndex === editPosition.value.row && columnIndex === editPosition.value.column
-    const isEdit = tableCellEditable[rowIndex]?.[item.prop] || false
+      $index === editPosition.value.row && cellIndex === editPosition.value.column
+    const isEdit = tableCellEditable[$index]?.[item.prop] || false
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return,@typescript-eslint/no-unsafe-argument
     return isEdit && isClickCell
   }
 }
 
 const handleIsInputNumber = (scope: any, item: any) => {
-  const {columns} = props
+  const { columns } = props
   return (
     columns.find((columnsItem: any) => columnsItem.prop === item.prop)?.dataType ===
     'Number'
@@ -369,9 +312,9 @@ const handleIsInputNumber = (scope: any, item: any) => {
 }
 
 const handleEditHide = (scope: any) => {
-  const {row, column, rowIndex} = scope
+  const { row, column, $index } = scope
   if (beforeCellValue !== row[column.property]) {
-    handleSaveCell(row, rowIndex)
+    handleSaveCell(row, $index)
   }
   editPosition.value = {
     row: -1,
@@ -379,19 +322,19 @@ const handleEditHide = (scope: any) => {
   }
 }
 
-const handleSaveCell = async (row: any, rowIndex: number) => {
-  const {elementId, type, category, objId} = row
+const handleSaveCell = async (row: any, $index: number) => {
+  const { elementId, type, category, objId } = row
   const detail: any = []
-  const {filterHeader, header, tableCellEditable} = modelTable
+  const { filterHeader, header, tableCellEditable } = modelTable
   filterHeader.forEach((column: any) => {
-    if (header[column.prop] && tableCellEditable[rowIndex][column.prop]) {
+    if (header[column.prop] && tableCellEditable[$index][column.prop]) {
       detail.push({
         ...header[column.prop],
         value: row[column.prop]
       })
     }
   })
-  const {data: commitId} = await appStore.getResourceId()
+  const { data: commitId } = await appStore.getResourceId()
   const modifyUser = unref(activeUser).name
   const params = [
     {
@@ -408,7 +351,7 @@ const handleSaveCell = async (row: any, rowIndex: number) => {
       objId
     }
   ]
-  const {success} = await fetchService.post(
+  const { success } = await fetchService.post(
     '/bff/psql/template/uploadRevitAll',
     params
   )
@@ -437,7 +380,7 @@ const isNonEmptyString = (str: string | []) => {
 
 // 选择类型 和输入框值改变时回调
 const setSelector = (dataKey: string) => {
-  const {keyword, inputType} = form.value[dataKey]
+  const { keyword, inputType } = form.value[dataKey]
   const isKeyword = isNonEmptyString(keyword)
   if (!inputType || !isKeyword) {
     groupList.value[dataKey] = []
@@ -485,11 +428,12 @@ const setSelector = (dataKey: string) => {
 
 // 过滤弹窗提交
 const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
+  debugger
   if (!formEl) return
   // 点击提交时 过滤
   console.log('dataKey:', dataKey, 'formData:', form.value)
   const formData = form.value
-  const {sortType, keyword, inputType, typeList} = formData[dataKey]
+  const { sortType, keyword, inputType, typeList } = formData[dataKey]
   const isKeyword = isNonEmptyString(keyword)
   if (!sortType && !isKeyword) {
     ElMessage({
@@ -568,7 +512,7 @@ const handleInitColumnFilter = () => {
   })
 }
 
-const handleCellClick = ({row, column}: any) => {
+const handleRowClick = (row: any, column: any) => {
   emits('row-click', row, column)
 }
 
@@ -579,29 +523,7 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-.vxe-scrollbar {
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  ::-webkit-scrollbar-track,
-  ::-webkit-scrollbar-corner {
-    background-color: #FFFFFF;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    border-radius: 4px;
-    background-color: #bfbfbf;
-  }
-
-  ::-webkit-scrollbar-thumb:hover,
-  ::-webkit-scrollbar-thumb:active {
-    background-color: #787878;
-  }
-}
-
-.vxe-table {
+.el-table {
   .edit-trigger {
     height: 24px;
     border-radius: 4px;
@@ -627,7 +549,6 @@ onMounted(() => {
       transition: font-size 300ms;
     }
   }
-
   :deep .cell-temp {
     &:before {
       content: '';
