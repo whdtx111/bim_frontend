@@ -44,6 +44,7 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+
   /**
    * Add a primary-colored glow on hover
    */
