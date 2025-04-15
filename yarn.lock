@@ -13484,8 +13484,10 @@ __metadata:
     vue3-colorpicker: ^2.3
     vue3-histogram-slider: ^0.4.16
     vuedraggable: ^4.0.1
+    vxe-table: ^4.13.3
     wait-on: ^6.0.1
     ws: ^8.9.0
+    xe-utils: ^3.7.4
   languageName: unknown
   linkType: soft
 
@@ -18439,8 +18441,8 @@ __metadata:
 
 "@types/react@file:./packages/frontend-2/type-augmentations/stubs/types__react::locator=root%40workspace%3A.":
   version: 0.0.0
-  resolution: "@types/react@file:./packages/frontend-2/type-augmentations/stubs/types__react#./packages/frontend-2/type-augmentations/stubs/types__react::hash=3341b8&locator=root%40workspace%3A."
-  checksum: e8bc37abe6beea68fddb76a579cc3fac358b3603c587c1b740589544a2338a0acd98193b9b83c6cac90de61bb97435e673d4255e7698c33385d3f28dc6fc5aed
+  resolution: "@types/react@file:./packages/frontend-2/type-augmentations/stubs/types__react#./packages/frontend-2/type-augmentations/stubs/types__react::hash=2ea486&locator=root%40workspace%3A."
+  checksum: 500d185a1e5fc9e977520f4704194ad2e4391cfb8ef7747ca9f2a59bc7a52b555726e6d59e212f4a6b11ee08f06737615224031f80b7da3e216a8905642280fe
   languageName: node
   linkType: hard
 
@@ -20748,6 +20750,18 @@ __metadata:
   dependencies:
     vue-demi: "*"
   checksum: e53e7312bdd2030b7970afcf4d3dc3f9a47f7721a92ccb51c364d23246233cb54758f7ddacbdb9ac63d1e86ec82e97d06cb53b05a4b8d43be877d16ab61dd9bb
+  languageName: node
+  linkType: hard
+
+"@vxe-ui/core@npm:^4.0.39":
+  version: 4.0.39
+  resolution: "@vxe-ui/core@npm:4.0.39"
+  dependencies:
+    dom-zindex: ^1.0.6
+    xe-utils: ^3.7.4
+  peerDependencies:
+    vue: ^3.2.0
+  checksum: b971711e0505f121daa09e1dab10c517f627f5cb593fa7aa946918a4342daa4ccebe9736a762a8e957e5a5f9d38bf0cb2266de682684498f0c2d250b58e4a6d3
   languageName: node
   linkType: hard
 
@@ -27028,6 +27042,13 @@ __metadata:
     domhandler: ^5.0.2
     entities: ^4.2.0
   checksum: cd1810544fd8cdfbd51fa2c0c1128ec3a13ba92f14e61b7650b5de421b88205fd2e3f0cc6ace82f13334114addb90ed1c2f23074a51770a8e9c1273acbc7f3e6
+  languageName: node
+  linkType: hard
+
+"dom-zindex@npm:^1.0.6":
+  version: 1.0.6
+  resolution: "dom-zindex@npm:1.0.6"
+  checksum: 8232df9bd774a7b4bfee07757bd2f23a056574511f23c2df0807773a371d88160449b03817c6c21f049da0bb5455018c66d302f1ab649c0826e15ab95d343da0
   languageName: node
   linkType: hard
 
@@ -51296,6 +51317,24 @@ __metadata:
   languageName: node
   linkType: hard
 
+"vxe-pc-ui@npm:^4.5.22":
+  version: 4.5.22
+  resolution: "vxe-pc-ui@npm:4.5.22"
+  dependencies:
+    "@vxe-ui/core": ^4.0.39
+  checksum: 79e583b90792c5cb99b3c0da90ddda52004ab2d3039b407eef57c0f6165ada68f5660469182d9f84fe833e9bb8e2e6851c66172f610ee8fef84cbe03dc670d6d
+  languageName: node
+  linkType: hard
+
+"vxe-table@npm:^4.13.3":
+  version: 4.13.3
+  resolution: "vxe-table@npm:4.13.3"
+  dependencies:
+    vxe-pc-ui: ^4.5.22
+  checksum: 4a05668db6e6d6864abba2c1ab4fde09841ca9cc87e3eeff9deefc83788b605f494c492b5aae106ffb69ffbf323446422e5da52d109ac40a5a898a13d41824e8
+  languageName: node
+  linkType: hard
+
 "w3c-hr-time@npm:^1.0.2":
   version: 1.0.2
   resolution: "w3c-hr-time@npm:1.0.2"
@@ -52217,6 +52256,13 @@ __metadata:
     utf-8-validate:
       optional: true
   checksum: 23aa0f021b2eb65c108ec4c3e08c0d81ba01f82b500432dfe327fd6be36079c1d81fdb0eac6464d2a0eb49904d34a9ab8c59619d673fa07b8346f83aeb0cbf12
+  languageName: node
+  linkType: hard
+
+"xe-utils@npm:^3.7.4":
+  version: 3.7.4
+  resolution: "xe-utils@npm:3.7.4"
+  checksum: 4589f17a1c20e582792a84794fbe06905200a449542362a871fef7fbe839cae995b703c227bf312849fd25ee262721ac58354451f8cad472c650b43ca90389c9
   languageName: node
   linkType: hard
 
