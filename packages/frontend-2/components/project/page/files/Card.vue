@@ -235,7 +235,7 @@ const updatedAt = computed(() => {
 })
 
 const icon = computed(() => {
-  const suffix = file.value.name.match(/(?<=\.)(.*?)$/g)[0]
+  const suffix = file.value.name.match(/\.([^.]+)$/)[1].toLowerCase()
   switch (suffix) {
     case 'xlsx':
       return '#icon-file-xls'
