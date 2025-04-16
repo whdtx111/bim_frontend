@@ -291,7 +291,12 @@ export const useAuthManager = () => {
       newsletter
     })
 
-    // eslint-disable-next-line camelcase
+    if (accessCode) {
+      triggerNotification({
+        type: ToastNotificationType.Success,
+        title: '注册成功,请登录.'
+      })
+    }
     goToLogin()
 
     mixpanel.track('Sign Up', {
