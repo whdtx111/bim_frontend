@@ -1,12 +1,12 @@
 <template>
   <ElAutoResizer>
     <template #default={width,height}>
-      <vxe-table
+      <VxeTable
         ref="xTableRef"
         v-loading="modelTable.loading"
         class="!w-full !h-full vxe-scrollbar"
         highlight-current-row
-        show-overflow="tooltip"
+        show-overflow
         auto-resize
         border="none"
         stripe
@@ -14,21 +14,23 @@
         :height="height"
         :width="width"
         :cell-class-name="handleCellClassName"
+        :header-cell-config = "table.headerCellConfig"
         :cell-config="table.cellConfig"
         :column-config="table.columnConfig"
         :virtual-y-config="table.virtualYConfig"
+        :virtual-x-config="table.virtualXConfig"
         :edit-config="table.editConfig"
         :keyboard-config="table.keyboardConfig"
         @cell-click="handleCellClick"
       >
-        <vxe-column
+        <VxeColumn
           v-for="item in columns"
           :key="item.prop"
           :title="item.label"
           :field="item.prop"
           :fixed="item.fixed || false"
           :width="item.width || 'auto'"
-          :min-width="item.minWidth || 'auto'"
+          :min-width="item.minWidth + 'px' || 'auto'"
         >
           <template #header>
             <span class="editable-row">{{ item.label }}</span>
@@ -40,7 +42,7 @@
               trigger="click"
             >
               <template #reference>
-                <ElIcon class="cursor-pointer hover:text-primary">
+                <ElIcon class="cursor-pointer hover:text-primary px-1 !text-2xl">
                   <Filter/>
                 </ElIcon>
               </template>
@@ -123,7 +125,6 @@
               </ElForm>
             </ElPopover>
           </template>
-
           <template #default="scope">
             <div v-if="handleIsCanEdit(scope, item)">
               <ElInput
@@ -161,11 +162,11 @@
             </div>
           </template>
 
-        </vxe-column>
+        </VxeColumn>
         <template #empty>
           <slot name="empty"></slot>
         </template>
-      </vxe-table>
+      </VxeTable>
     </template>
   </ElAutoResizer>
 </template>
@@ -216,13 +217,21 @@ const props: any = defineProps({
 const xTableRef = ref()
 const table = ref({
   cellConfig: {
-    height: '40px'
+    height: '40px',
+    padding : false,
+  },
+  headerCellConfig: {
+    height: '40px',
+    padding : false,
   },
   columnConfig: {
     resizable: true,
-    width: 'auto'
+    useKey : true,
+    isCurrent : false,
+    minWidth : '120px'
   },
   virtualYConfig: {enabled: true, gt: 0},
+  virtualXConfig: {enabled: false},
   editConfig: {
     trigger: 'click',
     mode: 'cell',
@@ -285,17 +294,30 @@ const editPosition = ref<Position>({
   column: -1
 })
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-return
 watch(
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   () => props.columns,
   () => {
     handleInitColumnFilter()
     nextTick(()=>{
-      xTableRef.value?.refreshColumn()
-      xTableRef.value?.recalculate()
+      forceRefreshWidth()
     })
-  }
+  },
+  { deep: true }
 )
+
+// eslint-disable-next-line @typescript-eslint/no-unsafe-return
+watch(()=>props.showColumnFilter,() => {
+  nextTick(()=>{
+    forceRefreshWidth()
+  })
+})
+
+const forceRefreshWidth = () => {
+  xTableRef.value?.refreshColumn()
+  xTableRef.value?.recalculate(true)
+  xTableRef.value?.syncScroll()
+}
 
 const handleInput = (scope: {
   rowIndex: number
@@ -599,6 +621,7 @@ onMounted(() => {
   ::-webkit-scrollbar-thumb:active {
     background-color: #787878;
   }
+
 }
 
 .vxe-table {
