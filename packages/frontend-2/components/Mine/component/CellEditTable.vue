@@ -30,7 +30,7 @@
           :field="item.prop"
           :fixed="item.fixed || false"
           :width="item.width || 'auto'"
-          :min-width="item.minWidth + 'px' || 'auto'"
+          :min-width="item.minWidth || 'auto'"
         >
           <template #header>
             <span class="editable-row">{{ item.label }}</span>
@@ -218,7 +218,7 @@ const xTableRef = ref()
 const table = ref({
   cellConfig: {
     height: '40px',
-    padding : false,
+    padding : true,
   },
   headerCellConfig: {
     height: '40px',
