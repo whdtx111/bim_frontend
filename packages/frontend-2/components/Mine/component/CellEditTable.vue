@@ -316,7 +316,6 @@ watch(()=>props.showColumnFilter,() => {
 const forceRefreshWidth = () => {
   xTableRef.value?.refreshColumn()
   xTableRef.value?.recalculate(true)
-  xTableRef.value?.syncScroll()
 }
 
 const handleInput = (scope: {
