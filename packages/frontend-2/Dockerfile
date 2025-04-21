@@ -1,42 +1,57 @@
-FROM node:16.18.0-bullseye-slim AS build-stage
-ARG NODE_ENV=production
-ARG SPECKLE_SERVER_VERSION=custom
+FROM node:18.17.0-bullseye-slim  AS build-stage
 
 WORKDIR /speckle-server
+ENV NODE_OPTIONS=--max-old-space-size=8192
+ARG NODE_ENV=production
+ENV NODE_ENV=${NODE_ENV}
+
 
 COPY .yarnrc.yml .
 COPY .yarn ./.yarn
 COPY package.json yarn.lock ./
 COPY utils/ensure-tailwind-deps.mjs ./utils/
-
-COPY packages/viewer/package.json ./packages/viewer/
-COPY packages/core/package.json ./core/viewer/
-COPY packages/objectloader/package.json ./packages/objectloader/
-COPY packages/shared/package.json ./packages/shared/
-COPY packages/ui-components/package.json ./packages/ui-components/
-COPY packages/ui-components-nuxt/package.json ./packages/ui-components-nuxt/
-COPY packages/tailwind-theme/package.json ./packages/tailwind-theme/
-COPY packages/frontend-2/package.json ./packages/frontend-2/
-COPY packages/frontend-2/type-augmentations ./packages/frontend-2/ 
-
+COPY packages/shared ./packages/shared/
 COPY packages/objectloader ./packages/objectloader/
 COPY packages/viewer ./packages/viewer/
 COPY packages/core ./packages/core/
-COPY packages/shared ./packages/shared/
 COPY packages/ui-components ./packages/ui-components/
 COPY packages/ui-components-nuxt ./packages/ui-components-nuxt/
 COPY packages/tailwind-theme ./packages/tailwind-theme/
 COPY packages/frontend-2 ./packages/frontend-2/
 
 RUN yarn workspaces focus -A
-# hadolint ignore=DL3059
-RUN yarn workspaces foreach run build
+# 假设已经 COPY 所有相关文件
+WORKDIR /speckle-server/packages/tailwind-theme
+RUN yarn build
 
-FROM node:16.18.0-bullseye-slim as production-stage
+WORKDIR /speckle-server/packages/shared
+RUN yarn build
+
+WORKDIR /speckle-server/packages/ui-components
+RUN yarn build
+
+WORKDIR /speckle-server/packages/ui-components-nuxt
+RUN yarn build
+
+WORKDIR /speckle-server/packages/objectloader
+RUN yarn build
+
+WORKDIR /speckle-server/packages/viewer
+RUN yarn build
+
+WORKDIR /speckle-server/packages/server
+RUN yarn build
+
+WORKDIR /speckle-server/packages/dui3
+RUN yarn build
+
+WORKDIR /speckle-server/packages/frontend-2
+RUN yarn build:prod
+FROM node:18.17.0-bullseye-slim as production-stage
 ARG NODE_ENV=production
 ENV NODE_ENV=${NODE_ENV}
 
-ENV TINI_VERSION v0.19.0
+ENV TINI_VERSION v0.19.0 
 ADD https://github.com/krallin/tini/releases/download/${TINI_VERSION}/tini /tini
 RUN chmod +x /tini
 ENTRYPOINT ["/tini", "--"]
