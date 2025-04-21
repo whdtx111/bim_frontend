@@ -11,6 +11,5 @@ export const useTourStageState = () =>
     isReview: false,
     isMobileDevice: false,
     isShowDWG: false,
-    isCollision: false,
-    isShowVsleem: false
+    isCollision: false
   }))

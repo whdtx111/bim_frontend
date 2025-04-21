@@ -10,8 +10,6 @@
         @un-related-pop="handleUnRelatedPop"
         @init="handleInit"
       ></Vjmap>
-      <VsleemVlseem v-show="vlseemShow"></VsleemVlseem>
-
       <ViewerRightButton ref="rightButton" />
       <ViewerRelatedDrawing ref="relatedDrawRef" @drawPoint="handleDrawPoint" />
     </ClientOnly>
@@ -84,7 +82,6 @@ const onRightClick = (e: boolean) => {
 }
 
 const vjShow = ref(false)
-const vlseemShow = ref(false)
 
 const halfStyle = ref({ width: '100%' })
 
@@ -134,22 +131,6 @@ watch(
       : { width: '100vw' }
     nextTick(() => {
       emit.emit(MessageType.REFRESH_VJ)
-      viewer.resize()
-      //每次进来三维切到俯视图
-      viewer.cameraController.setViewCanonical('top', true)
-    })
-  },
-  { immediate: false }
-)
-
-watch(
-  () => tourStage.value.isShowVsleem,
-  (newValue) => {
-    vlseemShow.value = newValue
-    halfStyle.value = newValue
-      ? { width: String(100 - vjWidth.value) + 'vw' }
-      : { width: '100vw' }
-    nextTick(() => {
       viewer.resize()
       //每次进来三维切到俯视图
       viewer.cameraController.setViewCanonical('top', true)

@@ -195,7 +195,6 @@ export class SelectionExtension extends Extension {
 
   protected onObjectClicked(selection: SelectionEvent | null) {
     if (!this._enabled) return
-    console.log(selection)
 
     if (!selection) {
       this.clearSelection()
