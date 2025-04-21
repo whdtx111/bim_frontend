@@ -1,8 +1,0 @@
-extend type User {
-  notificationPreferences: JSONObject! @isOwner
-}
-
-extend type Mutation {
-  userNotificationPreferencesUpdate(preferences: JSONObject!): Boolean
-    @hasRole(role: "server:user")
-}

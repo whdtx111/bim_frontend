@@ -3,9 +3,14 @@
   "description": "Speckle frontend build w/ Vue 3 & Nuxt 3",
   "version": "0.0.1",
   "private": true,
+  "workspaces": [
+    "packages/*",
+    "packages/core"
+  ],
   "scripts": {
     "build:prod": "node set-env.js ssl nuxt build",
     "build:dev": "node set-env.js development nuxt build",
+    "build": "yarn workspaces foreach --exclude @smartlink/core -ptv run build",
     "dev:nuxt": "nuxt dev",
     "start:prod": "node set-env.js ssl nuxt start",
     "start:dev": "node set-env.js development nuxt start",

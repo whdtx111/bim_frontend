@@ -1,14 +1,6 @@
 {
   "folders": [
     {
-      "path": "packages/server",
-      "name": "🖥️ server"
-    },
-    {
-      "path": "packages/frontend",
-      "name": "🪟 frontend"
-    },
-    {
       "path": "packages/frontend-2",
       "name": "🏬 frontend 2.0"
     },
@@ -25,24 +17,8 @@
       "name": "🫧 ui-components"
     },
     {
-      "path": "packages/preview-service",
-      "name": "🖼️ preview-service"
-    },
-    {
       "path": "packages/viewer",
       "name": "🔎 viewer"
-    },
-    {
-      "path": "packages/viewer-sandbox",
-      "name": "🚦 viewer-sandbox"
-    },
-    {
-      "path": "packages/fileimport-service",
-      "name": "💾 fileimport-service"
-    },
-    {
-      "path": "packages/webhook-service",
-      "name": "✉️ webhook-service"
     },
     {
       "path": "packages/objectloader",
