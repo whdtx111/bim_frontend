@@ -80,7 +80,6 @@
     }
   },
   "dependencies": {
-    "@rollup/plugin-json": "^6.1.0",
-    "@vsleem/realsee": "^1.3.9"
+    "@rollup/plugin-json": "^6.1.0"
   }
 }

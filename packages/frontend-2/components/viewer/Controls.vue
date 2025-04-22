@@ -281,13 +281,6 @@
         >
           <span class="icon iconfont icon-goujianfuma h-5 w-5]"></span>
         </ViewerControlsButtonToggle>
-        <ViewerControlsButtonToggle
-          v-tippy="'vsleem'"
-          :active="tourStage.isShowVsleem"
-          @click="clickIsVlseem()"
-        >
-          <span class="icon iconfont icon-goujianfuma h-5 w-5]"></span>
-        </ViewerControlsButtonToggle>
       </div>
       <!-- 底部按钮组 -->
       <div :class="`absolute -translate-x-1/2 z-20`" :style="[styleBottom]">
@@ -624,7 +617,6 @@ type ActiveControl =
   | 'modelFilter'
   | 'selectCollectiong'
   | 'cloud-code'
-  | 'vsleem'
 const openAddModel = ref(false)
 
 const activeControl = ref<ActiveControl>('models')
@@ -831,10 +823,6 @@ const clickIsShowDWG = () => {
   }
 }
 
-const clickIsVlseem = () => {
-  tourStage.value.isShowVsleem = !tourStage.value.isShowVsleem
-}
-
 const maxHeight = computed(() => {
   const offsetHeight = document.body.offsetHeight
   if (tourStage.value.isShowTable) {
@@ -892,7 +880,6 @@ const submitAi = () => {
           outline: none;
         }
       }
-
       &:focus-visible {
         outline: none;
       }
