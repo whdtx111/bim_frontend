@@ -35,7 +35,7 @@ export const useDict = () => {
     EbsAuthList,
     EbsSourceList,
     EbsStatus,
-    software: [
+    system: [
       { label: 'Revit 2020', value: 'Revit2020' },
       { label: 'Revit 2021', value: 'Revit2021' },
       { label: 'Revit 2022', value: 'Revit2022' },
