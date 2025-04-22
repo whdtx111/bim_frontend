@@ -25,7 +25,7 @@ const appStore = useAppStore()
 dayjs.locale('zh-cn')
 
 const { isDarkTheme } = useTheme()
-appStore.handleGetAllDict()
+// appStore.handleGetAllDict()
 
 useHead({
   // Title suffix
