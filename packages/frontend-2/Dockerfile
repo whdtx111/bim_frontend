@@ -30,16 +30,10 @@ RUN yarn build
 WORKDIR /speckle-server/packages/ui-components
 RUN yarn build
 
-WORKDIR /speckle-server/packages/ui-components-nuxt
-RUN yarn build
-
 WORKDIR /speckle-server/packages/objectloader
 RUN yarn build
 
 WORKDIR /speckle-server/packages/viewer
-RUN yarn build
-
-WORKDIR /speckle-server/packages/server
 RUN yarn build
 
 WORKDIR /speckle-server/packages/dui3
