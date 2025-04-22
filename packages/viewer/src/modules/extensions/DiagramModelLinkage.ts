@@ -1,8 +1,8 @@
 /*
- * @description :
+ * @description :图模联动
  * @author : Chi11ax
  * @date : 2024-12-11 15:59:14
- * @lastTime : 2024-12-23 10:27:54
+ * @lastTime : 2025-04-18 10:15:30
  * @LastAuthor : Do not edit
  * @文件路径 : /src/modules/extensions/DiagramModelLinkage.ts
  */
@@ -245,17 +245,29 @@ export class DiagramModelLinkage extends Extension {
     this.viewer.getRenderer().input.on(InputEvent.Click, this._mouseClick.bind(this))
 
     //TODO:debug坐标转换关系
+    // this.recordTransfrom = {
+    //   scale: 0.0010545771473212812,
+    //   theta: 1.2712419320197341,
+    //   offsetX: 16.09395189489551,
+    //   offsetY: 12.388382838353282,
+    //   midpoint: {
+    //     x: -17.122336905358015,
+    //     y: 4.444119998445624
+    //   },
+    //   clipDirection: 'top',
+    //   verticalNumber: -0.038682058453559875
+    // }
     this.recordTransfrom = {
-      scale: 0.0010545771473212812,
-      theta: 1.2712419320197341,
-      offsetX: 16.09395189489551,
-      offsetY: 12.388382838353282,
+      scale: 0.021955803823312227,
+      theta: 0.10067359829930211,
+      offsetX: 12.499059921852252,
+      offsetY: 12.059140858336473,
       midpoint: {
-        x: -17.122336905358015,
-        y: 4.444119998445624
+        x: 2.687734202284632,
+        y: 1.7593319278729056
       },
       clipDirection: 'top',
-      verticalNumber: -0.038682058453559875
+      verticalNumber: 15.849999972379216
     }
   }
 
@@ -745,10 +757,22 @@ export class DiagramModelLinkage extends Extension {
     }
     if (result.point1 && result.point2) return result
     //TODO:debug点位
+    //   return {
+    //     point1: { x: -5.82901619456418, y: 6.50105094909668, z: -0.07977993918848547 },
+    //     point2: { x: 9.944105317778137, y: 6.501050949096683, z: 8.433361327975586 }
+    //   }
     else
       return {
-        point1: { x: -5.82901619456418, y: 6.50105094909668, z: -0.07977993918848547 },
-        point2: { x: 9.944105317778137, y: 6.501050949096683, z: 8.433361327975586 }
+        point1: {
+          x: 21.329846705229706,
+          y: 18.661508567899105,
+          z: 15.849999972379216
+        },
+        point2: {
+          x: 9.043741543044064,
+          y: 8.975437004519652,
+          z: 15.849999972379209
+        }
       }
   }
 
