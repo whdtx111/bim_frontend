@@ -52,7 +52,6 @@
                 placeholder="选择数据类型"
                 clearable
                 filterable
-                @change="handleAddEnValues('dataType')"
               >
                 <ElOption
                   v-for="{ value, label } in select.dataType"
@@ -124,7 +123,6 @@
                 placeholder="选择业务参数组"
                 clearable
                 filterable
-                @change="handleAddEnValues('revitParameters')"
               >
                 <ElOption
                   v-for="{ value, label } in select.revitParameters"
@@ -195,7 +193,7 @@
                       </div>
                     </ElCheckboxGroup>
                   </template>
-                  <ElEmpty description="暂无数据" v-else />
+                  <ElEmpty v-else description="暂无数据" />
                 </section>
               </ElScrollbar>
             </section>
