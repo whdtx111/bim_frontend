@@ -157,22 +157,13 @@ let setSaveCheck: TreeNode | {} = {}
 
 const CATEGORY_BLACK_LIST = ['RVT 链接', '标高']
 
-// watch(
-//   resourceItems,
-//   async () => {
-//     if (resourceItems.value && resourceItems.value.length > 0) {
-//       await refresh()
-//     }
-//   },
-//   { immediate: true }
-// )
-
 const filterMethod = (query: string, node: any) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return query ? node.label.includes(query) : true
 }
 
 const refresh = async () => {
+  debugger
   const list = resourceItems.value.map((x) => x.versionId as string)
   if (!isEqual(currentResourceIDs, list)) {
     currentResourceIDs = [...list]
@@ -360,6 +351,8 @@ async function getTreeList(resourceId: string) {
     streamId: projectId.value
   }
   const body = await componentTree(params)
+  console.log(body, 'body')
+
   const data: TreeNode[] = body.data
 
   const items: TreeNode[] = []
@@ -394,6 +387,7 @@ async function getTreeList(resourceId: string) {
 
 onMounted(() => {
   // 在组件挂载时监听事件
+  refresh()
   emit.on(MessageType.REFRESH_CATEGORY_TREE, async () => {
     await refresh()
   })
