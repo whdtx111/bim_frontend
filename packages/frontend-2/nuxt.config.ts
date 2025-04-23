@@ -201,7 +201,14 @@ export default defineNuxtConfig({
               /^\/ai\/smart_link\/file_model\/map/,
               '/smart_link/file_model/map/'
             )
-        }
+        },
+        '/fileDownloadPrefix': {
+          target: 'http://10.5.57.53:30203',
+          changeOrigin: true,
+          secure: false,
+          ws: true, // 如果需要代理 WebSockets
+          rewrite: (path) => path.replace(/^\/fileDownloadPrefix/, '')
+        },
 
         // 可以添加更多的代理规则
       },
