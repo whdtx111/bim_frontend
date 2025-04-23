@@ -35,14 +35,14 @@
           @change="updateSearchImmediately"
           @update:model-value="updateDebouncedSearch"
         ></FormTextInput>
-        <div class="flex items-center space-x-2">
+<!--        <div class="flex items-center space-x-2">
           <FormSelectProjectRoles
             v-if="!showEmptyState"
             v-model="selectedRoles"
             class="w-56 grow md:grow-0"
             fixed-height
           />
-        </div>
+        </div>-->
         <FormButton
           :icon-left="PlusIcon"
           class="text-sm rounded-br-[0.8rem]"

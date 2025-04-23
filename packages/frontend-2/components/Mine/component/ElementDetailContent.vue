@@ -400,13 +400,12 @@ const handleSetFileList = () => {
 const handlePropertyListChange = () => {}
 
 const downloadFile = (item:any) => {
- /* const link = document.createElement('a');
-  link.href = item.fileUrl;
-  link.download = item.name;  // 指定下载文件名
-  link.click();*/
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  const {
+    public: { SMARTLINK_FILE_DOWNLOAD_PREFIX }
+  } = useRuntimeConfig()
+  debugger;
   const origin = new URL(item.fileUrl).origin
-  const url = item.fileUrl.replace(origin,location.origin)
+  const url = item.fileUrl.replace(origin,location.origin + SMARTLINK_FILE_DOWNLOAD_PREFIX)
   location.href = url
 }
 
