@@ -21,7 +21,8 @@ const {
   SMARTLINK_MINIO,
   SMARTLINK_API_AI,
   SMARTLINK_AI,
-  SMARTLINK_MAP_AI
+  SMARTLINK_MAP_AI,
+  SMARTLINK_FILE_DOWNLOAD_PREFIX
 } = process.env
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
@@ -74,7 +75,8 @@ export default defineNuxtConfig({
       SMARTLINK_MINIO,
       SMARTLINK_API_AI: '/ai',
       SMARTLINK_AI: '/ai',
-      IS_DEV: process.env.IS_DEV
+      IS_DEV: process.env.IS_DEV,
+      SMARTLINK_FILE_DOWNLOAD_PREFIX
     }
   },
   alias: {
