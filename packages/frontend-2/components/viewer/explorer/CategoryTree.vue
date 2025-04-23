@@ -107,6 +107,15 @@ import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 const {
   public: { SMARTLINK_API_JAVA }
 } = useRuntimeConfig()
+const tourState = useTourStageState()
+watch(
+  () => tourState.value.isStructure,
+  (newVal) => {
+    if (newVal) {
+      nextTick(updateHeight)
+    }
+  }
+)
 
 const {
   metadata: { worldTree }
@@ -163,7 +172,6 @@ const filterMethod = (query: string, node: any) => {
 }
 
 const refresh = async () => {
-  debugger
   const list = resourceItems.value.map((x) => x.versionId as string)
   if (!isEqual(currentResourceIDs, list)) {
     currentResourceIDs = [...list]
@@ -253,22 +261,26 @@ const refresh = async () => {
   }
 }
 let modelNames: { [key: string]: string } = {}
+const initModeNames = () => {
+  const nameObj: { [key: string]: string } = {}
+  project.value?.models.items.map((item) => {
+    if (item.name === 'main') {
+      nameObj[item.id] = '主分支'
+    } else {
+      nameObj[item.id] = item.name
+    }
+  })
+  for (const one of treeData.value) {
+    if (nameObj[one.id]) {
+      nameObj.label = nameObj[one.id]
+    }
+  }
+  modelNames = nameObj
+}
+initModeNames()
 watch(project, async () => {
   if (project && project.value?.models && project.value?.models.items) {
-    const nameObj: { [key: string]: string } = {}
-    project.value?.models.items.map((item) => {
-      if (item.name === 'main') {
-        nameObj[item.id] = '主分支'
-      } else {
-        nameObj[item.id] = item.name
-      }
-    })
-    for (const one of treeData.value) {
-      if (nameObj[one.id]) {
-        nameObj.label = nameObj[one.id]
-      }
-    }
-    modelNames = nameObj
+    initModeNames()
     await refresh()
   }
 })
@@ -384,20 +396,20 @@ async function getTreeList(resourceId: string) {
   }
   return items
 }
+const updateHeight = () => {
+  const wrapper = document.querySelector('#categorytreewrap')
+  console.log(wrapper, '#categorytreewrap')
 
+  if (wrapper) {
+    containerHeight.value = wrapper.clientHeight
+  }
+}
 onMounted(() => {
   // 在组件挂载时监听事件
-  refresh()
   emit.on(MessageType.REFRESH_CATEGORY_TREE, async () => {
     await refresh()
   })
 
-  const updateHeight = () => {
-    const wrapper = document.querySelector('#categorytreewrap')
-    if (wrapper) {
-      containerHeight.value = wrapper.clientHeight
-    }
-  }
   updateHeight()
   // 监听窗口大小变化
   window.addEventListener('resize', updateHeight)

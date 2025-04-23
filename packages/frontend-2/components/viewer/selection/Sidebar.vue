@@ -4,7 +4,7 @@
     class="resizable top-[3.5rem]"
     :style="{
       width: categoryTreeWidth + 'px',
-      bottom: tourStage.isShowTable
+      bottom: tourState.isShowTable
         ? tableHeight + 0 + 'px'
         : IsMobileDevice
         ? '280px'
@@ -90,7 +90,10 @@
                 : '-translate-x-[100%] opacity-0'
             }`"
           >
-            <div class="h-full" v-show="resourceItems.length !== 0 && activeControl === 'explorer'">
+            <div
+              class="h-full"
+              v-show="resourceItems.length !== 0 && activeControl === 'explorer'"
+            >
               <KeepAlive>
                 <ViewerExplorerNew
                   class="pointer-events-auto"
@@ -152,7 +155,6 @@ import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 
 const tourState = useTourStageState()
 const IsMobileDevice = isMobileDevice()
-const tourStage = useTourStageState()
 type ActiveControl = 'none' | 'models' | 'explorer' | 'filters' | 'discussions'
 const activeName = ref('1')
 const openAddModel = ref(false)

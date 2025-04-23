@@ -141,6 +141,7 @@ interface ActiveControl {
 }
 
 const navActive = useState('navActive')
+const tourState = useTourStageState()
 
 const startWidth = ref(0)
 const startX = ref(0)
@@ -275,6 +276,8 @@ watch(
 
 onMounted(() => {
   navActive.value = 1
+  state.ui.categoryTreeWidth.value = 0
+  tourState.value.isStructure = false
   clientWidth = document.body.clientWidth
   clientHeight = document.body.clientHeight
   // console.log('width:', clientWidth, 'height:', clientHeight);

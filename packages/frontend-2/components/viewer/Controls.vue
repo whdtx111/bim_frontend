@@ -556,14 +556,16 @@ const props = withDefaults(
   }
 )
 
-watch(
-  () => props.split,
-  (newVal, oldVal) => {
-    if (newVal === false) {
-      emit.emit(MessageType.REFRESH_CATEGORY_TREE)
-    }
-  }
-)
+// watch(
+//   () => props.split,
+//   (newVal, oldVal) => {
+//     if (newVal === false) {
+//       nextTick(() => {
+//         emit.emit(MessageType.REFRESH_CATEGORY_TREE)
+//       })
+//     }
+//   }
+// )
 
 emit.on(MessageType.Bind_Code, () => {
   bindCodeRef.value?.open()
@@ -593,7 +595,7 @@ const {
 } = useFilterUtilities()
 
 // import { Share, Star, User } from '@element-plus/icons-vue'
-let lastCategoryTreeWidth = 0
+let lastCategoryTreeWidth = 220
 const tourStage = useTourStageState()
 const {
   zoomExtentsOrSelection,
@@ -805,7 +807,9 @@ const clickIsStructure = () => {
       categoryTreeWidth.value = 9
     } else {
       categoryTreeWidth.value = lastCategoryTreeWidth
-      // tourStage.value.isShowDWG = false
+      nextTick(() => {
+        emit.emit(MessageType.REFRESH_CATEGORY_TREE)
+      })
     }
     emit.emit(MessageType.REFRESH_VJ)
   }
