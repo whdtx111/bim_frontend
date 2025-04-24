@@ -21,7 +21,9 @@ import { debounce } from 'lodash'
 const rendererparent = ref<HTMLElement>()
 const rightButton = ref()
 const tourStage = useTourStageState()
-
+const props = defineProps<{
+  rightWidth: number
+}>()
 const {
   instance: viewer,
   container,
