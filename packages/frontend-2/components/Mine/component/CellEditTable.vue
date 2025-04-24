@@ -17,8 +17,8 @@
           :max-height="height || '100%'"
           :width="width"
           :cell-class-name="handleCellClassName"
-          :header-cell-config = "table.headerCellConfig"
-          :tooltip-config = "table.tooltipConfig"
+          :header-cell-config="table.headerCellConfig"
+          :tooltip-config="table.tooltipConfig"
           :cell-config="table.cellConfig"
           :column-config="table.columnConfig"
           :virtual-y-config="table.virtualYConfig"
@@ -32,7 +32,7 @@
             :title="item.label"
             :field="item.prop"
             :fixed="item.fixed || false"
-            :min-width = "item.minWidth || false"
+            :min-width="item.minWidth || false"
           >
             <template #header>
               <span class="editable-row">{{ item.label }}</span>
@@ -221,20 +221,18 @@ const xTableRef = ref()
 const table = ref({
   cellConfig: {
     height: '40px',
-    padding : true,
+    padding: true,
   },
   headerCellConfig: {
     height: '40px',
-    padding : false,
+    padding: false,
   },
-  tooltipConfig : {
-
-  },
+  tooltipConfig: {},
   columnConfig: {
     resizable: true,
-    useKey : true,
-    isCurrent : false,
-    minWidth : '120'
+    useKey: true,
+    isCurrent: false,
+    minWidth: '120'
   },
   virtualYConfig: {enabled: true, gt: 0},
   virtualXConfig: {enabled: false},
@@ -305,16 +303,16 @@ watch(
   () => props.columns,
   () => {
     handleInitColumnFilter()
-    nextTick(()=>{
+    nextTick(() => {
       forceRefreshWidth()
     })
   },
-  { deep: true }
+  {deep: true}
 )
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-watch(()=>props.showColumnFilter,() => {
-  nextTick(()=>{
+watch(() => props.showColumnFilter, () => {
+  nextTick(() => {
     forceRefreshWidth()
   })
 })
