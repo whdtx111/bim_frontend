@@ -5,7 +5,6 @@ ENV NODE_OPTIONS=--max-old-space-size=8192
 ARG NODE_ENV=production
 ENV NODE_ENV=${NODE_ENV}
 
-
 COPY .yarnrc.yml .
 COPY .yarn ./.yarn
 COPY package.json yarn.lock ./
@@ -20,27 +19,10 @@ COPY packages/tailwind-theme ./packages/tailwind-theme/
 COPY packages/frontend-2 ./packages/frontend-2/
 
 RUN yarn workspaces focus -A
-# 假设已经 COPY 所有相关文件
-WORKDIR /speckle-server/packages/tailwind-theme
 RUN yarn build
-
-WORKDIR /speckle-server/packages/shared
-RUN yarn build
-
-WORKDIR /speckle-server/packages/ui-components
-RUN yarn build
-
-WORKDIR /speckle-server/packages/objectloader
-RUN yarn build
-
-WORKDIR /speckle-server/packages/viewer
-RUN yarn build
-
-WORKDIR /speckle-server/packages/dui3
-RUN yarn build
-
 WORKDIR /speckle-server/packages/frontend-2
 RUN yarn build:prod
+
 FROM node:18.17.0-bullseye-slim as production-stage
 ARG NODE_ENV=production
 ENV NODE_ENV=${NODE_ENV}
