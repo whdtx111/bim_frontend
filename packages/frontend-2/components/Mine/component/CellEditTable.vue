@@ -1,155 +1,157 @@
 <template>
   <ElAutoResizer>
     <template #default={width,height}>
-      <VxeTable
-        ref="xTableRef"
-        v-loading="modelTable.loading"
-        class="!w-full !h-full vxe-scrollbar"
-        highlight-current-row
-        show-overflow
-        auto-resize
-        border="none"
-        stripe
-        :data="data"
-        :height="height"
-        :width="width"
-        :cell-class-name="handleCellClassName"
-        :header-cell-config = "table.headerCellConfig"
-        :cell-config="table.cellConfig"
-        :column-config="table.columnConfig"
-        :virtual-y-config="table.virtualYConfig"
-        :virtual-x-config="table.virtualXConfig"
-        :edit-config="table.editConfig"
-        :keyboard-config="table.keyboardConfig"
-        @cell-click="handleCellClick"
-      >
-        <VxeColumn
-          v-for="item in columns"
-          :key="item.prop"
-          :title="item.label"
-          :field="item.prop"
-          :fixed="item.fixed || false"
-          :width="item.width || 'auto'"
-          :min-width="item.minWidth || 'auto'"
+      <ClientOnly>
+        <VxeTable
+          ref="xTableRef"
+          v-loading="modelTable.loading"
+          class="!w-full !h-full vxe-scrollbar"
+          highlight-current-row
+          show-overflow
+          show-header-overflow
+          auto-resize
+          border="none"
+          stripe
+          :data="data"
+          :height="height || '100%'"
+          :max-height="height || '100%'"
+          :width="width"
+          :cell-class-name="handleCellClassName"
+          :header-cell-config = "table.headerCellConfig"
+          :tooltip-config = "table.tooltipConfig"
+          :cell-config="table.cellConfig"
+          :column-config="table.columnConfig"
+          :virtual-y-config="table.virtualYConfig"
+          :virtual-x-config="table.virtualXConfig"
+          :keyboard-config="table.keyboardConfig"
+          @cell-click="handleCellClick"
         >
-          <template #header>
-            <span class="editable-row">{{ item.label }}</span>
-            <ElPopover
-              v-if="showColumnFilter"
-              v-model:visible="visible[item.prop]"
-              placement="top"
-              :width="400"
-              trigger="click"
-            >
-              <template #reference>
-                <ElIcon class="cursor-pointer hover:text-primary px-1 !text-2xl">
-                  <Filter/>
-                </ElIcon>
-              </template>
-              <ElForm ref="formRef" :model="form[item.prop]" label-width="80px">
-                <ElFormItem label="排序：">
-                  <ElRadioGroup v-model="form[item.prop].sortType">
-                    <ElRadio value="1">升序</ElRadio>
-                    <ElRadio value="2">降序</ElRadio>
-                  </ElRadioGroup>
-                </ElFormItem>
-                <ElFormItem label="筛选器：">
-                  <ElRow class="w-full">
-                    <ElCol :span="10">
-                      <ElSelect
-                        v-model="form[item.prop].inputType"
-                        placeholder="请选择"
-                        :teleported="false"
-                        @change="setSelector(item.prop)"
+          <VxeColumn
+            v-for="item in columns"
+            :key="item.prop"
+            :title="item.label"
+            :field="item.prop"
+            :fixed="item.fixed || false"
+            :min-width = "item.minWidth || false"
+          >
+            <template #header>
+              <span class="editable-row">{{ item.label }}</span>
+              <ElPopover
+                v-if="showColumnFilter"
+                v-model:visible="visible[item.prop]"
+                placement="top"
+                :width="400"
+                trigger="click"
+              >
+                <template #reference>
+                  <ElIcon class="cursor-pointer hover:text-primary px-1 !text-2xl">
+                    <Filter/>
+                  </ElIcon>
+                </template>
+                <ElForm ref="formRef" :model="form[item.prop]" label-width="80px">
+                  <ElFormItem label="排序：">
+                    <ElRadioGroup v-model="form[item.prop].sortType">
+                      <ElRadio value="1">升序</ElRadio>
+                      <ElRadio value="2">降序</ElRadio>
+                    </ElRadioGroup>
+                  </ElFormItem>
+                  <ElFormItem label="筛选器：">
+                    <ElRow class="w-full">
+                      <ElCol :span="10">
+                        <ElSelect
+                          v-model="form[item.prop].inputType"
+                          placeholder="请选择"
+                          :teleported="false"
+                          @change="setSelector(item.prop)"
+                        >
+                          <ElOption label="包含" value="1"/>
+                          <ElOption label="不包含" value="2"/>
+                          <ElOption label="等于" value="3"/>
+                          <ElOption label="不等于" value="4"/>
+                        </ElSelect>
+                      </ElCol>
+                      <ElCol :span="14" class="pl-3">
+                        <ElInput
+                          v-model="form[item.prop].keyword"
+                          @input="setSelector(item.prop)"
+                        />
+                      </ElCol>
+                    </ElRow>
+                  </ElFormItem>
+                  <ElFormItem>
+                    <ElScrollbar class="w-full">
+                      <div
+                        class="flex flex-col border rounded border-inherit w-full p-2 h-auto transition"
                       >
-                        <ElOption label="包含" value="1"/>
-                        <ElOption label="不包含" value="2"/>
-                        <ElOption label="等于" value="3"/>
-                        <ElOption label="不等于" value="4"/>
-                      </ElSelect>
-                    </ElCol>
-                    <ElCol :span="14" class="pl-3">
-                      <ElInput
-                        v-model="form[item.prop].keyword"
-                        @input="setSelector(item.prop)"
-                      />
-                    </ElCol>
-                  </ElRow>
-                </ElFormItem>
-                <ElFormItem>
-                  <ElScrollbar class="w-full">
-                    <div
-                      class="flex flex-col border rounded border-inherit w-full p-2 h-auto transition"
-                    >
-                      <template v-if="groupList[item.prop]?.length">
-                        <ElCheckbox
-                          v-model="checkAll[item.prop]"
-                          :indeterminate="isIndeterminate[item.prop]"
-                          label="全选"
-                          @change="(val: any) => handleCheckAllChange(val, item.prop)"
-                        >
-                          全选
-                        </ElCheckbox>
-                        <ElCheckboxGroup
-                          v-model="form[item.prop].typeList"
-                          class="flex flex-col"
-                          @change="(val: any) => changeChecked(val, item.prop)"
-                        >
+                        <template v-if="groupList[item.prop]?.length">
                           <ElCheckbox
-                            v-for="(i, index) in groupList[item.prop]"
-                            :key="index"
-                            :value="i"
+                            v-model="checkAll[item.prop]"
+                            :indeterminate="isIndeterminate[item.prop]"
+                            label="全选"
+                            @change="(val: any) => handleCheckAllChange(val, item.prop)"
                           >
-                            {{ i }}
+                            全选
                           </ElCheckbox>
-                          <!-- <el-checkbox label="空白">空白</el-checkbox> -->
-                        </ElCheckboxGroup>
-                      </template>
-                      <template v-else>
-                        <ElEmpty
-                          description="暂无匹配"
-                          :image-size="60"
-                          class="!p-0"
-                        ></ElEmpty>
-                      </template>
-                    </div>
-                  </ElScrollbar>
-                </ElFormItem>
-                <ElFormItem>
-                  <ElButton type="primary" @click="onSubmit(formRef, item.prop)">
-                    确定
-                  </ElButton>
-                  <ElButton @click="reset(item)">重置</ElButton>
-                  <ElButton @click="visible[item.prop] = false">取消</ElButton>
-                </ElFormItem>
-              </ElForm>
-            </ElPopover>
-          </template>
-          <template #default="scope">
-            <div v-if="handleIsCanEdit(scope, item)">
-              <ElInput
-                v-if="handleIsInputNumber(scope, item)"
-                type="number"
-                :ref="setInputRef"
-                v-model="scope.row[item.prop]"
-                :placeholder="`请输入${item.label}`"
-                @blur="handleEditHide(scope)"
-              ></ElInput>
-              <ElInput
-                v-else
-                :ref="setInputRef"
-                v-model="scope.row[item.prop]"
-                :placeholder="`请输入${item.label}`"
-                clearable
-                @blur="handleEditHide(scope)"
-              />
-            </div>
+                          <ElCheckboxGroup
+                            v-model="form[item.prop].typeList"
+                            class="flex flex-col"
+                            @change="(val: any) => changeChecked(val, item.prop)"
+                          >
+                            <ElCheckbox
+                              v-for="(i, index) in groupList[item.prop]"
+                              :key="index"
+                              :value="i"
+                            >
+                              {{ i }}
+                            </ElCheckbox>
+                            <!-- <el-checkbox label="空白">空白</el-checkbox> -->
+                          </ElCheckboxGroup>
+                        </template>
+                        <template v-else>
+                          <ElEmpty
+                            description="暂无匹配"
+                            :image-size="60"
+                            class="!p-0"
+                          ></ElEmpty>
+                        </template>
+                      </div>
+                    </ElScrollbar>
+                  </ElFormItem>
+                  <ElFormItem>
+                    <ElButton type="primary" @click="onSubmit(formRef, item.prop)">
+                      确定
+                    </ElButton>
+                    <ElButton @click="reset(item)">重置</ElButton>
+                    <ElButton @click="visible[item.prop] = false">取消</ElButton>
+                  </ElFormItem>
+                </ElForm>
+              </ElPopover>
+            </template>
+            <template #default="scope">
+              <div v-if="handleIsCanEdit(scope, item)">
+                <ElInput
+                  v-if="handleIsInputNumber(scope, item)"
+                  :ref="setInputRef"
+                  v-model="scope.row[item.prop]"
+                  type="number"
+                  :placeholder="`请输入${item.label}`"
+                  @blur="handleEditHide(scope)"
+                ></ElInput>
+                <ElInput
+                  v-else
+                  :ref="setInputRef"
+                  v-model="scope.row[item.prop]"
+                  :placeholder="`请输入${item.label}`"
+                  clearable
+                  @blur="handleEditHide(scope)"
+                />
+              </div>
 
-            <div
-              v-else
-              :class="{ 'edit-trigger': handleEditTrigger(scope, item) }"
-              @click="handleInput(scope)"
-            >
+              <div
+                v-else
+                :class="{ 'edit-trigger': handleEditTrigger(scope, item) }"
+                @click="handleInput(scope)"
+              >
 
               <span v-if="scope.row[item.prop]" class="pl-2">
                 <!--增加标准构件标识-->
@@ -158,15 +160,16 @@
                 </span>
                 <span>{{ scope.row[item.prop] }}</span>
               </span>
-              <!--          <span v-else class="placeholder">请输入</span>-->
-            </div>
-          </template>
+                <!--          <span v-else class="placeholder">请输入</span>-->
+              </div>
+            </template>
 
-        </VxeColumn>
-        <template #empty>
-          <slot name="empty"></slot>
-        </template>
-      </VxeTable>
+          </VxeColumn>
+          <template #empty>
+            <slot name="empty"></slot>
+          </template>
+        </VxeTable>
+      </ClientOnly>
     </template>
   </ElAutoResizer>
 </template>
@@ -224,11 +227,14 @@ const table = ref({
     height: '40px',
     padding : false,
   },
+  tooltipConfig : {
+
+  },
   columnConfig: {
     resizable: true,
     useKey : true,
     isCurrent : false,
-    minWidth : '120px'
+    minWidth : '120'
   },
   virtualYConfig: {enabled: true, gt: 0},
   virtualXConfig: {enabled: false},
