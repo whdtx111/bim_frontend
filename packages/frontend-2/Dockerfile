@@ -1,6 +1,6 @@
 FROM node:18.17.0-bullseye-slim  AS build-stage
 
-WORKDIR /speckle-server
+WORKDIR /app
 ENV NODE_OPTIONS=--max-old-space-size=8192
 ARG NODE_ENV=production
 ENV NODE_ENV=${NODE_ENV}
@@ -20,28 +20,40 @@ COPY packages/frontend-2 ./packages/frontend-2/
 
 RUN yarn workspaces focus -A
 RUN yarn build
-WORKDIR /speckle-server/packages/frontend-2
-RUN yarn build:prod
+WORKDIR /app/packages/frontend-2
+# 构建环境判断
+RUN if [ "$NODE_ENV" = "production" ]; then yarn build:prod; else yarn build:dev; fi
 
+# ----------- NGINX + Nuxt 运行阶段 ------------
 FROM node:18.17.0-bullseye-slim as production-stage
+
+
 ARG NODE_ENV=production
 ENV NODE_ENV=${NODE_ENV}
+RUN apt-get update && \
+    apt-get install -y nginx && \
+    npm install -g pnpm && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
 
-ENV TINI_VERSION v0.19.0 
-ADD https://github.com/krallin/tini/releases/download/${TINI_VERSION}/tini /tini
+# tini 作为 init 管理工具
+ADD https://github.com/krallin/tini/releases/download/v0.19.0/tini /tini
 RUN chmod +x /tini
 ENTRYPOINT ["/tini", "--"]
+WORKDIR /app
+# 安装 tini 和 nginx
 
-USER node
+# ✅ 拷贝 Nuxt 构建产物
+COPY --from=build-stage /app/packages/frontend-2/.output /app/.output
+COPY --from=build-stage /app/packages/frontend-2/nginx/${NODE_ENV}.conf /etc/nginx/conf.d/${NODE_ENV}.conf
+COPY --from=build-stage /app/packages/frontend-2/nginx/proxy_params /etc/nginx/proxy_params
 
-ENV PORT=8080
+# 拷贝启动脚本（待会会创建）
+COPY packages/frontend-2/docker-entrypoint.sh /app/docker-entrypoint.sh
+RUN chmod +x /app/docker-entrypoint.sh
 
-ENV NUXT_PUBLIC_MIXPANEL_TOKEN_ID=acd87c5a50b56df91a795e999812a3a4
-ENV NUXT_PUBLIC_MIXPANEL_API_HOST=https://analytics.speckle.systems
+# 暴露前端 SSR 和 Nginx 端口
+EXPOSE 3000 8080 443 8204
 
-WORKDIR /speckle-server
-COPY --from=build-stage  /speckle-server/packages/frontend-2/.output .
-
-EXPOSE ${PORT}
-
-CMD ["node", "./server/index.mjs"]
+# 启动 nginx 和 nuxt SSR 服务
+CMD ["/app/docker-entrypoint.sh"]
