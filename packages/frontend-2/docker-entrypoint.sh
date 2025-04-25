@@ -10,3 +10,5 @@ export PORT=8081
 
 # 启动 Nuxt SSR
 node .output/server/index.mjs
+
+#docker run -p 8080:8080   speckle-nginx:v2.1

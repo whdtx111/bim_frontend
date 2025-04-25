@@ -57,3 +57,6 @@ EXPOSE 3000 8080 443 8204
 
 # 启动 nginx 和 nuxt SSR 服务
 CMD ["/app/docker-entrypoint.sh"]
+
+
+# docker build -f packages/frontend-2/Dockerfile -t speckle-nginx:latest  --build-arg NODE_ENV=development .
