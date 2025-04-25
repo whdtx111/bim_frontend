@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { FetchService } from '~/lib/server/fetch/service'
 import { componentTree } from '~~/lib/auth/services/template'
 import { TreeNode } from '~/lib/common/helpers/sceneExplorer'
+import {groupBy} from "lodash-es";
 
 const fetchService = new FetchService()
 
@@ -460,12 +461,28 @@ export const useAppStore = defineStore('SMART_LINKS', {
       return result
     },
     async handleGetAllDict() {
-      const { success, data } = (await fetchService.get(
+     /* const { success, data } = (await fetchService.get(
         '/sp/library/getAllLibrary.do'
       )) as any
       if (success) {
         this.dict = data ?? []
         this.handleGetDictSelect()
+      }*/
+      const { success, data } = (await fetchService.get(
+        '/sp/libDic/getAllLibDicDetail.do'
+      )) as any
+      if (success) {
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
+        const dataMap = data.map((item:any) => {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+          return {
+            ...item,
+            label : item.name,
+            value : item.value
+          }
+        })
+        this.dictSelect = groupBy(dataMap ?? [],'code')
       }
     },
     handleGetDictSelect() {

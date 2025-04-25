@@ -107,6 +107,15 @@ import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 const {
   public: { SMARTLINK_API_JAVA }
 } = useRuntimeConfig()
+const tourState = useTourStageState()
+watch(
+  () => tourState.value.isStructure,
+  (newVal) => {
+    if (newVal) {
+      nextTick(updateHeight)
+    }
+  }
+)
 
 const {
   metadata: { worldTree }
@@ -156,16 +165,6 @@ let treeItem = {}
 let setSaveCheck: TreeNode | {} = {}
 
 const CATEGORY_BLACK_LIST = ['RVT 链接', '标高']
-
-// watch(
-//   resourceItems,
-//   async () => {
-//     if (resourceItems.value && resourceItems.value.length > 0) {
-//       await refresh()
-//     }
-//   },
-//   { immediate: true }
-// )
 
 const filterMethod = (query: string, node: any) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
@@ -262,22 +261,26 @@ const refresh = async () => {
   }
 }
 let modelNames: { [key: string]: string } = {}
+const initModeNames = () => {
+  const nameObj: { [key: string]: string } = {}
+  project.value?.models.items.map((item) => {
+    if (item.name === 'main') {
+      nameObj[item.id] = '主分支'
+    } else {
+      nameObj[item.id] = item.name
+    }
+  })
+  for (const one of treeData.value) {
+    if (nameObj[one.id]) {
+      nameObj.label = nameObj[one.id]
+    }
+  }
+  modelNames = nameObj
+}
+initModeNames()
 watch(project, async () => {
   if (project && project.value?.models && project.value?.models.items) {
-    const nameObj: { [key: string]: string } = {}
-    project.value?.models.items.map((item) => {
-      if (item.name === 'main') {
-        nameObj[item.id] = '主分支'
-      } else {
-        nameObj[item.id] = item.name
-      }
-    })
-    for (const one of treeData.value) {
-      if (nameObj[one.id]) {
-        nameObj.label = nameObj[one.id]
-      }
-    }
-    modelNames = nameObj
+    initModeNames()
     await refresh()
   }
 })
@@ -360,6 +363,8 @@ async function getTreeList(resourceId: string) {
     streamId: projectId.value
   }
   const body = await componentTree(params)
+  console.log(body, 'body')
+
   const data: TreeNode[] = body.data
 
   const items: TreeNode[] = []
@@ -391,19 +396,20 @@ async function getTreeList(resourceId: string) {
   }
   return items
 }
+const updateHeight = () => {
+  const wrapper = document.querySelector('#categorytreewrap')
+  console.log(wrapper, '#categorytreewrap')
 
+  if (wrapper) {
+    containerHeight.value = wrapper.clientHeight
+  }
+}
 onMounted(() => {
   // 在组件挂载时监听事件
   emit.on(MessageType.REFRESH_CATEGORY_TREE, async () => {
     await refresh()
   })
 
-  const updateHeight = () => {
-    const wrapper = document.querySelector('#categorytreewrap')
-    if (wrapper) {
-      containerHeight.value = wrapper.clientHeight
-    }
-  }
   updateHeight()
   // 监听窗口大小变化
   window.addEventListener('resize', updateHeight)

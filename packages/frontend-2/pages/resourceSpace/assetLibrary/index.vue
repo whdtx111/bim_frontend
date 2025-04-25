@@ -54,7 +54,7 @@
               <div class="content-item">
                 <div class="my-1 title">标签</div>
                 <ElSelect
-                  v-model="form.tag"
+                  v-model="form.tags"
                   filterable
                   clearable
                   size="default"
@@ -108,7 +108,7 @@
               <div class="content-item">
                 <div class="my-1 title">软件</div>
                 <ElSelect
-                  v-model="form.software"
+                  v-model="form.system"
                   filterable
                   clearable
                   size="default"
@@ -116,7 +116,7 @@
                   @change="handleGetList"
                 >
                   <ElOption
-                    v-for="{ label, value } in select.software"
+                    v-for="{ label, value } in select.system"
                     :value="value"
                     :label="label"
                   ></ElOption>
@@ -267,7 +267,7 @@ const fetchService = new FetchService()
 const { activeUser } = useActiveUser()
 const appStore = useAppStore()
 
-const { software } = useDict()
+const { system } = useDict()
 const router = useRouter()
 const elementDetailRef = ref()
 
@@ -330,10 +330,10 @@ const drawer = ref({
 const form: any = ref({
   library: [],
   name: '',
-  tag: [],
+  tags: [],
   lod: '',
   propertyList: '',
-  software: '',
+  system: '',
   status: '',
   elementCardList: []
 })
@@ -345,7 +345,7 @@ const select = ref({
   ],
   tag: selectTag,
   propertyList,
-  software,
+  system,
   status: selectStatus
 })
 
@@ -403,14 +403,14 @@ const handleDelete = ({ id }) => {
 }
 
 const handleGetList = async () => {
-  const { library, name, tag, lod, propertyList, software, status } = unref(form)
+  const { library, name, tags, lod, propertyList, system, status } = unref(form)
   const params = {
     library,
     name,
-    tag,
+    tags,
     lod,
     propertyList,
-    software,
+    system,
     status
   }
   const { success, data } = (await fetchService.bodyPost(

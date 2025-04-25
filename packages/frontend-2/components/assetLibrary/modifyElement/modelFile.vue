@@ -66,7 +66,7 @@
                     filterable
                   >
                     <ElOption
-                      v-for="{ value, label } in select.software"
+                      v-for="{ value, label } in select.system"
                       :key="value"
                       :label="label"
                       :value="value"
@@ -157,7 +157,7 @@ const upload: any = ref({
 const select: any = computed(() => {
   return {
     ...appStore.dictSelect,
-    software: useDict().software
+    system: useDict().system
   }
 })
 

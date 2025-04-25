@@ -31,7 +31,7 @@
             v-show="step.active === 1"
             :id="queryId || step.infoEncoding.form.id"
             ref="modelFileRef"
-            :data="step.modelFile"
+            v-model:data="step.modelFile"
             @success="handleGetFileList"
           />
           <AssetLibraryModifyElementPropertyMgt
@@ -193,13 +193,13 @@ const handleGetRequestParams = (id: string | undefined | null = unref(queryId)) 
   const {
     form: { lodNow, loiNow }
   } = infoEncoding
-  debugger
+
   const {
     table: { data: dataGroup }
   } = propertyMgrRef.value
 
   modelFile.fileList.forEach((item: any) => {
-    item.name = `${item.fileName}.${item.type}`
+    item.name = `${item.fileName}.${item.type || item.name.match(/(?<=\.)([^.]*?)$/g)?.[0]}`
   })
 
   infoEncoding.form = {
@@ -265,11 +265,8 @@ const handleGetFileBranchId = async () => {
         streamId,
         branchId: result?.id
       })
-      debugger
     }
   }
-
-  debugger
 }
 
 const handlePublish = async () => {

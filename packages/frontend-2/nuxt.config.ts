@@ -21,7 +21,8 @@ const {
   SMARTLINK_MINIO,
   SMARTLINK_API_AI,
   SMARTLINK_AI,
-  SMARTLINK_MAP_AI
+  SMARTLINK_MAP_AI,
+  SMARTLINK_FILE_DOWNLOAD_PREFIX
 } = process.env
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
@@ -74,7 +75,8 @@ export default defineNuxtConfig({
       SMARTLINK_MINIO,
       SMARTLINK_API_AI: '/ai',
       SMARTLINK_AI: '/ai',
-      IS_DEV: process.env.IS_DEV
+      IS_DEV: process.env.IS_DEV,
+      SMARTLINK_FILE_DOWNLOAD_PREFIX
     }
   },
   alias: {
@@ -199,7 +201,14 @@ export default defineNuxtConfig({
               /^\/ai\/smart_link\/file_model\/map/,
               '/smart_link/file_model/map/'
             )
-        }
+        },
+        '/fileDownloadPrefix': {
+          target: 'http://10.5.57.53:30203',
+          changeOrigin: true,
+          secure: false,
+          ws: true, // 如果需要代理 WebSockets
+          rewrite: (path) => path.replace(/^\/fileDownloadPrefix/, '')
+        },
 
         // 可以添加更多的代理规则
       },
