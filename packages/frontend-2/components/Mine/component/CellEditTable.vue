@@ -24,6 +24,7 @@
           :virtual-y-config="table.virtualYConfig"
           :virtual-x-config="table.virtualXConfig"
           :keyboard-config="table.keyboardConfig"
+          :scrollbar-config = "table.scrollbarConfig"
           @cell-click="handleCellClick"
         >
           <VxeColumn
@@ -235,7 +236,7 @@ const table = ref({
     minWidth: '120'
   },
   virtualYConfig: {enabled: true, gt: 0},
-  virtualXConfig: {enabled: false},
+  virtualXConfig: {enabled: true},
   editConfig: {
     trigger: 'click',
     mode: 'cell',
@@ -259,6 +260,9 @@ const table = ref({
     isEsc: true, // 是否开启Esc键关闭编辑功能
     isFNR: true, // 是否开启查找与替换
     isMerge: true // 是否开启单元格合并功能
+  },
+  scrollbarConfig : {
+
   }
 })
 
