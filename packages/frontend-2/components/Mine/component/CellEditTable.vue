@@ -14,7 +14,7 @@
           stripe
           :data="data"
           :height="height || '100%'"
-          :max-height="height || '100%'"
+          :min-height = "40"
           :width="width"
           :cell-class-name="handleCellClassName"
           :header-cell-config="table.headerCellConfig"
@@ -32,7 +32,7 @@
             :key="item.prop"
             :title="item.label"
             :field="item.prop"
-            :fixed="item.fixed || false"
+            :fixed="item.fixed || ''"
             :min-width="item.minWidth || false"
           >
             <template #header>
@@ -215,7 +215,11 @@ const props: any = defineProps({
   },
   showColumnFilter: {
     type: Boolean
-  }
+  },
+  showButtonClass: {
+    type: Boolean,
+    default : false
+  },
 })
 
 const xTableRef = ref()
@@ -610,23 +614,24 @@ onMounted(() => {
 <style scoped lang="scss">
 .vxe-scrollbar {
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
   }
 
   ::-webkit-scrollbar-track,
   ::-webkit-scrollbar-corner {
-    background-color: #FFFFFF;
+    background-color: transparent;
   }
 
   ::-webkit-scrollbar-thumb {
     border-radius: 4px;
-    background-color: #bfbfbf;
+    background-color: rgba(144, 147, 153, 0.3);
+    transition: var(--el-transition-duration) background-color;
   }
 
   ::-webkit-scrollbar-thumb:hover,
   ::-webkit-scrollbar-thumb:active {
-    background-color: #787878;
+    background-color: rgba(144, 147, 153, 0.5);
   }
 
 }
