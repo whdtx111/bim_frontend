@@ -76,6 +76,31 @@
             </div>
           </div>
         </ElTabPane>
+        <ElTabPane label="结构" name="5" class="h-full">
+          <KeepAlive>
+            <ViewerExplorerAssemblyTree />
+          </KeepAlive>
+          <!-- 属性面板 -->
+          <div
+            v-if="objectsLimited.length"
+            class="bg-white"
+            :style="{
+              maxHeight: attributeHeight + 'px'
+            }"
+          >
+            <div class="resizer-h" @mousedown="startResizeH" />
+
+            <div class="h-full space-y-1 pt-1 px-1 overflow-y-auto simple-scrollbar">
+              <ViewerSelectionObjectNew
+                v-for="object in objectsLimited"
+                :key="(object.id as string)"
+                :object="object"
+                :unfold="false"
+                :root="true"
+              />
+            </div>
+          </div>
+        </ElTabPane>
         <ElTabPane label="对象" name="2" class="h-full">
           <div class="h-full overflow-y-auto simple-scrollbar">
             <ViewerExplorerFilters :filters="allFilters || []" />

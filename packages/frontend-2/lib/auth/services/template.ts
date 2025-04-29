@@ -117,6 +117,13 @@ export async function componentTree(params: { streamId: string }) {
   return res
 }
 
+//获取组件树
+export async function assemblyTree(params: { streamId: string }) {
+  const url = `/bff/psql/assembly/tree`
+  const res = await fetchService.get<TData>(url, params)
+  return res
+}
+
 //根据构件id获取构件属性
 export async function parameterById(params: { id: string; streamId: string }) {
   const url = `/bff/psql/parameterById`
