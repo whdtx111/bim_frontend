@@ -182,6 +182,67 @@
           line-height: 22px;
           display: flex;
           align-items: center;
+          .vxe-cell--title{
+            display: flex;
+            align-items: center;
+          }
+        }
+      }
+    }
+    .vxe-body--row{
+      &.row--current{
+        background-color: rgb(235.9, 245.3, 255)
+      }
+      .vxe-body--column{
+        .vxe-cell{
+          border-bottom: 1px solid #ebeef5;
+          color: #606266;
+          font-family: Inter;
+          font-size: 14px;
+          font-style: normal;
+          font-weight: 500;
+          line-height: 22px; /* 157.143% */
+          height : 40px !important;
+          &--wrapper {
+            line-height: 22px;
+            .el-button {
+              /* medium/extra-small */
+              font-family: Inter;
+              font-size: 12px;
+              font-style: normal;
+              font-weight: 500;
+            }
+          }
+        }
+      }
+    }
+
+  }
+  .vxe-table{
+    &.border--full{
+      .vxe-header--column {
+      }
+    }
+    .vxe-header--column{
+      .vxe-cell{
+        min-height : initial !important;
+        background-color: #f5f7fa !important;
+        color: #909399;
+        font-family: Inter;
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 22px; /* 157.143% */
+        padding: 9px 0;
+        &--wrapper {
+          padding: 0 12px;
+          line-height: 22px;
+          display: flex;
+          align-items: center;
+          .vxe-cell--title{
+            display: flex;
+            align-items: center;
+          }
         }
       }
     }
