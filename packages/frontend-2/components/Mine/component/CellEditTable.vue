@@ -612,7 +612,8 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-.vxe-scrollbar {
+:deep .vxe-scrollbar {
+
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -634,6 +635,25 @@ onMounted(() => {
     background-color: rgba(144, 147, 153, 0.5);
   }
 
+  .vxe-table--scroll-x-handle{
+    display: none;
+  }
+
+  .vxe-table--scroll-y-handle{
+    display: none;
+  }
+
+  &:hover {
+    .vxe-table--scroll-x-handle{
+      display: initial;
+      transition: all 0.3s;
+    }
+
+    .vxe-table--scroll-y-handle{
+      display: initial;
+      transition: all 0.3s;
+    }
+  }
 }
 
 .vxe-table {
