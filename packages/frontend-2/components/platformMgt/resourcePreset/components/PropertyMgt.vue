@@ -33,7 +33,7 @@
             v-loading="table.loading"
           >
             <template #empty>
-              <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
+              <ElEmpty description="没有找到相关数据" />
             </template>
             <ElTableColumn
               label="业务参数组"
