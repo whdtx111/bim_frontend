@@ -38,6 +38,9 @@ const tabs = ref({
 const component = ref({
   wbsMgt: defineAsyncComponent(() => import('./components/wbsMgt.vue')),
   ebsMgt: defineAsyncComponent(() => import('./components/ebsMgt.vue')),
+  classifyCodeMgt: defineAsyncComponent(
+    () => import('./components/classifyCodeMgt.vue')
+  ),
   propertyMgt: defineAsyncComponent(() => import('./components/PropertyMgt.vue')),
   projectInfoFields: defineAsyncComponent(
     () => import('./components/projectInfoFields.vue')
