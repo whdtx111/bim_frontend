@@ -505,6 +505,7 @@ const setIsolate = () => {
 //当tree的node被点击时触发
 const handleNodeClick = (node: TreeNode, _TreeNode: any, _a: any, _b: any) => {
   //判断当前状态是选中还是取消选中
+  debugger
   if (setSaveCheck === node) {
     selectedIds.value = []
     selectedObjects.value = []
@@ -512,9 +513,10 @@ const handleNodeClick = (node: TreeNode, _TreeNode: any, _a: any, _b: any) => {
     return
   }
   setSaveCheck = node
-  selectedIds.value = getNodeAllObjId(node)
-  console.log('selectIds:', selectedIds.value)
-  setSelectionFromObjectIds(selectedIds.value)
+  if (node.level === '1') {
+    selectedIds.value = getNodeAllObjId(node)
+    setSelectionFromObjectIds([node.id])
+  }
 }
 
 const zoomElement = (node: Node) => {
