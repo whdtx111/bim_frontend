@@ -49,6 +49,14 @@ export const useDict = () => {
       { label: '300', value: '300' },
       { label: '400', value: '400' },
       { label: '500', value: '500' }
+    ],
+    validateRule : [
+      {label : '是否存在',value : 'IsDefined'},
+      {label : '包含',value : 'In'},
+      {label : '等于',value : 'Equals'},
+      {label : '大于',value : 'GreaterThan'},
+      {label : '小于',value : 'LessThan'},
+      {label : '范围',value : 'Between'},
     ]
   }
 }

@@ -3,9 +3,9 @@
     <div class="menu-content">
       <ClientOnly>
         <ElMenu :default-active="activeIndex">
-          <el-menu-item
-            :index="menu.id"
+          <ElMenuItem
             v-for="menu in menus"
+            :index="menu.id"
             :disabled="!menu.enable"
             @click="changePath"
           >
@@ -17,11 +17,11 @@
                 <label>{{ menu.name }}</label>
               </div>
             </template>
-          </el-menu-item>
+          </ElMenuItem>
         </ElMenu>
       </ClientOnly>
     </div>
-    <div class="page-content" v-if="showContent">
+    <div v-if="showContent" class="page-content">
       <ClientOnly>
         <NuxtPage />
       </ClientOnly>
@@ -86,6 +86,13 @@ const menus = ref([
     id: 'resourceSpace-assetLibrary',
     icon: 'icon-goujianku',
     enable: true
+  },
+  {
+    name: '规则库',
+    path: '/resourceSpace/ruleLibrary',
+    id: 'resourceSpace-ruleLibrary',
+    icon: 'icon-goujianku',
+    enable: true
   }
 ])
 
@@ -114,6 +121,8 @@ watch(
       activeIndex.value = 'resourceSpace-home'
     } else if (newPath.includes('assetLibrary')) {
       activeIndex.value = 'resourceSpace-assetLibrary'
+    } else if (newPath.includes('ruleLibrary')) {
+      activeIndex.value = 'resourceSpace-ruleLibrary'
     } else {
       activeIndex.value = menus.value.find((item) => item.enable)?.id
       changePath({ index: activeIndex.value })
