@@ -557,6 +557,8 @@ const defaultProps = {
   z-index: 1; /* 提高层级，确保文字在上方 */
   padding-right: 4px;
   width: 100px;
+  line-height: 25px;
+  display: inline-block;
 }
 
 .button-container {
