@@ -86,6 +86,7 @@ export default defineNuxtConfig({
   },
   plugins: [
     { src: './plugins/colorpicker.ts', mode: 'client' },
+    { src: './plugins/vue3-html2pdf.ts', mode: 'client' },
     { src: './plugins/permission.ts', mode: 'all' }
   ],
   vite: {
@@ -208,7 +209,7 @@ export default defineNuxtConfig({
           secure: false,
           ws: true, // 如果需要代理 WebSockets
           rewrite: (path) => path.replace(/^\/fileDownloadPrefix/, '')
-        },
+        }
 
         // 可以添加更多的代理规则
       },

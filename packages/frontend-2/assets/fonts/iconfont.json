@@ -6,6 +6,55 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "44311501",
+      "name": "构件校验",
+      "font_class": "goujianxiaoyan",
+      "unicode": "e6da",
+      "unicode_decimal": 59098
+    },
+    {
+      "icon_id": "44311500",
+      "name": "校验规则",
+      "font_class": "xiaoyanguize",
+      "unicode": "e6db",
+      "unicode_decimal": 59099
+    },
+    {
+      "icon_id": "44311499",
+      "name": "编码",
+      "font_class": "bianma",
+      "unicode": "e6dc",
+      "unicode_decimal": 59100
+    },
+    {
+      "icon_id": "44311498",
+      "name": "规则库",
+      "font_class": "guizeku",
+      "unicode": "e6dd",
+      "unicode_decimal": 59101
+    },
+    {
+      "icon_id": "44311497",
+      "name": "类",
+      "font_class": "lei",
+      "unicode": "e6de",
+      "unicode_decimal": 59102
+    },
+    {
+      "icon_id": "44311496",
+      "name": "校验结果",
+      "font_class": "xiaoyanjieguo",
+      "unicode": "e6df",
+      "unicode_decimal": 59103
+    },
+    {
+      "icon_id": "44311495",
+      "name": "属性",
+      "font_class": "shuxing",
+      "unicode": "e6e0",
+      "unicode_decimal": 59104
+    },
+    {
       "icon_id": "43811324",
       "name": "升级订阅",
       "font_class": "shengjidingyue",

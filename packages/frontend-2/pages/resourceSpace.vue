@@ -91,7 +91,7 @@ const menus = ref([
     name: '规则库',
     path: '/resourceSpace/ruleLibrary',
     id: 'resourceSpace-ruleLibrary',
-    icon: 'icon-goujianku',
+    icon: 'icon-guizeku',
     enable: true
   }
 ])

@@ -1,161 +1,163 @@
 <template>
-  <ElDialog
-    v-model="dialog.visible"
-    title="选择构件导入"
-    class="dialog element-import-dialog"
-    width="900"
-    destroy-on-close
-    align-center
-    :close-on-click-modal="false"
-    draggable
-    append-to-body
-    @closed="handleClose"
-  >
-    <section class="form pb-4">
-      <div class="flex justify-between">
-        <div class="flex gap-4">
-          <div class="form-item flex items-center">
-            <span class="whitespace-nowrap pr-2">标签</span>
-            <ElSelect
-              v-model="form.tags"
-              filterable
-              clearable
-              size="default"
-              multiple
-              placeholder="请选择标签"
-              @change="handleGetList"
-            >
-              <ElOption
-                v-for="{ label, value } in select.tag"
-                :value="value"
-                :label="label"
+  <ClientOnly>
+    <ElDialog
+      v-model="dialog.visible"
+      title="选择构件导入"
+      class="dialog element-import-dialog"
+      width="900"
+      destroy-on-close
+      align-center
+      :close-on-click-modal="false"
+      draggable
+      append-to-body
+      @closed="handleClose"
+    >
+      <section class="form pb-4">
+        <div class="flex justify-between">
+          <div class="flex gap-4">
+            <div class="form-item flex items-center">
+              <span class="whitespace-nowrap pr-2">标签</span>
+              <ElSelect
+                v-model="form.tags"
+                filterable
+                clearable
+                size="default"
+                multiple
+                placeholder="请选择标签"
+                @change="handleGetList"
               >
-                <PropertyTag :name="label" color="#409EFF"></PropertyTag>
-              </ElOption>
-            </ElSelect>
-          </div>
-          <div class="form-item flex items-center">
-            <span class="whitespace-nowrap pr-2">LOD</span>
-            <ElSelect
-              v-model="form.lod"
-              filterable
-              clearable
-              size="default"
-              placeholder="请选择LOD"
-              @change="handleGetList"
-            >
-              <ElOption
-                v-for="{ label, value } in select.lod"
-                :value="value"
-                :label="label"
-              ></ElOption>
-            </ElSelect>
-          </div>
-        </div>
-        <div class="flex">
-          <div class="form-item">
-            <ElInput
-              v-model="form.name"
-              placeholder="搜索"
-              :prefix-icon="Search"
-              clearable
-              size="default"
-              class="!w-[300px] pl-3"
-              @input="debounceSearch"
-            ></ElInput>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="cards">
-      <ElScrollbar
-        view-class="flex flex-col gap-4"
-        :wrap-class="{ 'empty-wrap': form.elementCardList.length === 0 }"
-      >
-        <template v-if="form.elementCardList.length">
-          <ElCard
-            v-for="item in form.elementCardList"
-            :key="item.id"
-            shadow="never"
-            @click="handleCardClick(item)"
-          >
-            <div class="cards-item">
-              <div class="cards-item-extra">
-                <i
-                  v-if="handleIsSelected(item)"
-                  class="iconfont icon-yixuanze selected"
-                ></i>
-                <i v-else class="iconfont icon-weixuanze"></i>
-              </div>
-              <div class="cards-item-left">
-                <PreviewImage
-                  v-if="item.previewImage"
-                  :preview-url="item.previewImage"
-                />
-                <ElImage
-                  v-else
-                  :src="item.previewImage"
-                  class="w-full h-full !flex justify-center"
+                <ElOption
+                  v-for="{ label, value } in select.tag"
+                  :value="value"
+                  :label="label"
                 >
-                  <template #error>
-                    <img
-                      src="~~/assets/images/model-empty.png"
-                      alt=""
-                      class="h-[120px]"
-                    />
-                  </template>
-                </ElImage>
-              </div>
-              <div class="cards-item-right flex-1 justify-between">
-                <div class="title">
-                  <span class="title-label cursor-pointer">
-                    {{ item.name }}
-                  </span>
-                  <MineComponentElementDetailTags :tags="item.tags" />
-                  <div class="created-time">
-                    <span class="label">创建时间 :</span>
-                    <span class="pl-2">{{ item.createTime }}</span>
-                  </div>
-                  <div class="updated-time">
-                    <span class="label">更新时间 :</span>
-                    <span class="pl-2">{{ item.modifyTime }}</span>
+                  <PropertyTag :name="label" color="#409EFF"></PropertyTag>
+                </ElOption>
+              </ElSelect>
+            </div>
+            <div class="form-item flex items-center">
+              <span class="whitespace-nowrap pr-2">LOD</span>
+              <ElSelect
+                v-model="form.lod"
+                filterable
+                clearable
+                size="default"
+                placeholder="请选择LOD"
+                @change="handleGetList"
+              >
+                <ElOption
+                  v-for="{ label, value } in select.lod"
+                  :value="value"
+                  :label="label"
+                ></ElOption>
+              </ElSelect>
+            </div>
+          </div>
+          <div class="flex">
+            <div class="form-item">
+              <ElInput
+                v-model="form.name"
+                placeholder="搜索"
+                :prefix-icon="Search"
+                clearable
+                size="default"
+                class="!w-[300px] pl-3"
+                @input="debounceSearch"
+              ></ElInput>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="cards">
+        <ElScrollbar
+          view-class="flex flex-col gap-4"
+          :wrap-class="{ 'empty-wrap': form.elementCardList.length === 0 }"
+        >
+          <template v-if="form.elementCardList.length">
+            <ElCard
+              v-for="item in form.elementCardList"
+              :key="item.id"
+              shadow="never"
+              @click="handleCardClick(item)"
+            >
+              <div class="cards-item">
+                <div class="cards-item-extra">
+                  <i
+                    v-if="handleIsSelected(item)"
+                    class="iconfont icon-yixuanze selected"
+                  ></i>
+                  <i v-else class="iconfont icon-weixuanze"></i>
+                </div>
+                <div class="cards-item-left">
+                  <PreviewImage
+                    v-if="item.previewImage"
+                    :preview-url="item.previewImage"
+                  />
+                  <ElImage
+                    v-else
+                    :src="item.previewImage"
+                    class="w-full h-full !flex justify-center"
+                  >
+                    <template #error>
+                      <img
+                        src="~~/assets/images/model-empty.png"
+                        alt=""
+                        class="h-[120px]"
+                      />
+                    </template>
+                  </ElImage>
+                </div>
+                <div class="cards-item-right flex-1 justify-between">
+                  <div class="title">
+                    <span class="title-label cursor-pointer">
+                      {{ item.name }}
+                    </span>
+                    <MineComponentElementDetailTags :tags="item.tags" />
+                    <div class="created-time">
+                      <span class="label">创建时间 :</span>
+                      <span class="pl-2">{{ item.createTime }}</span>
+                    </div>
+                    <div class="updated-time">
+                      <span class="label">更新时间 :</span>
+                      <span class="pl-2">{{ item.modifyTime }}</span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </ElCard>
-        </template>
-        <template v-else>
-          <ElEmpty description="暂无构件">
-            <template #image>
-              <img src="~~/assets/images/model-empty.png" alt="" class="h-[120px]" />
-            </template>
-          </ElEmpty>
-        </template>
-      </ElScrollbar>
-    </section>
-    <template #footer>
-      <div class="dialog-footer">
-        <span v-if="multiple" class="label">
-          <span>已选择</span>
-          <span class="num">{{ form.selected?.length || 0 }}</span>
-          <span>项</span>
-        </span>
-        <span class="flex justify-end w-full">
-          <ElButton size="default" @click="handleClose">取消</ElButton>
-          <ElButton
-            :disabled="isEmpty(form.selected)"
-            size="default"
-            type="primary"
-            :loading="dialog.loading"
-            @click="handleConfirm"
-          >
-            确定
-          </ElButton>
-        </span>
-      </div>
-    </template>
-  </ElDialog>
+            </ElCard>
+          </template>
+          <template v-else>
+            <ElEmpty description="暂无构件">
+              <template #image>
+                <img src="~~/assets/images/model-empty.png" alt="" class="h-[120px]" />
+              </template>
+            </ElEmpty>
+          </template>
+        </ElScrollbar>
+      </section>
+      <template #footer>
+        <div class="dialog-footer">
+          <span v-if="multiple" class="label">
+            <span>已选择</span>
+            <span class="num">{{ form.selected?.length || 0 }}</span>
+            <span>项</span>
+          </span>
+          <span class="flex justify-end w-full">
+            <ElButton size="default" @click="handleClose">取消</ElButton>
+            <ElButton
+              :disabled="isEmpty(form.selected)"
+              size="default"
+              type="primary"
+              :loading="dialog.loading"
+              @click="handleConfirm"
+            >
+              确定
+            </ElButton>
+          </span>
+        </div>
+      </template>
+    </ElDialog>
+  </ClientOnly>
 </template>
 
 <script lang="ts" setup>

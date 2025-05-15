@@ -121,17 +121,15 @@
       .el-table__cell {
         background-color: #f5f7fa !important;
         color: #909399;
-        font-family: Inter;
         font-size: 14px;
         font-style: normal;
         font-weight: 500;
-        line-height: 22px; /* 157.143% */
         padding: 9px 0;
         .cell {
           padding: 0 12px;
-          line-height: 22px;
           display: flex;
           align-items: center;
+          vertical-align: middle;
         }
       }
     }
@@ -140,18 +138,14 @@
         .el-table__cell {
           border-bottom: 1px solid #ebeef5;
           color: #606266;
-          font-family: Inter;
           font-size: 14px;
           font-style: normal;
           font-weight: 500;
-          line-height: 22px; /* 157.143% */
           padding: 9px 0;
           .cell {
             padding: 0 12px;
-            line-height: 22px;
+            vertical-align: middle;
             .el-button {
-              /* medium/extra-small */
-              font-family: Inter;
               font-size: 12px;
               font-style: normal;
               font-weight: 500;

@@ -100,6 +100,7 @@
     "vue-tippy": "^6.0.0",
     "vue3-colorpicker": "^2.3",
     "vue3-histogram-slider": "^0.4.16",
+    "vue3-html2pdf": "^1.1.2",
     "vuedraggable": "^4.0.1",
     "vxe-pc-ui": "^4.5.29",
     "vxe-table": "^4.13.3",

@@ -50,9 +50,9 @@
         </NuxtLink>
       </div>
       <ElInput
+        v-model="AiKeyword"
         style="width: 520px"
         size="default"
-        v-model="AiKeyword"
         class="pre-input"
         :placeholder="
           searchMode == '搜索'
@@ -98,14 +98,14 @@
               </div>
             </template>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item @click="() => (searchMode = '搜索')">
+              <ElDropdownMenu>
+                <ElDropdownItem @click="() => (searchMode = '搜索')">
                   搜索
-                </el-dropdown-item>
-                <el-dropdown-item @click="() => (searchMode = '统计')">
+                </ElDropdownItem>
+                <ElDropdownItem @click="() => (searchMode = '统计')">
                   统计
-                </el-dropdown-item>
-              </el-dropdown-menu>
+                </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
           </ElDropdown>
         </template>
@@ -280,6 +280,14 @@
           @click="() => bindCodeRef.open()"
         >
           <span class="icon iconfont icon-goujianfuma h-5 w-5]"></span>
+        </ViewerControlsButtonToggle>
+        <ViewerControlsButtonToggle
+          v-if="!IsMobileDevice && !preview"
+          v-tippy="'构件校验'"
+          :active="activeControl === 'elementCheck'"
+          @click="toggleActiveControl('elementCheck')"
+        >
+          <FunnelIcon class="h-5 w-5" />
         </ViewerControlsButtonToggle>
       </div>
       <!-- 底部按钮组 -->
@@ -471,6 +479,13 @@
 
         <ViewerExplorerBindCode ref="bindCodeRef" />
 
+        <!-- 构建校验 -->
+        <ViewerElementCheck
+          v-if="resourceItems.length !== 0 && activeControl === 'elementCheck'"
+          class="pointer-events-auto"
+          @close="activeControl = 'none'"
+        />
+
         <!-- Empty state -->
         <div v-if="resourceItems.length === 0">
           <div class="flex items-center py-3 px-2">
@@ -619,6 +634,7 @@ type ActiveControl =
   | 'modelFilter'
   | 'selectCollectiong'
   | 'cloud-code'
+  | 'elementCheck'
 const openAddModel = ref(false)
 
 const activeControl = ref<ActiveControl>('models')

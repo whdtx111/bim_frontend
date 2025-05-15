@@ -6,6 +6,7 @@
         <label class="label">{{ `${form.name}` }}</label>
         <ElTag type="primary" class="ml-2">{{ form.authName }}</ElTag>
         <span
+          v-if="isEdit"
           class="icon iconfont icon-zhongmingming hover-edit ml-2"
           @click="handleEdit"
         ></span>
@@ -18,12 +19,14 @@
         </div>
         <div class="operation">
           <ElButton
+            v-if="isEdit"
             icon="Position"
             type="primary"
             size="default"
+            :loading="loading"
             @click="handlePublish"
           >
-            发布
+            {{ loading ? '发布中...' : '发布' }}
           </ElButton>
         </div>
       </div>
@@ -79,7 +82,7 @@
               <ElCollapseItem
                 v-for="(item, index) in ruleList.data"
                 :key="index"
-                :title="item.typeName"
+                :title="item.name"
                 :name="index"
                 class="mb-2"
                 icon="CaretRight"
@@ -88,7 +91,7 @@
                   <div class="icon-title">
                     <span>
                       <i class="iconfont icon-moxingchakan text-lg"></i>
-                      <span class="pl-1">{{ item.typeName }}</span>
+                      <span class="pl-1">{{ item.name }}</span>
                     </span>
                     <span class="flex gap-2 operate">
                       <ElIcon @click.stop="handleCopy(item)">
@@ -106,7 +109,7 @@
                       <ElCol :span="8">
                         <ElFormItem label="构件类型">
                           <ElInput
-                            v-model="item.typeName"
+                            v-model="item.name"
                             placeholder="输入构件类型"
                             maxlength="50"
                             show-word-limit
@@ -134,7 +137,7 @@
                     <ElRow class="my-4 segment">
                       <ElFormItem label-width="0" class="!mb-0">
                         <ElSegmented
-                          v-model="item.validType"
+                          v-model="item.code"
                           :options="segment.options"
                           :props="segment.props"
                           size="default"
@@ -143,8 +146,8 @@
                     </ElRow>
                     <ElRow class="w-full">
                       <RuleLibraryPropertyTable
-                        v-if="item.validType === 'loi'"
-                        :item="item"
+                        v-if="item.code === 'loi'"
+                        :parameters="item.parameters"
                       />
                       <!--                      <RuleLibraryLodStepContent v-else :item="item" />-->
                     </ElRow>
@@ -157,7 +160,7 @@
         <section></section>
       </ElScrollbar>
     </section>
-    <RuleLibraryCreate ref="createRef" />
+    <RuleLibraryCreate ref="createRef" @success="handleEditSuccess" />
     <RuleLibraryElementImport
       ref="elementImportRef"
       multiple
@@ -173,28 +176,34 @@ import { useDict } from '~/lib/common/helpers/dict'
 import { FetchService } from '~/lib/server/fetch/service'
 import { cloneDeep } from 'lodash-es'
 
-const { activeUser } = useActiveUser()
+const { activeUser } = useActiveUser() as any
 const { EbsStatus, EbsAuthList, EbsSourceList } = useDict()
 
 const fetchService = new FetchService()
 
 const router = useRouter()
+const route = useRoute()
 
 const createRef = ref()
 const elementImportRef = ref()
-const form = ref({
-  name: '沙特部件校验',
-  authName: '所有人',
-  project: '沙特项目',
-  statusName: '未发布',
-  createUser: '张三',
-  description: '/'
+
+const loading = ref(false)
+const form: any = ref({
+  name: '',
+  auth: '',
+  authName: '',
+  streamIds: '',
+  streamIdsName: '',
+  status: '',
+  statusName: '',
+  user: '',
+  description: ''
 })
 
 const formKeys = [
-  { label: '项目', key: 'project' },
-  { label: '状态', key: 'status' },
-  { label: '创建人', key: 'createUser' },
+  { label: '项目', key: 'streamIdsName' },
+  { label: '状态', key: 'statusName' },
+  { label: '创建人', key: 'user' },
   { label: '备注', key: 'description' }
 ]
 
@@ -206,23 +215,8 @@ const select = ref({
 })
 
 const ruleList: any = ref({
-  active: [0],
-  data: [
-    {
-      typeName: '123',
-      description: '',
-      validType: 'lod',
-      elementItem: {}, //类型未lod时候选择的单个构件
-      list: [{ name: '', validRelation: '', value: '' }]
-    },
-    {
-      typeName: '456',
-      description: '',
-      validType: 'loi',
-      elementItem: {}, //类型未lod时候选择的单个构件
-      list: [{ name: '', validRelation: '', value: '' }]
-    }
-  ]
+  active: [],
+  data: []
 })
 
 const segment = ref({
@@ -248,37 +242,70 @@ const handleBack = () => {
 
 const handleEdit = () => {
   createRef.value.handleOpen({
+    ...unref(form),
     select: unref(select)
   })
+}
+
+const isEdit = computed(() => {
+  const { isEdit = '' } = route.query
+  return Boolean(Number(isEdit))
+})
+
+const handleGetDictLabel = (
+  list: Array<any>,
+  value: any,
+  filterField = 'value',
+  mapField = 'label'
+) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return Array.isArray(value)
+    ? list
+        .filter((item: any) => value.includes(item[filterField]))
+        .map((item: any) => item[mapField])
+        .join(' ，')
+    : list.find((item: any) => item[filterField] === value)?.[mapField]
 }
 
 const handleCreateImport = () => {
   elementImportRef.value.handleOpen()
 }
 
-const handleSuccess = (selectedData) => {
+const handleEditSuccess = () => {
+  handleGetDetailById()
+}
+
+const handleSuccess = (selectedData: any) => {
   const selectedDataMap: any = selectedData.map((item: any) => {
     return {
-      typeName: item.name,
+      name: item.name,
       description: '',
-      validType: 'loi',
-      list: [{ name: '', validRelation: '', value: '' }]
+      code: 'loi',
+      parameters: [{ name: '', relation: '', value1: '', value2: '' }]
     }
   })
   ruleList.value.data.push(...selectedDataMap)
 }
 
 const handleCreateManual = () => {
-  ruleList.value.data.push({
-    typeName: '',
+  const { data, active } = unref(ruleList)
+  data.push({
+    name: '',
     description: '',
-    validType: 'loi',
-    list: [{ name: '', validRelation: '', value: '' }]
+    code: 'loi',
+    parameters: [{ name: '', relation: '', value1: '', value2: '' }]
   })
+  if (!active.includes(data.length - 1)) {
+    active.push(data.length - 1)
+  }
 }
 
 const handleCopy = (item: any) => {
-  ruleList.value.data.push(cloneDeep(item))
+  const { data, active } = unref(ruleList)
+  data.push(cloneDeep(item))
+  if (!active.includes(data.length - 1)) {
+    active.push(data.length - 1)
+  }
 }
 
 const handleDeleteCard = (index: number) => {
@@ -293,7 +320,58 @@ const handleDeleteCard = (index: number) => {
   })
 }
 
-const handlePublish = () => {}
+const handleGetDetailById = async () => {
+  const { id } = route.params
+  const params = {
+    id
+  }
+  const { success, data } = (await fetchService.get(
+    '/sp/rulesLibrary/getRulesLibraryWithDetails.do',
+    params
+  )) as any
+  if (success) {
+    const { id, name, auth, rulesDetails, streamIds, status, user, description } = data
+    const { EbsAuthList, project, EbsStatus } = unref(select)
+    form.value = {
+      id,
+      name,
+      auth,
+      authName: handleGetDictLabel(EbsAuthList, auth),
+      streamIds,
+      streamIdsName: handleGetDictLabel(project, streamIds),
+      status,
+      statusName: handleGetDictLabel(EbsStatus, status?.toString()),
+      user,
+      description
+    }
+    ruleList.value.data = rulesDetails ?? []
+  }
+}
+
+const handlePublish = async () => {
+  try {
+    loading.value = true
+    const { id } = unref(form)
+    const { data: rulesDetails } = unref(ruleList)
+    const params = {
+      id,
+      rulesDetails
+    }
+    const { success, msg } = (await fetchService.post(
+      '/sp/rulesLibrary/saveRulesDetails.do',
+      params
+    )) as any
+    if (success) {
+      ElMessage.success('发布成功')
+      await router.push('/resourceSpace/ruleLibrary')
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.error(msg)
+    }
+  } finally {
+    loading.value = false
+  }
+}
 
 const handleGetProjects = async () => {
   const params = {
@@ -314,8 +392,9 @@ const handleGetProjects = async () => {
   }
 }
 
-onMounted(() => {
-  handleGetProjects()
+onMounted(async () => {
+  await handleGetProjects()
+  await handleGetDetailById()
 })
 </script>
 

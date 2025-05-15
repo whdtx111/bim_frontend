@@ -1,22 +1,25 @@
 <template>
   <ElRow class="table w-full">
-    <ElTable :data="item.list" max-height="400">
+    <ElTable :data="parameters" max-height="400">
       <ElTableColumn type="index" width="55" label="序号"></ElTableColumn>
       <ElTableColumn prop="name" label="属性名称">
         <template #default="{ row }">
-          <ElInput
-            v-model="row.name"
-            placeholder="输入属性名称"
-            maxlength="50"
-            show-word-limit
-            clearable
-          ></ElInput>
+          <div class="flex items-center gap-2">
+            <i class="iconfont icon-shuxing"></i>
+            <ElInput
+              v-model="row.name"
+              placeholder="输入属性名称"
+              maxlength="50"
+              show-word-limit
+              clearable
+            ></ElInput>
+          </div>
         </template>
       </ElTableColumn>
-      <ElTableColumn prop="validRelation" label="校验关系">
+      <ElTableColumn prop="relation" label="校验关系">
         <template #default="{ row }">
           <ElSelect
-            v-model="row.validRelation"
+            v-model="row.relation"
             placeholder="选择校验关系"
             clearable
             filterable
@@ -30,18 +33,18 @@
           </ElSelect>
         </template>
       </ElTableColumn>
-      <ElTableColumn prop="value" label="属性值">
+      <ElTableColumn prop="value1" label="属性值">
         <template #default="{ row }">
-          <template v-if="row.validRelation === 'Between'">
+          <template v-if="row.relation === 'Between'">
             <div class="flex items-center">
               <ElInputNumber
-                v-model="row.value"
+                v-model="row.value1"
                 controls-position="right"
                 class="flex-1"
               ></ElInputNumber>
               <ElDivider class="!m-0 !w-[20px] !mx-3 !border-t-2"></ElDivider>
               <ElInputNumber
-                v-model="row.value"
+                v-model="row.value2"
                 controls-position="right"
                 class="flex-1"
               ></ElInputNumber>
@@ -49,7 +52,7 @@
           </template>
           <ElInput
             v-else
-            v-model="row.value"
+            v-model="row.value1"
             placeholder="输入属性值"
             maxlength="100"
             show-word-limit
@@ -66,7 +69,7 @@
             icon="InfoFilled"
             icon-color="#626AEF"
             title="是否确认删除？"
-            @confirm="handleDelete(item, $index)"
+            @confirm="handleDelete($index)"
           >
             >
             <template #reference>
@@ -78,7 +81,7 @@
     </ElTable>
   </ElRow>
   <ElRow class="mt-4">
-    <ElButton plain icon="CirclePlus" size="default" @click="handleAdd(item)">
+    <ElButton plain icon="CirclePlus" size="default" @click="handleAdd">
       添加校验项
     </ElButton>
   </ElRow>
@@ -89,8 +92,8 @@ import { useDict } from '~/lib/common/helpers/dict'
 
 const { validateRule } = useDict()
 
-defineProps({
-  item: {
+const props = defineProps({
+  parameters: {
     type: Object
   }
 })
@@ -99,12 +102,14 @@ const select = ref({
   validateRule
 })
 
-const handleAdd = (item: any) => {
-  item.list.push({ name: '', validRelation: '', value: '' })
+const handleAdd = () => {
+  // eslint-disable-next-line vue/no-mutating-props
+  props.parameters?.push({ name: '', relation: '', value1: '', value2: '' })
 }
 
-const handleDelete = (item: any, index: number) => {
-  item.list.splice(index, 1)
+const handleDelete = (index: number) => {
+  // eslint-disable-next-line vue/no-mutating-props
+  props.parameters?.splice(index, 1)
 }
 </script>
 
