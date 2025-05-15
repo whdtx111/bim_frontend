@@ -31,8 +31,7 @@ const tabs = ref({
     { label: '分类编码管理', name: 'classifyCodeMgt' },
     { label: '标准构件管理', name: 'standardElementMgt' },
     { label: '数据模板', name: 'dataTemplate' },
-    { label: '项目信息字段', name: 'projectInfoFields' },
-    { label: '数据模板元数据字段', name: 'metaInfoFields' }
+    { label: '字段管理', name: 'fieldsMgt' }
   ]
 })
 const component = ref({
@@ -42,9 +41,7 @@ const component = ref({
     () => import('./components/classifyCodeMgt.vue')
   ),
   propertyMgt: defineAsyncComponent(() => import('./components/PropertyMgt.vue')),
-  projectInfoFields: defineAsyncComponent(
-    () => import('./components/projectInfoFields.vue')
-  ),
+  fieldsMgt: defineAsyncComponent(() => import('./components/fieldsMgt.vue')),
   standardElementMgt: defineAsyncComponent(
     () => import('./components/standardElementMgt.vue')
   )
