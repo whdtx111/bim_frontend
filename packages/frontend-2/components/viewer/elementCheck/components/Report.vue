@@ -2,17 +2,15 @@
   <ElDialog
     v-model="dialog.visible"
     title="报告查看"
-    class="dialog"
+    class="dialog report-dialog"
     width="1200"
     destroy-on-close
     align-center
-    :close-on-click-modal="false"
     draggable
     append-to-body
     @closed="handleClose"
   >
-    <ViewerElementCheckComponentsReportContent />
-    <ViewerElementCheckComponentsReportPdf ref="reportPdfRef" />
+    <ViewerElementCheckComponentsReportPdf ref="reportPdfRef" v-bind="$attrs" />
   </ElDialog>
 </template>
 
@@ -46,4 +44,11 @@ defineExpose({
 })
 </script>
 
-<style scoped lang="scss"></style>
+<style lang="scss">
+.report-dialog {
+  padding: 0;
+  .el-dialog__header {
+    display: none;
+  }
+}
+</style>

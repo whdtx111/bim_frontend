@@ -1,20 +1,30 @@
 <template>
-  <section ref="contentRef" class="content">
+  <section class="content">
+    <div class="logo">
+      <ElImage :src="logo"></ElImage>
+    </div>
     <div class="header">
-      <div class="title">【沙特0415项目】校验报告</div>
-      <div class="title-sub">生成日期：2025年5月1日</div>
+      <div class="title">{{ `【${projectInfo.project?.name}】校验报告` }}</div>
+      <div class="title-sub">{{ `生成日期：${dayjs().format('YYYY年MM月DD日')}` }}</div>
     </div>
     <div class="body">
-      <div v-for="ruleItem in data" :key="ruleItem.ruleName">
-        <div class="rule-name">{{ ruleItem.ruleName }}</div>
-        <div v-for="typeItem in ruleItem.children" :key="typeItem.typeName">
+      <div v-for="(ruleItem, ruleItemIndex) in data" :key="ruleItem.ruleName">
+        <div class="rule-name">
+          <span>{{ `${numberToChinese(ruleItemIndex + 1)} 、` }}</span>
+          <span>{{ ruleItem.ruleName }}</span>
+        </div>
+        <div
+          v-for="(typeItem, typeItemIndex) in ruleItem.children"
+          :key="typeItem.typeName"
+        >
           <div class="type-name">
+            <span>{{ ` ${typeItemIndex + 1} 、` }}</span>
             <span>
               {{ typeItem.typeName }}
             </span>
             <span class="sub" v-html="handleGetSubNode(typeItem)"></span>
           </div>
-          <div class="table">
+          <div v-if="handleIsShowTable(typeItem)" class="table">
             <ElTable
               border
               :data="typeItem.children"
@@ -59,9 +69,15 @@
 import { useDict } from '~/lib/common/helpers/dict'
 import { spanMethod } from '~/lib/common/helpers/utils'
 
-const { validateRule } = useDict()
+import logo from '~/assets/images/pdf-logo.png'
+import dayjs from 'dayjs'
 
-const contentRef = ref()
+const props = defineProps({
+  projectInfo: {
+    type: Object
+  }
+})
+const { validateRule } = useDict()
 
 const data = ref([
   {
@@ -119,6 +135,39 @@ const data = ref([
             result: 0
           }
         ]
+      },
+      {
+        typeName: '预制S型楼板',
+        children: []
+      },
+      {
+        typeName: '预制H型楼板',
+        children: [
+          {
+            elementName: '预制墙 部件 / V1-SP001',
+            propertyName: '构件编码',
+            validRelation: 'IsDefined',
+            result: 1
+          },
+          {
+            elementName: '预制墙 部件 / V1-SP001',
+            propertyName: '混凝土标号',
+            validRelation: 'GreaterThan',
+            result: 1
+          },
+          {
+            elementName: '预制墙 部件 / V1-SP001',
+            propertyName: '混凝土用量',
+            validRelation: 'LessThan',
+            result: 1
+          },
+          {
+            elementName: '预制墙 部件 / V1-SP001',
+            propertyName: '钢筋配置',
+            validRelation: 'In',
+            result: 1
+          }
+        ]
       }
     ]
   }
@@ -148,13 +197,31 @@ const handleGetSubNode = (typeItem: any) => {
     }
   }
 
-  return `<span>
+  if (typeItem.children?.length > 0) {
+    if (typeItem.children.every((item: any) => item.result?.toString() === '1')) {
+      return `<span>
+                 <span>（共校验</span>
+                 <span class = "num">${num.element}</span>
+                 <span>个构件，</span>
+                 <span class = "all-pass">全部通过</span>
+                 <span>）</span>
+            </span>`
+    } else {
+      return `<span>
               <span>（共校验</span>
               <span class = "num">${num.element}</span>
               <span>个构件，其中</span>
               <span class = "num">${num.notPass}</span>
               <span>个构件未通过）</span>
             </span>`
+    }
+  } else {
+    return `<span>
+                 <span>（</span>
+                 <span class = "not-found">模型内没有此类构件</span>
+                 <span>）</span>
+            </span>`
+  }
 }
 const handleGetDicLabelByValue = (data: any, value: string) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
@@ -165,11 +232,70 @@ const handleSpanMethod = (params: any, data: any) => {
   const fields = ['elementName']
   return spanMethod(params, fields, data)
 }
+
+const handleIsShowTable = (typeItem: any) => {
+  const { children } = typeItem
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return (
+    children?.length > 0 &&
+    children.some((item: any) => item.result?.toString() === '0')
+  )
+}
+
+const numberToChinese = (num) => {
+  // 基础数字映射
+  const chineseNumbers = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九']
+  // 单位映射
+  const units = ['', '十', '百', '千']
+
+  if (num === 0) return chineseNumbers[0] // 直接返回 "零"
+  if (num < 0 || num > 9999) throw new Error('暂只支持 0~9999 的数字')
+
+  const strNum = String(num)
+  let result = ''
+
+  // 从高位到低位逐位处理
+  for (let i = 0; i < strNum.length; i++) {
+    const digit = parseInt(strNum[i], 10)
+    const unitIndex = strNum.length - i - 1
+
+    // 处理数字和单位
+    if (digit !== 0) {
+      result += chineseNumbers[digit] + units[unitIndex]
+    } else {
+      // 避免重复的 "零"（如 1001 → 一千零一，而非 一千零零一）
+      if (result[result.length - 1] !== chineseNumbers[0]) {
+        result += chineseNumbers[digit]
+      }
+    }
+  }
+
+  // 清理末尾的 "零"
+  result = result.replace(/零+$/, '')
+  // 处理十位数开头的 "一十" → "十"（如 15 → 十五，而非 一十五）
+  if (strNum.length === 2 && result.startsWith('一十')) {
+    result = result.slice(1)
+  }
+
+  return result || chineseNumbers[0] // 确保至少返回 "零"
+}
 </script>
 
 <style scoped lang="scss">
 .content {
-  .header {
+  border-top: 6px solid #4080ff;
+  padding: 0 16px;
+  > .logo {
+    display: flex;
+    justify-content: flex-end;
+    height: 70px;
+    align-items: center;
+    padding-right: 30px;
+    .el-image {
+      height: 18px;
+    }
+  }
+  > .header {
     display: flex;
     justify-content: center;
     flex-direction: column;
@@ -186,7 +312,7 @@ const handleSpanMethod = (params: any, data: any) => {
       font-weight: 400;
     }
   }
-  .body {
+  > .body {
     .rule-name {
       color: #182230;
       font-weight: 600;
@@ -194,7 +320,7 @@ const handleSpanMethod = (params: any, data: any) => {
     }
     .type-name {
       color: #182230;
-      font-weight: 500;
+      font-weight: 600;
       font-size: 12px;
       padding: 16px 0 8px 0;
       :deep .sub {
@@ -204,6 +330,14 @@ const handleSpanMethod = (params: any, data: any) => {
         .num {
           font-weight: bold;
           color: var(--el-color-primary);
+        }
+        .not-found {
+          font-weight: bold;
+          color: var(--el-color-warning);
+        }
+        .all-pass {
+          font-weight: bold;
+          color: var(--el-color-success);
         }
       }
     }

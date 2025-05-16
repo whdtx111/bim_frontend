@@ -1,68 +1,53 @@
 <template>
-  <ClientOnly>
-    <Vue3Html2pdf
-      ref="html2PdfRef"
-      :show-layout="false"
-      :float-layout="true"
-      :enable-download="false"
-      :preview-modal="true"
-      filename="沙特0415项目校验报告"
-      :paginate-elements-by-height="1400"
-      :pdf-quality="3"
-      :manual-pagination="false"
-      pdf-format="a4"
-      pdf-orientation="portrait"
-    >
-      <template #pdf-content>
-        <ViewerElementCheckComponentsReportContent />
-      </template>
-    </Vue3Html2pdf>
-  </ClientOnly>
+  <div ref="pdfContentRef">
+    <ViewerElementCheckComponentsReportContent v-bind="$attrs" />
+  </div>
 </template>
 
 <script lang="ts" setup>
-import Vue3Html2pdf from 'vue3-html2pdf'
+import html2canvas from 'html2canvas'
+import jsPDF from 'jspdf'
 
-const html2PdfRef = ref()
+const pdfContentRef = ref()
 
 const handlePreviewPDF = async () => {
-  try {
-    await nextTick()
-    debugger
-    // 2. 配置生成参数
-    const config = {
-      margin: [10, 15],
-      image: {
-        type: 'jpeg',
-        quality: 1
-      },
-      html2canvas: {
-        scale: 2.5,
-        useCORS: true,
-        async: true,
-        logging: true,
-        onclone: (clonedDoc, a, b) => {
-          debugger
-        }
-      },
-      jsPDF: {
-        unit: 'mm',
-        format: 'a4'
-      }
-    }
+  if (!pdfContentRef.value) return
 
-    // 3. 执行生成
-    await html2PdfRef.value.generatePdf({
-      ...config,
-      pagebreak: {
-        mode: 'css',
-        before: '.page-break'
-      }
-    })
-  } catch (error) {
-    console.error('生成失败:', error)
-    ElMessage.error('PDF生成失败，请检查控制台')
+  // 1. 将组件转为 Canvas
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  const canvas = await html2canvas(pdfContentRef.value, {
+    scale: 3, // 提升分辨率
+    useCORS: true,
+    logging: true,
+    async: true, // 启用异步渲染
+    ignoreElements: (el) => {
+      return el.classList.contains('no-print') // 过滤干扰元素
+    }
+  })
+
+  const imgUrl = canvas.toDataURL('image/jpeg', 1.0)
+
+  const downloadImage = () => {
+    const link = document.createElement('a')
+    link.download = `preview-${new Date().getTime()}.jpg` // 使用时间戳避免重名
+    link.href = imgUrl
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
   }
+  downloadImage() // 自动下载
+
+  // 2. 计算 PDF 尺寸
+  const imgWidth = 210 // A4宽度 210mm
+  const imgHeight = (canvas.height * imgWidth) / canvas.width
+
+  // 3. 生成 PDF
+  const pdf = new jsPDF('p', 'mm', 'a4')
+  pdf.addImage(imgUrl, 'JPEG', 0, 0, imgWidth, imgHeight)
+
+  // 4. 预览（不自动下载）
+  const blob = pdf.output('blob')
+  window.open(URL.createObjectURL(blob))
 }
 
 defineExpose({

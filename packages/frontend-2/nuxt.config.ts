@@ -86,7 +86,6 @@ export default defineNuxtConfig({
   },
   plugins: [
     { src: './plugins/colorpicker.ts', mode: 'client' },
-    { src: './plugins/vue3-html2pdf.ts', mode: 'client' },
     { src: './plugins/permission.ts', mode: 'all' }
   ],
   vite: {

@@ -287,7 +287,7 @@
           :active="activeControl === 'elementCheck'"
           @click="toggleActiveControl('elementCheck')"
         >
-          <FunnelIcon class="h-5 w-5" />
+          <span class="icon iconfont icon-goujianxiaoyan h-5 w-5]"></span>
         </ViewerControlsButtonToggle>
       </div>
       <!-- 底部按钮组 -->
@@ -483,6 +483,7 @@
         <ViewerElementCheck
           v-if="resourceItems.length !== 0 && activeControl === 'elementCheck'"
           class="pointer-events-auto"
+          :project-info="projectPageResult"
           @close="activeControl = 'none'"
         />
 
