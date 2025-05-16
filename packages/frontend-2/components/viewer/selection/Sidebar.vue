@@ -201,7 +201,8 @@ const {
 const {
   ui: { diff, categoryTreeWidth, attributeHeight, minattributeHeight, tableHeight }
 } = useInjectedViewerState()
-const { objects, clearSelection } = useSelectionUtilities()
+const { objects, clearSelection, setSelectionFromObjectIds } = useSelectionUtilities()
+
 const { showObjects } = useFilterUtilities()
 
 const itemCount = ref(42)
@@ -297,6 +298,15 @@ onKeyStroke('Escape', () => {
     source: 'keypress-escape'
   })
 })
+
+watch(
+  () => activeName.value,
+  (newValue, oldValue) => {
+    if (oldValue === '1' || oldValue === '5') {
+      setSelectionFromObjectIds([])
+    }
+  }
+)
 </script>
 <style scoped>
 .resizable {
