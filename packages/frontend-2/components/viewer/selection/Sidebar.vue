@@ -77,27 +77,36 @@
           </div>
         </ElTabPane>
         <ElTabPane label="结构" name="5" class="h-full">
-          <KeepAlive>
-            <ViewerExplorerAssemblyTree />
-          </KeepAlive>
-          <!-- 属性面板 -->
           <div
-            v-if="objectsLimited.length"
-            class="bg-white"
-            :style="{
-              maxHeight: attributeHeight + 'px'
-            }"
+            ref="scrollableControlsContainer"
+            :class="`bg-slate-200 simple-scrollbar z-10 simple-scrollbar px-[2px] py-[2px] transition h-full flex flex-col ${
+              activeControl !== 'none'
+                ? 'translate-x-0 opacity-100'
+                : '-translate-x-[100%] opacity-0'
+            }`"
           >
-            <div class="resizer-h" @mousedown="startResizeH" />
+            <KeepAlive>
+              <ViewerExplorerAssemblyTree />
+            </KeepAlive>
+            <!-- 属性面板 -->
+            <div
+              v-if="objectsLimited.length"
+              class="bg-white"
+              :style="{
+                maxHeight: attributeHeight + 'px'
+              }"
+            >
+              <div class="resizer-h" @mousedown="startResizeH" />
 
-            <div class="h-full space-y-1 pt-1 px-1 overflow-y-auto simple-scrollbar">
-              <ViewerSelectionObjectNew
-                v-for="object in objectsLimited"
-                :key="(object.id as string)"
-                :object="object"
-                :unfold="false"
-                :root="true"
-              />
+              <div class="h-full space-y-1 pt-1 px-1 overflow-y-auto simple-scrollbar">
+                <ViewerSelectionObjectNew
+                  v-for="object in objectsLimited"
+                  :key="(object.id as string)"
+                  :object="object"
+                  :unfold="false"
+                  :root="true"
+                />
+              </div>
             </div>
           </div>
         </ElTabPane>
@@ -192,7 +201,8 @@ const {
 const {
   ui: { diff, categoryTreeWidth, attributeHeight, minattributeHeight, tableHeight }
 } = useInjectedViewerState()
-const { objects, clearSelection } = useSelectionUtilities()
+const { objects, clearSelection, setSelectionFromObjectIds } = useSelectionUtilities()
+
 const { showObjects } = useFilterUtilities()
 
 const itemCount = ref(42)
@@ -288,6 +298,15 @@ onKeyStroke('Escape', () => {
     source: 'keypress-escape'
   })
 })
+
+watch(
+  () => activeName.value,
+  (newValue, oldValue) => {
+    if (oldValue === '1' || oldValue === '5') {
+      setSelectionFromObjectIds([])
+    }
+  }
+)
 </script>
 <style scoped>
 .resizable {

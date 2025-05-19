@@ -18,13 +18,17 @@
       node-key="id"
       :default-expanded-keys="defaultExpandedKeys"
       :filter-method="filterMethod"
-      @node-click="handleNodeClick"
       @check="getCheckedKeys"
     >
       <template #default="{ node }">
         <span class="custom-tree-node">
-          <span class="label-container" style="width: 64px">
-            <span @dblclick="zoomElement(node)">{{ node.label }}</span>
+          <span
+            class="label-container"
+            style="width: 64px"
+            @click.stop="handleNodeClick(node)"
+            @dblclick="zoomElement(node)"
+          >
+            <span>{{ node.label }}</span>
           </span>
           <span class="button-container">
             <span v-if="node.data.level == 'category'">
@@ -503,7 +507,8 @@ const setIsolate = () => {
 }
 
 //当tree的node被点击时触发
-const handleNodeClick = (node: TreeNode, _TreeNode: any, _a: any, _b: any) => {
+const handleNodeClick = (node: TreeNode) => {
+  debugger
   //判断当前状态是选中还是取消选中
   if (setSaveCheck === node) {
     selectedIds.value = []
@@ -513,8 +518,7 @@ const handleNodeClick = (node: TreeNode, _TreeNode: any, _a: any, _b: any) => {
   }
   setSaveCheck = node
   selectedIds.value = getNodeAllObjId(node)
-  console.log('selectIds:', selectedIds.value)
-  setSelectionFromObjectIds(selectedIds.value)
+  node.data.objId && setSelectionFromObjectIds([node.data.objId])
 }
 
 const zoomElement = (node: Node) => {
@@ -560,6 +564,8 @@ const defaultProps = {
   z-index: 1; /* 提高层级，确保文字在上方 */
   padding-right: 4px;
   width: 100px;
+  line-height: 25px;
+  display: inline-block;
 }
 
 .button-container {
