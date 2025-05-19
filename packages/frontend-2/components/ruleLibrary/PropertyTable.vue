@@ -1,6 +1,6 @@
 <template>
   <ElRow class="table w-full">
-    <ElTable :data="parameters" max-height="400">
+    <ElTable :data="parameters">
       <ElTableColumn type="index" width="55" label="序号"></ElTableColumn>
       <ElTableColumn prop="name" label="属性名称">
         <template #default="{ row }">
@@ -10,7 +10,6 @@
               v-model="row.name"
               placeholder="输入属性名称"
               maxlength="50"
-              show-word-limit
               clearable
             ></ElInput>
           </div>
@@ -23,6 +22,7 @@
             placeholder="选择校验关系"
             clearable
             filterable
+            @change="handleRelationChange(row)"
           >
             <ElOption
               v-for="{ value, label } in select.validateRule"
@@ -55,8 +55,8 @@
             v-model="row.value1"
             placeholder="输入属性值"
             maxlength="100"
-            show-word-limit
             clearable
+            :disabled="row.relation === 'IsDefined'"
           ></ElInput>
         </template>
       </ElTableColumn>
@@ -73,7 +73,12 @@
           >
             >
             <template #reference>
-              <ElButton link type="danger" icon="Delete">删除</ElButton>
+              <ElButton link type="danger">
+                <span class="flex gap-1 items-center">
+                  <span><i class="el-icon iconfont icon-shanchu !text-lg"></i></span>
+                  <span>删除</span>
+                </span>
+              </ElButton>
             </template>
           </ElPopconfirm>
         </template>
@@ -81,8 +86,11 @@
     </ElTable>
   </ElRow>
   <ElRow class="mt-4">
-    <ElButton plain icon="CirclePlus" size="default" @click="handleAdd">
-      添加校验项
+    <ElButton plain size="default" @click="handleAdd">
+      <span class="flex gap-1">
+        <span><i class="el-icon iconfont icon-plus-circle"></i></span>
+        <span>添加校验项</span>
+      </span>
     </ElButton>
   </ElRow>
 </template>
@@ -101,6 +109,12 @@ const props = defineProps({
 const select = ref({
   validateRule
 })
+
+const handleRelationChange = (row: any) => {
+  if (row.relation === 'IsDefined') {
+    row.value1 = '/'
+  }
+}
 
 const handleAdd = () => {
   // eslint-disable-next-line vue/no-mutating-props

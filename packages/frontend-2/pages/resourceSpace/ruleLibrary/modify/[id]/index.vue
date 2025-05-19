@@ -90,16 +90,18 @@
                 <template #title>
                   <div class="icon-title">
                     <span>
-                      <i class="iconfont icon-moxingchakan text-lg"></i>
+                      <i class="iconfont icon-lei text-lg"></i>
                       <span class="pl-1">{{ item.name }}</span>
                     </span>
                     <span class="flex gap-2 operate">
-                      <ElIcon @click.stop="handleCopy(item)">
-                        <CopyDocument />
-                      </ElIcon>
-                      <ElIcon @click.stop="handleDeleteCard(index)">
-                        <Delete />
-                      </ElIcon>
+                      <i
+                        class="el-icon iconfont icon-copy !text-lg"
+                        @click.stop="handleCopy(item)"
+                      ></i>
+                      <i
+                        class="el-icon iconfont icon-shanchu !text-lg"
+                        @click.stop="handleDeleteCard(index)"
+                      ></i>
                     </span>
                   </div>
                 </template>
@@ -112,7 +114,6 @@
                             v-model="item.name"
                             placeholder="输入构件类型"
                             maxlength="50"
-                            show-word-limit
                             clearable
                             class="!w-[280px]"
                           ></ElInput>
@@ -124,7 +125,6 @@
                             v-model="item.description"
                             placeholder="输入描述内容"
                             maxlength="100"
-                            show-word-limit
                             clearable
                             class="!w-[280px]"
                           ></ElInput>
@@ -448,7 +448,8 @@ onMounted(async () => {
   }
   .body {
     height: calc(100% - 88px);
-    box-shadow: 0px 0px 12px 0px #0000001f;
+    box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.12);
+    background-color: rgba(255, 255, 255, 1);
     .color-primary {
       color: var(--el-color-primary);
       border-color: var(--el-button-hover-border-color);
@@ -458,7 +459,7 @@ onMounted(async () => {
     :deep .el-collapse {
       &-item {
         &__header {
-          background-color: #eaecf0;
+          background-color: rgba(249, 250, 251, 1);
           flex-direction: row-reverse;
           justify-content: flex-end;
           .icon-title {
@@ -475,7 +476,7 @@ onMounted(async () => {
               right: 16px;
               z-index: 1000;
               .el-icon {
-                :hover {
+                &:hover {
                   color: var(--el-color-primary);
                 }
               }

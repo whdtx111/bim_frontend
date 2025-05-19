@@ -1,5 +1,5 @@
 <template>
-  <div ref="pdfContentRef">
+  <div ref="pdfContentRef" class="pdf-container">
     <ViewerElementCheckComponentsReportContent v-bind="$attrs" />
   </div>
 </template>
@@ -8,51 +8,100 @@
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
 
-const pdfContentRef = ref()
+const pdfContentRef = ref<HTMLElement>()
 
 const handlePreviewPDF = async () => {
   if (!pdfContentRef.value) return
 
-  // 1. 将组件转为 Canvas
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  const canvas = await html2canvas(pdfContentRef.value, {
-    scale: 3, // 提升分辨率
-    useCORS: true,
-    logging: true,
-    async: true, // 启用异步渲染
-    ignoreElements: (el) => {
-      return el.classList.contains('no-print') // 过滤干扰元素
+  try {
+    // A4尺寸参数（单位：pt）
+    const A4_WIDTH = 595.28
+    const A4_HEIGHT = 841.89
+    const MARGIN = 40
+    const CONTENT_WIDTH = A4_WIDTH - MARGIN * 2
+    const DPI_SCALE = 2
+
+    // 生成高清Canvas
+    const canvas = await html2canvas(pdfContentRef.value, {
+      scale: DPI_SCALE,
+      useCORS: true,
+      allowTaint: true,
+      scrollX: 0,
+      scrollY: 0,
+      windowWidth: pdfContentRef.value.scrollWidth,
+      windowHeight: pdfContentRef.value.scrollHeight
+    })
+
+    if (!canvas) throw new Error('Canvas生成失败')
+
+    // 计算分页参数
+    const pageHeight = (CONTENT_WIDTH / canvas.width) * canvas.height
+    const totalPages = Math.ceil(pageHeight / A4_HEIGHT)
+
+    // 初始化PDF
+    const pdf = new jsPDF('p', 'pt', 'a4')
+    let positionY = 0
+
+    // 分页处理
+    for (let i = 0; i < totalPages; i++) {
+      if (i > 0) pdf.addPage()
+
+      // 计算当前页内容高度
+      const sliceHeight = Math.min(
+        canvas.height - positionY,
+        (A4_HEIGHT / CONTENT_WIDTH) * canvas.width
+      )
+
+      // 创建分页Canvas
+      const pageCanvas = document.createElement('canvas')
+      pageCanvas.width = canvas.width
+      pageCanvas.height = sliceHeight
+
+      const ctx = pageCanvas.getContext('2d')!
+      ctx.drawImage(
+        canvas,
+        0,
+        positionY,
+        canvas.width,
+        sliceHeight,
+        0,
+        0,
+        canvas.width,
+        sliceHeight
+      )
+
+      // 添加至PDF
+      pdf.addImage(
+        pageCanvas.toDataURL('image/jpeg', 0.9),
+        'JPEG',
+        MARGIN,
+        MARGIN,
+        CONTENT_WIDTH,
+        (sliceHeight / canvas.width) * CONTENT_WIDTH
+      )
+
+      positionY += sliceHeight
     }
-  })
 
-  const imgUrl = canvas.toDataURL('image/jpeg', 1.0)
-
-  const downloadImage = () => {
-    const link = document.createElement('a')
-    link.download = `preview-${new Date().getTime()}.jpg` // 使用时间戳避免重名
-    link.href = imgUrl
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
+    // 生成预览
+    const blob = pdf.output('blob')
+    window.open(URL.createObjectURL(blob))
+  } catch (error) {
+    console.error('PDF生成错误:', error)
   }
-  downloadImage() // 自动下载
-
-  // 2. 计算 PDF 尺寸
-  const imgWidth = 210 // A4宽度 210mm
-  const imgHeight = (canvas.height * imgWidth) / canvas.width
-
-  // 3. 生成 PDF
-  const pdf = new jsPDF('p', 'mm', 'a4')
-  pdf.addImage(imgUrl, 'JPEG', 0, 0, imgWidth, imgHeight)
-
-  // 4. 预览（不自动下载）
-  const blob = pdf.output('blob')
-  window.open(URL.createObjectURL(blob))
 }
 
-defineExpose({
-  handlePreviewPDF
-})
+defineExpose({ handlePreviewPDF })
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped>
+.pdf-container {
+  position: relative;
+  width: 100%;
+  background: white;
+}
+.pdf-container ::v-deep * {
+  visibility: visible !important;
+  page-break-inside: avoid;
+}
+</style>
