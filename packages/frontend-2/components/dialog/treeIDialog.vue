@@ -56,7 +56,10 @@
 <script setup lang="ts">
 import type { VNode, VNodeProps } from 'vue'
 import { TtreeItem } from '~~/lib/common/helpers/sceneExplorer'
-import { getObjParameterListWithBff } from '~~/lib/auth/services/model'
+import {
+  getObjParameterListWithBff,
+  getIFCObjParameterListWithBff
+} from '~~/lib/auth/services/model'
 import { isEmpty } from 'lodash-es'
 import { FetchService } from '~/lib/server/fetch/service'
 import { useAppStore } from '~/lib/core/helpers/pinia'
@@ -212,11 +215,18 @@ const handleModelPropertyList = async () => {
   SelectValue.value = []
   selectArr.value = []
   if (props.resourceID && props.category) {
-    const { headerVOList, parameterData } = await getObjParameterListWithBff({
-      resourceId: props.resourceID,
-      category: props.category,
-      streamId: projectId.value
-    })
+    const isIFC = (props.treeItem.data.type || '').startsWith('IFC')
+    const { headerVOList, parameterData } = isIFC
+      ? await getIFCObjParameterListWithBff({
+          commitId: props.resourceID,
+          expressId: props.treeItem.data.id,
+          streamId: projectId.value
+        })
+      : await getObjParameterListWithBff({
+          resourceId: props.resourceID,
+          category: props.category,
+          streamId: projectId.value
+        })
     // const { headerVOList, parameterData } = gpcData.data
     tableData.tableHeader = headerVOList
     tableData.tableList = parameterData
@@ -227,7 +237,7 @@ const handleModelPropertyList = async () => {
         label: item.name
       }
     })
-    SelectValue.value = ['family', 'type']
+    SelectValue.value = isIFC ? ['type', 'id'] : ['family', 'type']
   }
   loading.value = false
 }

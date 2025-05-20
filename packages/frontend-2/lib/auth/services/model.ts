@@ -14,6 +14,11 @@ type TObjParameterList = {
   category?: string
   streamId?: string
 }
+type IFCTObjParameterList = {
+  commitId: string
+  expressId?: string
+  streamId?: string
+}
 
 type TSnapshot = {
   snapshotName: string
@@ -38,6 +43,17 @@ export async function getObjParameterList(params: TObjParameterList) {
 
 export async function getObjParameterListWithBff(params: TObjParameterList) {
   const url = `/bff/psql/objParameterList`
+  const res = await fetchService.get<TData>(url, params)
+  if (res.data) {
+    const data = res.data as { headerVOList: any; parameterData: any }
+    return data
+  } else {
+    return { headerVOList: [], parameterData: [] }
+  }
+}
+
+export async function getIFCObjParameterListWithBff(params: IFCTObjParameterList) {
+  const url = `/bff/psql/ifcParameterList`
   const res = await fetchService.get<TData>(url, params)
   if (res.data) {
     const data = res.data as { headerVOList: any; parameterData: any }

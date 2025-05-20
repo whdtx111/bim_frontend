@@ -33,7 +33,14 @@
             </span>
           </span>
           <span class="button-container">
-            <span v-if="node.data.level == 'category'">
+            <span
+              v-if="
+                node.data.level == 'category' ||
+                ((node.data.type || '').startsWith('IFC') &&
+                  node.data.level > 0 &&
+                  (node.data.children || []).length > 0)
+              "
+            >
               <button @click.stop="setTreeVisible(node)">
                 <img
                   src="~~/assets/images/filter.svg"
