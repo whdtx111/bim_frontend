@@ -219,7 +219,7 @@ const handleModelPropertyList = async () => {
     const { headerVOList, parameterData } = isIFC
       ? await getIFCObjParameterListWithBff({
           commitId: props.resourceID,
-          expressId: props.treeItem.data.id,
+          expressId: props.treeItem.data.elementId,
           streamId: projectId.value
         })
       : await getObjParameterListWithBff({
