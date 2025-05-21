@@ -61,12 +61,6 @@
       </div>
       <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
         <ElIcon>
-          <Download />
-        </ElIcon>
-        <span class="text-xs">导入模板</span>
-      </div>
-      <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
-        <ElIcon>
           <Upload />
         </ElIcon>
         <span class="text-xs" @click="exportExcelButtonClick">导出Excel</span>
