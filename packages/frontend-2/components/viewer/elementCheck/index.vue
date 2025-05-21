@@ -8,39 +8,50 @@
 
     <section class="panel">
       <div class="panel-content">
-        <div class="title">
+        <div class="valid-title">
           <i class="icon iconfont icon-xiaoyanguize"></i>
           <span>校验规则</span>
         </div>
         <div class="tree">
-          <ElTree node-key="id" :data="tree.data" :props="tree.props">
-            <template #default="{ node, data }">
-              <div class="node-item" :class="{ 'is-leaf': node.isLeaf }">
-                <i v-if="node.isLeaf" class="iconfont icon-lei"></i>
-                <svg v-else class="icon svg-icon icon-bianma" aria-hidden="true">
-                  <use xlink:href="#icon-bianma"></use>
-                </svg>
-                <span>{{ node.label }}</span>
-              </div>
-            </template>
-          </ElTree>
-        </div>
-        <div class="title">
-          <i class="icon iconfont icon-xiaoyanjieguo"></i>
-          <span>校验结果</span>
-        </div>
-        <div class="valid-result">
-          <template v-if="isEmpty(validateResult)">
-            <ElEmpty description="还没有检测结果">
-              <template #image>
-                <img src="~~/assets/images/empty-box.png" alt="" />
+          <ElScrollbar v-if="!isEmpty(tree.data)">
+            <ElTree
+              node-key="id"
+              :data="tree.data"
+              :props="tree.props"
+              highlight-current
+              @node-click="handleNodeClick"
+            >
+              <template #default="{ node, data }">
+                <div class="node-item" :class="{ 'is-leaf': node.isLeaf }">
+                  <i v-if="node.isLeaf" class="iconfont icon-lei"></i>
+                  <svg v-else class="icon svg-icon icon-bianma" aria-hidden="true">
+                    <use xlink:href="#icon-bianma"></use>
+                  </svg>
+                  <span>{{ node.label }}</span>
+                </div>
               </template>
-            </ElEmpty>
-          </template>
+            </ElTree>
+          </ElScrollbar>
+          <ElEmpty v-else description="还没有校验规则，请前往资源空间-规则库配置">
+            <template #image>
+              <img src="~~/assets/images/empty-box.png" alt="" class="!w-[120px]" />
+            </template>
+          </ElEmpty>
         </div>
+        <template v-if="!isEmpty(tree.data)">
+          <div class="valid-title">
+            <i class="icon iconfont icon-xiaoyanjieguo"></i>
+            <span>校验结果</span>
+          </div>
+          <div class="valid-result">
+            <ViewerElementCheckComponentsValidResult :current-node="tree.currentNode" />
+          </div>
+        </template>
       </div>
       <div class="panel-footer">
-        <ElButton type="primary" @click="handleGenerateReport">生成报告</ElButton>
+        <ElButton type="primary" :loading="loading" @click="handleGenerateReport">
+          {{ loading ? '生成中...' : '生成报告' }}
+        </ElButton>
       </div>
     </section>
     <ViewerElementCheckComponentsReport ref="reportRef" v-bind="$attrs" />
@@ -61,12 +72,30 @@ const tree = ref({
   props: {
     label: 'name',
     children: 'rulesDetails'
-  }
+  },
+  currentNode: {}
 })
 
-const validateResult = ref([])
-const handleGenerateReport = () => {
+const loading = ref(false)
+
+const handleNodeClick = (_: any, currentNode: any) => {
+  tree.value = {
+    ...unref(tree),
+    currentNode
+  }
+}
+const handleGenerateReport = async () => {
   reportRef.value.handleOpen()
+  try {
+    loading.value = true
+    await nextTick()
+    setTimeout(() => {
+      reportRef.value.handlePreviewPDF()
+      loading.value = false
+    }, 500) // 根据表格复杂度调整延迟时间
+  } catch (e) {
+    loading.value = false
+  }
 }
 
 const handleGetRuleTree = async () => {
@@ -101,7 +130,7 @@ onMounted(() => {
   min-height: 300px;
   &-content {
     padding-bottom: 48px;
-    > .title {
+    .valid-title {
       font-size: 14px;
       font-weight: 600;
       color: #182230;
@@ -119,6 +148,7 @@ onMounted(() => {
     > .tree {
       padding: 8px 12px;
       :deep .el-tree {
+        max-height: 160px;
         &-node {
           &__content {
             .node-item {
@@ -140,6 +170,12 @@ onMounted(() => {
           }
         }
       }
+      :deep .el-empty {
+        &__image {
+          display: flex;
+          justify-content: center;
+        }
+      }
     }
     .valid-result {
       :deep .el-empty {
@@ -151,7 +187,7 @@ onMounted(() => {
   }
   &-footer {
     position: absolute;
-    padding-right: 12px;
+    padding-right: 16px;
     right: 0;
     bottom: 0;
     width: 100%;

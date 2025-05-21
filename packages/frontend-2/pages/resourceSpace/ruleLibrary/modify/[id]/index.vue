@@ -248,8 +248,8 @@ const handleEdit = () => {
 }
 
 const isEdit = computed(() => {
-  const { isEdit = '' } = route.query
-  return Boolean(Number(isEdit))
+  const { auth, createUser } = unref(form)
+  return auth === 'all' || createUser === activeUser.value.name
 })
 
 const handleGetDictLabel = (
