@@ -248,8 +248,9 @@ const handleEdit = () => {
 }
 
 const isEdit = computed(() => {
-  const { auth, createUser } = unref(form)
-  return auth === 'all' || createUser === activeUser.value.name
+  const { auth, createdUser } = unref(form)
+  debugger
+  return auth === 'all' || createdUser === activeUser.value.name
 })
 
 const handleGetDictLabel = (
@@ -330,7 +331,17 @@ const handleGetDetailById = async () => {
     params
   )) as any
   if (success) {
-    const { id, name, auth, rulesDetails, streamIds, status, user, description } = data
+    const {
+      id,
+      name,
+      auth,
+      rulesDetails,
+      streamIds,
+      status,
+      user,
+      description,
+      createdUser
+    } = data
     const { EbsAuthList, project, EbsStatus } = unref(select)
     form.value = {
       id,
@@ -342,7 +353,8 @@ const handleGetDetailById = async () => {
       status,
       statusName: handleGetDictLabel(EbsStatus, status?.toString()),
       user,
-      description
+      description,
+      createdUser
     }
     ruleList.value.data = rulesDetails ?? []
   }

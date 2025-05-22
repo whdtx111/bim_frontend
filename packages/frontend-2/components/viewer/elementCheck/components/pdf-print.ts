@@ -30,7 +30,13 @@ async function toCanvas(element: HTMLElement, width: number) {
     // allowTaint: true, // 允许渲染跨域图片
     scale: window.devicePixelRatio * 2, // 增加清晰度
     useCORS: true, // 允许跨域
-    allowTaint: true // 允许渲染特殊效果
+    allowTaint: true, // 允许渲染特殊效果
+    onclone: (clonedDoc) => {
+      // 为所有.el-table元素添加class（批量处理）
+      clonedDoc.querySelectorAll('.el-table')?.forEach((table) => {
+        table.classList.add('image-print')
+      })
+    }
   })
 
   // 获取canvas转化后的宽高

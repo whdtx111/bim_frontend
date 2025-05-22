@@ -3,9 +3,6 @@
 </template>
 
 <script lang="ts" setup>
-import html2canvas from 'html2canvas'
-import jsPDF from 'jspdf'
-
 import { outputPDF } from './pdf-print'
 
 const reportContentRef = ref<HTMLElement>()

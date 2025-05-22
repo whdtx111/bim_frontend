@@ -65,7 +65,6 @@
                   width="400"
                   title="结果查看"
                   popper-class="popper-result-table"
-                  :show-arrow="false"
                 >
                   <template #reference>
                     <ElIcon><ArrowRightBold /></ElIcon>
@@ -74,10 +73,10 @@
                     <ElTable :data="value">
                       <ElTableColumn prop="result" label="结果" width="80">
                         <template #default="{ row }">
-                          <span v-if="row.result?.toString() === '0'">
+                          <span v-if="row.result?.toString() === '0'" class="flex">
                             <ElIcon color="#F53F3F"><CloseBold /></ElIcon>
                           </span>
-                          <span v-else>
+                          <span v-else class="flex">
                             <ElIcon color="#00B42A"><Select /></ElIcon>
                           </span>
                         </template>
@@ -128,270 +127,14 @@ const props = defineProps({
   currentNode: {
     type: Object,
     default: () => {}
+  },
+  data: {
+    type: Array,
+    default: () => []
   }
 })
 
 const loading = ref(false)
-const data = ref([
-  {
-    ruleName: '沙特部件校验',
-    children: [
-      {
-        id: '6222be9e-8488-4cfb-b77c-21ba3fc7f012',
-        typeName: '预制墙-带门窗洞',
-        children: [
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土标号',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土用量',
-            validRelation: 'IsDefined',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '钢筋配置',
-            validRelation: 'In',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '保温材料及厚度',
-            validRelation: 'Equals',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '混凝土标号',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '混凝土用量',
-            validRelation: 'GreaterThan',
-            result: 0
-          }
-        ]
-      },
-      {
-        id: '5ac7190b-1074-4bff-b4bf-63c5f6dab992',
-        typeName: '预制S型楼板',
-        children: []
-      },
-      {
-        id: 'b4a5a1be-d0ec-4b87-8b1a-c889fa630877',
-        typeName: '预制H型楼板',
-        children: [
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土标号',
-            validRelation: 'GreaterThan',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土用量',
-            validRelation: 'LessThan',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '钢筋配置',
-            validRelation: 'In',
-            result: 1
-          }
-        ]
-      },
-      {
-        typeName: '预制Q形墙',
-        children: [
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土标号',
-            validRelation: 'GreaterThan',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土用量',
-            validRelation: 'LessThan',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '钢筋配置',
-            validRelation: 'In',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '保温材料及厚度',
-            validRelation: 'Equals',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '混凝土标号',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '混凝土用量',
-            validRelation: 'GreaterThan',
-            result: 0
-          }
-        ]
-      }
-    ]
-  },
-  {
-    ruleName: '长沙水闸',
-    children: [
-      {
-        typeName: '预制墙-带门窗洞',
-        children: [
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土标号',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土用量',
-            validRelation: 'IsDefined',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '钢筋配置',
-            validRelation: 'In',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '保温材料及厚度',
-            validRelation: 'Equals',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '混凝土标号',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '混凝土用量',
-            validRelation: 'GreaterThan',
-            result: 0
-          }
-        ]
-      },
-      {
-        typeName: '预制Q形墙',
-        children: [
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土标号',
-            validRelation: 'GreaterThan',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土用量',
-            validRelation: 'LessThan',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '钢筋配置',
-            validRelation: 'In',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '保温材料及厚度',
-            validRelation: 'Equals',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '混凝土标号',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '混凝土用量',
-            validRelation: 'GreaterThan',
-            result: 0
-          }
-        ]
-      }
-    ]
-  }
-])
 
 const handleGetDicLabelByValue = (data: any, value: string) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
@@ -404,11 +147,11 @@ const validateResult = computed(() => {
     return {}
   }
 
-  const reduceChildren = data.value.reduce((acc: any, cur: any) => {
+  const reduceChildren = props.data.reduce((acc: any, cur: any) => {
     acc = acc.concat(cur.children)
     return acc
   }, [])
-  const findElementChildren = reduceChildren.find(
+  const findElementChildren = reduceChildren?.find(
     (item: any) => item.id === currentNode.data.id
   )
 
@@ -443,7 +186,7 @@ const handleGetFailNum = (list: any) => {
     padding: 16px !important;
     margin-bottom: 0 !important;
     font-size: 18px;
-    font-weight: 600;
+    font-weight: 500;
     color: rgba(52, 64, 84, 1);
   }
 }
@@ -459,7 +202,7 @@ const handleGetFailNum = (list: any) => {
         font-size: 14px;
       }
       background-color: rgba(235, 238, 245, 1);
-      padding: 12px 16px;
+      padding: 8px 16px;
       font-size: 14px;
       font-weight: 500;
       color: rgba(144, 147, 153, 1);
