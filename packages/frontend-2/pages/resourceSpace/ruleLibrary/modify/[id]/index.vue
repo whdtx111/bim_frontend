@@ -96,11 +96,7 @@
                       <span class="pl-1 title">{{ item.name }}</span>
                     </span>
                     <span class="flex gap-2 operate">
-                      <svg
-                        class="icon svg-icon icon-copy"
-                        aria-hidden="true"
-                        @click.stop="handleCopy(item)"
-                      >
+                      <svg class="svg-icon" @click.stop="handleCopy(item)">
                         <use xlink:href="#icon-copy"></use>
                       </svg>
                       <svg
@@ -518,7 +514,7 @@ onMounted(async () => {
                 width: 20px;
                 height: 20px;
                 &:hover {
-                  color: var(--el-color-primary);
+                  fill: var(--el-color-primary) !important;
                 }
               }
             }
