@@ -89,19 +89,27 @@
               >
                 <template #title>
                   <div class="icon-title">
-                    <span>
-                      <i class="iconfont icon-lei text-lg"></i>
-                      <span class="pl-1">{{ item.name }}</span>
+                    <span class="icon-title-container">
+                      <svg class="icon svg-icon icon-lei" aria-hidden="true">
+                        <use xlink:href="#icon-lei"></use>
+                      </svg>
+                      <span class="pl-1 title">{{ item.name }}</span>
                     </span>
                     <span class="flex gap-2 operate">
-                      <i
-                        class="el-icon iconfont icon-copy !text-lg"
+                      <svg
+                        class="icon svg-icon icon-copy"
+                        aria-hidden="true"
                         @click.stop="handleCopy(item)"
-                      ></i>
-                      <i
-                        class="el-icon iconfont icon-shanchu !text-lg"
+                      >
+                        <use xlink:href="#icon-copy"></use>
+                      </svg>
+                      <svg
+                        class="icon svg-icon icon-shanchu"
+                        aria-hidden="true"
                         @click.stop="handleDeleteCard(index)"
-                      ></i>
+                      >
+                        <use xlink:href="#icon-shanchu"></use>
+                      </svg>
                     </span>
                   </div>
                 </template>
@@ -249,7 +257,6 @@ const handleEdit = () => {
 
 const isEdit = computed(() => {
   const { auth, createdUser } = unref(form)
-  debugger
   return auth === 'all' || createdUser === activeUser.value.name
 })
 
@@ -360,11 +367,20 @@ const handleGetDetailById = async () => {
   }
 }
 
+const handleValidUnique = (rulesDetails) => {
+  const nameMapList = rulesDetails.map((item) => item.name)
+  return nameMapList.length === [...new Set(nameMapList)].length
+}
+
 const handlePublish = async () => {
   try {
     loading.value = true
     const { id } = unref(form)
     const { data: rulesDetails } = unref(ruleList)
+    if (!handleValidUnique(rulesDetails)) {
+      ElMessage.warning('构件类型名称不能重复！')
+      return false
+    }
     const params = {
       id,
       rulesDetails
@@ -483,11 +499,24 @@ onMounted(async () => {
             width: 100%;
             padding-right: 16px;
             position: relative;
+            &-container {
+              display: flex;
+              align-items: center;
+              .icon {
+                width: 20px;
+                height: 20px;
+              }
+              > .title {
+                color: rgba(24, 34, 48, 1);
+              }
+            }
             .operate {
               position: absolute;
               right: 16px;
               z-index: 1000;
-              .el-icon {
+              .svg-icon {
+                width: 20px;
+                height: 20px;
                 &:hover {
                   color: var(--el-color-primary);
                 }

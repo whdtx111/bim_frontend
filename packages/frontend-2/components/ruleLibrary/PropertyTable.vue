@@ -15,7 +15,7 @@
           </div>
         </template>
       </ElTableColumn>
-      <ElTableColumn prop="relation" label="校验关系">
+      <ElTableColumn prop="relation" label="校验关系" width="180">
         <template #default="{ row }">
           <ElSelect
             v-model="row.relation"

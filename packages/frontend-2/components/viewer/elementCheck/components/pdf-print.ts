@@ -98,7 +98,7 @@ async function toCanvas(element: HTMLElement, width: number) {
     }
   }
 
-  downloadBase64Image(canvasData)
+  // downloadBase64Image(canvasData)
 
   return { width, height, data: canvasData }
 }

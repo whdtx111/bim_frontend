@@ -23,7 +23,13 @@
             >
               <template #default="{ node, data }">
                 <div class="node-item" :class="{ 'is-leaf': node.isLeaf }">
-                  <i v-if="node.isLeaf" class="iconfont icon-lei"></i>
+                  <svg
+                    v-if="node.isLeaf"
+                    class="icon svg-icon icon-lei"
+                    aria-hidden="true"
+                  >
+                    <use xlink:href="#icon-lei"></use>
+                  </svg>
                   <svg v-else class="icon svg-icon icon-bianma" aria-hidden="true">
                     <use xlink:href="#icon-bianma"></use>
                   </svg>
@@ -432,7 +438,8 @@ onMounted(() => {
                 font-weight: 500;
               }
               .svg-icon {
-                font-size: 18px;
+                width: 18px;
+                height: 18px;
               }
             }
           }
