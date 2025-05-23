@@ -4,7 +4,7 @@ services:
     image: 10.5.57.53:30002/zxgj/sm-front:0.0.2
     restart: always
     ports:
-      - '0.0.0.0:80:8080'
+      - '0.0.0.0:80:80'
     environment:
       FILE_SIZE_LIMIT_MB: 100
 
@@ -16,7 +16,7 @@ services:
         - CMD
         - node
         - -e
-        - "try { require('node:http').request({headers: {'Content-Type': 'application/json'}, port:80, hostname:'127.0.0.1', path:'/graphql?query={serverInfo{version}}', method: 'GET', timeout: 2000 }, (res) => { body = ''; res.on('data', (chunk) => {body += chunk;}); res.on('end', () => {process.exit(res.statusCode != 200 || body.toLowerCase().includes('error'));}); }).end(); } catch { process.exit(1); }"
+        - "try { require('node:http').request({headers: {'Content-Type': 'application/json'}, port:3000, hostname:'127.0.0.1', path:'/graphql?query={serverInfo{version}}', method: 'GET', timeout: 2000 }, (res) => { body = ''; res.on('data', (chunk) => {body += chunk;}); res.on('end', () => {process.exit(res.statusCode != 200 || body.toLowerCase().includes('error'));}); }).end(); } catch { process.exit(1); }"
       interval: 10s
       timeout: 10s
       retries: 3
