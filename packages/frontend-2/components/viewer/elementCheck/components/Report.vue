@@ -3,7 +3,7 @@
     v-model="dialog.visible"
     title="报告查看"
     class="dialog report-dialog"
-    width="1200"
+    width="1000"
     destroy-on-close
     align-center
     draggable
@@ -32,15 +32,15 @@ const handleOpen = () => {
     ...unref(dialog),
     visible: true
   }
-  nextTick(() => {
-    setTimeout(() => {
-      reportPdfRef.value.handlePreviewPDF()
-    }, 500) // 根据表格复杂度调整延迟时间
-  })
+}
+
+const handlePreviewPDF = () => {
+  reportPdfRef.value.handlePreviewPDF()
 }
 
 defineExpose({
-  handleOpen
+  handleOpen,
+  handlePreviewPDF
 })
 </script>
 

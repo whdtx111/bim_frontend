@@ -89,19 +89,23 @@
               >
                 <template #title>
                   <div class="icon-title">
-                    <span>
-                      <i class="iconfont icon-lei text-lg"></i>
-                      <span class="pl-1">{{ item.name }}</span>
+                    <span class="icon-title-container">
+                      <svg class="icon svg-icon icon-lei" aria-hidden="true">
+                        <use xlink:href="#icon-lei"></use>
+                      </svg>
+                      <span class="pl-1 title">{{ item.name }}</span>
                     </span>
                     <span class="flex gap-2 operate">
-                      <i
-                        class="el-icon iconfont icon-copy !text-lg"
-                        @click.stop="handleCopy(item)"
-                      ></i>
-                      <i
-                        class="el-icon iconfont icon-shanchu !text-lg"
+                      <svg class="svg-icon" @click.stop="handleCopy(item)">
+                        <use xlink:href="#icon-copy"></use>
+                      </svg>
+                      <svg
+                        class="icon svg-icon icon-shanchu"
+                        aria-hidden="true"
                         @click.stop="handleDeleteCard(index)"
-                      ></i>
+                      >
+                        <use xlink:href="#icon-shanchu"></use>
+                      </svg>
                     </span>
                   </div>
                 </template>
@@ -248,8 +252,8 @@ const handleEdit = () => {
 }
 
 const isEdit = computed(() => {
-  const { isEdit = '' } = route.query
-  return Boolean(Number(isEdit))
+  const { auth, createdUser } = unref(form)
+  return auth === 'all' || createdUser === activeUser.value.name
 })
 
 const handleGetDictLabel = (
@@ -330,7 +334,17 @@ const handleGetDetailById = async () => {
     params
   )) as any
   if (success) {
-    const { id, name, auth, rulesDetails, streamIds, status, user, description } = data
+    const {
+      id,
+      name,
+      auth,
+      rulesDetails,
+      streamIds,
+      status,
+      user,
+      description,
+      createdUser
+    } = data
     const { EbsAuthList, project, EbsStatus } = unref(select)
     form.value = {
       id,
@@ -342,10 +356,16 @@ const handleGetDetailById = async () => {
       status,
       statusName: handleGetDictLabel(EbsStatus, status?.toString()),
       user,
-      description
+      description,
+      createdUser
     }
     ruleList.value.data = rulesDetails ?? []
   }
+}
+
+const handleValidUnique = (rulesDetails) => {
+  const nameMapList = rulesDetails.map((item) => item.name)
+  return nameMapList.length === [...new Set(nameMapList)].length
 }
 
 const handlePublish = async () => {
@@ -353,6 +373,10 @@ const handlePublish = async () => {
     loading.value = true
     const { id } = unref(form)
     const { data: rulesDetails } = unref(ruleList)
+    if (!handleValidUnique(rulesDetails)) {
+      ElMessage.warning('构件类型名称不能重复！')
+      return false
+    }
     const params = {
       id,
       rulesDetails
@@ -471,13 +495,26 @@ onMounted(async () => {
             width: 100%;
             padding-right: 16px;
             position: relative;
+            &-container {
+              display: flex;
+              align-items: center;
+              .icon {
+                width: 20px;
+                height: 20px;
+              }
+              > .title {
+                color: rgba(24, 34, 48, 1);
+              }
+            }
             .operate {
               position: absolute;
               right: 16px;
               z-index: 1000;
-              .el-icon {
+              .svg-icon {
+                width: 20px;
+                height: 20px;
                 &:hover {
-                  color: var(--el-color-primary);
+                  fill: var(--el-color-primary) !important;
                 }
               }
             }

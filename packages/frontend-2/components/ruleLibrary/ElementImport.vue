@@ -227,6 +227,10 @@ const handleOpen = () => {
     ...unref(dialog),
     visible: true
   }
+  form.value = {
+    ...unref(form),
+    selected: props.multiple ? [] : {}
+  }
 }
 
 const handleIsSelected = (item: any) => {

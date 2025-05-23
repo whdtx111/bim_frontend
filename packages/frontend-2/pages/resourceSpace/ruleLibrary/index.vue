@@ -226,10 +226,10 @@ const handleCreate = () => {
 }
 
 const handleView = (id: string) => {
-  router.push(`/resourceSpace/ruleLibrary/modify/${id}?isEdit=0`)
+  router.push(`/resourceSpace/ruleLibrary/modify/${id}`)
 }
 const handleEdit = (id: string) => {
-  router.push(`/resourceSpace/ruleLibrary/modify/${id}?isEdit=1`)
+  router.push(`/resourceSpace/ruleLibrary/modify/${id}`)
 }
 const handleCopy = async (row: any) => {
   const id: string = await handleCreateServer(row)

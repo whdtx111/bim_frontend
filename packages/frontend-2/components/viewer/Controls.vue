@@ -282,7 +282,7 @@
           <span class="icon iconfont icon-goujianfuma h-5 w-5]"></span>
         </ViewerControlsButtonToggle>
         <ViewerControlsButtonToggle
-          v-if="false"
+          v-if="!IsMobileDevice && !preview"
           v-tippy="'构件校验'"
           :active="activeControl === 'elementCheck'"
           @click="toggleActiveControl('elementCheck')"

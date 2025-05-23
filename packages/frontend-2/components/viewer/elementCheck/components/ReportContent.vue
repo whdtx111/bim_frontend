@@ -1,71 +1,76 @@
 <template>
-  <section class="content">
-    <div class="logo">
+  <section class="pdf-content">
+    <div ref="logoRef" class="logo">
       <ElImage :src="logo"></ElImage>
     </div>
-    <div class="header">
-      <div class="title">{{ `【${projectInfo.project?.name}】校验报告` }}</div>
-      <div class="title-sub">{{ `生成日期：${dayjs().format('YYYY年MM月DD日')}` }}</div>
-    </div>
-    <div class="body">
-      <div
-        v-for="(ruleItem, ruleItemIndex) in data"
-        :key="ruleItem.ruleName"
-        class="mb-6"
-      >
-        <div class="rule-name">
-          <span>{{ `${numberToChinese(ruleItemIndex + 1)} 、` }}</span>
-          <span>{{ ruleItem.ruleName }}</span>
+    <div ref="contentRef" class="content">
+      <div class="header">
+        <div class="title">{{ `【${projectInfo.project?.name}】校验报告` }}</div>
+        <div class="title-sub">
+          {{ `生成日期：${dayjs().format('YYYY年MM月DD日')}` }}
         </div>
+      </div>
+      <div class="body">
         <div
-          v-for="(typeItem, typeItemIndex) in ruleItem.children"
-          :key="typeItem.typeName"
+          v-for="(ruleItem, ruleItemIndex) in data"
+          :key="ruleItem.ruleName"
+          class="mb-6"
         >
-          <div class="type-name">
-            <span>{{ ` ${typeItemIndex + 1} 、` }}</span>
-            <span>
-              {{ typeItem.typeName }}
-            </span>
-            <span class="sub" v-html="handleGetSubNode(typeItem)"></span>
+          <div class="rule-name">
+            <span>{{ `${numberToChinese(ruleItemIndex + 1)} 、` }}</span>
+            <span>{{ ruleItem.ruleName }}</span>
           </div>
-          <div v-if="handleIsShowTable(typeItem)" class="table">
-            <ElTable
-              border
-              :data="typeItem.children"
-              :span-method="(params :any) => handleSpanMethod(params, typeItem.children)"
-            >
-              <ElTableColumn
-                prop="elementName"
-                label="构件名称"
-                header-align="center"
-              ></ElTableColumn>
-              <ElTableColumn
-                prop="propertyName"
-                label="属性名称"
-                header-align="center"
-              ></ElTableColumn>
-              <ElTableColumn prop="validRelation" label="校验关系">
-                <template #default="{ row }">
-                  <span>
-                    {{ handleGetDicLabelByValue(validateRule, row.validRelation) }}
-                  </span>
-                </template>
-              </ElTableColumn>
-              <ElTableColumn prop="result" label="结果">
-                <template #default="{ row }">
-                  <span v-if="row.result?.toString() === '0'">
-                    <ElIcon color="#F53F3F"><CloseBold /></ElIcon>
-                  </span>
-                  <span v-else>
-                    <ElIcon color="#00B42A"><Select /></ElIcon>
-                  </span>
-                </template>
-              </ElTableColumn>
-            </ElTable>
+          <div
+            v-for="(typeItem, typeItemIndex) in ruleItem.children"
+            :key="typeItem.typeName"
+          >
+            <div class="type-name pt-4">
+              <span>{{ ` ${typeItemIndex + 1} 、` }}</span>
+              <span>
+                {{ typeItem.typeName }}
+              </span>
+              <span class="sub" v-html="handleGetSubNode(typeItem)"></span>
+            </div>
+            <div v-if="handleIsShowTable(typeItem)" class="table mt-2">
+              <ElTable
+                border
+                :data="typeItem.children"
+                :span-method="(params :any) => handleSpanMethod(params, typeItem.children)"
+              >
+                <ElTableColumn
+                  prop="elementName"
+                  label="构件名称"
+                  header-align="center"
+                ></ElTableColumn>
+                <ElTableColumn
+                  prop="propertyName"
+                  label="属性名称"
+                  header-align="center"
+                ></ElTableColumn>
+                <ElTableColumn prop="validRelation" label="校验关系">
+                  <template #default="{ row }">
+                    <span>
+                      {{ handleGetDicLabelByValue(validateRule, row.validRelation) }}
+                    </span>
+                  </template>
+                </ElTableColumn>
+                <ElTableColumn prop="result" label="结果">
+                  <template #default="{ row }">
+                    <span v-if="row.result?.toString() === '0'" class="flex">
+                      <ElIcon color="#F53F3F"><CloseBold /></ElIcon>
+                    </span>
+                    <span v-else class="flex">
+                      <ElIcon color="#00B42A"><Select /></ElIcon>
+                    </span>
+                  </template>
+                </ElTableColumn>
+              </ElTable>
+            </div>
           </div>
         </div>
       </div>
     </div>
+    <div ref="footerRef" class="footer"></div>
   </section>
 </template>
 
@@ -79,267 +84,19 @@ import dayjs from 'dayjs'
 const props = defineProps({
   projectInfo: {
     type: Object
+  },
+  data: {
+    type: Array,
+    default: () => []
   }
 })
+
+const logoRef = ref()
+const contentRef = ref()
+const footerRef = ref()
+
 const { validateRule } = useDict()
 
-const data = ref([
-  {
-    ruleName: '沙特部件校验',
-    children: [
-      {
-        typeName: '预制墙-带门窗洞',
-        children: [
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土标号',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土用量',
-            validRelation: 'IsDefined',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '钢筋配置',
-            validRelation: 'In',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '保温材料及厚度',
-            validRelation: 'Equals',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '混凝土标号',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '混凝土用量',
-            validRelation: 'GreaterThan',
-            result: 0
-          }
-        ]
-      },
-      {
-        typeName: '预制S型楼板',
-        children: []
-      },
-      {
-        typeName: '预制H型楼板',
-        children: [
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土标号',
-            validRelation: 'GreaterThan',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土用量',
-            validRelation: 'LessThan',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '钢筋配置',
-            validRelation: 'In',
-            result: 1
-          }
-        ]
-      },
-      {
-        typeName: '预制Q形墙',
-        children: [
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土标号',
-            validRelation: 'GreaterThan',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土用量',
-            validRelation: 'LessThan',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '钢筋配置',
-            validRelation: 'In',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '保温材料及厚度',
-            validRelation: 'Equals',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '混凝土标号',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '混凝土用量',
-            validRelation: 'GreaterThan',
-            result: 0
-          }
-        ]
-      }
-    ]
-  },
-  {
-    ruleName: '长沙水闸',
-    children: [
-      {
-        typeName: '预制墙-带门窗洞',
-        children: [
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土标号',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土用量',
-            validRelation: 'IsDefined',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '钢筋配置',
-            validRelation: 'In',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '保温材料及厚度',
-            validRelation: 'Equals',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '混凝土标号',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '混凝土用量',
-            validRelation: 'GreaterThan',
-            result: 0
-          }
-        ]
-      },
-      {
-        typeName: '预制Q形墙',
-        children: [
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土标号',
-            validRelation: 'GreaterThan',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '混凝土用量',
-            validRelation: 'LessThan',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '钢筋配置',
-            validRelation: 'In',
-            result: 1
-          },
-          {
-            elementName: '预制墙 部件 / V1-SP001',
-            propertyName: '保温材料及厚度',
-            validRelation: 'Equals',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '构件编码',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '混凝土标号',
-            validRelation: 'IsDefined',
-            result: 0
-          },
-          {
-            elementName: '基本墙 / V1-IP103',
-            propertyName: '混凝土用量',
-            validRelation: 'GreaterThan',
-            result: 0
-          }
-        ]
-      }
-    ]
-  }
-])
 const handleGetSubNode = (typeItem: any) => {
   const groupElements = typeItem.children.reduce((acc: any, cur: any) => {
     if (cur.elementName in acc) {
@@ -447,65 +204,84 @@ const numberToChinese = (num) => {
 
   return result || chineseNumbers[0] // 确保至少返回 "零"
 }
+
+defineExpose({
+  logoRef,
+  contentRef,
+  footerRef,
+  projectInfo: props.projectInfo
+})
 </script>
 
 <style scoped lang="scss">
-.content {
-  border-top: 6px solid #4080ff;
-  padding: 0 32px;
+.pdf-content {
+  width: 100%;
   > .logo {
     display: flex;
     justify-content: flex-end;
-    height: 70px;
+    padding: 24px 16px;
     align-items: center;
-    padding-right: 16px;
+    border-top: 6px solid #4080ff;
     .el-image {
       height: 18px;
     }
   }
-  > .header {
-    display: flex;
-    justify-content: center;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    > .title {
-      color: #0c111d;
-      font-size: 20px;
-      font-weight: 700;
-    }
-    > .title-sub {
-      color: #667085;
-      font-size: 12px;
-      font-weight: 400;
-    }
-  }
-  > .body {
-    .rule-name {
-      color: #182230;
-      font-weight: 600;
-      font-size: 14px;
-    }
-    .type-name {
-      color: #182230;
-      font-weight: 600;
-      font-size: 12px;
-      padding: 16px 0 8px 0;
-      :deep .sub {
+  > .content {
+    padding: 0 24px;
+    > .header {
+      display: flex;
+      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      > .title {
+        color: #0c111d;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      > .title-sub {
         color: #667085;
-        font-size: 8px;
+        font-size: 12px;
         font-weight: 400;
-        .num {
-          font-weight: bold;
-          color: var(--el-color-primary);
+      }
+    }
+    > .body {
+      .rule-name {
+        color: #182230;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .type-name {
+        color: #182230;
+        font-weight: 600;
+        font-size: 12px;
+        :deep .sub {
+          color: #667085;
+          font-size: 8px;
+          font-weight: 400;
+          .num {
+            font-weight: bold;
+            color: var(--el-color-primary);
+          }
+          .not-found {
+            font-weight: bold;
+            color: var(--el-color-warning);
+          }
+          .all-pass {
+            font-weight: bold;
+            color: var(--el-color-success);
+          }
         }
-        .not-found {
-          font-weight: bold;
-          color: var(--el-color-warning);
-        }
-        .all-pass {
-          font-weight: bold;
-          color: var(--el-color-success);
+      }
+      :deep .el-table {
+        &.image-print {
+          .el-table__cell {
+            height: 40px !important;
+            padding: 0 !important;
+            .cell {
+              padding-bottom: 14px;
+            }
+          }
         }
       }
     }
