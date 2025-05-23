@@ -1,7 +1,7 @@
 version: '3'
 services:
   smartlink-front:
-    image: 10.5.57.53:30002/zxgj/sm-front:0.0.1
+    image: 10.5.57.53:30002/zxgj/sm-front:0.0.2
     restart: always
     ports:
       - '0.0.0.0:80:8080'
