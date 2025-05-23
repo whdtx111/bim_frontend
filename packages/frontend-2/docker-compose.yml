@@ -4,7 +4,7 @@ services:
     image: 10.5.57.53:30002/zxgj/sm-front:lastest
     restart: always
     ports:
-      - '0.0.0.0:80:80'
+      - '0.0.0.0:80:8080'
     environment:
       FILE_SIZE_LIMIT_MB: 100
 
