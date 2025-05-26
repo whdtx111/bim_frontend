@@ -13,17 +13,6 @@
         <span class="text-xs">数据视图</span>
       </div>
       <div class="solidX"></div>
-      <!-- <div
-        v-show="!buttonClass"
-        :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
-          showSelect ? 'text-primary' : ''
-        }`"
-        @click="clickSelect"
-      >
-        <ElIcon v-if="showSelect"><View /></ElIcon>
-        <ElIcon v-else><Hide /></ElIcon>
-        <span class="text-xs">显示/隐藏</span>
-      </div> -->
       <div
         v-show="!buttonClass"
         :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
@@ -77,6 +66,22 @@
       class="transition simple-scrollbar overflow-y-auto"
     >
       <template #default="{ height, width }">
+        <ElTableV2
+          v-if="!buttonClass && data.length > 0"
+          :columns="tableColumns"
+          :data="data"
+          :width="width"
+          :height="height"
+          fixed
+          :header-height="28"
+          :cache="10"
+          row-key="id"
+          class="bg-white"
+          @select="handleSelectionChange"
+          @select-all="handleSelectionChange"
+          @row-dblclick="dblclick"
+          @contextmenu="onContextMenu($event)"
+        ></ElTableV2>
         <ElTable
           v-if="!buttonClass && data.length > 0"
           ref="multipleTable"
@@ -345,7 +350,7 @@
     </ClientOnly>
   </div>
 </template>
-<script setup lang="ts">
+<script setup lang="tsx">
 import type { FormInstance, FormRules } from 'element-plus'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import {
@@ -354,7 +359,9 @@ import {
 } from '~~/lib/viewer/composables/setup'
 import { getRandomColor, hexToAlpha } from '~~/lib/viewer/helpers/comments'
 import ExcelJS from 'exceljs'
-
+import { ElCheckbox } from 'element-plus'
+import type { FunctionalComponent } from 'vue'
+import type { CheckboxValueType, Column } from 'element-plus'
 const TABLE_MAX_HEIGHT = 360
 const TABLE_MIN_HEIGHT = 160
 
@@ -390,7 +397,7 @@ const showScreen = ref(false)
 const showClass = ref(false)
 const buttonClass = ref(false)
 const shrinkList = ref([]) as any
-const classifyStatus = ref(<menuStatus>{
+const classifyStatus = ref<menuStatus>({
   type: null,
   header: null
 })
@@ -874,6 +881,58 @@ const calcWidth = (str: any) => {
   }
   return flexWidth
 }
+type SelectionCellProps = {
+  value: boolean
+  intermediate?: boolean
+  onChange: (value: CheckboxValueType) => void
+}
+
+const SelectionCell: FunctionalComponent<SelectionCellProps> = ({
+  value,
+  intermediate = false,
+  onChange
+}) => {
+  return (
+    <ElCheckbox onChange={onChange} modelValue={value} indeterminate={intermediate} />
+  )
+}
+const tableColumns = computed(() => {
+  const v2Columns = columns.value.map((item: any) => {
+    return {
+      key: item.key,
+      dataKey: item.dataKey,
+      title: item.title,
+      width: item.width
+    }
+  }) as any
+  v2Columns.unshift({
+    key: 'selection',
+    width: 50,
+    cellRenderer: ({ rowData }) => {
+      const onChange = (value: CheckboxValueType) => (rowData.checked = value)
+      return <SelectionCell value={rowData.checked} onChange={onChange} />
+    },
+    headerCellRenderer: () => {
+      const _data = unref(data)
+      const onChange = (value: CheckboxValueType) =>
+        (data.value = _data.map((row) => {
+          row.checked = value
+          return row
+        }))
+      const allSelected = _data.every((row) => row.checked)
+      const containsChecked = _data.some((row) => row.checked)
+
+      return (
+        <SelectionCell
+          value={allSelected}
+          intermediate={containsChecked && !allSelected}
+          onChange={onChange}
+        />
+      )
+    }
+  })
+  return v2Columns
+})
 // 表头
 const columns = computed(() => {
   form.value = []

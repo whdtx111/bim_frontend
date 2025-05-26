@@ -3,8 +3,8 @@
     <el-dialog
       v-model="dialog.visible"
       class="property-info dialog"
-      title = "编辑项目属性"
-      width = "1000px"
+      title="编辑项目属性"
+      width="1000px"
       append-to-body
       align-center
       draggable
@@ -21,126 +21,238 @@
         size="default"
         :rules="rules"
       >
-        <el-row :gutter = "64">
-          <el-col :span = "12">
-            <el-form-item label="项目名称" prop="projectName" label-position="right" class="project-name">
-              <el-input v-model = "form.projectName" placeholder="请输入" clearable></el-input>
+        <el-row :gutter="64">
+          <el-col :span="12">
+            <el-form-item
+              label="项目名称"
+              prop="projectName"
+              label-position="right"
+              class="project-name"
+            >
+              <el-input
+                v-model="form.projectName"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span = "12">
+          <el-col :span="12">
             <el-form-item label="项目编号" prop="projectCode">
-              <el-input v-model = "form.projectCode" placeholder="请输入" clearable></el-input>
+              <el-input
+                v-model="form.projectCode"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row :gutter = "64">
-          <el-col :span = "12">
+        <el-row :gutter="64">
+          <el-col :span="12">
             <el-form-item label="项目类型" prop="projectType">
-              <el-input v-model = "form.projectType" placeholder="请输入" clearable></el-input>
+              <el-input
+                v-model="form.projectType"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span = "12">
+          <el-col :span="12">
             <el-form-item label="项目性质" prop="projectNature">
-              <el-input v-model = "form.projectNature" placeholder="请输入" clearable></el-input>
+              <el-input
+                v-model="form.projectNature"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row :gutter = "64">
-          <el-col :span = "12">
+        <el-row :gutter="64">
+          <el-col :span="12">
             <el-form-item label="项目地址" prop="projectAddress">
-              <el-input v-model = "form.projectAddress" placeholder="请输入" clearable></el-input>
+              <el-input
+                v-model="form.projectAddress"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span = "12">
+          <el-col :span="12">
             <el-form-item label="建设单位" prop="projectUnit">
-              <el-input v-model = "form.projectUnit" placeholder="请输入" clearable></el-input>
+              <el-input
+                v-model="form.projectUnit"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row :gutter = "64">
-          <el-col :span = "12">
+        <el-row :gutter="64">
+          <el-col :span="12">
             <el-form-item label="设计单位" prop="projectDesignUnit">
-              <el-input v-model = "form.projectDesignUnit" placeholder="请输入" clearable></el-input>
+              <el-input
+                v-model="form.projectDesignUnit"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span = "12">
+          <el-col :span="12">
             <el-form-item label="施工单位" prop="projectConstructUnit">
-              <el-input v-model = "form.projectConstructUnit" placeholder="请输入" clearable></el-input>
+              <el-input
+                v-model="form.projectConstructUnit"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row :gutter = "64">
-          <el-col :span = "12">
+        <el-row :gutter="64">
+          <el-col :span="12">
             <el-form-item label="工程规模" prop="projectScale">
-              <el-input v-model = "form.projectScale" placeholder="请输入" clearable></el-input>
+              <el-input
+                v-model="form.projectScale"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span = "12">
+          <el-col :span="12">
             <el-form-item label="工程范围" prop="projectScope">
-              <el-input v-model = "form.projectScope" placeholder="请输入" clearable></el-input>
+              <el-input
+                v-model="form.projectScope"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row :gutter = "64">
-          <el-col :span = "12">
+        <el-row :gutter="64">
+          <el-col :span="12">
             <el-form-item label="功能定位" prop="projectFunctionPosition">
-              <el-input v-model = "form.projectFunctionPosition" placeholder="请输入" clearable></el-input>
+              <el-input
+                v-model="form.projectFunctionPosition"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span = "12">
+          <el-col :span="12">
             <el-form-item label="工程内容" prop="projectContent">
-              <el-input v-model = "form.projectContent" placeholder="请输入" clearable></el-input>
+              <el-input
+                v-model="form.projectContent"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row :gutter = "64">
-          <el-col :span = "12">
-            <el-form-item label="设计（施工）标段划分" prop="projectDivider" label-width="154px">
-              <el-input v-model = "form.projectDivider" placeholder="请输入" clearable></el-input>
+        <el-row :gutter="64">
+          <el-col :span="12">
+            <el-form-item
+              label="设计（施工）标段划分"
+              prop="projectDivider"
+              label-width="154px"
+            >
+              <el-input
+                v-model="form.projectDivider"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span = "12">
+          <el-col :span="12">
             <el-form-item label="道路等级" prop="projectRoadLevel">
-                <el-select v-model = "form.projectRoadLevel" placeholder="请选择" clearable filterable>
-                    <el-option v-for = "{label,value} in select.projectRoadLevel" :key = "value" :value = "value" :label = "label"></el-option>
-                </el-select>
+              <el-select
+                v-model="form.projectRoadLevel"
+                placeholder="请选择"
+                clearable
+                filterable
+              >
+                <el-option
+                  v-for="{ label, value } in select.projectRoadLevel"
+                  :key="value"
+                  :value="value"
+                  :label="label"
+                ></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row :gutter = "64">
-          <el-col :span = "12">
-            <el-form-item label="工程投资及资金来源" prop="projectMoneyResource" label-width="154px">
-              <el-input v-model = "form.projectMoneyResource" placeholder="请输入" clearable></el-input>
+        <el-row :gutter="64">
+          <el-col :span="12">
+            <el-form-item
+              label="工程投资及资金来源"
+              prop="projectMoneyResource"
+              label-width="154px"
+            >
+              <el-input
+                v-model="form.projectMoneyResource"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span = "12">
+          <el-col :span="12">
             <el-form-item label="设计工期" prop="projectDesignPlan">
-              <el-input v-model = "form.projectDesignPlan" placeholder="请输入" clearable></el-input>
+              <el-input
+                v-model="form.projectDesignPlan"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <div class="w-full py-1 px-3 tip absolute left-0">
           <span class="text pl-2">位置信息</span>
         </div>
-        <el-row :gutter = "64" class="mt-12">
-          <el-col :span = "12">
+        <el-row :gutter="64" class="mt-12">
+          <el-col :span="12">
             <el-form-item label="起始地名" prop="startPlaceName">
-              <el-input v-model = "form.startPlaceName" placeholder="请输入" clearable></el-input>
+              <el-input
+                v-model="form.startPlaceName"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span = "12">
+          <el-col :span="12">
             <el-form-item label="终点地名" prop="endPlaceName">
-              <el-input v-model = "form.endPlaceName" placeholder="请输入" clearable></el-input>
+              <el-input
+                v-model="form.endPlaceName"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span = "12">
+          <el-col :span="12">
             <el-form-item label="起始桩号" prop="startPile">
-              <el-input v-model = "form.startPile" placeholder="请输入" clearable></el-input>
+              <el-input
+                v-model="form.startPile"
+                placeholder="请输入"
+                clearable
+              ></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span = "12">
+          <el-col :span="12">
             <el-form-item label="终点桩号" prop="endPile">
-              <el-input v-model = "form.endPile" placeholder="请输入" clearable></el-input>
+              <el-input
+                v-model="form.endPile"
+                placeholder="请输入"
+                clearable
+              ></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <div class="w-full py-1 px-3 tip absolute left-0">
+          <span class="text pl-2">自定义字段</span>
+        </div>
+        <el-row :gutter="64" class="mt-12">
+          <el-col :span="12" v-for="field in customFields">
+            <el-form-item
+              :label="field.fieldName"
+              :prop="`customFields.${field.fieldCode}`"
+            >
+              <CustomFieldForm :field="field" :form="form"></CustomFieldForm>
             </el-form-item>
           </el-col>
         </el-row>
@@ -148,7 +260,9 @@
       <template #footer>
         <div>
           <el-button size="default" @click="handleClose">取消</el-button>
-          <el-button size="default" type="primary" @click="handleSubmit(formRef)">创建</el-button>
+          <el-button size="default" type="primary" @click="handleSubmit(formRef)">
+            创建
+          </el-button>
         </div>
       </template>
     </el-dialog>
@@ -156,42 +270,98 @@
 </template>
 
 <script lang="ts" setup>
-import type {FormInstance} from "element-plus";
+import type { FormInstance } from 'element-plus'
+import type { CustomField } from '@/components/platformMgt/resourcePreset/type.d.ts'
 
-const props : any = defineProps({
-  form : {
-    type : Object
+const props: any = defineProps({
+  form: {
+    type: Object
   }
 })
+
+const customFields = ref<Array<CustomField>>([
+  {
+    fieldName: '自定义字段1',
+    unit: 'rmb',
+    elementType: 'ElInput',
+    required: true,
+    id: '11',
+    fieldValue: '',
+    fieldCode: 'customField1'
+  },
+  {
+    fieldName: '自定义字段2',
+    unit: 'kg',
+    elementType: 'ElInputNumber',
+    required: true,
+    id: '12',
+    fieldValue: '',
+    fieldCode: 'customField2'
+  },
+  {
+    fieldName: '自定义字段3',
+    unit: '',
+    elementType: 'ElSelect',
+    required: true,
+    id: '13',
+    fieldValue: '1,2,3,4',
+    fieldCode: 'customField3'
+  },
+  {
+    fieldName: '自定义字段4',
+    unit: '',
+    elementType: 'ElDatePicker',
+    required: true,
+    id: '14',
+    fieldValue: '',
+    fieldCode: 'customField4'
+  },
+  {
+    fieldName: '自定义字段5',
+    unit: '',
+    elementType: 'ElDateTimePicker',
+    required: true,
+    id: '15',
+    fieldValue: '',
+    fieldCode: 'customField5'
+  },
+  {
+    fieldName: '自定义字段6',
+    unit: '',
+    elementType: 'ElMultipleSelect',
+    required: true,
+    id: '13',
+    fieldValue: '1,2,3,4',
+    fieldCode: 'customField6'
+  }
+])
 
 const emits = defineEmits(['save'])
 const formRef = ref()
 
 const dialog = ref({
-  visible : false,
-  row : null
+  visible: false,
+  row: null
 })
 
 const rules = ref({
-  projectName: [
-    {required: true, message: '请输入项目名称', trigger: 'change'}
-  ]
+  projectName: [{ required: true, message: '请输入项目名称', trigger: 'change' }]
 })
 
 const select = ref({
-  projectRoadLevel : [
-    {value : '高速公路',label : '高速公路'},
-    {value : '一级公路',label : '一级公路'},
-    {value : '二级公路',label : '二级公路'},
-    {value : '三级公路',label : '三级公路'},
-    {value : '四级公路',label : '四级公路'},
+  projectRoadLevel: [
+    { value: '高速公路', label: '高速公路' },
+    { value: '一级公路', label: '一级公路' },
+    { value: '二级公路', label: '二级公路' },
+    { value: '三级公路', label: '三级公路' },
+    { value: '四级公路', label: '四级公路' }
   ]
 })
 
-const handleOpen = (row : any) => {
+const handleOpen = (row: any) => {
   dialog.value = {
     ...unref(dialog),
-    visible: true,
+    visible: true
   }
 }
 
@@ -199,7 +369,7 @@ const handleClose = () => {
   dialog.value = {
     ...unref(dialog),
     visible: false,
-    row : null
+    row: null
   }
 }
 
@@ -209,28 +379,27 @@ const handleSubmit = (formEl: FormInstance | undefined) => {
     if (valid) {
       emits('save')
     } else {
-
     }
   })
 }
 
 defineExpose({
   handleOpen,
-  handleClose,
+  handleClose
 })
 </script>
 
-<style lang = "scss">
-.property-info{
-  .el-dialog__body{
+<style lang="scss">
+.property-info {
+  .el-dialog__body {
     padding-left: 0;
     padding-right: 0;
     padding-top: 0;
-    .el-form-item{
+    .el-form-item {
       margin-bottom: 14px;
-      &.project-name{
-        .el-form-item__label{
-          &:before{
+      &.project-name {
+        .el-form-item__label {
+          &:before {
             position: absolute;
             left: 24px;
           }
@@ -241,10 +410,10 @@ defineExpose({
   .tip {
     background: rgba(242, 244, 247, 1);
     height: 32px;
-    &.base-info{
-      top : 50px;
+    &.base-info {
+      top: 50px;
     }
-    .text{
+    .text {
       font-family: PingFang SC;
       font-size: 14px;
       font-weight: 400;

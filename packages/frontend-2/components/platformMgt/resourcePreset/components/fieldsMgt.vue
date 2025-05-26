@@ -27,30 +27,6 @@
                   <span v-else>{{ scope.row.fieldName }}</span>
                 </template>
               </ElTableColumn>
-              <ElTableColumn label="数据类型" prop="dataType" width="150">
-                <template #default="scope">
-                  <ElSelect
-                    v-if="scope.row.isEdit"
-                    v-model="scope.row.dataType"
-                    placeholder="请选择"
-                    clearable
-                    size="default"
-                  >
-                    <ElOption
-                      v-for="type in dataTypeOptions"
-                      :label="type.label"
-                      :value="type.value"
-                      :index="type.value"
-                    />
-                  </ElSelect>
-                  <span v-else>
-                    {{
-                      dataTypeOptions.find((op) => op.value === scope.row.dataType)
-                        ?.label
-                    }}
-                  </span>
-                </template>
-              </ElTableColumn>
               <ElTableColumn label="单位" prop="unit" width="150">
                 <template #default="scope">
                   <ElSelect
@@ -170,15 +146,13 @@
 </template>
 <script setup lang="ts">
 import { ref } from 'vue'
-
-const activeTabs = [{ label: '项目信息字段', value: 'project' }]
-type dataType = 'text' | 'enmu' | 'number' | 'date' | 'time'
-type elementType =
-  | 'ElInput'
-  | 'ElSelect'
-  | 'ElDatePicker'
-  | 'ElTimePicker'
-  | 'ElInputNumber'
+import type { CustomField, elementType } from '../type.d.ts'
+const activeTabs = [
+  { label: '项目信息字段', value: 'project' },
+  { label: '属性字段字段', value: 'property' },
+  { label: '标准构建字段', value: 'component' },
+  { label: '数据模板元数据字段', value: 'meta' }
+]
 type Unit =
   | 'm'
   | 'cm'
@@ -282,50 +256,14 @@ const unitOptions = ref<Array<unitOption>>([
     label: '/'
   }
 ])
-type dataTypeOption = {
-  value: dataType
-  label: string
-}
-const dataTypeOptions = ref<Array<dataTypeOption>>([
-  {
-    value: 'text',
-    label: '文本'
-  },
-  {
-    value: 'enmu',
-    label: '枚举'
-  },
-  {
-    value: 'number',
-    label: '数字'
-  },
-  {
-    value: 'date',
-    label: '日期'
-  },
-  {
-    value: 'time',
-    label: '时间'
-  }
-])
-interface fieldsItem {
-  fieldName: string
-  dataType: dataType
-  unit: string
-  elementType: elementType
-  required: boolean
-  id?: string
-  fieldValue?: string
-}
 const activeTab = ref<'project' | 'property' | 'standard' | 'meta'>('project')
-interface tableDataItem extends fieldsItem {
+interface tableDataItem extends CustomField {
   isEdit: boolean
 }
 const tableData = ref<tableDataItem[]>([])
 const newTableItem = () => {
   tableData.value.push({
     fieldName: '',
-    dataType: 'text',
     unit: '',
     elementType: 'ElInput',
     required: false,
@@ -339,12 +277,11 @@ const saveItem = (item: tableDataItem) => {
   let method = item.id ? 'update' : 'create'
   const params = {
     fieldName: item.fieldName,
-    dataType: item.dataType,
     unit: item.unit,
     elementType: item.elementType,
     required: item.required,
     fieldValue: item.fieldValue
-  } as fieldsItem
+  } as CustomField
   if (item.id) {
     params['id'] = item.id
   }

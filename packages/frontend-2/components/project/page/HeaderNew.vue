@@ -196,7 +196,8 @@ const propertyInfo = {
   startPlaceName: '',
   endPlaceName: '',
   startPile: '',
-  endPile: ''
+  endPile: '',
+  customFields: {}
 }
 const mp = useMixpanel()
 const anyMutationsLoading = useMutationLoading()
@@ -269,6 +270,7 @@ const resetDescription = () => {
     props.project.description && isJSON(props.project.description)
       ? JSON.parse(props.project.description)
       : cloneDeep(propertyInfo)
+  descriptionState.value.customFields = {}
 }
 
 const isJSON = (str: any) => {
