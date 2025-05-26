@@ -134,7 +134,7 @@ const props = defineProps({
   }
 })
 
-const loading = ref(false)
+const loading = computed(() => !props?.data?.length > 0)
 
 const handleGetDicLabelByValue = (data: any, value: string) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return

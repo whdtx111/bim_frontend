@@ -239,8 +239,12 @@ export default defineNuxtConfig({
           secure: false,
           ws: true, // 如果需要代理 WebSockets
           rewrite: (path) => path.replace(/^\/fileDownloadPrefix/, '')
+        },
+        '/ai/api/': {
+          target: 'http://10.5.68.14:8300',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/ai\/api/, '/api/')
         }
-
         // 可以添加更多的代理规则
       },
       fs: {
