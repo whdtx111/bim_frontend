@@ -82,141 +82,6 @@
           @row-dblclick="dblclick"
           @contextmenu="onContextMenu($event)"
         ></ElTableV2>
-        <ElTable
-          v-if="!buttonClass && data.length > 0"
-          ref="multipleTable"
-          :data="data"
-          style="width: 100%"
-          :height="height"
-          fixed
-          :header-height="28"
-          cache="10"
-          :border="true"
-          size="small"
-          :show-overflow-tooltip="true"
-          :row-key="getRowKeys"
-          empty-text="暂无数据"
-          class="bg-white"
-          @select="handleSelectionChange"
-          @select-all="handleSelectionChange"
-          @row-dblclick="dblclick"
-          @contextmenu="onContextMenu($event)"
-        >
-          <!-- 选择行 -->
-          <ElTableColumn
-            v-if="columns && columns.length > 0"
-            type="selection"
-            width="55"
-            fixed="left"
-          />
-          <ElTableColumn
-            v-for="(item, index) in columns"
-            :key="item.key"
-            :prop="item.key"
-            :width="item.width"
-          >
-            <template #header>
-              <div class="flex items-center">
-                <span class="mr-1">{{ item.title }}</span>
-                <ElPopover
-                  v-if="showScreen"
-                  v-model:visible="visible[item.dataKey]"
-                  placement="top"
-                  :width="400"
-                  trigger="click"
-                >
-                  <template #reference>
-                    <ElIcon class="cursor-pointer hover:text-primary">
-                      <Filter />
-                    </ElIcon>
-                  </template>
-                  <ElForm ref="formRef" :model="form[item.dataKey]" label-width="80px">
-                    <ElFormItem label="排序：">
-                      <ElRadioGroup v-model="form[item.dataKey].sortType">
-                        <ElRadio label="1">升序</ElRadio>
-                        <ElRadio label="2">降序</ElRadio>
-                      </ElRadioGroup>
-                    </ElFormItem>
-                    <ElFormItem label="筛选器：">
-                      <ElRow>
-                        <ElCol :span="6">
-                          <ElSelect
-                            v-model="form[item.dataKey].inputType"
-                            placeholder="请选择"
-                            :teleported="false"
-                            @change="setSelector(item.dataKey)"
-                          >
-                            <ElOption label="包含" value="1" />
-                            <ElOption label="不包含" value="2" />
-                            <ElOption label="等于" value="3" />
-                            <ElOption label="不等于" value="4" />
-                          </ElSelect>
-                        </ElCol>
-                        <ElCol :span="17" :offset="1">
-                          <ElInput
-                            v-model="form[item.dataKey].keyword"
-                            @input="setSelector(item.dataKey)"
-                          ></ElInput>
-                        </ElCol>
-                      </ElRow>
-                    </ElFormItem>
-
-                    <ElFormItem>
-                      <div
-                        class="flex flex-col border border-inherit w-full p-2 max-h-40 transition simple-scrollbar overflow-y-auto"
-                      >
-                        <ElCheckbox
-                          v-model="checkAll[item.dataKey]"
-                          :indeterminate="isIndeterminate[item.dataKey]"
-                          label="全选"
-                          @change="(val: any) => handleCheckAllChange(val, item.dataKey)"
-                        >
-                          全选
-                        </ElCheckbox>
-                        <ElCheckboxGroup
-                          v-model="form[item.dataKey].typeList"
-                          class="flex flex-col"
-                          @change="(val: any) => changeChecked(val, item.dataKey)"
-                        >
-                          <ElCheckbox
-                            v-for="(i, index) in groupList[item.dataKey]"
-                            :key="index"
-                            :label="i"
-                          >
-                            {{ i }}
-                          </ElCheckbox>
-                          <!-- <el-checkbox label="空白">空白</el-checkbox> -->
-                        </ElCheckboxGroup>
-                      </div>
-                    </ElFormItem>
-                    <ElFormItem>
-                      <ElButton type="primary" @click="onSubmit(formRef, item.dataKey)">
-                        确定
-                      </ElButton>
-                      <ElButton @click="reset(item)">重置</ElButton>
-                      <ElButton @click="visible[item.dataKey] = false">取消</ElButton>
-                    </ElFormItem>
-                  </ElForm>
-                </ElPopover>
-              </div>
-            </template>
-          </ElTableColumn>
-          <ElTableColumn
-            v-if="showTint && columns && columns.length > 0"
-            width="60"
-            label="着色"
-            fixed="right"
-          >
-            <template #default="scope">
-              <ElColorPicker
-                v-model="columnColor[scope.row.id]"
-                color-format="hex"
-                show-alpha
-                @change="(value: string, row: any) => colorChange(value, scope)"
-              />
-            </template>
-          </ElTableColumn>
-        </ElTable>
         <!-- 分组列表 -->
         <div v-else class="bg-white">
           <div class="m-1">
@@ -359,9 +224,26 @@ import {
 } from '~~/lib/viewer/composables/setup'
 import { getRandomColor, hexToAlpha } from '~~/lib/viewer/helpers/comments'
 import ExcelJS from 'exceljs'
-import { ElCheckbox } from 'element-plus'
+import {
+  ElCheckbox,
+  ElColorPicker,
+  ElPopover,
+  ElIcon,
+  ElForm,
+  ElFormItem,
+  ElRadioGroup,
+  ElRadio,
+  ElRow,
+  ElCol,
+  ElSelect,
+  ElOption,
+  ElInput,
+  ElCheckboxGroup,
+  ElButton
+} from 'element-plus'
 import type { FunctionalComponent } from 'vue'
 import type { CheckboxValueType, Column } from 'element-plus'
+import { Filter } from '@element-plus/icons-vue'
 const TABLE_MAX_HEIGHT = 360
 const TABLE_MIN_HEIGHT = 160
 
@@ -897,14 +779,132 @@ const SelectionCell: FunctionalComponent<SelectionCellProps> = ({
   )
 }
 const tableColumns = computed(() => {
+  if (columns.value.length === 0) return []
   const v2Columns = columns.value.map((item: any) => {
     return {
       key: item.key,
       dataKey: item.dataKey,
       title: item.title,
-      width: item.width
+      width: item.width,
+      headerCellRenderer: () => {
+        return (
+          <div class="flex items-center">
+            <span class="mr-1">{item.title}</span>
+            {showScreen.value && (
+              <ElPopover
+                v-model:visible={visible.value[item.dataKey]}
+                placement="top"
+                width={400}
+                trigger="click"
+              >
+                {{
+                  reference: () => (
+                    <ElIcon class="cursor-pointer hover:text-primary">
+                      <Filter />
+                    </ElIcon>
+                  ),
+                  default: () => (
+                    <ElForm
+                      ref={formRef}
+                      model={form.value[item.dataKey]}
+                      label-width="80px"
+                    >
+                      <ElFormItem label="排序：">
+                        <ElRadioGroup v-model={form.value[item.dataKey].sortType}>
+                          <ElRadio label="1">升序</ElRadio>
+                          <ElRadio label="2">降序</ElRadio>
+                        </ElRadioGroup>
+                      </ElFormItem>
+                      <ElFormItem label="筛选器：">
+                        <ElRow>
+                          <ElCol span={6}>
+                            <ElSelect
+                              v-model={form.value[item.dataKey].inputType}
+                              placeholder="请选择"
+                              teleported={false}
+                              onChange={() => setSelector(item.dataKey)}
+                            >
+                              <ElOption label="包含" value="1" />
+                              <ElOption label="不包含" value="2" />
+                              <ElOption label="等于" value="3" />
+                              <ElOption label="不等于" value="4" />
+                            </ElSelect>
+                          </ElCol>
+                          <ElCol span={17} offset={1}>
+                            <ElInput
+                              v-model={form.value[item.dataKey].keyword}
+                              onInput={() => setSelector(item.dataKey)}
+                            />
+                          </ElCol>
+                        </ElRow>
+                      </ElFormItem>
+
+                      <ElFormItem>
+                        <div class="flex flex-col border border-inherit w-full p-2 max-h-40 transition simple-scrollbar overflow-y-auto">
+                          <ElCheckbox
+                            v-model={checkAll.value[item.dataKey]}
+                            indeterminate={isIndeterminate.value[item.dataKey]}
+                            label="全选"
+                            onChange={(val: any) =>
+                              handleCheckAllChange(val, item.dataKey)
+                            }
+                          >
+                            全选
+                          </ElCheckbox>
+                          <ElCheckboxGroup
+                            v-model={form.value[item.dataKey].typeList}
+                            class="flex flex-col"
+                            onChange={(val: any) => changeChecked(val, item.dataKey)}
+                          >
+                            {groupList.value[item.dataKey].map(
+                              (i: any, index: number) => (
+                                <ElCheckbox key={index} label={i}>
+                                  {i}
+                                </ElCheckbox>
+                              )
+                            )}
+                          </ElCheckboxGroup>
+                        </div>
+                      </ElFormItem>
+                      <ElFormItem>
+                        <ElButton
+                          type="primary"
+                          onClick={() => onSubmit(formRef, item.dataKey)}
+                        >
+                          确定
+                        </ElButton>
+                        <ElButton onClick={() => reset(item)}>重置</ElButton>
+                        <ElButton onClick={() => (visible.value[item.dataKey] = false)}>
+                          取消
+                        </ElButton>
+                      </ElFormItem>
+                    </ElForm>
+                  )
+                }}
+              </ElPopover>
+            )}
+          </div>
+        )
+      }
     }
   }) as any
+  if (showTint.value) {
+    v2Columns.push({
+      key: 'color',
+      title: '着色',
+      width: 60,
+      cellRenderer: ({ rowData }) => {
+        return (
+          <div>
+            <ElColorPicker
+              v-model={columnColor.value[rowData.id]}
+              onChange={(value) => colorChange(value, { scope: { row: rowData } })}
+            />
+          </div>
+        )
+      }
+    })
+  }
   v2Columns.unshift({
     key: 'selection',
     width: 50,
