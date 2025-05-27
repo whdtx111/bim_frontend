@@ -51,59 +51,71 @@
               </span>
             </div>
           </div>
-          <div v-for="(value, key) in validateResult.result" :key="key" class="px-4">
-            <div class="result-item">
-              <div class="result-item-left">
-                <span class="title">{{ key }}</span>
-                <span class="title-sub">
-                  {{ `${handleGetFailNum(value)}条属性校验失败` }}
-                </span>
-              </div>
-              <div class="result-item-right">
-                <ElPopover
-                  placement="right"
-                  width="400"
-                  title="结果查看"
-                  popper-class="popper-result-table"
-                >
-                  <template #reference>
-                    <ElIcon><ArrowRightBold /></ElIcon>
-                  </template>
-                  <div class="table">
-                    <ElTable :data="value">
-                      <ElTableColumn prop="result" label="结果" width="80">
-                        <template #default="{ row }">
-                          <span v-if="row.result?.toString() === '0'" class="flex">
-                            <ElIcon color="#F53F3F"><CloseBold /></ElIcon>
-                          </span>
-                          <span v-else class="flex">
-                            <ElIcon color="#00B42A"><Select /></ElIcon>
-                          </span>
-                        </template>
-                      </ElTableColumn>
-                      <ElTableColumn prop="propertyName" label="属性名称">
-                        <template #default="{ row }">
-                          <div class="flex items-center gap-2">
-                            <i class="iconfont icon-shuxing"></i>
-                            <span>{{ row.propertyName }}</span>
-                          </div>
-                        </template>
-                      </ElTableColumn>
-                      <ElTableColumn prop="validRelation" label="校验关系" width="140">
-                        <template #default="{ row }">
-                          <span>
-                            {{
-                              handleGetDicLabelByValue(validateRule, row.validRelation)
-                            }}
-                          </span>
-                        </template>
-                      </ElTableColumn>
-                    </ElTable>
+          <ElScrollbar>
+            <div class="px-4 max-h-[250px]">
+              <div v-for="(value, key) in validateResult.result" :key="key">
+                <div class="result-item" @click="handleItemClick(value)">
+                  <div class="result-item-left">
+                    <span class="title">{{ key }}</span>
+                    <span class="title-sub">
+                      {{ `${handleGetFailNum(value)}条属性校验失败` }}
+                    </span>
                   </div>
-                </ElPopover>
+                  <div class="result-item-right">
+                    <ElPopover
+                      placement="right"
+                      width="400"
+                      title="结果查看"
+                      popper-class="popper-result-table"
+                      trigger="click"
+                    >
+                      <template #reference>
+                        <ElIcon><ArrowRightBold /></ElIcon>
+                      </template>
+                      <div class="table">
+                        <ElTable :data="value" show-overflow-tooltip>
+                          <ElTableColumn prop="result" label="结果" width="60">
+                            <template #default="{ row }">
+                              <span v-if="row.result?.toString() === '0'" class="flex">
+                                <ElIcon color="#F53F3F"><CloseBold /></ElIcon>
+                              </span>
+                              <span v-else class="flex">
+                                <ElIcon color="#00B42A"><Select /></ElIcon>
+                              </span>
+                            </template>
+                          </ElTableColumn>
+                          <ElTableColumn prop="propertyName" label="属性名称">
+                            <template #default="{ row }">
+                              <div class="flex items-center gap-2">
+                                <i class="iconfont icon-shuxing"></i>
+                                <span>{{ row.propertyName }}</span>
+                              </div>
+                            </template>
+                          </ElTableColumn>
+                          <ElTableColumn
+                            prop="validRelation"
+                            label="校验关系"
+                            width="120"
+                          >
+                            <template #default="{ row }">
+                              <span>
+                                {{
+                                  handleGetDicLabelByValue(
+                                    validateRule,
+                                    row.validRelation
+                                  )
+                                }}
+                              </span>
+                            </template>
+                          </ElTableColumn>
+                        </ElTable>
+                      </div>
+                    </ElPopover>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+          </ElScrollbar>
         </template>
       </template>
       <template v-else>
@@ -120,6 +132,18 @@
 <script lang="ts" setup>
 import { groupBy, isEmpty } from 'lodash-es'
 import { useDict } from '~/lib/common/helpers/dict'
+import { useFilterUtilities, useSelectionUtilities } from '~/lib/viewer/composables/ui'
+import { NodeRenderView, SpeckleType, TreeNode } from '@speckle/viewer'
+import { useInjectedViewer } from '~/lib/viewer/composables/setup'
+import { MathUtils } from 'three'
+
+const {
+  filters: { isolatedObjectIds, hiddenObjectIds }
+} = useFilterUtilities()
+
+const { setSelectionFromObjectIds } = useSelectionUtilities()
+
+const { instance } = useInjectedViewer()
 
 const { validateRule } = useDict()
 
@@ -134,12 +158,25 @@ const props = defineProps({
   }
 })
 
+watch(
+  () => props.currentNode,
+  (currentNode) => {
+    if (currentNode.isLeaf && !isEmpty(currentNode)) {
+      setDefaultMaterial()
+    }
+  }
+)
 const loading = computed(() => !props?.data?.length > 0)
 
-const handleGetDicLabelByValue = (data: any, value: string) => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return data?.find((item: any) => item.value === value)?.label || ''
-}
+const currentObjIds = computed(() => {
+  return [
+    ...new Set(
+      Object.values(validateResult.value.result ?? {})
+        ?.flat()
+        .map((item: any) => item.ObjId)
+    )
+  ]
+})
 
 const validateResult = computed(() => {
   const { currentNode } = props
@@ -151,9 +188,16 @@ const validateResult = computed(() => {
     acc = acc.concat(cur.children)
     return acc
   }, [])
+
   const findElementChildren = reduceChildren?.find(
     (item: any) => item.id === currentNode.data.id
   )
+
+  if (!findElementChildren) {
+    return {
+      result: []
+    }
+  }
 
   const result: any =
     groupBy(findElementChildren.children ?? [], (item: any) => item.elementName) || {}
@@ -165,6 +209,7 @@ const validateResult = computed(() => {
   const passPropertyNum = findElementChildren.children.filter(
     (item: any) => item.result?.toString() === '1'
   )?.length
+
   return {
     result,
     elementNum,
@@ -172,6 +217,54 @@ const validateResult = computed(() => {
     passPropertyNum
   }
 })
+
+//打开碰撞检测面板  设置默认材质
+const setDefaultMaterial = () => {
+  const worldTree = instance.getWorldTree()
+  const renderTree = worldTree.getRenderTree()
+  const render = instance.getRenderer()
+
+  const id_Material = new Map()
+  const materialData = {
+    id: MathUtils.generateUUID(),
+    color: 0x1f87e8,
+    opacity: 1,
+    roughness: 1,
+    metalness: 0,
+    vertexColors: false
+  }
+
+  const meshNodes = worldTree.findAll((node: TreeNode) => {
+    return node.model.renderView?.speckleType === SpeckleType.Mesh
+  })
+
+  for (const meshnode of meshNodes) {
+    const rvs: NodeRenderView[] = renderTree.getRenderViewsForNode(meshnode)
+    //   if (!meshnode.model.id.includes('~')) id_rvs_collidee.set(meshnode.model.id, rvs)
+    for (const rv of rvs) {
+      const material = render.getMaterial(rv)
+      id_Material.set(rv.batchId, material)
+    }
+    materialData.color = 0xdedede
+    materialData.opacity = 0.2
+    render.setMaterial(rvs, materialData)
+  }
+  instance.requestRender()
+}
+
+const handleItemClick = (values) => {
+  const objectIds = [...new Set(values.map((item: any) => item.ObjId))]
+  instance.selection.resetColor()
+  instance.selection.clearChangedColorObj()
+  instance.selection.setUserObjectColors([{ objectIds, color: '#F53F3F', alpha: 1 }])
+  setSelectionFromObjectIds(objectIds)
+  instance.zoom(objectIds)
+}
+
+const handleGetDicLabelByValue = (data: any, value: string) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return data?.find((item: any) => item.value === value)?.label || ''
+}
 
 const handleGetFailNum = (list: any) => {
   return list.filter((item: any) => item.result?.toString() === '0')?.length
