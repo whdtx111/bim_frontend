@@ -58,7 +58,7 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
-      apiOrigin: '',
+      apiOrigin: API_ORIGIN,
       mixpanelApiHost: 'UNDEFINED',
       mixpanelTokenId: 'UNDEFINED',
       logLevel: 'error',
@@ -141,37 +141,6 @@ export default defineNuxtConfig({
         }),
     server: {
       proxy: {
-        '/graphql': {
-          target: API_ORIGIN,
-          changeOrigin: true,
-          ws: true,
-          proxyTimeout: 300000,
-          timeout: 300000
-        },
-        '/api': {
-          target: API_ORIGIN,
-          changeOrigin: true
-        },
-        '/auth': {
-          target: API_ORIGIN,
-          changeOrigin: true
-        },
-        '/preview': {
-          target: API_ORIGIN,
-          changeOrigin: true
-        },
-        '/objects': {
-          target: API_ORIGIN,
-          changeOrigin: true
-        },
-        '/explorer': {
-          target: API_ORIGIN,
-          changeOrigin: true
-        },
-        '/metrics': {
-          target: API_ORIGIN,
-          changeOrigin: true
-        },
         '/wbe': {
           target: SMARTLINK_API_JAVA,
           changeOrigin: true,
