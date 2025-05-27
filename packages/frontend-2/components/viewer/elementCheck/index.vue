@@ -103,13 +103,13 @@ const handleNodeClick = (_: any, currentNode: any) => {
 }
 const handleGenerateReport = async () => {
   reportRef.value.handleOpen()
+  await nextTick()
   try {
     loading.value = true
-    await nextTick()
     setTimeout(() => {
       reportRef.value.handlePreviewPDF()
       loading.value = false
-    }, 500) // 根据表格复杂度调整延迟时间
+    }, 2000) // 根据表格复杂度调整延迟时间
   } catch (e) {
     loading.value = false
   }
