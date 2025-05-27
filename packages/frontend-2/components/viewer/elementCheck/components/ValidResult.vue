@@ -54,8 +54,8 @@
           <ElScrollbar>
             <div class="px-4 max-h-[250px]">
               <div v-for="(value, key) in validateResult.result" :key="key">
-                <div class="result-item" @click="handleItemClick(value)">
-                  <div class="result-item-left">
+                <div class="result-item" @click.self="handleItemClick(value)">
+                  <div class="result-item-left" @click.stop="handleItemClick(value)">
                     <span class="title">{{ key }}</span>
                     <span class="title-sub">
                       {{ `${handleGetFailNum(value)}条属性校验失败` }}
@@ -252,8 +252,8 @@ const setDefaultMaterial = () => {
   instance.requestRender()
 }
 
-const handleItemClick = (values) => {
-  const objectIds = [...new Set(values.map((item: any) => item.ObjId))]
+const handleItemClick = (values: any) => {
+  const objectIds: any = [...new Set(values.map((item: any) => item.ObjId))]
   instance.selection.resetColor()
   instance.selection.clearChangedColorObj()
   instance.selection.setUserObjectColors([{ objectIds, color: '#F53F3F', alpha: 1 }])
