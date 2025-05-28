@@ -54,65 +54,65 @@
           <ElScrollbar>
             <div class="px-4 max-h-[250px]">
               <div v-for="(value, key) in validateResult.result" :key="key">
-                <div class="result-item" @click.self="handleItemClick(value)">
-                  <div class="result-item-left" @click.stop="handleItemClick(value)">
-                    <span class="title">{{ key }}</span>
-                    <span class="title-sub">
-                      {{ `${handleGetFailNum(value)}条属性校验失败` }}
-                    </span>
-                  </div>
-                  <div class="result-item-right">
-                    <ElPopover
-                      placement="right"
-                      width="400"
-                      title="结果查看"
-                      popper-class="popper-result-table"
-                      trigger="click"
-                    >
-                      <template #reference>
-                        <ElIcon><ArrowRightBold /></ElIcon>
-                      </template>
-                      <div class="table">
-                        <ElTable :data="value" show-overflow-tooltip>
-                          <ElTableColumn prop="result" label="结果" width="60">
-                            <template #default="{ row }">
-                              <span v-if="row.result?.toString() === '0'" class="flex">
-                                <ElIcon color="#F53F3F"><CloseBold /></ElIcon>
-                              </span>
-                              <span v-else class="flex">
-                                <ElIcon color="#00B42A"><Select /></ElIcon>
-                              </span>
-                            </template>
-                          </ElTableColumn>
-                          <ElTableColumn prop="propertyName" label="属性名称">
-                            <template #default="{ row }">
-                              <div class="flex items-center gap-2">
-                                <i class="iconfont icon-shuxing"></i>
-                                <span>{{ row.propertyName }}</span>
-                              </div>
-                            </template>
-                          </ElTableColumn>
-                          <ElTableColumn
-                            prop="validRelation"
-                            label="校验关系"
-                            width="120"
-                          >
-                            <template #default="{ row }">
-                              <span>
-                                {{
-                                  handleGetDicLabelByValue(
-                                    validateRule,
-                                    row.validRelation
-                                  )
-                                }}
-                              </span>
-                            </template>
-                          </ElTableColumn>
-                        </ElTable>
+                <ElPopover
+                  placement="right"
+                  width="400"
+                  title="结果查看"
+                  popper-class="popper-result-table"
+                  trigger="click"
+                >
+                  <template #reference>
+                    <div class="result-item" @click="handleItemClick(value)">
+                      <div class="result-item-left">
+                        <span class="title">{{ key }}</span>
+                        <span class="title-sub">
+                          {{ `${handleGetFailNum(value)}条属性校验失败` }}
+                        </span>
                       </div>
-                    </ElPopover>
+                      <div class="result-item-right">
+                        <ElIcon><ArrowRightBold /></ElIcon>
+                      </div>
+                    </div>
+                  </template>
+
+                  <div class="table">
+                    <ElTable :data="value" show-overflow-tooltip>
+                      <ElTableColumn prop="result" label="结果" width="60">
+                        <template #default="{ row }">
+                          <span v-if="row.result?.toString() === '0'" class="flex">
+                            <ElIcon color="#F53F3F"><CloseBold /></ElIcon>
+                          </span>
+                          <span v-else class="flex">
+                            <ElIcon color="#00B42A"><Select /></ElIcon>
+                          </span>
+                        </template>
+                      </ElTableColumn>
+                      <ElTableColumn prop="propertyName" label="属性名称">
+                        <template #default="{ row }">
+                          <div class="flex items-center gap-2">
+                            <i class="iconfont icon-shuxing"></i>
+                            <span>{{ row.propertyName }}</span>
+                          </div>
+                        </template>
+                      </ElTableColumn>
+                      <ElTableColumn prop="validRelation" label="校验关系" width="120">
+                        <template #default="{ row }">
+                          <span>
+                            {{
+                              handleGetBindLabel(
+                                handleGetDicLabelByValue(
+                                  validateRule,
+                                  row.validRelation
+                                ),
+                                row
+                              )
+                            }}
+                          </span>
+                        </template>
+                      </ElTableColumn>
+                    </ElTable>
                   </div>
-                </div>
+                </ElPopover>
               </div>
             </div>
           </ElScrollbar>
@@ -259,6 +259,16 @@ const handleItemClick = (values: any) => {
   instance.selection.setUserObjectColors([{ objectIds, color: '#F53F3F', alpha: 1 }])
   setSelectionFromObjectIds(objectIds)
   instance.zoom(objectIds)
+}
+
+const handleGetBindLabel = (dictLabel: string, row: any) => {
+  if (row.validateRule === 'IsDefined') {
+    return dictLabel
+  } else if (row.validateRule === 'Between') {
+    return dictLabel + row.value1 + row.value2
+  } else {
+    return dictLabel + row.value1
+  }
 }
 
 const handleGetDicLabelByValue = (data: any, value: string) => {
