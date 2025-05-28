@@ -20,6 +20,7 @@
               :props="tree.props"
               highlight-current
               @node-click="handleNodeClick"
+              default-expand-all
             >
               <template #default="{ node, data }">
                 <div class="node-item" :class="{ 'is-leaf': node.isLeaf }">
