@@ -431,7 +431,6 @@ const toModelsRoute = async () => {
   const resourceIdString = SpeckleViewer.ViewerRoute.resourceBuilder()
     .addAllModels()
     .toString()
-  debugger
   let isVip = false
   const projectId = project.value.id
   try {

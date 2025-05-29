@@ -1,7 +1,7 @@
 version: '3'
 services:
   smartlink-front:
-    image: 10.5.57.53:30002/zxgj/sm-front:lastest
+    image: 10.5.57.53:30002/zxgj/sm-front:latest
     restart: always
     ports:
       - '0.0.0.0:80:8080'
@@ -22,13 +22,13 @@ services:
       retries: 3
       start_period: 90s
     environment:
-      CANONICAL_URL: 'http://localhost'
+      CANONICAL_URL: 'http://10.5.57.168'
       SESSION_SECRET: '42Fe32j&3e24rjkfldnsje2pq54rn43'
       STRATEGY_LOCAL: 'true'
       LOG_LEVEL: 'info'
       POSTGRES_URL: 'postgres'
       POSTGRES_USER: 'smartlink'
-      POSTGRES_PASSWORD: 'smartlink'
+      POSTGRES_PASSWORD: 'smartlink-zxgj1234-EWEW4fdnsaj'
       POSTGRES_DB: 'smartlink'
       REDIS_URL: 'redis://redis'
       S3_ENDPOINT: 'http://minio:9000'
@@ -38,6 +38,89 @@ services:
       S3_CREATE_BUCKET: 'true'
       S3_REGION: ''
       FILE_SIZE_LIMIT_MB: 100
+  sm-java:
+    image: 10.5.57.53:30002/zxgj/sm-java:1.0
+    container_name: sm-java
+    restart: always
+    ports:
+      - '0.0.0.0:8080:8080'
+    environment:
+      - TZ=Asia/Shanghai
+      - SPRING_CONFIG_LOCATION=optional:classpath:/
+      # 数据源配置 - 动态数据源
+      - SPRING_DATASOURCE_DYNAMIC_PRIMARY=postgresql
+      - SPRING_DATASOURCE_DYNAMIC_STRICT=false
+      - SPRING_DATASOURCE_DYNAMIC_DATASOURCE_POSTGRESQL_URL=jdbc:postgresql://postgres:5432/smartlink
+      - SPRING_DATASOURCE_DYNAMIC_DATASOURCE_POSTGRESQL_USERNAME=smartlink
+      - SPRING_DATASOURCE_DYNAMIC_DATASOURCE_POSTGRESQL_PASSWORD=smartlink-zxgj1234-EWEW4fdnsaj
+      - SPRING_DATASOURCE_DYNAMIC_DATASOURCE_POSTGRESQL_DRIVER-CLASS-NAME=org.postgresql.Driver
+      # Redis配置
+      - SPRING_REDIS_HOST=redis
+      - SPRING_REDIS_PORT=6379
+      - SPRING_REDIS_DATABASE=0
+      - SPRING_REDIS_SSL=false
+      # Freemarker配置
+      - SPRING_FREEMARKER_TEMPLATE-LOADER-PATH=classpath:/templates/
+      - SPRING_FREEMARKER_CHARSET=UTF-8
+      - SPRING_FREEMARKER_CHECK-TEMPLATE-LOCATION=true
+      - SPRING_FREEMARKER_PREFER-FILE-SYSTEM-ACCESS=false
+      # 服务器配置
+      - SERVER_PORT=8080
+      # 日志配置
+      - LOGGING_LEVEL_ROOT=INFO
+      # Blade配置
+      - BLADE_PROP_UPLOAD-DOMAIN=http://localhost:8888
+      - BLADE_PROP_REMOTE-MODE=true
+      - BLADE_PROP_REMOTE-PATH=/usr/share/nginx/html
+      - BLADE_PROP_LOG-MODE=true
+      # Minio配置
+      - MINIO_CONFIG_IP=minio
+      - MINIO_CONFIG_PORT=9000
+      - MINIO_CONFIG_ACCESSKEY=openpitrixminioaccesskey
+      - MINIO_CONFIG_SECRETKEY=openpitrixminiosecretkey
+      - MINIO_CONFIG_SECURE=false
+      - MINIO_CONFIG_BUCKETNAME=stream-files-uploads
+      - MINIO_CONFIG_FOLDERNAME=uploads
+      # OSS配置
+      - OSS_ENABLED=true
+      - OSS_NAME=minio
+      - OSS_TENANT-MODE=false
+      - OSS_ENDPOINT=http://minio:9000
+      - OSS_ACCESS-KEY=openpitrixminioaccesskey
+      - OSS_SECRET-KEY=openpitrixminiosecretkey
+      - OSS_BUCKET-NAME=speckle-server
+      # StreamFiles配置
+      - STREAMFILES_URL=http://minio:9000/minio/speckle-server/upload/
+      # 社交登录配置
+      - SOCIAL_ENABLED=true
+      - SOCIAL_DOMAIN=http://127.0.0.1:1888
+      # Smartlink配置
+      - SMARTLINK_TOKEN_URL=http://smartlink-server:3000/auth/token
+      - SMARTLINK_AUTH_LOCAL_LOGIN_URL=http://smartlink-server:3000/auth/local/login?challenge=
+      - SMARTLINK_REGISTER_URL=http://smartlink-server:3000/auth/local/register
+    depends_on:
+      - postgres
+      - redis
+      - minio
+
+  sm-bff:
+    image: '10.5.57.53:30002/zxgj/sm-bff:latest'
+    restart: always
+    ports:
+      - '0.0.0.0:8200:8200'
+    environment:
+      HTTP_HOST: ''
+      DB_HOST: 'postgres'
+      DB_USER: 'smartlink'
+      DB_PASSWORD: 'smartlink-zxgj1234-EWEW4fdnsaj'
+      DB_NAME: 'smartlink'
+      DB_PORT: 5432
+      REDIS_HOST: 'redis'
+      REDIS_PORT: 6379
+      PORT: 8200
+    depends_on:
+      - postgres
+      - redis
 
   preview-service:
     image: 10.5.57.53:30002/zxgj/preview:0.2.4
@@ -46,14 +129,14 @@ services:
     memswap_limit: '3000m'
     environment:
       LOG_LEVEL: 'info'
-      PG_CONNECTION_STRING: 'postgres://smartlink:smartlink@postgres/smartlink'
+      PG_CONNECTION_STRING: 'postgres://smartlink:smartlink-zxgj1234-EWEW4fdnsaj@postgres/smartlink'
 
   fileimport-service:
     image: 10.5.57.53:30002/zxgj/fileimport:0.3.3
     restart: always
     environment:
       LOG_LEVEL: 'info'
-      PG_CONNECTION_STRING: 'postgres://smartlink:smartlink@postgres/smartlink'
+      PG_CONNECTION_STRING: 'postgres://smartlink:smartlink-zxgj1234-EWEW4fdnsaj@postgres/smartlink'
       SPECKLE_SERVER_URL: 'http://smartlink-server:3000'
       FILE_IMPORT_TIME_LIMIT_MIN: 10
 

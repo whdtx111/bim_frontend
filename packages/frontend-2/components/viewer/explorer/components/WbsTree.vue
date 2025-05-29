@@ -337,7 +337,6 @@ const handleSetObjectColorsByNode = (node: any) => {
 
   //instance.selection.resetColor()
   //instance.selection.clearChangedColorObj()
-  debugger
   columnColor.value = columnColorMap
   instance.selection.setUserObjectColors(userObjectColors)
 }

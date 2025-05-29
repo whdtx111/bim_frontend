@@ -1,5 +1,6 @@
 import { Optional } from '@speckle/shared'
 import { BlobPostResultItem, PostBlobResponse } from '~~/lib/core/api/blobStorage'
+import { ensureAbsoluteApiOrigin } from '~~/lib/core/utils/apiOrigin'
 
 export enum FileUploadConvertedStatus {
   Queued = 0,
@@ -39,7 +40,10 @@ export function importFile(
   const request = new XMLHttpRequest()
   request.open(
     'POST',
-    new URL(`/api/file/autodetect/${projectId}/${finalModelName}`, apiOrigin).toString()
+    new URL(
+      `/api/file/autodetect/${projectId}/${finalModelName}`,
+      ensureAbsoluteApiOrigin(apiOrigin)
+    ).toString()
   )
   request.responseType = 'json'
 

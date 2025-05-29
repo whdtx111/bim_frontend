@@ -6,9 +6,10 @@ import { importFile } from '~~/lib/core/api/fileImport'
 import { useAuthCookie } from '~~/lib/auth/composables/auth'
 import { BlobUploadStatus } from '~~/lib/core/api/blobStorage'
 import { useMixpanel } from '~~/lib/core/composables/mp'
+import { ensureAbsoluteApiOrigin } from '~~/lib/core/utils/apiOrigin'
 
-let intervalId
-let timeoutId
+let intervalId: ReturnType<typeof setInterval>
+let timeoutId: ReturnType<typeof setTimeout>
 const maxDuration = 30000 // 请求 状态 30秒 上限
 const interval = 2000 // 0.8秒
 
@@ -16,7 +17,7 @@ export function useFileImport(params: {
   projectId: MaybeRef<string>
   modelName?: MaybeRef<MaybeNullOrUndefined<string>>
 }) {
-  const { projectId, modelName, userId, streamId } = params
+  const { projectId, modelName } = params
   const {
     public: { SMARTLINK_API_JAVA }
   } = useRuntimeConfig()
@@ -48,7 +49,6 @@ export function useFileImport(params: {
     branchName?: string
   }) => {
     if (isUploading.value || !authToken.value) return
-
     const file = params.files[0]
     if (!file) return
 
@@ -70,12 +70,12 @@ export function useFileImport(params: {
     isUploading.value = true
     const extension = file.file.name.split('.').pop()
     if (extension === 'rvt') {
-      const headers = {
+      const headers: Record<string, string> = {
         filename: file.file.name,
-        userId: params.userId,
-        streamId: params.streamId,
-        branchId: params.branchId,
-        branchName: params.branchName
+        userId: params.userId || '',
+        streamId: params.streamId || '',
+        branchId: params.branchId || '',
+        branchName: params.branchName || ''
       }
       //db没切换 只能先写死了
       // const headers = {
@@ -86,7 +86,6 @@ export function useFileImport(params: {
       // const blob = new Blob([file.file], { type: 'application/octet-stream' })
       const formData = new FormData()
       formData.append('file', file.file)
-      debugger
       // 使用 fetch 发送文件
       let ip = '127.0.0.1'
       fetch(SMARTLINK_API_JAVA + '/sp/revit/revitSlb.do', {
@@ -96,16 +95,17 @@ export function useFileImport(params: {
       })
         .then((response) => response.json())
         .then((data) => {
-          upload.value.progress = 20
+          if (upload.value) upload.value.progress = 20
           isUploading.value = true
           ip = data.data.ip
         })
         .catch((error) => {
-          upload.value.result = {
-            uploadStatus: BlobUploadStatus.Failure,
-            uploadError: ensureError(error).message,
-            formKey: 'file'
-          }
+          if (upload.value)
+            upload.value.result = {
+              uploadStatus: BlobUploadStatus.Failure,
+              uploadError: ensureError(error).message,
+              formKey: 'file'
+            }
         })
       intervalId = setInterval(() => checkProgress(upload, ip), interval)
       timeoutId = setTimeout(stopRequests, maxDuration)
@@ -117,7 +117,7 @@ export function useFileImport(params: {
             projectId: unref(projectId),
             modelName: unref(modelName) || undefined,
             authToken: authToken.value,
-            apiOrigin
+            apiOrigin: ensureAbsoluteApiOrigin(apiOrigin)
           },
           {
             onProgress: (percentage) => {
@@ -147,7 +147,7 @@ export function useFileImport(params: {
     }
   }
 
-  function checkProgress(upload, ip: string) {
+  function checkProgress(upload: any, ip: string) {
     fetch(SMARTLINK_API_JAVA + '/sp/revit/getProgress.do?ip=' + ip)
       .then((response) => {
         return response.json()
@@ -158,18 +158,19 @@ export function useFileImport(params: {
           case 0:
             break
           case -1:
-            upload.value.result = {
-              uploadStatus: BlobUploadStatus.Failure,
-              uploadError: '文件上传失败',
-              formKey: 'file'
-            }
+            if (upload.value)
+              upload.value.result = {
+                uploadStatus: BlobUploadStatus.Failure,
+                uploadError: '文件上传失败',
+                formKey: 'file'
+              }
             stopRequests()
             break
           case 1:
-            upload.value.progress = 60
+            if (upload.value) upload.value.progress = 60
             break
           case 2:
-            upload.value.progress = 100
+            if (upload.value) upload.value.progress = 100
             isUploading.value = false
             stopRequests()
             break
@@ -178,11 +179,12 @@ export function useFileImport(params: {
         }
       })
       .catch((error) => {
-        upload.value.result = {
-          uploadStatus: BlobUploadStatus.Failure,
-          uploadError: ensureError(error).message,
-          formKey: 'file'
-        }
+        if (upload.value)
+          upload.value.result = {
+            uploadStatus: BlobUploadStatus.Failure,
+            uploadError: ensureError(error).message,
+            formKey: 'file'
+          }
       })
   }
 

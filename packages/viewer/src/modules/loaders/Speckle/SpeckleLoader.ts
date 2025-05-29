@@ -43,7 +43,21 @@ export class SpeckleLoader extends Loader {
       )
     }
 
-    const url = new URL(resource)
+    let url: URL
+    const isAbsoluteUrl = /^https?:\/\//.test(resource)
+
+    if (isAbsoluteUrl) {
+      url = new URL(resource)
+    } else {
+      // Nuxt3: 仅在客户端用 window.location.origin
+      if (process.client) {
+        url = new URL(resource, window.location.origin)
+      } else {
+        // SSR 环境下，你需要自定义 base url，通常可用运行环境变量
+        const baseUrl = process.env.NUXT_PUBLIC_BASE_URL || 'http://localhost:3000'
+        url = new URL(resource, baseUrl)
+      }
+    }
 
     const segments = url.pathname.split('/')
     if (

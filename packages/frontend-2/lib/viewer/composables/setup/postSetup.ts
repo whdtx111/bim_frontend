@@ -94,7 +94,6 @@ function useViewerObjectAutoLoading() {
   ) => {
     const objectUrl = getObjectUrl(projectId.value, objectId)
     console.log(authToken.value, ' authToken.value')
-
     if (unload) {
       viewer.unloadObject(objectUrl)
     } else {

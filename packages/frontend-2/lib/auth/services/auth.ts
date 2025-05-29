@@ -5,6 +5,7 @@ import {
   InvalidRegisterParametersError
 } from '~~/lib/auth/errors/errors'
 import { speckleWebAppId } from '~~/lib/auth/helpers/strategies'
+import { ensureAbsoluteApiOrigin } from '~~/lib/core/utils/apiOrigin'
 
 import { FetchService } from '~~/lib/server/fetch/service'
 import { useUserStore } from '~/store/user'
@@ -108,7 +109,7 @@ export async function getAccessCode(params: LoginParams) {
 
   const loginUrl = new URL(
     `/auth/local/login?challenge=${challenge}`,
-    apiOrigin
+    ensureAbsoluteApiOrigin(apiOrigin)
   ).toString()
 
   const res = await fetch(loginUrl, {
@@ -131,7 +132,10 @@ export async function registerAndGetAccessCode(params: RegisterParams) {
     )
   }
 
-  const registerUrl = new URL(`/auth/local/register`, apiOrigin)
+  const registerUrl = new URL(
+    `/auth/local/register`,
+    ensureAbsoluteApiOrigin(apiOrigin)
+  )
   registerUrl.searchParams.append('challenge', challenge)
   if (inviteToken) {
     registerUrl.searchParams.append('token', inviteToken)

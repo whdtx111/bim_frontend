@@ -3,6 +3,7 @@ import { BaseError } from '~~/lib/core/errors/base'
 import { UploadableFileItem, UploadFileItem } from '~~/lib/form/composables/fileUpload'
 import { Optional } from '@speckle/shared'
 import { Merge, SetRequired } from 'type-fest'
+import { ensureAbsoluteApiOrigin } from '~~/lib/core/utils/apiOrigin'
 
 export enum BlobUploadStatus {
   Success = 1,
@@ -52,7 +53,10 @@ export async function downloadBlobWithUrl(params: {
 }) {
   const { blobId, fileName, principal, token, apiOrigin } = params
   const res = await fetch(
-    new URL(`/api/stream/${principal.streamId}/blob/${blobId}`, apiOrigin),
+    new URL(
+      `/api/stream/${principal.streamId}/blob/${blobId}`,
+      ensureAbsoluteApiOrigin(apiOrigin)
+    ),
     {
       headers: token
         ? {
@@ -94,7 +98,10 @@ export async function getBlobUrl(params: {
 }) {
   const { blobId, principal, token, apiOrigin } = params
   const res = await fetch(
-    new URL(`/api/stream/${principal.streamId}/blob/${blobId}`, apiOrigin),
+    new URL(
+      `/api/stream/${principal.streamId}/blob/${blobId}`,
+      ensureAbsoluteApiOrigin(apiOrigin)
+    ),
     {
       headers: token
         ? {
@@ -185,7 +192,13 @@ export function uploadFiles(params: {
 
   // Init req
   const req = new XMLHttpRequest()
-  req.open('POST', new URL(`/api/stream/${principal.streamId}/blob`, apiOrigin))
+  req.open(
+    'POST',
+    new URL(
+      `/api/stream/${principal.streamId}/blob`,
+      ensureAbsoluteApiOrigin(apiOrigin)
+    )
+  )
   req.responseType = 'json'
 
   if (authToken) {
@@ -255,7 +268,10 @@ export async function deleteBlob(params: {
   const { streamId } = principal
 
   const res = await fetch(
-    new URL(`/api/stream/${streamId}/blob/${blobId}`, apiOrigin),
+    new URL(
+      `/api/stream/${streamId}/blob/${blobId}`,
+      ensureAbsoluteApiOrigin(apiOrigin)
+    ),
     {
       method: 'DELETE',
       headers: {

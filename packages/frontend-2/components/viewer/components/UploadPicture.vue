@@ -96,7 +96,6 @@ const groupUploadList = computed(() => {
       showItem: true
     }
   ]
-  debugger
   fileGroupList.forEach((group: any) => {
     group.fileList = fileList.filter(
       (item: any) => item.checkStatus === group.checkStatus
@@ -109,7 +108,6 @@ const groupUploadList = computed(() => {
         group.showItem = false
       }
     } else {
-      debugger
       //编辑状态按 problemStatus 状态过滤展示
       if (problemStatus === '4') {
         //整改后合格

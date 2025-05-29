@@ -26,7 +26,7 @@ const {
 } = process.env
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
-  // ssr: false,
+  ssr: false,
   app: {
     name: 'smartlink/frontend-2'
   },
@@ -58,7 +58,7 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
-      apiOrigin: API_ORIGIN,
+      apiOrigin: '',
       mixpanelApiHost: 'UNDEFINED',
       mixpanelTokenId: 'UNDEFINED',
       logLevel: 'error',
@@ -68,7 +68,7 @@ export default defineNuxtConfig({
       speckleServerVersion: SPECKLE_SERVER_VERSION || 'unknown',
       serverName: 'UNDEFINED',
       SMARTLINK_API_JAVA: '/wbe',
-      SMARTLINK_API_BFF: '/bff',
+      SMARTLINK_API_BFF: '',
       // SMARTLINK_ONLYOFFICE,
       SMARTLINK_ONLYOFFICE: process.env.IS_DEV ? SMARTLINK_ONLYOFFICE : '/onlyoffice',
       // SMARTLINK_MINIO: '/minio'
@@ -141,6 +141,37 @@ export default defineNuxtConfig({
         }),
     server: {
       proxy: {
+        '/graphql': {
+          target: API_ORIGIN,
+          changeOrigin: true,
+          ws: true,
+          proxyTimeout: 300000,
+          timeout: 300000
+        },
+        '/api': {
+          target: API_ORIGIN,
+          changeOrigin: true
+        },
+        '/auth': {
+          target: API_ORIGIN,
+          changeOrigin: true
+        },
+        '/preview': {
+          target: API_ORIGIN,
+          changeOrigin: true
+        },
+        '/objects': {
+          target: API_ORIGIN,
+          changeOrigin: true
+        },
+        '/explorer': {
+          target: API_ORIGIN,
+          changeOrigin: true
+        },
+        '/metrics': {
+          target: API_ORIGIN,
+          changeOrigin: true
+        },
         '/wbe': {
           target: SMARTLINK_API_JAVA,
           changeOrigin: true,
@@ -153,8 +184,8 @@ export default defineNuxtConfig({
         },
         '/bff': {
           target: SMARTLINK_API_BFF,
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/bff/, '')
+          changeOrigin: true
+          // rewrite: (path) => path.replace(/^\/bff/, '')
         },
         '/onlyoffice': {
           target: SMARTLINK_ONLYOFFICE,

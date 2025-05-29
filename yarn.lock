@@ -5923,6 +5923,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@babel/runtime@npm:^7.26.7":
+  version: 7.27.1
+  resolution: "@babel/runtime@npm:7.27.1"
+  checksum: 11339838a54783e5b14e04d94d7a4d032e9965c5823f3f687e41556fa40344ae7aeb57c535720b7a74ab3e8217def7834a6f1a665ee55bbb3befede141419913
+  languageName: node
+  linkType: hard
+
 "@babel/standalone@npm:^7.20.12":
   version: 7.20.14
   resolution: "@babel/standalone@npm:7.20.14"
@@ -11461,6 +11468,7 @@ __metadata:
     html2canvas: ^1.4.1
     jest: 27
     js-cookie: ^3.0.1
+    jspdf: ^3.0.1
     lodash-es: ^4.17.21
     mitt: ^3.0.1
     mixpanel-browser: ^2.45.0
@@ -11502,6 +11510,7 @@ __metadata:
     vue3-colorpicker: ^2.3
     vue3-histogram-slider: ^0.4.16
     vuedraggable: ^4.0.1
+    vxe-pc-ui: ^4.5.29
     vxe-table: ^4.13.3
     wait-on: ^6.0.1
     ws: ^8.9.0
@@ -15655,8 +15664,8 @@ __metadata:
 
 "@types/react@file:./packages/frontend-2/type-augmentations/stubs/types__react::locator=root%40workspace%3A.":
   version: 0.0.0
-  resolution: "@types/react@file:./packages/frontend-2/type-augmentations/stubs/types__react#./packages/frontend-2/type-augmentations/stubs/types__react::hash=3341b8&locator=root%40workspace%3A."
-  checksum: e8bc37abe6beea68fddb76a579cc3fac358b3603c587c1b740589544a2338a0acd98193b9b83c6cac90de61bb97435e673d4255e7698c33385d3f28dc6fc5aed
+  resolution: "@types/react@file:./packages/frontend-2/type-augmentations/stubs/types__react#./packages/frontend-2/type-augmentations/stubs/types__react::hash=2ea486&locator=root%40workspace%3A."
+  checksum: 500d185a1e5fc9e977520f4704194ad2e4391cfb8ef7747ca9f2a59bc7a52b555726e6d59e212f4a6b11ee08f06737615224031f80b7da3e216a8905642280fe
   languageName: node
   linkType: hard
 
@@ -15752,6 +15761,13 @@ __metadata:
   version: 1.0.0
   resolution: "@types/treeify@npm:1.0.0"
   checksum: 1b2397030d13beee7f82b878ca80feeddb0d550a6b00d8be30082a370c0ac5985ecf7b9378cf93ea278ff00c3e900b416ae8d9379f2c7e8caecdece1dfc77380
+  languageName: node
+  linkType: hard
+
+"@types/trusted-types@npm:^2.0.7":
+  version: 2.0.7
+  resolution: "@types/trusted-types@npm:2.0.7"
+  checksum: 8e4202766a65877efcf5d5a41b7dd458480b36195e580a3b1085ad21e948bc417d55d6f8af1fd2a7ad008015d4117d5fdfe432731157da3c68678487174e4ba3
   languageName: node
   linkType: hard
 
@@ -17691,6 +17707,18 @@ __metadata:
   peerDependencies:
     vue: ^3.2.0
   checksum: b971711e0505f121daa09e1dab10c517f627f5cb593fa7aa946918a4342daa4ccebe9736a762a8e957e5a5f9d38bf0cb2266de682684498f0c2d250b58e4a6d3
+  languageName: node
+  linkType: hard
+
+"@vxe-ui/core@npm:^4.1.4":
+  version: 4.1.4
+  resolution: "@vxe-ui/core@npm:4.1.4"
+  dependencies:
+    dom-zindex: ^1.0.6
+    xe-utils: ^3.7.4
+  peerDependencies:
+    vue: ^3.2.0
+  checksum: 21538805560fcd27ef88a31da502d5231c6a547e9ebf83866c2a0f434342dcd82a802f2d72c8bac5c2fa21d2b35eb7725573e2d538e086c646700f49d068bd24
   languageName: node
   linkType: hard
 
@@ -20168,7 +20196,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"canvg@npm:^3.0.6":
+"canvg@npm:^3.0.11, canvg@npm:^3.0.6":
   version: 3.0.11
   resolution: "canvg@npm:3.0.11"
   dependencies:
@@ -22868,6 +22896,18 @@ __metadata:
   version: 2.5.8
   resolution: "dompurify@npm:2.5.8"
   checksum: 8d7acd42bfc75d3dd9030d61201e346fffc4fd5f62e491a446564f0d5e0ffc1635712ccf7781302b00c4fefe412a030b5434c9e803605d81343e923b088cde7e
+  languageName: node
+  linkType: hard
+
+"dompurify@npm:^3.2.4":
+  version: 3.2.6
+  resolution: "dompurify@npm:3.2.6"
+  dependencies:
+    "@types/trusted-types": ^2.0.7
+  dependenciesMeta:
+    "@types/trusted-types":
+      optional: true
+  checksum: 4d002997dbae13f6bdf0e6be014384129c83b1ee8cd3fca9d96f95b9142d1e96256924466a2fc25e7ffb6ede54290e5c4a7d1bd10f9b14cfa07928dd799c3b42
   languageName: node
   linkType: hard
 
@@ -30557,6 +30597,31 @@ __metadata:
     html2canvas:
       optional: true
   checksum: e59ab3e5f6ac68ec13d8041f9ccbc2ea4b48c353ae7c078d81cd8940c647ac0b8d2274c9c88083709d18946384579a2956f1f66c4c0cab81ec5d09e24ee361d2
+  languageName: node
+  linkType: hard
+
+"jspdf@npm:^3.0.1":
+  version: 3.0.1
+  resolution: "jspdf@npm:3.0.1"
+  dependencies:
+    "@babel/runtime": ^7.26.7
+    atob: ^2.1.2
+    btoa: ^1.2.1
+    canvg: ^3.0.11
+    core-js: ^3.6.0
+    dompurify: ^3.2.4
+    fflate: ^0.8.1
+    html2canvas: ^1.0.0-rc.5
+  dependenciesMeta:
+    canvg:
+      optional: true
+    core-js:
+      optional: true
+    dompurify:
+      optional: true
+    html2canvas:
+      optional: true
+  checksum: 476c3550fd1a299500a851cf9a5b70c716957a5bfb011c384a18193e23db74c574e514f5d62310cba4f4b6ad124201f011070a94d275406bbfa4042f876ad128
   languageName: node
   linkType: hard
 
@@ -43749,6 +43814,15 @@ __metadata:
   dependencies:
     "@vxe-ui/core": ^4.0.39
   checksum: 79e583b90792c5cb99b3c0da90ddda52004ab2d3039b407eef57c0f6165ada68f5660469182d9f84fe833e9bb8e2e6851c66172f610ee8fef84cbe03dc670d6d
+  languageName: node
+  linkType: hard
+
+"vxe-pc-ui@npm:^4.5.29":
+  version: 4.6.12
+  resolution: "vxe-pc-ui@npm:4.6.12"
+  dependencies:
+    "@vxe-ui/core": ^4.1.4
+  checksum: fc19734aa922dc1af71d3204fb85abc3b41c939b796072c3b2171990185ce34a627171d2e4a0d6ab0effd3f841097c12221ea0a8fe50bbab8f2c62c0225d7ba0
   languageName: node
   linkType: hard
 

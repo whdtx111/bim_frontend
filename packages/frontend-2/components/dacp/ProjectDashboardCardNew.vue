@@ -104,7 +104,6 @@ const previewUrl = computed(() => (model.value ? model.value.previewUrl : null))
 onMounted(async () => {
   const dwgs = await dwgList({ projectId: projectId.value })
   const dwgsCount = dwgs.code === 200 ? dwgs.data.length : 0
-  console.log(11111111111)
   fetchService
     .get('/sp/modelMain/getAllStreamFiles.do', { streamId: projectId.value })
     .then((res: any) => {

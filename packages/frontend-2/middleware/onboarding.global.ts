@@ -15,7 +15,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
     })
     .catch(convertThrowIntoFetchResult)
 
-  // Ignore if not logged in
   if (!data?.activeUser?.id && !unAuthnPages.includes(to.path)) {
     return abortNavigation(
       createError({

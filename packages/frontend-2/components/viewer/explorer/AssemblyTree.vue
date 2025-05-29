@@ -508,7 +508,6 @@ const setIsolate = () => {
 
 //当tree的node被点击时触发
 const handleNodeClick = (node: TreeNode) => {
-  debugger
   //判断当前状态是选中还是取消选中
   if (setSaveCheck === node) {
     selectedIds.value = []
