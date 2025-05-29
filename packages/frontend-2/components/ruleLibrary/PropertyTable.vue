@@ -50,6 +50,15 @@
               ></ElInputNumber>
             </div>
           </template>
+          <template
+            v-else-if="['Equals', 'GreaterThan', 'LessThan'].includes(row.relation)"
+          >
+            <ElInputNumber
+              v-model="row.value1"
+              controls-position="right"
+              class="!flex-1 !w-full"
+            ></ElInputNumber>
+          </template>
           <ElInput
             v-else
             v-model="row.value1"

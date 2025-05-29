@@ -19,8 +19,8 @@
               :data="tree.data"
               :props="tree.props"
               highlight-current
-              @node-click="handleNodeClick"
               default-expand-all
+              @node-click="handleNodeClick"
             >
               <template #default="{ node, data }">
                 <div class="node-item" :class="{ 'is-leaf': node.isLeaf }">
@@ -59,7 +59,8 @@
         </template>
       </div>
       <div v-if="!isEmpty(tree.data)" class="panel-footer">
-        <ElButton type="primary" :loading="loading" @click="handleGenerateReport">
+        <ElButton type="primary" @click="handleViewReport">预览报告</ElButton>
+        <ElButton type="primary" plain :loading="loading" @click="handleGenerateReport">
           {{ loading ? '生成中...' : '生成报告' }}
         </ElButton>
       </div>
@@ -70,11 +71,18 @@
       :data="aiResult"
     />
   </ViewerLayoutPanel>
+  <Teleport to="body">
+    <ViewerElementCheckComponentsReportPdf
+      ref="reportPdfRef"
+      :data="aiResult"
+      v-bind="$attrs"
+    />
+  </Teleport>
 </template>
 
 <script lang="ts" setup>
 import { FetchService } from '~/lib/server/fetch/service'
-import { isEmpty } from 'lodash-es'
+import { cloneDeep, isEmpty } from 'lodash-es'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 
 const fetchService = new FetchService()
@@ -82,6 +90,7 @@ const fetchService = new FetchService()
 const appStore = useAppStore()
 const route = useRoute()
 const reportRef = ref()
+const reportPdfRef = ref()
 
 const tree = ref({
   data: [],
@@ -102,13 +111,18 @@ const handleNodeClick = (_: any, currentNode: any) => {
     currentNode
   }
 }
-const handleGenerateReport = async () => {
+
+const handleViewReport = () => {
   reportRef.value.handleOpen()
+  // handleGenerateReport()
+}
+
+const handleGenerateReport = async () => {
   await nextTick()
   try {
     loading.value = true
-    setTimeout(() => {
-      reportRef.value.handlePreviewPDF()
+    setTimeout(async () => {
+      await reportPdfRef.value.handlePreviewPDF()
       loading.value = false
     }, 2000) // 根据表格复杂度调整延迟时间
   } catch (e) {
@@ -149,9 +163,118 @@ const handleGetAiMatchData = async () => {
   }
 }
 
+const handleRuleCompare = (propertyItem: any, rulePropertyItem: any) => {
+  const { value1, value2, relation, name } = rulePropertyItem
+  if (relation === 'IsDefined') {
+    //是否存在
+    return propertyItem.hasOwnProperty(name)
+  } else if (relation === 'In') {
+    //包含
+    return value1?.split(',').includes(propertyItem[name])
+  } else if (relation === 'Equals') {
+    //包含
+    return Number(value1) === Number(propertyItem[name])
+  } else if (relation === 'GreaterThan') {
+    //大于
+    return propertyItem[name] > value1
+  } else if (relation === 'LessThan') {
+    //小于
+    return propertyItem[name] < value1
+  } else if (relation === 'Between') {
+    //范围
+    return value1 < propertyItem[name] && propertyItem[name] < value2
+  }
+}
+
+const handleGetTreePropertyByObjIds = async (objIds: any) => {
+  const { id: streamId, modelId: branchId } = route.params
+  const params = {
+    streamId,
+    branchId,
+    objIds
+  }
+  const { success, data } = (await fetchService.post(
+    '/sp/exp/instances/getExpInstancesDetailByObjIds.do',
+    params
+  )) as any
+  if (success) {
+    return data.map((item: any) => {
+      const { parameters, ...rest } = item
+      return {
+        ...parameters,
+        ...rest
+      }
+    })
+  }
+}
+
+const handleGetPartTreeData = async () => {
+  const { id: streamId } = route.params
+  const { data: commitId } = await appStore.getResourceId()
+  const params = {
+    streamId,
+    commitId
+  }
+  const { code, data } = (await fetchService.get(
+    '/bff/psql/assembly/tree',
+    params
+  )) as any
+  if (code === 200) {
+    const partTreeObjIdList = data
+      ?.filter((treeItem: any) => treeItem.level === '1')
+      ?.map((item: any) => item.objId)
+    return await handleGetTreePropertyByObjIds(partTreeObjIdList)
+  }
+}
+
+const handleGetAiMatchDataFront = async () => {
+  const allProperties = await handleGetPartTreeData()
+  const { data } = unref(tree)
+  const cloneData = cloneDeep(data)
+  const result = []
+  cloneData.forEach((ruleItem: any) => {
+    const ruleItemObj = {
+      id: ruleItem.id,
+      ruleName: ruleItem.name,
+      children: []
+    }
+    ruleItem.rulesDetails.forEach((typeItem: any) => {
+      const typeItemObj = {
+        typeName: typeItem.name,
+        id: typeItem.id,
+        children: []
+      }
+      const targetProperties = allProperties.filter(
+        (propertyItem: any) => propertyItem['部件类型'] === typeItem.name
+      )
+      targetProperties.forEach((propertyItem: any) => {
+        typeItem.parameters.forEach((rulePropertyItem: any) => {
+          const propertyObj = {
+            elementName: `${propertyItem.family} / ${propertyItem.type}`,
+            propertyName: rulePropertyItem.name,
+            id: rulePropertyItem.id,
+            value1: rulePropertyItem.value1,
+            value2: rulePropertyItem.value2,
+            validRelation: rulePropertyItem.relation,
+            result: handleRuleCompare(propertyItem, rulePropertyItem) ? 1 : 0,
+            ObjId: propertyItem.objId
+          }
+          typeItemObj.children.push(propertyObj)
+        })
+      })
+
+      ruleItemObj.children.push(typeItemObj)
+    })
+    result.push(ruleItemObj)
+  })
+  console.log('result is ', result)
+  aiResult.value = result ?? []
+}
+
 onMounted(() => {
   handleGetRuleTree()
-  handleGetAiMatchData()
+  handleGetAiMatchDataFront()
+  //handleGetAiMatchData()
 })
 </script>
 

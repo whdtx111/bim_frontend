@@ -27,12 +27,12 @@
           </ElEmpty>
         </template>
 
-        <template v-else-if="validateResult.notPassPropertyNum === 0">
+        <template v-else-if="validateResult.notPassElementNum === 0">
           <ElEmpty>
             <template #description>
               <div class="description success">
                 <span>模型内</span>
-                <span class="num">{{ validateResult.passPropertyNum }}</span>
+                <span class="num">{{ validateResult.passElementNum }}</span>
                 <span>个构件符合校验规则</span>
               </div>
             </template>
@@ -47,7 +47,7 @@
             <div class="result-valid-summary-container">
               <span class="num-element">{{ validateResult.elementNum }}</span>
               <span>
-                {{ `个构件不符合校验（总计${validateResult.notPassPropertyNum}个）` }}
+                {{ `个构件不符合校验（总计${validateResult.notPassElementNum}个）` }}
               </span>
             </div>
           </div>
@@ -95,7 +95,7 @@
                           </div>
                         </template>
                       </ElTableColumn>
-                      <ElTableColumn prop="validRelation" label="校验关系" width="120">
+                      <ElTableColumn prop="validRelation" label="校验关系" width="180">
                         <template #default="{ row }">
                           <span>
                             {{
@@ -199,22 +199,32 @@ const validateResult = computed(() => {
     }
   }
 
-  const result: any =
+  const allElementMap: any =
     groupBy(findElementChildren.children ?? [], (item: any) => item.elementName) || {}
 
-  const elementNum = Object.keys(result)?.length
-  const notPassPropertyNum = findElementChildren.children.filter(
-    (item: any) => item.result?.toString() === '0'
-  )?.length
-  const passPropertyNum = findElementChildren.children.filter(
-    (item: any) => item.result?.toString() === '1'
-  )?.length
+  const notPassElementMap: any = {}
+  let elementNum = 0
+  let notPassElementNum = 0
+  let passElementNum = 0
+  for (const allElementMapItem in allElementMap) {
+    elementNum += 1
+    const notPass = allElementMap[allElementMapItem].some(
+      (item: any) => item.result?.toString() === '0'
+    )
+    if (notPass) {
+      //只要属性不合格得
+      notPassElementNum += 1
+      notPassElementMap[allElementMapItem] = allElementMap[allElementMapItem]
+    } else {
+      passElementNum += 1
+    }
+  }
 
   return {
-    result,
+    result: notPassElementMap,
     elementNum,
-    notPassPropertyNum,
-    passPropertyNum
+    notPassElementNum,
+    passElementNum
   }
 })
 

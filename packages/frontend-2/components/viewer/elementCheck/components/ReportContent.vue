@@ -215,7 +215,7 @@ defineExpose({
 
 <style scoped lang="scss">
 .pdf-content {
-  width: 100%;
+  width: 1000px;
   > .logo {
     display: flex;
     justify-content: flex-end;
