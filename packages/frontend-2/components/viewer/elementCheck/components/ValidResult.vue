@@ -272,10 +272,10 @@ const handleItemClick = (values: any) => {
 }
 
 const handleGetBindLabel = (dictLabel: string, row: any) => {
-  if (row.validateRule === 'IsDefined') {
+  if (row.validRelation === 'IsDefined') {
     return dictLabel
-  } else if (row.validateRule === 'Between') {
-    return dictLabel + row.value1 + row.value2
+  } else if (row.validRelation === 'Between') {
+    return dictLabel + row.value1 + '-' + row.value2
   } else {
     return dictLabel + row.value1
   }
