@@ -59,8 +59,8 @@
         </template>
       </div>
       <div v-if="!isEmpty(tree.data)" class="panel-footer">
-        <ElButton type="primary" @click="handleViewReport">预览报告</ElButton>
-        <ElButton type="primary" plain :loading="loading" @click="handleGenerateReport">
+        <ElButton type="primary" plain @click="handleViewReport">预览报告</ElButton>
+        <ElButton type="primary" :loading="loading" @click="handleGenerateReport">
           {{ loading ? '生成中...' : '生成报告' }}
         </ElButton>
       </div>
