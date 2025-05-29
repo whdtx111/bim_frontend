@@ -406,6 +406,8 @@ const setModelColoerList = (newVal: boolean) => {
       const result = hexToAlpha(arr[key])
       groups.push({ objectIds: [key], color: result.color, alpha: result.opacity })
     }
+    console.log('groups', groups)
+
     instance.selection.setUserObjectColors(groups)
   }
 }

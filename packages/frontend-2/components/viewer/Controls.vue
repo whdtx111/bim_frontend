@@ -289,6 +289,13 @@
         >
           <span class="icon iconfont icon-goujianxiaoyan h-5 w-5]"></span>
         </ViewerControlsButtonToggle>
+        <ViewerControlsButtonToggle
+          v-tippy="'模型导入'"
+          :active="tourStage.isShowModelExcelTable"
+          @click="openModelImportTable"
+        >
+          <span class="icon iconfont icon-a-Frame5 h-5 w-5]"></span>
+        </ViewerControlsButtonToggle>
       </div>
       <!-- 底部按钮组 -->
       <div :class="`absolute -translate-x-1/2 z-20`" :style="[styleBottom]">
@@ -636,6 +643,7 @@ type ActiveControl =
   | 'selectCollectiong'
   | 'cloud-code'
   | 'elementCheck'
+  | 'model-import'
 const openAddModel = ref(false)
 
 const activeControl = ref<ActiveControl>('models')
@@ -881,6 +889,14 @@ const submitAi = () => {
   } else if (searchMode.value === '统计') {
     aiStatisticsRef.value?.submitAi(AiKeyword.value)
   }
+}
+
+const openModelImportTable = () => {
+  for (const key in tourStage.value) {
+    tourStage.value[key] = false
+  }
+  tourStage.value.isShowModelExcelTable = true;
+  toggleActiveControl('none')
 }
 </script>
 

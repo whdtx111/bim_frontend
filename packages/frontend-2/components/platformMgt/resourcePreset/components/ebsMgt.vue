@@ -185,6 +185,7 @@ import {
   ElPopconfirm,
   ElTable,
   ElTableColumn,
+  UploadInstance,
   UploadUserFile
 } from 'element-plus'
 import { FetchService } from '~/lib/server/fetch/service'

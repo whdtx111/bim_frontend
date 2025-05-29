@@ -1,14 +1,14 @@
 <template>
   <div
-    v-show="tourState.isStructure"
     class="resizable top-[3.5rem]"
     :style="{
       width: categoryTreeWidth + 'px',
-      bottom: tourState.isShowTable
-        ? tableHeight + 0 + 'px'
-        : IsMobileDevice
-        ? '280px'
-        : '0px',
+      bottom:
+        tourState.isShowTable || tourState.isShowModelExcelTable
+          ? tableHeight + 0 + 'px'
+          : IsMobileDevice
+          ? '280px'
+          : '0px',
       top: IsMobileDevice ? '110px' : '56px'
     }"
   >

@@ -1,0 +1,729 @@
+<template>
+  <div
+    class="absolute bottom-0 left-0 right-0 z-20 px-2 bg-white min-h-[10rem]"
+    :style="{ height: tableHeight + 'px' }"
+  >
+    <div class="resizer" @mousedown="startResize"></div>
+    <div v-if="!isUploaded">
+      <ElUpload
+        class="upload-demo"
+        ref="uploadRef"
+        drag
+        :limit="1"
+        accept=".xls, .xlsx,"
+        v-model:file-list="fileList"
+        :before-upload="handleBeforeUpload"
+      >
+        <ElIcon class="el-icon--upload" size="64">
+          <UploadFilled style="font-size: 64px; color: #4080ff" />
+        </ElIcon>
+        <div class="el-upload__text title">
+          点击
+          <em style="font-size: 16px">上传</em>
+          或拖拽文件到此区域上传
+        </div>
+        <span class="tips">支持XLS、XLSX格式，仅可上传 1 个文件</span>
+      </ElUpload>
+    </div>
+    <div v-else>
+      <div class="h-6 flex p-2 bg-white" style="width: 100%">
+        <div
+          :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
+            showFilter ? 'text-primary' : ''
+          }`"
+          style="justify-content: flex-end"
+          @click="clickFilter"
+        >
+          <ElIcon>
+            <Filter />
+          </ElIcon>
+          <span class="text-xs">筛选</span>
+        </div>
+        <div
+          :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
+            showTint ? 'text-primary' : ''
+          }`"
+          @click="setModelColoer"
+        >
+          <ElIcon>
+            <BrushFilled />
+          </ElIcon>
+          <span class="text-xs">着色</span>
+        </div>
+        <div
+          class="flex justify-end mr-10 items-center cursor-pointer hover:text-primary"
+          style="margin-left: auto; justify-content: flex-end"
+        >
+          <span class="text-xs" @click="cleanTable">清空列表</span>
+        </div>
+      </div>
+      <ElAutoResizer
+        :style="{ height: tableHeight - 38 + 'px' }"
+        class="transition simple-scrollbar overflow-y-auto"
+      >
+        <template #default="{ height, width }">
+          <ElTableV2
+            :data="data"
+            :columns="tableColumns"
+            :height="height"
+            :width="width"
+            fixed
+            :header-height="28"
+            :cache="10"
+            row-key="id"
+          ></ElTableV2>
+        </template>
+      </ElAutoResizer>
+    </div>
+  </div>
+</template>
+<script lang="tsx" setup>
+import {
+  useInjectedViewer,
+  useInjectedViewerState
+} from '~~/lib/viewer/composables/setup'
+import ExcelJS from 'exceljs'
+import * as XLSX from 'xlsx'
+import {
+  ElCheckbox,
+  ElColorPicker,
+  ElPopover,
+  ElIcon,
+  ElForm,
+  ElFormItem,
+  ElRadioGroup,
+  ElRadio,
+  ElRow,
+  ElCol,
+  ElSelect,
+  ElOption,
+  ElInput,
+  ElCheckboxGroup,
+  ElButton
+} from 'element-plus'
+import { getRandomColor, hexToAlpha } from '~~/lib/viewer/helpers/comments'
+import { Filter } from '@element-plus/icons-vue'
+import { FetchService } from '~~/lib/server/fetch/service'
+import { useAppStore } from '~/lib/core/helpers/pinia'
+
+const appStore = useAppStore()
+
+const fetchService = new FetchService()
+
+const formRef = ref<FormInstance>()
+const { instance } = useInjectedViewer()
+const data = ref([])
+const TABLE_MAX_HEIGHT = 360
+const TABLE_MIN_HEIGHT = 160
+const isUploaded = ref(false)
+const startY = ref(0)
+const startHeight = ref(0)
+const tableData = ref<Array<any>>([])
+const fileList = ref([])
+const uploadRef = ref()
+const showTint = ref(false)
+const showFilter = ref(false)
+const parseColumns = ref<Array<any>>([])
+const visible = ref([]) as any
+const form = ref({}) as any
+const groupList = ref({}) as any
+const checkAll = ref({}) as any
+const isIndeterminate = ref({}) as any
+const commitId = ref('')
+
+const formItem = {
+  sortType: '',
+  keyword: '',
+  inputType: '1',
+  typeList: []
+}
+const tableColumns = computed(() => {
+  const v2Columns = parseColumns.value.map((item: any) => {
+    form.value[item] = JSON.parse(JSON.stringify(formItem))
+    groupList.value[item] = []
+    isIndeterminate.value[item] = false
+    checkAll.value[item] = false
+    return item === '构件编号'
+      ? {
+          key: item,
+          dataKey: item,
+          title: item,
+          width: calcWidth(item),
+          cellRenderer: ({ rowData }) => {
+            return (
+              <div onClick={() => onClickTag(rowData['构件编号'])}>
+                {rowData['构件编号']}
+              </div>
+            )
+          },
+          headerCellRenderer: () => {
+            return (
+              <div class="flex items-center">
+                <span class="mr-1">{item}</span>
+                {showFilter.value && (
+                  <ElPopover
+                    v-model:visible={visible.value[item]}
+                    placement="top"
+                    width={400}
+                    trigger="click"
+                  >
+                    {{
+                      reference: () => (
+                        <ElIcon class="cursor-pointer hover:text-primary">
+                          <Filter />
+                        </ElIcon>
+                      ),
+                      default: () => (
+                        <ElForm
+                          ref={formRef}
+                          model={form.value[item]}
+                          label-width="80px"
+                        >
+                          <ElFormItem label="排序：">
+                            <ElRadioGroup v-model={form.value[item].sortType}>
+                              <ElRadio label="1">升序</ElRadio>
+                              <ElRadio label="2">降序</ElRadio>
+                            </ElRadioGroup>
+                          </ElFormItem>
+                          <ElFormItem label="筛选器：">
+                            <ElRow>
+                              <ElCol span={6}>
+                                <ElSelect
+                                  v-model={form.value[item].inputType}
+                                  placeholder="请选择"
+                                  teleported={false}
+                                  onChange={() => setSelector(item)}
+                                >
+                                  <ElOption label="包含" value="1" />
+                                  <ElOption label="不包含" value="2" />
+                                  <ElOption label="等于" value="3" />
+                                  <ElOption label="不等于" value="4" />
+                                </ElSelect>
+                              </ElCol>
+                              <ElCol span={17} offset={1}>
+                                <ElInput
+                                  v-model={form.value[item].keyword}
+                                  onInput={() => setSelector(item)}
+                                />
+                              </ElCol>
+                            </ElRow>
+                          </ElFormItem>
+
+                          <ElFormItem>
+                            <div class="flex flex-col border border-inherit w-full p-2 max-h-40 transition simple-scrollbar overflow-y-auto">
+                              <ElCheckbox
+                                v-model={checkAll.value[item]}
+                                indeterminate={isIndeterminate.value[item]}
+                                label="全选"
+                                onChange={(val: any) => handleCheckAllChange(val, item)}
+                              >
+                                全选
+                              </ElCheckbox>
+                              <ElCheckboxGroup
+                                v-model={form.value[item].typeList}
+                                class="flex flex-col"
+                                onChange={(val: any) => changeChecked(val, item)}
+                              >
+                                {groupList.value[item].map((i: any, index: number) => (
+                                  <ElCheckbox key={index} label={i}>
+                                    {i}
+                                  </ElCheckbox>
+                                ))}
+                              </ElCheckboxGroup>
+                            </div>
+                          </ElFormItem>
+                          <ElFormItem>
+                            <ElButton
+                              type="primary"
+                              onClick={() => onSubmit(formRef, item)}
+                            >
+                              确定
+                            </ElButton>
+                            <ElButton onClick={() => reset(item)}>重置</ElButton>
+                            <ElButton onClick={() => (visible.value[item] = false)}>
+                              取消
+                            </ElButton>
+                          </ElFormItem>
+                        </ElForm>
+                      )
+                    }}
+                  </ElPopover>
+                )}
+              </div>
+            )
+          }
+        }
+      : {
+          key: item,
+          dataKey: item,
+          title: item,
+          width: calcWidth(item),
+          headerCellRenderer: () => {
+            return (
+              <div class="flex items-center">
+                <span class="mr-1">{item}</span>
+                {showFilter.value && (
+                  <ElPopover
+                    v-model:visible={visible.value[item]}
+                    placement="top"
+                    width={400}
+                    trigger="click"
+                  >
+                    {{
+                      reference: () => (
+                        <ElIcon class="cursor-pointer hover:text-primary">
+                          <Filter />
+                        </ElIcon>
+                      ),
+                      default: () => (
+                        <ElForm
+                          ref={formRef}
+                          model={form.value[item]}
+                          label-width="80px"
+                        >
+                          <ElFormItem label="排序：">
+                            <ElRadioGroup v-model={form.value[item].sortType}>
+                              <ElRadio label="1">升序</ElRadio>
+                              <ElRadio label="2">降序</ElRadio>
+                            </ElRadioGroup>
+                          </ElFormItem>
+                          <ElFormItem label="筛选器：">
+                            <ElRow>
+                              <ElCol span={6}>
+                                <ElSelect
+                                  v-model={form.value[item].inputType}
+                                  placeholder="请选择"
+                                  teleported={false}
+                                  onChange={() => setSelector(item)}
+                                >
+                                  <ElOption label="包含" value="1" />
+                                  <ElOption label="不包含" value="2" />
+                                  <ElOption label="等于" value="3" />
+                                  <ElOption label="不等于" value="4" />
+                                </ElSelect>
+                              </ElCol>
+                              <ElCol span={17} offset={1}>
+                                <ElInput
+                                  v-model={form.value[item].keyword}
+                                  onInput={() => setSelector(item)}
+                                />
+                              </ElCol>
+                            </ElRow>
+                          </ElFormItem>
+
+                          <ElFormItem>
+                            <div class="flex flex-col border border-inherit w-full p-2 max-h-40 transition simple-scrollbar overflow-y-auto">
+                              <ElCheckbox
+                                v-model={checkAll.value[item]}
+                                indeterminate={isIndeterminate.value[item]}
+                                label="全选"
+                                onChange={(val: any) => handleCheckAllChange(val, item)}
+                              >
+                                全选
+                              </ElCheckbox>
+                              <ElCheckboxGroup
+                                v-model={form.value[item].typeList}
+                                class="flex flex-col"
+                                onChange={(val: any) => changeChecked(val, item)}
+                              >
+                                {groupList.value[item].map((i: any, index: number) => (
+                                  <ElCheckbox key={index} label={i}>
+                                    {i}
+                                  </ElCheckbox>
+                                ))}
+                              </ElCheckboxGroup>
+                            </div>
+                          </ElFormItem>
+                          <ElFormItem>
+                            <ElButton
+                              type="primary"
+                              onClick={() => onSubmit(formRef, item)}
+                            >
+                              确定
+                            </ElButton>
+                            <ElButton onClick={() => reset(item)}>重置</ElButton>
+                            <ElButton onClick={() => (visible.value[item] = false)}>
+                              取消
+                            </ElButton>
+                          </ElFormItem>
+                        </ElForm>
+                      )
+                    }}
+                  </ElPopover>
+                )}
+              </div>
+            )
+          }
+        }
+  }) as any
+  if (showTint.value) {
+    v2Columns.unshift({
+      key: 'color',
+      title: '着色',
+      width: 60,
+      cellRenderer: ({ rowData }) => {
+        return (
+          <div>
+            <ElColorPicker
+              v-model={columnColor.value[rowData['id']]}
+              onChange={(value) => colorChange(value, rowData['id'])}
+            />
+          </div>
+        )
+      }
+    })
+  }
+  return v2Columns
+})
+
+const {
+  ui: { columnColor, tableHeight },
+  viewer: { instance: instanceState }
+} = useInjectedViewerState()
+
+const clickFilter = () => {
+  showFilter.value = !showFilter.value
+}
+
+watch(
+  () => data.value,
+  (newVal) => {
+    newVal.forEach((item: any) => {
+      columnColor.value[item.id] = getRandomColor()
+    })
+    // setModelColoerList(showTint.value)
+  },
+  { deep: true }
+)
+
+watch(
+  () => showTint.value,
+  (newVal) => {
+    setModelColoerList(newVal)
+  },
+  { deep: true }
+)
+
+// 打开着色时分配颜色
+const setModelColoerList = (newVal: boolean) => {
+  instance.selection.resetColor()
+  instance.selection.clearChangedColorObj()
+  if (newVal) {
+    // 打开时分配颜色
+    const arr = columnColor.value
+    const groups = []
+    for (const key in arr) {
+      const result = hexToAlpha(arr[key])
+      groups.push({ objectIds: [key], color: result.color, alpha: result.opacity })
+    }
+    console.log('groups', groups)
+
+    instance.selection.setUserObjectColors(groups)
+  }
+}
+
+// 面板着色按钮
+const setModelColoer = async () => {
+  showTint.value = !showTint.value
+  if (!showTint.value) {
+    instance.selection.resetColor()
+    instance.selection.clearChangedColorObj()
+  }
+}
+// 计算宽度
+const calcWidth = (str: any) => {
+  let flexWidth = 0
+  for (const char of str) {
+    if ((char >= 'A' && char <= 'Z') || (char >= 'a' && char <= 'z')) {
+      // 如果是英文字符，为字符分配8个单位宽度
+      flexWidth += 12
+    } else if (char >= '\u4e00' && char <= '\u9fa5') {
+      // 如果是中文字符，为字符分配20个单位宽度
+      flexWidth += 22
+    } else {
+      // 其他种类字符，为字符分配5个单位宽度
+      flexWidth += 5
+    }
+  }
+  if (flexWidth < 80) {
+    // 设置最小宽度
+    flexWidth = 80
+  }
+  if (flexWidth > 400) {
+    // 设置最大宽度
+    flexWidth = 400
+  }
+  return flexWidth + 20
+}
+const updateTableData = () => {
+  const params = JSON.stringify(tableData.value)
+  isUploaded.value = true
+}
+
+const cleanTable = () => {
+  tableData.value = []
+  isUploaded.value = false
+}
+
+// 手动勾选回调
+const changeChecked = (value: any, key: string) => {
+  // console.log(value, '勾选value')
+  const checkedCount = value.length
+  checkAll.value[key] = checkedCount === groupList.value[key].length
+  isIndeterminate.value[key] =
+    checkedCount > 0 && checkedCount < groupList.value[key].length
+}
+
+// 单个着色
+const colorChange = (value: string, id: string) => {
+  if (value) {
+    const objectIds = [id]
+    // 先保存着色
+    columnColor.value[id] = value
+    const groups = []
+    // 设置已保存的颜色
+    for (const key in columnColor.value) {
+      const result = hexToAlpha(columnColor.value[key])
+      groups.push({ objectIds: [key], color: result.color, alpha: result.opacity })
+    }
+    instance.selection.setUserObjectColors(groups)
+    // instance.selection.setUserObjectColors([{ objectIds, color: value }])
+    instanceState.zoom(objectIds)
+  }
+}
+
+// 筛选器全选回调
+const handleCheckAllChange = (val: any, key: string) => {
+  // console.log(val, '全选value')
+  form.value[key].typeList = val ? groupList.value[key] : []
+  isIndeterminate.value[key] = false
+}
+
+const handleBeforeUpload = async (file: any) => {
+  const excelData = await readExcelFile(file)
+  if (excelData[0].indexOf('构件编号') === -1) {
+    ElMessage({
+      message: '请选择正确的Excel文件',
+      type: 'warning'
+    })
+    return false
+  }
+  parseColumns.value = excelData[0]
+  const codes = excelData.slice(1, excelData.length).map((item) => item[0])
+  const objIds = await getObjIdsByTags(codes)
+
+  tableData.value = excelData.slice(1, excelData.length).map((item) => {
+    const res = {}
+
+    excelData[0].forEach((key, index) => {
+      res[key] = item[index]
+    })
+    res.id = objIds[item[0]]
+    return res
+  })
+  data.value = tableData.value
+  isUploaded.value = true
+  return false // 阻止 ElUpload 默认上传行为
+}
+
+const getObjIdsByTags = async (tags: Array<string>) => {
+  const { data: commitId } = await appStore.getResourceId(appStore.modelId)
+
+  const res = await fetchService.post('/bff/psql/ifc/objIdByTags', {
+    streamId: appStore.projectId,
+    commitId,
+    tags
+  })
+  return res.data
+}
+
+const onClickTag = async (tag: string) => {
+  const res = await getObjIdsByTags([tag])
+  if (res) {
+    const id = res[tag]
+    console.log(id)
+  }
+}
+
+const readExcelFile = async (file) => {
+  const excelData = await file.arrayBuffer()
+  const workbook = XLSX.read(excelData, { type: 'array' })
+  const sheetName = workbook.SheetNames[0]
+  const worksheet = workbook.Sheets[sheetName]
+  const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) // 二维数组
+  return jsonData
+}
+
+// 校验字符串是否存在且是否为空
+const isNonEmptyString = (str: string) => {
+  return str && str.trim().length > 0
+}
+// 选择类型 和输入框值改变时回调
+const setSelector = (dataKey: string) => {
+  const { keyword, inputType } = form.value[dataKey]
+  const isKeyword = isNonEmptyString(keyword)
+  if (!inputType || !isKeyword) {
+    groupList.value[dataKey] = []
+    return
+  }
+
+  let existsList = tableData.value
+  // 1. 包含  2. 不包含 3.等于 4. 不等于
+  if (isKeyword) {
+    const keywordString = keyword.trim()
+    switch (inputType) {
+      case '1':
+        existsList = existsList.slice().filter((item: any) => {
+          const str = item[dataKey]
+          return str ? str.includes(keywordString) : false
+        })
+        break
+      case '2':
+        existsList = existsList.slice().filter((item: any) => {
+          const str = item[dataKey]
+          return str ? !str.includes(keywordString) : true
+        })
+        break
+      case '3':
+        existsList = existsList.slice().filter((item: any) => {
+          const str = item[dataKey]
+          return str ? str === keywordString : false
+        })
+        break
+      case '4':
+        existsList = existsList.slice().filter((item: any) => {
+          const str = item[dataKey]
+          return str ? str !== keywordString : true
+        })
+        break
+    }
+    let arr = existsList.map((item: any) => {
+      return item[dataKey]
+    })
+    arr = arr.length > 0 ? [...arr, '空白'] : []
+    arr = arr.filter((item: any) => item)
+    groupList.value[dataKey] = Array.from(new Set(arr))
+  }
+}
+
+// 过滤弹窗提交
+const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
+  // if (!formEl) return
+  // 点击提交时 过滤
+  const formData = form.value
+  const { sortType, keyword, inputType, typeList } = formData[dataKey]
+  const isKeyword = isNonEmptyString(keyword)
+  if (!sortType && !isKeyword) {
+    ElMessage({
+      message: '请至少选择一种条件筛选',
+      type: 'warning'
+    })
+    return
+  }
+
+  if (isKeyword && typeList.length === 0) {
+    ElMessage({
+      message: '请勾选选择器结果',
+      type: 'warning'
+    })
+    return
+  }
+
+  let existsList = tableData.value
+  // 选择器筛选
+  for (const formDataKey in formData) {
+    const i = formData[formDataKey]
+    // 历史选择器条件筛选
+    if (isNonEmptyString(i.keyword) && i.inputType && i.typeList.length > 0) {
+      existsList = existsList.slice().filter((item: any) => {
+        const str = item[formDataKey]
+        if (i.typeList.includes('空白')) {
+          return str ? i.typeList.includes(str) : true
+        } else {
+          return str ? i.typeList.includes(str) : false
+        }
+      })
+    }
+  }
+
+  // 当没有选择排序方式时直接返回
+  if (!sortType) {
+    data.value = existsList
+    sortClose(dataKey)
+    return
+  }
+  // 升序/降序
+  if (sortType === '1') {
+    data.value = onSort(dataKey, existsList)
+  } else {
+    data.value = onSort(dataKey, existsList).reverse()
+  }
+  sortClose(dataKey)
+}
+// 公共排序
+const onSort = (dataKey: string, existsList: any) => {
+  return existsList
+    .slice()
+    .sort(function (a: { [x: string]: any }, b: { [x: string]: any }) {
+      const A = a[dataKey]
+      const B = b[dataKey]
+      /// 检查是否为空值
+      if (A === '' || B === '') {
+        return A === '' ? 1 : -1
+      }
+
+      // 检查是否为 undefined
+      if (A === undefined || B === undefined) {
+        return A === undefined ? 1 : -1
+      }
+
+      // 检查是否为 null
+      if (A === null || B === null) {
+        return AbortController === null ? 1 : -1
+      }
+
+      // 检查是否为数字
+      const aIsNumeric = !isNaN(parseFloat(A)) && isFinite(A)
+      const bIsNumeric = !isNaN(parseFloat(B)) && isFinite(B)
+      if (aIsNumeric && bIsNumeric) {
+        return parseFloat(A) - parseFloat(B)
+      }
+
+      // 默认情况下，按照字典顺序排序
+      return A.localeCompare(B)
+    })
+}
+
+// 关闭搜索弹窗
+const sortClose = (dataKey: string) => {
+  visible.value[dataKey] = false
+}
+const doResize = (event: MouseEvent) => {
+  window ? window.getSelection()?.removeAllRanges() : document.selection?.empty()
+  const heigh = startHeight.value - event.pageY + startY.value
+
+  if (heigh < TABLE_MIN_HEIGHT) {
+    tableHeight.value = TABLE_MIN_HEIGHT
+  } else if (heigh > TABLE_MAX_HEIGHT) {
+    tableHeight.value = TABLE_MAX_HEIGHT
+  } else {
+    tableHeight.value = heigh
+  }
+}
+const stopResize = () => {
+  document.documentElement.removeEventListener('mousemove', doResize)
+  document.documentElement.removeEventListener('mouseup', stopResize)
+}
+
+const startResize = (event: MouseEvent) => {
+  startY.value = event.pageY
+  startHeight.value = tableHeight.value
+  document.documentElement.addEventListener('mousemove', doResize)
+  document.documentElement.addEventListener('mouseup', stopResize)
+}
+
+onMounted(async () => {
+  const { data: commitId } = await appStore.getResourceId(appStore.modelId)
+  commitId.value = commitId
+})
+</script>

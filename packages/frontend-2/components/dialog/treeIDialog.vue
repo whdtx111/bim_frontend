@@ -201,6 +201,7 @@ const confirm = () => {
   })
   tableData.filterHeader = filterHeader
   tourStage.value.isShowTable = true
+  tourStage.value.isShowModelExcelTable = false
   closeDialog()
 }
 

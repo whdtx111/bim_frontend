@@ -66,7 +66,8 @@
           enter-from-class="opacity-0"
           enter-active-class="transition duration-500"
         >
-          <DacpTable />
+          <DacpTable v-if="tourState.isShowTable" />
+          <DacpModelExcelTable v-else-if="tourState.isShowModelExcelTable" />
         </Transition>
       </ClientOnly>
     </div>
