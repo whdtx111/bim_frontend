@@ -130,6 +130,17 @@ const groupList = ref({}) as any
 const checkAll = ref({}) as any
 const isIndeterminate = ref({}) as any
 const commitId = ref('')
+const predefineColors = [
+  '#ff4d4f',
+  '#ffa940',
+  '#bae637',
+  '#4096ff',
+  '#f759ab',
+  '#36cfc9',
+  '#b37feb',
+  '#ad8b00',
+  '#6B7785'
+]
 
 const formItem = {
   sortType: '',
@@ -365,6 +376,7 @@ const tableColumns = computed(() => {
         return (
           <div>
             <ElColorPicker
+              predefine={predefineColors}
               v-model={columnColor.value[rowData['id']]}
               onChange={(value) => colorChange(value, rowData['id'])}
             />

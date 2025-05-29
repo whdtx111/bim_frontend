@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "44441097",
+      "name": "model-excel-import",
+      "font_class": "a-Frame5",
+      "unicode": "e628",
+      "unicode_decimal": 58920
+    },
+    {
       "icon_id": "44311501",
       "name": "构件校验",
       "font_class": "goujianxiaoyan",
