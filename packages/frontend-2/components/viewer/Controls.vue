@@ -879,7 +879,10 @@ const styleBottom = computed(() => {
       tourStage.value.isShowDWG || props.preview
         ? String((100 - vjWidth.value) / 2) + 'vw'
         : '50vw',
-    bottom: tourStage.value.isShowTable ? tableHeight.value + 10 + 'px' : '60px'
+    bottom:
+      tourStage.value.isShowTable || tourStage.value.isShowModelExcelTable
+        ? tableHeight.value + 10 + 'px'
+        : '60px'
   }
 })
 
