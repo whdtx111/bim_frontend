@@ -77,6 +77,7 @@
           :cache="10"
           row-key="id"
           class="bg-white"
+          :row-event-handlers="{ onDblclick: dblclick }"
           @select="handleSelectionChange"
           @select-all="handleSelectionChange"
           @row-dblclick="dblclick"
@@ -414,7 +415,8 @@ const setModelColoerList = (newVal: boolean) => {
 
 // 每一行 双击事件
 const dblclick = (rew: any, column: any) => {
-  const { id } = rew
+  const row = rew.rowData
+  const { id } = row
   if (!id) return
   instanceState.zoom([id])
   setSelectionFromObjectIds([id])

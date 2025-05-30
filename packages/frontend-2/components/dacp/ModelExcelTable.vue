@@ -4,7 +4,8 @@
     :style="{ height: tableHeight + 'px' }"
   >
     <div class="resizer" @mousedown="startResize"></div>
-    <div v-if="!isUploaded">
+    <div v-if="!isUploaded" class="upload">
+      <div class="title">导入数据表</div>
       <ElUpload
         class="upload-demo"
         ref="uploadRef"
@@ -25,37 +26,27 @@
         <span class="tips">支持XLS、XLSX格式，仅可上传 1 个文件</span>
       </ElUpload>
     </div>
-    <div v-else>
-      <div class="h-6 flex p-2 bg-white" style="width: 100%">
-        <div
-          :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
-            showFilter ? 'text-primary' : ''
-          }`"
-          style="justify-content: flex-end"
-          @click="clickFilter"
-        >
-          <ElIcon>
-            <Filter />
-          </ElIcon>
-          <span class="text-xs">筛选</span>
+    <div v-else class="table-content">
+      <div
+        class="h-6 flex p-2 bg-white justify-between title-content"
+        style="width: 100%"
+      >
+        <div class="file-title">
+          <span class="file-name">{{ fileName }}</span>
+          <ElDivider direction="vertical" />
+          <el-button link @click="clickFilter">
+            <el-icon class="el-icon--right"><Filter /></el-icon>
+            筛选
+          </el-button>
+          <el-button link @click="setModelColoer">
+            <el-icon class="el-icon--right"><BrushFilled /></el-icon>
+            着色
+          </el-button>
         </div>
-        <div
-          :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
-            showTint ? 'text-primary' : ''
-          }`"
-          @click="setModelColoer"
-        >
-          <ElIcon>
-            <BrushFilled />
-          </ElIcon>
-          <span class="text-xs">着色</span>
-        </div>
-        <div
-          class="flex justify-end mr-10 items-center cursor-pointer hover:text-primary"
-          style="margin-left: auto; justify-content: flex-end"
-        >
-          <span class="text-xs" @click="cleanTable">清空列表</span>
-        </div>
+        <el-button link type="danger" @click="cleanTable">
+          <el-icon class="el-icon--right"><Delete /></el-icon>
+          清空列表
+        </el-button>
       </div>
       <ElAutoResizer
         :style="{ height: tableHeight - 38 + 'px' }"
@@ -105,11 +96,13 @@ import { getRandomColor, hexToAlpha } from '~~/lib/viewer/helpers/comments'
 import { Filter } from '@element-plus/icons-vue'
 import { FetchService } from '~~/lib/server/fetch/service'
 import { useAppStore } from '~/lib/core/helpers/pinia'
+import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 
 const appStore = useAppStore()
+const { setSelectionFromObjectIds } = useSelectionUtilities()
 
 const fetchService = new FetchService()
-
+const fileName = ref<String>('')
 const formRef = ref<FormInstance>()
 const { instance } = useInjectedViewer()
 const data = ref([])
@@ -162,7 +155,7 @@ const tableColumns = computed(() => {
           width: calcWidth(item),
           cellRenderer: ({ rowData }) => {
             return (
-              <div onClick={() => onClickTag(rowData['构件编号'])}>
+              <div style={{ cursor: 'pointer' }} onClick={() => onClickTag(rowData.id)}>
                 {rowData['构件编号']}
               </div>
             )
@@ -397,11 +390,47 @@ const clickFilter = () => {
   showFilter.value = !showFilter.value
 }
 
+const getModelExcelData = async () => {
+  const res = await fetchService.get('', {
+    commitId: commitId.value
+  })
+  if (res) {
+    const data = JSON.parse(res.data) as Array<any>
+    const columns = data[0]
+    const rows = data.slice(1)
+    const excelData = rows.map((row: any) => {
+      const obj: any = {}
+      columns.forEach((column: any, index: number) => {
+        obj[column] = row[index]
+      })
+      if (row.length > columns.length) {
+        columnColor.value[row['id']] = row[row.length - 1]
+      }
+      return obj
+    })
+  }
+}
+
+const updateModelExcelData = async () => {
+  const codes = parseColumns.value
+  const stringifyData = tableData.value
+    .filter((item) => item.id)
+    .map((item: any) => {
+      const rowData: any = []
+      codes.forEach((code: string, index: number) => {
+        rowData[index] = item[code]
+      })
+      rowData.push(item.id)
+      rowData.push(columnColor.value[item.id])
+      return rowData
+    })
+}
+
 watch(
   () => data.value,
   (newVal) => {
     newVal.forEach((item: any) => {
-      columnColor.value[item.id] = getRandomColor()
+      columnColor.value[item.id] = '#6B7785'
     })
     // setModelColoerList(showTint.value)
   },
@@ -428,7 +457,6 @@ const setModelColoerList = (newVal: boolean) => {
       const result = hexToAlpha(arr[key])
       groups.push({ objectIds: [key], color: result.color, alpha: result.opacity })
     }
-    console.log('groups', groups)
 
     instance.selection.setUserObjectColors(groups)
   }
@@ -467,10 +495,6 @@ const calcWidth = (str: any) => {
   }
   return flexWidth + 20
 }
-const updateTableData = () => {
-  const params = JSON.stringify(tableData.value)
-  isUploaded.value = true
-}
 
 const cleanTable = () => {
   tableData.value = []
@@ -479,7 +503,6 @@ const cleanTable = () => {
 
 // 手动勾选回调
 const changeChecked = (value: any, key: string) => {
-  // console.log(value, '勾选value')
   const checkedCount = value.length
   checkAll.value[key] = checkedCount === groupList.value[key].length
   isIndeterminate.value[key] =
@@ -506,12 +529,13 @@ const colorChange = (value: string, id: string) => {
 
 // 筛选器全选回调
 const handleCheckAllChange = (val: any, key: string) => {
-  // console.log(val, '全选value')
   form.value[key].typeList = val ? groupList.value[key] : []
   isIndeterminate.value[key] = false
 }
 
 const handleBeforeUpload = async (file: any) => {
+  console.log(file)
+
   const excelData = await readExcelFile(file)
   if (excelData[0].indexOf('构件编号') === -1) {
     ElMessage({
@@ -530,10 +554,14 @@ const handleBeforeUpload = async (file: any) => {
     excelData[0].forEach((key, index) => {
       res[key] = item[index]
     })
-    res.id = objIds[item[0]]
+    const itemObjId = objIds[item[0]] ? objIds[item[0]][0] : ''
+
+    res.id = itemObjId
     return res
   })
   data.value = tableData.value
+  fileName.value = file.name
+  // 初始化筛选器
   isUploaded.value = true
   return false // 阻止 ElUpload 默认上传行为
 }
@@ -549,11 +577,10 @@ const getObjIdsByTags = async (tags: Array<string>) => {
   return res.data
 }
 
-const onClickTag = async (tag: string) => {
-  const res = await getObjIdsByTags([tag])
-  if (res) {
-    const id = res[tag]
-    console.log(id)
+const onClickTag = async (id?: string) => {
+  if (id) {
+    setSelectionFromObjectIds([id])
+    instance.zoom([id])
   }
 }
 
@@ -734,8 +761,52 @@ const startResize = (event: MouseEvent) => {
   document.documentElement.addEventListener('mouseup', stopResize)
 }
 
-onMounted(async () => {
-  const { data: commitId } = await appStore.getResourceId(appStore.modelId)
-  commitId.value = commitId
-})
+onMounted(async () => {})
 </script>
+<style lang="scss" scoped>
+.upload {
+  padding: 20px;
+
+  .title {
+    color: var(---2, #101828);
+    font-family: 'Source Han Sans CN';
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 24px; /* 150% */
+    margin-bottom: 20px;
+  }
+
+  .upload-demo {
+    height: calc(100% - 64px);
+  }
+}
+
+:deep .el-upload-dragger {
+  padding: 10px;
+}
+
+.table-content {
+  .title-content {
+    margin: 11px 0;
+  }
+  .file-title {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    line-height: 32px;
+
+    .icon {
+    }
+
+    .file-name {
+      color: var(---2, #101828);
+      font-family: 'Source Han Sans CN';
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 700;
+      line-height: 24px; /* 150% */
+    }
+  }
+}
+</style>

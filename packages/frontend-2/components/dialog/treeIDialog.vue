@@ -199,10 +199,13 @@ const confirm = () => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return headerVOList.find((head: any) => head.value === item || head.prop === item)
   })
-  tableData.filterHeader = filterHeader
   tourStage.value.isShowTable = true
   tourStage.value.isShowModelExcelTable = false
-  closeDialog()
+  nextTick(() => {
+    tableData.filterHeader = filterHeader
+
+    closeDialog()
+  })
 }
 
 watch(category, (val) => {

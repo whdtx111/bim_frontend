@@ -892,11 +892,14 @@ const submitAi = () => {
 }
 
 const openModelImportTable = () => {
-  for (const key in tourStage.value) {
-    tourStage.value[key] = false
+  if (tourStage.value.isShowModelExcelTable) {
+    for (const key in tourStage.value) {
+      tourStage.value[key] = false
+    }
+  } else {
+    tourStage.value.isShowModelExcelTable = true
+    toggleActiveControl('none')
   }
-  tourStage.value.isShowModelExcelTable = true;
-  toggleActiveControl('none')
 }
 </script>
 
