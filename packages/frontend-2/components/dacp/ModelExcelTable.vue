@@ -440,19 +440,27 @@ const updateModelExcelData = async () => {
   }
   const res = await fetchService.post('/bff/psql/ifc/ifcexcel', data)
   excelDataId.value = res.data.id
-  console.log(res.data)
 }
 
-watch(
-  () => data.value,
-  (newVal) => {
-    newVal.forEach((item: any) => {
-      columnColor.value[item.id] = '#6B7785'
-    })
-    // setModelColoerList(showTint.value)
-  },
-  { deep: true }
-)
+// watch(
+//   () => data.value,
+//   (newVal, oldVal) => {
+//     if (newVal.length > 0 && oldVal.length === 0) {
+//       // getModelExcelData()
+//       newVal.forEach((item: any) => {
+//         columnColor.value[item.id] = '#6B7785'
+//       })
+//     }
+//     // setModelColoerList(showTint.value)
+//   },
+//   { deep: true }
+// )
+
+const setDefaultColor = () => {
+  tableData.value.forEach((item: any) => {
+    columnColor.value[item.id] = '#6B7785'
+  })
+}
 
 watch(
   () => showTint.value,
@@ -581,8 +589,9 @@ const handleBeforeUpload = async (file: any) => {
       res[key] = item[index]
     })
     const itemObjId = objIds[item[0]] ? objIds[item[0]][0] : ''
-
+    columnColor.value[itemObjId] = '#6B7785'
     res.id = itemObjId
+    // setDefaultColor()
     return res
   })
   data.value = tableData.value
