@@ -32,13 +32,16 @@
         style="width: 100%"
       >
         <div class="file-title">
+          <svg class="icon svg-icon" aria-hidden="true" style="font-size: 32px">
+            <use xlink:href="#icon-file-xls"></use>
+          </svg>
           <span class="file-name">{{ fileName }}</span>
           <ElDivider direction="vertical" />
-          <el-button link @click="clickFilter">
+          <el-button link @click="clickFilter" :type="showFilter ? 'primary' : ''">
             <el-icon class="el-icon--right"><Filter /></el-icon>
             筛选
           </el-button>
-          <el-button link @click="setModelColoer">
+          <el-button link @click="setModelColoer" :type="showTint ? 'primary' : ''">
             <el-icon class="el-icon--right"><BrushFilled /></el-icon>
             着色
           </el-button>
@@ -56,10 +59,11 @@
           <ElTableV2
             :data="data"
             :columns="tableColumns"
-            :height="height"
+            :height="height - 20"
             :width="width"
             fixed
-            :header-height="28"
+            :header-height="36"
+            :row-height="36"
             :cache="10"
             row-key="id"
           ></ElTableV2>
@@ -125,9 +129,9 @@ const isIndeterminate = ref({}) as any
 const commitId = ref('')
 const excelDataId = ref('')
 const predefineColors = [
+  '#499A21',
   '#ff4d4f',
   '#ffa940',
-  '#bae637',
   '#4096ff',
   '#f759ab',
   '#36cfc9',
@@ -802,6 +806,19 @@ onMounted(() => {
 })
 </script>
 <style lang="scss" scoped>
+.resizer {
+  width: 100%;
+  /* Width of the resizer */
+  height: 7px;
+  position: relative;
+  /* background-color: darkgray; */
+  cursor: row-resize;
+  /* Cursor changes to indicate resizing */
+  order: 1;
+  /* Place the resizer on the left side */
+  z-index: 999;
+  position: relative;
+}
 .upload {
   padding: 20px;
 

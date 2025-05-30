@@ -282,19 +282,19 @@
           <span class="icon iconfont icon-goujianfuma h-5 w-5]"></span>
         </ViewerControlsButtonToggle>
         <ViewerControlsButtonToggle
+          v-tippy="'导入表格'"
+          :active="tourStage.isShowModelExcelTable"
+          @click="openModelImportTable"
+        >
+          <span class="icon iconfont icon-a-Frame5 h-5 w-5]"></span>
+        </ViewerControlsButtonToggle>
+        <ViewerControlsButtonToggle
           v-if="!IsMobileDevice && !preview"
           v-tippy="'构件校验'"
           :active="activeControl === 'elementCheck'"
           @click="toggleActiveControl('elementCheck')"
         >
           <span class="icon iconfont icon-goujianxiaoyan h-5 w-5]"></span>
-        </ViewerControlsButtonToggle>
-        <ViewerControlsButtonToggle
-          v-tippy="'模型导入'"
-          :active="tourStage.isShowModelExcelTable"
-          @click="openModelImportTable"
-        >
-          <span class="icon iconfont icon-a-Frame5 h-5 w-5]"></span>
         </ViewerControlsButtonToggle>
       </div>
       <!-- 底部按钮组 -->
