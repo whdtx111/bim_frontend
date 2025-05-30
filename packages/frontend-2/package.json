@@ -102,8 +102,8 @@
     "vue3-colorpicker": "^2.3",
     "vue3-histogram-slider": "^0.4.16",
     "vuedraggable": "^4.0.1",
-    "vxe-pc-ui": "^4.5.29",
-    "vxe-table": "^4.13.3",
+    "vxe-pc-ui": "^4.6.12",
+    "vxe-table": "next",
     "ws": "^8.9.0",
     "xe-utils": "^3.7.4",
     "xlsx": "^0.18.5"

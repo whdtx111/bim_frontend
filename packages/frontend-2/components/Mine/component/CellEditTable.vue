@@ -1,6 +1,6 @@
 <template>
   <ElAutoResizer>
-    <template #default={width,height}>
+    <template #default="{ width, height }">
       <ClientOnly>
         <VxeTable
           ref="xTableRef"
@@ -10,11 +10,10 @@
           show-overflow
           show-header-overflow
           auto-resize
-          border="none"
+          border
           stripe
           :data="data"
           :height="height || '100%'"
-          :min-height = "40"
           :width="width"
           :cell-class-name="handleCellClassName"
           :header-cell-config="table.headerCellConfig"
@@ -24,7 +23,7 @@
           :virtual-y-config="table.virtualYConfig"
           :virtual-x-config="table.virtualXConfig"
           :keyboard-config="table.keyboardConfig"
-          :scrollbar-config = "table.scrollbarConfig"
+          :scrollbar-config="table.scrollbarConfig"
           @cell-click="handleCellClick"
         >
           <VxeColumn
@@ -46,7 +45,7 @@
               >
                 <template #reference>
                   <ElIcon class="cursor-pointer hover:text-primary px-1 !text-2xl">
-                    <Filter/>
+                    <Filter />
                   </ElIcon>
                 </template>
                 <ElForm ref="formRef" :model="form[item.prop]" label-width="80px">
@@ -65,10 +64,10 @@
                           :teleported="false"
                           @change="setSelector(item.prop)"
                         >
-                          <ElOption label="包含" value="1"/>
-                          <ElOption label="不包含" value="2"/>
-                          <ElOption label="等于" value="3"/>
-                          <ElOption label="不等于" value="4"/>
+                          <ElOption label="包含" value="1" />
+                          <ElOption label="不包含" value="2" />
+                          <ElOption label="等于" value="3" />
+                          <ElOption label="不等于" value="4" />
                         </ElSelect>
                       </ElCol>
                       <ElCol :span="14" class="pl-3">
@@ -153,18 +152,16 @@
                 :class="{ 'edit-trigger': handleEditTrigger(scope, item) }"
                 @click="handleInput(scope)"
               >
-
-              <span v-if="scope.row[item.prop]" class="pl-2">
-                <!--增加标准构件标识-->
-                <span v-if="item.prop === 'elementId' && scope.row.smartLinkFamilyId">
-                  <i class="iconfont icon-moxingchakan pr-1"></i>
+                <span v-if="scope.row[item.prop]" class="pl-2">
+                  <!--增加标准构件标识-->
+                  <span v-if="item.prop === 'elementId' && scope.row.smartLinkFamilyId">
+                    <i class="iconfont icon-moxingchakan pr-1"></i>
+                  </span>
+                  <span>{{ scope.row[item.prop] }}</span>
                 </span>
-                <span>{{ scope.row[item.prop] }}</span>
-              </span>
                 <!--          <span v-else class="placeholder">请输入</span>-->
               </div>
             </template>
-
           </VxeColumn>
           <template #empty>
             <slot name="empty"></slot>
@@ -176,20 +173,20 @@
 </template>
 
 <script lang="ts" setup>
-import type {FormInstance, TableInstance} from 'element-plus'
-import {onSort} from '~~/lib/common/helpers/utils'
-import {cloneDeep, isEmpty} from 'lodash-es'
-import {useAppStore} from '~~/lib/core/helpers/pinia'
-import {FetchService} from '~/lib/server/fetch/service'
-import {useActiveUser} from '~/lib/auth/composables/activeUser'
-import {emit} from '~/lib/common/helpers/emitter'
+import type { FormInstance, TableInstance } from 'element-plus'
+import { onSort } from '~~/lib/common/helpers/utils'
+import { cloneDeep, isEmpty } from 'lodash-es'
+import { useAppStore } from '~~/lib/core/helpers/pinia'
+import { FetchService } from '~/lib/server/fetch/service'
+import { useActiveUser } from '~/lib/auth/composables/activeUser'
+import { emit } from '~/lib/common/helpers/emitter'
 
 interface Position {
   row: number
   column: number
 }
 
-const {activeUser} = useActiveUser()
+const { activeUser } = useActiveUser()
 const appStore = useAppStore()
 const fetchService = new FetchService()
 
@@ -218,19 +215,19 @@ const props: any = defineProps({
   },
   showButtonClass: {
     type: Boolean,
-    default : false
-  },
+    default: false
+  }
 })
 
 const xTableRef = ref()
 const table = ref({
   cellConfig: {
     height: '40px',
-    padding: true,
+    padding: true
   },
   headerCellConfig: {
-    height: '40px',
-    padding: false,
+    height: '38px',
+    padding: false
   },
   tooltipConfig: {},
   columnConfig: {
@@ -239,11 +236,11 @@ const table = ref({
     isCurrent: false,
     minWidth: '120'
   },
-  virtualYConfig: {enabled: true, gt: 0},
-  virtualXConfig: {enabled: true},
+  virtualYConfig: { enabled: true, gt: 0 },
+  virtualXConfig: { enabled: true },
   editConfig: {
     trigger: 'click',
-    mode: 'cell',
+    mode: 'cell'
     /*beforeEditMethod ({ columnIndex }) {
       if (columnIndex === 1) {
         return false
@@ -265,9 +262,7 @@ const table = ref({
     isFNR: true, // 是否开启查找与替换
     isMerge: true // 是否开启单元格合并功能
   },
-  scrollbarConfig : {
-
-  }
+  scrollbarConfig: {}
 })
 
 const modelTable = useModelTableData().value
@@ -315,15 +310,18 @@ watch(
       forceRefreshWidth()
     })
   },
-  {deep: true}
+  { deep: true }
 )
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-watch(() => props.showColumnFilter, () => {
-  nextTick(() => {
-    forceRefreshWidth()
-  })
-})
+watch(
+  () => props.showColumnFilter,
+  () => {
+    nextTick(() => {
+      forceRefreshWidth()
+    })
+  }
+)
 
 const forceRefreshWidth = () => {
   xTableRef.value?.refreshColumn()
@@ -336,7 +334,7 @@ const handleInput = (scope: {
   row: any
   column: any
 }) => {
-  const {rowIndex, columnIndex, row, column} = scope
+  const { rowIndex, columnIndex, row, column } = scope
   emits('update:activeRow', rowIndex)
   emits('update:activeColumn', columnIndex)
   beforeCellValue = row[column.property]
@@ -358,14 +356,14 @@ const handleCellClassName = (data: {
   rowIndex: number
   columnIndex: number
 }) => {
-  const {tableCellIsTemp} = modelTable
-  const {rowIndex, column} = data
+  const { tableCellIsTemp } = modelTable
+  const { rowIndex, column } = data
   return tableCellIsTemp[rowIndex]?.[column.property] ? 'cell-temp' : ''
 }
 
 const handleEditTrigger = (scope: any, item: any) => {
-  const {rowIndex} = scope
-  const {disabledEditColumnProps, tableCellEditable} = modelTable
+  const { rowIndex } = scope
+  const { disabledEditColumnProps, tableCellEditable } = modelTable
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   if (disabledEditColumnProps.includes(item.prop)) {
     return false
@@ -378,8 +376,8 @@ const handleEditTrigger = (scope: any, item: any) => {
 }
 
 const handleIsCanEdit = (scope: any, item: any) => {
-  const {rowIndex, columnIndex} = scope
-  const {disabledEditColumnProps, tableCellEditable} = modelTable
+  const { rowIndex, columnIndex } = scope
+  const { disabledEditColumnProps, tableCellEditable } = modelTable
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   if (disabledEditColumnProps.includes(item.prop)) {
     return false
@@ -394,7 +392,7 @@ const handleIsCanEdit = (scope: any, item: any) => {
 }
 
 const handleIsInputNumber = (scope: any, item: any) => {
-  const {columns} = props
+  const { columns } = props
   return (
     columns.find((columnsItem: any) => columnsItem.prop === item.prop)?.dataType ===
     'Number'
@@ -402,7 +400,7 @@ const handleIsInputNumber = (scope: any, item: any) => {
 }
 
 const handleEditHide = (scope: any) => {
-  const {row, column, rowIndex} = scope
+  const { row, column, rowIndex } = scope
   if (beforeCellValue !== row[column.property]) {
     handleSaveCell(row, rowIndex)
   }
@@ -413,9 +411,9 @@ const handleEditHide = (scope: any) => {
 }
 
 const handleSaveCell = async (row: any, rowIndex: number) => {
-  const {elementId, type, category, objId} = row
+  const { elementId, type, category, objId } = row
   const detail: any = []
-  const {filterHeader, header, tableCellEditable} = modelTable
+  const { filterHeader, header, tableCellEditable } = modelTable
   filterHeader.forEach((column: any) => {
     if (header[column.prop] && tableCellEditable[rowIndex][column.prop]) {
       detail.push({
@@ -424,7 +422,7 @@ const handleSaveCell = async (row: any, rowIndex: number) => {
       })
     }
   })
-  const {data: commitId} = await appStore.getResourceId()
+  const { data: commitId } = await appStore.getResourceId()
   const modifyUser = unref(activeUser).name
   const params = [
     {
@@ -441,7 +439,7 @@ const handleSaveCell = async (row: any, rowIndex: number) => {
       objId
     }
   ]
-  const {success} = await fetchService.post(
+  const { success } = await fetchService.post(
     '/bff/psql/template/uploadRevitAll',
     params
   )
@@ -470,7 +468,7 @@ const isNonEmptyString = (str: string | []) => {
 
 // 选择类型 和输入框值改变时回调
 const setSelector = (dataKey: string) => {
-  const {keyword, inputType} = form.value[dataKey]
+  const { keyword, inputType } = form.value[dataKey]
   const isKeyword = isNonEmptyString(keyword)
   if (!inputType || !isKeyword) {
     groupList.value[dataKey] = []
@@ -522,7 +520,7 @@ const onSubmit = async (formEl: FormInstance | undefined, dataKey: string) => {
   // 点击提交时 过滤
   console.log('dataKey:', dataKey, 'formData:', form.value)
   const formData = form.value
-  const {sortType, keyword, inputType, typeList} = formData[dataKey]
+  const { sortType, keyword, inputType, typeList } = formData[dataKey]
   const isKeyword = isNonEmptyString(keyword)
   if (!sortType && !isKeyword) {
     ElMessage({
@@ -601,7 +599,7 @@ const handleInitColumnFilter = () => {
   })
 }
 
-const handleCellClick = ({row, column}: any) => {
+const handleCellClick = ({ row, column }: any) => {
   emits('row-click', row, column)
 }
 
@@ -613,7 +611,6 @@ onMounted(() => {
 
 <style scoped lang="scss">
 :deep .vxe-scrollbar {
-
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -635,21 +632,21 @@ onMounted(() => {
     background-color: rgba(144, 147, 153, 0.5);
   }
 
-  .vxe-table--scroll-x-handle{
+  .vxe-table--scroll-x-handle {
     display: none;
   }
 
-  .vxe-table--scroll-y-handle{
+  .vxe-table--scroll-y-handle {
     display: none;
   }
 
   &:hover {
-    .vxe-table--scroll-x-handle{
+    .vxe-table--scroll-x-handle {
       display: initial;
       transition: all 0.3s;
     }
 
-    .vxe-table--scroll-y-handle{
+    .vxe-table--scroll-y-handle {
       display: initial;
       transition: all 0.3s;
     }
