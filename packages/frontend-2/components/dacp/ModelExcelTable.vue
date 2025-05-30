@@ -45,6 +45,16 @@
             <el-icon class="el-icon--right"><BrushFilled /></el-icon>
             着色
           </el-button>
+          <el-input
+            v-model="keyword"
+            style="width: 180px; margin-left: 12px"
+            placeholder="输入构件编号过滤"
+            class="input-with-select"
+          >
+            <!-- <template #append>
+              <el-button :icon="Search" />
+            </template> -->
+          </el-input>
         </div>
         <el-button link type="danger" @click="cleanTable">
           <el-icon class="el-icon--right"><Delete /></el-icon>
@@ -57,7 +67,7 @@
       >
         <template #default="{ height, width }">
           <ElTableV2
-            :data="data"
+            :data="shownData"
             :columns="tableColumns"
             :height="height - 20"
             :width="width"
@@ -97,14 +107,14 @@ import {
   ElButton
 } from 'element-plus'
 import { getRandomColor, hexToAlpha } from '~~/lib/viewer/helpers/comments'
-import { Filter } from '@element-plus/icons-vue'
+import { Filter, Search } from '@element-plus/icons-vue'
 import { FetchService } from '~~/lib/server/fetch/service'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 
 const appStore = useAppStore()
 const { setSelectionFromObjectIds } = useSelectionUtilities()
-
+const keyword = ref('')
 const fetchService = new FetchService()
 const fileName = ref<String>('')
 const formRef = ref<FormInstance>()
@@ -139,6 +149,12 @@ const predefineColors = [
   '#ad8b00',
   '#6B7785'
 ]
+
+const shownData = computed(() => {
+  return data.value.filter((item: any) => {
+    return item['构件编号'].toLowerCase().includes(keyword.value.toLowerCase())
+  })
+})
 
 const formItem = {
   sortType: '',
@@ -618,6 +634,8 @@ const getObjIdsByTags = async (tags: Array<string>) => {
 }
 
 const onClickTag = async (id?: string) => {
+  console.log(id)
+
   if (id) {
     setSelectionFromObjectIds([id])
     instance.zoom([id])
