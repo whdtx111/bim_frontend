@@ -104,6 +104,18 @@ export class FetchService {
     const data: T = await response.json()
     return data
   }
+  async delete<T>(url: string): Promise<T> {
+    url = getUrl(url)
+    const response = await fetch(url, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getHeaders()
+      }
+    })
+    const data: T = await response.json()
+    return data
+  }
 
   async urlPost<T>(url: string, params: any): Promise<T> {
     url = getUrl(url)

@@ -897,6 +897,9 @@ const openModelImportTable = () => {
       tourStage.value[key] = false
     }
   } else {
+    for (const key in tourStage.value) {
+      tourStage.value[key] = false
+    }
     tourStage.value.isShowModelExcelTable = true
     toggleActiveControl('none')
   }

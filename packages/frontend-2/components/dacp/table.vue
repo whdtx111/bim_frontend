@@ -1,7 +1,7 @@
 <template>
   <div
     v-show="tourState.isShowTable"
-    class="absolute bottom-0 left-0 right-0 z-20 px-2 bg-white min-h-[10rem]"
+    class="absolute bottom-0 left-0 right-0 z-20 px-2 bg-white min-h-[10rem] table table-border"
     :style="{ height: tableHeight + 'px' }"
   >
     <div class="resizer" @mousedown="startResize"></div>

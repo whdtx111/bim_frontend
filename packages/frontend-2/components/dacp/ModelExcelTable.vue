@@ -26,7 +26,7 @@
         <span class="tips">支持XLS、XLSX格式，仅可上传 1 个文件</span>
       </ElUpload>
     </div>
-    <div v-else class="table-content">
+    <div v-else class="table-content table table-border">
       <div
         class="h-6 flex p-2 bg-white justify-between title-content"
         style="width: 100%"
@@ -123,6 +123,7 @@ const groupList = ref({}) as any
 const checkAll = ref({}) as any
 const isIndeterminate = ref({}) as any
 const commitId = ref('')
+const excelDataId = ref('')
 const predefineColors = [
   '#ff4d4f',
   '#ffa940',
@@ -391,39 +392,55 @@ const clickFilter = () => {
 }
 
 const getModelExcelData = async () => {
-  const res = await fetchService.get('', {
-    commitId: commitId.value
+  const { data: commitId } = await appStore.getResourceId(appStore.modelId)
+
+  const res = await fetchService.get('/bff/psql/ifc/ifcexcel', {
+    streamId: appStore.projectId,
+    commitId
   })
   if (res) {
-    const data = JSON.parse(res.data) as Array<any>
-    const columns = data[0]
-    const rows = data.slice(1)
-    const excelData = rows.map((row: any) => {
-      const obj: any = {}
-      columns.forEach((column: any, index: number) => {
-        obj[column] = row[index]
+    const { excel_data, id } = res.data
+    excelDataId.value = id
+    const columns = excel_data.columns
+    const rows = excel_data.rows
+    const rowData = rows
+      .filter((item) => item.id)
+      .map((row: any) => {
+        const { id, color, ...properties } = row
+        columnColor.value[id] = color
+        return { id, ...properties }
       })
-      if (row.length > columns.length) {
-        columnColor.value[row['id']] = row[row.length - 1]
-      }
-      return obj
-    })
+    tableData.value = rowData
+    parseColumns.value = columns
+    fileName.value = excel_data.fileName
+    data.value = rowData
+    isUploaded.value = true
   }
 }
 
 const updateModelExcelData = async () => {
-  const codes = parseColumns.value
-  const stringifyData = tableData.value
+  const columns = parseColumns.value
+
+  const rows = tableData.value
     .filter((item) => item.id)
     .map((item: any) => {
-      const rowData: any = []
-      codes.forEach((code: string, index: number) => {
-        rowData[index] = item[code]
-      })
-      rowData.push(item.id)
-      rowData.push(columnColor.value[item.id])
-      return rowData
+      item.color = columnColor.value[item.id]
+      return item
     })
+  const { data: commitId } = await appStore.getResourceId(appStore.modelId)
+
+  const data = {
+    streamId: appStore.projectId,
+    commitId,
+    excelData: {
+      fileName: fileName.value,
+      rows,
+      columns
+    }
+  }
+  const res = await fetchService.post('/bff/psql/ifc/ifcexcel', data)
+  excelDataId.value = res.data.id
+  console.log(res.data)
 }
 
 watch(
@@ -496,9 +513,17 @@ const calcWidth = (str: any) => {
   return flexWidth + 20
 }
 
-const cleanTable = () => {
-  tableData.value = []
-  isUploaded.value = false
+const cleanTable = async () => {
+  const res = await fetchService.delete(`/bff/psql/ifc/ifcexcel/${excelDataId.value}`)
+  if (res) {
+    ElMessage.success('清除成功')
+    excelDataId.value = ''
+    tableData.value = []
+    isUploaded.value = false
+    columnColor.value = {}
+    data.value = []
+    parseColumns.value = []
+  }
 }
 
 // 手动勾选回调
@@ -524,6 +549,7 @@ const colorChange = (value: string, id: string) => {
     instance.selection.setUserObjectColors(groups)
     // instance.selection.setUserObjectColors([{ objectIds, color: value }])
     instanceState.zoom(objectIds)
+    updateModelExcelData()
   }
 }
 
@@ -561,6 +587,7 @@ const handleBeforeUpload = async (file: any) => {
   })
   data.value = tableData.value
   fileName.value = file.name
+  updateModelExcelData()
   // 初始化筛选器
   isUploaded.value = true
   return false // 阻止 ElUpload 默认上传行为
@@ -761,7 +788,9 @@ const startResize = (event: MouseEvent) => {
   document.documentElement.addEventListener('mouseup', stopResize)
 }
 
-onMounted(async () => {})
+onMounted(() => {
+  getModelExcelData()
+})
 </script>
 <style lang="scss" scoped>
 .upload {
