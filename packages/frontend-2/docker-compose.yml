@@ -132,7 +132,7 @@ services:
       PG_CONNECTION_STRING: 'postgres://smartlink:smartlink-zxgj1234-EWEW4fdnsaj@postgres/smartlink'
 
   fileimport-service:
-    image: 10.5.57.53:30002/zxgj/fileimport:0.3.3
+    image: 10.5.57.53:30002/zxgj/fileimport:latest
     restart: always
     environment:
       LOG_LEVEL: 'info'
