@@ -19,10 +19,10 @@
 </template>
 
 <script lang="tsx" setup>
-import {ElIcon} from 'element-plus'
-import {Remove} from '@element-plus/icons-vue'
+import { ElIcon } from 'element-plus'
+import { Remove } from '@element-plus/icons-vue'
 
-let emits = defineEmits(['update:data']);
+let emits = defineEmits(['update:data'])
 const props: any = defineProps({
   data: {
     type: Object,
@@ -40,26 +40,31 @@ const table: any = ref({
       key: 'operate',
       width: 40,
       dataKey: 'operate',
-      cellRenderer: ({rowIndex, rowData}: any) => {
+      cellRenderer: ({ rowIndex, rowData }: any) => {
         const style = {
           color: rowData.extra ? 'rgba(208, 213, 221, 1)' : 'rgba(245, 63, 63, 1)',
-          cursor : rowData.extra ? 'not-allowed' : 'pointer'
+          cursor: rowData.extra ? 'not-allowed' : 'pointer'
         }
         const handleIconClick = () => {
-          if(rowData.extra){
+          if (rowData.extra) {
             return false
           }
-          let {propertyRelated, propertySelect,active} = props.data as any
+          let { propertyRelated, propertySelect, active } = props.data as any
           propertyRelated.splice(rowIndex, 1)
-          console.log('propertyRelated',propertyRelated)
+          console.log('propertyRelated', propertyRelated)
 
           const findRow = () => {
-            if(active === 'userProperty'){
-              let removeIndex: any = propertySelect.findIndex((item: any) => item.id === rowData.id)
+            if (active === 'userProperty') {
+              let removeIndex: any = propertySelect.findIndex(
+                (item: any) => item.id === rowData.id
+              )
               return propertySelect?.[removeIndex]
             }
-            if(active === 'modelProperty'){
-              let removeIndex: any = propertySelect.findIndex((item: any) => item.pkey === rowData.pkey && item.category === rowData.category)
+            if (active === 'modelProperty') {
+              let removeIndex: any = propertySelect.findIndex(
+                (item: any) =>
+                  item.pkey === rowData.pkey && item.category === rowData.category
+              )
               return propertySelect?.[removeIndex]
             }
           }
@@ -69,28 +74,35 @@ const table: any = ref({
         }
         return (
           <div onClick={handleIconClick}>
-            <ElIcon class="cursor-pointer !text-lg mt-2" style={style}><Remove/></ElIcon>
+            <ElIcon class="cursor-pointer !text-lg mt-2" style={style}>
+              <Remove />
+            </ElIcon>
           </div>
         )
       }
     },
     {
-      title: '属性名称', dataKey: 'name', key: 'name', width: 180
+      title: '属性名称',
+      dataKey: 'name',
+      key: 'name',
+      width: 180
     },
-    {title: '单位', dataKey: 'units', key: 'units'}
+    { title: '单位', dataKey: 'units', key: 'units' }
   ],
-  data : []
+  data: []
 })
 
-watch(() => props?.data?.propertyRelated, data => {
-  console.log('props?.data?.propertyRelated',props?.data?.propertyRelated)
-  table.value = {
-    ...unref(table),
-    data
-  }
-},{deep : true})
+watch(
+  () => props?.data?.propertyRelated,
+  (data) => {
+    console.log('props?.data?.propertyRelated', props?.data?.propertyRelated)
+    table.value = {
+      ...unref(table),
+      data
+    }
+  },
+  { deep: true }
+)
 </script>
 
-<style scoped lang="scss">
-
-</style>
+<style scoped lang="scss"></style>
