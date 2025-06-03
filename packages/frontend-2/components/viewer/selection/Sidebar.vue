@@ -27,7 +27,7 @@
         <ElTabPane label="模型" name="1" class="h-full">
           <div
             ref="scrollableControlsContainer"
-            :class="`bg-slate-200 simple-scrollbar z-10 simple-scrollbar px-[2px] py-[2px] transition h-full flex flex-col ${
+            :class="`simple-scrollbar z-10 simple-scrollbar py-2 px-3 transition h-full flex flex-col ${
               activeControl !== 'none'
                 ? 'translate-x-0 opacity-100'
                 : '-translate-x-[100%] opacity-0'
@@ -79,7 +79,7 @@
         <ElTabPane label="结构" name="5" class="h-full">
           <div
             ref="scrollableControlsContainer"
-            :class="`bg-slate-200 simple-scrollbar z-10 simple-scrollbar px-[2px] py-[2px] transition h-full flex flex-col ${
+            :class="`simple-scrollbar z-10 simple-scrollbar py-2 px-3 transition h-full flex flex-col ${
               activeControl !== 'none'
                 ? 'translate-x-0 opacity-100'
                 : '-translate-x-[100%] opacity-0'
@@ -125,8 +125,8 @@
             }`"
           >
             <div
-              class="h-full"
               v-show="resourceItems.length !== 0 && activeControl === 'explorer'"
+              class="h-full"
             >
               <KeepAlive>
                 <ViewerExplorerNew
