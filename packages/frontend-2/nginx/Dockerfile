@@ -1,5 +1,7 @@
 FROM nginx:1.24-alpine
 
+RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
+
 # 安装基础工具
 RUN apk add --no-cache curl vim
 
