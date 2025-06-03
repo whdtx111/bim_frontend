@@ -40,8 +40,8 @@
       </div>
       <div class="operation-area">
         <ElInput
-          placeholder="搜索用户名称、手机号、邮箱"
           v-model="form.filterInput"
+          placeholder="搜索用户名称、手机号、邮箱"
           class="!w-[300px]"
           size="default"
           clearable
@@ -58,11 +58,11 @@
           创建用户
         </ElButton>
         <ElButton
+          v-show="table.selection.length > 0"
           icon="Delete"
           type="danger"
           size="default"
           @click="handleDeleteBatch"
-          v-show="table.selection.length > 0"
         >
           批量删除
         </ElButton>
@@ -72,13 +72,13 @@
       <ElAutoResizer>
         <template #default="{ height, width }">
           <ElTable
+            ref="tableRef"
+            v-loading="table.loading"
             :data="table.data"
             row-key="id"
-            ref="tableRef"
             :height="height"
-            v-loading="table.loading"
-            @selection-change="handleSelectionChange"
             show-overflow-tooltip
+            @selection-change="handleSelectionChange"
           >
             <template #empty>
               <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
@@ -94,8 +94,8 @@
             </ElTableColumn>
             <ElTableColumn label="是否订阅" prop="isOrder" width="120">
               <template #default="{ row }">
-                <ElTag type="success" v-if="Boolean(Number(row.isOrder))">是</ElTag>
-                <ElTag type="danger" v-else>否</ElTag>
+                <ElTag v-if="Boolean(Number(row.isOrder))" type="success">是</ElTag>
+                <ElTag v-else type="danger">否</ElTag>
               </template>
             </ElTableColumn>
             <ElTableColumn label="手机号" prop="phone" width="160"></ElTableColumn>
@@ -110,14 +110,14 @@
                 <ElButton type="primary" link @click="handleResetPwd(row)">
                   重置密码
                 </ElButton>
-                <ElButton type="primary" link @click="handleSendNote(row)" disabled>
+                <ElButton type="primary" link disabled @click="handleSendNote(row)">
                   发送通知
                 </ElButton>
                 <ElButton
                   type="danger"
                   link
-                  @click="handleDelete([row])"
                   :disabled="handleIsAdminUser(row.email)"
+                  @click="handleDelete([row])"
                 >
                   删除
                 </ElButton>
@@ -129,9 +129,9 @@
     </section>
     <section class="table-footer">
       <PlatformMgtComponentsPagination
+        ref="paginationRef"
         :total="table.total"
         :table-data="table.data"
-        ref="paginationRef"
         @size-change="handleGetTableData"
         @current-change="handleGetTableData"
       />
@@ -384,6 +384,8 @@ onMounted(() => {
 
     .filter-area {
       .form-inline {
+        display: flex;
+        align-items: center;
         .el-button {
           padding: 0;
         }
