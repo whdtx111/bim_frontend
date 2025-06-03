@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="search-input">
     <ElInput v-model="filterText" type="text" placeholder="请输入搜索内容" />
   </div>
   <div
@@ -548,6 +548,11 @@ const defaultProps = {
 </script>
 <style scoped lang="scss">
 @import '~~/assets/css/public.css';
+.search-input {
+  padding-top: 2px;
+  padding-bottom: 4px;
+  background-color: #e5e7eb;
+}
 .custom-tree-node {
   width: 100%;
   display: flex;
