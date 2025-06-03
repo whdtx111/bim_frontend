@@ -90,8 +90,8 @@
                 <template #title>
                   <div class="icon-title">
                     <span class="icon-title-container">
-                      <svg class="icon svg-icon icon-lei" aria-hidden="true">
-                        <use xlink:href="#icon-lei"></use>
+                      <svg class="icon svg-icon" aria-hidden="true">
+                        <use :xlink:href="`#${item.icon || 'icon-lei'}`"></use>
                       </svg>
                       <span class="pl-1 title">{{ item.name }}</span>
                     </span>
@@ -120,6 +120,7 @@
                             maxlength="50"
                             clearable
                             class="!w-[280px]"
+                            @input="handleElementTypeChange(item)"
                           ></ElInput>
                         </ElFormItem>
                       </ElCol>
@@ -256,6 +257,27 @@ const isEdit = computed(() => {
   return auth === 'all' || createdUser === activeUser.value.name
 })
 
+const handleElementTypeChange = (item: any) => {
+  const iconMap: any = {
+    楼梯: 'icon-louti',
+    板: 'icon-ban',
+    柱: 'icon-zhu',
+    墙: 'icon-qiang',
+    梁: 'icon-liang'
+  }
+  const matchIcon: any = []
+  for (const iconKey in iconMap) {
+    if (item.name?.trim().includes(iconKey)) {
+      matchIcon.push(iconMap[iconKey])
+    }
+  }
+  if (matchIcon.length === 1) {
+    item.icon = matchIcon[0]
+  } else {
+    item.icon = 'icon-lei'
+  }
+}
+
 const handleGetDictLabel = (
   list: Array<any>,
   value: any,
@@ -368,6 +390,11 @@ const handleValidUnique = (rulesDetails) => {
   return nameMapList.length === [...new Set(nameMapList)].length
 }
 
+const handleValidNull = (rulesDetails) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument,@typescript-eslint/no-unsafe-return
+  return rulesDetails.every((item) => !['', undefined].includes(item.name?.trim()))
+}
+
 const handlePublish = async () => {
   try {
     loading.value = true
@@ -375,6 +402,10 @@ const handlePublish = async () => {
     const { data: rulesDetails } = unref(ruleList)
     if (!handleValidUnique(rulesDetails)) {
       ElMessage.warning('构件类型名称不能重复！')
+      return false
+    }
+    if (!handleValidNull(rulesDetails)) {
+      ElMessage.warning('构件类型名称不能为空！')
       return false
     }
     const params = {

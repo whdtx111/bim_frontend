@@ -6,6 +6,41 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "44498657",
+      "name": "楼梯",
+      "font_class": "louti",
+      "unicode": "e6e3",
+      "unicode_decimal": 59107
+    },
+    {
+      "icon_id": "44498656",
+      "name": "柱",
+      "font_class": "zhu",
+      "unicode": "e6e4",
+      "unicode_decimal": 59108
+    },
+    {
+      "icon_id": "44498655",
+      "name": "墙",
+      "font_class": "qiang",
+      "unicode": "e6e5",
+      "unicode_decimal": 59109
+    },
+    {
+      "icon_id": "44498658",
+      "name": "板",
+      "font_class": "ban",
+      "unicode": "e6e1",
+      "unicode_decimal": 59105
+    },
+    {
+      "icon_id": "44498659",
+      "name": "梁",
+      "font_class": "liang",
+      "unicode": "e6e2",
+      "unicode_decimal": 59106
+    },
+    {
       "icon_id": "44441097",
       "name": "model-excel-import",
       "font_class": "a-Frame5",

@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 4468658 */
-  src: url('iconfont.woff2?t=1748487140649') format('woff2'),
-       url('iconfont.woff?t=1748487140649') format('woff'),
-       url('iconfont.ttf?t=1748487140649') format('truetype');
+  src: url('iconfont.woff2?t=1748937709265') format('woff2'),
+       url('iconfont.woff?t=1748937709265') format('woff'),
+       url('iconfont.ttf?t=1748937709265') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,26 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-louti:before {
+  content: "\e6e3";
+}
+
+.icon-zhu:before {
+  content: "\e6e4";
+}
+
+.icon-qiang:before {
+  content: "\e6e5";
+}
+
+.icon-ban:before {
+  content: "\e6e1";
+}
+
+.icon-liang:before {
+  content: "\e6e2";
 }
 
 .icon-a-Frame5:before {

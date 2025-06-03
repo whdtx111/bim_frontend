@@ -24,12 +24,8 @@
             >
               <template #default="{ node, data }">
                 <div class="node-item" :class="{ 'is-leaf': node.isLeaf }">
-                  <svg
-                    v-if="node.isLeaf"
-                    class="icon svg-icon icon-lei"
-                    aria-hidden="true"
-                  >
-                    <use xlink:href="#icon-lei"></use>
+                  <svg v-if="node.isLeaf" class="icon svg-icon" aria-hidden="true">
+                    <use :xlink:href="`#${data.icon || 'icon-lei'}`"></use>
                   </svg>
                   <svg v-else class="icon svg-icon icon-bianma" aria-hidden="true">
                     <use xlink:href="#icon-bianma"></use>
