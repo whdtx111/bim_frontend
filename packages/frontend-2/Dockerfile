@@ -18,6 +18,8 @@ COPY packages/ui-components-nuxt ./packages/ui-components-nuxt/
 COPY packages/tailwind-theme ./packages/tailwind-theme/
 COPY packages/frontend-2 ./packages/frontend-2/
 
+RUN yarn config set registry https://registry.npmmirror.com
+
 RUN yarn workspaces focus -A
 RUN yarn build
 WORKDIR /app/packages/frontend-2
@@ -30,6 +32,8 @@ FROM node:18.17.0-bullseye-slim as production-stage
 ARG NODE_ENV=production
 ENV NODE_ENV=${NODE_ENV}
 
+RUN sed -i 's/archive.ubuntu.com/mirrors.aliyun.com/g' /etc/apt/sources.list && \
+    sed -i 's/security.ubuntu.com/mirrors.aliyun.com/g' /etc/apt/sources.list
 # 安装基础工具
 RUN apt-get update && \
     apt-get install -y curl vim && \

@@ -5,8 +5,6 @@ services:
     restart: always
     ports:
       - '0.0.0.0:80:80'
-    volumes:
-      - ./nginx:/etc/nginx
 
   smartlink-front:
     image: 10.5.57.53:30002/zxgj/sm-front:latest
