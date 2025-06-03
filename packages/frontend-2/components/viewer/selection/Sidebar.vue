@@ -27,7 +27,7 @@
         <ElTabPane label="模型" name="1" class="h-full">
           <div
             ref="scrollableControlsContainer"
-            :class="`simple-scrollbar z-10 simple-scrollbar py-2 px-3 transition h-full flex flex-col ${
+            :class="`simple-scrollbar z-10 simple-scrollbar transition h-full flex flex-col ${
               activeControl !== 'none'
                 ? 'translate-x-0 opacity-100'
                 : '-translate-x-[100%] opacity-0'
@@ -64,7 +64,9 @@
             >
               <div class="resizer-h" @mousedown="startResizeH" />
 
-              <div class="h-full space-y-1 pt-1 px-1 overflow-y-auto simple-scrollbar">
+              <div
+                class="h-full space-y-1 pt-1 px-1 pt-1 overflow-y-auto simple-scrollbar"
+              >
                 <ViewerSelectionObjectNew
                   v-for="object in objectsLimited"
                   :key="(object.id as string)"
@@ -79,7 +81,7 @@
         <ElTabPane label="结构" name="5" class="h-full">
           <div
             ref="scrollableControlsContainer"
-            :class="`simple-scrollbar z-10 simple-scrollbar py-2 px-3 transition h-full flex flex-col ${
+            :class="`simple-scrollbar z-10 simple-scrollbar transition h-full flex flex-col ${
               activeControl !== 'none'
                 ? 'translate-x-0 opacity-100'
                 : '-translate-x-[100%] opacity-0'

@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="search-input">
     <ElInput v-model="filterText" type="text" placeholder="请输入搜索内容" />
   </div>
   <div
@@ -333,15 +333,15 @@ const findParent = (
   result: any,
   props: any = { value: 'id' }
 ) => {
-  for (let i in data) {
-    let item = data[i]
+  for (const i in data) {
+    const item = data[i]
     if (target.id === item[props.value]) {
       //将查找到的目标数据加入结果数组中
       result.unshift(item)
       return true
     }
     if (item.children && item.children.length > 0) {
-      let ok = findParent(item.children, target, result, props)
+      const ok = findParent(item.children, target, result, props)
       if (ok) {
         result.unshift(item)
         return true
@@ -547,6 +547,11 @@ const defaultProps = {
 </script>
 <style scoped lang="scss">
 @import '~~/assets/css/public.css';
+.search-input {
+  background-color: #e5e7eb;
+  padding-top: 2px;
+  padding-bottom: 4px;
+}
 .custom-tree-node {
   width: 100%;
   display: flex;
