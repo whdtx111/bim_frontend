@@ -56,10 +56,15 @@
             </template> -->
           </el-input>
         </div>
-        <el-button link type="danger" @click="cleanTable">
-          <el-icon class="el-icon--right"><Delete /></el-icon>
-          清空列表
-        </el-button>
+        <div class="flex align-middle">
+          <el-button link type="danger" @click="cleanTable">
+            <el-icon class="el-icon--right"><Delete /></el-icon>
+            清空列表
+          </el-button>
+          <el-button link @click="close">
+            <el-icon class="el-icon--right"><Close /></el-icon>
+          </el-button>
+        </div>
       </div>
       <ElAutoResizer
         :style="{ height: tableHeight - 38 + 'px' }"
@@ -138,6 +143,8 @@ const checkAll = ref({}) as any
 const isIndeterminate = ref({}) as any
 const commitId = ref('')
 const excelDataId = ref('')
+const tourStage = useTourStageState()
+
 const predefineColors = [
   '#499A21',
   '#ff4d4f',
@@ -542,15 +549,37 @@ const calcWidth = (str: any) => {
 }
 
 const cleanTable = async () => {
-  const res = await fetchService.delete(`/bff/psql/ifc/ifcexcel/${excelDataId.value}`)
-  if (res) {
-    ElMessage.success('清除成功')
-    excelDataId.value = ''
-    tableData.value = []
-    isUploaded.value = false
-    columnColor.value = {}
-    data.value = []
-    parseColumns.value = []
+  ElMessageBox.confirm('清空后需要重新上传表格,是否确认清空列表所有数据?', '警告!', {
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    type: 'warning'
+  })
+    .then(async () => {
+      const res = await fetchService.delete(
+        `/bff/psql/ifc/ifcexcel/${excelDataId.value}`
+      )
+      if (res) {
+        ElMessage.success('清除成功')
+        excelDataId.value = ''
+        tableData.value = []
+        isUploaded.value = false
+        columnColor.value = {}
+        data.value = []
+        parseColumns.value = []
+        fileName.value = ''
+      }
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '取消清空'
+      })
+    })
+}
+
+const close = () => {
+  for (const key in tourStage.value) {
+    tourStage.value[key] = false
   }
 }
 
