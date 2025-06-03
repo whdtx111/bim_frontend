@@ -32,14 +32,6 @@ FROM node:18.17.0-bullseye-slim as production-stage
 ARG NODE_ENV=production
 ENV NODE_ENV=${NODE_ENV}
 
-RUN sed -i 's/archive.ubuntu.com/mirrors.aliyun.com/g' /etc/apt/sources.list && \
-    sed -i 's/security.ubuntu.com/mirrors.aliyun.com/g' /etc/apt/sources.list
-# 安装基础工具
-RUN apt-get update && \
-    apt-get install -y curl vim && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
-
 # tini 作为 init 管理工具
 ADD http://qiniu.lihuifree.com/tini /tini
 RUN chmod +x /tini
