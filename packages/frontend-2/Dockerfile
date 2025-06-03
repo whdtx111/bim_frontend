@@ -18,7 +18,7 @@ COPY packages/ui-components-nuxt ./packages/ui-components-nuxt/
 COPY packages/tailwind-theme ./packages/tailwind-theme/
 COPY packages/frontend-2 ./packages/frontend-2/
 
-RUN yarn config set registry https://registry.npmmirror.com
+RUN yarn config set npmRegistryServer https://registry.npmmirror.com
 
 RUN yarn workspaces focus -A
 RUN yarn build
