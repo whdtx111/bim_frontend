@@ -1,12 +1,24 @@
 version: '3'
 services:
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - '0.0.0.0:80:80'
+    volumes:
+      - ./nginx:/etc/nginx
+
   smartlink-front:
     image: 10.5.57.53:30002/zxgj/sm-front:latest
     restart: always
-    ports:
-      - '0.0.0.0:80:8080'
+    expose:
+      - '8081'
     environment:
       FILE_SIZE_LIMIT_MB: 100
+    depends_on:
+      - smartlink-server
 
   smartlink-server:
     image: 10.5.57.53:30002/zxgj/sm-server:1.0.1
@@ -38,6 +50,7 @@ services:
       S3_CREATE_BUCKET: 'true'
       S3_REGION: ''
       FILE_SIZE_LIMIT_MB: 100
+
   sm-java:
     image: 10.5.57.53:30002/zxgj/sm-java:1.0
     container_name: sm-java
@@ -173,4 +186,4 @@ services:
 volumes:
   postgres-data:
   redis-data:
-  minio-data: 
+  minio-data:
