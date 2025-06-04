@@ -136,4 +136,14 @@ const handleDelete = (index: number) => {
 }
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+:deep .el-table {
+  border: 1px solid #d0d5dd;
+  border-radius: 4px;
+  .el-table__inner-wrapper {
+    &::before {
+      display: none;
+    }
+  }
+}
+</style>
