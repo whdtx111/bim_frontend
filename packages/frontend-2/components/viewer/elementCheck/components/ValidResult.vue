@@ -134,7 +134,10 @@ import { groupBy, isEmpty } from 'lodash-es'
 import { useDict } from '~/lib/common/helpers/dict'
 import { useFilterUtilities, useSelectionUtilities } from '~/lib/viewer/composables/ui'
 import { NodeRenderView, SpeckleType, TreeNode } from '@speckle/viewer'
-import { useInjectedViewer } from '~/lib/viewer/composables/setup'
+import {
+  useInjectedViewer,
+  useInjectedViewerState
+} from '~/lib/viewer/composables/setup'
 import { MathUtils } from 'three'
 
 const {
@@ -142,6 +145,22 @@ const {
 } = useFilterUtilities()
 
 const { setSelectionFromObjectIds } = useSelectionUtilities()
+
+const { hideObjects, showObjects, isolateObjects, unIsolateObjects } =
+  useFilterUtilities()
+
+const {
+  ui: {
+    filters: { selectedObjects },
+    decomposeObjectIds,
+    treeData,
+    treeNodeDict,
+    revitData
+  },
+  resources: {
+    response: { resourceItems, project }
+  }
+} = useInjectedViewerState()
 
 const { instance } = useInjectedViewer()
 

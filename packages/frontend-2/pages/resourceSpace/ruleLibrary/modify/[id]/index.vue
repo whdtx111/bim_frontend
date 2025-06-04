@@ -149,7 +149,7 @@
                         />
                       </ElFormItem>
                     </ElRow>
-                    <ElRow class="w-full">
+                    <ElRow class="w-[70%]">
                       <RuleLibraryPropertyTable
                         v-if="item.code === 'loi'"
                         :parameters="item.parameters"
@@ -530,8 +530,8 @@ onMounted(async () => {
               display: flex;
               align-items: center;
               .icon {
-                width: 20px;
-                height: 20px;
+                width: 24px;
+                height: 24px;
               }
               > .title {
                 color: rgba(24, 34, 48, 1);

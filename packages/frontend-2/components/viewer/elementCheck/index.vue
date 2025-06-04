@@ -163,9 +163,11 @@ const handleRuleCompare = (propertyItem: any, rulePropertyItem: any) => {
   const { value1, value2, relation, name } = rulePropertyItem
   if (relation === 'IsDefined') {
     //是否存在
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return propertyItem.hasOwnProperty(name)
   } else if (relation === 'In') {
     //包含
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return value1?.split(',').includes(propertyItem[name])
   } else if (relation === 'Equals') {
     //包含
