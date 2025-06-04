@@ -552,6 +552,17 @@ const defaultProps = {
   padding-top: 2px;
   padding-bottom: 4px;
 }
+
+:deep .el-tree {
+  height: 100%;
+  .el-vl__wrapper {
+    height: 100%;
+    .el-tree-virtual-list {
+      height: 100% !important;
+    }
+  }
+}
+
 .custom-tree-node {
   width: 100%;
   display: flex;
