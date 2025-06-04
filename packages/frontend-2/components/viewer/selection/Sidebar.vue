@@ -354,10 +354,9 @@ watch(
   top: 50%;
   transform: translateY(-50%);
 }
-:deep() {
-  .el-tabs__content {
-    padding: 0;
-    height: 100%;
-  }
+
+:deep .el-tabs__content {
+  padding: 0 !important;
+  height: 100% !important;
 }
 </style>
