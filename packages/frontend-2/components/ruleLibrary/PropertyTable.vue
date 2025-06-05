@@ -111,7 +111,7 @@ const { validateRule } = useDict()
 
 const props = defineProps({
   parameters: {
-    type: Object
+    type: Array
   }
 })
 
