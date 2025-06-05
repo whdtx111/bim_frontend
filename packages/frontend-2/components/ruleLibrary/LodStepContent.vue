@@ -5,33 +5,47 @@
         <span class="num">1</span>
         <span>通过构件几何对比分析</span>
       </div>
+
       <div class="content">
-        <div class="card" @click="handleCardClick">
-          <div class="card-left">
-            <template v-if="isEmpty(item.elementItem)">
-              <div class="logo">
-                <i class="icon iconfont icon-goujianku"></i>
-              </div>
-              <div class="desc">
-                <span class="intro">从构件库中选择标准构件</span>
-                <span class="explain">
-                  将以选择的标准构件与指定类型构件进行几何对比分析
-                </span>
-              </div>
-            </template>
-            <template v-else>
-              <div class="flex items-center gap-4 element-container">
-                <div class="image-container">
-                  <PreviewImage :preview-url="item.elementItem.previewImage" />
+        <ElUpload
+          :action="upload.action"
+          :show-file-list="false"
+          accept=".rvt"
+          drag
+          :on-change="upload.fileChange"
+          :on-success="upload.fileSuccess"
+        >
+          <div class="card">
+            <div class="card-left">
+              <template v-if="isEmpty(item.elementItem)">
+                <div class="logo">
+                  <i class="icon iconfont icon-yunduanshangchuan"></i>
                 </div>
-                <span class="title">{{ item.elementItem.name }}</span>
-              </div>
-            </template>
+                <div class="desc">
+                  <span class="intro">上传部件文件</span>
+                  <span class="explain">
+                    将以选择的标准构件与指定类型构件进行几何对比分析
+                  </span>
+                </div>
+              </template>
+              <template v-else>
+                <div class="flex items-center gap-4 element-container">
+                  <div class="image-container">
+                    <svg class="icon svg-icon" aria-hidden="true">
+                      <use xlink:href="#icon-file-rvt"></use>
+                    </svg>
+                  </div>
+                  <span class="title">{{ item.elementItem.name }}</span>
+                </div>
+              </template>
+            </div>
+            <div v-if="!isEmpty(item.elementItem)" class="card-right">
+              <ElButton link type="danger" @click.stop="handleDelete">
+                <span><i class="el-icon iconfont icon-shanchu !text-2xl"></i></span>
+              </ElButton>
+            </div>
           </div>
-          <div class="card-right">
-            <ElIcon><ArrowRightBold /></ElIcon>
-          </div>
-        </div>
+        </ElUpload>
       </div>
     </section>
     <section class="steps-item mt-6">
@@ -42,31 +56,38 @@
       <div class="content"></div>
     </section>
     <RuleLibraryPropertyTable :parameters="item.parametersLod" />
-    <RuleLibraryElementImport
-      ref="elementImportRef"
-      @success="handleSuccess"
-    ></RuleLibraryElementImport>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { isEmpty } from 'lodash-es'
 
-const props = defineProps({
+const props: any = defineProps({
   item: {
     type: Object
   }
 })
 
-const elementImportRef = ref()
-
-const handleCardClick = () => {
-  elementImportRef.value.handleOpen()
-}
-
-const handleSuccess = (selectedItem: any) => {
-  // eslint-disable-next-line vue/no-mutating-props
-  props.item.elementItem = selectedItem
+const upload = ref({
+  action: 'https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15',
+  fileChange: (uploadFile: any) => {
+    // eslint-disable-next-line vue/no-mutating-props
+    props.item.elementItem.name = uploadFile.name
+  },
+  fileSuccess: (response: any) => {
+    debugger
+  }
+})
+const handleDelete = () => {
+  ElMessageBox.confirm('确定要删除该文件吗?', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+    draggable: true,
+    buttonSize: 'default'
+  }).then(() => {
+    props.item.elementItem = {}
+  })
 }
 </script>
 
@@ -74,7 +95,7 @@ const handleSuccess = (selectedItem: any) => {
 .steps {
   width: 100%;
   &-item {
-    .title {
+    > .title {
       font-size: 14px;
       font-weight: 600;
       color: #0c111d;
@@ -96,8 +117,15 @@ const handleSuccess = (selectedItem: any) => {
     > .content {
       margin-top: 16px;
       width: 50%;
+      :deep .el-upload {
+        width: 100%;
+        display: block;
+        .el-upload-dragger {
+          padding: 0;
+        }
+      }
       .card {
-        border: 1px solid #d0d5dd;
+        border: 1px dashed #d0d5dd;
         background-color: #f9fafb;
         border-radius: 4px;
         padding: 0 16px;
@@ -127,6 +155,7 @@ const handleSuccess = (selectedItem: any) => {
           .desc {
             display: flex;
             flex-direction: column;
+            align-items: flex-start;
             .intro {
               color: #182230;
               font-weight: 600;
@@ -140,10 +169,10 @@ const handleSuccess = (selectedItem: any) => {
           }
           .element-container {
             .image-container {
-              width: 50px;
-              height: 50px;
-              border: 1px solid #eaecf0;
-              background-color: #fff;
+              svg {
+                width: 40px;
+                height: 40px;
+              }
             }
             .title {
               font-size: 16px;
