@@ -66,7 +66,7 @@
                 />
               </ElIcon>
             </button> -->
-              <button @click.stop="setIsolate()">
+              <button @click.stop="setIsolate(node)">
                 <ElIcon>
                   <img
                     v-if="!isIsolate"
@@ -166,6 +166,8 @@ const category = ref('')
 const defaultExpandedKeys = ref<string[]>([])
 const setDefaultCheckedKeys = ref<string[]>([])
 const setAllobjId = ref<string[]>([])
+const isManualUpdate = ref(false)
+const isCheckUpdate = ref(false)
 
 const containerHeight = ref(0)
 
@@ -333,6 +335,24 @@ watch(
   { immediate: true, flush: 'sync' }
 )
 
+watch(hiddenObjectIds, () => {
+  if (isManualUpdate.value || isCheckUpdate.value) {
+    return
+  }
+
+  //如果hiddenObjectIds.value为空 则 treeRef.value?.setChecked设置为默认  setDefaultCheckedKeys
+  if (hiddenObjectIds.value.length === 0) {
+    treeRef.value?.setCheckedKeys(setDefaultCheckedKeys.value)
+    isIsolate.value = false
+  } else {
+    const ids = hiddenObjectIds.value.map((x) => elemntList[x].id)
+    //轮询ids中的id 调用treeRef.value?.setChecked(id, false)
+    for (const id of ids) {
+      treeRef.value?.setChecked(id, false)
+    }
+  }
+})
+
 const generateArray = (str: string) => {
   // 先用 | 分割字符串
   const parts = str.split('|')
@@ -478,10 +498,17 @@ const getBothArrays = (array1: any, array2: any) => {
 }
 
 const getCheckedKeys = (_checkedNodes: any, checkedKeys: any) => {
+  if (isManualUpdate.value) {
+    return
+  }
+  isCheckUpdate.value = true
   hiddenObjectIds.value = getBothArrays(
     setAllobjId.value,
     getAllIds(checkedKeys.checkedNodes, 'objId')
   )
+  nextTick(() => {
+    isCheckUpdate.value = false
+  })
 }
 
 const setElementVisible = () => {
@@ -495,15 +522,22 @@ const setElementVisible = () => {
   elementVisible.value = !elementVisible.value
 }
 
-const setIsolate = () => {
-  if (selectedIds.value.length > 0) {
-    if (isIsolate.value) {
-      isolatedObjectIds.value = []
-    } else {
-      isolatedObjectIds.value = selectedIds.value
-    }
+const setIsolate = (node) => {
+  isManualUpdate.value = true
+  if (isIsolate.value) {
+    isolatedObjectIds.value = []
+    treeRef.value?.setCheckedKeys(setDefaultCheckedKeys.value)
+  } else {
+    selectedIds.value = getNodeAllObjId(node.data)
+    isolatedObjectIds.value = selectedIds.value
+    treeRef.value?.setCheckedKeys([node.key])
   }
   isIsolate.value = !isIsolate.value
+
+  // 使用 nextTick 确保所有 DOM 更新完成后再重置标志
+  nextTick(() => {
+    isManualUpdate.value = false
+  })
 }
 
 //当tree的node被点击时触发

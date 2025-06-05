@@ -16,8 +16,8 @@
         <template #default="{ height }">
           <ElTreeV2
             ref="treeRef"
-            v-loading="tree.loading"
             :data="tree.data"
+            v-loading="tree.loading"
             :props="tree.props"
             highlight-current
             expand-on-click-node
@@ -195,23 +195,21 @@ watch(
     if (selectedObjects.value?.length) {
       const { id, elementId } = last(unref(selectedObjects))
       const { data } = unref(tree)
-      if (data?.length) {
-        const { wbsCode } = findNode(
-          data,
-          (treeItem: any) => treeItem.wbsName === elementId
-        )
-        const parentNodes = findParentNodes(data, elementId, 'wbsName')
-        const parentWbsCodes = parentNodes?.map((item: any) => item.wbsCode)
-        if (elementId) {
-          treeRef.value?.setExpandedKeys(parentWbsCodes)
-          nextTick(() => {
-            treeRef.value?.scrollToNode(wbsCode, 'center')
-            treeRef.value?.setCurrentKey(wbsCode)
-          })
-        } else {
-          //TODO: 先保留这个debug
-          // console.log('id为:  ' + id + '  的元素在结构树中不存在')
-        }
+      const { wbsCode } = findNode(
+        data,
+        (treeItem: any) => treeItem.wbsName === elementId
+      )
+      const parentNodes = findParentNodes(data, elementId, 'wbsName')
+      const parentWbsCodes = parentNodes?.map((item: any) => item.wbsCode)
+      if (elementId) {
+        treeRef.value?.setExpandedKeys(parentWbsCodes)
+        nextTick(() => {
+          treeRef.value?.scrollToNode(wbsCode, 'center')
+          treeRef.value?.setCurrentKey(wbsCode)
+        })
+      } else {
+        //TODO: 先保留这个debug
+        // console.log('id为:  ' + id + '  的元素在结构树中不存在')
       }
     }
   },
