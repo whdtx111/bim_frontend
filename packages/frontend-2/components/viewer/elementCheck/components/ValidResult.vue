@@ -51,10 +51,11 @@
               </span>
             </div>
           </div>
-          <ElScrollbar>
+          <ElScrollbar @scroll="handleScroll">
             <div class="px-4 max-h-[250px]">
               <div v-for="(value, key) in validateResult.result" :key="key">
                 <ElPopover
+                  :ref="(el) => setPopoverRef(el, key)"
                   placement="right"
                   width="400"
                   title="结果查看"
@@ -62,7 +63,7 @@
                   trigger="click"
                 >
                   <template #reference>
-                    <div class="result-item" @click="handleItemClick(value)">
+                    <div class="result-item" @click="handleItemClick(value, key)">
                       <div class="result-item-left">
                         <span class="title">{{ key }}</span>
                         <span class="title-sub">
@@ -140,16 +141,12 @@ import {
 } from '~/lib/viewer/composables/setup'
 import { MathUtils } from 'three'
 
-const {
-  filters: { isolatedObjectIds, hiddenObjectIds }
-} = useFilterUtilities()
-
 const { setSelectionFromObjectIds } = useSelectionUtilities()
 
-const { hideObjects, showObjects, isolateObjects, unIsolateObjects } =
-  useFilterUtilities()
+/*const { hideObjects, showObjects, isolateObjects, unIsolateObjects } =
+  useFilterUtilities()*/
 
-const {
+/*const {
   ui: {
     filters: { selectedObjects },
     decomposeObjectIds,
@@ -160,7 +157,7 @@ const {
   resources: {
     response: { resourceItems, project }
   }
-} = useInjectedViewerState()
+} = useInjectedViewerState()*/
 
 const { instance } = useInjectedViewer()
 
@@ -176,6 +173,9 @@ const props = defineProps({
     default: () => []
   }
 })
+
+const popoverCurrentKey = ref<any>('')
+const popoverRef = ref<any>({})
 
 watch(
   () => props.currentNode,
@@ -203,12 +203,12 @@ const validateResult = computed(() => {
     return {}
   }
 
-  const reduceChildren = props.data.reduce((acc: any, cur: any) => {
+  const reduceChildren: any = props.data.reduce((acc: any, cur: any) => {
     acc = acc.concat(cur.children)
     return acc
   }, [])
 
-  const findElementChildren = reduceChildren?.find(
+  const findElementChildren = reduceChildren.find(
     (item: any) => item.id === currentNode.data.id
   )
 
@@ -281,13 +281,27 @@ const setDefaultMaterial = () => {
   instance.requestRender()
 }
 
-const handleItemClick = (values: any) => {
+const setPopoverRef = (el: any, key: string) => {
+  popoverRef.value[key] = el
+}
+
+const handleScroll = ({ scrollLeft, scrollTop }) => {
+  /*if (popoverCurrentKey.value) {
+    popoverRef.value[popoverCurrentKey.value]?.hide?.()
+  }*/
+}
+
+const handleItemClick = (values: any, key: string) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const objectIds: any = [...new Set(values.map((item: any) => item.ObjId))]
   instance.selection.resetColor()
   instance.selection.clearChangedColorObj()
   instance.selection.setUserObjectColors([{ objectIds, color: '#F53F3F', alpha: 1 }])
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   setSelectionFromObjectIds(objectIds)
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   instance.zoom(objectIds)
+  popoverCurrentKey.value = key
 }
 
 const handleGetBindLabel = (dictLabel: string, row: any) => {

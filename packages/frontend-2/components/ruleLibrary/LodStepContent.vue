@@ -41,7 +41,7 @@
       </div>
       <div class="content"></div>
     </section>
-    <RuleLibraryPropertyTable :item="item" />
+    <RuleLibraryPropertyTable :parameters="item.parametersLod" />
     <RuleLibraryElementImport
       ref="elementImportRef"
       @success="handleSuccess"
@@ -95,9 +95,11 @@ const handleSuccess = (selectedItem: any) => {
     }
     > .content {
       margin-top: 16px;
+      width: 50%;
       .card {
         border: 1px solid #d0d5dd;
         background-color: #f9fafb;
+        border-radius: 4px;
         padding: 0 16px;
         display: flex;
         justify-content: space-between;

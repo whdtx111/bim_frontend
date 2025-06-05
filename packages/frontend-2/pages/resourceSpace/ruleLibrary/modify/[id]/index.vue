@@ -319,7 +319,9 @@ const handleCreateManual = () => {
     name: '',
     description: '',
     code: 'loi',
-    parameters: [{ name: '', relation: '', value1: '', value2: '' }]
+    parameters: [{ name: '', relation: '', value1: '', value2: '' }],
+    parametersLod: [],
+    elementItem: {}
   })
   if (!active.includes(data.length - 1)) {
     active.push(data.length - 1)
