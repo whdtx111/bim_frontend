@@ -140,6 +140,7 @@ import {
   useInjectedViewerState
 } from '~/lib/viewer/composables/setup'
 import { MathUtils } from 'three'
+import { emit } from '~/lib/common/helpers/emitter'
 
 const { setSelectionFromObjectIds } = useSelectionUtilities()
 
@@ -163,12 +164,16 @@ const { instance } = useInjectedViewer()
 
 const { validateRule } = useDict()
 
-const props = defineProps({
+const props: any = defineProps({
   currentNode: {
     type: Object,
     default: () => {}
   },
   data: {
+    type: Array,
+    default: () => []
+  },
+  partTreeData: {
     type: Array,
     default: () => []
   }
@@ -178,6 +183,7 @@ const popoverCurrentKey = ref<any>('')
 const popoverRef = ref<any>({})
 
 watch(
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   () => props.currentNode,
   (currentNode) => {
     if (currentNode.isLeaf && !isEmpty(currentNode)) {
@@ -185,11 +191,13 @@ watch(
     }
   }
 )
-const loading = computed(() => !props?.data?.length > 0)
+const loading = computed(() => !props?.data.length > 0)
 
 const currentObjIds = computed(() => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return [
     ...new Set(
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       Object.values(validateResult.value.result ?? {})
         ?.flat()
         .map((item: any) => item.ObjId)
@@ -205,6 +213,7 @@ const validateResult = computed(() => {
 
   const reduceChildren: any = props.data.reduce((acc: any, cur: any) => {
     acc = acc.concat(cur.children)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return acc
   }, [])
 
@@ -293,14 +302,26 @@ const handleScroll = ({ scrollLeft, scrollTop }) => {
 
 const handleItemClick = (values: any, key: string) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  const objectIds: any = [...new Set(values.map((item: any) => item.ObjId))]
-  instance.selection.resetColor()
-  instance.selection.clearChangedColorObj()
-  instance.selection.setUserObjectColors([{ objectIds, color: '#F53F3F', alpha: 1 }])
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  setSelectionFromObjectIds(objectIds)
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  instance.zoom(objectIds)
+  const [partObjId] = [...new Set(values.map((item: any) => item.ObjId))] as any
+  const partId = props.partTreeData.find((item: any) => item.objId === partObjId)?.id
+  const objectIds = props.partTreeData
+    .filter((item: any) => item.parentId === partId)
+    .map((item: any) => item.objId)
+    .filter(Boolean)
+
+  /*instance.selection.resetColor()
+  instance.selection.clearChangedColorObj()*/
+
+  emit.emit('trackAndResetFilters')
+
+  nextTick(() => {
+    setDefaultMaterial()
+    instance.selection.setUserObjectColors([{ objectIds, color: '#F53F3F', alpha: 1 }])
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    setSelectionFromObjectIds(objectIds)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    instance.zoom(objectIds)
+  })
   popoverCurrentKey.value = key
 }
 

@@ -50,6 +50,7 @@
             <ViewerElementCheckComponentsValidResult
               :current-node="tree.currentNode"
               :data="aiResult"
+              :part-tree-data="partTreeData"
             />
           </div>
         </template>
@@ -100,6 +101,9 @@ const tree = ref({
 const loading = ref(false)
 
 const aiResult = ref([])
+
+//构件树
+const partTreeData = ref([])
 
 const handleNodeClick = (_: any, currentNode: any) => {
   tree.value = {
@@ -196,8 +200,10 @@ const handleGetTreePropertyByObjIds = async (objIds: any) => {
     params
   )) as any
   if (success) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return data.map((item: any) => {
       const { parameters, ...rest } = item
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       return {
         ...parameters,
         ...rest
@@ -208,7 +214,7 @@ const handleGetTreePropertyByObjIds = async (objIds: any) => {
 
 const handleGetPartTreeData = async () => {
   const { id: streamId } = route.params
-  const { data: commitId } = await appStore.getResourceId()
+  const { data: commitId } = (await appStore.getResourceId()) as any
   const params = {
     streamId,
     commitId
@@ -218,9 +224,13 @@ const handleGetPartTreeData = async () => {
     params
   )) as any
   if (code === 200) {
+    partTreeData.value = data
     const partTreeObjIdList = data
       ?.filter((treeItem: any) => treeItem.level === '1')
-      ?.map((item: any) => item.objId)
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      .map((item: any) => item.objId)
+
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return await handleGetTreePropertyByObjIds(partTreeObjIdList)
   }
 }
@@ -229,15 +239,15 @@ const handleGetAiMatchDataFront = async () => {
   const allProperties = await handleGetPartTreeData()
   const { data } = unref(tree)
   const cloneData = cloneDeep(data)
-  const result = []
+  const result: any = []
   cloneData.forEach((ruleItem: any) => {
-    const ruleItemObj = {
+    const ruleItemObj: any = {
       id: ruleItem.id,
       ruleName: ruleItem.name,
       children: []
     }
     ruleItem.rulesDetails.forEach((typeItem: any) => {
-      const typeItemObj = {
+      const typeItemObj: any = {
         typeName: typeItem.name,
         id: typeItem.id,
         children: []
@@ -247,7 +257,8 @@ const handleGetAiMatchDataFront = async () => {
       )
       targetProperties.forEach((propertyItem: any) => {
         typeItem.parameters.forEach((rulePropertyItem: any) => {
-          const propertyObj = {
+          const propertyObj: any = {
+            // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
             elementName: `${propertyItem.family} / ${propertyItem.type}`,
             propertyName: rulePropertyItem.name,
             id: rulePropertyItem.id,
