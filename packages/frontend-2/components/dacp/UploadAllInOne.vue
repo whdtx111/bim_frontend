@@ -22,6 +22,11 @@ import { dwgList, addDwg, deleteDwg } from '~~/lib/auth/services/model'
 import vjmap, { IOpenMapParam } from 'vjmap'
 import { useAppStore } from '#vjmap/store/app'
 import { showError } from '#vjmap/utils/ui'
+import { useCreateNewModel } from '~/lib/projects/composables/modelManagement'
+import { useMixpanel } from '~/lib/core/composables/mp'
+import { useFileImport } from '~/lib/core/composables/fileImport'
+import { useActiveUser } from '~/lib/auth/composables/activeUser'
+import { usePrepareUploadableFiles } from '~/lib/form/composables/fileUpload'
 
 const app = useAppStore()
 const svc = new vjmap.Service(app.serviceUrl, app.accessToken)
@@ -30,6 +35,10 @@ const emit = defineEmits(['init-event'])
 
 const fetchService = new FetchService()
 const { triggerNotification } = useGlobalToast()
+
+const { activeUser } = useActiveUser()
+const createModel = useCreateNewModel()
+const mp = useMixpanel()
 
 const route = useRoute()
 const projectId = computed(() => route.params.id as string)
@@ -151,6 +160,38 @@ const handleFilesChange = async (file: any) => {
     } catch (error) {
       showError('上传图形错误!', error)
     }
+    emit('init-event')
+    return
+  }
+
+  // 文件后缀是 .IFC/.ifc, .OBJ/.obj 或 .STL/.stl
+  if (/\.(ifc|obj|stl)$/i.test(file.name)) {
+    //创建模型文件卡片
+    const result: any = await createModel({
+      name: file.name,
+      projectId: projectId.value
+    })
+    mp.track('Branch Action', { type: 'action', name: 'create', mode: 'dialog' })
+    const { buildUploadableFiles } = usePrepareUploadableFiles({
+      sizeLimit: 1024 * 1024 * 1000,
+      countLimit: 10,
+      accept: '.ifc,.stl,.obj,.rvt',
+      multiple: false,
+      disabled: false
+    })
+    const files = buildUploadableFiles([file.raw])
+    const params = {
+      files,
+      userId: activeUser.value.id,
+      projectId: projectId.value,
+      streamId: projectId.value,
+      branchId: result.id,
+      modelName: result.name,
+      branchName: result.name
+    }
+    //加入模型文件
+    const { onFilesSelected } = useFileImport(params)
+    await onFilesSelected(params)
     emit('init-event')
     return
   }

@@ -21,15 +21,15 @@
         />
       </div>
       <template v-else-if="items.length === 0">
-        <div class = "flex flex-col justify-center items-center">
-          <ElImage :src = "FolderEmpty" class = "w-[160px]"/>
+        <div class="flex flex-col justify-center items-center">
+          <ElImage :src="FolderEmpty" class="w-[160px]" />
           <div>
-            <span>{{emptyDescription}}</span>
+            <span>{{ emptyDescription }}</span>
           </div>
         </div>
       </template>
 
-<!--      <ElEmpty v-else-if="items.length === 0" :description="emptyDescription" />-->
+      <!--      <ElEmpty v-else-if="items.length === 0" :description="emptyDescription" />-->
       <!-- <CommonEmptySearchState
           v-else-if="isFiltering && items.length === 0"
           @clear-search="() => $emit('clear-search')"

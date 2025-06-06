@@ -49,7 +49,7 @@
             @update:model-value="updateDebouncedSearch"
           ></FormTextInput>
 
-          <ClientOnly v-if="userStore.hasPermission(['projectSpace:2'])">
+          <ClientOnly v-if="isOwner || userStore.hasPermission(['projectSpace:2'])">
             <ElButton size="default" @click="showRelationDialog = true">
               <span class="iconfont icon-link pr-1"></span>
               批量关联文件
@@ -262,6 +262,7 @@ import { showError } from '#vjmap/utils/ui'
 import { Plus } from '@element-plus/icons-vue'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { useUserStore } from '~/store/user'
+import { useTeamDialogInternals } from '~/lib/projects/composables/team'
 
 graphql(`
   fragment ProjectPageProject on Project {
@@ -521,6 +522,10 @@ const project = computed(() => projectPageResult.value?.project)
 const models = computed(() => baseResult.value?.project.models)
 
 const invite = computed(() => projectPageResult.value?.projectInvite)
+
+const { isOwner } = useTeamDialogInternals({
+  props: { project }
+})
 
 watch(search, (newVal) => {
   if (newVal) showLoadingBar.value = true

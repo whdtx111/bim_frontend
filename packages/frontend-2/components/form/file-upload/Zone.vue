@@ -82,7 +82,6 @@ const onInputChange = () => {
 
   const files = [...(input.files || [])]
   input.value = '' // Resetting value
-
   if (!files.length) return
   handleIncomingFiles(files)
 }
