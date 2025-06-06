@@ -314,9 +314,16 @@ emit.on(MessageType.FOCUS_TREE, () => {
   }
 })
 
+const props = defineProps<{
+  isVisible: boolean
+}>()
+
 watch(
   selectedObjects,
   () => {
+    if (!props.isVisible || isManualUpdate.value || isCheckUpdate.value) {
+      return
+    }
     if (selectedObjects.value && selectedObjects.value.length > 0) {
       const id = selectedObjects.value[selectedObjects.value.length - 1].id as string
       const nodeId = elemntList[id] ? elemntList[id].id : null
@@ -336,10 +343,9 @@ watch(
 )
 
 watch(hiddenObjectIds, () => {
-  if (isManualUpdate.value || isCheckUpdate.value) {
+  if (!props.isVisible || isManualUpdate.value || isCheckUpdate.value) {
     return
   }
-
   //如果hiddenObjectIds.value为空 则 treeRef.value?.setChecked设置为默认  setDefaultCheckedKeys
   if (hiddenObjectIds.value.length === 0) {
     treeRef.value?.setCheckedKeys(setDefaultCheckedKeys.value)

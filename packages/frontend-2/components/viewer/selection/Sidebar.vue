@@ -34,7 +34,7 @@
             }`"
           >
             <KeepAlive>
-              <ViewerExplorerCategoryTree />
+              <ViewerExplorerCategoryTree :is-visible="activeName === '1'" />
             </KeepAlive>
 
             <!-- Empty state -->
@@ -88,7 +88,7 @@
             }`"
           >
             <KeepAlive>
-              <ViewerExplorerAssemblyTree />
+              <ViewerExplorerAssemblyTree :is-visible="activeName === '5'" />
             </KeepAlive>
             <!-- 属性面板 -->
             <div

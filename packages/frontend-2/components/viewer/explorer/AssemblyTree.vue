@@ -3,6 +3,7 @@
     <ElInput v-model="filterText" type="text" placeholder="请输入搜索内容" />
   </div>
   <div
+    ref="treeContainerRef"
     id="categorytreewrap"
     class="transition simple-scrollbar overflow-y-auto w-full flex-1 mt-1 bg-white"
   >
@@ -159,6 +160,7 @@ const setAllobjId = ref<string[]>([])
 const isManualUpdate = ref(false)
 const isCheckUpdate = ref(false)
 const containerHeight = ref(0)
+const treeContainerRef = ref<HTMLElement | null>(null)
 
 let currentResourceIDs = <string[]>[]
 
@@ -308,6 +310,9 @@ emit.on(MessageType.FOCUS_TREE, () => {
 watch(
   selectedObjects,
   () => {
+    if (!props.isVisible || isManualUpdate.value || isCheckUpdate.value) {
+      return
+    }
     if (selectedObjects.value && selectedObjects.value.length > 0) {
       const id = selectedObjects.value[selectedObjects.value.length - 1].id as string
       const nodeId = elemntList[id] ? elemntList[id].id : null
@@ -327,11 +332,11 @@ watch(
   },
   { immediate: true, flush: 'sync' }
 )
+
 watch(hiddenObjectIds, () => {
-  if (isManualUpdate.value || isCheckUpdate.value) {
+  if (!props.isVisible || isManualUpdate.value || isCheckUpdate.value) {
     return
   }
-
   //如果hiddenObjectIds.value为空 则 treeRef.value?.setChecked设置为默认  setDefaultCheckedKeys
   if (hiddenObjectIds.value.length === 0) {
     treeRef.value?.setCheckedKeys(setDefaultCheckedKeys.value)
@@ -444,6 +449,7 @@ onMounted(() => {
   updateHeight()
   // 监听窗口大小变化
   window.addEventListener('resize', updateHeight)
+
   // 组件销毁时移除监听
   onUnmounted(() => {
     window.removeEventListener('resize', updateHeight)
@@ -479,7 +485,6 @@ function calculateFlagSetHelper(
 }
 
 const setTreeVisible = (node: Node) => {
-  debugger
   category.value = node.label
   resourceID.value = (node.data as TreeNode).resourceId as string
   treeItem = node
@@ -577,6 +582,10 @@ const defaultProps = {
   children: 'children',
   label: 'label'
 }
+
+const props = defineProps<{
+  isVisible: boolean
+}>()
 </script>
 <style scoped lang="scss">
 @import '~~/assets/css/public.css';
