@@ -154,7 +154,7 @@
                         v-if="item.code === 'loi'"
                         :parameters="item.parameters"
                       />
-                      <!--                      <RuleLibraryLodStepContent v-else :item="item" />-->
+                      <RuleLibraryLodStepContent v-else :item="item" />
                     </ElRow>
                   </ElForm>
                 </section>
