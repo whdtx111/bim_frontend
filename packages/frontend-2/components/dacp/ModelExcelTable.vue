@@ -141,10 +141,8 @@ const form = ref({}) as any
 const groupList = ref({}) as any
 const checkAll = ref({}) as any
 const isIndeterminate = ref({}) as any
-const commitId = ref('')
 const excelDataId = ref('')
 const tourStage = useTourStageState()
-
 const predefineColors = [
   '#499A21',
   '#ff4d4f',
@@ -411,19 +409,21 @@ const tableColumns = computed(() => {
 
 const {
   ui: { columnColor, tableHeight },
-  viewer: { instance: instanceState }
+  viewer: { instance: instanceState },
+  resources: {
+    response: { resourceItems }
+  }
 } = useInjectedViewerState()
+const commitId = computed(() => resourceItems.value[0].versionId as string)
 
 const clickFilter = () => {
   showFilter.value = !showFilter.value
 }
 
 const getModelExcelData = async () => {
-  const { data: commitId } = await appStore.getResourceId(appStore.modelId)
-
   const res = await fetchService.get('/bff/psql/ifc/ifcexcel', {
     streamId: appStore.projectId,
-    commitId
+    commitId: commitId.value
   })
   if (res) {
     const { excel_data, id } = res.data
@@ -454,11 +454,10 @@ const updateModelExcelData = async () => {
       item.color = columnColor.value[item.id]
       return item
     })
-  const { data: commitId } = await appStore.getResourceId(appStore.modelId)
 
   const data = {
     streamId: appStore.projectId,
-    commitId,
+    commitId: commitId.value,
     excelData: {
       fileName: fileName.value,
       rows,
@@ -628,6 +627,8 @@ const handleBeforeUpload = async (file: any) => {
     return false
   }
   parseColumns.value = excelData[0]
+  console.log(excelData)
+
   const codes = excelData.slice(1, excelData.length).map((item) => item[0])
   const objIds = await getObjIdsByTags(codes)
 
@@ -652,11 +653,9 @@ const handleBeforeUpload = async (file: any) => {
 }
 
 const getObjIdsByTags = async (tags: Array<string>) => {
-  const { data: commitId } = await appStore.getResourceId(appStore.modelId)
-
   const res = await fetchService.post('/bff/psql/ifc/objIdByTags', {
     streamId: appStore.projectId,
-    commitId,
+    commitId: commitId.value,
     tags
   })
   return res.data
@@ -850,6 +849,10 @@ const startResize = (event: MouseEvent) => {
 
 onMounted(() => {
   getModelExcelData()
+})
+
+onBeforeUnmount(() => {
+  close()
 })
 </script>
 <style lang="scss" scoped>
