@@ -48,7 +48,7 @@ services:
       FILE_SIZE_LIMIT_MB: 100
 
   sm-java:
-    image: 10.5.57.53:30002/zxgj/sm-java:1.0
+    image: 10.5.57.53:30002/zxgj/sm-java:2.0
     container_name: sm-java
     restart: always
     ports:
