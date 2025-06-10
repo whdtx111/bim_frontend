@@ -5,6 +5,13 @@ function urlHasPrefix(url: string) {
   return url.includes('http://') || url.includes('https://')
 }
 
+interface Resoponse<T> {
+  code: Number
+  data: T
+  msg: string
+  success: boolean
+}
+
 function getHeaders() {
   const appId = 'smartlink_id'
   const appSecret = 'smartlink_secret'
@@ -44,7 +51,7 @@ function getUrl(url: string) {
 }
 
 export class FetchService {
-  async get<T>(url: string, params?: any): Promise<T> {
+  async get<T>(url: string, params?: any): Promise<Resoponse<T>> {
     try {
       url = getUrl(url)
       if (params) {
@@ -75,7 +82,7 @@ export class FetchService {
         throw new Error(`Expected JSON response but got ${contentType}`)
       }*/
 
-      const data: T = await response.json()
+      const data: Resoponse<T> = await response.json()
       return data
     } catch (error) {
       console.error('Fetch error:', error, 'URL:', url)

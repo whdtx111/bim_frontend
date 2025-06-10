@@ -136,7 +136,7 @@
         </div>
       </template>
     </ElDialog>
-    <CodeClassifyForm ref="form" @submitSuccess="submitSuccess" />
+    <CodeClassifyForm source="SMARTLINK" ref="form" @submitSuccess="submitSuccess" />
   </ClientOnly>
 </template>
 
@@ -208,12 +208,8 @@ const newCode = () => {
   })
 }
 
-const submitSuccess = (id?: string) => {
-  if (id) {
-    editRow(id)
-  } else {
-    loadTableData()
-  }
+const submitSuccess = () => {
+  loadTableData()
 }
 
 const loadTableData = async () => {
@@ -221,7 +217,8 @@ const loadTableData = async () => {
   const params = {
     ...filterParams,
     pageSize,
-    currentPage
+    currentPage,
+    source: 'SMARTLINK'
   }
   for (const key in params) {
     if (params[key] === undefined) {

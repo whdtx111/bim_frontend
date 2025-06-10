@@ -110,7 +110,8 @@
     <TemplateComponentAddPropertyDialog
       ref="addPropertyDialogRef"
       :id="currentId"
-      @success="loadTableData"
+      source="SMARTLINK"
+      @success="handleGetPropertyList"
       parameterTypeEnable
     />
   </div>
@@ -180,6 +181,7 @@ const handleGetPropertyList = async () => {
     const { name } = unref(form)
     const params = {
       name,
+      source: 'SMARTLINK',
       currentPage: 1,
       pageSize: 1000
     }

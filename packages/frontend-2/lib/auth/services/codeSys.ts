@@ -88,6 +88,11 @@ export async function addClassifyCode(data: ClassifyCode) {
   const res = await fetchService.post<Response<ClassifyCode>>(url, data)
   return res
 }
+export async function addPreClassifyCode(data: ClassifyCode) {
+  const url = `/sp/encoding/addStaticEncoding.do`
+  const res = await fetchService.post<Response<ClassifyCode>>(url, data)
+  return res
+}
 
 export async function addEncodingParameters(data: rule) {
   const url = `/sp/encoding/addEncodingParameters.do`

@@ -17,16 +17,6 @@
               />
             </ElSelect>
           </ElFormItem>
-          <ElFormItem label="来源">
-            <ElSelect v-model="filterParams.source" placeholder="请选择" clearable>
-              <ElOption
-                v-for="source in EbsSourceList"
-                :label="source.label"
-                :value="source.value"
-                :index="source.value"
-              />
-            </ElSelect>
-          </ElFormItem>
           <ElFormItem label="状态">
             <ElSelect v-model="filterParams.wbsStatus" placeholder="请选择" clearable>
               <ElOption
@@ -253,7 +243,8 @@ const loadTableData = async () => {
   const params = {
     ...filterParams,
     pageSize,
-    currentPage
+    currentPage,
+    source: 'SMARTLINK'
   }
   for (const key in params) {
     if (params[key] === undefined) {

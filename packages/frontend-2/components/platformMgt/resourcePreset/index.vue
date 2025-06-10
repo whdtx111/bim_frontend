@@ -44,7 +44,8 @@ const component = ref({
   fieldsMgt: defineAsyncComponent(() => import('./components/fieldsMgt.vue')),
   standardElementMgt: defineAsyncComponent(
     () => import('./components/standardElementMgt.vue')
-  )
+  ),
+  dataTemplate: defineAsyncComponent(() => import('./components/dataTemplate.vue'))
 })
 </script>
 

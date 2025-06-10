@@ -53,7 +53,11 @@ import {
   FormInstance,
   FormRules
 } from 'element-plus'
-import { addClassifyCode, updateClassifyCode } from '~~/lib/auth/services/codeSys'
+import {
+  addClassifyCode,
+  updateClassifyCode,
+  addPreClassifyCode
+} from '~~/lib/auth/services/codeSys'
 const visible = ref<boolean>(false)
 const formData = ref<ClassifyCode>({
   name: '',
@@ -67,6 +71,9 @@ const formData = ref<ClassifyCode>({
   isfinished: ''
 })
 const authList = [{ label: '所有人', value: 'all' }]
+const props = defineProps<{
+  source?: string
+}>()
 const rules = reactive<FormRules<ClassifyCode>>({
   name: [
     {
@@ -141,6 +148,8 @@ const submit = () => {
     if (flag) {
       const res = formData.value.id
         ? await updateClassifyCode(formData.value)
+        : props.source === 'SMARTLINK'
+        ? await addPreClassifyCode(otherParams)
         : await addClassifyCode(otherParams)
       if (res.success) {
         visible.value = false

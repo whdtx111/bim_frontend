@@ -632,18 +632,21 @@ const handleBeforeUpload = async (file: any) => {
   const codes = excelData.slice(1, excelData.length).map((item) => item[0])
   const objIds = await getObjIdsByTags(codes)
 
-  tableData.value = excelData.slice(1, excelData.length).map((item) => {
-    const res = {}
+  tableData.value = excelData
+    .slice(1, excelData.length)
+    .map((item) => {
+      const res = {}
 
-    excelData[0].forEach((key, index) => {
-      res[key] = item[index]
+      excelData[0].forEach((key, index) => {
+        res[key] = item[index]
+      })
+      const itemObjId = objIds[item[0]] ? objIds[item[0]][0] : ''
+      columnColor.value[itemObjId] = '#6B7785'
+      res.id = itemObjId
+      // setDefaultColor()
+      return res
     })
-    const itemObjId = objIds[item[0]] ? objIds[item[0]][0] : ''
-    columnColor.value[itemObjId] = '#6B7785'
-    res.id = itemObjId
-    // setDefaultColor()
-    return res
-  })
+    .filter((item) => item.id)
   data.value = tableData.value
   fileName.value = file.name
   updateModelExcelData()

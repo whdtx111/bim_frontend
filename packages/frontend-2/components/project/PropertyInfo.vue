@@ -248,10 +248,7 @@
         </div>
         <el-row :gutter="64" class="mt-12">
           <el-col :span="12" v-for="field in customFields">
-            <el-form-item
-              :label="field.fieldName"
-              :prop="`customFields.${field.fieldCode}`"
-            >
+            <el-form-item :label="field.name" :prop="`customFields.${field.fieldCode}`">
               <CustomFieldForm :field="field" :form="form"></CustomFieldForm>
             </el-form-item>
           </el-col>
@@ -271,70 +268,75 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
-import type { CustomField } from '@/components/platformMgt/resourcePreset/type.d.ts'
-
+import type {
+  CustomField,
+  FieldType
+} from '@/components/platformMgt/resourcePreset/type.d.ts'
+import { getCustomFieldByTag } from '~~/lib/auth/services/fields'
 const props: any = defineProps({
   form: {
     type: Object
   }
 })
 
-const customFields = ref<Array<CustomField>>([
-  {
-    fieldName: '自定义字段1',
-    unit: 'rmb',
-    elementType: 'ElInput',
-    required: true,
-    id: '11',
-    fieldValue: '',
-    fieldCode: 'customField1'
-  },
-  {
-    fieldName: '自定义字段2',
-    unit: 'kg',
-    elementType: 'ElInputNumber',
-    required: true,
-    id: '12',
-    fieldValue: '',
-    fieldCode: 'customField2'
-  },
-  {
-    fieldName: '自定义字段3',
-    unit: '',
-    elementType: 'ElSelect',
-    required: true,
-    id: '13',
-    fieldValue: '1,2,3,4',
-    fieldCode: 'customField3'
-  },
-  {
-    fieldName: '自定义字段4',
-    unit: '',
-    elementType: 'ElDatePicker',
-    required: true,
-    id: '14',
-    fieldValue: '',
-    fieldCode: 'customField4'
-  },
-  {
-    fieldName: '自定义字段5',
-    unit: '',
-    elementType: 'ElDateTimePicker',
-    required: true,
-    id: '15',
-    fieldValue: '',
-    fieldCode: 'customField5'
-  },
-  {
-    fieldName: '自定义字段6',
-    unit: '',
-    elementType: 'ElMultipleSelect',
-    required: true,
-    id: '13',
-    fieldValue: '1,2,3,4',
-    fieldCode: 'customField6'
-  }
-])
+const customFields = ref<Array<CustomField>>([])
+
+// const customFields = ref<Array<CustomField>>([
+//   {
+//     name: '自定义字段1',
+//     unit: 'rmb',
+//     dataType: 'ElInput',
+//     required: 1,
+//     id: '11',
+//     value: '',
+//     fieldCode: 'customField1'
+//   },
+//   {
+//     name: '自定义字段2',
+//     unit: 'kg',
+//     dataType: 'ElInputNumber',
+//     required: 1,
+//     id: '12',
+//     value: '',
+//     fieldCode: 'customField2'
+//   },
+//   {
+//     name: '自定义字段3',
+//     unit: '',
+//     dataType: 'ElSelect',
+//     required: 1,
+//     id: '13',
+//     value: '1,2,3,4',
+//     fieldCode: 'customField3'
+//   },
+//   {
+//     name: '自定义字段4',
+//     unit: '',
+//     dataType: 'ElDatePicker',
+//     required: 1,
+//     id: '14',
+//     value: '',
+//     fieldCode: 'customField4'
+//   },
+//   {
+//     name: '自定义字段5',
+//     unit: '',
+//     dataType: 'ElDateTimePicker',
+//     required: 1,
+//     id: '15',
+//     value: '',
+//     fieldCode: 'customField5'
+//   },
+//   {
+//     name: '自定义字段6',
+//     unit: '',
+//     dataType: 'ElMultipleSelect',
+//     required: 1,
+//     id: '13',
+//     value: '1,2,3,4',
+//     fieldCode: 'customField6'
+//   }
+// ])
 
 const emits = defineEmits(['save'])
 const formRef = ref()
@@ -382,6 +384,17 @@ const handleSubmit = (formEl: FormInstance | undefined) => {
     }
   })
 }
+const getCustomFields = async (tag: FieldType) => {
+  const res = await getCustomFieldByTag(tag)
+  customFields.value = res.map((item) => {
+    return {
+      ...item
+    }
+  })
+}
+onMounted(() => {
+  getCustomFields('project')
+})
 
 defineExpose({
   handleOpen,

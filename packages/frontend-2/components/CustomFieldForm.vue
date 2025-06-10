@@ -1,16 +1,13 @@
 <template>
-  <component
-    :is="components[field.elementType]"
-    v-model="form.customFields[field.fieldCode]"
-  >
+  <component :is="components[field.dataType]" v-model="form.customFields[field.id]">
     <ElOption
-      v-for="option in (field.fieldValue || '').split(',')"
+      v-for="option in (field.value || '').split(',')"
       :key="option"
       :value="option"
       :label="option"
-      v-if="field.elementType.includes('Select')"
+      v-if="field.dataType.includes('Select')"
     ></ElOption>
-    <template #suffix v-if="field.elementType.includes('Input')">
+    <template #suffix v-if="field.dataType.includes('Input')">
       <span>{{ field.unit }}</span>
     </template>
   </component>

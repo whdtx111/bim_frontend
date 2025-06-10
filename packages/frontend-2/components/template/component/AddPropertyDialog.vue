@@ -221,6 +221,7 @@ import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { getPropertyDetail } from '~~/lib/auth/services/property'
 const props = defineProps<{
   id?: string
+  source?: string
   parameterTypeEnable?: boolean
 }>()
 
@@ -366,6 +367,8 @@ const handleConfirm = async () => {
   }
   const { success, data: id } = props.id
     ? await fetchService.post('/sp/library/updateLibrary.do', params)
+    : props.source === 'SMARTLINK'
+    ? await fetchService.post('/sp/library/addStaticLibrary.do', params)
     : ((await fetchService.post('/sp/library/addLibrary.do', params)) as any)
   if (success) {
     ElMessage.success('操作成功')

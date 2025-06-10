@@ -1,4 +1,4 @@
-type elementType =
+type dataType =
   | 'ElInput'
   | 'ElSelect'
   | 'ElDatePicker'
@@ -6,16 +6,19 @@ type elementType =
   | 'ElInputNumber'
   | 'ElMultipleSelect'
 
+type FieldType = 'project' | 'property' | 'component' | 'meta'
+
 interface fieldsItem {
-  fieldName: string
+  name: string
   unit: string
-  elementType: elementType
-  required: boolean
+  dataType: dataType
+  required: 0 | 1
   id?: string
-  fieldValue?: string
-  fieldCode: string
+  value?: string
+  fieldCode?: string
+  tag: FieldType
 }
 
 type CustomField = fieldsItem
 
-export { CustomField, elementType }
+export { CustomField, dataType, FieldType }

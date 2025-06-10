@@ -1,11 +1,15 @@
 <template>
   <div class="fields-mgt">
-    <el-tabs tab-position="left" style="height: 200px; width: 160px" class="demo-tabs">
+    <el-tabs
+      tab-position="left"
+      style="height: 200px; width: 160px"
+      class="demo-tabs"
+      v-model="activeTab"
+    >
       <el-tab-pane
         v-for="pane in activeTabs"
         :label="pane.label"
         :name="pane.value"
-        v-model="activeTab"
       ></el-tab-pane>
     </el-tabs>
     <div class="table-content">
@@ -17,14 +21,14 @@
                 <ElEmpty description="没有找到相关数据" />
               </template>
               <el-table-column type="index" width="50" />
-              <ElTableColumn label="字段名称" prop="fieldName" width="250">
+              <ElTableColumn label="字段名称" prop="name" width="250">
                 <template #default="scope">
                   <ElInput
                     v-if="scope.row.isEdit"
-                    v-model="scope.row.fieldName"
+                    v-model="scope.row.name"
                     size="default"
                   />
-                  <span v-else>{{ scope.row.fieldName }}</span>
+                  <span v-else>{{ scope.row.name }}</span>
                 </template>
               </ElTableColumn>
               <ElTableColumn label="单位" prop="unit" width="150">
@@ -46,11 +50,11 @@
                   <span v-else>{{ scope.row.unit }}</span>
                 </template>
               </ElTableColumn>
-              <ElTableColumn label="控件类型" prop="elementType" width="150">
+              <ElTableColumn label="控件类型" prop="dataType" width="150">
                 <template #default="scope">
                   <ElSelect
                     v-if="scope.row.isEdit"
-                    v-model="scope.row.elementType"
+                    v-model="scope.row.dataType"
                     placeholder="请选择"
                     clearable
                     size="default"
@@ -64,23 +68,21 @@
                   </ElSelect>
                   <span v-else>
                     {{
-                      elementOptions.find((op) => op.value === scope.row.elementType)
+                      elementOptions.find((op) => op.value === scope.row.dataType)
                         ?.label
                     }}
                   </span>
                 </template>
               </ElTableColumn>
-              <ElTableColumn label="字段值" prop="fieldValue">
+              <ElTableColumn label="字段值" prop="value">
                 <template #default="scope">
                   <ElInput
-                    v-if="
-                      scope.row.isEdit && ['ElSelect'].includes(scope.row.elementType)
-                    "
-                    v-model="scope.row.fieldValue"
+                    v-if="scope.row.isEdit && ['ElSelect'].includes(scope.row.dataType)"
+                    v-model="scope.row.value"
                     size="default"
                     placeholder='字段值以","作为分割符'
                   />
-                  <span v-else>{{ scope.row.fieldValue }}</span>
+                  <span v-else>{{ scope.row.value }}</span>
                 </template>
               </ElTableColumn>
               <ElTableColumn label="是否必填" prop="required" width="100">
@@ -91,7 +93,7 @@
                     size="default"
                   >
                     <ElOption
-                      v-for="option in [true, false]"
+                      v-for="option in [0, 1]"
                       :label="option ? '是' : '否'"
                       :value="option"
                     ></ElOption>
@@ -146,8 +148,19 @@
 </template>
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { CustomField, elementType } from '../type.d.ts'
-const activeTabs = [
+import type { CustomField, dataType, FieldType } from '../type.d.ts'
+interface Tab {
+  label: string
+  value: FieldType
+}
+import {
+  addCustomField,
+  deleteCustomField,
+  updateCustomField,
+  getCustomFieldByTag
+} from '~~/lib/auth/services/fields'
+import { sassFalse } from 'sass'
+const activeTabs: Array<Tab> = [
   { label: '项目信息字段', value: 'project' },
   { label: '属性字段字段', value: 'property' },
   { label: '标准构建字段', value: 'component' },
@@ -173,7 +186,7 @@ type unitOption = {
   label: string
 }
 type elementOption = {
-  value: elementType
+  value: dataType
   label: string
 }
 const elementOptions = ref<Array<elementOption>>([
@@ -256,49 +269,76 @@ const unitOptions = ref<Array<unitOption>>([
     label: '/'
   }
 ])
-const activeTab = ref<'project' | 'property' | 'standard' | 'meta'>('project')
+const activeTab = ref<FieldType>('project')
 interface tableDataItem extends CustomField {
   isEdit: boolean
 }
+const loading = ref(true)
 const tableData = ref<tableDataItem[]>([])
 const newTableItem = () => {
   tableData.value.push({
-    fieldName: '',
+    name: '',
     unit: '',
-    elementType: 'ElInput',
-    required: false,
-    isEdit: true
+    dataType: 'ElInput',
+    required: 0,
+    isEdit: true,
+    tag: activeTab.value
   })
 }
 const editItem = (item: tableDataItem) => {
   item.isEdit = true
 }
-const saveItem = (item: tableDataItem) => {
-  let method = item.id ? 'update' : 'create'
+const saveItem = async (item: tableDataItem) => {
   const params = {
-    fieldName: item.fieldName,
+    name: item.name,
     unit: item.unit,
-    elementType: item.elementType,
+    dataType: item.dataType,
     required: item.required,
-    fieldValue: item.fieldValue
+    value: item.value,
+    tag: item.tag
   } as CustomField
   if (item.id) {
     params['id'] = item.id
   }
-  loadTableData()
+  const res = item.id ? await updateCustomField(params) : await addCustomField(params)
+  if (res) {
+    loadTableData()
+  }
 }
 
-const deleteItem = (item: tableDataItem) => {
+const deleteItem = async (item: tableDataItem) => {
   const { id } = item
   if (id) {
     // TODO:删除
+    await deleteCustomField(item)
+    tableData.value = tableData.value.filter((item) => item.id !== id)
+  } else {
+    const index = tableData.value.findIndex((data) => data === item)
+    tableData.value.splice(index, 1)
   }
-  loadTableData()
+  // loadTableData()
 }
 
-const loadTableData = () => {}
+const loadTableData = async () => {
+  loading.value = true
+  const data = await getCustomFieldByTag(activeTab.value)
+  tableData.value = data.map((item) => {
+    return {
+      ...item,
+      isEdit: false
+    }
+  })
+  loading.value = false
+}
 
-watch(activeTab, () => {
+watch(
+  () => activeTab.value,
+  () => {
+    loadTableData()
+  }
+)
+
+onMounted(() => {
   loadTableData()
 })
 </script>
