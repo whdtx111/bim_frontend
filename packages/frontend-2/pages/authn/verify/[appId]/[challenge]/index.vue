@@ -74,9 +74,7 @@
           <template v-if="action === ChosenAction.Allow">授予许可。</template>
           <template v-else>权限被拒绝。</template>
         </span>
-        <span class="label-light text-foreground-2">
-          您将自动被重定向
-        </span>
+        <span class="label-light text-foreground-2">您将自动被重定向</span>
       </div>
       <div v-else-if="app === null" class="space-x-2">
         <span>无法解析应用程序。</span>
@@ -96,6 +94,7 @@ import { ChevronUpIcon } from '@heroicons/vue/20/solid'
 import { Nullable } from '@speckle/shared'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { homeRoute } from '~~/lib/common/helpers/route'
+import { ensureAbsoluteApiOrigin } from '~~/lib/core/utils/apiOrigin'
 
 enum ChosenAction {
   Allow = 'allow',
@@ -135,8 +134,7 @@ const denyUrl = computed(() => {
 })
 const allowUrl = computed(() => {
   if (!app.value || !authToken.value || !activeUser.value) return null
-
-  const finalUrl = new URL('/auth/accesscode', apiOrigin)
+  const finalUrl = new URL('/auth/accesscode', ensureAbsoluteApiOrigin(apiOrigin))
   finalUrl.searchParams.set('appId', app.value.id)
   finalUrl.searchParams.set('challenge', challenge.value)
   finalUrl.searchParams.set('token', authToken.value)
