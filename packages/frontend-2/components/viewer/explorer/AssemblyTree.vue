@@ -297,9 +297,12 @@ emit.on(MessageType.FOCUS_TREE, () => {
     if (nodeId) {
       const parentNodes: Array<any> = []
       findParent(treeData.value, { id: nodeId }, parentNodes)
+      const { id: parentId } = parentNodes.find(
+        (item: any) => String(item.level) === '1'
+      )
       treeRef.value?.setExpandedKeys(parentNodes.map((item) => item.id))
-      treeRef.value?.scrollToNode(nodeId, 'center')
-      treeRef.value?.setCurrentKey(nodeId)
+      treeRef.value?.scrollToNode(parentId, 'center')
+      treeRef.value?.setCurrentKey(parentId)
     }
   }
 })
@@ -315,8 +318,12 @@ watch(
         findParent(treeData.value, { id: nodeId }, parentNodes)
         treeRef.value?.setExpandedKeys(parentNodes.map((item) => item.id))
         nextTick(() => {
-          treeRef.value?.scrollToNode(nodeId, 'center')
-          treeRef.value?.setCurrentKey(nodeId)
+          const { id: parentId } = parentNodes.find(
+            (item: any) => String(item.level) === '1'
+          )
+          treeRef.value?.scrollToNode(parentId, 'center')
+          //设置父及节点选中
+          treeRef.value?.setCurrentKey(parentId)
         })
       } else {
         //TODO: 先保留这个debug
@@ -539,11 +546,19 @@ const zoomElement = (node: Node) => {
   }
 }
 
+const handleGetTreeCurrentSelect = () => {
+  return treeRef.value?.getCurrentNode()
+}
+
 const defaultProps = {
   id: 'id',
   children: 'children',
   label: 'label'
 }
+
+defineExpose({
+  handleGetTreeCurrentSelect
+})
 </script>
 <style scoped lang="scss">
 @import '~~/assets/css/public.css';

@@ -304,11 +304,11 @@ const handleItemClick = (values: any, key: string) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const [partObjId] = [...new Set(values.map((item: any) => item.ObjId))] as any
   const partId = props.partTreeData.find((item: any) => item.objId === partObjId)?.id
-  const objectIds = props.partTreeData
+  const childObjectIds = props.partTreeData
     .filter((item: any) => item.parentId === partId)
     .map((item: any) => item.objId)
     .filter(Boolean)
-
+  const objectIds = [partObjId, ...childObjectIds]
   /*instance.selection.resetColor()
   instance.selection.clearChangedColorObj()*/
 
