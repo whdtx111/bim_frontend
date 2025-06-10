@@ -65,7 +65,6 @@ const {
   isUploading
 } = useFileImport(toRefs(props))
 
-debugger
 const fileSelected = async (params) => {
   if (!params.files[0]) return
   const file = params.files[0]

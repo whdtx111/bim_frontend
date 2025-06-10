@@ -188,6 +188,11 @@ const handleRuleCompare = (propertyItem: any, rulePropertyItem: any) => {
   }
 }
 
+const handleHasSamplePropertyName = (propertyItem: any, rulePropertyItem: any) => {
+  debugger
+  return false
+}
+
 const handleGetTreePropertyByObjIds = async (objIds: any) => {
   const { id: streamId, modelId: branchId } = route.params
   const params = {
@@ -266,7 +271,11 @@ const handleGetAiMatchDataFront = async () => {
             value2: rulePropertyItem.value2,
             validRelation: rulePropertyItem.relation,
             result: handleRuleCompare(propertyItem, rulePropertyItem) ? 1 : 0,
-            ObjId: propertyItem.objId
+            ObjId: propertyItem.objId,
+            isSamplePropertyName: handleHasSamplePropertyName(
+              propertyItem,
+              rulePropertyItem
+            )
           }
           typeItemObj.children.push(propertyObj)
         })

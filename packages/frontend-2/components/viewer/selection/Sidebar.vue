@@ -88,11 +88,11 @@
             }`"
           >
             <KeepAlive>
-              <ViewerExplorerAssemblyTree :is-visible="activeName === '5'" />
+              <ViewerExplorerAssemblyTree ref="assemblyTreeRef" :is-visible="activeName === '5'"/>
             </KeepAlive>
             <!-- 属性面板 -->
             <div
-              v-if="objectsLimited.length"
+              v-if="partPropertiesList.length"
               class="bg-white"
               :style="{
                 maxHeight: attributeHeight + 'px'
@@ -102,7 +102,7 @@
 
               <div class="h-full space-y-1 pt-1 px-1 overflow-y-auto simple-scrollbar">
                 <ViewerSelectionObjectNew
-                  v-for="object in objectsLimited"
+                  v-for="object in partPropertiesList"
                   :key="(object.id as string)"
                   :object="object"
                   :unfold="false"
@@ -216,6 +216,8 @@ const startWidth = ref(0)
 const startHieght = ref(0)
 // const width = ref(262) // 初始宽度
 
+const assemblyTreeRef = ref()
+
 const startResizeH = (event: MouseEvent) => {
   startY.value = event.pageY
   startHieght.value = attributeHeight.value
@@ -268,6 +270,14 @@ const objectsUniqueByAppId = computed(() => {
 const objectsLimited = computed(() => {
   // return objectsUniqueByAppId.value.slice(0, itemCount.value)
   return objectsUniqueByAppId.value
+})
+
+const partPropertiesList = computed(() => {
+  const partTreeSelect = assemblyTreeRef.value?.handleGetTreeCurrentSelect()
+  if (partTreeSelect) {
+    return objects.value.filter((item: any) => partTreeSelect.objId === item.id)
+  }
+  return []
 })
 
 const allTargetIds = computed(() => {
