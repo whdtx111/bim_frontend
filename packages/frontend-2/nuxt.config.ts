@@ -141,66 +141,66 @@ export default defineNuxtConfig({
         }),
     server: {
       proxy: {
-        '/graphql': {
+        '^/graphql($|/)': {
           target: API_ORIGIN,
           changeOrigin: true,
           ws: true,
           proxyTimeout: 300000,
           timeout: 300000
         },
-        '/api': {
+        '^/api($|/)': {
           target: API_ORIGIN,
           changeOrigin: true
         },
-        '/auth': {
+        '^/auth($|/)': {
           target: API_ORIGIN,
           changeOrigin: true
         },
-        '/preview': {
+        '^/preview($|/)': {
           target: API_ORIGIN,
           changeOrigin: true
         },
-        '/objects': {
+        '^/objects($|/)': {
           target: API_ORIGIN,
           changeOrigin: true
         },
-        '/explorer': {
+        '^/explorer($|/)': {
           target: API_ORIGIN,
           changeOrigin: true
         },
-        '/metrics': {
+        '^/metrics($|/)': {
           target: API_ORIGIN,
           changeOrigin: true
         },
-        '/wbe': {
+        '^/wbe($|/)': {
           target: SMARTLINK_API_JAVA,
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/wbe/, '')
         },
-        '/api/v1': {
+        '^/api/v1($|/)': {
           target: SMARTLINK_API_VJMAP,
           changeOrigin: true
           // rewrite: (path) => path.replace(/^\/vjmap/, '')
         },
-        '/bff': {
+        '^/bff($|/)': {
           target: SMARTLINK_API_BFF,
           changeOrigin: true
           // rewrite: (path) => path.replace(/^\/bff/, '')
         },
-        '/onlyoffice': {
+        '^/onlyoffice($|/)': {
           target: SMARTLINK_ONLYOFFICE,
           changeOrigin: true,
           secure: false,
           ws: true, // 如果需要代理 WebSockets
           rewrite: (path) => path.replace(/^\/onlyoffice/, '')
         },
-        '/ai/smart_link/map_data': {
+        '^/ai/smart_link/map_data($|/)': {
           target: SMARTLINK_API_AI,
           changeOrigin: true,
           rewrite: (path) =>
             path.replace(/^\/ai\/smart_link\/map_data/, '/smart_link/map_data/')
         },
-        '/ai/smart_link/query/parameters': {
+        '^/ai/smart_link/query/parameters($|/)': {
           target: SMARTLINK_API_AI,
           changeOrigin: true,
           rewrite: (path) =>
@@ -209,7 +209,7 @@ export default defineNuxtConfig({
               '/smart_link/query/parameters'
             )
         },
-        '/ai/smart_link/query/elementId': {
+        '^/ai/smart_link/query/elementId($|/)': {
           target: SMARTLINK_API_AI,
           changeOrigin: true,
           rewrite: (path) =>
@@ -218,13 +218,13 @@ export default defineNuxtConfig({
               '/smart_link/query/elementId/'
             )
         },
-        '/ai/smart_link/wbs/detail': {
+        '^/ai/smart_link/wbs/detail($|/)': {
           target: SMARTLINK_AI,
           changeOrigin: true,
           rewrite: (path) =>
             path.replace(/^\/ai\/smart_link\/wbs\/detail/, '/smart_link/wbs/detail/')
         },
-        '/ai/smart_link/file_model/map': {
+        '^/ai/smart_link/file_model/map($|/)': {
           target: SMARTLINK_MAP_AI,
           changeOrigin: true,
           rewrite: (path) =>
@@ -233,14 +233,14 @@ export default defineNuxtConfig({
               '/smart_link/file_model/map/'
             )
         },
-        '/fileDownloadPrefix': {
+        '^/fileDownloadPrefix($|/)': {
           target: 'http://10.5.57.53:30203',
           changeOrigin: true,
           secure: false,
           ws: true, // 如果需要代理 WebSockets
           rewrite: (path) => path.replace(/^\/fileDownloadPrefix/, '')
         },
-        '/ai/api/': {
+        '^/ai/api/': {
           target: 'http://10.5.68.14:8300',
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/ai\/api/, '/api/')
