@@ -164,6 +164,14 @@ export default defineNuxtConfig({
           target: API_ORIGIN,
           changeOrigin: true
         },
+        '^/stream-files-uploads($|/)': {
+          target: SMARTLINK_MINIO,
+          changeOrigin: true
+        },
+        '^/element-library-files($|/)': {
+          target: SMARTLINK_MINIO,
+          changeOrigin: true
+        },
         '^/explorer($|/)': {
           target: API_ORIGIN,
           changeOrigin: true
@@ -180,12 +188,10 @@ export default defineNuxtConfig({
         '^/api/v1($|/)': {
           target: SMARTLINK_API_VJMAP,
           changeOrigin: true
-          // rewrite: (path) => path.replace(/^\/vjmap/, '')
         },
         '^/bff($|/)': {
           target: SMARTLINK_API_BFF,
           changeOrigin: true
-          // rewrite: (path) => path.replace(/^\/bff/, '')
         },
         '^/onlyoffice($|/)': {
           target: SMARTLINK_ONLYOFFICE,
@@ -194,6 +200,7 @@ export default defineNuxtConfig({
           ws: true, // 如果需要代理 WebSockets
           rewrite: (path) => path.replace(/^\/onlyoffice/, '')
         },
+
         '^/ai/smart_link/map_data($|/)': {
           target: SMARTLINK_API_AI,
           changeOrigin: true,

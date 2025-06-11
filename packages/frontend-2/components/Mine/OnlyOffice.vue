@@ -17,6 +17,9 @@ const props = defineProps({
   }
 })
 
+// 判断是否为开发调试环境
+const isDevMode = process.client && window.location.hostname === 'localhost'
+
 // 函数来加载外部脚本
 function loadScript(src: string) {
   return new Promise((resolve, reject) => {
@@ -34,13 +37,14 @@ function getPathFromUrl(url: string) {
   return parsedUrl.pathname
 }
 function getTitle(url: string) {
-  const reg = /(?<=https?:\/\/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d{1,5})(\/[\s\S]*?)$/g
+  // 使用正则表达式匹配最后一个斜杠后的文件名
+  const reg = /[^/]+$/
   const title = url.match(reg)?.[0] || ''
   return title
 }
 // 初始化文档编辑器的函数
 function initDocEditor() {
-  const url = SMARTLINK_MINIO + getPathFromUrl(props.url)
+  const url = isDevMode ? SMARTLINK_MINIO + getPathFromUrl(props.url) : props.url
   const fileName = getTitle(props.url)
   const title = getTitle(props.url)
   const mode = 'view'

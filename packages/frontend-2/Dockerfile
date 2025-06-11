@@ -39,7 +39,7 @@ RUN yarn workspaces focus -A
 RUN yarn build
 WORKDIR /app/packages/frontend-2
 # 构建环境判断
-RUN if [ "$NODE_ENV" = "production" ]; then yarn build:prod; else yarn build:dev; fi
+RUN if [ "$NODE_ENV" = "docker" ]; then yarn build:prod; else yarn build:dev; fi
 
 # ----------- Nuxt 运行阶段 ------------
 FROM node:18.17.0-bullseye-slim as production-stage

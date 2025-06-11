@@ -50,7 +50,7 @@
 
 <script setup lang="ts">
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
-import { FetchService } from '~~/lib/server/fetch/service'
+import { FetchService, replaceMinioUrls } from '~~/lib/server/fetch/service'
 import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
 const {
   ui: { categoryTreeWidth }
@@ -87,6 +87,7 @@ function fetchFilePath() {
   fetchService
     .get('/sp/modelMain/getFilePath.do', { id: fileId.value })
     .then((res: any) => {
+      replaceMinioUrls(res)
       filePath.value = res.data
     })
 }
