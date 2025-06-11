@@ -163,6 +163,15 @@ const handleGetAiMatchData = async () => {
   }
 }
 
+const handleGetPropertyItem = (propertyItem: any) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return propertyItem.parameters.reduce((acc: any, cur: any) => {
+    acc[cur.name] = cur.value
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return acc
+  }, {})
+}
+
 const handleRuleCompare = (propertyItem: any, rulePropertyItem: any) => {
   const { value1, value2, relation, name } = rulePropertyItem
   if (relation === 'IsDefined') {
@@ -189,8 +198,10 @@ const handleRuleCompare = (propertyItem: any, rulePropertyItem: any) => {
 }
 
 const handleHasSamePropertyName = (propertyItem: any, rulePropertyItem: any) => {
-  debugger
-  return false
+  const sameNameList = propertyItem.parameters.filter(
+    (item: any) => item.name === rulePropertyItem.name
+  )
+  return sameNameList.length > 1
 }
 
 const handleGetTreePropertyByObjIds = async (objIds: any) => {
@@ -206,14 +217,7 @@ const handleGetTreePropertyByObjIds = async (objIds: any) => {
   )) as any
   if (success) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return data.map((item: any) => {
-      const { parameters, ...rest } = item
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      return {
-        ...parameters,
-        ...rest
-      }
-    })
+    return data
   }
 }
 
@@ -257,9 +261,13 @@ const handleGetAiMatchDataFront = async () => {
         id: typeItem.id,
         children: []
       }
-      const targetProperties = allProperties.filter(
-        (propertyItem: any) => propertyItem['部件类型'] === typeItem.name
-      )
+      const targetProperties = allProperties.filter((propertyItem: any) => {
+        return (
+          propertyItem.parameters.find(
+            (parametersItem: any) => parametersItem.name === '部件类型'
+          )?.value === typeItem.name
+        )
+      })
       targetProperties.forEach((propertyItem: any) => {
         typeItem.parameters.forEach((rulePropertyItem: any) => {
           const propertyObj: any = {
@@ -270,7 +278,12 @@ const handleGetAiMatchDataFront = async () => {
             value1: rulePropertyItem.value1,
             value2: rulePropertyItem.value2,
             validRelation: rulePropertyItem.relation,
-            result: handleRuleCompare(propertyItem, rulePropertyItem) ? 1 : 0,
+            result: handleRuleCompare(
+              handleGetPropertyItem(propertyItem),
+              rulePropertyItem
+            )
+              ? 1
+              : 0,
             ObjId: propertyItem.objId,
             isSamePropertyName: handleHasSamePropertyName(
               propertyItem,
