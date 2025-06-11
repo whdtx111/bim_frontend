@@ -107,14 +107,16 @@
                                 )
                               }}
                             </span>
-                            <span class="px-1">
+                            <span>
                               <ElTooltip
                                 content="存在多条相同属性,无法校验"
                                 placement="top"
                               >
-                                <svg class="icon svg-icon" aria-hidden="true">
-                                  <use xlink:href="#icon-warming"></use>
-                                </svg>
+                                <ElButton type="warning" link class="!px-0 !flex">
+                                  <ElIcon class="!text-base">
+                                    <WarnTriangleFilled />
+                                  </ElIcon>
+                                </ElButton>
                               </ElTooltip>
                             </span>
                           </span>

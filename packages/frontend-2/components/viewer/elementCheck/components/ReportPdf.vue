@@ -9,7 +9,6 @@ const reportContentRef = ref<HTMLElement>()
 
 const handlePreviewPDF = async () => {
   const { logoRef, contentRef, footerRef, projectInfo } = reportContentRef.value as any
-  debugger
   try {
     await outputPDF({
       element: contentRef,

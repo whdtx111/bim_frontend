@@ -49,8 +49,27 @@
                 ></ElTableColumn>
                 <ElTableColumn prop="validRelation" label="校验关系">
                   <template #default="{ row }">
-                    <span>
-                      {{ handleGetDicLabelByValue(validateRule, row.validRelation) }}
+                    <span v-if="row.isSamePropertyName" class="flex items-center">
+                      <span>
+                        {{ handleGetDicLabelByValue(validateRule, row.validRelation) }}
+                      </span>
+                      <span class="px-1 flex">
+                        <ElTooltip content="存在多条相同属性,无法校验" placement="top">
+                          <ElButton type="warning" link class="!px-0 !flex">
+                            <ElIcon class="!text-base">
+                              <WarnTriangleFilled />
+                            </ElIcon>
+                          </ElButton>
+                        </ElTooltip>
+                      </span>
+                    </span>
+                    <span v-else>
+                      {{
+                        handleGetBindLabel(
+                          handleGetDicLabelByValue(validateRule, row.validRelation),
+                          row
+                        )
+                      }}
                     </span>
                   </template>
                 </ElTableColumn>
@@ -151,6 +170,16 @@ const handleGetSubNode = (typeItem: any) => {
 const handleGetDicLabelByValue = (data: any, value: string) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return data?.find((item: any) => item.value === value)?.label || ''
+}
+
+const handleGetBindLabel = (dictLabel: string, row: any) => {
+  if (row.validRelation === 'IsDefined') {
+    return dictLabel
+  } else if (row.validRelation === 'Between') {
+    return dictLabel + row.value1 + '-' + row.value2
+  } else {
+    return dictLabel + row.value1
+  }
 }
 
 const handleSpanMethod = (params: any, data: any) => {
@@ -280,6 +309,9 @@ defineExpose({
             padding: 0 !important;
             .cell {
               padding-bottom: 14px;
+              .el-icon {
+                padding-top: 14px !important;
+              }
             }
           }
         }
