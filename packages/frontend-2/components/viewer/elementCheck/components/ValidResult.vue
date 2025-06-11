@@ -98,7 +98,27 @@
                       </ElTableColumn>
                       <ElTableColumn prop="validRelation" label="校验关系" width="180">
                         <template #default="{ row }">
-                          <span>
+                          <span v-if="row.isSamePropertyName" class="flex items-center">
+                            <span>
+                              {{
+                                handleGetDicLabelByValue(
+                                  validateRule,
+                                  row.validRelation
+                                )
+                              }}
+                            </span>
+                            <span class="px-1">
+                              <ElTooltip
+                                content="存在多条相同属性,无法校验"
+                                placement="top"
+                              >
+                                <svg class="icon svg-icon" aria-hidden="true">
+                                  <use xlink:href="#icon-warming"></use>
+                                </svg>
+                              </ElTooltip>
+                            </span>
+                          </span>
+                          <span v-else>
                             {{
                               handleGetBindLabel(
                                 handleGetDicLabelByValue(
