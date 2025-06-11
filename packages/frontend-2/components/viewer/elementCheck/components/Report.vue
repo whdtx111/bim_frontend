@@ -48,7 +48,7 @@ defineExpose({
 
 <style lang="scss">
 .report-dialog {
-  padding: 0;
+  padding: 0 !important;
   .el-dialog__header {
     display: none;
   }
