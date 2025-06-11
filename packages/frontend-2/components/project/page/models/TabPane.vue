@@ -108,7 +108,6 @@ const init = () => {
     type.value === ''
       ? '/sp/modelMain/getAllStreamFiles.do'
       : '/sp/modelMain/getStreamFiles.do'
-  console.log(44444444)
 
   const params: any = { streamId: projectId.value }
   if (type.value) {

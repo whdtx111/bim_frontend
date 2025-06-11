@@ -273,3 +273,44 @@ export class FetchService {
   //   return data
   // }
 }
+
+/**
+ * 替换数据中的 URL 域名为当前域名
+ * @param data 需要处理的 JSON 数据
+ */
+export function replaceMinioUrls(data: unknown): void {
+  if (!data) return
+
+  // 处理数组
+  if (Array.isArray(data)) {
+    data.forEach((item) => replaceMinioUrls(item))
+    return
+  }
+
+  // 处理对象
+  if (typeof data === 'object' && data !== null) {
+    Object.keys(data).forEach((key) => {
+      const value = (data as Record<string, unknown>)[key]
+
+      // 处理字符串
+      if (typeof value === 'string') {
+        // 匹配 http:// 或 https:// 开头的 URL
+        const urlRegex = /^(https?:\/\/)([^\/]+)(.*)$/
+        const match = value.match(urlRegex)
+
+        if (match) {
+          const currentHost = process.client ? window.location.origin : ''
+          // 保留协议和路径，只替换域名部分
+          ;(data as Record<string, unknown>)[key] = value.replace(
+            urlRegex,
+            `${currentHost}$3`
+          )
+        }
+      }
+      // 递归处理对象和数组
+      else if (value && typeof value === 'object') {
+        replaceMinioUrls(value)
+      }
+    })
+  }
+}

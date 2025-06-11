@@ -135,7 +135,7 @@
 </template>
 <script setup lang="ts">
 import '~~/assets/css/dialog/relation.scss'
-import { FetchService } from '~~/lib/server/fetch/service'
+import { FetchService, replaceMinioUrls } from '~~/lib/server/fetch/service'
 import { dwgList } from '~~/lib/auth/services/model'
 
 interface Option {
@@ -186,15 +186,13 @@ const init = async () => {
           }
         })
       : []
-  console.log(333333333)
-
   fetchService
     .get('/sp/modelMain/getAllStreamFiles.do', {
       streamId: projectId.value || ''
     })
     .then((res: any) => {
-      console.log('res:', res)
       if (res.code === 200) {
+        replaceMinioUrls(res.data)
         models.value =
           props.model?.items.map((item: any) => {
             const model = { ...item }
