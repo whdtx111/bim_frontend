@@ -5,7 +5,7 @@
     >
       <div class="flex items-center w-full"><slot name="actions"></slot></div>
       <div v-if="!hideClose">
-        <FormButton size="sm" text @click="$emit('close')">
+        <FormButton size="sm" text @click="handleClose">
           <XMarkIcon class="h-3 w-3" />
         </FormButton>
       </div>
@@ -17,11 +17,17 @@
 </template>
 <script setup lang="ts">
 import { XMarkIcon } from '@heroicons/vue/24/solid'
-defineEmits(['close'])
+import { emit } from '~/lib/common/helpers/emitter'
+const emits = defineEmits(['close'])
 defineProps({
   hideClose: {
     type: Boolean,
     default: false
   }
 })
+
+const handleClose = () => {
+  emit.emit('trackAndResetFilters')
+  emits('close')
+}
 </script>

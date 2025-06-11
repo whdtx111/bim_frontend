@@ -724,6 +724,7 @@ const toggleActiveControl = (control: ActiveControl) => {
   activeControl.value = type
   isMeasure.value = false
   if (control !== 'cloud-code') {
+    emit.emit('trackAndResetFilters')
     instance.getRenderer().resetMaterials()
   }
   instance.requestRender()

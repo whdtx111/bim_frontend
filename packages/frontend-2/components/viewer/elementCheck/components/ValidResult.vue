@@ -67,7 +67,7 @@
                       <div class="result-item-left">
                         <span class="title">{{ key }}</span>
                         <span class="title-sub">
-                          {{ `${handleGetFailNum(value)}条属性校验失败` }}
+                          {{ `${handleGetFailNum(value)}条属性不符合校验规则` }}
                         </span>
                       </div>
                       <div class="result-item-right">

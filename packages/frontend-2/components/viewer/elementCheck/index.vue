@@ -188,7 +188,7 @@ const handleRuleCompare = (propertyItem: any, rulePropertyItem: any) => {
   }
 }
 
-const handleHasSamplePropertyName = (propertyItem: any, rulePropertyItem: any) => {
+const handleHasSamePropertyName = (propertyItem: any, rulePropertyItem: any) => {
   debugger
   return false
 }
@@ -272,7 +272,7 @@ const handleGetAiMatchDataFront = async () => {
             validRelation: rulePropertyItem.relation,
             result: handleRuleCompare(propertyItem, rulePropertyItem) ? 1 : 0,
             ObjId: propertyItem.objId,
-            isSamplePropertyName: handleHasSamplePropertyName(
+            isSamePropertyName: handleHasSamePropertyName(
               propertyItem,
               rulePropertyItem
             )
