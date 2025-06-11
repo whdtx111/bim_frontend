@@ -129,7 +129,7 @@ const {
   viewer: { instance },
   ui: {
     filters: { selectedObjects },
-    decomposeObjectIds,
+    // decomposeObjectIds,
     treeNodeDict,
     revitData
   },
@@ -206,8 +206,8 @@ const refresh = async () => {
     treeData.value = trees
     flagSet = calculateFlagSet(treeData.value)
 
-    decomposeObjectIds.value['all'] = []
-    decomposeObjectIds.value['family'] = []
+    // decomposeObjectIds.value['all'] = []
+    // decomposeObjectIds.value['family'] = []
     revitData.value = {
       id2RevitId: {},
       revitId2Id: {}
@@ -230,10 +230,10 @@ const refresh = async () => {
                   // "type"层
                   if (type.children && type.children.length > 0) {
                     for (const element of type.children) {
-                      decomposeObjectIds.value['all'].push({
-                        id: element.objId,
-                        category: categoryName
-                      })
+                      // decomposeObjectIds.value['all'].push({
+                      //   id: element.objId,
+                      //   category: categoryName
+                      // })
                       Object.assign(treeNodeDict.value, {
                         [element.objId as string]: {
                           category: categoryName
@@ -242,10 +242,10 @@ const refresh = async () => {
                       revitData.value.id2RevitId[element.objId] = element.name
                       revitData.value.revitId2Id[element.name] = element.objId
                       if (!flag) {
-                        decomposeObjectIds.value['family'].push({
-                          id: element.objId,
-                          category: categoryName
-                        })
+                        // decomposeObjectIds.value['family'].push({
+                        //   id: element.objId,
+                        //   category: categoryName
+                        // })
                         flag = true
                       }
                     }

@@ -569,7 +569,7 @@ const handleGetTemplate = async () => {
     params: { modelId: branchId, id: streamId }
   } = route
   const { success, data } = await getTemplateList({ branchId, streamId })
-  if (success) {
+  if (success && data.length > 0) {
     const templateList = data.filter((item: any) => item.type === 'template')
     const [{ id: templateId, wbsGroup }] = templateList
     if (!templateId) {
