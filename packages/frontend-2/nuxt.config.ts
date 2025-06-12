@@ -134,11 +134,7 @@ export default defineNuxtConfig({
       // and also under frontend-2. they're the same version, but apparently that's not enough...
       dedupe: ['prosemirror-state', '@tiptap/pm', 'prosemirror-model', 'vee-validate']
     },
-    ...(process.env.IS_STORYBOOK_BUILD
-      ? {}
-      : {
-          assetsInclude: ['**/*.mdx', '**/*.gltf', '**/*.exr']
-        }),
+    assetsInclude: ['**/*.mdx', '**/*.gltf', '**/*.exr'],
     server: {
       proxy: {
         '^/graphql($|/)': {

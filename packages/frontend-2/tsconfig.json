@@ -34,7 +34,7 @@
       "#components": [".nuxt/components"]
     }
   },
-  "include": ["./.nuxt/nuxt.d.ts", "**/*", ".storybook/**/*"],
+  "include": ["./.nuxt/nuxt.d.ts", "**/*"],
   "exclude": [
     "./lib/core/nuxt-modules/**/templates/*.js",
     "./type-augmentations/eslint-only/*.d.ts",

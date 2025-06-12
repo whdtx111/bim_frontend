@@ -9,12 +9,10 @@
     <NuxtLink :to="fileUrl">
       <div :class="`${height} flex flex-col items-center justify-center`">
         <div v-if="linkModels.length">
-          <ElTooltip placement="top" trigger="hover" effect="light" >
+          <ElTooltip placement="top" trigger="hover" effect="light">
             <template #content>
               <div>
-                <div>
-                  关联模型：
-                </div>
+                <div>关联模型：</div>
                 <div
                   v-for="item in linkModels"
                   :key="item.id"
@@ -53,12 +51,7 @@
             更新自
             <b>{{ updatedAt }}</b>
           </div>
-          <ElTooltip
-            placement="bottom"
-            trigger="click"
-            effect="light"
-            ref="toolTip"
-          >
+          <ElTooltip placement="bottom" trigger="click" effect="light" ref="toolTip">
             <template #content>
               <div @click="handleTipClose">
                 <div
@@ -92,10 +85,7 @@
                 </div>
               </div>
             </template>
-            <div
-              class="rotate-90 cursor-pointer"
-              @click.prevent.stop=""
-            >
+            <div class="rotate-90 cursor-pointer" @click.prevent.stop="">
               <i
                 class="iconfont icon-more text-sky-500 text-xs"
                 style="font-size: 14px"
@@ -162,7 +152,7 @@ const tooltipVisible = ref(false)
 const isRenameDialogOpen = ref(false)
 const isDeleteDialogOpen = ref(false)
 const isRelationDialogOpen = ref(false)
-const toolTip = ref();
+const toolTip = ref()
 
 const file = computed(() => props.file)
 

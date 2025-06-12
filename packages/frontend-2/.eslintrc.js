@@ -1,7 +1,6 @@
 const mainExtends = [
   'plugin:nuxt/recommended',
   'plugin:vue/vue3-recommended',
-  'plugin:storybook/recommended',
   'prettier'
 ]
 
@@ -24,8 +23,6 @@ const config = {
     '**/templates/*',
     'coverage',
     'lib/common/generated/**/*',
-    'storybook-static',
-    '!.storybook',
     '.nuxt',
     '.output'
   ],
@@ -44,12 +41,6 @@ const config = {
   },
   overrides: [
     {
-      files: '*.test.{ts,js}',
-      env: {
-        jest: true
-      }
-    },
-    {
       files: './{components|pages|store|lib}/*.{js,ts,vue}',
       env: {
         node: false,
@@ -63,8 +54,6 @@ const config = {
         '@typescript-eslint/no-explicit-any': ['off'],
         '@typescript-eslint/no-unsafe-argument': ['error'],
         '@typescript-eslint/no-unsafe-call': 'off',
-        // '@typescript-eslint/no-unsafe-assignment': 'error',
-        // '@typescript-eslint/no-unsafe-member-access': 'error',
         '@typescript-eslint/no-unsafe-return': 'error',
         '@typescript-eslint/no-for-in-array': ['error'],
         '@typescript-eslint/restrict-template-expressions': ['error'],
@@ -112,15 +101,6 @@ const config = {
         'no-var': 'off',
         '@typescript-eslint/no-explicit-any': 'off',
         '@typescript-eslint/ban-types': 'off'
-      }
-    },
-    {
-      files: '*.stories.{js,ts}',
-      rules: {
-        // this one feels busted, tells me to await synchronous calls
-        'storybook/await-interactions': 'off',
-        // storybook types suck and can't be augmented
-        '@typescript-eslint/no-unsafe-call': 'off'
       }
     }
   ]

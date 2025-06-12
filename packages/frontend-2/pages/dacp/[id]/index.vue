@@ -253,7 +253,7 @@ import { GridListToggleValue } from '~~/lib/layout/helpers/components'
 import { debounce } from 'lodash-es'
 import { canModifyModels } from '~~/lib/projects/helpers/permissions'
 import { useProjectPageItemViewType } from '~~/lib/projects/composables/projectPages'
-import { FetchService } from '~~/lib/server/fetch/service'
+import { FetchService, replaceMinioUrls } from '~~/lib/server/fetch/service'
 import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables/toast'
 import { dwgList } from '~~/lib/auth/services/model'
 import vjmap, { IOpenMapParam } from 'vjmap'
@@ -478,14 +478,14 @@ const closeBox = () => {
 const init = async () => {
   //这里融合一下dwg文件列表
   const list = await dwgList({ projectId: projectId.value })
-  console.log(55555555)
   fetchService
     .get('/sp/modelMain/getAllStreamFiles.do', {
       streamId: projectId.value || ''
     })
     .then((res: any) => {
-      console.log('res:', res)
       if (res.code === 200) {
+        replaceMinioUrls(res.data)
+        replaceMinioUrls(list.data)
         allFiles.value = res.data
         drawing.value = res.data.filter((item: any) => item.type === 'drawing')
         for (const oneDwg of list.data) {

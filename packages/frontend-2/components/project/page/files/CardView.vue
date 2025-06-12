@@ -67,12 +67,12 @@ const isShowBox = ref<boolean>(false)
 
 const projects = computed(() => props.project || [])
 
-const {
-  result: baseResult,
-  variables: latestModelsVariables
-} = useQuery(latestModelsQuery, () => {
-  return { projectId: route.params.id + '' }
-})
+const { result: baseResult, variables: latestModelsVariables } = useQuery(
+  latestModelsQuery,
+  () => {
+    return { projectId: route.params.id + '' }
+  }
+)
 
 const items = computed(() => {
   switch (props.type) {
@@ -85,23 +85,42 @@ const items = computed(() => {
   }
 })
 
-console.log('file items:', items)
-
 const models = computed(() => baseResult.value?.project.models)
 
 provide('models', models)
 
 const itemsCount = computed(() => items.value.length)
 
-const cardClass = computed(() => isShowBox.value ? ['pt-2', 'pl-1', 'pr-5', 'grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-3', 'gap-3'] : ['pt-2', 'pl-1', 'pr-5', 'grid', 'grid-cols-1', 'md:grid-cols-3', 'lg:grid-cols-5', 'gap-3'])
+const cardClass = computed(() =>
+  isShowBox.value
+    ? [
+        'pt-2',
+        'pl-1',
+        'pr-5',
+        'grid',
+        'grid-cols-1',
+        'md:grid-cols-2',
+        'lg:grid-cols-3',
+        'gap-3'
+      ]
+    : [
+        'pt-2',
+        'pl-1',
+        'pr-5',
+        'grid',
+        'grid-cols-1',
+        'md:grid-cols-3',
+        'lg:grid-cols-5',
+        'gap-3'
+      ]
+)
 
 onMounted(() => {
   // items.value = originItems;
-  ($eventBus as any).on('card-close', () => {
+  ;($eventBus as any).on('card-close', () => {
     if (props.type === 'model') {
       isShowBox.value = false
     }
   })
 })
-
 </script>

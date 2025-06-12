@@ -47,7 +47,7 @@
 <script setup lang="ts">
 import { FaceSmileIcon } from '@heroicons/vue/20/solid'
 import dayjs from 'dayjs'
-import { FetchService } from '~~/lib/server/fetch/service'
+import { FetchService, replaceMinioUrls } from '~~/lib/server/fetch/service'
 import { dwgList } from '~~/lib/auth/services/model'
 
 const props = defineProps<{
@@ -115,6 +115,7 @@ const init = () => {
   }
   fetchService.get(url, params).then(async (res: any) => {
     if (res.code === 200) {
+      replaceMinioUrls(res.data)
       const dwgRes = await dwgList({ projectId: props.project.id })
       if (dwgRes.code === 200) {
         for (const dwg of dwgRes.data) {
