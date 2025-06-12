@@ -1,27 +1,16 @@
 <template>
-  <ElAutoResizer>
-    <template #default="{ width, height }">
-      <ClientOnly>
+  <CommonTableVxeTable>
+    <ElAutoResizer>
+      <template #default="{ width, height }">
         <VxeTable
           ref="xTableRef"
           v-loading="modelTable.loading"
           class="!w-full !h-full vxe-scrollbar"
-          highlight-current-row
-          show-overflow
-          show-header-overflow
-          auto-resize
-          border
-          stripe
           :data="data"
           :height="height || '100%'"
           :width="width"
           :cell-class-name="handleCellClassName"
-          :header-cell-config="table.headerCellConfig"
           :tooltip-config="table.tooltipConfig"
-          :cell-config="table.cellConfig"
-          :column-config="table.columnConfig"
-          :virtual-y-config="table.virtualYConfig"
-          :virtual-x-config="table.virtualXConfig"
           :keyboard-config="table.keyboardConfig"
           :scrollbar-config="table.scrollbarConfig"
           @cell-click="handleCellClick"
@@ -167,9 +156,9 @@
             <slot name="empty"></slot>
           </template>
         </VxeTable>
-      </ClientOnly>
-    </template>
-  </ElAutoResizer>
+      </template>
+    </ElAutoResizer>
+  </CommonTableVxeTable>
 </template>
 
 <script lang="ts" setup>
@@ -221,23 +210,7 @@ const props: any = defineProps({
 
 const xTableRef = ref()
 const table = ref({
-  cellConfig: {
-    height: '40px',
-    padding: true
-  },
-  headerCellConfig: {
-    height: '38px',
-    padding: false
-  },
   tooltipConfig: {},
-  columnConfig: {
-    resizable: true,
-    useKey: true,
-    isCurrent: false,
-    minWidth: '120'
-  },
-  virtualYConfig: { enabled: true, gt: 0 },
-  virtualXConfig: { enabled: true },
   editConfig: {
     trigger: 'click',
     mode: 'cell'
@@ -610,49 +583,6 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-:deep .vxe-scrollbar {
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-
-  ::-webkit-scrollbar-track,
-  ::-webkit-scrollbar-corner {
-    background-color: transparent;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    border-radius: 4px;
-    background-color: rgba(144, 147, 153, 0.3);
-    transition: var(--el-transition-duration) background-color;
-  }
-
-  ::-webkit-scrollbar-thumb:hover,
-  ::-webkit-scrollbar-thumb:active {
-    background-color: rgba(144, 147, 153, 0.5);
-  }
-
-  .vxe-table--scroll-x-handle {
-    display: none;
-  }
-
-  .vxe-table--scroll-y-handle {
-    display: none;
-  }
-
-  &:hover {
-    .vxe-table--scroll-x-handle {
-      display: initial;
-      transition: all 0.3s;
-    }
-
-    .vxe-table--scroll-y-handle {
-      display: initial;
-      transition: all 0.3s;
-    }
-  }
-}
-
 .vxe-table {
   .edit-trigger {
     height: 24px;
