@@ -5582,7 +5582,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@element-plus/nuxt@npm:^1.0.9":
+"@element-plus/nuxt@npm:1.0.9":
   version: 1.0.9
   resolution: "@element-plus/nuxt@npm:1.0.9"
   dependencies:
@@ -9930,7 +9930,7 @@ __metadata:
     "@babel/preset-typescript": ^7.18.6
     "@dnd-kit/core": ^6.1.0
     "@element-plus/icons-vue": ^2.3.1
-    "@element-plus/nuxt": ^1.0.9
+    "@element-plus/nuxt": 1.0.9
     "@graphql-codegen/cli": ^2.13.6
     "@graphql-codegen/client-preset": ^1.2.5
     "@headlessui/vue": ^1.7.13
@@ -9976,15 +9976,16 @@ __metadata:
     "@vue/apollo-composable": 4.0.0-beta.1
     "@vue/apollo-ssr": ^4.0.0-alpha.18
     "@vueuse/core": ^9.13.0
+    "@vxe-ui/plugin-render-element": ^4.0.11
     apollo-upload-client: ^17.0.0
     autoprefixer: ^10.4.14
     bin-pack-with-constraints: ^1.0.1
     browserify-zlib: ^0.2.0
     concurrently: ^7.5.0
-    dayjs: ^1.11.7
+    dayjs: ^1.11.13
     dotenv: ^16.4.5
     echarts: ^5.4.3
-    element-plus: ^2.9.5
+    element-plus: ^2.10.1
     eslint: ^8.24.0
     eslint-config-prettier: ^8.5.0
     eslint-plugin-nuxt: ^4.0.0
@@ -14877,6 +14878,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@vxe-ui/plugin-render-element@npm:^4.0.11":
+  version: 4.0.11
+  resolution: "@vxe-ui/plugin-render-element@npm:4.0.11"
+  checksum: 55b130e0196aab9e6d325bb307e8e56888700066d8bfb6101381273d3820782f703c53a7e1c6e80f14f0353b908fb8c48d12ff24723b84b3a8991915641650de
+  languageName: node
+  linkType: hard
+
 "@whatwg-node/fetch@npm:0.6.2, @whatwg-node/fetch@npm:^0.6.0":
   version: 0.6.2
   resolution: "@whatwg-node/fetch@npm:0.6.2"
@@ -19001,13 +19009,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dayjs@npm:^1.11.7":
-  version: 1.11.7
-  resolution: "dayjs@npm:1.11.7"
-  checksum: 5003a7c1dd9ed51385beb658231c3548700b82d3548c0cfbe549d85f2d08e90e972510282b7506941452c58d32136d6362f009c77ca55381a09c704e9f177ebb
-  languageName: node
-  linkType: hard
-
 "dayjs@npm:^1.8.34":
   version: 1.11.10
   resolution: "dayjs@npm:1.11.10"
@@ -19923,6 +19924,31 @@ __metadata:
   languageName: node
   linkType: hard
 
+"element-plus@npm:^2.10.1":
+  version: 2.10.1
+  resolution: "element-plus@npm:2.10.1"
+  dependencies:
+    "@ctrl/tinycolor": ^3.4.1
+    "@element-plus/icons-vue": ^2.3.1
+    "@floating-ui/dom": ^1.0.1
+    "@popperjs/core": "npm:@sxzz/popperjs-es@^2.11.7"
+    "@types/lodash": ^4.14.182
+    "@types/lodash-es": ^4.17.6
+    "@vueuse/core": ^9.1.0
+    async-validator: ^4.2.5
+    dayjs: ^1.11.13
+    escape-html: ^1.0.3
+    lodash: ^4.17.21
+    lodash-es: ^4.17.21
+    lodash-unified: ^1.0.2
+    memoize-one: ^6.0.0
+    normalize-wheel-es: ^1.2.0
+  peerDependencies:
+    vue: ^3.2.0
+  checksum: 1913126e72a713ccb07809d9c9160970ac314a8cfacf2525e2714e66dbb5596019eb43e58c353f44155064ac57e9d62815895ce1fae18a20229198b58ed8bbd4
+  languageName: node
+  linkType: hard
+
 "element-plus@npm:^2.2.13":
   version: 2.9.8
   resolution: "element-plus@npm:2.9.8"
@@ -19945,31 +19971,6 @@ __metadata:
   peerDependencies:
     vue: ^3.2.0
   checksum: e91d126b15176fb257c912e65b5fe639c3aa09ee88572f3bb512a5db26ee47944c55b8a6ea06497720fbed14166b006f7cd20ec4104bab4c47d72a0944f56915
-  languageName: node
-  linkType: hard
-
-"element-plus@npm:^2.9.5":
-  version: 2.9.6
-  resolution: "element-plus@npm:2.9.6"
-  dependencies:
-    "@ctrl/tinycolor": ^3.4.1
-    "@element-plus/icons-vue": ^2.3.1
-    "@floating-ui/dom": ^1.0.1
-    "@popperjs/core": "npm:@sxzz/popperjs-es@^2.11.7"
-    "@types/lodash": ^4.14.182
-    "@types/lodash-es": ^4.17.6
-    "@vueuse/core": ^9.1.0
-    async-validator: ^4.2.5
-    dayjs: ^1.11.13
-    escape-html: ^1.0.3
-    lodash: ^4.17.21
-    lodash-es: ^4.17.21
-    lodash-unified: ^1.0.2
-    memoize-one: ^6.0.0
-    normalize-wheel-es: ^1.2.0
-  peerDependencies:
-    vue: ^3.2.0
-  checksum: 830eff4dc2b02479d421778393b2d77e8f5dbbf45327350ffaa2c57747194857dd08c1a3ba9192629f0d273a8e32d07587e25a5726daa514b23c3b7d9c5ac023
   languageName: node
   linkType: hard
 
