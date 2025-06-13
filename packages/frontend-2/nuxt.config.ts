@@ -287,6 +287,15 @@ export default defineNuxtConfig({
         compress: {
           drop_console: true
         }
+      },
+      commonjsOptions: {
+        // 对这些 ESM 插件文件启用 CJS 转换
+        include: [
+          /node_modules\/dayjs\/plugin\/localeData\.js/,
+          /node_modules\/dayjs\/plugin\/customParseFormat\.js/,
+          /node_modules\/dayjs\/plugin\/advancedFormat\.js/,
+          // …根据你实际用到的插件列表补充
+        ]
       }
     },
     plugins: [
@@ -296,7 +305,15 @@ export default defineNuxtConfig({
         // only adding the specific polyfills we need to reduce bundle size
         modernPolyfills: ['es.global-this', 'es/object', 'es/array']
       })
-    ]
+    ],
+    optimizeDeps: {
+      // 预打包 CJS 版插件，避免 .js 里没 default 导出
+      include: [
+        'dayjs/plugin/localeData',
+        'dayjs/plugin/customParseFormat',
+        // …如果你还用到其他 Day.js 插件，也加上
+      ]
+    },
   },
   css: ['vxe-table/lib/style.css'],
   app: {
