@@ -185,45 +185,45 @@ export class FetchService {
     return data
   }
 
-  async upload<T>(url: string, body: any): Promise<T> {
+  async download<T>(url: string, params: any) {
+    try {
+      url = getUrl(url)
+      const urlParams = new URLSearchParams(params);
+      const res = await fetch(`${url}?${urlParams.toString()}`, {
+        method: 'GET',
+        headers: {
+          ...getHeaders(),
+        }
+      })
+      if (!res.ok) throw new Error(`状态码 ${res.status}`)
+      const blob = await res.blob()
+      const disposition = res.headers.get('Content-Disposition') || ''
+      let filename = 'export.xlsx'
+      const m = disposition.match(/filename\*?=['"]?([^'"]+)['"]?/)
+      if (m) filename = decodeURIComponent(m[1])
+      const blobUrl = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = blobUrl
+      a.download = filename
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+      return res
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  async upload<T>(url: string, formData: any) {
     url = getUrl(url)
-    const { formData, size } = body
-    console.log('body:', body)
-    const response = await fetch(url, {
+    return await fetch(url, {
       method: 'POST',
       headers: {
-        ...getHeaders()
+        ...getHeaders(),
       },
       body: formData
     })
-    // const data: T = await response.json();
-    // 通过 content-length 得到总量
-    const total = size
-    console.log('total:', total)
-    const reader = response.body?.getReader()
-    // 声明一个变量用来储存读取的量
-    let loaded = 0
-    // promise 最后的完成需要把所有的数据拼接起来返回
-    // 所以定一个变量用来储存数据拼接的值
-    let res = ''
-    // 这个数据可能是二进制，那就要使用 arrayBuffer
-    // 也可能是文本，就要使用文本解码器
-    // 比如说我们这里是文本，我们先定一个解码器
-    const decoder = new TextDecoder()
-    while (1) {
-      const { value, done } = await reader.read()
-      if (done) {
-        break
-      }
-      // 每一次读取都累加起来
-      loaded += value.length
-      // 每一次读取都对数据解码并拼接起来
-      res += decoder.decode(value)
-      // 当然在每一次读取的时候都要像 xhr 一样，把总量和读取量返回
-      console.log('loaded:', loaded)
-    }
-    // return data;
-    return response
   }
 
   async ajaxUpload<T>(url: string, body: any): Promise<string> {

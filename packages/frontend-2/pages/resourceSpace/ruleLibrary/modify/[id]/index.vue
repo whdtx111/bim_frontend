@@ -49,7 +49,7 @@
             <template #icon>
               <span class="el-icon iconfont icon-wenjian-daoru"></span>
             </template>
-            <span>从构件库导入</span>
+            <span>构件库导入</span>
           </ElButton>
         </div>
       </div>
@@ -74,7 +74,13 @@
               <template #icon>
                 <span class="el-icon iconfont icon-wenjian-daoru"></span>
               </template>
-              <span>从构件库导入</span>
+              <span>构件库导入</span>
+            </ElButton>
+            <ElButton plain size="default"  class="color-primary" @click="handleCreateImportExcel">
+              <template #icon>
+                <span class="el-icon iconfont icon-wenjian-daoru"></span>
+              </template>
+              <span>Excel导入</span>
             </ElButton>
           </div>
           <div>
@@ -171,6 +177,7 @@
       multiple
       @success="handleSuccess"
     ></RuleLibraryElementImport>
+    <RuleLibraryExcelImport ref = "excelImportRef" @success = "handleImportSuccess"/>
   </div>
 </template>
 
@@ -191,6 +198,7 @@ const route = useRoute()
 
 const createRef = ref()
 const elementImportRef = ref()
+const excelImportRef = ref()
 
 const loading = ref(false)
 const form: any = ref({
@@ -297,6 +305,10 @@ const handleCreateImport = () => {
   elementImportRef.value.handleOpen()
 }
 
+const handleCreateImportExcel = () => {
+  excelImportRef.value.handleOpen()
+}
+
 const handleEditSuccess = () => {
   handleGetDetailById()
 }
@@ -312,6 +324,8 @@ const handleSuccess = (selectedData: any) => {
   })
   ruleList.value.data.push(...selectedDataMap)
 }
+
+const handleImportSuccess = () => {}
 
 const handleCreateManual = () => {
   const { data, active } = unref(ruleList)
