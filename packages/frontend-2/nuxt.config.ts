@@ -144,6 +144,10 @@ export default defineNuxtConfig({
           proxyTimeout: 300000,
           timeout: 300000
         },
+        '^/api/v1($|/)': {
+          target: SMARTLINK_API_VJMAP,
+          changeOrigin: true
+        },
         '^/api($|/)': {
           target: API_ORIGIN,
           changeOrigin: true
@@ -168,6 +172,10 @@ export default defineNuxtConfig({
           target: SMARTLINK_MINIO,
           changeOrigin: true
         },
+        '^/dwg-files($|/)': {
+          target: SMARTLINK_MINIO,
+          changeOrigin: true
+        },
         '^/explorer($|/)': {
           target: API_ORIGIN,
           changeOrigin: true
@@ -180,10 +188,6 @@ export default defineNuxtConfig({
           target: SMARTLINK_API_JAVA,
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/wbe/, '')
-        },
-        '^/api/v1($|/)': {
-          target: SMARTLINK_API_VJMAP,
-          changeOrigin: true
         },
         '^/bff($|/)': {
           target: SMARTLINK_API_BFF,

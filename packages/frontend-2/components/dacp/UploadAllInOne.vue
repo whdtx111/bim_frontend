@@ -82,7 +82,6 @@ const handleFilesChange = async (file: any) => {
   // 单独处理dwg格式
   if (/\.dwg$/i.test(file.name)) {
     //首先是验证上传文件
-
     const form = {
       mapId: '',
       maptype: '',
@@ -120,7 +119,7 @@ const handleFilesChange = async (file: any) => {
       // },
       body: formD
     }).then((res: any) => {
-      if (res.code === 200) {
+      if (res.status === 200) {
         aiRelateDoc()
         ElMessage({
           type: 'success',
