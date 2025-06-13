@@ -114,7 +114,7 @@
     "@babel/preset-env": "^7.19.4",
     "@babel/preset-react": "^7.18.6",
     "@babel/preset-typescript": "^7.18.6",
-    "@element-plus/nuxt": "^1.1.3",
+    "@element-plus/nuxt": "1.0.9",
     "@graphql-codegen/cli": "^2.13.6",
     "@graphql-codegen/client-preset": "^1.2.5",
     "@nuxt/devtools": "^0.2.5",
