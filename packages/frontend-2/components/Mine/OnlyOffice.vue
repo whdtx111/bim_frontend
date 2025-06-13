@@ -16,9 +16,9 @@ const props = defineProps({
     required: true
   }
 })
-
-// 判断是否为开发调试环境
-const isDevMode = process.client && window.location.hostname === 'localhost'
+const {
+  public: { IS_DEV }
+} = useRuntimeConfig()
 
 // 函数来加载外部脚本
 function loadScript(src: string) {
@@ -42,9 +42,17 @@ function getTitle(url: string) {
   const title = url.match(reg)?.[0] || ''
   return title
 }
+// 获取当前域名并替换端口
+function getOnlyOfficeUrl() {
+  if (IS_DEV) {
+    return SMARTLINK_ONLYOFFICE
+  }
+  const currentHost = window.location.hostname
+  return `http://${currentHost}:8202`
+}
 // 初始化文档编辑器的函数
 function initDocEditor() {
-  const url = isDevMode ? SMARTLINK_MINIO + getPathFromUrl(props.url) : props.url
+  const url = IS_DEV ? SMARTLINK_MINIO + getPathFromUrl(props.url) : props.url
   const fileName = getTitle(props.url)
   const title = getTitle(props.url)
   const mode = 'view'
@@ -120,7 +128,7 @@ function initDocEditor() {
 // 组件挂载后执行的逻辑
 onMounted(async () => {
   // 添加外部脚本并等待加载完成
-  await loadScript(SMARTLINK_ONLYOFFICE + '/web-apps/apps/api/documents/api.js')
+  await loadScript(getOnlyOfficeUrl() + '/web-apps/apps/api/documents/api.js')
 
   // 初始化文档编辑器
   initDocEditor()

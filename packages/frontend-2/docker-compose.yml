@@ -5,6 +5,7 @@ services:
     restart: always
     ports:
       - '0.0.0.0:80:80'
+      - '0.0.0.0:8202:8202'
 
   smartlink-front:
     image: 10.5.57.53:30002/zxgj/sm-front:latest
