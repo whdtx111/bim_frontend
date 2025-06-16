@@ -10,7 +10,8 @@ type FieldType = 'project' | 'property' | 'component' | 'meta'
 
 interface fieldsItem {
   name: string
-  unit: string
+  unit?: string
+  code?: string
   dataType: dataType
   required: 0 | 1
   id?: string

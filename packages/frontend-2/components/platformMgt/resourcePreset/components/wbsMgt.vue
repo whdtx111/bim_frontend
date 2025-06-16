@@ -271,7 +271,7 @@ const viewRow = (id: string) => {}
 const handleFilesChange = async (file: any) => {
   const formData = new FormData()
   formData.append('file', file.file)
-  fetch('/wbe/sp/backend/uploadEbs.do', {
+  fetch('/sp/backend//uploadStaticWbs.do', {
     method: 'POST',
     body: formData
   }).then((res: any) => {

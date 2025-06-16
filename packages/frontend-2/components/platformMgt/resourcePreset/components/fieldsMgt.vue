@@ -31,23 +31,14 @@
                   <span v-else>{{ scope.row.name }}</span>
                 </template>
               </ElTableColumn>
-              <ElTableColumn label="单位" prop="unit" width="150">
+              <ElTableColumn label="字段编码" prop="code" width="150">
                 <template #default="scope">
-                  <ElSelect
+                  <ElInput
                     v-if="scope.row.isEdit"
-                    v-model="scope.row.unit"
-                    placeholder="请选择"
-                    clearable
+                    v-model="scope.row.code"
                     size="default"
-                  >
-                    <ElOption
-                      v-for="unit in unitOptions"
-                      :label="unit.label"
-                      :value="unit.value"
-                      :index="unit.value"
-                    />
-                  </ElSelect>
-                  <span v-else>{{ scope.row.unit }}</span>
+                  />
+                  <span v-else>{{ scope.row.code }}</span>
                 </template>
               </ElTableColumn>
               <ElTableColumn label="控件类型" prop="dataType" width="150">
@@ -77,11 +68,21 @@
               <ElTableColumn label="字段值" prop="value">
                 <template #default="scope">
                   <ElInput
-                    v-if="scope.row.isEdit && ['ElSelect'].includes(scope.row.dataType)"
+                    v-if="
+                      scope.row.isEdit &&
+                      ['ElSelect'].includes(scope.row.dataType) &&
+                      !scope.row.dicUnits
+                    "
                     v-model="scope.row.value"
                     size="default"
                     placeholder='字段值以","作为分割符'
                   />
+                  <span
+                    v-else-if="scope.row.dicUnits"
+                    @click="openDic(scope.row.dicUnits)"
+                  >
+                    {{ getLabel(scope.row.dicUnits) }}
+                  </span>
                   <span v-else>{{ scope.row.value }}</span>
                 </template>
               </ElTableColumn>
@@ -145,10 +146,13 @@
       </div>
     </div>
   </div>
+  <Dic ref="dicRef" :dicKey="dicKey" @close="loadTableData" />
 </template>
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { CustomField, dataType, FieldType } from '../type.d.ts'
+import { useAppStore } from '~/lib/core/helpers/pinia'
+
 interface Tab {
   label: string
   value: FieldType
@@ -166,6 +170,13 @@ const activeTabs: Array<Tab> = [
   { label: '标准构建字段', value: 'component' },
   { label: '数据模板元数据字段', value: 'meta' }
 ]
+const dicKey = ref('')
+const dicRef = ref()
+const appStore = useAppStore()
+const openDic = (key) => {
+  dicKey.value = key
+  dicRef.value.open()
+}
 type Unit =
   | 'm'
   | 'cm'
@@ -188,6 +199,9 @@ type unitOption = {
 type elementOption = {
   value: dataType
   label: string
+}
+const getLabel = (key: string) => {
+  return appStore.dictSelect[key].map((item) => item.name).join(',')
 }
 const elementOptions = ref<Array<elementOption>>([
   {
@@ -291,7 +305,7 @@ const editItem = (item: tableDataItem) => {
 const saveItem = async (item: tableDataItem) => {
   const params = {
     name: item.name,
-    unit: item.unit,
+    code: item.code,
     dataType: item.dataType,
     required: item.required,
     value: item.value,
@@ -322,14 +336,19 @@ const deleteItem = async (item: tableDataItem) => {
 const loadTableData = async () => {
   loading.value = true
   const data = await getCustomFieldByTag(activeTab.value)
-  tableData.value = data.map((item) => {
+  tableData.value = data.map((item, index) => {
     return {
       ...item,
-      isEdit: false
+      isEdit: false,
+      dicUnits: dics.value.find((key) => key === item.code) || ''
     }
   })
   loading.value = false
 }
+
+const dics = computed(() => {
+  return Object.keys(appStore.dictSelect)
+})
 
 watch(
   () => activeTab.value,
