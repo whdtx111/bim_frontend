@@ -10,8 +10,6 @@ services:
   smartlink-front:
     image: 10.5.57.53:30002/zxgj/sm-front:latest
     restart: always
-    expose:
-      - '8081'
     environment:
       FILE_SIZE_LIMIT_MB: 100
     depends_on:
@@ -149,6 +147,7 @@ services:
       PG_CONNECTION_STRING: 'postgres://smartlink:smartlink-zxgj1234-EWEW4fdnsaj@postgres/smartlink'
       SPECKLE_SERVER_URL: 'http://smartlink-server:3000'
       FILE_IMPORT_TIME_LIMIT_MIN: 10
+      MAX_OBJECT_SIZE_MB: 500
 
   postgres:
     image: 'postgres:14.5-alpine'
