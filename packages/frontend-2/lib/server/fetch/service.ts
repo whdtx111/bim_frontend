@@ -111,6 +111,7 @@ export class FetchService {
     const data: T = await response.json()
     return data
   }
+
   async delete<T>(url: string): Promise<T> {
     url = getUrl(url)
     const response = await fetch(url, {
@@ -192,45 +193,72 @@ export class FetchService {
     return data
   }
 
-  async upload<T>(url: string, body: any): Promise<T> {
-    url = getUrl(url)
-    const { formData, size } = body
-    console.log('body:', body)
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        ...getHeaders()
-      },
-      body: formData
-    })
-    // const data: T = await response.json();
-    // 通过 content-length 得到总量
-    const total = size
-    console.log('total:', total)
-    const reader = response.body?.getReader()
-    // 声明一个变量用来储存读取的量
-    let loaded = 0
-    // promise 最后的完成需要把所有的数据拼接起来返回
-    // 所以定一个变量用来储存数据拼接的值
-    let res = ''
-    // 这个数据可能是二进制，那就要使用 arrayBuffer
-    // 也可能是文本，就要使用文本解码器
-    // 比如说我们这里是文本，我们先定一个解码器
-    const decoder = new TextDecoder()
-    while (1) {
-      const { value, done } = await reader.read()
-      if (done) {
-        break
+  async download<T>(url: string, params: any) {
+    try {
+      url = getUrl(url)
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      const urlParams = new URLSearchParams(params)
+      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+      const fullUrl = `${url}?${urlParams}`
+      const response = await fetch(fullUrl, {
+        method: 'GET',
+        headers: {
+          ...getHeaders()
+        }
+      })
+
+      if (!response.ok) {
+        const result = await response.json()
+        if(result?.message) {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+          ElMessage.error(result.message)
+        }
+        throw new Error('下载失败')
       }
-      // 每一次读取都累加起来
-      loaded += value.length
-      // 每一次读取都对数据解码并拼接起来
-      res += decoder.decode(value)
-      // 当然在每一次读取的时候都要像 xhr 一样，把总量和读取量返回
-      console.log('loaded:', loaded)
+      // 获取文件名
+      const disposition = response.headers.get('Content-Disposition')
+      let filename = 'downloadedFile' // 默认文件名
+      if (disposition && disposition.indexOf('attachment') !== -1) {
+        const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(disposition)
+        if (matches !== null && matches[1]) {
+          filename = decodeURI(matches[1].replace(/['"]/g, '')) // 去掉引号
+        }
+      }
+
+      const blob = await response.blob()
+      const link = document.createElement('a')
+      link.href = window.URL.createObjectURL(blob)
+      link.download = filename
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      return response
+    } catch (e) {
+      console.error(e)
     }
-    // return data;
-    return response
+  }
+
+  async upload<T>(url: string, formData: any) {
+    url = getUrl(url)
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          ...getHeaders()
+        },
+        body: formData
+      })
+      if (!response.ok) {
+        ElMessage.error('上传失败')
+        throw new Error('上传失败')
+      }else {
+        ElMessage.success('文件上传成功')
+      }
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return await response.json() // 获取后端返回的 JSON
+    } catch (error) {
+      console.error('上传出错:', error)
+    }
   }
 
   async ajaxUpload<T>(url: string, body: any): Promise<string> {
@@ -307,7 +335,7 @@ export function replaceMinioUrls(data: unknown): void {
 
         if (match) {
           const currentHost = process.client ? window.location.origin : ''
-          // 保留协议和路径，只替换域名部分
+            // 保留协议和路径，只替换域名部分
           ;(data as Record<string, unknown>)[key] = value.replace(
             urlRegex,
             `${currentHost}$3`
