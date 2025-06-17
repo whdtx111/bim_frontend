@@ -104,6 +104,7 @@ export class FetchService {
     const data: T = await response.json()
     return data
   }
+
   async delete<T>(url: string): Promise<T> {
     url = getUrl(url)
     const response = await fetch(url, {
@@ -188,28 +189,43 @@ export class FetchService {
   async download<T>(url: string, params: any) {
     try {
       url = getUrl(url)
-      const urlParams = new URLSearchParams(params);
-      const res = await fetch(`${url}?${urlParams.toString()}`, {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      const urlParams = new URLSearchParams(params)
+      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+      const fullUrl = `${url}?${urlParams}`
+      const response = await fetch(fullUrl, {
         method: 'GET',
         headers: {
-          ...getHeaders(),
+          ...getHeaders()
         }
       })
-      if (!res.ok) throw new Error(`状态码 ${res.status}`)
-      const blob = await res.blob()
-      const disposition = res.headers.get('Content-Disposition') || ''
-      let filename = 'export.xlsx'
-      const m = disposition.match(/filename\*?=['"]?([^'"]+)['"]?/)
-      if (m) filename = decodeURIComponent(m[1])
-      const blobUrl = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = blobUrl
-      a.download = filename
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-      URL.revokeObjectURL(url)
-      return res
+
+      if (!response.ok) {
+        const result = await response.json()
+        if(result?.message) {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+          ElMessage.error(result.message)
+        }
+        throw new Error('下载失败')
+      }
+      // 获取文件名
+      const disposition = response.headers.get('Content-Disposition')
+      let filename = 'downloadedFile' // 默认文件名
+      if (disposition && disposition.indexOf('attachment') !== -1) {
+        const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(disposition)
+        if (matches !== null && matches[1]) {
+          filename = decodeURI(matches[1].replace(/['"]/g, '')) // 去掉引号
+        }
+      }
+
+      const blob = await response.blob()
+      const link = document.createElement('a')
+      link.href = window.URL.createObjectURL(blob)
+      link.download = filename
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      return response
     } catch (e) {
       console.error(e)
     }
@@ -217,13 +233,25 @@ export class FetchService {
 
   async upload<T>(url: string, formData: any) {
     url = getUrl(url)
-    return await fetch(url, {
-      method: 'POST',
-      headers: {
-        ...getHeaders(),
-      },
-      body: formData
-    })
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          ...getHeaders()
+        },
+        body: formData
+      })
+      if (!response.ok) {
+        ElMessage.error('上传失败')
+        throw new Error('上传失败')
+      }else {
+        ElMessage.success('文件上传成功')
+      }
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return await response.json() // 获取后端返回的 JSON
+    } catch (error) {
+      console.error('上传出错:', error)
+    }
   }
 
   async ajaxUpload<T>(url: string, body: any): Promise<string> {
@@ -300,7 +328,7 @@ export function replaceMinioUrls(data: unknown): void {
 
         if (match) {
           const currentHost = process.client ? window.location.origin : ''
-          // 保留协议和路径，只替换域名部分
+            // 保留协议和路径，只替换域名部分
           ;(data as Record<string, unknown>)[key] = value.replace(
             urlRegex,
             `${currentHost}$3`

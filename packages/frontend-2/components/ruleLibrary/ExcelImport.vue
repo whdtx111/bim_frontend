@@ -52,7 +52,7 @@
             :disabled = "dialog.fileList.length < 1"
             @click="handleConfirm"
           >
-            确定
+            {{dialog.loading ? '文件解析中...' : '确定'}}
           </ElButton>
         </div>
       </template>
@@ -102,7 +102,7 @@ const handleDownload = async () => {
     const params = {
 
     }
-    await fetchService.download('/sp/encoding/uploadLibrary.do',params)
+    await fetchService.download('/sp/rulesLibrary/downloadLoiTemplate.do',params)
   }finally {
     dialog.value = {
       ...unref(dialog),
@@ -115,23 +115,19 @@ const handleFilesChange = async (file: any) => {
   try {
     dialog.value = {
       ...unref(dialog),
-      downloadLoading: true
+      loading : true
     }
     const formData = new FormData()
     formData.append('file', file.file)
-    const res = await fetchService.upload('/sp/encoding/uploadLibrary.do',formData)
-    if (res.ok) {
-      ElMessage({
-        type: 'success',
-        message: '文件上传成功'
-      })
-      emits('success')
+    const {success,data} = await fetchService.upload('/sp/rulesLibrary/uploadLOI.do',formData)
+    if (success) {
+      emits('success',data)
       handleClose()
     }
   }finally {
     dialog.value = {
       ...unref(dialog),
-      downloadLoading: false
+      loading: false
     }
   }
 }

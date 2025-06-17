@@ -284,6 +284,8 @@ const handleElementTypeChange = (item: any) => {
   } else {
     item.icon = 'icon-lei'
   }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return item
 }
 
 const handleGetDictLabel = (
@@ -325,7 +327,30 @@ const handleSuccess = (selectedData: any) => {
   ruleList.value.data.push(...selectedDataMap)
 }
 
-const handleImportSuccess = () => {}
+const handleImportSuccess = (importData) => {
+  const result = importData?.map((item:any) => {
+    return handleElementTypeChange(
+      {
+        name : item.type,
+        description: '',
+        code: 'loi',
+        parametersLod: [],
+        elementItem: {},
+        parameters : item.name.map((name :any) => {
+          return {
+            name,
+            relation : 'IsDefined',
+            value1 : '/',
+            value2 : ''
+          }
+        })
+      }
+    )
+  })
+  const {data} = unref(ruleList)
+  ruleList.value.data = [...data,...result]
+
+}
 
 const handleCreateManual = () => {
   const { data, active } = unref(ruleList)
