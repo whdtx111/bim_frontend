@@ -19,6 +19,7 @@
       node-key="id"
       :default-expanded-keys="defaultExpandedKeys"
       :filter-method="filterMethod"
+      :check-on-click-leaf = "false"
       @check="getCheckedKeys"
     >
       <template #default="{ node }">
@@ -26,7 +27,7 @@
           <span
             class="label-container"
             style="width: 64px"
-            @click.stop="handleNodeClick(node)"
+            @click="handleNodeClick(node)"
             @dblclick="zoomElement(node)"
           >
             <span>{{ node.label }}</span>
@@ -168,7 +169,6 @@ let flagSet: { [key: string]: string } = {}
 let elemntList: { [key: string]: TreeNode } = {}
 const elemntIdList: { [key: string]: string } = {}
 let treeItem = {}
-let setSaveCheck: TreeNode | {} = {}
 
 const CATEGORY_BLACK_LIST = ['RVT 链接', '标高']
 
@@ -553,14 +553,6 @@ const setIsolate = (node) => {
 
 //当tree的node被点击时触发
 const handleNodeClick = (node: TreeNode) => {
-  //判断当前状态是选中还是取消选中
-  if (setSaveCheck === node) {
-    selectedIds.value = []
-    selectedObjects.value = []
-    setSaveCheck = {}
-    return
-  }
-  setSaveCheck = node
   selectedIds.value = getNodeAllObjId(node)
   node.data.objId && setSelectionFromObjectIds([node.data.objId])
 }

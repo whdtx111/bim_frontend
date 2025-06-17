@@ -277,7 +277,7 @@ const partPropertiesList = computed(() => {
   if (partTreeSelect) {
     return objects.value.filter((item: any) => partTreeSelect.objId === item.id)
   }
-  return []
+  return objects.value || []
 })
 
 const allTargetIds = computed(() => {
