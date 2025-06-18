@@ -45,11 +45,11 @@
           <ElButton icon="CirclePlus" size="default" @click="handleCreateManual">
             手动创建
           </ElButton>
-          <ElButton type="primary" size="default" @click="handleCreateImport">
+          <ElButton type="primary" size="default" @click="handleCreateImportExcel">
             <template #icon>
               <span class="el-icon iconfont icon-wenjian-daoru"></span>
             </template>
-            <span>构件库导入</span>
+            <span>Excel导入</span>
           </ElButton>
         </div>
       </div>
