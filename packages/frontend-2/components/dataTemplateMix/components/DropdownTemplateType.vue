@@ -15,9 +15,9 @@
     <slot></slot>
     <template #dropdown>
       <ElDropdownMenu>
-        <ElDropdownItem>工程实体分解模板(WBS)</ElDropdownItem>
-        <ElDropdownItem>物料清单模板(BOM)</ElDropdownItem>
-        <ElDropdownItem>自定义模板</ElDropdownItem>
+        <ElDropdownItem disabled content="wbs">工程实体分解模板(WBS)</ElDropdownItem>
+        <ElDropdownItem command="bom">物料清单模板(BOM)</ElDropdownItem>
+        <ElDropdownItem command="custom">自定义模板</ElDropdownItem>
       </ElDropdownMenu>
     </template>
   </ElDropdown>

@@ -1,19 +1,21 @@
 <template>
   <div class="panel-left">
-    <section class = "header-tree" :style = "treeStyle">
+    <section class="header-tree" :style="treeStyle">
       <div class="header">
         <div class="back" @click="handleRouteBack">
-          <i
-            class="iconfont icon-arrow-narrow-left"
-          ></i>
+          <i class="iconfont icon-arrow-narrow-left"></i>
           <span class="back-label">数据模版</span>
         </div>
-        <div v-if="model" class = "model" :class="model?.previewUrl ? 'with-model' : 'no-model'">
+        <div
+          v-if="model"
+          class="model"
+          :class="model?.previewUrl ? 'with-model' : 'no-model'"
+        >
           <i class="iconfont icon-moxingchakan"></i>
           <span class="pl-1 truncate">{{ model?.name }}</span>
         </div>
       </div>
-      <div class = "tree">
+      <div class="tree">
         <ElScrollbar v-if="!isEmpty(templateTree.data)">
           <ElTree
             node-key="id"
@@ -23,7 +25,7 @@
             default-expand-all
             @node-click="handleNodeClick"
           >
-            <template #default="{ node, data }">
+            <template #default="{ node }">
               <div class="node-item" :class="{ 'is-leaf': node.isLeaf }">
                 <svg v-if="node.isLeaf" class="icon svg-icon" aria-hidden="true">
                   <use xlink:href="#icon-document-color-copy"></use>
@@ -41,195 +43,262 @@
             <img src="~~/assets/images/empty-box.png" alt="" class="!w-[120px]" />
           </template>
         </ElEmpty>
-        <div class = "py-2">
-          <DataTemplateMixComponentsDropdownTemplateType>
+        <div class="py-2">
+          <DataTemplateMixComponentsDropdownTemplateType
+            @command="handleCreateTemplate"
+          >
             <ElButton icon="CirclePlus" size="default">新建模板</ElButton>
           </DataTemplateMixComponentsDropdownTemplateType>
         </div>
       </div>
     </section>
-    <section ref = "templateInfoRef" class = "template-info">
-      <div class = "title">模板信息</div>
-      <div class = "template-info-item">
-        <span class = "label">模板名称</span>
-        <span class = "value">{{currentTreeNodeData.name}}</span>
+    <section ref="templateInfoRef" class="template-info">
+      <div class="title">模板信息</div>
+      <div class="template-info-item">
+        <span class="label">模板名称</span>
+        <span class="value">{{ currentTreeNodeData.name }}</span>
       </div>
-      <div class = "template-info-item">
-        <span class = "label">模板类型</span>
-        <span class = "value">{{currentTreeNodeData.type}}</span>
+      <div class="template-info-item">
+        <span class="label">模板类型</span>
+        <span class="value">{{ getTemplateNameByType(currentTreeNodeData.type) }}</span>
       </div>
-      <div class = "template-info-item">
-        <span class = "label">版本</span>
-        <span v-if = "currentTreeNodeData.version">
-          <ElTag color="primary">{{currentTreeNodeData.version}}</ElTag>
+      <div class="template-info-item">
+        <span class="label">版本</span>
+        <span v-if="currentTreeNodeData.version">
+          <ElTag color="primary">{{ currentTreeNodeData.version }}</ElTag>
         </span>
       </div>
-      <div class = "template-info-item">
-        <span class = "label">创建人</span>
-        <span class = "value">{{currentTreeNodeData.modifyUser}}</span>
+      <div class="template-info-item">
+        <span class="label">创建人</span>
+        <span class="value">{{ currentTreeNodeData.modifyUser }}</span>
       </div>
-      <div class = "title">其他编辑</div>
-      <div class = "template-info-item">
-        <span class = "label">属性字段对应</span>
-        <span class = "value">
-          <ElButton type="primary" class = "w-[100px]">编辑</ElButton>
-        </span>
-      </div>
-      <div class = "template-info-item">
-        <span class = "label">模板元数据定义</span>
-        <span class = "value">
-          <ElButton type="primary" class = "w-[100px]">编辑</ElButton>
-        </span>
-      </div>
-      <div class = "template-info-item">
-        <span class = "label">工程分解结构关联</span>
-        <span class = "value">
-          <ElButton type="primary" class = "w-[100px]">编辑</ElButton>
+      <div class="title">其他编辑</div>
+      <div v-for="{ label, name } in editItems" :key="name" class="template-info-item">
+        <span class="label">{{ label }}</span>
+        <span class="value">
+          <ElButton type="primary" class="w-[100px]" @click="handleEdit(name)">
+            编辑
+          </ElButton>
         </span>
       </div>
     </section>
+    <CreateTemplate
+      ref="createTemplateRef"
+      :template-type="createTemplate.templateType"
+    />
+    <MetaInfoEdit ref="metaInfoEdit" />
   </div>
 </template>
 
 <script lang="ts" setup>
+import CreateTemplate from './components/CreateTemplate.vue'
+import MetaInfoEdit from './components/MetaInfoEdit.vue'
 import { isEmpty } from 'lodash-es'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
-import {useElementSize} from '@vueuse/core'
+import { useElementSize } from '@vueuse/core'
 
 defineProps({
-  model : {
-    type : Object
+  model: {
+    type: Object
   }
 })
 
 const templateInfoRef = ref()
-const { height : templateInfoNodeHeight} = useElementSize(templateInfoRef)
-const {templateTree} = useDataTemplateMixStore()
+const metaInfoEdit = ref()
+const { height: templateInfoNodeHeight } = useElementSize(templateInfoRef)
+const { templateTree } = useDataTemplateMixStore()
 
 const router = useRouter()
+
+const createTemplateRef = ref()
+
+const editItems: any = ref([])
+
+const createTemplate = ref({
+  templateType: ''
+})
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
 const currentTreeNodeData = computed(() => templateTree.currentNode.data ?? {})
 
 const treeStyle = computed(() => {
   return {
-    height : `calc(100% - 60px - ${templateInfoNodeHeight.value}px)`
+    height: `calc(100% - 60px - ${templateInfoNodeHeight.value}px)`
   }
 })
+
+// eslint-disable-next-line @typescript-eslint/no-unsafe-return
+watch(
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  () => currentTreeNodeData.value,
+  (data) => {
+    if (templateTree.typeMap[data.type] === '1') {
+      //wbs类型
+      editItems.value = [
+        { label: '属性字段对应', name: 'propFieldsMap' },
+        { label: '模板元数据定义', name: 'metaData' },
+        { label: '工程分解结构关联', name: 'elementWbsRelate' }
+      ]
+    }
+    if (templateTree.typeMap[data.type] === '2') {
+      //bom类型 => 生产制造bom
+      editItems.value = [
+        { label: '构件关联', name: 'elementRelate' },
+        { label: '模板元数据定义', name: 'metaData' }
+      ]
+    }
+    if (templateTree.typeMap[data.type] === '3') {
+      //bom类型 => 现场安装bom
+      editItems.value = [
+        { label: '构件关联', name: 'elementRelate' },
+        { label: '物料库关联', name: 'materialRelate' },
+        { label: '模板元数据定义', name: 'metaData' }
+      ]
+    }
+    if (templateTree.typeMap[data.type] === '4') {
+      //自定义模板
+    }
+  }
+)
+
+const getTemplateNameByType = (templateType: string) => {
+  const { typeNameList, typeMap } = templateTree
+  if (templateType) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return typeNameList.find((item: any) => item.type === typeMap?.[templateType])?.name
+  }
+}
+
+const handleCreateTemplate = (templateType: string) => {
+  createTemplate.value = {
+    ...unref(createTemplate),
+    templateType
+  }
+  createTemplateRef.value.handleOpen()
+}
+
+const handleEdit = (name: string) => {
+  if (name === 'metaData') {
+    metaInfoEdit.value.handleOpen()
+  }
+}
+
 const handleRouteBack = () => {
   router.go(-1)
 }
 
-const handleNodeClick = (_,node) => {
-  templateTree.currentNode = node
+const handleNodeClick = (_, node) => {
+  if (node.isLeaf) {
+    templateTree.currentNode = node
+  }
 }
 </script>
 
 <style scoped lang="scss">
-  .panel-left {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    .header-tree {
-      flex-grow : 1;
-      >.header {
+.panel-left {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  .header-tree {
+    flex-grow: 1;
+    > .header {
+      display: flex;
+      align-items: center;
+      height: 60px;
+      padding: 0 12px;
+      position: relative;
+      &:after {
+        content: '';
+        position: absolute;
+        height: 1px;
+        background-color: #eaecf0;
+        bottom: 0;
+        width: calc(100% - 24px);
+        left: 12px;
+      }
+      .back {
+        cursor: pointer;
         display: flex;
         align-items: center;
-        height: 60px;
-        padding : 0 12px;
-        position : relative;
-        &:after {
-          content: "";
-          position: absolute;
-          height: 1px;
-          background-color: #EAECF0;
-          bottom: 0;
-          width: calc(100% - 24px);
-          left : 12px;
+        gap: 8px;
+        .iconfont {
+          color: #000000;
+          font-size: 24px;
         }
-        .back {
-          cursor : pointer;
-          display: flex;
-          align-items: center;
-          gap : 8px;
-          .iconfont {
-            color : #000000;
-            font-size: 24px;
-          }
-          &-label {
-            font-size: 20px;
-            font-weight: 700;
-          }
-        }
-        .model {
-          display: flex;
-          align-items: center;
-          background-color: #F2F4F7;
-          padding : 4px 8px;
-          border-radius: 4px;
-          font-size: 12px;
-          font-weight: 500;
-          margin-left : 16px;
-          &.with-model {
-            background: rgb(232, 243, 255);
-            color: rgb(64, 128, 255);
-          }
-          &.no-model {
-            background: rgba(242, 244, 247, 1);
-            color: rgba(71, 84, 103, 1);
-          }
+        &-label {
+          font-size: 20px;
+          font-weight: 700;
         }
       }
-      >.tree {
-        padding : 12px;
-        height : calc(100% - 60px - 40px);
-        .node-item{
-          display: flex;
-          align-items: center;
-          gap : 2px;
-          color : #101828;
-          font-weight: 600;
-          font-size: 14px;
-          &.is-leaf {
-            font-weight: 500;
-          }
+      .model {
+        display: flex;
+        align-items: center;
+        background-color: #f2f4f7;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 500;
+        margin-left: 16px;
+        &.with-model {
+          background: rgb(232, 243, 255);
+          color: rgb(64, 128, 255);
         }
-        :deep .el-empty{
-          &__image {
-            display: flex;
-            justify-content: center;
-          }
+        &.no-model {
+          background: rgba(242, 244, 247, 1);
+          color: rgba(71, 84, 103, 1);
         }
       }
     }
-    .template-info{
-      padding : 12px;
-      >.title {
-        background-color: #F2F4F7;
-        color : #182230;
+    > .tree {
+      padding: 12px;
+      height: calc(100% - 60px - 40px);
+      .node-item {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        color: #101828;
         font-weight: 600;
         font-size: 14px;
-        padding : 3px 12px;
-        margin-bottom: 4px;
+        &.is-leaf {
+          font-weight: 500;
+        }
       }
-      &-item {
-        height : 38px;
-        padding-left: 12px;
-        font-size: 14px;
-        font-weight: 400;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        &:not(:last-child){
-          border-bottom : 1px solid #EAECF0;
-        }
-        .label {
-          color : #344054;
-        }
-        .value {
-          color : #101828
+      :deep .el-empty {
+        &__image {
+          display: flex;
+          justify-content: center;
         }
       }
     }
   }
+  .template-info {
+    padding: 12px;
+    > .title {
+      background-color: #f2f4f7;
+      color: #182230;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 3px 12px;
+      margin-bottom: 4px;
+    }
+    &-item {
+      height: 38px;
+      padding-left: 12px;
+      font-size: 14px;
+      font-weight: 400;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      &:not(:last-child) {
+        border-bottom: 1px solid #eaecf0;
+      }
+      .label {
+        color: #344054;
+      }
+      .value {
+        color: #101828;
+      }
+    }
+  }
+}
 </style>

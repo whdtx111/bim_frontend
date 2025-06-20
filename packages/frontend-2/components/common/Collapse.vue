@@ -1,10 +1,11 @@
 <template>
   <ClientOnly>
     <div class="collapse" @click="handleRotate">
-      <span class = "icon">
-          <i
-            :class="isCollapse ? 'rotate180' : 'rotate0'"
-            class="iconfont icon-zhedie inline-block"></i>
+      <span class="icon">
+        <i
+          :class="isCollapse ? 'rotate180' : 'rotate0'"
+          class="iconfont icon-zhedie inline-block"
+        ></i>
       </span>
       <span class="pl-1 text">{{ isCollapse ? '全部折叠' : '全部展开' }}</span>
     </div>
@@ -17,23 +18,23 @@ const isCollapse = ref<boolean>(false)
 const emit = defineEmits(['collapse'])
 const handleRotate = () => {
   isCollapse.value = !isCollapse.value
-  emit('collapse',isCollapse.value )
+  emit('collapse', isCollapse.value)
 }
 </script>
 
-<style scoped lang = "scss">
+<style scoped lang="scss">
 .collapse {
-  cursor : pointer;
+  cursor: pointer;
   visibility: visible;
   color: #000;
-  font-family: "PingFang SC";
+  font-family: 'PingFang SC';
   font-style: normal;
   font-weight: 400;
-  width : 94px;
-  .icon{
+  white-space: nowrap;
+  .icon {
     font-size: 12px;
   }
-  .text{
+  .text {
     font-size: 12px;
   }
   .rotate0 {
@@ -59,5 +60,4 @@ const handleRotate = () => {
     }
   }
 }
-
 </style>
