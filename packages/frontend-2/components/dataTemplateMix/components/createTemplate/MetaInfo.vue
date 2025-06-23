@@ -88,10 +88,10 @@ import { ElDatePicker, type ElTable } from 'element-plus'
 import { Edit } from '@element-plus/icons-vue'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
-const { templateMetaData, templateTree } = useDataTemplateMixStore()
+const { templateTree } = useDataTemplateMixStore()
 
 const table = ref({
-  data: templateMetaData
+  data: templateTree.templateMetaData
 })
 
 const form = ref({})

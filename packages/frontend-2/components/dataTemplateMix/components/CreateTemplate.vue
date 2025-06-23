@@ -96,7 +96,7 @@ const handleOpen = () => {
   dialog.value = {
     ...unref(dialog),
     visible: true,
-    activeStep: 2
+    activeStep: 0
   }
 }
 
@@ -121,6 +121,7 @@ const handleConfirm = () => {
   }
   if (activeStep === 1) {
     const { form: metaForm } = metaInfoRef.value
+    handleNext()
   }
 }
 

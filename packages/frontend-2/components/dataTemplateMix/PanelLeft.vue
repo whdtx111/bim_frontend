@@ -87,12 +87,14 @@
       :template-type="createTemplate.templateType"
     />
     <MetaInfoEdit ref="metaInfoEdit" />
+    <ModelTreeEdit ref="modelTreeEdit" />
   </div>
 </template>
 
 <script lang="ts" setup>
 import CreateTemplate from './components/CreateTemplate.vue'
 import MetaInfoEdit from './components/MetaInfoEdit.vue'
+import ModelTreeEdit from './components/ModelTreeEdit.vue'
 import { isEmpty } from 'lodash-es'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 import { useElementSize } from '@vueuse/core'
@@ -105,6 +107,7 @@ defineProps({
 
 const templateInfoRef = ref()
 const metaInfoEdit = ref()
+const modelTreeEdit = ref()
 const { height: templateInfoNodeHeight } = useElementSize(templateInfoRef)
 const { templateTree } = useDataTemplateMixStore()
 
@@ -180,6 +183,9 @@ const handleCreateTemplate = (templateType: string) => {
 const handleEdit = (name: string) => {
   if (name === 'metaData') {
     metaInfoEdit.value.handleOpen()
+  }
+  if (name === 'elementRelate') {
+    modelTreeEdit.value.handleOpen()
   }
 }
 

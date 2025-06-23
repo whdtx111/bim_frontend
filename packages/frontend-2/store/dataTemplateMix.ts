@@ -1,4 +1,6 @@
 import { FetchService } from '~/lib/server/fetch/service'
+import { listToTree } from '~/lib/core/helpers/tree'
+import { cloneDeep } from 'lodash-es'
 
 const fetchService = new FetchService()
 
@@ -65,6 +67,112 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
           }
         ],
         dataList: [],
+        templateMetaData: [
+          {
+            notion: '模板元数据',
+            name: '模板名称',
+            value: 'template_name',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '模板类型',
+            value: 'template_type',
+            range: '数据交换模板',
+            type: '枚举',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '模板版本',
+            value: 'template_version',
+            range: 'V1-',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '批准单位',
+            value: 'template_unit',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '发布时间',
+            value: 'template_publishDate',
+            range: '时间范围',
+            type: '时间',
+            unit: '年月日'
+          },
+          {
+            notion: '模板元数据',
+            name: '类别描述',
+            value: 'type_desc',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '类型系统',
+            value: 'type_system',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '类型',
+            value: 'type',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '是否能使用',
+            value: 'useable',
+            range: '/',
+            type: '枚举',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '模板提供者',
+            value: 'template_provider',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '模板提供者联系方式',
+            value: 'provider_contact',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '模板管理者',
+            value: 'template_manager',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: 'CN-IFC信息',
+            value: 'cn-ifc_info',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          }
+        ],
         typeMap: {
           0: '0', //文件夹
           1: '1', //wbs模板
@@ -85,113 +193,7 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
         },
         currentNode: {}
       },
-      templateMetaData: [
-        {
-          notion: '模板元数据',
-          name: '模板名称',
-          value: 'template_name',
-          range: '/',
-          type: '字符串',
-          unit: '/'
-        },
-        {
-          notion: '模板元数据',
-          name: '模板类型',
-          value: 'template_type',
-          range: '数据交换模板',
-          type: '枚举',
-          unit: '/'
-        },
-        {
-          notion: '模板元数据',
-          name: '模板版本',
-          value: 'template_version',
-          range: 'V1-',
-          type: '字符串',
-          unit: '/'
-        },
-        {
-          notion: '模板元数据',
-          name: '批准单位',
-          value: 'template_unit',
-          range: '/',
-          type: '字符串',
-          unit: '/'
-        },
-        {
-          notion: '模板元数据',
-          name: '发布时间',
-          value: 'template_publishDate',
-          range: '时间范围',
-          type: '时间',
-          unit: '年月日'
-        },
-        {
-          notion: '模板元数据',
-          name: '类别描述',
-          value: 'type_desc',
-          range: '/',
-          type: '字符串',
-          unit: '/'
-        },
-        {
-          notion: '模板元数据',
-          name: '类型系统',
-          value: 'type_system',
-          range: '/',
-          type: '字符串',
-          unit: '/'
-        },
-        {
-          notion: '模板元数据',
-          name: '类型',
-          value: 'type',
-          range: '/',
-          type: '字符串',
-          unit: '/'
-        },
-        {
-          notion: '模板元数据',
-          name: '是否能使用',
-          value: 'useable',
-          range: '/',
-          type: '枚举',
-          unit: '/'
-        },
-        {
-          notion: '模板元数据',
-          name: '模板提供者',
-          value: 'template_provider',
-          range: '/',
-          type: '字符串',
-          unit: '/'
-        },
-        {
-          notion: '模板元数据',
-          name: '模板提供者联系方式',
-          value: 'provider_contact',
-          range: '/',
-          type: '字符串',
-          unit: '/'
-        },
-        {
-          notion: '模板元数据',
-          name: '模板管理者',
-          value: 'template_manager',
-          range: '/',
-          type: '字符串',
-          unit: '/'
-        },
-        {
-          notion: '模板元数据',
-          name: 'CN-IFC信息',
-          value: 'cn-ifc_info',
-          range: '/',
-          type: '字符串',
-          unit: '/'
-        }
-      ],
-      modelData: {
+      modelTree: {
         treeData: [],
         listData: []
       }
@@ -211,8 +213,17 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
         streamId: useRoute().params.id
       }
       const url = `/bff/psql/componentTree`
-      const res = await fetchService.get(url, params)
-      debugger
+      const { code, data } = await fetchService.get(url, params)
+      if (code === 200) {
+        this.modelTree = {
+          ...this.modelTree,
+          treeData: listToTree(cloneDeep(data) as any, {
+            pid: 'parentId',
+            id: 'id'
+          }),
+          listData: data ?? ([] as any)
+        }
+      }
     }
   }
 })
