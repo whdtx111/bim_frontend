@@ -76,7 +76,12 @@
               </template>
               <span>构件库导入</span>
             </ElButton>
-            <ElButton plain size="default"  class="color-primary" @click="handleCreateImportExcel">
+            <ElButton
+              plain
+              size="default"
+              class="color-primary"
+              @click="handleCreateImportExcel"
+            >
               <template #icon>
                 <span class="el-icon iconfont icon-wenjian-daoru"></span>
               </template>
@@ -160,7 +165,12 @@
                         v-if="item.code === 'loi'"
                         :parameters="item.parameters"
                       />
-                      <RuleLibraryLodStepContent v-else :item="item" />
+                      <RuleLibraryLodStepContent
+                        v-else
+                        :parameters-lod="item.parametersLod"
+                        :select="select"
+                        v-model:data="ruleList.data"
+                      />
                     </ElRow>
                   </ElForm>
                 </section>
@@ -177,7 +187,7 @@
       multiple
       @success="handleSuccess"
     ></RuleLibraryElementImport>
-    <RuleLibraryExcelImport ref = "excelImportRef" @success = "handleImportSuccess"/>
+    <RuleLibraryExcelImport ref="excelImportRef" @success="handleImportSuccess" />
   </div>
 </template>
 
@@ -224,7 +234,9 @@ const select = ref({
   EbsStatus,
   EbsAuthList,
   EbsSourceList,
-  project: []
+  project: [],
+  branch: [],
+  file: []
 })
 
 const ruleList: any = ref({
@@ -328,39 +340,36 @@ const handleSuccess = (selectedData: any) => {
 }
 
 const handleImportSuccess = (importData) => {
-  const result = importData?.map((item:any) => {
-    return handleElementTypeChange(
-      {
-        name : item.type,
-        description: '',
-        code: 'loi',
-        parametersLod: [],
-        elementItem: {},
-        parameters : item.name.map((name :any) => {
-          return {
-            name,
-            relation : 'IsDefined',
-            value1 : '/',
-            value2 : ''
-          }
-        })
-      }
-    )
+  const result = importData?.map((item: any) => {
+    return handleElementTypeChange({
+      name: item.type,
+      description: '',
+      code: 'loi',
+      parametersLod: [],
+      elementItem: {},
+      parameters: item.name.map((name: any) => {
+        return {
+          name,
+          relation: 'IsDefined',
+          value1: '/',
+          value2: ''
+        }
+      })
+    })
   })
-  const {data} = unref(ruleList)
-  ruleList.value.data = [...data,...result]
-
+  const { data } = unref(ruleList)
+  ruleList.value.data = [...data, ...result]
 }
 
 const handleCreateManual = () => {
   const { data, active } = unref(ruleList)
+  const [{ parametersLod = [] } = {}] = data
   data.push({
     name: '',
     description: '',
     code: 'loi',
     parameters: [{ name: '', relation: '', value1: '', value2: '' }],
-    parametersLod: [],
-    elementItem: {}
+    parametersLod: parametersLod || []
   })
   if (!active.includes(data.length - 1)) {
     active.push(data.length - 1)
@@ -423,6 +432,30 @@ const handleGetDetailById = async () => {
       createdUser
     }
     ruleList.value.data = rulesDetails ?? []
+  }
+}
+
+const handleGetBranchListByStreamIds = async () => {
+  const { streamIds } = unref(form)
+  const params = {
+    streamIds
+  }
+  const { success, data } = (await fetchService.get(
+    '/bff/psql/plugin-booms/branches',
+    params
+  )) as any
+  if (success) {
+    const branch = data.map((item: any) => {
+      const { branchId, branchName, streamId, streamName } = item
+      return {
+        value: `${streamId}_${branchId}`,
+        label: `${branchName}(${streamName})`
+      }
+    })
+    select.value = {
+      ...unref(select),
+      branch
+    }
   }
 }
 
@@ -491,6 +524,7 @@ const handleGetProjects = async () => {
 onMounted(async () => {
   await handleGetProjects()
   await handleGetDetailById()
+  await handleGetBranchListByStreamIds()
 })
 </script>
 
