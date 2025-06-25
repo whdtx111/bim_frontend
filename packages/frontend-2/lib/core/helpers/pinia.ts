@@ -383,7 +383,6 @@ export const useAppStore = defineStore('SMART_LINKS', {
     },
     async getResourceId(modelId = '') {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      debugger
       return await fetchService.get('/sp/library/searchResouceId.do', {
         branchId: modelId || useRoute().params.modelId
       })

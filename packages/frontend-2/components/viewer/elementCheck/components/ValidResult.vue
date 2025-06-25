@@ -100,12 +100,7 @@
                         <template #default="{ row }">
                           <span v-if="row.isSamePropertyName" class="flex items-center">
                             <span>
-                              {{
-                                handleGetDicLabelByValue(
-                                  validateRule,
-                                  row.validRelation
-                                )
-                              }}
+                              {{ handleGetDicLabelByValue(validateRule, row) }}
                             </span>
                             <span>
                               <ElTooltip
@@ -123,10 +118,7 @@
                           <span v-else>
                             {{
                               handleGetBindLabel(
-                                handleGetDicLabelByValue(
-                                  validateRule,
-                                  row.validRelation
-                                ),
+                                handleGetDicLabelByValue(validateRule, row),
                                 row
                               )
                             }}
@@ -348,18 +340,25 @@ const handleItemClick = (values: any, key: string) => {
 }
 
 const handleGetBindLabel = (dictLabel: string, row: any) => {
-  if (row.validRelation === 'IsDefined') {
-    return dictLabel
-  } else if (row.validRelation === 'Between') {
-    return dictLabel + row.value1 + '-' + row.value2
+  if (row.type === 'loi') {
+    if (row.validRelation === 'IsDefined') {
+      return dictLabel
+    } else if (row.validRelation === 'Between') {
+      return dictLabel + row.value1 + '-' + row.value2
+    } else {
+      return dictLabel + row.value1
+    }
   } else {
-    return dictLabel + row.value1
+    return dictLabel
   }
 }
 
-const handleGetDicLabelByValue = (data: any, value: string) => {
+const handleGetDicLabelByValue = (data: any, row: any) => {
+  const { validRelation, type } = row
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return data?.find((item: any) => item.value === value)?.label || ''
+  return type === 'loi'
+    ? data?.find((item: any) => item.value === validRelation)?.label || ''
+    : validRelation
 }
 
 const handleGetFailNum = (list: any) => {
