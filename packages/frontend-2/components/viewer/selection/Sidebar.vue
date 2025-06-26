@@ -21,6 +21,7 @@
       <ElTabs
         v-model="activeName"
         class="ml-2 flex-1 simple-scrollbar h-full flex flex-col bg-slate-200"
+        :style="{ height: `calc(100% - ${attributeHeight}px)` }"
         type="border-card"
         stretch="true"
       >
@@ -55,27 +56,6 @@
               </div>
             </div>
             <!-- 属性面板 -->
-            <div
-              v-if="objectsLimited.length"
-              class="bg-white"
-              :style="{
-                maxHeight: attributeHeight + 'px'
-              }"
-            >
-              <div class="resizer-h" @mousedown="startResizeH" />
-
-              <div
-                class="h-full space-y-1 pt-1 px-1 pt-1 overflow-y-auto simple-scrollbar"
-              >
-                <ViewerSelectionObjectNew
-                  v-for="object in objectsLimited"
-                  :key="(object.id as string)"
-                  :object="object"
-                  :unfold="false"
-                  :root="true"
-                />
-              </div>
-            </div>
           </div>
         </ElTabPane>
         <ElTabPane label="结构" name="5" class="h-full">
@@ -88,28 +68,12 @@
             }`"
           >
             <KeepAlive>
-              <ViewerExplorerAssemblyTree ref="assemblyTreeRef" :is-visible="activeName === '5'"/>
+              <ViewerExplorerAssemblyTree
+                ref="assemblyTreeRef"
+                :is-visible="activeName === '5'"
+              />
             </KeepAlive>
             <!-- 属性面板 -->
-            <div
-              v-if="partPropertiesList.length"
-              class="bg-white"
-              :style="{
-                maxHeight: attributeHeight + 'px'
-              }"
-            >
-              <div class="resizer-h" @mousedown="startResizeH" />
-
-              <div class="h-full space-y-1 pt-1 px-1 overflow-y-auto simple-scrollbar">
-                <ViewerSelectionObjectNew
-                  v-for="object in partPropertiesList"
-                  :key="(object.id as string)"
-                  :object="object"
-                  :unfold="false"
-                  :root="true"
-                />
-              </div>
-            </div>
           </div>
         </ElTabPane>
         <ElTabPane label="对象" name="2" class="h-full">
@@ -159,6 +123,25 @@
         </ElTabPane>
         <ElTabPane label="图层" name="4" disabled>图层</ElTabPane>
       </ElTabs>
+      <div
+        v-if="objectsLimited.length && (activeName === '1' || activeName === '5')"
+        class="bg-white"
+        :style="{
+          maxHeight: attributeHeight + 'px'
+        }"
+      >
+        <div class="resizer-h" @mousedown="startResizeH" />
+
+        <div class="h-full space-y-1 pt-1 px-1 pt-1 overflow-y-auto simple-scrollbar">
+          <ViewerSelectionObjectNew
+            v-for="object in objectsLimited"
+            :key="(object.id as string)"
+            :object="object"
+            :unfold="false"
+            :root="true"
+          />
+        </div>
+      </div>
     </div>
     <div v-if="!IsMobileDevice" class="resizer" @mousedown="startResize">
       <!-- <ElButton>
@@ -315,7 +298,7 @@ watch(
   () => activeName.value,
   (newValue, oldValue) => {
     if (oldValue === '1' || oldValue === '5') {
-      setSelectionFromObjectIds([])
+      // setSelectionFromObjectIds([])
     }
   }
 )
