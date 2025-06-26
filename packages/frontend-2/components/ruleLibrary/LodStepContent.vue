@@ -1,20 +1,29 @@
 <template>
   <div class="lod">
-    <section class="title">
+    <section class="alert">
+      <ElAlert
+        title="配置LOD校验数据来源后将校验模型内的所有部件是否符合校验标准"
+        type="primary"
+        show-icon
+        :closable="false"
+      />
+    </section>
+    <section class="title p-4">
       <span>通过构件几何对比分析</span>
       <span class="sub">（将BOM表与构件进行零件对比校验）</span>
     </section>
-    <section class="table mt-4">
+    <section class="table px-4">
       <ElTable :data="parametersLod">
         <ElTableColumn type="index" width="55" label="序号"></ElTableColumn>
         <ElTableColumn prop="branch" label="选择模型">
-          <template #default="{ row, $index }">
+          <template #default="{ row }">
             <ElSelect
               v-model="row.branch"
               placeholder="选择模型"
               clearable
               filterable
-              @change="handleFieldChange(row, $index, 'branch')"
+              size="default"
+              @change="handleFieldChange(row, 'branch')"
             >
               <ElOption
                 v-for="{ value, label } in select.branch"
@@ -25,17 +34,18 @@
             </ElSelect>
           </template>
         </ElTableColumn>
-        <ElTableColumn prop="file" label="选择BOM表">
-          <template #default="{ row, $index }">
+        <ElTableColumn prop="fileId" label="选择BOM表">
+          <template #default="{ row }">
             <ElSelect
-              v-model="row.file"
+              v-model="row.fileId"
               placeholder="选择BOM表"
               clearable
               filterable
-              @change="handleFieldChange(row, $index, 'file')"
+              size="default"
+              @change="handleFieldChange(row, 'fileId')"
             >
               <ElOption
-                v-for="{ value, label } in select.file"
+                v-for="{ value, label } in row.file"
                 :key="value"
                 :label="label"
                 :value="value"
@@ -68,7 +78,7 @@
         </ElTableColumn>
       </ElTable>
     </section>
-    <section class="mt-4">
+    <section class="m-4">
       <ElButton plain size="default" @click="handleAdd">
         <span class="flex gap-1">
           <span><i class="el-icon iconfont icon-plus-circle"></i></span>
@@ -85,35 +95,34 @@ import { FetchService } from '~/lib/server/fetch/service'
 
 const fetchService = new FetchService()
 
-const emits = defineEmits(['update:data'])
+const emits = defineEmits(['update:parametersLod'])
 const props: any = defineProps({
   parametersLod: {
     type: Array
   },
-  data: {
-    type: Array
-  },
-  select: {
+  form: {
     type: Object
   }
 })
 
-const handleFieldChange = (row, rowIndex, field) => {
-  const { data } = unref(props)
-  const dataMap = data.map((dataItem: any) => {
-    dataItem.parametersLod.forEach((lodItem, lodIndex) => {
-      if (rowIndex === lodIndex) {
-        lodItem[field] = row[field]
-        if (field === 'branch') {
-          const [streamId, branchId] = row[field]?.split('_')
-          lodItem.streamId = streamId
-          lodItem.branchId = branchId
-        }
+const select = ref({
+  branch: []
+})
+
+const handleFieldChange = async (row, field) => {
+  if (field === 'branch') {
+    const [streamId, branchId] = row[field]?.split('_')
+    row.streamId = streamId
+    row.branchId = branchId
+    const data = await handleGetBomListByModel({ streamId, branchId })
+    row.file = data.map((item: any) => {
+      const { id, detail } = item
+      return {
+        value: id,
+        label: detail
       }
     })
-    return dataItem
-  })
-  emits('update:data', dataMap)
+  }
 }
 
 const handleAdd = () => {
@@ -121,31 +130,63 @@ const handleAdd = () => {
     branchId: '',
     streamId: '',
     branch: '',
-    file: ''
+    fileId: ''
   }
-  const { data } = unref(props)
-  const [{ parametersLod = [] } = {}] = data
+  const { parametersLod } = unref(props)
   parametersLod.push(lodItem)
-  const dataMap = data.map((item: any) => {
-    item.parametersLod = parametersLod
-    return item
-  })
 
-  emits('update:data', dataMap)
+  emits('update:parametersLod', parametersLod)
 }
 
 const handleDelete = (index: number) => {
-  const { data } = unref(props)
-  const [{ parametersLod = [] } = {}] = data
+  const { parametersLod } = unref(props)
   parametersLod.splice(index, 1)
-  const dataMap = data.map((item: any) => {
-    item.parametersLod = lod
-    return item
-  })
-  emits('update:data', dataMap)
+  emits('update:data', parametersLod)
 }
 
-onMounted(() => {})
+const handleGetBomListByModel = async ({ streamId, branchId }) => {
+  const params = {
+    streamId,
+    branchId
+  }
+  const { success, data } = (await fetchService.get(
+    '/bff/psql/plugin-booms/list',
+    params
+  )) as any
+  if (success) {
+    return data
+  }
+}
+
+const handleGetBranchListByStreamIds = async () => {
+  const {
+    form: { streamIds }
+  } = unref(props)
+  const params = {
+    streamIds
+  }
+  const { success, data } = (await fetchService.get(
+    '/bff/psql/plugin-booms/branches',
+    params
+  )) as any
+  if (success) {
+    const branch = data.map((item: any) => {
+      const { branchId, branchName, streamId, streamName } = item
+      return {
+        value: `${streamId}_${branchId}`,
+        label: `${branchName}(${streamName})`
+      }
+    })
+    select.value = {
+      ...unref(select),
+      branch
+    }
+  }
+}
+
+onMounted(() => {
+  handleGetBranchListByStreamIds()
+})
 </script>
 
 <style scoped lang="scss">
