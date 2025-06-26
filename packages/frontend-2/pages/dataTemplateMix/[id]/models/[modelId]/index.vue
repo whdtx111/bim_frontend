@@ -4,7 +4,7 @@
       <ElSplitterPanel collapsible :size="320" :min="320" class = "left">
         <DataTemplateMixPanelLeft :model = "model"/>
       </ElSplitterPanel>
-      <ElSplitterPanel :min="500" class = "right">
+      <ElSplitterPanel :min="500" class = "right" :resizable = "false">
         <DataTemplateMixPanelRight v-if = "!isEmpty(templateTree.currentNode)" :model = "model"/>
         <DataTemplateMixComponentsEmptyTemplate v-else/>
       </ElSplitterPanel>

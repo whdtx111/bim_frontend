@@ -288,10 +288,19 @@ const handleGetAiMatchDataFront = async () => {
             isSamePropertyName: handleHasSamePropertyName(
               propertyItem,
               rulePropertyItem
-            )
+            ),
+            type: 'loi'
           }
           typeItemObj.children.push(propertyObj)
         })
+        debugger
+        /* typeItemObj.children.unshift({
+          elementName: `${propertyItem.family} / ${propertyItem.type}`,
+          propertyName: '几何对比分析',
+          result: 1,
+          validRelation: '几何对比相同',
+          type: 'lod'
+        })*/
       })
 
       ruleItemObj.children.push(typeItemObj)

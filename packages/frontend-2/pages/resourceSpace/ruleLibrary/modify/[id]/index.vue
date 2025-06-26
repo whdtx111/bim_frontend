@@ -2,7 +2,9 @@
   <div class="modify">
     <section class="header">
       <div class="back">
-        <ElIcon class="back-icon" @click="handleBack"><Back /></ElIcon>
+        <ElIcon class="back-icon" @click="handleBack">
+          <Back />
+        </ElIcon>
         <label class="label">{{ `${form.name}` }}</label>
         <ElTag type="primary" class="ml-2">{{ form.authName }}</ElTag>
         <span
@@ -33,7 +35,7 @@
     </section>
     <section class="body">
       <div
-        v-if="!ruleList.data.length"
+        v-if="!ruleList.rulesDetails.length"
         class="w-full h-full flex justify-center items-center flex-col"
       >
         <ElEmpty description="还没有校验规则">
@@ -53,123 +55,126 @@
           </ElButton>
         </div>
       </div>
-      <ElScrollbar v-else class="w-full h-full">
-        <section>
-          <div class="p-3">
-            <ElButton
-              plain
-              icon="CirclePlus"
-              size="default"
-              class="color-primary"
-              @click="handleCreateManual"
-            >
-              手动创建
-            </ElButton>
-            <ElButton
-              plain
-              size="default"
-              class="color-primary"
-              @click="handleCreateImport"
-            >
-              <template #icon>
-                <span class="el-icon iconfont icon-wenjian-daoru"></span>
-              </template>
-              <span>构件库导入</span>
-            </ElButton>
-            <ElButton plain size="default"  class="color-primary" @click="handleCreateImportExcel">
-              <template #icon>
-                <span class="el-icon iconfont icon-wenjian-daoru"></span>
-              </template>
-              <span>Excel导入</span>
-            </ElButton>
-          </div>
-          <div>
-            <ElCollapse v-model="ruleList.active">
-              <ElCollapseItem
-                v-for="(item, index) in ruleList.data"
-                :key="index"
-                :title="item.name"
-                :name="index"
-                class="mb-2"
-                icon="CaretRight"
+      <div class="tab h-full" v-else>
+        <ElTabs v-model="tabs.active">
+          <ElTabPane
+            v-for="{ name, label } in tabs.list"
+            :key="name"
+            :name="name"
+            :label="label"
+          ></ElTabPane>
+        </ElTabs>
+        <ElScrollbar class="w-full scrollbar">
+          <section v-show="tabs.active === 'loi'">
+            <div class="p-3">
+              <ElButton
+                plain
+                icon="CirclePlus"
+                size="default"
+                class="color-primary"
+                @click="handleCreateManual"
               >
-                <template #title>
-                  <div class="icon-title">
-                    <span class="icon-title-container">
-                      <svg class="icon svg-icon" aria-hidden="true">
-                        <use :xlink:href="`#${item.icon || 'icon-lei'}`"></use>
-                      </svg>
-                      <span class="pl-1 title">{{ item.name }}</span>
-                    </span>
-                    <span class="flex gap-2 operate">
-                      <svg class="svg-icon" @click.stop="handleCopy(item)">
-                        <use xlink:href="#icon-copy"></use>
-                      </svg>
-                      <svg
-                        class="icon svg-icon icon-shanchu"
-                        aria-hidden="true"
-                        @click.stop="handleDeleteCard(index)"
-                      >
-                        <use xlink:href="#icon-shanchu"></use>
-                      </svg>
-                    </span>
-                  </div>
+                手动创建
+              </ElButton>
+              <ElButton
+                plain
+                size="default"
+                class="color-primary"
+                @click="handleCreateImport"
+              >
+                <template #icon>
+                  <span class="el-icon iconfont icon-wenjian-daoru"></span>
                 </template>
-                <section class="form">
-                  <ElForm :model="ruleList" inline size="default">
-                    <ElRow>
-                      <ElCol :span="8">
-                        <ElFormItem label="构件类型">
-                          <ElInput
-                            v-model="item.name"
-                            placeholder="输入构件类型"
-                            maxlength="50"
-                            clearable
-                            class="!w-[280px]"
-                            @input="handleElementTypeChange(item)"
-                          ></ElInput>
-                        </ElFormItem>
-                      </ElCol>
-                      <ElCol :span="8">
-                        <ElFormItem label="校验描述">
-                          <ElInput
-                            v-model="item.description"
-                            placeholder="输入描述内容"
-                            maxlength="100"
-                            clearable
-                            class="!w-[280px]"
-                          ></ElInput>
-                        </ElFormItem>
-                      </ElCol>
-                    </ElRow>
-                    <ElRow>
-                      <ElDivider class="!m-0" />
-                    </ElRow>
-                    <ElRow class="my-4 segment">
-                      <ElFormItem label-width="0" class="!mb-0">
-                        <ElSegmented
-                          v-model="item.code"
-                          :options="segment.options"
-                          :props="segment.props"
-                          size="default"
-                        />
-                      </ElFormItem>
-                    </ElRow>
-                    <ElRow class="w-[70%]">
-                      <RuleLibraryPropertyTable
-                        v-if="item.code === 'loi'"
-                        :parameters="item.parameters"
-                      />
-                      <RuleLibraryLodStepContent v-else :item="item" />
-                    </ElRow>
-                  </ElForm>
-                </section>
-              </ElCollapseItem>
-            </ElCollapse>
-          </div>
-        </section>
-        <section></section>
-      </ElScrollbar>
+                <span>构件库导入</span>
+              </ElButton>
+              <ElButton
+                plain
+                size="default"
+                class="color-primary"
+                @click="handleCreateImportExcel"
+              >
+                <template #icon>
+                  <span class="el-icon iconfont icon-wenjian-daoru"></span>
+                </template>
+                <span>Excel导入</span>
+              </ElButton>
+            </div>
+            <div>
+              <ElCollapse v-model="ruleList.active">
+                <ElCollapseItem
+                  v-for="(item, index) in ruleList.rulesDetails"
+                  :key="index"
+                  :title="item.name"
+                  :name="index"
+                  class="mb-2"
+                  icon="CaretRight"
+                >
+                  <template #title>
+                    <div class="icon-title">
+                      <span class="icon-title-container">
+                        <svg class="icon svg-icon" aria-hidden="true">
+                          <use :xlink:href="`#${item.icon || 'icon-lei'}`"></use>
+                        </svg>
+                        <span class="pl-1 title">{{ item.name }}</span>
+                      </span>
+                      <span class="flex gap-2 operate">
+                        <svg class="svg-icon" @click.stop="handleCopy(item)">
+                          <use xlink:href="#icon-copy"></use>
+                        </svg>
+                        <svg
+                          class="icon svg-icon icon-shanchu"
+                          aria-hidden="true"
+                          @click.stop="handleDeleteCard(index)"
+                        >
+                          <use xlink:href="#icon-shanchu"></use>
+                        </svg>
+                      </span>
+                    </div>
+                  </template>
+                  <section class="form">
+                    <ElForm :model="ruleList" inline size="default">
+                      <ElRow>
+                        <ElCol :span="8">
+                          <ElFormItem label="构件类型">
+                            <ElInput
+                              v-model="item.name"
+                              placeholder="输入构件类型"
+                              maxlength="50"
+                              clearable
+                              class="!w-[280px]"
+                              @input="handleElementTypeChange(item)"
+                            ></ElInput>
+                          </ElFormItem>
+                        </ElCol>
+                        <ElCol :span="8">
+                          <ElFormItem label="校验描述">
+                            <ElInput
+                              v-model="item.description"
+                              placeholder="输入描述内容"
+                              maxlength="100"
+                              clearable
+                              class="!w-[280px]"
+                            ></ElInput>
+                          </ElFormItem>
+                        </ElCol>
+                      </ElRow>
+                      <ElRow class="w-[70%]">
+                        <RuleLibraryPropertyTable :parameters="item.parameters" />
+                      </ElRow>
+                    </ElForm>
+                  </section>
+                </ElCollapseItem>
+              </ElCollapse>
+            </div>
+          </section>
+          <section v-show="tabs.active === 'lod'">
+            <RuleLibraryLodStepContent
+              v-model:parameters-lod="ruleList.parametersLod"
+              :form="form"
+            />
+          </section>
+        </ElScrollbar>
+      </div>
     </section>
     <RuleLibraryCreate ref="createRef" @success="handleEditSuccess" />
     <RuleLibraryElementImport
@@ -177,7 +182,7 @@
       multiple
       @success="handleSuccess"
     ></RuleLibraryElementImport>
-    <RuleLibraryExcelImport ref = "excelImportRef" @success = "handleImportSuccess"/>
+    <RuleLibraryExcelImport ref="excelImportRef" @success="handleImportSuccess" />
   </div>
 </template>
 
@@ -227,9 +232,18 @@ const select = ref({
   project: []
 })
 
+const tabs = ref({
+  active: 'loi',
+  list: [
+    { name: 'loi', label: 'LOI校验' },
+    { name: 'lod', label: 'LOD校验' }
+  ]
+})
+
 const ruleList: any = ref({
   active: [],
-  data: []
+  parametersLod: [],
+  rulesDetails: []
 })
 
 const segment = ref({
@@ -324,54 +338,49 @@ const handleSuccess = (selectedData: any) => {
       parameters: [{ name: '', relation: '', value1: '', value2: '' }]
     }
   })
-  ruleList.value.data.push(...selectedDataMap)
+  ruleList.value.rulesDetails.push(...selectedDataMap)
 }
 
 const handleImportSuccess = (importData) => {
-  const result = importData?.map((item:any) => {
-    return handleElementTypeChange(
-      {
-        name : item.type,
-        description: '',
-        code: 'loi',
-        parametersLod: [],
-        elementItem: {},
-        parameters : item.name.map((name :any) => {
-          return {
-            name,
-            relation : 'IsDefined',
-            value1 : '/',
-            value2 : ''
-          }
-        })
-      }
-    )
+  const result = importData?.map((item: any) => {
+    return handleElementTypeChange({
+      name: item.type,
+      description: '',
+      code: 'loi',
+      parametersLod: [],
+      elementItem: {},
+      parameters: item.name.map((name: any) => {
+        return {
+          name,
+          relation: 'IsDefined',
+          value1: '/',
+          value2: ''
+        }
+      })
+    })
   })
-  const {data} = unref(ruleList)
-  ruleList.value.data = [...data,...result]
-
+  const { rulesDetails } = unref(ruleList)
+  ruleList.value.rulesDetails = [...rulesDetails, ...result]
 }
 
 const handleCreateManual = () => {
-  const { data, active } = unref(ruleList)
-  data.push({
+  const { rulesDetails, active } = unref(ruleList)
+  rulesDetails.push({
     name: '',
     description: '',
     code: 'loi',
-    parameters: [{ name: '', relation: '', value1: '', value2: '' }],
-    parametersLod: [],
-    elementItem: {}
+    parameters: [{ name: '', relation: '', value1: '', value2: '' }]
   })
-  if (!active.includes(data.length - 1)) {
-    active.push(data.length - 1)
+  if (!active.includes(rulesDetails.length - 1)) {
+    active.push(rulesDetails.length - 1)
   }
 }
 
 const handleCopy = (item: any) => {
-  const { data, active } = unref(ruleList)
-  data.push(cloneDeep(item))
-  if (!active.includes(data.length - 1)) {
-    active.push(data.length - 1)
+  const { rulesDetails, active } = unref(ruleList)
+  rulesDetails.push(cloneDeep(item))
+  if (!active.includes(rulesDetails.length - 1)) {
+    active.push(rulesDetails.length - 1)
   }
 }
 
@@ -383,7 +392,7 @@ const handleDeleteCard = (index: number) => {
     draggable: true,
     buttonSize: 'default'
   }).then(() => {
-    ruleList.value.data.splice(index, 1)
+    ruleList.value.rulesDetails.splice(index, 1)
   })
 }
 
@@ -422,7 +431,10 @@ const handleGetDetailById = async () => {
       description,
       createdUser
     }
-    ruleList.value.data = rulesDetails ?? []
+    ruleList.value = {
+      ...unref(ruleList),
+      rulesDetails
+    }
   }
 }
 
@@ -440,7 +452,7 @@ const handlePublish = async () => {
   try {
     loading.value = true
     const { id } = unref(form)
-    const { data: rulesDetails } = unref(ruleList)
+    const { rulesDetails, parametersLod } = unref(ruleList)
     if (!handleValidUnique(rulesDetails)) {
       ElMessage.warning('构件类型名称不能重复！')
       return false
@@ -451,7 +463,8 @@ const handlePublish = async () => {
     }
     const params = {
       id,
-      rulesDetails
+      rulesDetails,
+      parametersLod
     }
     const { success, msg } = (await fetchService.post(
       '/sp/rulesLibrary/saveRulesDetails.do',
@@ -499,26 +512,31 @@ onMounted(async () => {
   width: 100%;
   height: 100%;
   padding: 12px;
+
   .header {
     .back {
       cursor: pointer;
       display: flex;
       line-height: 32px;
       align-items: center;
+
       &-icon {
         font-size: 24px;
         font-weight: 700;
       }
+
       &:hover {
         .hover-edit {
           opacity: 1;
         }
       }
+
       .hover-edit {
         opacity: 0;
         width: 30px;
         height: 28px;
       }
+
       label {
         margin-left: 8px;
         font-size: 24px;
@@ -526,14 +544,17 @@ onMounted(async () => {
         color: #1d2129;
       }
     }
+
     .rule-detail {
       display: flex;
       justify-content: space-between;
       margin: 12px 0 16px 0;
+
       .detail {
         display: flex;
         align-items: center;
         gap: 16px;
+
         span {
           font-size: 14px;
           font-weight: 500;
@@ -542,22 +563,36 @@ onMounted(async () => {
       }
     }
   }
+
   .body {
     height: calc(100% - 88px);
     box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.12);
     background-color: rgba(255, 255, 255, 1);
+
     .color-primary {
       color: var(--el-color-primary);
       border-color: var(--el-button-hover-border-color);
       background-color: var(--el-button-hover-bg-color);
       outline: none;
     }
+
+    .tab {
+      :deep .el-tabs__header {
+        margin-bottom: 0;
+      }
+
+      .scrollbar {
+        height: calc(100% - 54px);
+      }
+    }
+
     :deep .el-collapse {
       &-item {
         &__header {
           background-color: rgba(249, 250, 251, 1);
           flex-direction: row-reverse;
           justify-content: flex-end;
+
           .icon-title {
             display: flex;
             align-items: center;
@@ -567,41 +602,51 @@ onMounted(async () => {
             width: 100%;
             padding-right: 16px;
             position: relative;
+
             &-container {
               display: flex;
               align-items: center;
+
               .icon {
                 width: 24px;
                 height: 24px;
               }
+
               > .title {
                 color: rgba(24, 34, 48, 1);
               }
             }
+
             .operate {
               position: absolute;
               right: 16px;
               z-index: 1000;
+
               .svg-icon {
                 width: 20px;
                 height: 20px;
+
                 &:hover {
                   fill: var(--el-color-primary) !important;
                 }
               }
             }
           }
+
           .el-collapse-item__arrow {
             margin: 0 16px;
             font-size: 16px;
           }
         }
+
         &__content {
           padding: 16px;
+
           .segment {
             .el-segmented {
               --el-segmented-item-selected-color: #eaecf0;
               --el-segmented-item-selected-bg-color: #fff;
+
               &__item {
                 &.is-selected {
                   .el-segmented__item-label {

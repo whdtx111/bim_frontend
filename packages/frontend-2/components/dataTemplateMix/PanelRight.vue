@@ -6,9 +6,9 @@
           <i class = "iconfont icon-document-color-copy"></i>
           <span class="name">{{currentTreeNodeData.name}}</span>
           <ElTag color = "primary">{{currentTreeNodeData.version}}</ElTag>
-          <ElDivider direction="vertical"/>
         </div>
-        <div class = "template-type">
+        <div v-if = "tabs.active" class = "template-type">
+          <ElDivider direction="vertical"/>
           <ElTabs v-model="tabs.active">
             <ElTabPane
               v-for="{ name, label } in tabs.list"
@@ -20,29 +20,71 @@
         </div>
       </div>
       <div class = "header-right">
-        <div class = "toolbar"></div>
-        <div class = "operate"></div>
+        <div class = "toolbar">
+          <span class="icon-title" @click="handleSync">
+            <i class="iconfont icon-tongbu icon"></i>
+            <span class="pl-1 title">同步至模型</span>
+          </span>
+          <span class="icon-title" @click="handleImport">
+            <i class="iconfont icon-wenjian-daoru icon"></i>
+            <span class="pl-1 title">导入</span>
+          </span>
+          <span class="icon-title" @click="handleDownload">
+            <i class="iconfont icon-download-cloud icon"></i>
+            <span class="pl-1 title">下载</span>
+          </span>
+          <span class="icon-title" @click="handleViewHistory">
+            <ElIcon class = "icon">
+              <Clock />
+            </ElIcon>
+            <span class="pl-1 title">版本历史</span>
+          </span>
+          <span class="icon-title" @click="handleCopyUrl">
+            <i class="iconfont icon-fenxiang-m icon"></i>
+            <span class="pl-1 title">分享</span>
+          </span>
+        </div>
+        <div class = "operate">
+          <ElDivider direction = "vertical"></ElDivider>
+          <ElButton size = "default">保存版本</ElButton>
+          <ElButton type = "primary" size = "default">发布</ElButton>
+        </div>
       </div>
     </section>
+    <section class = "content">
+      <!--bom类型-->
+      <template v-if = "['2','3'].includes(currentTreeNodeData.type)">
+        <template v-if = "['template',''].includes(tabs.active)">
+          <DataTemplateMixComponentsBomTemplateInfo />
+        </template>
+      </template>
+    </section>
+    <DataTemplateMixComponentsSyncDataToRevit ref="syncDataToRevitRef" />
+    <DataTemplateMixComponentsImportDataToRevit ref="importDataToRevitRef" />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
+import { Clock } from '@element-plus/icons-vue'
+import { useClipboard } from '@vueuse/core'
 
 const {templateTree} = useDataTemplateMixStore()
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
 const currentTreeNodeData = computed(() => templateTree.currentNode.data ?? {})
 
-const tabs = ref({
+const syncDataToRevitRef = ref()
+const importDataToRevitRef = ref()
+
+const tabs : any = ref({
   active : '',
   list : []
 })
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
 watch(() => currentTreeNodeData.value,(data) => {
-  if(data.type === '1') {     //wbs类型
+  if(templateTree.typeMap[data.type] === '1') {     //wbs类型
     tabs.value = {
       active: 'template',
       list: [
@@ -51,8 +93,45 @@ watch(() => currentTreeNodeData.value,(data) => {
       ]
     }
   }
+  if(templateTree.typeMap[data.type] === '2') {     //bom类型 => 生产制造bom
+    tabs.value = {
+      active: 'template',
+      list: [
+        {label : '数据交换模板',name : 'template'}
+      ]
+    }
+  }
+  if(templateTree.typeMap[data.type] === '3') {     //bom类型 => 现场安装bom
+    tabs.value = {
+      active: '',
+      list: []
+    }
+  }
+  if(templateTree.typeMap[data.type] === '4') {     //自定义模板
+
+  }
 },{immediate : true})
 
+const handleSync = () => {
+  syncDataToRevitRef.value.handleOpen()
+}
+
+const handleImport = () => {
+  importDataToRevitRef.value.handleOpen()
+}
+
+const handleDownload = () => {}
+const handleViewHistory = () => {}
+
+const handleCopyUrl = () => {
+  const { copy } = useClipboard({ legacy: true })
+  const url = new URL(window.location.href).toString()
+  copy(url)
+  ElMessage({
+    message: '分享链接已复制，即可一键粘贴分享',
+    type: 'success'
+  })
+}
 
 </script>
 
@@ -85,18 +164,26 @@ watch(() => currentTreeNodeData.value,(data) => {
             font-size: 20px;
             font-weight: 700;
           }
-          .el-divider {
-            height : 30px;
-            border-left: 1px solid #D0D5DD;
-          }
         }
         .template-type {
           height: inherit;
           display: flex;
-          align-items: flex-end;
+          align-items: center;
+          .el-divider {
+            height : 30px;
+            border-left: 1px solid #D0D5DD;
+            margin : 0 20px 0 14px;
+          }
           :deep .el-tabs{
             &__header {
               margin-bottom: 0;
+            }
+            &__item{
+              font-size: 16px;
+              height : 56px;
+            }
+            &__active-bar{
+              height : 3px;
             }
           }
         }
@@ -106,7 +193,40 @@ watch(() => currentTreeNodeData.value,(data) => {
         justify-content: space-between;
         align-items: center;
         height: inherit;
+        .toolbar {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          .icon-title {
+            cursor: pointer;
+            color: #475467;
+            display: flex;
+            align-items: center;
+            &:hover {
+              color: var(--el-color-primary);
+            }
+            .icon {
+              font-size: 20px;
+              display: inline-flex;
+              align-items: center;
+            }
+            .title {
+              font-size: 14px;
+              font-weight: 500;
+            }
+          }
+        }
+        .operate {
+          .el-divider {
+            height : 30px;
+            border-left: 1px solid #D0D5DD;
+            margin : 0 20px 0 14px;
+          }
+        }
       }
+    }
+    .content {
+      height : calc(100% - 56px);
     }
   }
 </style>
