@@ -23,8 +23,15 @@
               @node-click="handleNodeClick"
             >
               <template #default="{ node, data }">
-                <div class="node-item" :class="{ 'is-leaf': node.isLeaf }">
-                  <svg v-if="node.isLeaf" class="icon svg-icon" aria-hidden="true">
+                <div
+                  class="node-item"
+                  :class="{ 'is-leaf': node.isLeaf && node.level === 2 }"
+                >
+                  <svg
+                    v-if="node.isLeaf && node.level === 2"
+                    class="icon svg-icon"
+                    aria-hidden="true"
+                  >
                     <use :xlink:href="`#${data.icon || 'icon-lei'}`"></use>
                   </svg>
                   <svg v-else class="icon svg-icon icon-bianma" aria-hidden="true">
@@ -46,11 +53,20 @@
             <i class="icon iconfont icon-xiaoyanjieguo"></i>
             <span>校验结果</span>
           </div>
+          <div class="valid-option" v-show="segment.visible">
+            <ElSegmented
+              v-model="segment.active"
+              :options="segment.options"
+              :props="segment.props"
+              size="default"
+            />
+          </div>
           <div class="valid-result">
             <ViewerElementCheckComponentsValidResult
               :current-node="tree.currentNode"
               :data="aiResult"
               :part-tree-data="partTreeData"
+              :valid-type="segment.active"
             />
           </div>
         </template>
@@ -66,12 +82,14 @@
       ref="reportRef"
       v-bind="$attrs"
       :data="aiResult"
+      :valid-type="segment.active"
     />
   </ViewerLayoutPanel>
   <Teleport to="body">
     <ViewerElementCheckComponentsReportPdf
       ref="reportPdfRef"
       :data="aiResult"
+      :valid-type="segment.active"
       v-bind="$attrs"
     />
   </Teleport>
@@ -100,10 +118,32 @@ const tree = ref({
 
 const loading = ref(false)
 
-const aiResult = ref([])
+const aiResult = ref({
+  loi: [],
+  lod: []
+})
 
 //构件树
 const partTreeData = ref([])
+
+const segment = ref({
+  active: 'loi',
+  visible: false,
+  options: [
+    {
+      value: 'loi',
+      label: 'LOI校验'
+    },
+    {
+      value: 'lod',
+      label: 'LOD校验'
+    }
+  ],
+  props: {
+    label: 'label',
+    value: 'value'
+  }
+})
 
 const handleNodeClick = (_: any, currentNode: any) => {
   tree.value = {
@@ -140,9 +180,17 @@ const handleGetRuleTree = async () => {
     params
   )) as any
   if (success) {
+    const lodList = data.reduce((acc, cur) => {
+      acc = acc.concat(cur.rulesParametersLOD)
+      return acc
+    }, [])
     tree.value = {
       ...unref(tree),
       data
+    }
+    segment.value = {
+      ...unref(segment),
+      visible: lodList?.length > 0
     }
   }
 }
@@ -244,7 +292,7 @@ const handleGetPartTreeData = async () => {
   }
 }
 
-const handleGetAiMatchDataFront = async () => {
+const handleGetAiMatchDataFrontByLoi = async () => {
   const allProperties = await handleGetPartTreeData()
   const { data } = unref(tree)
   const cloneData = cloneDeep(data)
@@ -288,32 +336,79 @@ const handleGetAiMatchDataFront = async () => {
             isSamePropertyName: handleHasSamePropertyName(
               propertyItem,
               rulePropertyItem
-            ),
-            type: 'loi'
+            )
           }
           typeItemObj.children.push(propertyObj)
         })
-        debugger
-        /* typeItemObj.children.unshift({
-          elementName: `${propertyItem.family} / ${propertyItem.type}`,
-          propertyName: '几何对比分析',
-          result: 1,
-          validRelation: '几何对比相同',
-          type: 'lod'
-        })*/
       })
 
       ruleItemObj.children.push(typeItemObj)
     })
     result.push(ruleItemObj)
   })
-  console.log('result is ', result)
-  aiResult.value = result ?? []
+
+  aiResult.value = {
+    ...unref(aiResult),
+    loi: result
+  }
 }
 
-onMounted(() => {
-  handleGetRuleTree()
-  handleGetAiMatchDataFront()
+const handleGetAiMatchDataFrontByLod = () => {
+  const mockData = [
+    {
+      elementName: `墙 部件 / V1-IP106`,
+      family: '墙 部件',
+      type: 'V1-IP106',
+      elementId: '2965862',
+      objId: '43ba6f80366322692f49aa7b97687163',
+      propertyName: '键槽',
+      result: 1,
+      validRelation: '几何对比相同'
+    },
+    {
+      elementName: `墙 部件 / V1-IP106`,
+      family: '墙 部件',
+      type: 'V1-IP106',
+      elementId: '2965862',
+      objId: '43ba6f80366322692f49aa7b97687163',
+      propertyName: '手孔',
+      result: 0,
+      validRelation: '缺少1个'
+    }
+  ]
+  const { data } = unref(tree)
+  const cloneData = cloneDeep(data)
+  const result: any = []
+  cloneData.forEach((ruleItem: any) => {
+    const ruleItemObj: any = {
+      id: ruleItem.id,
+      ruleName: ruleItem.name,
+      children: []
+    }
+    ruleItem.rulesDetails.forEach((typeItem: any) => {
+      const typeItemObj: any = {
+        typeName: typeItem.name,
+        id: typeItem.id,
+        children: mockData
+      }
+      ruleItemObj.children.push(typeItemObj)
+    })
+    result.push(ruleItemObj)
+  })
+  aiResult.value = {
+    ...unref(aiResult),
+    lod: result
+  }
+}
+
+const handleGetAiMatchDataFront = () => {
+  handleGetAiMatchDataFrontByLoi()
+  handleGetAiMatchDataFrontByLod()
+}
+
+onMounted(async () => {
+  await handleGetRuleTree()
+  await handleGetAiMatchDataFront()
   //handleGetAiMatchData()
 })
 </script>
@@ -341,6 +436,23 @@ onMounted(() => {
       i {
         display: flex;
         align-items: center;
+      }
+    }
+    .valid-option {
+      margin: 0 16px;
+      padding-top: 8px;
+      .el-segmented {
+        background-color: #eaecf0;
+        --el-segmented-item-selected-color: var(--el-color-primary);
+        --el-segmented-item-selected-bg-color: #fff;
+
+        &__item {
+          &.is-selected {
+            .el-segmented__item-label {
+              color: var(--el-color-primary);
+            }
+          }
+        }
       }
     }
     > .tree {

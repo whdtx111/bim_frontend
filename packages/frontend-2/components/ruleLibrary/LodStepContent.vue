@@ -13,7 +13,7 @@
       <span class="sub">（将BOM表与构件进行零件对比校验）</span>
     </section>
     <section class="table px-4">
-      <ElTable :data="parametersLod">
+      <ElTable :data="data">
         <ElTableColumn type="index" width="55" label="序号"></ElTableColumn>
         <ElTableColumn prop="branch" label="选择模型">
           <template #default="{ row }">
@@ -23,7 +23,7 @@
               clearable
               filterable
               size="default"
-              @change="handleFieldChange(row, 'branch')"
+              @change="handleBranchChange(row)"
             >
               <ElOption
                 v-for="{ value, label } in select.branch"
@@ -42,7 +42,6 @@
               clearable
               filterable
               size="default"
-              @change="handleFieldChange(row, 'fileId')"
             >
               <ElOption
                 v-for="{ value, label } in row.file"
@@ -95,9 +94,9 @@ import { FetchService } from '~/lib/server/fetch/service'
 
 const fetchService = new FetchService()
 
-const emits = defineEmits(['update:parametersLod'])
+const emits = defineEmits(['update:data'])
 const props: any = defineProps({
-  parametersLod: {
+  data: {
     type: Array
   },
   form: {
@@ -109,20 +108,24 @@ const select = ref({
   branch: []
 })
 
-const handleFieldChange = async (row, field) => {
-  if (field === 'branch') {
-    const [streamId, branchId] = row[field]?.split('_')
-    row.streamId = streamId
-    row.branchId = branchId
-    const data = await handleGetBomListByModel({ streamId, branchId })
-    row.file = data.map((item: any) => {
-      const { id, detail } = item
-      return {
-        value: id,
-        label: detail
-      }
-    })
-  }
+const handleGetFileList = async (row: any) => {
+  const { streamId, branchId } = row
+  const data = await handleGetBomListByModel({ streamId, branchId })
+  return data.map((item: any) => {
+    const { id, detail } = item
+    return {
+      value: id,
+      label: detail
+    }
+  })
+}
+
+const handleBranchChange = async (row: any) => {
+  const [streamId, branchId] = row.branch?.split('_')
+  row.streamId = streamId
+  row.branchId = branchId
+  const file: any = await handleGetFileList(row)
+  row.file = file
 }
 
 const handleAdd = () => {
@@ -132,16 +135,16 @@ const handleAdd = () => {
     branch: '',
     fileId: ''
   }
-  const { parametersLod } = unref(props)
-  parametersLod.push(lodItem)
+  const { data } = unref(props)
+  data.push(lodItem)
 
-  emits('update:parametersLod', parametersLod)
+  emits('update:data', data)
 }
 
 const handleDelete = (index: number) => {
-  const { parametersLod } = unref(props)
-  parametersLod.splice(index, 1)
-  emits('update:data', parametersLod)
+  const { data } = unref(props)
+  data.splice(index, 1)
+  emits('update:data', data)
 }
 
 const handleGetBomListByModel = async ({ streamId, branchId }) => {
@@ -184,8 +187,20 @@ const handleGetBranchListByStreamIds = async () => {
   }
 }
 
+const handleFileData = async () => {
+  const { data } = unref(props)
+  for (const item of data) {
+    const { streamId, branchId } = item
+    item.branch = `${streamId}_${branchId}`
+    const file: any = await handleGetFileList(item)
+    item.file = file
+  }
+  emits('update:data', data)
+}
+
 onMounted(() => {
   handleGetBranchListByStreamIds()
+  handleFileData()
 })
 </script>
 

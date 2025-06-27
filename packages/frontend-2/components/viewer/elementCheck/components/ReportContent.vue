@@ -12,7 +12,7 @@
       </div>
       <div class="body">
         <div
-          v-for="(ruleItem, ruleItemIndex) in data"
+          v-for="(ruleItem, ruleItemIndex) in data[validType]"
           :key="ruleItem.ruleName"
           class="mb-6"
         >
@@ -49,27 +49,37 @@
                 ></ElTableColumn>
                 <ElTableColumn prop="validRelation" label="校验关系">
                   <template #default="{ row }">
-                    <span v-if="row.isSamePropertyName" class="flex items-center">
-                      <span>
-                        {{ handleGetDicLabelByValue(validateRule, row.validRelation) }}
+                    <span v-if="validType === 'loi'">
+                      <span v-if="row.isSamePropertyName" class="flex items-center">
+                        <span>
+                          {{
+                            handleGetDicLabelByValue(validateRule, row.validRelation)
+                          }}
+                        </span>
+                        <span class="px-1 flex">
+                          <ElTooltip
+                            content="存在多条相同属性,无法校验"
+                            placement="top"
+                          >
+                            <ElButton type="warning" link class="!px-0 !flex">
+                              <ElIcon class="!text-base">
+                                <WarnTriangleFilled />
+                              </ElIcon>
+                            </ElButton>
+                          </ElTooltip>
+                        </span>
                       </span>
-                      <span class="px-1 flex">
-                        <ElTooltip content="存在多条相同属性,无法校验" placement="top">
-                          <ElButton type="warning" link class="!px-0 !flex">
-                            <ElIcon class="!text-base">
-                              <WarnTriangleFilled />
-                            </ElIcon>
-                          </ElButton>
-                        </ElTooltip>
+                      <span v-else>
+                        {{
+                          handleGetBindLabel(
+                            handleGetDicLabelByValue(validateRule, row.validRelation),
+                            row
+                          )
+                        }}
                       </span>
                     </span>
                     <span v-else>
-                      {{
-                        handleGetBindLabel(
-                          handleGetDicLabelByValue(validateRule, row.validRelation),
-                          row
-                        )
-                      }}
+                      {{ row.validRelation }}
                     </span>
                   </template>
                 </ElTableColumn>
@@ -107,6 +117,10 @@ const props = defineProps({
   data: {
     type: Array,
     default: () => []
+  },
+  validType: {
+    type: String,
+    default: 'loi'
   }
 })
 

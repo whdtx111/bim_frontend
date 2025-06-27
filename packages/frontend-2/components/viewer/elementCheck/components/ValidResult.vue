@@ -178,6 +178,8 @@ const { instance } = useInjectedViewer()
 
 const { validateRule } = useDict()
 
+const emits = defineEmits(['validType'])
+
 const props: any = defineProps({
   currentNode: {
     type: Object,
@@ -190,6 +192,10 @@ const props: any = defineProps({
   partTreeData: {
     type: Array,
     default: () => []
+  },
+  validType: {
+    type: String,
+    default: 'loi'
   }
 })
 
@@ -205,7 +211,7 @@ watch(
     }
   }
 )
-const loading = computed(() => !props?.data.length > 0)
+const loading = computed(() => !props?.data?.loi.length > 0)
 
 const currentObjIds = computed(() => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
@@ -220,12 +226,12 @@ const currentObjIds = computed(() => {
 })
 
 const validateResult = computed(() => {
-  const { currentNode } = props
+  const { currentNode, validType } = props
   if (!currentNode.isLeaf || isEmpty(currentNode)) {
     return {}
   }
-
-  const reduceChildren: any = props.data.reduce((acc: any, cur: any) => {
+  debugger
+  const reduceChildren: any = props.data[validType].reduce((acc: any, cur: any) => {
     acc = acc.concat(cur.children)
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return acc
@@ -340,7 +346,8 @@ const handleItemClick = (values: any, key: string) => {
 }
 
 const handleGetBindLabel = (dictLabel: string, row: any) => {
-  if (row.type === 'loi') {
+  const { validType } = unref(props)
+  if (validType === 'loi') {
     if (row.validRelation === 'IsDefined') {
       return dictLabel
     } else if (row.validRelation === 'Between') {
@@ -354,9 +361,10 @@ const handleGetBindLabel = (dictLabel: string, row: any) => {
 }
 
 const handleGetDicLabelByValue = (data: any, row: any) => {
-  const { validRelation, type } = row
+  const { validRelation } = row
+  const { validType } = unref(props)
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return type === 'loi'
+  return validType === 'loi'
     ? data?.find((item: any) => item.value === validRelation)?.label || ''
     : validRelation
 }
@@ -382,7 +390,7 @@ const handleGetFailNum = (list: any) => {
 <style scoped lang="scss">
 .result {
   &-valid-summary {
-    padding: 16px;
+    padding: 12px 16px;
     &-container {
       .num-element {
         font-weight: 700;

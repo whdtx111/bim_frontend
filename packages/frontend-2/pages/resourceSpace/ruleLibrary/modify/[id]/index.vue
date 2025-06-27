@@ -169,7 +169,7 @@
           </section>
           <section v-show="tabs.active === 'lod'">
             <RuleLibraryLodStepContent
-              v-model:parameters-lod="ruleList.parametersLod"
+              v-model:data="ruleList.rulesParametersLOD"
               :form="form"
             />
           </section>
@@ -242,25 +242,8 @@ const tabs = ref({
 
 const ruleList: any = ref({
   active: [],
-  parametersLod: [],
+  rulesParametersLOD: [],
   rulesDetails: []
-})
-
-const segment = ref({
-  options: [
-    {
-      value: 'loi',
-      label: 'LOI校验(属性)'
-    },
-    {
-      value: 'lod',
-      label: 'LOD校验(几何)'
-    }
-  ],
-  props: {
-    label: 'label',
-    value: 'value'
-  }
 })
 
 const handleBack = () => {
@@ -411,6 +394,7 @@ const handleGetDetailById = async () => {
       name,
       auth,
       rulesDetails,
+      rulesParametersLOD,
       streamIds,
       status,
       user,
@@ -431,9 +415,11 @@ const handleGetDetailById = async () => {
       description,
       createdUser
     }
+
     ruleList.value = {
       ...unref(ruleList),
-      rulesDetails
+      rulesDetails,
+      rulesParametersLOD
     }
   }
 }
@@ -452,7 +438,7 @@ const handlePublish = async () => {
   try {
     loading.value = true
     const { id } = unref(form)
-    const { rulesDetails, parametersLod } = unref(ruleList)
+    const { rulesDetails, rulesParametersLOD } = unref(ruleList)
     if (!handleValidUnique(rulesDetails)) {
       ElMessage.warning('构件类型名称不能重复！')
       return false
@@ -464,7 +450,7 @@ const handlePublish = async () => {
     const params = {
       id,
       rulesDetails,
-      parametersLod
+      rulesParametersLOD
     }
     const { success, msg } = (await fetchService.post(
       '/sp/rulesLibrary/saveRulesDetails.do',
@@ -641,21 +627,6 @@ onMounted(async () => {
 
         &__content {
           padding: 16px;
-
-          .segment {
-            .el-segmented {
-              --el-segmented-item-selected-color: #eaecf0;
-              --el-segmented-item-selected-bg-color: #fff;
-
-              &__item {
-                &.is-selected {
-                  .el-segmented__item-label {
-                    color: var(--el-color-primary);
-                  }
-                }
-              }
-            }
-          }
         }
       }
     }
