@@ -56,6 +56,27 @@
               </div>
             </div>
             <!-- 属性面板 -->
+            <div
+              v-if="objectsLimited.length"
+              class="bg-white"
+              :style="{
+                maxHeight: attributeHeight + 'px'
+              }"
+            >
+              <div class="resizer-h" @mousedown="startResizeH" />
+
+              <div
+                class="h-full space-y-1 pt-1 px-1 pt-1 overflow-y-auto simple-scrollbar"
+              >
+                <ViewerSelectionObjectNew
+                  v-for="object in objectsLimited"
+                  :key="(object.id as string)"
+                  :object="object"
+                  :unfold="false"
+                  :root="true"
+                />
+              </div>
+            </div>
           </div>
         </ElTabPane>
         <ElTabPane label="结构" name="5" class="h-full">
@@ -74,6 +95,25 @@
               />
             </KeepAlive>
             <!-- 属性面板 -->
+            <div
+              v-if="partPropertiesList.length"
+              class="bg-white"
+              :style="{
+                maxHeight: attributeHeight + 'px'
+              }"
+            >
+              <div class="resizer-h" @mousedown="startResizeH" />
+
+              <div class="h-full space-y-1 pt-1 px-1 overflow-y-auto simple-scrollbar">
+                <ViewerSelectionObjectNew
+                  v-for="object in partPropertiesList"
+                  :key="(object.id as string)"
+                  :object="object"
+                  :unfold="false"
+                  :root="true"
+                />
+              </div>
+            </div>
           </div>
         </ElTabPane>
         <ElTabPane label="对象" name="2" class="h-full">
@@ -123,25 +163,6 @@
         </ElTabPane>
         <ElTabPane label="图层" name="4" disabled>图层</ElTabPane>
       </ElTabs>
-      <div
-        v-if="objectsLimited.length && (activeName === '1' || activeName === '5')"
-        class="bg-white"
-        :style="{
-          maxHeight: attributeHeight + 'px'
-        }"
-      >
-        <div class="resizer-h" @mousedown="startResizeH" />
-
-        <div class="h-full space-y-1 pt-1 px-1 pt-1 overflow-y-auto simple-scrollbar">
-          <ViewerSelectionObjectNew
-            v-for="object in objectsLimited"
-            :key="(object.id as string)"
-            :object="object"
-            :unfold="false"
-            :root="true"
-          />
-        </div>
-      </div>
     </div>
     <div v-if="!IsMobileDevice" class="resizer" @mousedown="startResize">
       <!-- <ElButton>
@@ -260,7 +281,7 @@ const partPropertiesList = computed(() => {
   if (partTreeSelect) {
     return objects.value.filter((item: any) => partTreeSelect.objId === item.id)
   }
-  return objects.value || []
+  return []
 })
 
 const allTargetIds = computed(() => {

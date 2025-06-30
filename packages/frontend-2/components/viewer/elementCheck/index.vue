@@ -408,7 +408,7 @@ const handleGetAiMatchDataFront = () => {
 
 onMounted(async () => {
   await handleGetRuleTree()
-  await handleGetAiMatchDataFront()
+  handleGetAiMatchDataFront()
   //handleGetAiMatchData()
 })
 </script>
