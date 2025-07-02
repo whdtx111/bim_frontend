@@ -104,6 +104,7 @@
     />
     <MetaInfoEdit ref="metaInfoEdit" />
     <ModelTreeEdit ref="modelTreeEdit" />
+    <TemplateTreeEdit ref="templateTreeEditRef" :data="dropdownItem" />
   </div>
 </template>
 
@@ -111,10 +112,13 @@
 import CreateTemplate from './components/CreateTemplate.vue'
 import MetaInfoEdit from './components/MetaInfoEdit.vue'
 import ModelTreeEdit from './components/ModelTreeEdit.vue'
+import TemplateTreeEdit from './components/TemplateTreeEdit.vue'
 import { isEmpty } from 'lodash-es'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 import { useElementSize } from '@vueuse/core'
-import { MoreFilled } from '@element-plus/icons-vue'
+import { FetchService } from '~/lib/server/fetch/service'
+
+const fetchService = new FetchService()
 
 defineProps({
   model: {
@@ -125,6 +129,7 @@ defineProps({
 const templateInfoRef = ref()
 const metaInfoEdit = ref()
 const modelTreeEdit = ref()
+const templateTreeEditRef = ref()
 
 const contextMenuRef = ref()
 
@@ -136,6 +141,8 @@ const router = useRouter()
 const createTemplateRef = ref()
 
 const editItems: any = ref([])
+
+const dropdownItem: any = ref({})
 
 const createTemplate = ref({
   templateType: ''
@@ -198,14 +205,67 @@ const handleGetDropdownItems = (node) => {
     return [
       { command: 'bom', label: '添加物料清单模板(BOM)', icon: '', node },
       { command: 'custom', label: '添加自定义模板', icon: '', node },
-      { command: 'rename', label: '重命名', icon: '', node },
+      { command: 'renameFolder', label: '重命名', icon: '', node },
       { command: 'delete', label: '删除', icon: '', node }
     ]
   }
 }
 
 const handleTemplateAction = ({ command, node }) => {
-  debugger
+  dropdownItem.value = { command, node }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  if (['rename', 'renameFolder', 'createFolder'].includes(command)) {
+    templateTreeEditRef.value.handleOpen()
+  }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  if (['bom', 'custom'].includes(command)) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    handleCreateTemplate(command)
+  }
+  if ('delete' === command) {
+    handleDeleteNode(node)
+  }
+}
+
+const handleDeleteNode = (node) => {
+  ElMessageBox({
+    title: '删除',
+    message: h('p', null, [
+      h('span', null, '是否确认删除'),
+      h(
+        'span',
+        {
+          style: {
+            color: 'red',
+            padding: '0 4px'
+          }
+        },
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+        node.data.name
+      ),
+      h('span', null, '?')
+    ]),
+    showCancelButton: true,
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    type: 'warning',
+    buttonSize: 'default',
+    draggable: true
+  }).then(async () => {
+    const params = {
+      id: node.data.id
+    }
+    const { success, msg } = (await fetchService.bodyPost(
+      '/sp/role/deleteRoleById.do',
+      params
+    )) as any
+    if (success) {
+      ElMessage.success('操作成功')
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.error(msg)
+    }
+  })
 }
 
 const getTemplateNameByType = (templateType: string) => {
