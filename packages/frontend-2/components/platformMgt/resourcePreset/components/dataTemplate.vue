@@ -1,3 +1,4 @@
+useuse
 <template>
   <div class="data-mgt">
     <el-tabs
@@ -111,87 +112,72 @@
               :expand-on-click-node="false"
             >
               <template #default="scope">
-                <div :class="['text-black']">
-                  <svg
-                    v-if="
-                      scope.data.type === 'folder' &&
-                      scope.node.level === 1 &&
-                      !scope.node.expanded
-                    "
-                    class="icon inline-block text-base"
-                    aria-hidden="true"
-                  >
-                    <use :xlink:href="icons[0]"></use>
-                  </svg>
-                  <svg
-                    v-if="
-                      scope.data.type === 'folder' &&
-                      scope.node.level === 1 &&
-                      scope.node.expanded
-                    "
-                    class="icon inline-block text-base"
-                    aria-hidden="true"
-                  >
-                    <use :xlink:href="icons[1]"></use>
-                  </svg>
-                  <svg
-                    v-if="
-                      scope.data.type === 'folder' &&
-                      scope.node.level >= 2 &&
-                      scope.node.expanded
-                    "
-                    class="icon inline-block text-base"
-                    aria-hidden="true"
-                  >
-                    <use :xlink:href="icons[2]"></use>
-                  </svg>
-                  <svg
-                    v-if="
-                      scope.data.type === 'folder' &&
-                      scope.node.level >= 2 &&
-                      !scope.node.expanded
-                    "
-                    class="icon inline-block text-base"
-                    aria-hidden="true"
-                  >
-                    <use :xlink:href="icons[3]"></use>
-                  </svg>
-                  <svg
-                    v-if="scope.data.type === 'template'"
-                    class="icon inline-block text-base"
-                    aria-hidden="true"
-                  >
-                    <use xlink:href="#icon-document-color-copy"></use>
-                  </svg>
-                  <span class="pl-1">{{ scope.node.label }}</span>
-                </div>
-                <el-dropdown size="default">
-                  <div class="extra">
-                    <el-icon>
-                      <MoreFilled />
-                    </el-icon>
+                <div style="width: 100%; display: flex; justify-content: space-between">
+                  <div :class="['text-black']">
+                    <svg
+                      v-if="
+                        scope.data.type === 'folder' &&
+                        scope.node.level === 1 &&
+                        !scope.node.expanded
+                      "
+                      class="icon inline-block text-base"
+                      aria-hidden="true"
+                    >
+                      <use :xlink:href="icons[0]"></use>
+                    </svg>
+                    <svg
+                      v-if="
+                        scope.data.type === 'folder' &&
+                        scope.node.level === 1 &&
+                        scope.node.expanded
+                      "
+                      class="icon inline-block text-base"
+                      aria-hidden="true"
+                    >
+                      <use :xlink:href="icons[1]"></use>
+                    </svg>
+                    <svg
+                      v-if="
+                        scope.data.type === 'folder' &&
+                        scope.node.level >= 2 &&
+                        scope.node.expanded
+                      "
+                      class="icon inline-block text-base"
+                      aria-hidden="true"
+                    >
+                      <use :xlink:href="icons[2]"></use>
+                    </svg>
+                    <svg
+                      v-if="
+                        scope.data.type === 'folder' &&
+                        scope.node.level >= 2 &&
+                        !scope.node.expanded
+                      "
+                      class="icon inline-block text-base"
+                      aria-hidden="true"
+                    >
+                      <use :xlink:href="icons[3]"></use>
+                    </svg>
+                    <svg
+                      v-if="scope.data.type === 'template'"
+                      class="icon inline-block text-base"
+                      aria-hidden="true"
+                    >
+                      <use xlink:href="#icon-document-color-copy"></use>
+                    </svg>
+                    <span class="pl-1">{{ scope.node.label }}</span>
                   </div>
-                  <template #dropdown>
-                    <el-dropdown-menu>
-                      <el-dropdown-item>重命名</el-dropdown-item>
-                      <el-dropdown-item>删除</el-dropdown-item>
-                      <el-dropdown-item v-if="scope.data.type === 'folder'">
-                        添加子节点
-                      </el-dropdown-item>
-                      <el-dropdown-item v-if="scope.data.type === 'folder'">
-                        添加BOM模板
-                      </el-dropdown-item>
-                      <el-dropdown-item v-if="scope.data.type === 'folder'">
-                        添加自定义模板
-                      </el-dropdown-item>
-                    </el-dropdown-menu>
-                  </template>
-                </el-dropdown>
-                <!-- <div class="extra">
-                  <el-icon @click.stop="(e) => handleExtraClick(scope, e)">
-                    <MoreFilled />
-                  </el-icon>
-                </div> -->
+                  <DataTemplateMixComponentsContextMenu
+                    ref="contextMenuRef"
+                    trigger="click"
+                    :dropdown-items="handleGetDropdownItems(scope.node)"
+                    @tree-action="handleTemplateAction"
+                  >
+                    <svg class="icon svg-icon more pr-2" aria-hidden="true">
+                      <use xlink:href="#icon-more"></use>
+                    </svg>
+                  </DataTemplateMixComponentsContextMenu>
+                </div>
               </template>
             </ElTree>
           </div>
@@ -592,6 +578,8 @@ const rules = reactive<FormRules<typeof ruleForm>>({
 })
 const templateFormRef = ref()
 const metaInfoRef = ref()
+const contextMenuRef = ref()
+
 const templateRules = reactive<FormRules<NewMaterialTempltateForm>>({
   name: [{ message: '请输入模板名称', trigger: 'blur', required: true }],
   location: [{ required: true, message: '请选择模板位置', trigger: 'change' }],
@@ -655,6 +643,27 @@ const openTemplate = (type: 'BOM' | 'Custom') => {
   templateVisible.value = true
   templateForm.type = type
 }
+
+const handleGetDropdownItems = (node) => {
+  if (node.isLeaf) {
+    return [
+      { command: 'rename', label: '重命名' },
+      { command: 'delete', label: '删除' }
+    ]
+  } else {
+    return [
+      { command: 'bom', label: '添加物料清单模板(BOM)' },
+      { command: 'custom', label: '添加自定义模板' },
+      { command: 'rename', label: '重命名' },
+      { command: 'delete', label: '删除' }
+    ]
+  }
+}
+
+const handleTemplateAction = (command: string) => {
+  debugger
+}
+
 const templateVisible = ref<boolean>(false)
 const templateForm = ref<NewMaterialTempltateForm>({
   name: '',
@@ -1059,8 +1068,6 @@ onMounted(() => {
 
           .extra {
             display: none;
-            left: 20px;
-            position: relative;
           }
         }
       }
