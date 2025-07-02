@@ -165,11 +165,33 @@
                   </svg>
                   <span class="pl-1">{{ scope.node.label }}</span>
                 </div>
-                <div class="extra">
+                <el-dropdown size="default">
+                  <div class="extra">
+                    <el-icon>
+                      <MoreFilled />
+                    </el-icon>
+                  </div>
+                  <template #dropdown>
+                    <el-dropdown-menu>
+                      <el-dropdown-item>重命名</el-dropdown-item>
+                      <el-dropdown-item>删除</el-dropdown-item>
+                      <el-dropdown-item v-if="scope.data.type === 'folder'">
+                        添加子节点
+                      </el-dropdown-item>
+                      <el-dropdown-item v-if="scope.data.type === 'folder'">
+                        添加BOM模板
+                      </el-dropdown-item>
+                      <el-dropdown-item v-if="scope.data.type === 'folder'">
+                        添加自定义模板
+                      </el-dropdown-item>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
+                <!-- <div class="extra">
                   <el-icon @click.stop="(e) => handleExtraClick(scope, e)">
                     <MoreFilled />
                   </el-icon>
-                </div>
+                </div> -->
               </template>
             </ElTree>
           </div>
@@ -393,16 +415,11 @@
     v-model="templateVisible"
     title="新增模板"
     class="data-template-dialog-content"
-    style="width: 600px"
+    style="width: 1000px"
   >
     <div class="new-material-template">
       <div class="step-box">
-        <ElSteps
-          v-model="templateStep"
-          size="default"
-          style="width: 240px"
-          align-center
-        >
+        <ElSteps :active="templateStep" size="default" align-center>
           <el-step title="模板信息" />
           <el-step title="定义元数据" />
         </ElSteps>
@@ -412,6 +429,8 @@
         size="default"
         :rules="templateRules"
         label-width="auto"
+        ref="templateFormRef"
+        v-if="templateStep === 1"
       >
         <ElFormItem label="模板名称" prop="name">
           <ElInput
@@ -479,6 +498,10 @@
           />
         </ElFormItem>
       </ElForm>
+      <DataTemplateMixComponentsCreateTemplateMetaInfo
+        v-if="templateStep === 2"
+        ref="metaInfoRef"
+      ></DataTemplateMixComponentsCreateTemplateMetaInfo>
     </div>
     <template #footer>
       <div class="dialog-footer">
@@ -494,10 +517,18 @@
         <ElButton
           size="default"
           type="primary"
+          @click="preStep"
+          v-if="templateStep === 2"
+        >
+          上一步
+        </ElButton>
+        <ElButton
+          size="default"
+          type="primary"
           @click="nextStep"
           v-if="templateStep === 1"
         >
-          确定
+          下一步
         </ElButton>
       </div>
     </template>
@@ -559,6 +590,8 @@ const checkNewName = (rule: any, value: any, callback: any) => {
 const rules = reactive<FormRules<typeof ruleForm>>({
   name: [{ validator: checkNewName, trigger: 'blur' }]
 })
+const templateFormRef = ref()
+const metaInfoRef = ref()
 const templateRules = reactive<FormRules<NewMaterialTempltateForm>>({
   name: [{ message: '请输入模板名称', trigger: 'blur', required: true }],
   location: [{ required: true, message: '请选择模板位置', trigger: 'change' }],
@@ -623,7 +656,7 @@ const openTemplate = (type: 'BOM' | 'Custom') => {
   templateForm.type = type
 }
 const templateVisible = ref<boolean>(false)
-const templateForm = reactive<NewMaterialTempltateForm>({
+const templateForm = ref<NewMaterialTempltateForm>({
   name: '',
   location: '',
   type: 'BOM',
@@ -722,9 +755,19 @@ const addGeneralRootNode = () => {
   action.value = 'add'
   visible.value = true
 }
-const newTemplate = () => {}
+const newTemplate = () => {
+  const description = metaInfoRef.value.form
+  console.log(JSON.stringify(description))
+}
 const nextStep = () => {
-  templateStep.value = 2
+  templateFormRef.value.validate(async (valid: boolean) => {
+    if (valid) {
+      templateStep.value = 2
+    }
+  })
+}
+const preStep = () => {
+  templateStep.value = 1
 }
 const handleConfirm = {
   async add() {
@@ -891,6 +934,27 @@ const deleteTemplate = (item: AppointTemplate) => {
     })
 }
 
+const resetTemplateDialog = () => {
+  metaInfoRef.value.handleSetMetaForm()
+  templateStep.value = 1
+  templateForm.value = {
+    name: '',
+    location: '',
+    type: 'BOM',
+    BOMType: 'Production',
+    description: '',
+    creator: '',
+    template: undefined
+  }
+}
+
+watch(
+  () => templateVisible.value,
+  () => {
+    resetTemplateDialog()
+  }
+)
+
 onMounted(() => {
   loadProjects()
   getGeneralTemplates()
@@ -992,10 +1056,11 @@ onMounted(() => {
               cursor: pointer;
             }
           }
+
           .extra {
-            position: absolute;
-            right: 20px;
             display: none;
+            left: 20px;
+            position: relative;
           }
         }
       }
@@ -1012,11 +1077,11 @@ onMounted(() => {
   .new-material-template {
     display: flex;
     flex-direction: column;
-    width: 440px;
+    width: 640px;
+    align-items: center;
 
     .step-box {
       width: 100%;
-      padding: 0 120px;
       margin-bottom: 40px;
     }
   }
