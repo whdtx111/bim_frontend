@@ -25,8 +25,8 @@
 
 <script setup>
 const slots = useSlots()
-console.log('slots is', slots)
-defineProps({
+
+const props = defineProps({
   dropdownItems: {
     type: Array,
     default: () => {
@@ -64,8 +64,8 @@ const showDropdown = async (event) => {
 }
 
 const handleCommand = (command) => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  emits('tree-action', command)
+  const dropdownItem = props.dropdownItems.find((item) => item.command === command)
+  emits('tree-action', dropdownItem)
 }
 
 defineExpose({

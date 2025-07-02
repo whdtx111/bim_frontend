@@ -62,7 +62,10 @@
             <ElButton icon="CirclePlus" size="default">新建模板</ElButton>
           </DataTemplateMixComponentsDropdownTemplateType>
         </div>
-        <DataTemplateMixComponentsContextMenu ref="contextMenuRef" />
+        <DataTemplateMixComponentsContextMenu
+          ref="contextMenuRef"
+          @tree-action="handleTemplateAction"
+        />
       </div>
     </section>
     <section ref="templateInfoRef" class="template-info">
@@ -188,21 +191,20 @@ const handleDropdownVisible = (event) => {
 const handleGetDropdownItems = (node) => {
   if (node.isLeaf) {
     return [
-      { command: 'rename', label: '重命名' },
-      { command: 'delete', label: '删除' }
+      { command: 'rename', label: '重命名', icon: '', node },
+      { command: 'delete', label: '删除', icon: '', node }
     ]
   } else {
     return [
-      { command: 'createChild', label: '添加子节点' },
-      { command: 'bom', label: '添加物料清单模板(BOM)' },
-      { command: 'custom', label: '添加自定义模板' },
-      { command: 'rename', label: '重命名' },
-      { command: 'delete', label: '删除' }
+      { command: 'bom', label: '添加物料清单模板(BOM)', icon: '', node },
+      { command: 'custom', label: '添加自定义模板', icon: '', node },
+      { command: 'rename', label: '重命名', icon: '', node },
+      { command: 'delete', label: '删除', icon: '', node }
     ]
   }
 }
 
-const handleTemplateAction = (command: string) => {
+const handleTemplateAction = ({ command, node }) => {
   debugger
 }
 
