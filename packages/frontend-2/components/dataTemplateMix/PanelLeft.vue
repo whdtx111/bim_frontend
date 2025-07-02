@@ -15,7 +15,7 @@
           <span class="pl-1 truncate">{{ model?.name }}</span>
         </div>
       </div>
-      <div class="tree">
+      <div class="tree" @contextmenu="handleDropdownVisible">
         <ElScrollbar v-if="!isEmpty(templateTree.data)">
           <ElTree
             node-key="id"
@@ -27,13 +27,25 @@
           >
             <template #default="{ node }">
               <div class="node-item" :class="{ 'is-leaf': node.isLeaf }">
-                <svg v-if="node.isLeaf" class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-document-color-copy"></use>
-                </svg>
-                <svg v-else class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-wenjianjia-moren"></use>
-                </svg>
-                <span>{{ node.label }}</span>
+                <span class="flex-1 flex items-center gap-1">
+                  <svg v-if="node.isLeaf" class="icon svg-icon" aria-hidden="true">
+                    <use xlink:href="#icon-document-color-copy"></use>
+                  </svg>
+                  <svg v-else class="icon svg-icon" aria-hidden="true">
+                    <use xlink:href="#icon-wenjianjia-moren"></use>
+                  </svg>
+                  <span>{{ node.label }}</span>
+                </span>
+                <DataTemplateMixComponentsContextMenu
+                  ref="contextMenuRef"
+                  trigger="click"
+                  :dropdown-items="handleGetDropdownItems(node)"
+                  @tree-action="handleTemplateAction"
+                >
+                  <svg class="icon svg-icon more pr-2" aria-hidden="true">
+                    <use xlink:href="#icon-more"></use>
+                  </svg>
+                </DataTemplateMixComponentsContextMenu>
               </div>
             </template>
           </ElTree>
@@ -50,6 +62,7 @@
             <ElButton icon="CirclePlus" size="default">新建模板</ElButton>
           </DataTemplateMixComponentsDropdownTemplateType>
         </div>
+        <DataTemplateMixComponentsContextMenu ref="contextMenuRef" />
       </div>
     </section>
     <section ref="templateInfoRef" class="template-info">
@@ -98,6 +111,7 @@ import ModelTreeEdit from './components/ModelTreeEdit.vue'
 import { isEmpty } from 'lodash-es'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 import { useElementSize } from '@vueuse/core'
+import { MoreFilled } from '@element-plus/icons-vue'
 
 defineProps({
   model: {
@@ -108,6 +122,9 @@ defineProps({
 const templateInfoRef = ref()
 const metaInfoEdit = ref()
 const modelTreeEdit = ref()
+
+const contextMenuRef = ref()
+
 const { height: templateInfoNodeHeight } = useElementSize(templateInfoRef)
 const { templateTree } = useDataTemplateMixStore()
 
@@ -163,6 +180,31 @@ watch(
     }
   }
 )
+
+const handleDropdownVisible = (event) => {
+  contextMenuRef.value.showDropdown(event)
+}
+
+const handleGetDropdownItems = (node) => {
+  if (node.isLeaf) {
+    return [
+      { command: 'rename', label: '重命名' },
+      { command: 'delete', label: '删除' }
+    ]
+  } else {
+    return [
+      { command: 'createChild', label: '添加子节点' },
+      { command: 'bom', label: '添加物料清单模板(BOM)' },
+      { command: 'custom', label: '添加自定义模板' },
+      { command: 'rename', label: '重命名' },
+      { command: 'delete', label: '删除' }
+    ]
+  }
+}
+
+const handleTemplateAction = (command: string) => {
+  debugger
+}
 
 const getTemplateNameByType = (templateType: string) => {
   const { typeNameList, typeMap } = templateTree
@@ -259,14 +301,25 @@ const handleNodeClick = (_, node) => {
       padding: 12px;
       height: calc(100% - 60px - 40px);
       .node-item {
+        width: 100%;
         display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: 2px;
         color: #101828;
         font-weight: 600;
         font-size: 14px;
         &.is-leaf {
           font-weight: 500;
+        }
+        .more {
+          display: none;
+          font-size: 24px;
+        }
+        &:hover {
+          .more {
+            display: block;
+          }
         }
       }
       :deep .el-empty {

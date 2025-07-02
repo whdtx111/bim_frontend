@@ -67,6 +67,168 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
           }
         ],
         dataList: [],
+        projectInfoMetaData: [
+          {
+            notion: '模板元数据',
+            name: '项目名称',
+            value: 'projectName',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '项目编号',
+            value: 'projectCode',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '项目类型',
+            value: 'projectType',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '项目性质',
+            value: 'projectNature',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '项目地址',
+            value: 'projectAddress',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '建设单位',
+            value: 'projectUnit',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '设计单位',
+            value: 'projectDesignUnit',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '施工单位',
+            value: 'projectConstructUnit',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '工程规模',
+            value: 'projectScale',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '工程范围',
+            value: 'projectScope',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '功能定位',
+            value: 'projectFunctionPosition',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '工程内容',
+            value: 'projectContent',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '设计（施工）标段划分',
+            value: 'projectDivider',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '道路等级',
+            value: 'projectRoadLevel',
+            range: '/',
+            type: '枚举',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '工程投资及资金来源',
+            value: 'projectMoneyResource',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '设计工期',
+            value: 'projectDesignPlan',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '起始地名',
+            value: 'startPlaceName',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '终点地名',
+            value: 'endPlaceName',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '起始桩号',
+            value: 'startPile',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          },
+          {
+            notion: '模板元数据',
+            name: '终点桩号',
+            value: 'endPile',
+            range: '/',
+            type: '字符串',
+            unit: '/'
+          }
+        ],
         templateMetaData: [
           {
             notion: '模板元数据',
@@ -217,6 +379,7 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
       if (code === 200) {
         this.modelTree = {
           ...this.modelTree,
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
           treeData: listToTree(cloneDeep(data) as any, {
             pid: 'parentId',
             id: 'id'
