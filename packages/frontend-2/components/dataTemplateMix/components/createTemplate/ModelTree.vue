@@ -146,7 +146,7 @@ const handleGetModelTreeData = async () => {
     treeLeft.value = {
       ...unref(treeLeft),
       data: treeData,
-      totalElementsLen: listData?.filter((item: any) => item.level === 'elementId')
+      totalElementsLen: listData?.filter((item: any) => Number(item.level) === 1)
         ?.length
     }
   } finally {
@@ -169,7 +169,7 @@ const handleFilterNodeLeft = (query: string, node: any) => {
 const handleCheckChangeLeft = (data) => {
   const leftNodes = treeLeftRef.value.getCheckedNodes(true)
   const leftNodesAll = dataTemplateMixStore.modelTree.listData?.filter(
-    (item: any) => item.level === 'elementId'
+    (item: any) => Number(item.level) === 1
   )
   treeLeft.value = {
     ...unref(treeLeft),
@@ -196,7 +196,7 @@ const handleAdd = () => {
     ...unref(treeRight),
     data: listToTree(cloneDeep(selectTreeNodes), { pid: 'parentId' }),
     listData: selectTreeNodes,
-    totalElementsLen: selectTreeNodes.filter((item: any) => item.level === 'elementId')
+    totalElementsLen: selectTreeNodes.filter((item: any) => Number(item.level) === 1)
       ?.length
   }
   nextTick(() => {
@@ -213,7 +213,7 @@ const handleRemove = () => {
     data: listToTree(cloneDeep(remainListData), { pid: 'parentId' }),
     listData: remainListData,
     checkedElementsLen: 0,
-    totalElementsLen: remainListData.filter((item: any) => item.level === 'elementId')
+    totalElementsLen: remainListData.filter((item: any) => Number(item.level) === 1)
       ?.length
   }
   nextTick(() => {

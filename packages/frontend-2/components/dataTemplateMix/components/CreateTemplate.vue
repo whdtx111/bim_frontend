@@ -47,6 +47,13 @@
 import TemplateInfo from './createTemplate/TemplateInfo.vue'
 import MetaInfo from './createTemplate/MetaInfo.vue'
 import ModelTree from './createTemplate/ModelTree.vue'
+import { FetchService } from '~/lib/server/fetch/service'
+import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
+
+const fetchService = new FetchService()
+
+const dataTemplateMixStore = useDataTemplateMixStore()
+
 const props = defineProps({
   templateType: {
     type: String,
@@ -92,12 +99,17 @@ const handleClose = () => {
   }
 }
 
-const handleOpen = () => {
+const handleOpen = (node: any) => {
   dialog.value = {
     ...unref(dialog),
     visible: true,
     activeStep: 0
   }
+  nextTick(() => {
+    if (node.data?.id) {
+      templateInfoRef.value.handleSetPid(node.data?.id)
+    }
+  })
 }
 
 const handleNext = () => {
@@ -108,20 +120,43 @@ const handleNext = () => {
     activeStep: activeStep + 1
   }
 }
-const handleConfirm = () => {
+const handleConfirm = async () => {
   const { activeStep } = unref(dialog)
   const { handleValid, form } = templateInfoRef.value
   if (activeStep === 0) {
-    handleValid((valid) => {
-      if (valid) {
-        handleNext()
-      }
-    })
+    await handleValid()
     handleNext()
   }
   if (activeStep === 1) {
     const { form: metaForm } = metaInfoRef.value
+    await handleCreateTemplate(form, metaForm)
     handleNext()
+  }
+}
+
+const handleCreateTemplate = async (form, metaForm) => {
+  try {
+    dialog.value = {
+      ...unref(dialog),
+      loading: true
+    }
+    const url = `/sp/newTemplate/addTemplate.do`
+    const params = {
+      ...form,
+      detail: JSON.stringify(metaForm),
+      streamId: useRoute().params.id,
+      source: 'front'
+    }
+    const { success, data } = await fetchService.post(url, params)
+    if (success) {
+      debugger
+      await dataTemplateMixStore.getTemplateTree()
+    }
+  } finally {
+    dialog.value = {
+      ...unref(dialog),
+      loading: false
+    }
   }
 }
 

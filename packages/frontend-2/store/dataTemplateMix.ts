@@ -1,6 +1,6 @@
 import { FetchService } from '~/lib/server/fetch/service'
 import { listToTree } from '~/lib/core/helpers/tree'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, isEmpty } from 'lodash-es'
 
 const fetchService = new FetchService()
 
@@ -374,17 +374,43 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
         commitId,
         streamId: useRoute().params.id
       }
-      const url = `/bff/psql/componentTree`
-      const { code, data } = await fetchService.get(url, params)
+      const url = `/bff/psql/assembly/tree`
+      const { code, data } = (await fetchService.get(url, params)) as any
       if (code === 200) {
+        const modelPartList = data
+          .filter((item: any) => Number(item.level) < 2)
+          .filter((item: any) => item.id?.toLowerCase() !== 'others')
         this.modelTree = {
           ...this.modelTree,
           // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-          treeData: listToTree(cloneDeep(data) as any, {
+          treeData: listToTree(cloneDeep(modelPartList) as any, {
             pid: 'parentId',
             id: 'id'
           }),
-          listData: data ?? ([] as any)
+          listData: modelPartList ?? ([] as any)
+        }
+      }
+    },
+    async getTemplateTree() {
+      const params = {
+        streamId: useRoute().params.id
+      }
+      const url = '/sp/newTemplate/filterTemplateList.do'
+      const { success, data } = (await fetchService.get(url, params)) as any
+      if (success) {
+        const { currentNode } = this.templateTree
+        //更新当前选择
+        if (!isEmpty(currentNode)) {
+          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+          // @ts-ignore
+          currentNode.data = data.find((item: any) => item.id === currentNode.data.id)
+        }
+        this.templateTree = {
+          ...unref(this.templateTree),
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+          data: listToTree(cloneDeep(data)),
+          dataList: data,
+          currentNode
         }
       }
     }

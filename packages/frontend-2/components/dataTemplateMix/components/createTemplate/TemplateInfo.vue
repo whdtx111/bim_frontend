@@ -3,17 +3,17 @@
     <ElFormItem label="模板名称" prop="name">
       <ElInput v-model="form.name" placeholder="请输入模板名称" clearable />
     </ElFormItem>
-    <ElFormItem label="模板位置" prop="location">
-      <ElSelect v-model="form.location" placeholder="选择位置" clearable filterable>
+    <ElFormItem label="模板位置" prop="pid">
+      <ElSelect v-model="form.pid" placeholder="选择位置" clearable filterable>
         <ElOption
-          v-for="{ value, label } in select.location"
+          v-for="{ value, label } in select.pid"
           :key="value"
           :label="label"
           :value="value"
         />
       </ElSelect>
     </ElFormItem>
-    <ElFormItem v-if="['bom'].includes(templateType)" label="BOM类型" required>
+    <ElFormItem v-if="['bom'].includes(templateType)" label="BOM类型" prop="type">
       <ElRadioGroup v-model="form.type">
         <ElRadio
           v-for="{ label, value } in select.type"
@@ -48,19 +48,19 @@
         </template>
       </ElUpload>
     </ElFormItem>
-    <ElFormItem label="权限设置" required>
-      <ElRadioGroup v-model="form.setting">
+    <ElFormItem label="权限设置" prop="auth">
+      <ElRadioGroup v-model="form.auth">
         <ElRadio
-          v-for="{ label, value } in select.setting"
+          v-for="{ label, value } in select.auth"
           :key="value"
           :label="label"
           :value="value"
         />
       </ElRadioGroup>
     </ElFormItem>
-    <ElFormItem label="添加描述" prop="desc">
+    <ElFormItem label="添加描述" prop="description">
       <ElInput
-        v-model="form.desc"
+        v-model="form.description"
         type="textarea"
         placeholder="请输入描述内容"
         size="default"
@@ -90,20 +90,22 @@ const props = defineProps({
 const formRef = ref()
 const form = ref({
   name: '',
-  location: '',
+  pid: '',
   type: '2',
-  setting: 'public',
-  desc: '',
+  auth: 'public',
+  description: '',
   modifyUser: ''
 })
 const rules = ref({
   name: [{ required: true, trigger: 'change', message: '必填' }],
-  location: [{ required: true, trigger: 'change', message: '必填' }],
+  pid: [{ required: true, trigger: 'change', message: '必填' }],
+  type: [{ required: true, trigger: 'change', message: '必填' }],
+  auth: [{ required: true, trigger: 'change', message: '必填' }],
   modifyUser: [{ required: true, trigger: 'change', message: '必填' }]
 })
 
 const select = computed(() => {
-  const { typeNameList } = templateTree
+  const { typeNameList, dataList } = templateTree
   const type = typeNameList
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     .filter((item: any) => ['2', '3'].includes(item.type))
@@ -113,23 +115,40 @@ const select = computed(() => {
         value: item.type
       }
     })
+  const pid = dataList
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    .filter((item: any) => ['0'].includes(item.type))
+    .map((item: any) => {
+      return {
+        label: item.name,
+        value: item.id
+      }
+    })
   return {
-    location: [],
+    pid,
     type,
-    setting: [
+    auth: [
       { label: '公开', value: 'public' },
       { label: '私有', value: 'private' }
     ]
   }
 })
 
-const handleValid = () => {
+const handleSetPid = (pid) => {
+  form.value = {
+    ...unref(form),
+    pid
+  }
+}
+
+const handleValid = async () => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return formRef.value.validate()
+  return await formRef.value.validate()
 }
 
 defineExpose({
   form,
+  handleSetPid,
   handleValid
 })
 </script>

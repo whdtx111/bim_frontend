@@ -88,10 +88,11 @@ import { ElDatePicker, type ElTable } from 'element-plus'
 import { Edit } from '@element-plus/icons-vue'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
-const { templateTree } = useDataTemplateMixStore()
+const dataTemplateMixStore = useDataTemplateMixStore()
+const { templateTree } = storeToRefs(dataTemplateMixStore)
 
 const table = ref({
-  data: templateTree.templateMetaData
+  data: templateTree.value.templateMetaData
 })
 
 const form = ref({})
@@ -114,7 +115,7 @@ const handleSetMetaForm = () => {
     currentNode: {
       data: { detail = '' }
     }
-  } = templateTree
+  } = templateTree.value
   if (detail) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     const detailObj = JSON.parse(detail)

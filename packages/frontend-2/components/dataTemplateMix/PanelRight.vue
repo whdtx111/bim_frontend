@@ -1,14 +1,14 @@
 <template>
-  <div class = "panel-right">
-    <section class = "header">
-      <div class = "header-left">
-        <div class = "template-info">
-          <i class = "iconfont icon-document-color-copy"></i>
-          <span class="name">{{currentTreeNodeData.name}}</span>
-          <ElTag color = "primary">{{currentTreeNodeData.version}}</ElTag>
+  <div class="panel-right">
+    <section class="header">
+      <div class="header-left">
+        <div class="template-info">
+          <i class="iconfont icon-document-color-copy"></i>
+          <span class="name">{{ currentTreeNodeData.name }}</span>
+          <ElTag color="primary">{{ currentTreeNodeData.version }}</ElTag>
         </div>
-        <div v-if = "tabs.active" class = "template-type">
-          <ElDivider direction="vertical"/>
+        <div v-if="tabs.active" class="template-type">
+          <ElDivider direction="vertical" />
           <ElTabs v-model="tabs.active">
             <ElTabPane
               v-for="{ name, label } in tabs.list"
@@ -19,8 +19,8 @@
           </ElTabs>
         </div>
       </div>
-      <div class = "header-right">
-        <div class = "toolbar">
+      <div class="header-right">
+        <div class="toolbar">
           <span class="icon-title" @click="handleSync">
             <i class="iconfont icon-tongbu icon"></i>
             <span class="pl-1 title">同步至模型</span>
@@ -34,7 +34,7 @@
             <span class="pl-1 title">下载</span>
           </span>
           <span class="icon-title" @click="handleViewHistory">
-            <ElIcon class = "icon">
+            <ElIcon class="icon">
               <Clock />
             </ElIcon>
             <span class="pl-1 title">版本历史</span>
@@ -44,18 +44,23 @@
             <span class="pl-1 title">分享</span>
           </span>
         </div>
-        <div class = "operate">
-          <ElDivider direction = "vertical"></ElDivider>
-          <ElButton size = "default">保存版本</ElButton>
-          <ElButton type = "primary" size = "default">发布</ElButton>
+        <div class="operate">
+          <ElDivider direction="vertical"></ElDivider>
+          <ElButton size="default">保存版本</ElButton>
+          <ElButton type="primary" size="default">发布</ElButton>
         </div>
       </div>
     </section>
-    <section class = "content">
+    <section class="content">
       <!--bom类型-->
-      <template v-if = "['2','3'].includes(currentTreeNodeData.type)">
-        <template v-if = "['template',''].includes(tabs.active)">
+      <template v-if="['2', '3'].includes(currentTreeNodeData.type)">
+        <!--数据交换模板-->
+        <template v-if="['template', ''].includes(tabs.active)">
           <DataTemplateMixComponentsBomTemplateInfo />
+        </template>
+        <!--楼栋楼层结构-->
+        <template v-if="['floor'].includes(tabs.active)">
+          <DataTemplateMixComponentsBomInfo :tree-title="getTreeTitle" />
         </template>
       </template>
     </section>
@@ -69,7 +74,7 @@ import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 import { Clock } from '@element-plus/icons-vue'
 import { useClipboard } from '@vueuse/core'
 
-const {templateTree} = useDataTemplateMixStore()
+const { templateTree } = useDataTemplateMixStore()
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
 const currentTreeNodeData = computed(() => templateTree.currentNode.data ?? {})
@@ -77,40 +82,53 @@ const currentTreeNodeData = computed(() => templateTree.currentNode.data ?? {})
 const syncDataToRevitRef = ref()
 const importDataToRevitRef = ref()
 
-const tabs : any = ref({
-  active : '',
-  list : []
+const tabs: any = ref({
+  active: '',
+  list: []
 })
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-watch(() => currentTreeNodeData.value,(data) => {
-  if(templateTree.typeMap[data.type] === '1') {     //wbs类型
-    tabs.value = {
-      active: 'template',
-      list: [
-        {label : '数据交换模板',name : 'template'},
-        {label : '工程分解结构',name : 'wbs'},
-      ]
+watch(
+  () => currentTreeNodeData.value,
+  (data) => {
+    if (templateTree.typeMap[data.type] === '1') {
+      //wbs类型
+      tabs.value = {
+        active: 'template',
+        list: [
+          { label: '数据交换模板', name: 'template' },
+          { label: '工程分解结构', name: 'wbs' }
+        ]
+      }
     }
-  }
-  if(templateTree.typeMap[data.type] === '2') {     //bom类型 => 生产制造bom
-    tabs.value = {
-      active: 'template',
-      list: [
-        {label : '数据交换模板',name : 'template'}
-      ]
+    if (templateTree.typeMap[data.type] === '2') {
+      //bom类型 => 生产制造bom
+      tabs.value = {
+        active: 'template',
+        list: [
+          { label: '数据交换模板', name: 'template' },
+          { label: '楼栋楼层结构', name: 'floor' }
+        ]
+      }
     }
-  }
-  if(templateTree.typeMap[data.type] === '3') {     //bom类型 => 现场安装bom
-    tabs.value = {
-      active: '',
-      list: []
+    if (templateTree.typeMap[data.type] === '3') {
+      //bom类型 => 现场安装bom
+      tabs.value = {
+        active: '',
+        list: []
+      }
     }
-  }
-  if(templateTree.typeMap[data.type] === '4') {     //自定义模板
+    if (templateTree.typeMap[data.type] === '4') {
+      //自定义模板
+    }
+  },
+  { immediate: true }
+)
 
-  }
-},{immediate : true})
+const getTreeTitle = computed(() => {
+  const { active, list } = unref(tabs)
+  return list.find((item: any) => item.name === active)?.label
+})
 
 const handleSync = () => {
   syncDataToRevitRef.value.handleOpen()
@@ -132,101 +150,100 @@ const handleCopyUrl = () => {
     type: 'success'
   })
 }
-
 </script>
 
 <style scoped lang="scss">
-  .panel-right {
-    width : 100%;
-    height : 100%;
-    .header {
-      height : 56px;
-      border-bottom: 1px solid #D0D5DD;
-      background-color: #fff;
-      padding : 0 16px;
+.panel-right {
+  width: 100%;
+  height: 100%;
+  .header {
+    height: 56px;
+    border-bottom: 1px solid #d0d5dd;
+    background-color: #fff;
+    padding: 0 16px;
+    display: flex;
+    justify-content: space-between;
+    &-left {
       display: flex;
       justify-content: space-between;
-      &-left {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
+      align-items: center;
+      height: inherit;
+      .template-info {
         height: inherit;
-        .template-info{
-          height: inherit;
-          display: flex;
-          align-items: center;
-          gap : 8px;
-          .iconfont{
-            color : #3AC084;
-            font-size: 28px;
-          }
-          .name {
-            font-size: 20px;
-            font-weight: 700;
-          }
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        .iconfont {
+          color: #3ac084;
+          font-size: 28px;
         }
-        .template-type {
-          height: inherit;
-          display: flex;
-          align-items: center;
-          .el-divider {
-            height : 30px;
-            border-left: 1px solid #D0D5DD;
-            margin : 0 20px 0 14px;
-          }
-          :deep .el-tabs{
-            &__header {
-              margin-bottom: 0;
-            }
-            &__item{
-              font-size: 16px;
-              height : 56px;
-            }
-            &__active-bar{
-              height : 3px;
-            }
-          }
+        .name {
+          font-size: 20px;
+          font-weight: 700;
         }
       }
-      &-right {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
+      .template-type {
         height: inherit;
-        .toolbar {
-          display: flex;
-          align-items: center;
-          gap: 14px;
-          .icon-title {
-            cursor: pointer;
-            color: #475467;
-            display: flex;
-            align-items: center;
-            &:hover {
-              color: var(--el-color-primary);
-            }
-            .icon {
-              font-size: 20px;
-              display: inline-flex;
-              align-items: center;
-            }
-            .title {
-              font-size: 14px;
-              font-weight: 500;
-            }
-          }
+        display: flex;
+        align-items: center;
+        .el-divider {
+          height: 30px;
+          border-left: 1px solid #d0d5dd;
+          margin: 0 20px 0 14px;
         }
-        .operate {
-          .el-divider {
-            height : 30px;
-            border-left: 1px solid #D0D5DD;
-            margin : 0 20px 0 14px;
+        :deep .el-tabs {
+          &__header {
+            margin-bottom: 0;
+          }
+          &__item {
+            font-size: 16px;
+            height: 56px;
+          }
+          &__active-bar {
+            height: 3px;
           }
         }
       }
     }
-    .content {
-      height : calc(100% - 56px);
+    &-right {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: inherit;
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        .icon-title {
+          cursor: pointer;
+          color: #475467;
+          display: flex;
+          align-items: center;
+          &:hover {
+            color: var(--el-color-primary);
+          }
+          .icon {
+            font-size: 20px;
+            display: inline-flex;
+            align-items: center;
+          }
+          .title {
+            font-size: 14px;
+            font-weight: 500;
+          }
+        }
+      }
+      .operate {
+        .el-divider {
+          height: 30px;
+          border-left: 1px solid #d0d5dd;
+          margin: 0 20px 0 14px;
+        }
+      }
     }
   }
+  .content {
+    height: calc(100% - 56px);
+  }
+}
 </style>
