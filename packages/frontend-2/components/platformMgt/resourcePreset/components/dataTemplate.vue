@@ -1,4 +1,3 @@
-useuse
 <template>
   <div class="data-mgt">
     <el-tabs
@@ -25,7 +24,8 @@ useuse
             class="upload-demo"
             accept=".xls, .xlsx,"
             :limit="1"
-            action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
+            :before-upload="(file) => beforeUpload('2')"
+            :http-request="(file) => handleBomFilesChange(file, '2')"
           >
             <el-button size="default">
               <el-icon class="el-icon--right"><Upload /></el-icon>
@@ -43,13 +43,18 @@ useuse
                   width: 440px;
                 "
               >
-                <span style="display: flex; align-items: center">
+                <span
+                  style="display: flex; align-items: center; cursor: pointer"
+                  @click="downloadBlobWithUrl(file.url)"
+                >
                   <svg class="icon svg-icon" aria-hidden="true" style="font-size: 32px">
                     <use xlink:href="#icon-file-xls"></use>
                   </svg>
                   {{ file.name }}
                 </span>
-                <ElIcon><Delete /></ElIcon>
+                <ElIcon style="cursor: pointer" @click="deleteBomFile(file.id, '2')">
+                  <Delete />
+                </ElIcon>
               </div>
             </template>
           </el-upload>
@@ -62,7 +67,8 @@ useuse
             class="upload-demo"
             accept=".xls, .xlsx,"
             :limit="1"
-            action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
+            :before-upload="(file) => beforeUpload('3')"
+            :http-request="(file) => handleBomFilesChange(file, '3')"
           >
             <el-button size="default">
               <el-icon class="el-icon--right"><Upload /></el-icon>
@@ -80,13 +86,18 @@ useuse
                   width: 440px;
                 "
               >
-                <span style="display: flex; align-items: center">
+                <span
+                  @click="downloadBlobWithUrl(file.url)"
+                  style="display: flex; align-items: center; cursor: pointer"
+                >
                   <svg class="icon svg-icon" aria-hidden="true" style="font-size: 32px">
                     <use xlink:href="#icon-file-xls"></use>
                   </svg>
                   {{ file.name }}
                 </span>
-                <ElIcon><Delete /></ElIcon>
+                <ElIcon style="cursor: pointer" @click="deleteBomFile(file.id, '3')">
+                  <Delete />
+                </ElIcon>
               </div>
             </template>
           </el-upload>
@@ -116,7 +127,7 @@ useuse
                   <div :class="['text-black']">
                     <svg
                       v-if="
-                        scope.data.type === 'folder' &&
+                        scope.data.type === '0' &&
                         scope.node.level === 1 &&
                         !scope.node.expanded
                       "
@@ -127,7 +138,7 @@ useuse
                     </svg>
                     <svg
                       v-if="
-                        scope.data.type === 'folder' &&
+                        scope.data.type === '0' &&
                         scope.node.level === 1 &&
                         scope.node.expanded
                       "
@@ -138,7 +149,7 @@ useuse
                     </svg>
                     <svg
                       v-if="
-                        scope.data.type === 'folder' &&
+                        scope.data.type === '0' &&
                         scope.node.level >= 2 &&
                         scope.node.expanded
                       "
@@ -149,7 +160,7 @@ useuse
                     </svg>
                     <svg
                       v-if="
-                        scope.data.type === 'folder' &&
+                        scope.data.type === '0' &&
                         scope.node.level >= 2 &&
                         !scope.node.expanded
                       "
@@ -159,21 +170,21 @@ useuse
                       <use :xlink:href="icons[3]"></use>
                     </svg>
                     <svg
-                      v-if="scope.data.type === 'template'"
+                      v-if="scope.data.type !== '0'"
                       class="icon inline-block text-base"
                       aria-hidden="true"
                     >
                       <use xlink:href="#icon-document-color-copy"></use>
                     </svg>
-                    <span class="pl-1">{{ scope.node.label }}</span>
+                    <span class="pl-1">{{ scope.data.name }}</span>
                   </div>
                   <DataTemplateMixComponentsContextMenu
                     ref="contextMenuRef"
                     trigger="click"
-                    :dropdown-items="handleGetDropdownItems(scope.node)"
+                    :dropdown-items="handleGetDropdownItems(scope.data, scope.node)"
                     @tree-action="handleTemplateAction"
                   >
-                    <svg class="icon svg-icon more pr-2" aria-hidden="true">
+                    <svg class="icon svg-icon more pr-2 text-2xl" aria-hidden="true">
                       <use xlink:href="#icon-more"></use>
                     </svg>
                   </DataTemplateMixComponentsContextMenu>
@@ -188,21 +199,32 @@ useuse
               type="primary"
               size="default"
               style="margin: 16px 0"
+              :disabled="folderOptions.length === 0"
             >
               新增模板
             </el-button>
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item disabled>工程实体分解模板(WBS)</el-dropdown-item>
-                <el-dropdown-item @click="openTemplate('BOM')">
+                <el-dropdown-item
+                  @click="openTemplate('2')"
+                  :disabled="folderOptions.length === 0"
+                >
                   物料清单模板(BOM)
                 </el-dropdown-item>
-                <el-dropdown-item @click="openTemplate('Custom')">
+                <el-dropdown-item
+                  @click="openTemplate('4')"
+                  :disabled="folderOptions.length === 0"
+                >
                   自定义模板
                 </el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
+          <DataTemplateMixComponentsContextMenu
+            ref="contextMenuRef"
+            @tree-action="handleTemplateAction"
+          />
         </div>
       </el-tab-pane>
       <el-tab-pane label="指定项目模板" name="appoint">
@@ -236,10 +258,11 @@ useuse
               </template>
               <ElFormItem label="指定项目" size="default">
                 <ElSelect
-                  v-model="item.projects"
+                  v-model="item.streamIds"
                   size="default"
                   style="width: 400px"
                   multiple
+                  @change="addOrUpdateGroup(item)"
                 >
                   <ElOption
                     v-for="item in projects"
@@ -262,7 +285,7 @@ useuse
                     <div :class="['text-black']">
                       <svg
                         v-if="
-                          scope.data.type === 'folder' &&
+                          scope.data.type === '0' &&
                           scope.node.level === 1 &&
                           !scope.node.expanded
                         "
@@ -273,7 +296,7 @@ useuse
                       </svg>
                       <svg
                         v-if="
-                          scope.data.type === 'folder' &&
+                          scope.data.type === '0' &&
                           scope.node.level === 1 &&
                           scope.node.expanded
                         "
@@ -284,7 +307,7 @@ useuse
                       </svg>
                       <svg
                         v-if="
-                          scope.data.type === 'folder' &&
+                          scope.data.type === '0' &&
                           scope.node.level >= 2 &&
                           scope.node.expanded
                         "
@@ -295,7 +318,7 @@ useuse
                       </svg>
                       <svg
                         v-if="
-                          scope.data.type === 'folder' &&
+                          scope.data.type === '0' &&
                           scope.node.level >= 2 &&
                           !scope.node.expanded
                         "
@@ -305,13 +328,13 @@ useuse
                         <use :xlink:href="icons[3]"></use>
                       </svg>
                       <svg
-                        v-if="scope.data.type === 'template'"
+                        v-if="scope.data.type !== '0'"
                         class="icon inline-block text-base"
                         aria-hidden="true"
                       >
                         <use xlink:href="#icon-document-color-copy"></use>
                       </svg>
-                      <span class="pl-1">{{ scope.node.label }}</span>
+                      <span class="pl-1">{{ scope.node.name }}</span>
                     </div>
                     <div class="extra">
                       <el-icon @click.stop="(e) => handleExtraClick(scope, e)">
@@ -334,10 +357,10 @@ useuse
                       <el-dropdown-item disabled>
                         工程实体分解模板(WBS)
                       </el-dropdown-item>
-                      <el-dropdown-item @click="openTemplate('BOM')">
+                      <el-dropdown-item @click="openTemplate('2')">
                         物料清单模板(BOM)
                       </el-dropdown-item>
-                      <el-dropdown-item @click="openTemplate('Custom')">
+                      <el-dropdown-item @click="openTemplate('4')">
                         自定义模板
                       </el-dropdown-item>
                     </el-dropdown-menu>
@@ -357,7 +380,6 @@ useuse
     destroy-on-close
     width="480px"
     draggable
-    @close="handleDialogClose"
   >
     <div v-if="action === 'add'">
       <ElForm
@@ -386,7 +408,11 @@ useuse
       </ElForm>
     </div>
     <div v-if="action === 'delete'">
-      是否删除节点【{{ checkedNode?.label }}】以及它的所有子节点
+      {{
+        currentNode?.data?.type === '0'
+          ? `是否删除节点【${currentNode.data.name}】及其所有子节点`
+          : `是否删除节点【${currentNode.data.name}】`
+      }}
     </div>
     <template #footer>
       <div class="dialog-footer">
@@ -425,32 +451,43 @@ useuse
             placeholder="请输入模板名称"
           />
         </ElFormItem>
-        <ElFormItem label="模板位置" prop="location">
-          <ElCascader
-            v-model="templateForm.location"
-            :options="folderTree"
+        <ElFormItem label="模板位置" prop="pid">
+          <ElSelect
+            v-model="templateForm.pid"
             style="width: 300px"
             placeholder="请选择模板位置"
-            :props="{ value: 'id' }"
-          />
-        </ElFormItem>
-        <ElFormItem label="BOM类型" prop="BOMType" v-if="templateForm.type === 'BOM'">
-          <ElRadioGroup v-model="templateForm.BOMType">
-            <ElRadio label="Production">生产制造BOM</ElRadio>
-            <ElRadio label="Installation">现场安装BOM</ElRadio>
-          </ElRadioGroup>
+          >
+            <ElOption
+              v-for="item in folderOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </ElSelect>
         </ElFormItem>
         <ElFormItem
-          label="上传模板"
-          prop="template"
-          v-if="templateForm.type === 'Custom'"
+          label="BOM类型"
+          prop="type"
+          v-if="templateForm.type === '2' || templateForm.type === '3'"
         >
+          <ElRadioGroup v-model="templateForm.type">
+            <ElRadio
+              v-for="item in bomOptions"
+              :label="item.value"
+              :disabled="item.disabled"
+            >
+              {{ item.label }}
+            </ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem label="上传模板" prop="fileId" v-if="templateForm.type === '4'">
           <ElUpload
             ref="templateUpload"
-            :file-list="templateForm.template"
+            :file-list="customFileList"
             class="upload-demo"
             accept=".xls,.xlsx,"
             :limit="1"
+            :http-request="(file) => handleBomFilesChange(file, '4')"
           >
             <el-button size="default">
               <el-icon class="el-icon--right"><Upload /></el-icon>
@@ -525,22 +562,39 @@ useuse
 import { FormRules, UploadInstance, UploadUserFile } from 'element-plus'
 import ContextMenu from '@imengyu/vue3-context-menu'
 import { cloneDeep } from 'lodash-es'
+import { listToTree } from '~/lib/core/helpers/tree'
+import { FetchService } from '~~/lib/server/fetch/service'
+import {
+  addTemplate,
+  getBomUploadedFiles,
+  deleteBomFileById,
+  getTemplateList,
+  deleteTemplateById,
+  updateTemplateById,
+  getAllGroups,
+  addTemplateGroup,
+  updateTemplateGroup,
+  deleteTemplateGroup
+} from '../service/template'
+import type { BomFile } from '../service/template'
+import { useUserStore } from '~~/store/user'
+import { useActiveUser } from '~~/lib/auth/composables/activeUser'
 interface Tab {
   label: string
   value: string
 }
 type Action = 'add' | 'rename' | 'delete'
-
+type templateType = '0' | '2' | '3' | '4'
 interface TemplateNode {
   id?: string
   label: string
-  type: 'template' | 'folder'
+  type: templateType
   children?: TemplateNode[]
 }
 
 interface AppointTemplate {
-  label: string
-  projects: Array<string>
+  label?: string
+  streamIds: Array<string>
   id?: string
   templates: Array<TemplateNode>
 }
@@ -552,12 +606,11 @@ interface Project {
 
 interface NewMaterialTempltateForm {
   name: string
-  location: string
-  type: 'BOM' | 'Custom'
-  BOMType?: 'Production' | 'Installation'
+  pid: string
+  type: templateType
   description?: string
   creator: string
-  template?: Array<File>
+  fileId?: string
 }
 
 const actionTitle = {
@@ -565,6 +618,8 @@ const actionTitle = {
   rename: '重命名',
   delete: '删除'
 }
+const { activeUser } = useActiveUser()
+const fetchService = new FetchService()
 
 const checkNewName = (rule: any, value: any, callback: any) => {
   if (value.replace(/\s/g, '').length === 0) {
@@ -582,161 +637,169 @@ const contextMenuRef = ref()
 
 const templateRules = reactive<FormRules<NewMaterialTempltateForm>>({
   name: [{ message: '请输入模板名称', trigger: 'blur', required: true }],
-  location: [{ required: true, message: '请选择模板位置', trigger: 'change' }],
-  BOMType: [{ required: true, message: '请选择BOM类型', trigger: 'change' }],
+  pid: [{ required: true, message: '请选择模板位置', trigger: 'change' }],
+  type: [{ required: true, message: '请选择BOM类型', trigger: 'change' }],
   creator: [{ required: true, message: '请输入模板创建人', trigger: 'blur' }],
-  template: [{ required: true, message: '请上传模板文件', trigger: 'change' }]
+  fileId: [
+    {
+      required: true,
+      trigger: 'change',
+      validator(rule, value, callback, source, options) {
+        if (customFileList.value.length === 0) {
+          callback(new Error('请上传模板文件'))
+        } else {
+          callback()
+        }
+      }
+    }
+  ]
 })
 const parentNode = ref<string>('')
 const currentNode = ref<TemplateNode>()
 const visible = ref<boolean>(false)
-const handleDialogClose = () => {}
+const handleDialogClose = async () => {
+  if (action.value === 'add') {
+    const params = {
+      name: ruleForm.value.name,
+      pid: '',
+      type: '0',
+      modifyUser: activeUser.value.name
+    }
+    const res = await addTemplate(params)
+    if (res.code === 200) {
+      ruleForm.value.name = ''
+      visible.value = false
+      getGeneralTemplates()
+    }
+  }
+}
 const uploadVisible = ref<boolean>(false)
 const activeTab = ref<string>('bom')
-const bomFile1List = ref<UploadUserFile[]>([])
-const bomFile2List = ref<UploadUserFile[]>([])
+const bomFile1List = ref<BomFile[]>([])
+const bomFile2List = ref<BomFile[]>([])
+const customFileList = ref<BomFile[]>([])
 const bomUploadRef1 = ref<UploadInstance>()
 const bomUploadRef2 = ref<UploadInstance>()
-const generalTemplates = ref<TemplateNode[]>([
-  {
-    id: '1',
-    label: '一级节点',
-    type: 'folder',
-    children: [
-      {
-        id: '1-1',
-        label: '二级节点',
-        type: 'folder',
-        children: [{ id: '1-1-1', label: '三级节点', type: 'template' }]
-      }
-    ]
-  },
-  {
-    id: '2',
-    label: '一级节点',
-    type: 'folder',
-    children: [
-      {
-        id: '2-1',
-        label: '二级节点',
-        type: 'folder',
-        children: [{ id: '2-1-1', label: '三级节点', type: 'template' }]
-      }
-    ]
-  },
-  {
-    id: '3',
-    label: '一级节点',
-    type: 'folder',
-    children: [
-      {
-        id: '3-1',
-        label: '二级节点',
-        type: 'folder',
-        children: [{ id: '3-1-1', label: '三级节点', type: 'template' }]
-      }
-    ]
-  }
-])
+const generalTemplates = ref<TemplateNode[]>([])
 const downloadTemplate = () => {}
-const openTemplate = (type: 'BOM' | 'Custom') => {
+
+const openTemplate = (type: templateType) => {
+  resetTemplateDialog()
   templateVisible.value = true
-  templateForm.type = type
+  templateForm.value.type = type
 }
 
-const handleGetDropdownItems = (node) => {
-  if (node.isLeaf) {
+const handleGetDropdownItems = (data, node) => {
+  if (data.type !== '0') {
     return [
-      { command: 'rename', label: '重命名' },
-      { command: 'delete', label: '删除' }
+      { command: 'rename', label: '重命名', node },
+      { command: 'delete', label: '删除', node }
     ]
   } else {
     return [
-      { command: 'bom', label: '添加物料清单模板(BOM)' },
-      { command: 'custom', label: '添加自定义模板' },
-      { command: 'rename', label: '重命名' },
-      { command: 'delete', label: '删除' }
+      { command: 'bom', label: '添加物料清单模板(BOM)', node },
+      { command: 'custom', label: '添加自定义模板', node },
+      { command: 'rename', label: '重命名', node },
+      { command: 'delete', label: '删除', node }
     ]
   }
 }
 
-const handleTemplateAction = (command: string) => {
-  debugger
+const handleTemplateAction = ({ command, node }) => {
+  if (command === 'bom') {
+    openTemplate('2')
+    currentNode.value = node
+    templateForm.value.pid = node.data.id
+  } else if (command === 'custom') {
+    openTemplate('4')
+    currentNode.value = node
+    templateForm.value.pid = node.data.id
+  } else if (command === 'rename') {
+    visible.value = true
+    action.value = 'rename'
+    currentNode.value = node
+    ruleForm.value.name = node.data.name
+  } else if (command === 'delete') {
+    visible.value = true
+    action.value = 'delete'
+    currentNode.value = node
+  }
 }
 
 const templateVisible = ref<boolean>(false)
 const templateForm = ref<NewMaterialTempltateForm>({
   name: '',
-  location: '',
-  type: 'BOM',
-  BOMType: 'Production',
+  pid: '',
+  type: '0',
   description: '',
   creator: '',
-  template: undefined
+  fileId: undefined
 })
 const templateStep = ref<1 | 2>(1)
+const folderOptions = computed(() => {
+  return generalTemplates.value.map((node) => {
+    return {
+      label: node.name,
+      value: node.id
+    }
+  })
+})
+
+const bomOptions = computed(() => {
+  const productionId = bomFile1List.value.length ? bomFile1List.value[0].id : ''
+  const installationId = bomFile2List.value.length ? bomFile2List.value[0].id : ''
+  return [
+    {
+      label: '生产制造BOM',
+      value: '2',
+      disabled: !productionId
+    },
+    {
+      label: '现场安装BOM',
+      value: '3',
+      disabled: !installationId
+    }
+  ]
+})
+
 const folderTree = computed(() => {
   const filterNodes = (nodes: Array<TemplateNode>) => {
     return nodes.filter((node) => {
       if ((node.children || []).length > 0) {
         node.children = filterNodes(node.children || [])
       }
-      return node.type === 'folder'
+      return node.type === '0'
     })
   }
   return filterNodes(cloneDeep(generalTemplates.value))
 })
-const appointProjectTemplate = ref<Array<AppointTemplate>>([
-  {
-    label: '沙特雅德利VL1',
-    id: '1',
-    projects: ['1'],
-    templates: [
-      {
-        id: '1',
-        label: 'MES系统对接数据表',
-        type: 'folder',
-        children: [
-          {
-            id: '1-1',
-            label: 'P01_项目需求设计信息',
-            type: 'template'
-          },
-          {
-            id: '1-2',
-            label: 'P02_项目生产设计信息',
-            type: 'template'
-          }
-        ]
-      },
-      {
-        id: '2',
-        label: '工程BOM清单',
-        type: 'folder'
-      }
-    ]
-  }
-])
+const appointProjectTemplate = ref<Array<AppointTemplate>>([])
 const activeNames = ref([])
 const generalTreeRef = ref()
-const projects = ref<Array<Project>>([
-  {
-    label: '沙特利雅得VL1',
-    id: '1'
-  },
-  {
-    label: '沙特利雅得总体项目',
-    id: '2'
+const projects = ref<Array<Project>>([])
+const loadProjects = async () => {
+  const params = {
+    userId: '5fd40e2df5',
+    // userId: activeUser.value.id,
+    roles: 'stream:owner,stream:contributor'
   }
-])
-const loadProjects = () => {}
+  const { code, data } = (await fetchService.get('/bff/psql/userStream', params)) as any
+  if (code === 200) {
+    projects.value = data?.map((item: any) => {
+      return {
+        label: item.name,
+        id: item.id
+      }
+    })
+  }
+}
 // const icons = {
 //   folder: '#icon-wenjianjia-moren',
 //   node: '#icon-biaoqian101'
 // }
 
 const getItemplateLabel = (item: AppointTemplate) => {
-  const itemProjects = item.projects.map((id) => {
+  const itemProjects = item.streamIds.map((id) => {
     return projects.value.find((project) => project.id === id)
   })
   return itemProjects.length
@@ -753,7 +816,13 @@ const icons = [
   '#icon-biaoqian101',
   '#icon-biaoqian101'
 ]
-const getGeneralTemplates = () => {}
+const getGeneralTemplates = async () => {
+  const params = {
+    source: 'back'
+  }
+  const res = await getTemplateList(params)
+  generalTemplates.value = listToTree(res)
+}
 const action = ref<Action>('rename')
 let checkedNode: any = ref(null)
 
@@ -764,9 +833,31 @@ const addGeneralRootNode = () => {
   action.value = 'add'
   visible.value = true
 }
-const newTemplate = () => {
+const newTemplate = async () => {
   const description = metaInfoRef.value.form
-  console.log(JSON.stringify(description))
+  let templateId
+  if (templateForm.value.type === '2') {
+    templateId = bomFile1List.value[0].id
+  } else if (templateForm.value.type === '3') {
+    templateId = bomFile2List.value[0].id
+  }
+  const params = {
+    name: templateForm.value.name,
+    pid: templateForm.value.pid,
+    type: templateForm.value.type,
+    templateId,
+    fileId: templateForm.value.fileId,
+    description: templateForm.value.description,
+    modifyUser: templateForm.value.creator,
+    source: 'back',
+    detail: JSON.stringify(description)
+  }
+
+  const res = await addTemplate(params)
+  if (res.code === 200) {
+    templateVisible.value = false
+    getGeneralTemplates()
+  }
 }
 const nextStep = () => {
   templateFormRef.value.validate(async (valid: boolean) => {
@@ -780,24 +871,37 @@ const preStep = () => {
 }
 const handleConfirm = {
   async add() {
-    // await refreshTree()
-    ruleForm.value.name = ''
+    const params = {
+      name: ruleForm.value.name,
+      pid: '',
+      type: '0',
+      modifyUser: activeUser.value.name
+    }
+    const res = await addTemplate(params)
+    if (res.code === 200) {
+      ruleForm.value.name = ''
+      visible.value = false
+      getGeneralTemplates()
+    }
     visible.value = false
   },
   async rename() {
     const name = ruleForm.value.name
-    const id = checkedNode.value.id
-    // await editTemplate({ name, id, modifyUser: activeUser.value.name })
-    // await refreshTree()
+    const id = currentNode.value.data.id
+    const res = await updateTemplateById({ name, id })
+    if (res) {
+      visible.value = false
+      getGeneralTemplates()
+    }
     visible.value = false
   },
   async delete() {
-    // const ids = getChildrenIds(checkedNode.value)
-    // for (const id of ids) {
-    //   await delTemplate({ id })
-    // }
-    // await refreshTree()
-    // visible.value = false
+    const id = currentNode.value.data.id
+    const res = await deleteTemplateById(id)
+    if (res) {
+      visible.value = false
+      getGeneralTemplates()
+    }
   }
 }
 
@@ -825,7 +929,7 @@ const handleExtraClick = (scope: any, ev: MouseEvent) => {
   ev.preventDefault()
   ev.stopPropagation()
   const menus =
-    scope.data.type === 'template'
+    scope.data.type !== '0'
       ? [
           {
             label: '重命名',
@@ -857,13 +961,13 @@ const handleExtraClick = (scope: any, ev: MouseEvent) => {
               {
                 label: 'BOM模板',
                 onClick: () => {
-                  openTemplate('BOM')
+                  openTemplate('2')
                 }
               },
               {
                 label: '自定义模板',
                 onClick: () => {
-                  openTemplate('Custom')
+                  openTemplate('4')
                 }
               }
             ]
@@ -897,19 +1001,77 @@ const handleExtraClick = (scope: any, ev: MouseEvent) => {
     items: menus
   })
 }
-
-const handleBom1FilesChange = async (file: any) => {
+const beforeUpload = (type) => {
+  if (
+    (type === '2' && bomFile1List.value.length > 0) ||
+    (type === '3' && bomFile2List.value.length > 0)
+  ) {
+    ElMessage.warning('请先删除已上传的文件')
+    return false
+  }
+  return true
+}
+const handleBomFilesChange = async (file: any, type) => {
+  const userStore = useUserStore()
+  const Authorization = `${userStore.token}`
   const formData = new FormData()
   formData.append('file', file.file)
-  fetch('/wbe/sp/backend/uploadWbs.do', {
-    method: 'POST',
-    body: formData
-  }).then((res: any) => {
-    if (res.ok === true) {
-      ElMessage({
-        type: 'success',
-        message: '文件上传成功'
-      })
+  formData.append('type', type)
+  const res = (await fetchService.upload(
+    '/sp/newTemplate/uploadTemplateFile.do',
+    formData
+  )) as any
+  debugger
+
+  if (res.success) {
+    ElMessage({
+      type: 'success',
+      message: '文件上传成功'
+    })
+    if (type === '2') {
+      bomFile1List.value = [res.data]
+    } else if (type === '3') {
+      bomFile2List.value = [res.data]
+    } else if (type === '4') {
+      customFileList.value = [res.data]
+      templateForm.value.fileId = res.data.id
+    }
+  }
+}
+
+const getBomFiles = async () => {
+  const res = await getBomUploadedFiles()
+  const files = res
+  const file1 = files.filter((file) => file.type === '2')
+  const file2 = files.filter((file) => file.type === '3')
+  bomFile1List.value = file1
+  bomFile2List.value = file2
+}
+
+const downloadBlobWithUrl = (url: string) => {
+  const link = document.createElement('a')
+  link.href = url
+  link.download = ''
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+const deleteBomFile = async (id: string, type) => {
+  ElMessageBox.confirm('确定要删除该模板吗?', '警告', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+    draggable: true,
+    buttonSize: 'default',
+    customClass: 'message-box'
+  }).then(async () => {
+    const res = await deleteBomFileById(id)
+    if (res) {
+      if (type === '2') {
+        bomFile1List.value = []
+      } else if (type === '3') {
+        bomFile2List.value = []
+      }
     }
   })
 }
@@ -918,7 +1080,7 @@ const createAppointTemplate = () => {
   appointProjectTemplate.value.push({
     label: '',
     id: '',
-    projects: [],
+    streamIds: [],
     templates: []
   })
 }
@@ -944,28 +1106,36 @@ const deleteTemplate = (item: AppointTemplate) => {
 }
 
 const resetTemplateDialog = () => {
-  metaInfoRef.value.handleSetMetaForm()
+  metaInfoRef.value?.handleSetMetaForm()
   templateStep.value = 1
   templateForm.value = {
     name: '',
-    location: '',
-    type: 'BOM',
-    BOMType: 'Production',
+    pid: '',
+    type: '0',
     description: '',
     creator: '',
-    template: undefined
+    fileId: ''
   }
 }
 
-watch(
-  () => templateVisible.value,
-  () => {
-    resetTemplateDialog()
+const addOrUpdateGroup = async (item: AppointTemplate) => {
+  if (!item.id) {
+    const res = await addTemplateGroup(item.streamIds)
+    if (res) {
+      item.id = res
+    }
+  } else {
+    const params = {
+      id: item.id,
+      streamIds: item.streamIds
+    }
+    const res = await updateTemplateGroup(params)
   }
-)
+}
 
 onMounted(() => {
   loadProjects()
+  getBomFiles()
   getGeneralTemplates()
 })
 </script>
