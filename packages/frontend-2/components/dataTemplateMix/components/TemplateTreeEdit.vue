@@ -39,6 +39,13 @@
 </template>
 
 <script lang="ts" setup>
+import { FetchService } from '~/lib/server/fetch/service'
+import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
+
+const fetchService = new FetchService()
+
+const dataTemplateMixStore = useDataTemplateMixStore()
+
 const props = defineProps({
   data: {
     type: Object
@@ -107,7 +114,78 @@ const handleOpen = () => {
   }
 }
 
-const handleConfirm = () => {}
+const handleCreateFolder = async () => {
+  try {
+    dialog.value = {
+      ...unref(dialog),
+      loading: true
+    }
+    const { name } = unref(form)
+    const params = {
+      streamId: useRoute().params.id,
+      name,
+      type: '0',
+      source: 'front'
+    }
+    const url = `/sp/newTemplate/addTemplate.do`
+    const { success, msg } = (await fetchService.post(url, params)) as any
+    if (success) {
+      ElMessage.success('操作成功')
+      handleClose()
+      await dataTemplateMixStore.getTemplateTree()
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.error(msg)
+    }
+  } finally {
+    dialog.value = {
+      ...unref(dialog),
+      loading: false
+    }
+  }
+}
+
+const handleRename = async () => {
+  try {
+    dialog.value = {
+      ...unref(dialog),
+      loading: true
+    }
+    const { node } = props.data
+    const { name } = unref(form)
+    const params = {
+      id: node?.data.id,
+      streamId: useRoute().params.id,
+      name,
+      source: 'front'
+    }
+    const url = `/sp/newTemplate/updateTemplate.do`
+    const { success, msg } = (await fetchService.post(url, params)) as any
+    if (success) {
+      ElMessage.success('操作成功')
+      handleClose()
+      await dataTemplateMixStore.getTemplateTree()
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.error(msg)
+    }
+  } finally {
+    dialog.value = {
+      ...unref(dialog),
+      loading: false
+    }
+  }
+}
+
+const handleConfirm = () => {
+  const { command } = props.data
+  const commandActionMap = {
+    rename: handleRename,
+    renameFolder: handleRename,
+    createFolder: handleCreateFolder
+  }
+  commandActionMap[command]?.()
+}
 
 defineExpose({
   handleOpen

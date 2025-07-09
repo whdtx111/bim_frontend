@@ -3,17 +3,17 @@
     <ElFormItem label="模板名称" prop="name">
       <ElInput v-model="form.name" placeholder="请输入模板名称" clearable />
     </ElFormItem>
-    <ElFormItem label="模板位置" prop="location">
-      <ElSelect v-model="form.location" placeholder="选择位置" clearable filterable>
+    <ElFormItem label="模板位置" prop="pid">
+      <ElSelect v-model="form.pid" placeholder="选择位置" clearable filterable>
         <ElOption
-          v-for="{ value, label } in select.location"
+          v-for="{ value, label } in select.pid"
           :key="value"
           :label="label"
           :value="value"
         />
       </ElSelect>
     </ElFormItem>
-    <ElFormItem v-if="['bom'].includes(templateType)" label="BOM类型" required>
+    <ElFormItem v-if="['bom'].includes(templateType)" label="BOM类型" prop="type">
       <ElRadioGroup v-model="form.type">
         <ElRadio
           v-for="{ label, value } in select.type"
@@ -30,8 +30,14 @@
       class="upload"
     >
       <ElUpload
-        v-model:file-list="fileList"
-        action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
+        v-model:file-list="upload.fileList"
+        accept=".xls, .xlsx,"
+        :action="upload.action"
+        :headers="upload.headers"
+        :data="upload.data"
+        :on-success="upload.success"
+        :on-error="upload.error"
+        :on-remove="upload.remove"
       >
         <ElButton plain>
           <span class="flex gap-1 items-center">
@@ -42,25 +48,33 @@
         <template #tip>
           <div class="el-upload__tip">
             <span>点击</span>
-            <span class="download">下载示例模板</span>
+            <ElButton
+              link
+              type="text"
+              class="download"
+              :loading="loading"
+              @click="handleDownload"
+            >
+              下载示例模板
+            </ElButton>
             <span>，根据示例模板规范数据格式</span>
           </div>
         </template>
       </ElUpload>
     </ElFormItem>
-    <ElFormItem label="权限设置" required>
-      <ElRadioGroup v-model="form.setting">
+    <ElFormItem label="权限设置" prop="auth">
+      <ElRadioGroup v-model="form.auth">
         <ElRadio
-          v-for="{ label, value } in select.setting"
+          v-for="{ label, value } in select.auth"
           :key="value"
           :label="label"
           :value="value"
         />
       </ElRadioGroup>
     </ElFormItem>
-    <ElFormItem label="添加描述" prop="desc">
+    <ElFormItem label="添加描述" prop="description">
       <ElInput
-        v-model="form.desc"
+        v-model="form.description"
         type="textarea"
         placeholder="请输入描述内容"
         size="default"
@@ -76,6 +90,10 @@
 
 <script lang="ts" setup>
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
+import { useUserStore } from '~/store/user'
+import { FetchService } from '~/lib/server/fetch/service'
+
+const fetchService = new FetchService()
 
 const { templateTree } = useDataTemplateMixStore()
 
@@ -87,23 +105,70 @@ const props = defineProps({
   }
 })
 
+const loading = ref(false)
+const userStore = useUserStore()
+
 const formRef = ref()
 const form = ref({
   name: '',
-  location: '',
-  type: '2',
-  setting: 'public',
-  desc: '',
+  pid: '',
+  type: props?.templateType === 'custom' ? '4' : '2',
+  fileId: '',
+  auth: 'public',
+  description: '',
   modifyUser: ''
 })
 const rules = ref({
   name: [{ required: true, trigger: 'change', message: '必填' }],
-  location: [{ required: true, trigger: 'change', message: '必填' }],
+  pid: [{ required: true, trigger: 'change', message: '必填' }],
+  type: [{ required: true, trigger: 'change', message: '必填' }],
+  auth: [{ required: true, trigger: 'change', message: '必填' }],
   modifyUser: [{ required: true, trigger: 'change', message: '必填' }]
 })
 
+const upload = ref({
+  fileList: [],
+  action: '/wbe/sp/newTemplate/uploadTemplateFile.do',
+  data: {
+    type: '4'
+  },
+  headers: {
+    // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+    Authorization: `${userStore.token}`
+  },
+  success: (response: any) => {
+    const {
+      data: { id: fileId }
+    } = response
+    form.value = {
+      ...unref(form),
+      fileId
+    }
+  },
+  error: (response: any) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    const { msg } = JSON.parse(response.message)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    ElMessage.error(msg)
+  },
+  remove: async () => {
+    const params = {
+      id: unref(form).fileId
+    }
+    const { success, msg } = (await fetchService.bodyPost(
+      '/sp/newTemplate/deleteBomFile.do',
+      params
+    )) as any
+    if (success) {
+      ElMessage.success('操作成功')
+    } else {
+      ElMessage.error(msg)
+    }
+  }
+})
+
 const select = computed(() => {
-  const { typeNameList } = templateTree
+  const { typeNameList, dataList } = templateTree
   const type = typeNameList
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     .filter((item: any) => ['2', '3'].includes(item.type))
@@ -113,23 +178,50 @@ const select = computed(() => {
         value: item.type
       }
     })
+  const pid = dataList
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    .filter((item: any) => ['0'].includes(item.type))
+    .map((item: any) => {
+      return {
+        label: item.name,
+        value: item.id
+      }
+    })
   return {
-    location: [],
+    pid,
     type,
-    setting: [
+    auth: [
       { label: '公开', value: 'public' },
       { label: '私有', value: 'private' }
     ]
   }
 })
 
-const handleValid = () => {
+const handleSetPid = (pid) => {
+  form.value = {
+    ...unref(form),
+    pid
+  }
+}
+
+const handleValid = async () => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return formRef.value.validate()
+  return await formRef.value.validate()
+}
+
+const handleDownload = async () => {
+  try {
+    loading.value = true
+    const params = {}
+    await fetchService.download('/sp/rulesLibrary/downloadLoiTemplate.do', params)
+  } finally {
+    loading.value = false
+  }
 }
 
 defineExpose({
   form,
+  handleSetPid,
   handleValid
 })
 </script>
@@ -145,9 +237,12 @@ defineExpose({
           font-size: 12px;
           font-weight: 500;
           color: #667085;
+          display: flex;
+          align-items: center;
           .download {
             color: var(--el-color-primary);
             cursor: pointer;
+            font-size: 12px;
           }
         }
       }

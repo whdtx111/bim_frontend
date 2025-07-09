@@ -15,7 +15,6 @@ export default defineNuxtPlugin((nuxtApp) => {
       showHeaderOverflow: true,
       border: true,
       stripe: true,
-      highlightCurrentRow: true,
       cellConfig: {
         height: 40,
         padding: true
@@ -29,6 +28,9 @@ export default defineNuxtPlugin((nuxtApp) => {
         useKey: true,
         isCurrent: false,
         minWidth: '120'
+      },
+      rowConfig: {
+        isCurrent: true
       },
       virtualYConfig: { enabled: true, gt: 0 },
       virtualXConfig: { enabled: true }

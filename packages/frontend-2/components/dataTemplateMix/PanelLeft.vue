@@ -18,17 +18,23 @@
       <div class="tree" @contextmenu="handleDropdownVisible">
         <ElScrollbar v-if="!isEmpty(templateTree.data)">
           <ElTree
+            ref="treeRef"
             node-key="id"
             :data="templateTree.data"
             :props="templateTree.props"
             highlight-current
             default-expand-all
+            :expand-on-click-node="false"
             @node-click="handleNodeClick"
           >
-            <template #default="{ node }">
+            <template #default="{ node, data }">
               <div class="node-item" :class="{ 'is-leaf': node.isLeaf }">
                 <span class="flex-1 flex items-center gap-1">
-                  <svg v-if="node.isLeaf" class="icon svg-icon" aria-hidden="true">
+                  <svg
+                    v-if="node.isLeaf && !['0'].includes(String(data.type))"
+                    class="icon svg-icon"
+                    aria-hidden="true"
+                  >
                     <use xlink:href="#icon-document-color-copy"></use>
                   </svg>
                   <svg v-else class="icon svg-icon" aria-hidden="true">
@@ -37,7 +43,7 @@
                   <span>{{ node.label }}</span>
                 </span>
                 <DataTemplateMixComponentsContextMenu
-                  ref="contextMenuRef"
+                  :key="data.id"
                   trigger="click"
                   :dropdown-items="handleGetDropdownItems(node)"
                   @tree-action="handleTemplateAction"
@@ -50,12 +56,19 @@
             </template>
           </ElTree>
         </ElScrollbar>
-        <ElEmpty v-else description="还没有数据模板，请新建模板">
+        <ElEmpty v-else description="还没有根节点" class="h-full">
           <template #image>
             <img src="~~/assets/images/empty-box.png" alt="" class="!w-[120px]" />
           </template>
+          <ElButton
+            size="default"
+            icon="CirclePlus"
+            @click="handleTemplateAction({ command: 'createFolder', node: {} })"
+          >
+            新建文件夹
+          </ElButton>
         </ElEmpty>
-        <div class="py-2">
+        <div v-if="!isEmpty(templateTree.data)" class="py-2">
           <DataTemplateMixComponentsDropdownTemplateType
             @command="handleCreateTemplate"
           >
@@ -101,6 +114,7 @@
     <CreateTemplate
       ref="createTemplateRef"
       :template-type="createTemplate.templateType"
+      @set-tree-current="handleSetTreeCurrent"
     />
     <MetaInfoEdit ref="metaInfoEdit" />
     <ModelTreeEdit ref="modelTreeEdit" />
@@ -126,6 +140,7 @@ defineProps({
   }
 })
 
+const treeRef = ref()
 const templateInfoRef = ref()
 const metaInfoEdit = ref()
 const modelTreeEdit = ref()
@@ -134,7 +149,9 @@ const templateTreeEditRef = ref()
 const contextMenuRef = ref()
 
 const { height: templateInfoNodeHeight } = useElementSize(templateInfoRef)
-const { templateTree } = useDataTemplateMixStore()
+const dataTemplateMixStore = useDataTemplateMixStore()
+
+const { templateTree } = storeToRefs(dataTemplateMixStore)
 
 const router = useRouter()
 
@@ -149,7 +166,7 @@ const createTemplate = ref({
 })
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-const currentTreeNodeData = computed(() => templateTree.currentNode.data ?? {})
+const currentTreeNodeData = computed(() => templateTree.value?.currentNode.data ?? {})
 
 const treeStyle = computed(() => {
   return {
@@ -162,7 +179,7 @@ watch(
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   () => currentTreeNodeData.value,
   (data) => {
-    if (templateTree.typeMap[data.type] === '1') {
+    if (templateTree.value.typeMap[data.type] === '1') {
       //wbs类型
       editItems.value = [
         { label: '属性字段对应', name: 'propFieldsMap' },
@@ -170,14 +187,14 @@ watch(
         { label: '工程分解结构关联', name: 'elementWbsRelate' }
       ]
     }
-    if (templateTree.typeMap[data.type] === '2') {
+    if (templateTree.value.typeMap[data.type] === '2') {
       //bom类型 => 生产制造bom
       editItems.value = [
         { label: '构件关联', name: 'elementRelate' },
         { label: '模板元数据定义', name: 'metaData' }
       ]
     }
-    if (templateTree.typeMap[data.type] === '3') {
+    if (templateTree.value.typeMap[data.type] === '3') {
       //bom类型 => 现场安装bom
       editItems.value = [
         { label: '构件关联', name: 'elementRelate' },
@@ -185,7 +202,7 @@ watch(
         { label: '模板元数据定义', name: 'metaData' }
       ]
     }
-    if (templateTree.typeMap[data.type] === '4') {
+    if (templateTree.value.typeMap[data.type] === '4') {
       //自定义模板
     }
   }
@@ -196,7 +213,7 @@ const handleDropdownVisible = (event) => {
 }
 
 const handleGetDropdownItems = (node) => {
-  if (node.isLeaf) {
+  if (node.isLeaf && !['0'].includes(String(node.data.type))) {
     return [
       { command: 'rename', label: '重命名', icon: '', node },
       { command: 'delete', label: '删除', icon: '', node }
@@ -220,14 +237,18 @@ const handleTemplateAction = ({ command, node }) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   if (['bom', 'custom'].includes(command)) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    handleCreateTemplate(command)
+    handleCreateTemplate(command, node)
   }
   if ('delete' === command) {
     handleDeleteNode(node)
   }
 }
 
-const handleDeleteNode = (node) => {
+const handleSetTreeCurrent = (nodeId: string) => {
+  treeRef.value.setCurrentKey(nodeId)
+}
+
+const handleDeleteNode = (node: any) => {
   ElMessageBox({
     title: '删除',
     message: h('p', null, [
@@ -256,11 +277,12 @@ const handleDeleteNode = (node) => {
       id: node.data.id
     }
     const { success, msg } = (await fetchService.bodyPost(
-      '/sp/role/deleteRoleById.do',
+      '/sp/newTemplate/deleteTemplate.do',
       params
     )) as any
     if (success) {
       ElMessage.success('操作成功')
+      await dataTemplateMixStore.getTemplateTree()
     } else {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       ElMessage.error(msg)
@@ -269,19 +291,19 @@ const handleDeleteNode = (node) => {
 }
 
 const getTemplateNameByType = (templateType: string) => {
-  const { typeNameList, typeMap } = templateTree
+  const { typeNameList, typeMap } = unref(templateTree)
   if (templateType) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return typeNameList.find((item: any) => item.type === typeMap?.[templateType])?.name
   }
 }
 
-const handleCreateTemplate = (templateType: string) => {
+const handleCreateTemplate = (templateType: string, node: any) => {
   createTemplate.value = {
     ...unref(createTemplate),
     templateType
   }
-  createTemplateRef.value.handleOpen()
+  createTemplateRef.value.handleOpen(node)
 }
 
 const handleEdit = (name: string) => {
@@ -298,10 +320,14 @@ const handleRouteBack = () => {
 }
 
 const handleNodeClick = (_, node) => {
-  if (node.isLeaf) {
-    templateTree.currentNode = node
+  if (node.isLeaf && node.data.type?.toString() !== '0') {
+    templateTree.value.currentNode = node
   }
 }
+
+onMounted(() => {
+  dataTemplateMixStore.getTemplateTree()
+})
 </script>
 
 <style scoped lang="scss">

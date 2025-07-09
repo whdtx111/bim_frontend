@@ -34,6 +34,7 @@
           :loading="dialog.loading"
           size="default"
           type="primary"
+          :disabled="isConfirmBtnDisabled"
           @click="handleConfirm"
         >
           {{ dialog.activeStep === 2 ? '确定' : '下一步' }}
@@ -47,6 +48,17 @@
 import TemplateInfo from './createTemplate/TemplateInfo.vue'
 import MetaInfo from './createTemplate/MetaInfo.vue'
 import ModelTree from './createTemplate/ModelTree.vue'
+import { FetchService } from '~/lib/server/fetch/service'
+import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
+import { isEmpty } from 'lodash-es'
+
+const fetchService = new FetchService()
+
+const dataTemplateMixStore = useDataTemplateMixStore()
+
+const { templateTree } = storeToRefs(dataTemplateMixStore)
+
+const emits = defineEmits(['set-tree-current'])
 const props = defineProps({
   templateType: {
     type: String,
@@ -57,6 +69,7 @@ const props = defineProps({
 
 const templateInfoRef = ref()
 const metaInfoRef = ref()
+const modelTreeRef = ref()
 
 const dialog = ref({
   visible: false,
@@ -85,6 +98,12 @@ const dialogWidth = computed(() => {
   return stepActiveMap[dialog.value.activeStep]
 })
 
+const isConfirmBtnDisabled = computed(() => {
+  const { activeStep } = unref(dialog)
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return activeStep === 2 && isEmpty(modelTreeRef.value?.treeRight?.listData ?? [])
+})
+
 const handleClose = () => {
   dialog.value = {
     ...unref(dialog),
@@ -92,12 +111,17 @@ const handleClose = () => {
   }
 }
 
-const handleOpen = () => {
+const handleOpen = (node: any) => {
   dialog.value = {
     ...unref(dialog),
     visible: true,
     activeStep: 0
   }
+  nextTick(() => {
+    if (node?.data?.id) {
+      templateInfoRef.value.handleSetPid(node.data?.id)
+    }
+  })
 }
 
 const handleNext = () => {
@@ -108,20 +132,80 @@ const handleNext = () => {
     activeStep: activeStep + 1
   }
 }
-const handleConfirm = () => {
+const handleConfirm = async () => {
   const { activeStep } = unref(dialog)
   const { handleValid, form } = templateInfoRef.value
   if (activeStep === 0) {
-    handleValid((valid) => {
-      if (valid) {
-        handleNext()
-      }
-    })
+    await handleValid()
     handleNext()
   }
   if (activeStep === 1) {
     const { form: metaForm } = metaInfoRef.value
+    await handleCreateTemplate(form, metaForm)
     handleNext()
+  }
+  if (activeStep === 2) {
+    await handleBindElement()
+  }
+}
+
+const handleCreateTemplate = async (form, metaForm) => {
+  try {
+    dialog.value = {
+      ...unref(dialog),
+      loading: true
+    }
+    const url = `/sp/newTemplate/addTemplate.do`
+    const params = {
+      ...form,
+      detail: JSON.stringify(metaForm),
+      streamId: useRoute().params.id,
+      source: 'front'
+    }
+    const { success, data } = (await fetchService.post(url, params)) as any
+    if (success) {
+      templateTree.value.currentNode = {
+        data: {
+          id: data
+        }
+      }
+      await dataTemplateMixStore.getTemplateTree()
+      await nextTick()
+      emits('set-tree-current', data)
+    }
+  } finally {
+    dialog.value = {
+      ...unref(dialog),
+      loading: false
+    }
+  }
+}
+
+const handleBindElement = async () => {
+  try {
+    dialog.value = {
+      ...unref(dialog),
+      loading: true
+    }
+    const { currentNode } = unref(templateTree)
+    const { treeRight } = unref(modelTreeRef)
+    const url = `/sp/newTemplate/bindTemplate.do`
+    const params = {
+      streamId: useRoute().params.id,
+      source: 'front',
+      id: currentNode?.data.id,
+      data: treeRight.listData
+    }
+    const { success } = (await fetchService.post(url, params)) as any
+    if (success) {
+      ElMessage.success('操作成功')
+      handleClose()
+    }
+  } finally {
+    dialog.value = {
+      ...unref(dialog),
+      loading: false
+    }
   }
 }
 

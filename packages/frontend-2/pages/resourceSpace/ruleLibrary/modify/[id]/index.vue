@@ -1,5 +1,5 @@
 <template>
-  <div class="modify">
+  <div v-loading="ruleList.loading" class="modify">
     <section class="header">
       <div class="back">
         <ElIcon class="back-icon" @click="handleBack">
@@ -243,7 +243,8 @@ const tabs = ref({
 const ruleList: any = ref({
   active: [],
   rulesParametersLOD: [],
-  rulesDetails: []
+  rulesDetails: [],
+  loading: false
 })
 
 const handleBack = () => {
@@ -326,6 +327,7 @@ const handleSuccess = (selectedData: any) => {
 
 const handleImportSuccess = (importData) => {
   const result = importData?.map((item: any) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return handleElementTypeChange({
       name: item.type,
       description: '',
@@ -380,52 +382,65 @@ const handleDeleteCard = (index: number) => {
 }
 
 const handleGetDetailById = async () => {
-  const { id } = route.params
-  const params = {
-    id
-  }
-  const { success, data } = (await fetchService.get(
-    '/sp/rulesLibrary/getRulesLibraryWithDetails.do',
-    params
-  )) as any
-  if (success) {
-    const {
-      id,
-      name,
-      auth,
-      rulesDetails,
-      rulesParametersLOD,
-      streamIds,
-      status,
-      user,
-      description,
-      createdUser
-    } = data
-    const { EbsAuthList, project, EbsStatus } = unref(select)
-    form.value = {
-      id,
-      name,
-      auth,
-      authName: handleGetDictLabel(EbsAuthList, auth),
-      streamIds,
-      streamIdsName: handleGetDictLabel(project, streamIds),
-      status,
-      statusName: handleGetDictLabel(EbsStatus, status?.toString()),
-      user,
-      description,
-      createdUser
-    }
-
+  try {
     ruleList.value = {
       ...unref(ruleList),
-      rulesDetails,
-      rulesParametersLOD
+      loading: true
+    }
+    const { id } = route.params
+    const params = {
+      id
+    }
+    const { success, data } = (await fetchService.get(
+      '/sp/rulesLibrary/getRulesLibraryWithDetails.do',
+      params
+    )) as any
+    if (success) {
+      const {
+        id,
+        name,
+        auth,
+        rulesDetails,
+        rulesParametersLOD,
+        streamIds,
+        status,
+        user,
+        description,
+        createdUser
+      } = data
+      const { EbsAuthList, project, EbsStatus } = unref(select)
+      form.value = {
+        id,
+        name,
+        auth,
+        authName: handleGetDictLabel(EbsAuthList, auth),
+        streamIds,
+        streamIdsName: handleGetDictLabel(project, streamIds),
+        status,
+        statusName: handleGetDictLabel(EbsStatus, status?.toString()),
+        user,
+        description,
+        createdUser
+      }
+
+      ruleList.value = {
+        ...unref(ruleList),
+        rulesDetails,
+        rulesParametersLOD
+      }
+    }
+  } finally {
+    ruleList.value = {
+      ...unref(ruleList),
+      loading: false
     }
   }
 }
 
-const handleValidUnique = (rulesDetails) => {
-  const nameMapList = rulesDetails.map((item) => item.name)
+const handleValidUnique = (rulesDetails: any) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  const nameMapList: any = rulesDetails.map((item: any) => item.name)
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   return nameMapList.length === [...new Set(nameMapList)].length
 }
 

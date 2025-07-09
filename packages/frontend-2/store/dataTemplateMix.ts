@@ -1,71 +1,14 @@
 import { FetchService } from '~/lib/server/fetch/service'
 import { listToTree } from '~/lib/core/helpers/tree'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, isEmpty } from 'lodash-es'
 
 const fetchService = new FetchService()
 
-// @ts-ignore
 export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
   state: () => {
     return {
       templateTree: {
-        data: [
-          {
-            name: 'MES系统对接数据表',
-            type: '0',
-            id: '1',
-            children: [
-              {
-                name: 'P01_项目需求设计信息',
-                id: '1-1',
-                type: '1',
-                modifyUser: '汪洋',
-                version: 'V1'
-              },
-              {
-                name: 'P02_项目需求设计信息',
-                id: '1-2',
-                type: '1',
-                modifyUser: '汪洋',
-                version: 'V2'
-              },
-              {
-                name: 'P03_生产工序记录-工序信息',
-                id: '1-3',
-                type: '1',
-                modifyUser: '汪洋',
-                version: 'V3'
-              },
-              {
-                name: 'P05_生产数据-浇筑明细表',
-                id: '1-4'
-              }
-            ]
-          },
-          {
-            name: '工程BOM清单',
-            id: '2',
-            type: '0',
-            children: [
-              {
-                name: 'VL1-M-C 生产制造BOM表',
-                id: '2-1',
-                type: '2',
-                modifyUser: '汪洋',
-                version: 'V2',
-                detail: '{"template_name":"李四"}'
-              },
-              {
-                name: 'VL1-M-C 现场安装物料表',
-                id: '2-2',
-                type: '3',
-                modifyUser: '汪洋',
-                version: 'V3',
-                detail: '{"template_name":"张三"}'
-              }
-            ]
-          }
-        ],
+        data: [],
         dataList: [],
         projectInfoMetaData: [
           {
@@ -355,9 +298,11 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
         },
         currentNode: {}
       },
-      modelTree: {
-        treeData: [],
-        listData: []
+      bomTable: {
+        data: [],
+        columns: [],
+        loading: false,
+        ref: ''
       }
     }
   },
@@ -368,23 +313,39 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
         branchId: modelId || useRoute().params.modelId
       })
     },
-    async getModelTreeData(modelId: string) {
-      const { data: commitId } = await this.getResourceId(modelId)
+    async getTemplateTree() {
       const params = {
-        commitId,
         streamId: useRoute().params.id
       }
-      const url = `/bff/psql/componentTree`
-      const { code, data } = await fetchService.get(url, params)
-      if (code === 200) {
-        this.modelTree = {
-          ...this.modelTree,
+      const url = '/sp/newTemplate/getTemplateListByStreamId.do'
+      const { success, data } = (await fetchService.get(url, params)) as any
+      if (success) {
+        const { currentNode } = this.templateTree
+        //更新当前选择
+        if (!isEmpty(currentNode)) {
+          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+          // @ts-ignore
+          currentNode.data = data.find((item: any) => item.id === currentNode.data.id)
+        }
+        this.templateTree = {
+          ...unref(this.templateTree),
           // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-          treeData: listToTree(cloneDeep(data) as any, {
-            pid: 'parentId',
-            id: 'id'
-          }),
-          listData: data ?? ([] as any)
+          data: listToTree(cloneDeep(data)),
+          dataList: data,
+          currentNode
+        }
+      }
+    },
+    async getBomTableColumn() {
+      const params = {
+        id: this.templateTree.currentNode?.data.id
+      }
+      const url = '/sp/newTemplate/parseTemplateFileToJson.do'
+      const { success, data } = (await fetchService.get(url, params)) as any
+      if (success) {
+        this.bomTable = {
+          ...unref(this.bomTable),
+          columns: data
         }
       }
     }
