@@ -12,7 +12,7 @@
       <span>通过构件几何对比分析</span>
       <span class="sub">（将BOM表与构件进行零件对比校验）</span>
     </section>
-    <section class="table px-4">
+    <section class="table px-4 w-[70%]">
       <ElTable :data="data">
         <ElTableColumn type="index" width="55" label="序号"></ElTableColumn>
         <ElTableColumn prop="branch" label="选择模型">

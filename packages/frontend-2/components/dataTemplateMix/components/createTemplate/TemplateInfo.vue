@@ -30,8 +30,14 @@
       class="upload"
     >
       <ElUpload
-        v-model:file-list="fileList"
-        action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
+        v-model:file-list="upload.fileList"
+        accept=".xls, .xlsx,"
+        :action="upload.action"
+        :headers="upload.headers"
+        :data="upload.data"
+        :on-success="upload.success"
+        :on-error="upload.error"
+        :on-remove="upload.remove"
       >
         <ElButton plain>
           <span class="flex gap-1 items-center">
@@ -42,7 +48,15 @@
         <template #tip>
           <div class="el-upload__tip">
             <span>点击</span>
-            <span class="download">下载示例模板</span>
+            <ElButton
+              link
+              type="text"
+              class="download"
+              :loading="loading"
+              @click="handleDownload"
+            >
+              下载示例模板
+            </ElButton>
             <span>，根据示例模板规范数据格式</span>
           </div>
         </template>
@@ -76,6 +90,10 @@
 
 <script lang="ts" setup>
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
+import { useUserStore } from '~/store/user'
+import { FetchService } from '~/lib/server/fetch/service'
+
+const fetchService = new FetchService()
 
 const { templateTree } = useDataTemplateMixStore()
 
@@ -87,11 +105,15 @@ const props = defineProps({
   }
 })
 
+const loading = ref(false)
+const userStore = useUserStore()
+
 const formRef = ref()
 const form = ref({
   name: '',
   pid: '',
-  type: '2',
+  type: props?.templateType === 'custom' ? '4' : '2',
+  fileId: '',
   auth: 'public',
   description: '',
   modifyUser: ''
@@ -102,6 +124,47 @@ const rules = ref({
   type: [{ required: true, trigger: 'change', message: '必填' }],
   auth: [{ required: true, trigger: 'change', message: '必填' }],
   modifyUser: [{ required: true, trigger: 'change', message: '必填' }]
+})
+
+const upload = ref({
+  fileList: [],
+  action: '/wbe/sp/newTemplate/uploadTemplateFile.do',
+  data: {
+    type: '4'
+  },
+  headers: {
+    // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+    Authorization: `${userStore.token}`
+  },
+  success: (response: any) => {
+    const {
+      data: { id: fileId }
+    } = response
+    form.value = {
+      ...unref(form),
+      fileId
+    }
+  },
+  error: (response: any) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    const { msg } = JSON.parse(response.message)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    ElMessage.error(msg)
+  },
+  remove: async () => {
+    const params = {
+      id: unref(form).fileId
+    }
+    const { success, msg } = (await fetchService.bodyPost(
+      '/sp/newTemplate/deleteBomFile.do',
+      params
+    )) as any
+    if (success) {
+      ElMessage.success('操作成功')
+    } else {
+      ElMessage.error(msg)
+    }
+  }
 })
 
 const select = computed(() => {
@@ -146,6 +209,16 @@ const handleValid = async () => {
   return await formRef.value.validate()
 }
 
+const handleDownload = async () => {
+  try {
+    loading.value = true
+    const params = {}
+    await fetchService.download('/sp/rulesLibrary/downloadLoiTemplate.do', params)
+  } finally {
+    loading.value = false
+  }
+}
+
 defineExpose({
   form,
   handleSetPid,
@@ -164,9 +237,12 @@ defineExpose({
           font-size: 12px;
           font-weight: 500;
           color: #667085;
+          display: flex;
+          align-items: center;
           .download {
             color: var(--el-color-primary);
             cursor: pointer;
+            font-size: 12px;
           }
         }
       }

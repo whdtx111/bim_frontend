@@ -11,7 +11,7 @@
                     <span>{{ scope.row.notion }}</span>
                   </template>
                 </ElTableColumn>-->
-      <ElTableColumn prop="name" label="元数据名称" width="160">
+      <ElTableColumn prop="name" label="元数据名称">
         <template #default="scope">
           <span>{{ scope.row.name }}</span>
         </template>
@@ -39,6 +39,7 @@
               <ElSelect
                 :ref="setRef"
                 v-model="form[row.value]"
+                clearable
                 @blur="row.isEdit = false"
               >
                 <ElOption
@@ -64,7 +65,7 @@
           </div>
         </template>
       </ElTableColumn>
-      <ElTableColumn prop="range" label="值范围" width="120">
+      <ElTableColumn prop="range" label="值范围">
         <template #default="scope">
           <span>{{ scope.row.range }}</span>
         </template>
@@ -148,11 +149,10 @@ defineExpose({
     }
     .placeholder {
       color: #c0c4cc;
-      /* regular/base */
-      font-family: Inter;
-      font-size: 14px;
+      font-size: 12px;
       font-style: normal;
       font-weight: 400;
+      padding-left: 6px;
     }
   }
 }

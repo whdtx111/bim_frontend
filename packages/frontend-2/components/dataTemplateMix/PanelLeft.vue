@@ -18,6 +18,7 @@
       <div class="tree" @contextmenu="handleDropdownVisible">
         <ElScrollbar v-if="!isEmpty(templateTree.data)">
           <ElTree
+            ref="treeRef"
             node-key="id"
             :data="templateTree.data"
             :props="templateTree.props"
@@ -43,7 +44,6 @@
                 </span>
                 <DataTemplateMixComponentsContextMenu
                   :key="data.id"
-                  ref="contextMenuRef"
                   trigger="click"
                   :dropdown-items="handleGetDropdownItems(node)"
                   @tree-action="handleTemplateAction"
@@ -56,12 +56,19 @@
             </template>
           </ElTree>
         </ElScrollbar>
-        <ElEmpty v-else description="还没有数据模板，请新建模板">
+        <ElEmpty v-else description="还没有根节点" class="h-full">
           <template #image>
             <img src="~~/assets/images/empty-box.png" alt="" class="!w-[120px]" />
           </template>
+          <ElButton
+            size="default"
+            icon="CirclePlus"
+            @click="handleTemplateAction({ command: 'createFolder', node: {} })"
+          >
+            新建文件夹
+          </ElButton>
         </ElEmpty>
-        <div class="py-2">
+        <div v-if="!isEmpty(templateTree.data)" class="py-2">
           <DataTemplateMixComponentsDropdownTemplateType
             @command="handleCreateTemplate"
           >
@@ -107,6 +114,7 @@
     <CreateTemplate
       ref="createTemplateRef"
       :template-type="createTemplate.templateType"
+      @set-tree-current="handleSetTreeCurrent"
     />
     <MetaInfoEdit ref="metaInfoEdit" />
     <ModelTreeEdit ref="modelTreeEdit" />
@@ -132,6 +140,7 @@ defineProps({
   }
 })
 
+const treeRef = ref()
 const templateInfoRef = ref()
 const metaInfoEdit = ref()
 const modelTreeEdit = ref()
@@ -235,6 +244,10 @@ const handleTemplateAction = ({ command, node }) => {
   }
 }
 
+const handleSetTreeCurrent = (nodeId: string) => {
+  treeRef.value.setCurrentKey(nodeId)
+}
+
 const handleDeleteNode = (node: any) => {
   ElMessageBox({
     title: '删除',
@@ -307,7 +320,7 @@ const handleRouteBack = () => {
 }
 
 const handleNodeClick = (_, node) => {
-  if (node.isLeaf) {
+  if (node.isLeaf && node.data.type?.toString() !== '0') {
     templateTree.value.currentNode = node
   }
 }

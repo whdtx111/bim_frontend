@@ -109,7 +109,9 @@ import { ElTreeV2 } from 'element-plus'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 import { listToTree, treeToList } from '~/lib/core/helpers/tree'
 import { cloneDeep } from 'lodash-es'
-import { def } from '@vue/shared'
+import { FetchService } from '~/lib/server/fetch/service'
+
+const fetchService = new FetchService()
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
@@ -118,6 +120,7 @@ const treeRightRef = ref()
 
 const treeLeft = ref({
   data: [],
+  listData: [],
   search: '',
   loading: false,
   totalElementsLen: 0,
@@ -139,15 +142,31 @@ const handleGetModelTreeData = async () => {
       ...unref(treeLeft),
       loading: true
     }
-    await dataTemplateMixStore.getModelTreeData()
-    const {
-      modelTree: { treeData, listData }
-    } = dataTemplateMixStore
-    treeLeft.value = {
-      ...unref(treeLeft),
-      data: treeData,
-      totalElementsLen: listData?.filter((item: any) => Number(item.level) === 1)
-        ?.length
+
+    const { data: commitId } = await dataTemplateMixStore.getResourceId()
+    const params = {
+      commitId,
+      streamId: useRoute().params.id
+    }
+    const url = `/bff/psql/assembly/tree`
+    const { code, data } = (await fetchService.get(url, params)) as any
+    if (code === 200) {
+      const modelPartList = data
+        .filter((item: any) => Number(item.level) < 2)
+        .filter((item: any) => item.id?.toLowerCase() !== 'others')
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      const treeData = listToTree(cloneDeep(modelPartList) as any, {
+        pid: 'parentId',
+        id: 'id'
+      })
+      const listData = modelPartList ?? ([] as any)
+      treeLeft.value = {
+        ...unref(treeLeft),
+        data: treeData,
+        listData,
+        totalElementsLen: listData?.filter((item: any) => Number(item.level) === 1)
+          ?.length
+      }
     }
   } finally {
     treeLeft.value = {
@@ -168,7 +187,7 @@ const handleFilterNodeLeft = (query: string, node: any) => {
 
 const handleCheckChangeLeft = (data) => {
   const leftNodes = treeLeftRef.value.getCheckedNodes(true)
-  const leftNodesAll = dataTemplateMixStore.modelTree.listData?.filter(
+  const leftNodesAll = treeLeft.value.listData?.filter(
     (item: any) => Number(item.level) === 1
   )
   treeLeft.value = {
@@ -179,7 +198,7 @@ const handleCheckChangeLeft = (data) => {
 }
 
 const handleCollapseLeft = (expand: boolean) => {
-  const listTree = dataTemplateMixStore.modelTree.listData
+  const listTree = treeLeft.value.listData
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   const expandIds = expand ? listTree.map((item: any) => item.id) : []
   treeLeftRef.value.setExpandedKeys(expandIds)
@@ -188,7 +207,7 @@ const handleCollapseLeft = (expand: boolean) => {
 const handleAdd = () => {
   const { getHalfCheckedKeys, getCheckedKeys } = treeLeftRef.value
   const selectTreeKeys = [...new Set([...getHalfCheckedKeys(), ...getCheckedKeys()])]
-  const listTree = dataTemplateMixStore.modelTree.listData
+  const listTree = treeLeft.value.listData
   const selectTreeNodes = listTree.filter((item: any) =>
     selectTreeKeys.includes(item.id)
   )
@@ -245,10 +264,12 @@ const handleCheckChangeRight = (data) => {
 
 const handleNodeExpandRight = (data) => {
   const { expandNodeKeys } = treeRight.value
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   expandNodeKeys.push(data.id)
 }
 const handleNodeCollapseRight = (data) => {
   const { expandNodeKeys } = treeRight.value
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const findIndex = expandNodeKeys.findIndex(data.id)
   expandNodeKeys.splice(findIndex, 1)
 }
@@ -258,7 +279,8 @@ onMounted(() => {
 })
 
 defineExpose({
-  handleGetModelTreeData
+  handleGetModelTreeData,
+  treeRight
 })
 </script>
 

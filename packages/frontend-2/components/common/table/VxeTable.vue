@@ -1,5 +1,5 @@
 <template>
-  <div class="vxe-scrollbar h-full w-full">
+  <div class="h-full w-full table">
     <ClientOnly>
       <slot></slot>
     </ClientOnly>
@@ -31,8 +31,21 @@
     background-color: rgba(144, 147, 153, 0.5);
   }
 
+  .vxe-table--scroll-x-wrapper {
+    bottom: 2px !important;
+    &::after {
+      border-top: 1px solid transparent !important;
+    }
+  }
   .vxe-table--scroll-x-handle {
     display: none;
+  }
+
+  .vxe-table--scroll-y-wrapper {
+    right: 1px !important;
+    &::after {
+      border-left: 1px solid transparent !important;
+    }
   }
 
   .vxe-table--scroll-y-handle {

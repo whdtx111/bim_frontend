@@ -120,6 +120,10 @@ watch(
     }
     if (templateTree.typeMap[data.type] === '4') {
       //自定义模板
+      tabs.value = {
+        active: 'template',
+        list: [{ label: '数据交换模板', name: 'template' }]
+      }
     }
   },
   { immediate: true }

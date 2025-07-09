@@ -19,6 +19,7 @@
           :loading="dialog.loading"
           size="default"
           type="primary"
+          :disabled="isEmpty(getTreeRightDataList)"
           @click="handleConfirm"
         >
           确定
@@ -30,6 +31,7 @@
 
 <script lang="ts" setup>
 import ModelTree from './createTemplate/ModelTree.vue'
+import { isEmpty } from 'lodash-es'
 
 const modelTreeRef = ref()
 
@@ -37,6 +39,11 @@ const dialog = ref({
   visible: false,
   loading: false,
   data: {}
+})
+
+const getTreeRightDataList = computed(() => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return modelTreeRef.value?.treeRight?.listData ?? []
 })
 
 const handleClose = () => {

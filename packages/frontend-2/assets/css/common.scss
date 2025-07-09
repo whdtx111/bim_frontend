@@ -184,7 +184,6 @@
         min-height : initial !important;
         background-color: #f5f7fa !important;
         color: #909399;
-        font-family: Inter;
         font-size: 14px;
         font-style: normal;
         font-weight: 500;
@@ -204,13 +203,14 @@
     }
     .vxe-body--row{
       &.row--current{
-        background-color: rgb(235.9, 245.3, 255)
+        .vxe-body--column {
+          background-color: rgb(235.9, 245.3, 255)
+        }
       }
       .vxe-body--column{
         .vxe-cell{
           border-bottom: 1px solid #ebeef5;
           color: #606266;
-          font-family: Inter;
           font-size: 14px;
           font-style: normal;
           font-weight: 500;
