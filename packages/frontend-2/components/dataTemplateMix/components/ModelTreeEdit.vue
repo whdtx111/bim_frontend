@@ -32,6 +32,14 @@
 <script lang="ts" setup>
 import ModelTree from './createTemplate/ModelTree.vue'
 import { isEmpty } from 'lodash-es'
+import { FetchService } from '~/lib/server/fetch/service'
+import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
+
+const fetchService = new FetchService()
+
+const dataTemplateMixStore = useDataTemplateMixStore()
+
+const { templateTree } = storeToRefs(dataTemplateMixStore)
 
 const modelTreeRef = ref()
 
@@ -54,13 +62,40 @@ const handleClose = () => {
 }
 
 const handleOpen = () => {
+  const { currentNode } = unref(templateTree)
   dialog.value = {
     ...unref(dialog),
     visible: true
   }
   nextTick(() => {
-    // modelTreeRef.value.handleGetModelTreeData()
+    modelTreeRef.value.handleGetBindPartTreeById(currentNode?.data.id)
   })
+}
+
+const handleConfirm = async () => {
+  try {
+    dialog.value = {
+      ...unref(dialog),
+      loading: true
+    }
+    const { currentNode } = unref(templateTree)
+    const { treeRight } = unref(modelTreeRef)
+    const url = `/sp/newTemplate/addElement.do`
+    const params = {
+      templateId: currentNode?.data.id,
+      element: treeRight.listData
+    }
+    const { success } = (await fetchService.post(url, params)) as any
+    if (success) {
+      ElMessage.success('操作成功')
+      handleClose()
+    }
+  } finally {
+    dialog.value = {
+      ...unref(dialog),
+      loading: false
+    }
+  }
 }
 
 defineExpose({

@@ -213,7 +213,7 @@ const handleDownload = async () => {
   try {
     loading.value = true
     const params = {}
-    await fetchService.download('/sp/rulesLibrary/downloadLoiTemplate.do', params)
+    await fetchService.download('/sp/newTemplate/downloadTemplate.do', params)
   } finally {
     loading.value = false
   }

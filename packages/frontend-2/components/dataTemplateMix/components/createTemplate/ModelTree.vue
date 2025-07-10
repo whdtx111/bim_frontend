@@ -176,6 +176,24 @@ const handleGetModelTreeData = async () => {
   }
 }
 
+const handleGetBindPartTreeById = async (templateId: string) => {
+  const params = {
+    templateId
+  }
+  const url = `/sp/newTemplate/getElementByTemplateId.do`
+  const { success, data } = (await fetchService.get(url, params)) as any
+  if (success) {
+    const { element } = data
+    treeRight.value = {
+      ...unref(treeRight),
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      data: listToTree(cloneDeep(element), { pid: 'parentId' }),
+      listData: element,
+      totalElementsLen: element.filter((item: any) => Number(item.level) === 1)?.length
+    }
+  }
+}
+
 const handleTreeSearch = (query: string, el) => {
   el?.filter(query)
 }
@@ -280,6 +298,7 @@ onMounted(() => {
 
 defineExpose({
   handleGetModelTreeData,
+  handleGetBindPartTreeById,
   treeRight
 })
 </script>

@@ -30,14 +30,24 @@
         模型查看
       </ElButton>
       <ElButton
+        v-if="userStore.hasPermission(['dataTemplate:1,2'])"
         type="primary"
         size="default"
         style="font-size: 14px"
         @click="handleEdit"
-        v-if="userStore.hasPermission(['dataTemplate:1,2'])"
       >
         <i class="iconfont icon-shujumoban pr-1"></i>
         数据模板
+      </ElButton>
+      <ElButton
+        v-if="userStore.hasPermission(['dataTemplate:1,2'])"
+        type="primary"
+        size="default"
+        style="font-size: 14px"
+        @click="handleToTemplateMix"
+      >
+        <i class="iconfont icon-shujumoban pr-1"></i>
+        数据模板(装配式)
       </ElButton>
     </div>
     <ClientOnly>
@@ -108,6 +118,9 @@ const updatedAt = computed(() =>
 const templateRoute = (projectId: string, resourceIdString: string) =>
   `/dataTemplate/${projectId}/models/${encodeURIComponent(resourceIdString)}`
 
+const templateMixRoute = (projectId: string, resourceIdString: string) =>
+  `/dataTemplateMix/${projectId}/models/${encodeURIComponent(resourceIdString)}`
+
 const handleModel = async () => {
   let isVip = false
   const projectId = project.value.id
@@ -138,6 +151,11 @@ const handleModel = async () => {
 
 const handleEdit = () => {
   const path = templateRoute(project.value.id, model.value.id)
+  router.push(path)
+}
+
+const handleToTemplateMix = () => {
+  const path = templateMixRoute(project.value.id, model.value.id)
   router.push(path)
 }
 </script>
