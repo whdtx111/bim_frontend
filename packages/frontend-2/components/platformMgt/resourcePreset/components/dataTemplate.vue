@@ -253,7 +253,9 @@
               <template #title>
                 <div class="title-content flex justify-between">
                   <div class="title">{{ getItemplateLabel(item) }}</div>
-                  <ElIcon @click.stop="deleteTemplate(item)"><Delete /></ElIcon>
+                  <ElIcon @click.stop="deleteTemplatesGroup(item.id)">
+                    <Delete />
+                  </ElIcon>
                 </div>
               </template>
               <ElFormItem label="指定项目" size="default">
@@ -263,6 +265,7 @@
                   style="width: 400px"
                   multiple
                   @change="addOrUpdateGroup(item)"
+                  filterable
                 >
                   <ElOption
                     v-for="item in projects"
@@ -273,7 +276,7 @@
                 </ElSelect>
               </ElFormItem>
               <ElDivider style="margin: 16px 0" />
-              <div class="tree-content">
+              <div class="tree-content" @contextmenu="onContextMenu($event, item.id)">
                 <ElTree
                   :data="item.templates"
                   default-expand-all
@@ -334,13 +337,20 @@
                       >
                         <use xlink:href="#icon-document-color-copy"></use>
                       </svg>
-                      <span class="pl-1">{{ scope.node.name }}</span>
+                      <span class="pl-1">{{ scope.data.name }}</span>
                     </div>
-                    <div class="extra">
-                      <el-icon @click.stop="(e) => handleExtraClick(scope, e)">
-                        <MoreFilled />
-                      </el-icon>
-                    </div>
+                    <DataTemplateMixComponentsContextMenu
+                      ref="contextMenuRef"
+                      trigger="click"
+                      :dropdown-items="
+                        handleGetDropdownItems(scope.data, scope.node, item)
+                      "
+                      @tree-action="handleTemplateAction"
+                    >
+                      <svg class="icon svg-icon more pr-2 text-2xl" aria-hidden="true">
+                        <use xlink:href="#icon-more"></use>
+                      </svg>
+                    </DataTemplateMixComponentsContextMenu>
                   </template>
                 </ElTree>
                 <el-dropdown placement="bottom" size="default">
@@ -349,6 +359,7 @@
                     type="primary"
                     size="default"
                     style="margin: 16px 0"
+                    :disabled="getFolderOptions(item.templates).length === 0"
                   >
                     新增模板
                   </el-button>
@@ -357,10 +368,20 @@
                       <el-dropdown-item disabled>
                         工程实体分解模板(WBS)
                       </el-dropdown-item>
-                      <el-dropdown-item @click="openTemplate('2')">
+                      <el-dropdown-item
+                        @click="
+                          openTemplate('2', getFolderOptions(item.templates), item.id)
+                        "
+                        :disabled="getFolderOptions(item.templates).length === 0"
+                      >
                         物料清单模板(BOM)
                       </el-dropdown-item>
-                      <el-dropdown-item @click="openTemplate('4')">
+                      <el-dropdown-item
+                        @click="
+                          openTemplate('4', getFolderOptions(item.templates), item.id)
+                        "
+                        :disabled="getFolderOptions(item.templates).length === 0"
+                      >
                         自定义模板
                       </el-dropdown-item>
                     </el-dropdown-menu>
@@ -409,9 +430,9 @@
     </div>
     <div v-if="action === 'delete'">
       {{
-        currentNode?.data?.type === '0'
-          ? `是否删除节点【${currentNode.data.name}】及其所有子节点`
-          : `是否删除节点【${currentNode.data.name}】`
+        currentNode?.type === '0'
+          ? `是否删除节点【${currentNode.name}】及其所有子节点`
+          : `是否删除节点【${currentNode.name}】`
       }}
     </div>
     <template #footer>
@@ -458,7 +479,7 @@
             placeholder="请选择模板位置"
           >
             <ElOption
-              v-for="item in folderOptions"
+              v-for="item in currentFolderOptions"
               :key="item.value"
               :label="item.label"
               :value="item.value"
@@ -587,7 +608,7 @@ type Action = 'add' | 'rename' | 'delete'
 type templateType = '0' | '2' | '3' | '4'
 interface TemplateNode {
   id?: string
-  label: string
+  name: string
   type: templateType
   children?: TemplateNode[]
 }
@@ -620,7 +641,7 @@ const actionTitle = {
 }
 const { activeUser } = useActiveUser()
 const fetchService = new FetchService()
-
+const activeGroupId = ref('')
 const checkNewName = (rule: any, value: any, callback: any) => {
   if (value.replace(/\s/g, '').length === 0) {
     callback(new Error('新名称不能为空'))
@@ -682,47 +703,63 @@ const bomUploadRef1 = ref<UploadInstance>()
 const bomUploadRef2 = ref<UploadInstance>()
 const generalTemplates = ref<TemplateNode[]>([])
 const downloadTemplate = () => {}
-
-const openTemplate = (type: templateType) => {
+const currentFolderOptions = ref<Array<{ label: string; value: string }>>([])
+const currentStreamListId = ref('')
+const openTemplate = (
+  type: templateType,
+  options?: Array<{ label: string; value: string }>,
+  streamListId?: string
+) => {
   resetTemplateDialog()
   templateVisible.value = true
   templateForm.value.type = type
+  if (options) {
+    currentFolderOptions.value = options
+  } else {
+    currentFolderOptions.value = folderOptions.value
+  }
+  if (streamListId) {
+    currentStreamListId.value = streamListId
+  } else {
+    currentStreamListId.value = ''
+  }
 }
 
-const handleGetDropdownItems = (data, node) => {
+const handleGetDropdownItems = (data, node, item?: any) => {
   if (data.type !== '0') {
     return [
-      { command: 'rename', label: '重命名', node },
-      { command: 'delete', label: '删除', node }
+      { command: 'rename', label: '重命名', node, scopeData: item },
+      { command: 'delete', label: '删除', node, scopeData: item }
     ]
   } else {
     return [
-      { command: 'bom', label: '添加物料清单模板(BOM)', node },
-      { command: 'custom', label: '添加自定义模板', node },
-      { command: 'rename', label: '重命名', node },
-      { command: 'delete', label: '删除', node }
+      { command: 'bom', label: '添加物料清单模板(BOM)', node, scopeData: item },
+      { command: 'custom', label: '添加自定义模板', node, scopeData: item },
+      { command: 'rename', label: '重命名', node, scopeData: item },
+      { command: 'delete', label: '删除', node, scopeData: item }
     ]
   }
 }
 
-const handleTemplateAction = ({ command, node }) => {
+const handleTemplateAction = ({ command, node, scopeData }) => {
+  debugger
   if (command === 'bom') {
-    openTemplate('2')
-    currentNode.value = node
+    openTemplate('2', getFolderOptions(scopeData.templates), scopeData.id)
+    currentNode.value = node.data
     templateForm.value.pid = node.data.id
   } else if (command === 'custom') {
-    openTemplate('4')
-    currentNode.value = node
+    openTemplate('4', getFolderOptions(scopeData.templates), scopeData.id)
+    currentNode.value = node.data
     templateForm.value.pid = node.data.id
   } else if (command === 'rename') {
     visible.value = true
     action.value = 'rename'
-    currentNode.value = node
+    currentNode.value = node.data
     ruleForm.value.name = node.data.name
   } else if (command === 'delete') {
     visible.value = true
     action.value = 'delete'
-    currentNode.value = node
+    currentNode.value = node.data
   }
 }
 
@@ -744,6 +781,15 @@ const folderOptions = computed(() => {
     }
   })
 })
+
+const getFolderOptions = (item: TemplateNode[] = []) => {
+  return item.map((node) => {
+    return {
+      label: node.name,
+      value: node.id
+    }
+  })
+}
 
 const bomOptions = computed(() => {
   const productionId = bomFile1List.value.length ? bomFile1List.value[0].id : ''
@@ -783,12 +829,12 @@ const loadProjects = async () => {
     // userId: activeUser.value.id,
     roles: 'stream:owner,stream:contributor'
   }
-  const { code, data } = (await fetchService.get('/bff/psql/userStream', params)) as any
+  const { code, data } = (await fetchService.get('/bff/psql/ai/projects')) as any
   if (code === 200) {
     projects.value = data?.map((item: any) => {
       return {
-        label: item.name,
-        id: item.id
+        label: item.streamName,
+        id: item.streamId
       }
     })
   }
@@ -818,10 +864,23 @@ const icons = [
 ]
 const getGeneralTemplates = async () => {
   const params = {
-    source: 'back'
+    source: 'back',
+    streamId: null,
+    streamListId: null
   }
   const res = await getTemplateList(params)
   generalTemplates.value = listToTree(res)
+}
+
+const getAllGroupTemplates = async () => {
+  const res = await getAllGroups()
+  appointProjectTemplate.value = res.map((item) => {
+    return {
+      streamIds: item.streamIds,
+      id: item.streamListId,
+      templates: listToTree(item.newTemplateList)
+    }
+  })
 }
 const action = ref<Action>('rename')
 let checkedNode: any = ref(null)
@@ -829,9 +888,10 @@ let checkedNode: any = ref(null)
 const ruleForm = ref({
   name: ''
 })
-const addGeneralRootNode = () => {
+const addGeneralRootNode = (groupId?: string) => {
   action.value = 'add'
   visible.value = true
+  activeGroupId.value = groupId ? groupId : ''
 }
 const newTemplate = async () => {
   const description = metaInfoRef.value.form
@@ -850,13 +910,18 @@ const newTemplate = async () => {
     description: templateForm.value.description,
     modifyUser: templateForm.value.creator,
     source: 'back',
-    detail: JSON.stringify(description)
+    detail: JSON.stringify(description),
+    streamListId: currentStreamListId.value
   }
 
   const res = await addTemplate(params)
   if (res.code === 200) {
     templateVisible.value = false
-    getGeneralTemplates()
+    if (currentStreamListId.value) {
+      getAllGroups()
+    } else {
+      getGeneralTemplates()
+    }
   }
 }
 const nextStep = () => {
@@ -875,19 +940,27 @@ const handleConfirm = {
       name: ruleForm.value.name,
       pid: '',
       type: '0',
-      modifyUser: activeUser.value.name
+      modifyUser: activeUser?.value.name
+    } as any
+    if (activeGroupId.value) {
+      params.streamListId = activeGroupId.value
     }
+
     const res = await addTemplate(params)
     if (res.code === 200) {
       ruleForm.value.name = ''
       visible.value = false
-      getGeneralTemplates()
+      if (activeGroupId.value) {
+        getAllGroupTemplates()
+      } else {
+        getGeneralTemplates()
+      }
     }
     visible.value = false
   },
   async rename() {
     const name = ruleForm.value.name
-    const id = currentNode.value.data.id
+    const id = currentNode.value.id
     const res = await updateTemplateById({ name, id })
     if (res) {
       visible.value = false
@@ -896,7 +969,7 @@ const handleConfirm = {
     visible.value = false
   },
   async delete() {
-    const id = currentNode.value.data.id
+    const id = currentNode.value.id
     const res = await deleteTemplateById(id)
     if (res) {
       visible.value = false
@@ -905,7 +978,7 @@ const handleConfirm = {
   }
 }
 
-const onContextMenu = (e: MouseEvent) => {
+const onContextMenu = (e: MouseEvent, groupId?: string) => {
   e.preventDefault()
   e.stopPropagation()
   ContextMenu.showContextMenu({
@@ -913,7 +986,7 @@ const onContextMenu = (e: MouseEvent) => {
       {
         label: '添加根节点',
         onClick: () => {
-          addGeneralRootNode()
+          addGeneralRootNode(groupId)
         }
       }
     ],
@@ -925,82 +998,6 @@ const onContextMenu = (e: MouseEvent) => {
   })
 }
 
-const handleExtraClick = (scope: any, ev: MouseEvent) => {
-  ev.preventDefault()
-  ev.stopPropagation()
-  const menus =
-    scope.data.type !== '0'
-      ? [
-          {
-            label: '重命名',
-            onClick: () => {
-              action.value = 'rename'
-              ruleForm.value.name = scope.node.label
-              visible.value = true
-            }
-          },
-          {
-            label: '删除',
-            onClick: () => {
-              action.value = 'delete'
-              visible.value = true
-            }
-          }
-        ]
-      : [
-          {
-            label: '添加子节点',
-            onClick: () => {
-              action.value = 'add'
-              visible.value = true
-            }
-          },
-          {
-            label: '添加模板',
-            children: [
-              {
-                label: 'BOM模板',
-                onClick: () => {
-                  openTemplate('2')
-                }
-              },
-              {
-                label: '自定义模板',
-                onClick: () => {
-                  openTemplate('4')
-                }
-              }
-            ]
-          },
-          {
-            label: '重命名',
-            onClick: () => {
-              action.value = 'rename'
-              ruleForm.value.name = scope.node.label
-              visible.value = true
-            }
-          },
-          {
-            label: '删除',
-            onClick: () => {
-              action.value = 'delete'
-              visible.value = true
-            }
-          },
-          {
-            label: '添加模板',
-            onClick: () => {
-              action.value = 'add'
-              visible.value = true
-            }
-          }
-        ]
-  ContextMenu.showContextMenu({
-    x: ev.x - 10,
-    y: ev.y + 20,
-    items: menus
-  })
-}
 const beforeUpload = (type) => {
   if (
     (type === '2' && bomFile1List.value.length > 0) ||
@@ -1085,13 +1082,19 @@ const createAppointTemplate = () => {
   })
 }
 
-const deleteTemplate = (item: AppointTemplate) => {
+const deleteTemplateGroup = async (item: AppointTemplate) => {
   ElMessageBox.confirm('确认删除该模板吗？', '提示', {
     confirmButtonText: '确认',
     cancelButtonText: '取消',
     type: 'warning'
   })
-    .then(({ value }) => {
+    .then(async ({ value }) => {
+      const res = await deleteTemplateById(item.id)
+      if (res) {
+        appointProjectTemplate.value = appointProjectTemplate.value.filter(
+          (p) => p.id !== item.id
+        )
+      }
       ElMessage({
         type: 'success',
         message: `已删除`
@@ -1137,6 +1140,7 @@ onMounted(() => {
   loadProjects()
   getBomFiles()
   getGeneralTemplates()
+  getAllGroupTemplates()
 })
 </script>
 

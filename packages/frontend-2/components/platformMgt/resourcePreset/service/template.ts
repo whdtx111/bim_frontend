@@ -14,7 +14,7 @@ interface Template {
   modifyUser: string
 }
 
-interface Resoponse<T> {
+interface Response<T> {
   code: Number
   data: T
   msg: string
@@ -57,7 +57,7 @@ const getBomUploadedFiles = async () => {
 }
 
 const deleteBomFileById = async (id: string) => {
-  const res = await fetchService.post<Resoponse<boolean>>(
+  const res = await fetchService.post<Response<boolean>>(
     `/sp/newTemplate/deleteBomFile.do?id=${id}`,
     {}
   )
@@ -65,7 +65,7 @@ const deleteBomFileById = async (id: string) => {
 }
 
 const getTemplateList = async (params: FilterParams) => {
-  const res = await fetchService.get<Resoponse<Template[]>>(
+  const res = await fetchService.get<Response<Template[]>>(
     '/sp/newTemplate/filterTemplateList.do',
     params
   )
@@ -73,7 +73,7 @@ const getTemplateList = async (params: FilterParams) => {
 }
 
 const deleteTemplateById = async (id: string) => {
-  const res = await fetchService.post<Resoponse<boolean>>(
+  const res = await fetchService.post<Response<boolean>>(
     `/sp/newTemplate/deleteTemplate.do?id=${id}`,
     {}
   )
@@ -81,7 +81,7 @@ const deleteTemplateById = async (id: string) => {
 }
 
 const updateTemplateById = async (param: Template) => {
-  const res = await fetchService.post<Resoponse<boolean>>(
+  const res = await fetchService.post<Response<boolean>>(
     `/sp/newTemplate/updateTemplate.do`,
     {
       ...param
@@ -96,14 +96,14 @@ interface TemplateGroup {
 }
 
 const getAllGroups = async () => {
-  const res = await fetchService.get<Resoponse<TemplateGroup[]>>(
-    `/sp/newTemplate/getStreamList.do`
+  const res = await fetchService.get<Response<TemplateGroup[]>>(
+    `/sp/newTemplate/getTemplateWithStreamByStreamId.do`
   )
   return res.data
 }
 
 const addTemplateGroup = async (ids: string[]) => {
-  const res = await fetchService.post<Resoponse<string>>(
+  const res = await fetchService.post<Response<string>>(
     `/sp/newTemplate/addStream.do`,
     {
       streamIds: ids
@@ -113,7 +113,7 @@ const addTemplateGroup = async (ids: string[]) => {
 }
 
 const updateTemplateGroup = async (param: TemplateGroup) => {
-  const res = await fetchService.post<Resoponse<boolean>>(
+  const res = await fetchService.post<Response<boolean>>(
     `/sp/newTemplate/updateStream.do`,
     {
       ...param
@@ -123,7 +123,7 @@ const updateTemplateGroup = async (param: TemplateGroup) => {
 }
 
 const deleteTemplateGroup = async (id: string) => {
-  const res = await fetchService.post<Resoponse<boolean>>(
+  const res = await fetchService.post<Response<boolean>>(
     `/sp/newTemplate/deleteStream.do?id=${id}`,
     {}
   )
