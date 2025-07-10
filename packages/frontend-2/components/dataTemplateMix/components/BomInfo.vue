@@ -37,7 +37,9 @@ const table = ref({
   }),
   editConfig: {
     trigger: 'click',
-    mode: 'cell'
+    mode: 'cell',
+    showStatus: true,
+    showIcon: false
     /*beforeEditMethod ({ columnIndex }) {
       if (columnIndex === 1) {
         return false
