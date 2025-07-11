@@ -79,7 +79,7 @@ const dialog = ref({
 })
 
 const dialogTitle = computed(() => {
-  const titleTypeMap = {
+  const titleTypeMap: any = {
     wbs: '',
     bom: '新建物料清单模板',
     custom: '新建自定义模板'
@@ -89,7 +89,7 @@ const dialogTitle = computed(() => {
 })
 
 const dialogWidth = computed(() => {
-  const stepActiveMap = {
+  const stepActiveMap: any = {
     0: 680,
     1: 1200,
     2: 1200
@@ -118,9 +118,7 @@ const handleOpen = (node: any) => {
     activeStep: 0
   }
   nextTick(() => {
-    if (node?.data?.id) {
-      templateInfoRef.value.handleSetFieldDefault({ pid: node.data?.id })
-    }
+    templateInfoRef.value.handleSetFieldDefault({ pid: node.data?.id || '' })
   })
 }
 
