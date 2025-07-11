@@ -119,7 +119,7 @@ const handleOpen = (node: any) => {
   }
   nextTick(() => {
     if (node?.data?.id) {
-      templateInfoRef.value.handleSetPid(node.data?.id)
+      templateInfoRef.value.handleSetFieldDefault({ pid: node.data?.id })
     }
   })
 }

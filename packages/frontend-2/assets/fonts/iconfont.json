@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "44883215",
+      "name": "几何校验",
+      "font_class": "jihexiaoyan",
+      "unicode": "e6e6",
+      "unicode_decimal": 59110
+    },
+    {
+      "icon_id": "44883214",
+      "name": "数据表",
+      "font_class": "shujubiao",
+      "unicode": "e6e7",
+      "unicode_decimal": 59111
+    },
+    {
       "icon_id": "44498657",
       "name": "楼梯",
       "font_class": "louti",

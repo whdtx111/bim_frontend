@@ -112,7 +112,7 @@ const formRef = ref()
 const form = ref({
   name: '',
   pid: '',
-  type: props?.templateType === 'custom' ? '4' : '2',
+  type: '',
   fileId: '',
   auth: 'public',
   description: '',
@@ -197,10 +197,11 @@ const select = computed(() => {
   }
 })
 
-const handleSetPid = (pid) => {
+const handleSetFieldDefault = ({ pid = '' } = {}) => {
   form.value = {
     ...unref(form),
-    pid
+    pid,
+    type: props?.templateType === 'custom' ? '4' : '2'
   }
 }
 
@@ -221,7 +222,7 @@ const handleDownload = async () => {
 
 defineExpose({
   form,
-  handleSetPid,
+  handleSetFieldDefault,
   handleValid
 })
 </script>
