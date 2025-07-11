@@ -72,6 +72,13 @@ const getTemplateList = async (params: FilterParams) => {
   return res.data
 }
 
+const getDefultTemplates = async () => {
+  const res = await fetchService.get<Response<Template[]>>(
+    '/sp/newTemplate/getTemplateListDefault.do'
+  )
+  return res.data
+}
+
 const deleteTemplateById = async (id: string) => {
   const res = await fetchService.post<Response<boolean>>(
     `/sp/newTemplate/deleteTemplate.do?id=${id}`,
@@ -140,6 +147,7 @@ export {
   getAllGroups,
   addTemplateGroup,
   updateTemplateGroup,
-  deleteTemplateGroup
+  deleteTemplateGroup,
+  getDefultTemplates
 }
 export type { Template, BomFile }

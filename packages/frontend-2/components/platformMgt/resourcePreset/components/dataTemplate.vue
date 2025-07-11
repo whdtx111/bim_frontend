@@ -285,72 +285,80 @@
                   :expand-on-click-node="false"
                 >
                   <template #default="scope">
-                    <div :class="['text-black']">
-                      <svg
-                        v-if="
-                          scope.data.type === '0' &&
-                          scope.node.level === 1 &&
-                          !scope.node.expanded
-                        "
-                        class="icon inline-block text-base"
-                        aria-hidden="true"
-                      >
-                        <use :xlink:href="icons[0]"></use>
-                      </svg>
-                      <svg
-                        v-if="
-                          scope.data.type === '0' &&
-                          scope.node.level === 1 &&
-                          scope.node.expanded
-                        "
-                        class="icon inline-block text-base"
-                        aria-hidden="true"
-                      >
-                        <use :xlink:href="icons[1]"></use>
-                      </svg>
-                      <svg
-                        v-if="
-                          scope.data.type === '0' &&
-                          scope.node.level >= 2 &&
-                          scope.node.expanded
-                        "
-                        class="icon inline-block text-base"
-                        aria-hidden="true"
-                      >
-                        <use :xlink:href="icons[2]"></use>
-                      </svg>
-                      <svg
-                        v-if="
-                          scope.data.type === '0' &&
-                          scope.node.level >= 2 &&
-                          !scope.node.expanded
-                        "
-                        class="icon inline-block text-base"
-                        aria-hidden="true"
-                      >
-                        <use :xlink:href="icons[3]"></use>
-                      </svg>
-                      <svg
-                        v-if="scope.data.type !== '0'"
-                        class="icon inline-block text-base"
-                        aria-hidden="true"
-                      >
-                        <use xlink:href="#icon-document-color-copy"></use>
-                      </svg>
-                      <span class="pl-1">{{ scope.data.name }}</span>
-                    </div>
-                    <DataTemplateMixComponentsContextMenu
-                      ref="contextMenuRef"
-                      trigger="click"
-                      :dropdown-items="
-                        handleGetDropdownItems(scope.data, scope.node, item)
-                      "
-                      @tree-action="handleTemplateAction"
+                    <div
+                      style="width: 100%; display: flex; justify-content: space-between"
                     >
-                      <svg class="icon svg-icon more pr-2 text-2xl" aria-hidden="true">
-                        <use xlink:href="#icon-more"></use>
-                      </svg>
-                    </DataTemplateMixComponentsContextMenu>
+                      <div :class="['text-black']">
+                        <svg
+                          v-if="
+                            scope.data.type === '0' &&
+                            scope.node.level === 1 &&
+                            !scope.node.expanded
+                          "
+                          class="icon inline-block text-base"
+                          aria-hidden="true"
+                        >
+                          <use :xlink:href="icons[0]"></use>
+                        </svg>
+                        <svg
+                          v-if="
+                            scope.data.type === '0' &&
+                            scope.node.level === 1 &&
+                            scope.node.expanded
+                          "
+                          class="icon inline-block text-base"
+                          aria-hidden="true"
+                        >
+                          <use :xlink:href="icons[1]"></use>
+                        </svg>
+                        <svg
+                          v-if="
+                            scope.data.type === '0' &&
+                            scope.node.level >= 2 &&
+                            scope.node.expanded
+                          "
+                          class="icon inline-block text-base"
+                          aria-hidden="true"
+                        >
+                          <use :xlink:href="icons[2]"></use>
+                        </svg>
+                        <svg
+                          v-if="
+                            scope.data.type === '0' &&
+                            scope.node.level >= 2 &&
+                            !scope.node.expanded
+                          "
+                          class="icon inline-block text-base"
+                          aria-hidden="true"
+                        >
+                          <use :xlink:href="icons[3]"></use>
+                        </svg>
+                        <svg
+                          v-if="scope.data.type !== '0'"
+                          class="icon inline-block text-base"
+                          aria-hidden="true"
+                        >
+                          <use xlink:href="#icon-document-color-copy"></use>
+                        </svg>
+                        <span class="pl-1">{{ scope.data.name }}</span>
+                      </div>
+
+                      <DataTemplateMixComponentsContextMenu
+                        ref="contextMenuRef"
+                        trigger="click"
+                        :dropdown-items="
+                          handleGetDropdownItems(scope.data, scope.node, item)
+                        "
+                        @tree-action="handleTemplateAction"
+                      >
+                        <svg
+                          class="icon svg-icon more pr-2 text-2xl"
+                          aria-hidden="true"
+                        >
+                          <use xlink:href="#icon-more"></use>
+                        </svg>
+                      </DataTemplateMixComponentsContextMenu>
+                    </div>
                   </template>
                 </ElTree>
                 <el-dropdown placement="bottom" size="default">
@@ -590,6 +598,7 @@ import {
   getBomUploadedFiles,
   deleteBomFileById,
   getTemplateList,
+  getDefultTemplates,
   deleteTemplateById,
   updateTemplateById,
   getAllGroups,
@@ -702,18 +711,20 @@ const customFileList = ref<BomFile[]>([])
 const bomUploadRef1 = ref<UploadInstance>()
 const bomUploadRef2 = ref<UploadInstance>()
 const generalTemplates = ref<TemplateNode[]>([])
-const downloadTemplate = () => {}
+const downloadTemplate = () => {
+  downloadBlobWithUrl('/wbe/sp/newTemplate/downloadTemplate.do')
+}
 const currentFolderOptions = ref<Array<{ label: string; value: string }>>([])
-const currentStreamListId = ref('')
+const currentStreamListId = ref<Null | string>(null)
 const openTemplate = (
   type: templateType,
-  options?: Array<{ label: string; value: string }>,
+  options?: Array<{ label: string; value: string }> = [],
   streamListId?: string
 ) => {
   resetTemplateDialog()
   templateVisible.value = true
   templateForm.value.type = type
-  if (options) {
+  if (options.length) {
     currentFolderOptions.value = options
   } else {
     currentFolderOptions.value = folderOptions.value
@@ -721,7 +732,7 @@ const openTemplate = (
   if (streamListId) {
     currentStreamListId.value = streamListId
   } else {
-    currentStreamListId.value = ''
+    currentStreamListId.value = null
   }
 }
 
@@ -741,8 +752,7 @@ const handleGetDropdownItems = (data, node, item?: any) => {
   }
 }
 
-const handleTemplateAction = ({ command, node, scopeData }) => {
-  debugger
+const handleTemplateAction = ({ command, node, scopeData = {} }) => {
   if (command === 'bom') {
     openTemplate('2', getFolderOptions(scopeData.templates), scopeData.id)
     currentNode.value = node.data
@@ -824,11 +834,6 @@ const activeNames = ref([])
 const generalTreeRef = ref()
 const projects = ref<Array<Project>>([])
 const loadProjects = async () => {
-  const params = {
-    userId: '5fd40e2df5',
-    // userId: activeUser.value.id,
-    roles: 'stream:owner,stream:contributor'
-  }
   const { code, data } = (await fetchService.get('/bff/psql/ai/projects')) as any
   if (code === 200) {
     projects.value = data?.map((item: any) => {
@@ -863,12 +868,12 @@ const icons = [
   '#icon-biaoqian101'
 ]
 const getGeneralTemplates = async () => {
-  const params = {
-    source: 'back',
-    streamId: null,
-    streamListId: null
-  }
-  const res = await getTemplateList(params)
+  // const params = {
+  //   source: 'back',
+  //   streamId: null,
+  //   streamListId: null
+  // }
+  const res = await getDefultTemplates()
   generalTemplates.value = listToTree(res)
 }
 
@@ -918,7 +923,7 @@ const newTemplate = async () => {
   if (res.code === 200) {
     templateVisible.value = false
     if (currentStreamListId.value) {
-      getAllGroups()
+      getAllGroupTemplates()
     } else {
       getGeneralTemplates()
     }
@@ -1018,7 +1023,6 @@ const handleBomFilesChange = async (file: any, type) => {
     '/sp/newTemplate/uploadTemplateFile.do',
     formData
   )) as any
-  debugger
 
   if (res.success) {
     ElMessage({
@@ -1082,17 +1086,17 @@ const createAppointTemplate = () => {
   })
 }
 
-const deleteTemplateGroup = async (item: AppointTemplate) => {
-  ElMessageBox.confirm('确认删除该模板吗？', '提示', {
+const deleteTemplatesGroup = async (item: string) => {
+  ElMessageBox.confirm('确认删除该分组及所属模板吗？', '提示', {
     confirmButtonText: '确认',
     cancelButtonText: '取消',
     type: 'warning'
   })
     .then(async ({ value }) => {
-      const res = await deleteTemplateById(item.id)
+      const res = await deleteTemplateById(item)
       if (res) {
         appointProjectTemplate.value = appointProjectTemplate.value.filter(
-          (p) => p.id !== item.id
+          (p) => p.id !== item
         )
       }
       ElMessage({

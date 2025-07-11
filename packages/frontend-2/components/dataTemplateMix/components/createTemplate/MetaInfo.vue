@@ -113,9 +113,7 @@ const setRef = (el: any) => {
 
 const handleSetMetaForm = () => {
   const {
-    currentNode: {
-      data: { detail = '' }
-    }
+    currentNode: { data: { detail = '' } = {} }
   } = templateTree.value
   if (detail) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
