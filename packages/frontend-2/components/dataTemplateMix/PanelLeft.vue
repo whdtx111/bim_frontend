@@ -282,6 +282,9 @@ const handleDeleteNode = (node: any) => {
     )) as any
     if (success) {
       ElMessage.success('操作成功')
+      if (currentTreeNodeData.value.id === node.data.id) {
+        templateTree.value.currentNode = {}
+      }
       await dataTemplateMixStore.getTemplateTree()
     } else {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument

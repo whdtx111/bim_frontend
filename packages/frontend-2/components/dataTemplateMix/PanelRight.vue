@@ -3,7 +3,9 @@
     <section class="header">
       <div class="header-left">
         <div class="template-info">
-          <i class="iconfont icon-document-color-copy"></i>
+          <svg class="icon svg-icon pr-2" aria-hidden="true">
+            <use xlink:href="#icon-shujubiao"></use>
+          </svg>
           <span class="name">{{ currentTreeNodeData.name }}</span>
           <ElTag color="primary">{{ currentTreeNodeData.version }}</ElTag>
         </div>
@@ -74,10 +76,12 @@ import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 import { Clock } from '@element-plus/icons-vue'
 import { useClipboard } from '@vueuse/core'
 
-const { templateTree } = useDataTemplateMixStore()
+const dataTemplateMixStore = useDataTemplateMixStore()
+
+const { templateTree } = storeToRefs(dataTemplateMixStore)
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-const currentTreeNodeData = computed(() => templateTree.currentNode.data ?? {})
+const currentTreeNodeData = computed(() => templateTree.value.currentNode.data ?? {})
 
 const syncDataToRevitRef = ref()
 const importDataToRevitRef = ref()
@@ -89,9 +93,11 @@ const tabs: any = ref({
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
 watch(
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   () => currentTreeNodeData.value,
   (data) => {
-    if (templateTree.typeMap[data.type] === '1') {
+    const { typeMap } = unref(templateTree)
+    if (typeMap[data.type] === '1') {
       //wbs类型
       tabs.value = {
         active: 'template',
@@ -101,7 +107,7 @@ watch(
         ]
       }
     }
-    if (templateTree.typeMap[data.type] === '2') {
+    if (typeMap[data.type] === '2') {
       //bom类型 => 生产制造bom
       tabs.value = {
         active: 'template',
@@ -111,14 +117,14 @@ watch(
         ]
       }
     }
-    if (templateTree.typeMap[data.type] === '3') {
+    if (typeMap[data.type] === '3') {
       //bom类型 => 现场安装bom
       tabs.value = {
         active: '',
         list: []
       }
     }
-    if (templateTree.typeMap[data.type] === '4') {
+    if (typeMap[data.type] === '4') {
       //自定义模板
       tabs.value = {
         active: 'template',
@@ -126,7 +132,7 @@ watch(
       }
     }
   },
-  { immediate: true }
+  { immediate: true, deep: true }
 )
 
 const getTreeTitle = computed(() => {
@@ -177,9 +183,8 @@ const handleCopyUrl = () => {
         display: flex;
         align-items: center;
         gap: 8px;
-        .iconfont {
-          color: #3ac084;
-          font-size: 28px;
+        .svg-icon {
+          font-size: 34px;
         }
         .name {
           font-size: 20px;
