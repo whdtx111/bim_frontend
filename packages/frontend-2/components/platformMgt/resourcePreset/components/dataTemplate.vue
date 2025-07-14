@@ -456,15 +456,29 @@
     v-model="templateVisible"
     title="新增模板"
     class="data-template-dialog-content"
-    style="width: 1000px"
+    style="width: 800px"
   >
     <div class="new-material-template">
-      <div class="step-box">
-        <ElSteps :active="templateStep" size="default" align-center>
+      <!-- <div class="step-box step">
+        <ElSteps
+          :active="templateStep"
+          size="default"
+          align-center
+          class="page-dialog-template-step"
+        >
           <el-step title="模板信息" />
           <el-step title="定义元数据" />
         </ElSteps>
-      </div>
+      </div> -->
+      <section class="step flex justify-center mb-7">
+        <DataTemplateMixComponentsCreateTemplateSteps
+          :active="templateStep"
+          :stepList="[
+            { title: '模板信息', name: 1 },
+            { title: '定义元数据', name: 2 }
+          ]"
+        />
+      </section>
       <ElForm
         :model="templateForm"
         size="default"
@@ -558,6 +572,9 @@
     <template #footer>
       <div class="dialog-footer">
         <ElButton size="default" @click="templateVisible = false">取消</ElButton>
+        <ElButton size="default" @click="preStep" v-if="templateStep === 2">
+          上一步
+        </ElButton>
         <ElButton
           size="default"
           type="primary"
@@ -566,14 +583,7 @@
         >
           确定
         </ElButton>
-        <ElButton
-          size="default"
-          type="primary"
-          @click="preStep"
-          v-if="templateStep === 2"
-        >
-          上一步
-        </ElButton>
+
         <ElButton
           size="default"
           type="primary"
