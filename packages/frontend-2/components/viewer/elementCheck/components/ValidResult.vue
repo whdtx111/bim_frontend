@@ -13,7 +13,7 @@
       </ElEmpty>
     </template>
     <template v-else>
-      <template v-if="currentNode.isLeaf">
+      <template v-if="currentNode.isLeaf || validType === 'lod'">
         <template v-if="isEmpty(validateResult.result)">
           <ElEmpty>
             <template #description>
@@ -51,9 +51,119 @@
               </span>
             </div>
           </div>
+
           <ElScrollbar @scroll="handleScroll">
-            <div class="px-4 max-h-[250px]">
-              <div v-for="(value, key) in validateResult.result" :key="key">
+            <div class="px-4 max-h-[250px] tree">
+              <ElTreeV2
+                :data="lodValidateResult.data"
+                :props="lodValidateResult.props"
+                :item-size="60"
+              >
+                <template #default="{ data }">
+                  <ElPopover
+                    :ref="(el) => setPopoverRef(el, data.label)"
+                    placement="right"
+                    width="400"
+                    title="结果查看"
+                    popper-class="popper-result-table"
+                    trigger="click"
+                  >
+                    <template #reference>
+                      <div
+                        class="result-item"
+                        @click="
+                          handleItemClick(validateResult.result[data.label], data.label)
+                        "
+                      >
+                        <div class="result-item-left">
+                          <span class="title">{{ data.label }}</span>
+                          <span class="title-sub">
+                            {{
+                              `${handleGetFailNum(
+                                validateResult.result[data.label]
+                              )}条属性不符合校验规则`
+                            }}
+                          </span>
+                        </div>
+                        <div class="result-item-right">
+                          <ElIcon><ArrowRightBold /></ElIcon>
+                        </div>
+                      </div>
+                    </template>
+
+                    <div class="table">
+                      <ElTable
+                        :data="validateResult.result[data.label]"
+                        :max-height="500"
+                        show-overflow-tooltip
+                      >
+                        <ElTableColumn prop="result" label="结果" width="60">
+                          <template #default="{ row }">
+                            <span v-if="row.result?.toString() === '0'" class="flex">
+                              <ElIcon color="#F53F3F"><CloseBold /></ElIcon>
+                            </span>
+                            <span v-else class="flex">
+                              <ElIcon color="#00B42A"><Select /></ElIcon>
+                            </span>
+                          </template>
+                        </ElTableColumn>
+                        <ElTableColumn prop="propertyName" label="属性名称">
+                          <template #default="{ row }">
+                            <div class="flex items-center gap-2">
+                              <i
+                                v-if="validType === 'loi'"
+                                class="iconfont icon-shuxing"
+                              ></i>
+                              <i
+                                v-if="validType === 'lod'"
+                                class="iconfont icon-jihexiaoyan"
+                              ></i>
+                              <span>{{ row.propertyName }}</span>
+                            </div>
+                          </template>
+                        </ElTableColumn>
+                        <ElTableColumn
+                          prop="validRelation"
+                          label="校验关系"
+                          width="180"
+                        >
+                          <template #default="{ row }">
+                            <span
+                              v-if="row.isSamePropertyName"
+                              class="flex items-center"
+                            >
+                              <span>
+                                {{ handleGetDicLabelByValue(validateRule, row) }}
+                              </span>
+                              <span>
+                                <ElTooltip
+                                  content="存在多条相同属性,无法校验"
+                                  placement="top"
+                                >
+                                  <ElButton type="warning" link class="!px-0 !flex">
+                                    <ElIcon class="!text-base">
+                                      <WarnTriangleFilled />
+                                    </ElIcon>
+                                  </ElButton>
+                                </ElTooltip>
+                              </span>
+                            </span>
+                            <span v-else>
+                              {{
+                                handleGetBindLabel(
+                                  handleGetDicLabelByValue(validateRule, row),
+                                  row
+                                )
+                              }}
+                            </span>
+                          </template>
+                        </ElTableColumn>
+                      </ElTable>
+                    </div>
+                  </ElPopover>
+                </template>
+              </ElTreeV2>
+              <!--              <div v-for="(value, key) in validateResult.result" :key="key">
                 <ElPopover
                   :ref="(el) => setPopoverRef(el, key)"
                   placement="right"
@@ -128,7 +238,7 @@
                     </ElTable>
                   </div>
                 </ElPopover>
-              </div>
+              </div>-->
             </div>
           </ElScrollbar>
         </template>
@@ -155,6 +265,7 @@ import {
 } from '~/lib/viewer/composables/setup'
 import { MathUtils } from 'three'
 import { emit } from '~/lib/common/helpers/emitter'
+import { validateType } from 'vue-types'
 
 const { setSelectionFromObjectIds } = useSelectionUtilities()
 
@@ -225,30 +336,54 @@ const currentObjIds = computed(() => {
   ]
 })
 
-const validateResult = computed(() => {
-  const { currentNode, validType } = props
-  if (!currentNode.isLeaf || isEmpty(currentNode)) {
-    return {}
-  }
-  debugger
-  const reduceChildren: any = props.data[validType].reduce((acc: any, cur: any) => {
-    acc = acc.concat(cur.children)
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return acc
-  }, [])
-
-  const findElementChildren = reduceChildren.find(
-    (item: any) => item.id === currentNode.data.id
-  )
-
-  if (!findElementChildren) {
+const lodValidateResult = computed(() => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  const data = Object.keys(validateResult.value.result).map((key: string) => {
     return {
-      result: []
+      label: key,
+      id: key
+    }
+  })
+  return {
+    data,
+    props: {
+      id: 'id',
+      label: 'label'
     }
   }
+})
 
-  const allElementMap: any =
-    groupBy(findElementChildren.children ?? [], (item: any) => item.elementName) || {}
+const validateResult = computed(() => {
+  const { currentNode, validType } = props
+  let matchList: any = []
+  if (validType === 'loi' && (!currentNode.isLeaf || isEmpty(currentNode))) {
+    return {}
+  }
+
+  if (validType === 'loi') {
+    const reduceChildren: any = props.data[validType].reduce((acc: any, cur: any) => {
+      acc = acc.concat(cur.children)
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return acc
+    }, [])
+
+    const findElementChildren = reduceChildren.find(
+      (item: any) => item.id === currentNode.data.id
+    )
+
+    if (!findElementChildren) {
+      return {
+        result: []
+      }
+    }
+    matchList = findElementChildren.children ?? []
+  }
+  if (validType === 'lod') {
+    matchList = props.data[validType]
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  const allElementMap: any = groupBy(matchList, (item: any) => item.elementName) || {}
 
   const notPassElementMap: any = {}
   let elementNum = 0
@@ -321,27 +456,32 @@ const handleScroll = ({ scrollLeft, scrollTop }) => {
 }
 
 const handleItemClick = (values: any, key: string) => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  const [partObjId] = [...new Set(values.map((item: any) => item.ObjId))] as any
-  const partId = props.partTreeData.find((item: any) => item.objId === partObjId)?.id
-  const childObjectIds = props.partTreeData
-    .filter((item: any) => item.parentId === partId)
-    .map((item: any) => item.objId)
-    .filter(Boolean)
-  const objectIds = [partObjId, ...childObjectIds]
-  /*instance.selection.resetColor()
-  instance.selection.clearChangedColorObj()*/
-
-  emit.emit('trackAndResetFilters')
-
-  nextTick(() => {
-    setDefaultMaterial()
-    instance.selection.setUserObjectColors([{ objectIds, color: '#F53F3F', alpha: 1 }])
+  const { validType } = unref(props)
+  if (validType === 'loi') {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    setSelectionFromObjectIds(objectIds)
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    instance.zoom(objectIds)
-  })
+    const [partObjId] = [...new Set(values.map((item: any) => item.ObjId))] as any
+    const partId = props.partTreeData.find((item: any) => item.objId === partObjId)?.id
+    const childObjectIds = props.partTreeData
+      .filter((item: any) => item.parentId === partId)
+      .map((item: any) => item.objId)
+      .filter(Boolean)
+    const objectIds = [partObjId, ...childObjectIds]
+    /*instance.selection.resetColor()
+    instance.selection.clearChangedColorObj()*/
+
+    emit.emit('trackAndResetFilters')
+
+    nextTick(() => {
+      setDefaultMaterial()
+      instance.selection.setUserObjectColors([
+        { objectIds, color: '#F53F3F', alpha: 1 }
+      ])
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      setSelectionFromObjectIds(objectIds)
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      instance.zoom(objectIds)
+    })
+  }
   popoverCurrentKey.value = key
 }
 
@@ -351,8 +491,10 @@ const handleGetBindLabel = (dictLabel: string, row: any) => {
     if (row.validRelation === 'IsDefined') {
       return dictLabel
     } else if (row.validRelation === 'Between') {
+      // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
       return dictLabel + row.value1 + '-' + row.value2
     } else {
+      // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
       return dictLabel + row.value1
     }
   } else {
@@ -370,6 +512,7 @@ const handleGetDicLabelByValue = (data: any, row: any) => {
 }
 
 const handleGetFailNum = (list: any) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return list.filter((item: any) => item.result?.toString() === '0')?.length
 }
 </script>
@@ -389,6 +532,13 @@ const handleGetFailNum = (list: any) => {
 </style>
 <style scoped lang="scss">
 .result {
+  :deep .tree {
+    .el-tree-node__content {
+      > i {
+        display: none;
+      }
+    }
+  }
   &-valid-summary {
     padding: 12px 16px;
     &-container {
@@ -411,6 +561,7 @@ const handleGetFailNum = (list: any) => {
     border-bottom: 1px solid rgba(235, 238, 245, 1);
     height: 60px;
     padding: 0 16px;
+    width: 100%;
     &:hover {
       background-color: rgba(241, 247, 255, 1);
     }

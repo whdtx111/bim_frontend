@@ -238,14 +238,15 @@
       padding-bottom: var(--el-dialog-padding-primary);
       .el-dialog__title {
         //styleName: regular/large;
-        font-size: 18px;
-        font-weight: 400;
+        font-size: 20px;
+        font-weight: 600;
         line-height: 26px;
         color: rgba(48, 49, 51, 1);
       }
       .el-dialog__headerbtn {
         height: 58px;
-        font-size: 18px;
+        font-size: 20px;
+        padding-right: 4px;
       }
     }
   }
@@ -272,14 +273,15 @@
     .el-message-box__title {
       //styleName: regular/large;
       font-family: Inter;
-      font-size: 18px;
-      font-weight: 400;
+      font-size: 20px;
+      font-weight: 600;
       line-height: 26px;
       color: rgba(48, 49, 51, 1);
     }
     .el-message-box__headerbtn {
       height: 58px;
-      font-size: 18px;
+      font-size: 20px;
+      padding-right: 4px;
     }
   }
   .el-message-box__content {

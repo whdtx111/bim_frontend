@@ -38,6 +38,9 @@
               </template>
             </VxeColumn>
           </template>
+          <template #empty>
+            <EmptyBom />
+          </template>
         </VxeTable>
       </template>
     </ElAutoResizer>
@@ -46,6 +49,7 @@
 
 <script lang="ts" setup>
 import { isEmpty } from 'lodash-es'
+import EmptyBom from '../EmptyBom.vue'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
 defineProps({

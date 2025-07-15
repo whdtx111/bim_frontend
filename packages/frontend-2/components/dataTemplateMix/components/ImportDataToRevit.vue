@@ -10,11 +10,11 @@
   >
     <section class="import-explain">
       <div class="label">
-        <span>1.导入说明</span>
+        <span>导入说明</span>
       </div>
       <div class="content mt-2">
         <span>
-          请先完成数据模板表的创建，导入Excel文件或Revit属性明细表，
+          导入Excel文件或通过API接口获取数据，
           <span class="note">
             需要有数据模板表里的element id或EBS/WBS编码或构件编码对应的属性数据
           </span>
@@ -22,19 +22,22 @@
         </span>
       </div>
     </section>
-    <section class="import-detail">
-      <div class="label">
-        <span>2.上传Excel或Revit属性明细表</span>
-      </div>
-      <div class="content">
+    <section class="import-select">
+      <ElSegmented
+        v-model="segment.active"
+        :options="segment.options"
+        :props="segment.props"
+        size="default"
+      />
+      <template v-if="segment.active === 'excel'">
         <ElUpload
-          class="mt-3"
           ref="uploadRef"
+          v-model:file-list="upload.uploadFileList"
+          v-loading="dialog.loading"
+          class="mt-3"
           drag
           :limit="1"
           accept=".xls,.xlsx,"
-          v-loading="dialog.loading"
-          v-model:file-list="upload.uploadFileList"
           :auto-upload="false"
           :http-request="handleFileHttpRequest"
         >
@@ -48,7 +51,26 @@
           </div>
           <span class="tips">支持XLS、XLSX格式，仅可上传 1 个文件</span>
         </ElUpload>
-      </div>
+      </template>
+      <template v-else>
+        <div class="select">
+          <div class="label">选择推送数据</div>
+          <ElSelect
+            v-model="form.model"
+            placeholder="选择推送数据"
+            clearable
+            size="default"
+            class="!w-[50%]"
+          >
+            <ElOption
+              v-for="item in select.model"
+              :key="item.key"
+              :label="item.label"
+              :value="item.label"
+            />
+          </ElSelect>
+        </div>
+      </template>
     </section>
 
     <template #footer>
@@ -58,8 +80,8 @@
           size="default"
           type="primary"
           :disabled="upload.uploadFileList?.length !== 1"
-          @click="handleConfirm"
           :loading="dialog.loading"
+          @click="handleConfirm"
         >
           导入
         </ElButton>
@@ -80,6 +102,32 @@ const { activeUser } = useActiveUser()
 const dialog = ref({
   visible: false,
   loading: false
+})
+
+const segment = ref({
+  active: 'excel',
+  options: [
+    {
+      value: 'excel',
+      label: '通过Excel导入'
+    },
+    {
+      value: 'api',
+      label: '通过接口导入'
+    }
+  ],
+  props: {
+    label: 'label',
+    value: 'value'
+  }
+})
+
+const form = ref({
+  model: ''
+})
+
+const select = ref({
+  model: []
 })
 
 const uploadRef = ref()
@@ -174,16 +222,34 @@ defineExpose({
     }
   }
 
-  .import-detail {
-    .label {
-      font-size: 16px;
-      font-weight: 600;
-      line-height: 22px;
+  .import-select {
+    .el-segmented {
+      background-color: #eaecf0;
+      --el-segmented-item-selected-color: var(--el-color-primary);
+      --el-segmented-item-selected-bg-color: #fff;
+
+      &__item {
+        &.is-selected {
+          .el-segmented__item-label {
+            color: var(--el-color-primary);
+          }
+        }
+      }
     }
 
-    :deep .content {
-      .el-upload-dragger {
-        background-color: rgba(247, 248, 250, 1);
+    :deep .el-upload-dragger {
+      background-color: rgba(247, 248, 250, 1);
+    }
+
+    .select {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 24px 12px 120px 12px;
+      .label {
+        font-weight: 700;
+        font-size: 14px;
+        color: #344054;
       }
     }
   }

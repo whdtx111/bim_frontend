@@ -53,7 +53,7 @@
             <i class="icon iconfont icon-xiaoyanjieguo"></i>
             <span>校验结果</span>
           </div>
-          <div class="valid-option" v-show="segment.visible">
+          <div v-show="segment.visible" class="valid-option">
             <ElSegmented
               v-model="segment.active"
               :options="segment.options"
@@ -63,10 +63,10 @@
           </div>
           <div class="valid-result">
             <ViewerElementCheckComponentsValidResult
+              :valid-type="segment.active"
               :current-node="tree.currentNode"
               :data="aiResult"
               :part-tree-data="partTreeData"
-              :valid-type="segment.active"
             />
           </div>
         </template>
@@ -118,7 +118,7 @@ const tree = ref({
 
 const loading = ref(false)
 
-const aiResult = ref({
+const aiResult: any = ref({
   loi: [],
   lod: []
 })
@@ -224,7 +224,7 @@ const handleRuleCompare = (propertyItem: any, rulePropertyItem: any) => {
   const { value1, value2, relation, name } = rulePropertyItem
   if (relation === 'IsDefined') {
     //是否存在
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return,no-prototype-builtins
     return propertyItem.hasOwnProperty(name)
   } else if (relation === 'In') {
     //包含
@@ -284,6 +284,7 @@ const handleGetPartTreeData = async () => {
     partTreeData.value = data
     const partTreeObjIdList = data
       ?.filter((treeItem: any) => treeItem.level === '1')
+      ?.filter((treeItem: any) => treeItem.id !== 'others')
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       .map((item: any) => item.objId)
 
@@ -353,51 +354,90 @@ const handleGetAiMatchDataFrontByLoi = async () => {
   }
 }
 
-const handleGetAiMatchDataFrontByLod = () => {
-  const mockData = [
-    {
-      elementName: `墙 部件 / V1-IP106`,
-      family: '墙 部件',
-      type: 'V1-IP106',
-      elementId: '2965862',
-      objId: '43ba6f80366322692f49aa7b97687163',
-      propertyName: '键槽',
-      result: 1,
-      validRelation: '几何对比相同'
-    },
-    {
-      elementName: `墙 部件 / V1-IP106`,
-      family: '墙 部件',
-      type: 'V1-IP106',
-      elementId: '2965862',
-      objId: '43ba6f80366322692f49aa7b97687163',
-      propertyName: '手孔',
-      result: 0,
-      validRelation: '缺少1个'
-    }
-  ]
-  const { data } = unref(tree)
-  const cloneData = cloneDeep(data)
-  const result: any = []
-  cloneData.forEach((ruleItem: any) => {
-    const ruleItemObj: any = {
-      id: ruleItem.id,
-      ruleName: ruleItem.name,
-      children: []
-    }
-    ruleItem.rulesDetails.forEach((typeItem: any) => {
-      const typeItemObj: any = {
-        typeName: typeItem.name,
-        id: typeItem.id,
-        children: mockData
-      }
-      ruleItemObj.children.push(typeItemObj)
-    })
-    result.push(ruleItemObj)
-  })
+const handleGetAiMatchDataFrontByLod = async () => {
+  const fileId: string = handleGetFileIdsByBranchId()
+  const compareResult = await handleGetLodCompareResult(fileId)
+  const targetResult = handleGetDeepestObjects(compareResult)
   aiResult.value = {
     ...unref(aiResult),
-    lod: result
+    lod: targetResult
+  }
+}
+
+const handleGetDeepestObjects = (obj: any) => {
+  const result: any = []
+
+  // 辅助函数：判断是否为最下级目标对象（包含特征字段）
+  const isTargetObject = (item: any) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return (
+      item &&
+      typeof item === 'object' &&
+      'elementName' in item &&
+      'family' in item &&
+      'type' in item &&
+      'elementId' in item
+    )
+  }
+
+  // 递归处理函数
+  const traverse = (current: any) => {
+    if (typeof current !== 'object' || current === null) {
+      return // 非对象类型直接返回
+    }
+
+    // 若当前是目标对象，加入结果数组
+    if (isTargetObject(current)) {
+      result.push(current)
+      return
+    }
+
+    // 遍历所有子节点（数组或对象）
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    const keys = Array.isArray(current) ? current.keys() : Object.keys(current)
+    for (const key of keys) {
+      const value = Array.isArray(current) ? current[key] : current[key]
+      traverse(value) // 递归处理子节点
+    }
+  }
+
+  traverse(obj)
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return result
+}
+
+const handleGetFileIdsByBranchId = () => {
+  const { data } = unref(tree)
+  const { modelId: branchId } = route.params
+  const lodList = data.reduce((acc, cur) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    acc = acc.concat(cur.rulesParametersLOD)
+    return acc
+  }, [])
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return (
+    lodList
+      .filter((item: any) => item.branchId === branchId)
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      .map((item: any) => item.fileId)
+      .join(',')
+  )
+}
+
+const handleGetLodCompareResult = async (pluginBoomsId: string) => {
+  const { id: streamId, modelId: branchId } = route.params
+  const params = {
+    streamId,
+    branchId,
+    pluginBoomsId
+  }
+  const { success, data } = (await fetchService.get(
+    '/bff/bom/parseFromPluginBooms',
+    params
+  )) as any
+  if (success) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return data
   }
 }
 

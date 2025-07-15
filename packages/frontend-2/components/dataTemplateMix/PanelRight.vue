@@ -75,6 +75,7 @@
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 import { Clock } from '@element-plus/icons-vue'
 import { useClipboard } from '@vueuse/core'
+import { emit } from '~/lib/common/helpers/emitter'
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
@@ -160,6 +161,14 @@ const handleCopyUrl = () => {
     type: 'success'
   })
 }
+
+const handleListener = () => {
+  emit.on('show-import-dialog', () => handleImport())
+}
+
+onMounted(() => {
+  handleListener()
+})
 </script>
 
 <style scoped lang="scss">
