@@ -11,45 +11,45 @@
         </div>
       </div>
       <div class="body">
-        <div
-          v-for="(ruleItem, ruleItemIndex) in data[validType]"
-          :key="ruleItem.ruleName"
-          class="mb-6"
-        >
-          <div class="rule-name">
-            <span>{{ `${numberToChinese(ruleItemIndex + 1)} 、` }}</span>
-            <span>{{ ruleItem.ruleName }}</span>
-          </div>
+        <template v-if="validType === 'loi'">
           <div
-            v-for="(typeItem, typeItemIndex) in ruleItem.children"
-            :key="typeItem.typeName"
+            v-for="(ruleItem, ruleItemIndex) in data[validType]"
+            :key="ruleItem.ruleName"
+            class="mb-6"
           >
-            <div class="type-name pt-4">
-              <span>{{ ` ${typeItemIndex + 1} 、` }}</span>
-              <span>
-                {{ typeItem.typeName }}
-              </span>
-              <span class="sub" v-html="handleGetSubNode(typeItem)"></span>
+            <div class="rule-name">
+              <span>{{ `${numberToChinese(ruleItemIndex + 1)} 、` }}</span>
+              <span>{{ ruleItem.ruleName }}</span>
             </div>
-            <div v-if="handleIsShowTable(typeItem)" class="table mt-2">
-              <ElTable
-                border
-                :data="typeItem.children"
-                :span-method="(params :any) => handleSpanMethod(params, typeItem.children)"
-              >
-                <ElTableColumn
-                  prop="elementName"
-                  label="构件名称"
-                  header-align="center"
-                ></ElTableColumn>
-                <ElTableColumn
-                  prop="propertyName"
-                  label="属性名称"
-                  header-align="center"
-                ></ElTableColumn>
-                <ElTableColumn prop="validRelation" label="校验关系">
-                  <template #default="{ row }">
-                    <span v-if="validType === 'loi'">
+            <div
+              v-for="(typeItem, typeItemIndex) in ruleItem.children"
+              :key="typeItem.typeName"
+            >
+              <div class="type-name pt-4">
+                <span>{{ ` ${typeItemIndex + 1} 、` }}</span>
+                <span>
+                  {{ typeItem.typeName }}
+                </span>
+                <span class="sub" v-html="handleGetSubNode(typeItem)"></span>
+              </div>
+              <div v-if="handleIsShowTable(typeItem)" class="table mt-2">
+                <ElTable
+                  border
+                  :data="typeItem.children"
+                  :span-method="(params :any) => handleSpanMethod(params, typeItem.children)"
+                >
+                  <ElTableColumn
+                    prop="elementName"
+                    label="构件名称"
+                    header-align="center"
+                  ></ElTableColumn>
+                  <ElTableColumn
+                    prop="propertyName"
+                    label="属性名称"
+                    header-align="center"
+                  ></ElTableColumn>
+                  <ElTableColumn prop="validRelation" label="校验关系">
+                    <template #default="{ row }">
                       <span v-if="row.isSamePropertyName" class="flex items-center">
                         <span>
                           {{
@@ -77,26 +77,56 @@
                           )
                         }}
                       </span>
-                    </span>
-                    <span v-else>
-                      {{ row.validRelation }}
-                    </span>
-                  </template>
-                </ElTableColumn>
-                <ElTableColumn prop="result" label="结果">
-                  <template #default="{ row }">
-                    <span v-if="row.result?.toString() === '0'" class="flex">
-                      <ElIcon color="#F53F3F"><CloseBold /></ElIcon>
-                    </span>
-                    <span v-else class="flex">
-                      <ElIcon color="#00B42A"><Select /></ElIcon>
-                    </span>
-                  </template>
-                </ElTableColumn>
-              </ElTable>
+                    </template>
+                  </ElTableColumn>
+                  <ElTableColumn prop="result" label="结果">
+                    <template #default="{ row }">
+                      <span v-if="row.result?.toString() === '0'" class="flex">
+                        <ElIcon color="#F53F3F"><CloseBold /></ElIcon>
+                      </span>
+                      <span v-else class="flex">
+                        <ElIcon color="#00B42A"><Select /></ElIcon>
+                      </span>
+                    </template>
+                  </ElTableColumn>
+                </ElTable>
+              </div>
             </div>
           </div>
-        </div>
+        </template>
+        <template v-else>
+          <div class="table mt-2">
+            <ElTable border :data="data[validType]">
+              <ElTableColumn
+                prop="elementName"
+                label="构件名称"
+                header-align="center"
+              ></ElTableColumn>
+              <ElTableColumn
+                prop="propertyName"
+                label="属性名称"
+                header-align="center"
+              ></ElTableColumn>
+              <ElTableColumn prop="validRelation" label="校验关系">
+                <template #default="{ row }">
+                  <span>
+                    {{ row.validRelation }}
+                  </span>
+                </template>
+              </ElTableColumn>
+              <ElTableColumn prop="result" label="结果">
+                <template #default="{ row }">
+                  <span v-if="row.result?.toString() === '0'" class="flex">
+                    <ElIcon color="#F53F3F"><CloseBold /></ElIcon>
+                  </span>
+                  <span v-else class="flex">
+                    <ElIcon color="#00B42A"><Select /></ElIcon>
+                  </span>
+                </template>
+              </ElTableColumn>
+            </ElTable>
+          </div>
+        </template>
       </div>
     </div>
     <div ref="footerRef" class="footer"></div>

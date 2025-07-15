@@ -66,6 +66,18 @@ const model = computed(
   margin-top: 56px;
   :deep .el-splitter {
     background-color: #f2f4f7;
+    .el-splitter-bar__collapse-icon {
+      height: 32px;
+      width: 24px;
+      &:hover {
+        /* box-shadow: 0px 4px 12px 0px #0000001f;*/
+        background-color: transparent;
+      }
+      svg {
+        width: 20px !important;
+        height: 20px !important;
+      }
+    }
     .el-splitter-bar__dragger {
       &:before {
         background-color: #d0d5dd;

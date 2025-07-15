@@ -116,8 +116,8 @@
       :template-type="createTemplate.templateType"
       @set-tree-current="handleSetTreeCurrent"
     />
-    <MetaInfoEdit ref="metaInfoEdit" />
-    <ModelTreeEdit ref="modelTreeEdit" />
+    <MetaInfoEdit ref="metaInfoEditRef" />
+    <ModelTreeEdit ref="modelTreeEditRef" />
     <TemplateTreeEdit ref="templateTreeEditRef" :data="dropdownItem" />
   </div>
 </template>
@@ -142,8 +142,8 @@ defineProps({
 
 const treeRef = ref()
 const templateInfoRef = ref()
-const metaInfoEdit = ref()
-const modelTreeEdit = ref()
+const metaInfoEditRef = ref()
+const modelTreeEditRef = ref()
 const templateTreeEditRef = ref()
 
 const contextMenuRef = ref()
@@ -311,10 +311,10 @@ const handleCreateTemplate = (templateType: string, node: any) => {
 
 const handleEdit = (name: string) => {
   if (name === 'metaData') {
-    metaInfoEdit.value.handleOpen()
+    metaInfoEditRef.value.handleOpen()
   }
   if (name === 'elementRelate') {
-    modelTreeEdit.value.handleOpen()
+    modelTreeEditRef.value.handleOpen()
   }
 }
 
