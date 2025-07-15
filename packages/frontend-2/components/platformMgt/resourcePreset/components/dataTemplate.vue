@@ -1223,6 +1223,7 @@ onMounted(() => {
   .el-tabs--right .el-tabs__content,
   .el-tabs--left .el-tabs__content {
     height: 100%;
+    overflow-y: auto;
   }
 
   .content {
