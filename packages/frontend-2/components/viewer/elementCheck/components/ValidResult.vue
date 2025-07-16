@@ -45,9 +45,9 @@
         <template v-else>
           <div class="result-valid-summary">
             <div class="result-valid-summary-container">
-              <span class="num-element">{{ validateResult.elementNum }}</span>
+              <span class="num-element">{{ validateResult.notPassElementNum }}</span>
               <span>
-                {{ `个构件不符合校验（总计${validateResult.notPassElementNum}个）` }}
+                {{ `个构件不符合校验（总计${validateResult.elementNum}个）` }}
               </span>
             </div>
           </div>
@@ -163,82 +163,6 @@
                   </ElPopover>
                 </template>
               </ElTreeV2>
-              <!--              <div v-for="(value, key) in validateResult.result" :key="key">
-                <ElPopover
-                  :ref="(el) => setPopoverRef(el, key)"
-                  placement="right"
-                  width="400"
-                  title="结果查看"
-                  popper-class="popper-result-table"
-                  trigger="click"
-                >
-                  <template #reference>
-                    <div class="result-item" @click="handleItemClick(value, key)">
-                      <div class="result-item-left">
-                        <span class="title">{{ key }}</span>
-                        <span class="title-sub">
-                          {{ `${handleGetFailNum(value)}条属性不符合校验规则` }}
-                        </span>
-                      </div>
-                      <div class="result-item-right">
-                        <ElIcon><ArrowRightBold /></ElIcon>
-                      </div>
-                    </div>
-                  </template>
-
-                  <div class="table">
-                    <ElTable :data="value" show-overflow-tooltip>
-                      <ElTableColumn prop="result" label="结果" width="60">
-                        <template #default="{ row }">
-                          <span v-if="row.result?.toString() === '0'" class="flex">
-                            <ElIcon color="#F53F3F"><CloseBold /></ElIcon>
-                          </span>
-                          <span v-else class="flex">
-                            <ElIcon color="#00B42A"><Select /></ElIcon>
-                          </span>
-                        </template>
-                      </ElTableColumn>
-                      <ElTableColumn prop="propertyName" label="属性名称">
-                        <template #default="{ row }">
-                          <div class="flex items-center gap-2">
-                            <i class="iconfont icon-shuxing"></i>
-                            <span>{{ row.propertyName }}</span>
-                          </div>
-                        </template>
-                      </ElTableColumn>
-                      <ElTableColumn prop="validRelation" label="校验关系" width="180">
-                        <template #default="{ row }">
-                          <span v-if="row.isSamePropertyName" class="flex items-center">
-                            <span>
-                              {{ handleGetDicLabelByValue(validateRule, row) }}
-                            </span>
-                            <span>
-                              <ElTooltip
-                                content="存在多条相同属性,无法校验"
-                                placement="top"
-                              >
-                                <ElButton type="warning" link class="!px-0 !flex">
-                                  <ElIcon class="!text-base">
-                                    <WarnTriangleFilled />
-                                  </ElIcon>
-                                </ElButton>
-                              </ElTooltip>
-                            </span>
-                          </span>
-                          <span v-else>
-                            {{
-                              handleGetBindLabel(
-                                handleGetDicLabelByValue(validateRule, row),
-                                row
-                              )
-                            }}
-                          </span>
-                        </template>
-                      </ElTableColumn>
-                    </ElTable>
-                  </div>
-                </ElPopover>
-              </div>-->
             </div>
           </ElScrollbar>
         </template>
@@ -394,6 +318,7 @@ const validateResult = computed(() => {
     const notPass = allElementMap[allElementMapItem].some(
       (item: any) => item.result?.toString() === '0'
     )
+
     if (notPass) {
       //只要属性不合格得
       notPassElementNum += 1
@@ -402,7 +327,6 @@ const validateResult = computed(() => {
       passElementNum += 1
     }
   }
-
   return {
     result: notPassElementMap,
     elementNum,
@@ -417,6 +341,7 @@ const setDefaultMaterial = () => {
   const renderTree = worldTree.getRenderTree()
   const render = instance.getRenderer()
 
+  // eslint-disable-next-line camelcase
   const id_Material = new Map()
   const materialData = {
     id: MathUtils.generateUUID(),
@@ -436,6 +361,7 @@ const setDefaultMaterial = () => {
     //   if (!meshnode.model.id.includes('~')) id_rvs_collidee.set(meshnode.model.id, rvs)
     for (const rv of rvs) {
       const material = render.getMaterial(rv)
+      // eslint-disable-next-line camelcase
       id_Material.set(rv.batchId, material)
     }
     materialData.color = 0xdedede
