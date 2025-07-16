@@ -84,6 +84,7 @@
           v-model:open="showActionsMenu"
           :model="model"
           :project-id="project.id"
+          :project="project"
           :can-edit="canEdit"
           @click.stop.prevent
           @upload-version="triggerVersionUpload"

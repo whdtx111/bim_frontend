@@ -8,10 +8,10 @@
       @chosen="onActionChosen"
     >
       <FormButton
+        v-if="isOwner || userStore.hasPermission(['projectSpace:2'])"
         size="sm"
         text
         @click="onButtonClick"
-        v-if="userStore.hasPermission(['projectSpace:2'])"
       >
         <EllipsisVerticalIcon class="w-4 h-4" />
       </FormButton>
@@ -31,8 +31,11 @@
   </div>
 </template>
 <script setup lang="ts">
-import { Nullable } from '@speckle/shared'
-import { ProjectPageModelsActionsFragment } from '~~/lib/common/generated/gql/graphql'
+import { Nullable, Roles } from '@speckle/shared'
+import {
+  ProjectPageModelsActionsFragment,
+  ProjectPageModelsCardProjectFragment
+} from '~~/lib/common/generated/gql/graphql'
 import { LayoutMenuItem } from '~~/lib/layout/helpers/components'
 import { useCopyModelLink } from '~~/lib/projects/composables/modelManagement'
 import { EllipsisVerticalIcon } from '@heroicons/vue/24/solid'
@@ -64,6 +67,7 @@ const props = defineProps<{
   open?: boolean
   model: ProjectPageModelsActionsFragment
   projectId: string
+  project: ProjectPageModelsCardProjectFragment
   canEdit?: boolean
 }>()
 
@@ -92,6 +96,8 @@ const actionsItems = computed<LayoutMenuItem[][]>(() => [
   //   }
   // ]
 ])
+
+const isOwner = computed(() => props.project.role === Roles.Stream.Owner)
 
 const isRenameDialogOpen = computed({
   get: () => openDialog.value === ActionTypes.Rename,
