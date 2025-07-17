@@ -12,6 +12,8 @@
           :cell-class-name="handleCellClassName"
           :tooltip-config="table.tooltipConfig"
           :keyboard-config="table.keyboardConfig"
+          :clip-config="table.clipConfig"
+          :mouse-config="table.mouseConfig"
           :scrollbar-config="table.scrollbarConfig"
           @cell-click="handleCellClick"
         >
@@ -221,6 +223,9 @@ const table = ref({
       return true
     }*/
   },
+  mouseConfig: {
+    area: true // 是否开启区域选取
+  },
   keyboardConfig: {
     arrowCursorLock: true, // 方向键光标锁，开启后处于非聚焦式编辑状态，将支持在编辑状态中通过方向键切换单元格。（切换为聚焦编辑状态，可以按 F2 键或者鼠标左键点击输入框，就可以用方向键左右移动输入框的光标）
     isClip: true, // 是否开启复制粘贴
@@ -235,7 +240,29 @@ const table = ref({
     isFNR: true, // 是否开启查找与替换
     isMerge: true // 是否开启单元格合并功能
   },
-  scrollbarConfig: {}
+  scrollbarConfig: {},
+  clipConfig: {
+    isColumnIncrement: true,
+    createColumnsMethod: ({
+      isCut,
+      cutAreas,
+      currentAreas,
+      targetAreas,
+      cellValues,
+      pasteCells,
+      insertColumns
+    }) => {
+      console.log({
+        isCut,
+        cutAreas,
+        currentAreas,
+        targetAreas,
+        cellValues,
+        pasteCells,
+        insertColumns
+      })
+    }
+  }
 })
 
 const modelTable = useModelTableData().value

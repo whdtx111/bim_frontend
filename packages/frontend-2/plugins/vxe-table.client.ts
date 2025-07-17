@@ -6,9 +6,12 @@ import 'vxe-table/lib/style.css'
 
 import VxeUIPluginRenderElement from '@vxe-ui/plugin-render-element'
 import '@vxe-ui/plugin-render-element/dist/style.css'
+import '../lib/vxe/vxe-table-extend-cell-area.es6.min'
+import '../lib/vxe/vxe-table-extend-cell-area.min.css'
 
 export default defineNuxtPlugin((nuxtApp) => {
   VxeUI.setConfig({
+    authId: 'z0uqmd45phgxebc2',
     table: {
       autoResize: true,
       showOverflow: true,
