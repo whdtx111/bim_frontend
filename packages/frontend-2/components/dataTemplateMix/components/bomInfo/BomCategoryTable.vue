@@ -17,7 +17,12 @@
           v-bind="$attrs"
         >
           <template v-for="item in bomTable.columns">
-            <VxeColgroup v-if="item.children" :title="item.title" header-align="center">
+            <VxeColgroup
+              v-if="item.children"
+              :title="item.title"
+              :key="item.title"
+              header-align="center"
+            >
               <VxeColumn
                 v-for="group in item.children"
                 :key="group.field"

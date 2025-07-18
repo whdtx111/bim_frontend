@@ -30,7 +30,8 @@ export default defineNuxtPlugin((nuxtApp) => {
         resizable: true,
         useKey: true,
         isCurrent: false,
-        minWidth: '120'
+        minWidth: 120
+        // width: 'auto'
       },
       rowConfig: {
         isCurrent: true
