@@ -48,8 +48,10 @@
         </div>
         <div class="operate">
           <ElDivider direction="vertical"></ElDivider>
-          <ElButton size="default">保存版本</ElButton>
-          <ElButton type="primary" size="default">发布</ElButton>
+          <ElButton size="default" :disabled="isSavaBtnDisabled">保存版本</ElButton>
+          <ElButton type="primary" size="default" :disabled="isSavaBtnDisabled">
+            发布
+          </ElButton>
         </div>
       </div>
     </section>
@@ -76,10 +78,11 @@ import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 import { Clock } from '@element-plus/icons-vue'
 import { useClipboard } from '@vueuse/core'
 import { emit } from '~/lib/common/helpers/emitter'
+import { isEmpty } from 'lodash-es'
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
-const { templateTree } = storeToRefs(dataTemplateMixStore)
+const { templateTree, bomTable } = storeToRefs(dataTemplateMixStore)
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
 const currentTreeNodeData = computed(() => templateTree.value.currentNode.data ?? {})
@@ -136,8 +139,15 @@ watch(
   { immediate: true, deep: true }
 )
 
+const isSavaBtnDisabled = computed(() => {
+  const bomTableRef = bomTable.value.ref
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return isEmpty(bomTableRef?.getUpdateRecords?.() ?? [])
+})
+
 const getTreeTitle = computed(() => {
   const { active, list } = unref(tabs)
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return list.find((item: any) => item.name === active)?.label
 })
 

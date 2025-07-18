@@ -24,7 +24,6 @@
                 :title="group.title"
                 :field="group.field"
                 :edit-render="{ autofocus: true }"
-                width="auto"
               >
                 <template #edit="{ row }">
                   <ElInput
@@ -42,7 +41,6 @@
               :field="item.field"
               :edit-render="{ autofocus: true }"
               :row-group-node="item.field === rowGroupNode"
-              width="auto"
             >
               <template #edit="{ row }">
                 <ElInput

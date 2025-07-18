@@ -35,12 +35,9 @@ export default defineNuxtPlugin((nuxtApp) => {
       rowConfig: {
         isCurrent: true
       },
-      currentRowConfig: {
-        isFollowSelected: true
-      },
       virtualYConfig: { enabled: true, gt: 0 },
-      virtualXConfig: { enabled: true },
-      mouseConfig: {
+      virtualXConfig: { enabled: true }
+      /*mouseConfig: {
         area: true // 是否开启区域选取
       },
       areaConfig: {
@@ -60,7 +57,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         isEsc: true, // 是否开启Esc键关闭编辑功能
         isFNR: true, // 是否开启查找与替换
         isMerge: true // 是否开启单元格合并功能
-      }
+      }*/
     }
   })
   VxeUI.use(VxeUIPluginRenderElement)

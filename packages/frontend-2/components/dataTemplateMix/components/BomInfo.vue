@@ -34,14 +34,13 @@ const table = ref({
   aggregateConfig: {
     groupFields: ['构件类型'],
     mode: 'column',
-    showTotal: true,
-    showAggFuncTitle: true,
-    initialAggFuncMethod(res) {
+    showTotal: true
+    /*initialAggFuncMethod(res) {
       debugger
     },
     contentMethod(red) {
       debugger
-    }
+    }*/
   }
 })
 
