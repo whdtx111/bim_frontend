@@ -348,6 +348,24 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
           columns: data
         }
       }
+    },
+    async getBomTableData() {
+      const { id: streamId, modelId: branchId } = useRoute().params
+      const params = {
+        templateId: this.templateTree.currentNode?.data.id,
+        streamId,
+        branchId,
+        pluginBoomsId: '3e383e54-7ed8-41aa-9a07-ffcacc648b75'
+      }
+      const url = '/bff/psql/template/export/bom'
+      const { success, data } = (await fetchService.get(url, params)) as any
+      if (success) {
+        const { data: bomTableData, headers } = data
+        this.bomTable = {
+          ...unref(this.bomTable),
+          data: bomTableData
+        }
+      }
     }
   }
 })

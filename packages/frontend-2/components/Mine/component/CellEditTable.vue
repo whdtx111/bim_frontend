@@ -242,26 +242,7 @@ const table = ref({
   },
   scrollbarConfig: {},
   clipConfig: {
-    isColumnIncrement: true,
-    createColumnsMethod: ({
-      isCut,
-      cutAreas,
-      currentAreas,
-      targetAreas,
-      cellValues,
-      pasteCells,
-      insertColumns
-    }) => {
-      console.log({
-        isCut,
-        cutAreas,
-        currentAreas,
-        targetAreas,
-        cellValues,
-        pasteCells,
-        insertColumns
-      })
-    }
+    isColumnIncrement: true
   }
 })
 

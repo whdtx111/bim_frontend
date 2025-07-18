@@ -56,17 +56,17 @@
         <div class="select">
           <div class="label">选择推送数据</div>
           <ElSelect
-            v-model="form.model"
+            v-model="form.bomFileId"
             placeholder="选择推送数据"
             clearable
             size="default"
             class="!w-[50%]"
           >
             <ElOption
-              v-for="item in select.model"
-              :key="item.key"
+              v-for="item in select.bomFiles"
+              :key="item.value"
               :label="item.label"
-              :value="item.label"
+              :value="item.value"
             />
           </ElSelect>
         </div>
@@ -79,7 +79,7 @@
         <ElButton
           size="default"
           type="primary"
-          :disabled="upload.uploadFileList?.length !== 1"
+          :disabled="getBtnDisabled"
           :loading="dialog.loading"
           @click="handleConfirm"
         >
@@ -94,7 +94,10 @@
 import { ElIcon } from 'element-plus'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { useAppStore } from '~/lib/core/helpers/pinia'
+import { FetchService } from '~/lib/server/fetch/service'
+import { isEmpty } from 'lodash-es'
 
+const fetchService = new FetchService()
 const appStore = useAppStore()
 
 const { activeUser } = useActiveUser()
@@ -122,12 +125,12 @@ const segment = ref({
   }
 })
 
-const form = ref({
-  model: ''
+const form: any = ref({
+  bomFileId: ''
 })
 
 const select = ref({
-  model: []
+  bomFiles: []
 })
 
 const uploadRef = ref()
@@ -135,6 +138,18 @@ const upload: any = ref({
   uploadFileList: []
 })
 
+const getBtnDisabled = computed(() => {
+  const { uploadFileList } = unref(upload)
+  const { bomFileId } = unref(form)
+  const { active } = unref(segment)
+  if (active === 'excel') {
+    return isEmpty(uploadFileList)
+  }
+  if (active === 'api') {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    return !isNaN(bomFileId)
+  }
+})
 const handleClose = () => {
   dialog.value = {
     ...unref(dialog),
@@ -150,6 +165,7 @@ const handleOpen = () => {
     ...unref(dialog),
     visible: true
   }
+  handleGetBomFileList()
 }
 const handleConfirm = () => {
   const { templateId } = appStore
@@ -191,6 +207,27 @@ const handleFileHttpRequest = async (file: any) => {
     dialog.value = {
       ...unref(dialog),
       loading: false
+    }
+  }
+}
+
+const handleGetBomFileList = async () => {
+  const { id: streamId, modelId: branchId } = useRoute().params
+  const params = {
+    streamId,
+    branchId
+  }
+  const url = '/bff/psql/plugin-booms/list'
+  const { success, data } = (await fetchService.get(url, params)) as any
+  if (success) {
+    select.value = {
+      ...unref(select),
+      bomFiles: data?.map((item: any) => {
+        return {
+          label: item.detail,
+          value: item.id
+        }
+      })
     }
   }
 }

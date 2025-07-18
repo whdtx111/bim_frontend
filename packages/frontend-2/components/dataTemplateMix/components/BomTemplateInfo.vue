@@ -1,5 +1,5 @@
 <template>
-  <section class = "info-preview">
+  <section class="info-preview">
     <ElTabs v-model="tab.active" type="border-card">
       <ElTabPane
         v-for="{ name, label } in tab.list"
@@ -12,10 +12,7 @@
       v-show="tab.active === 'projectInfo'"
       ref="projectInfoRef"
     />
-    <BomList
-      v-show="tab.active === 'bomList'"
-      ref="bomListRef"
-    />
+    <BomList v-show="tab.active === 'bomList'" ref="bomListRef" />
   </section>
 </template>
 
@@ -24,16 +21,15 @@ import BomList from './bomTemplateInfo/BomList.vue'
 const projectInfoRef = ref()
 const bomListRef = ref()
 const tab = ref({
-  active: 'projectInfo',
+  active: 'bomList',
   list: [
-    { name: 'projectInfo', label: '项目信息', ref: projectInfoRef },
     { name: 'bomList', label: 'BOM清单', ref: bomListRef },
+    { name: 'projectInfo', label: '项目信息', ref: projectInfoRef }
   ]
 })
 </script>
 
 <style scoped lang="scss">
-
 @mixin tab-content {
   content: '';
   position: absolute;
@@ -80,7 +76,7 @@ const tab = ref({
         width: 100px;
 
         &::before {
-          content: '项目信息';
+          content: 'BOM清单';
           z-index: 2;
           position: absolute;
           left: 18px;
@@ -100,7 +96,7 @@ const tab = ref({
         width: 100px;
 
         &::before {
-          content: 'BOM清单';
+          content: '项目信息';
           z-index: 2;
           position: absolute;
           left: 12px;

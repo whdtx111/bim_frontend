@@ -6,9 +6,14 @@
           :ref="setTableRef"
           v-loading="bomTable.loading"
           class="!w-full !h-full vxe-scrollbar"
+          keep-source
           :data="bomTable.data"
           :height="height || '100%'"
           :width="width"
+          :edit-config="table.editConfig"
+          :mouse-config="table.mouseConfig"
+          :area-config="table.areaConfig"
+          :keyboard-config="table.keyboardConfig"
           v-bind="$attrs"
         >
           <template v-for="item in bomTable.columns">
@@ -19,22 +24,45 @@
                 :title="group.title"
                 :field="group.field"
                 :edit-render="{ autofocus: true }"
+                width="auto"
               >
                 <template #edit="{ row }">
-                  <ElInput v-model="row[group.field]" clearable />
+                  <ElInput
+                    v-model="row[group.field]"
+                    clearable
+                    :placeholder="`请输入${group.title}`"
+                  />
                 </template>
               </VxeColumn>
             </VxeColgroup>
             <VxeColumn
               v-else
-              :row-group-node="rowGroupNode === item.field"
               :key="item.field"
               :title="item.title"
               :field="item.field"
               :edit-render="{ autofocus: true }"
+              :row-group-node="item.field === rowGroupNode"
+              width="auto"
             >
               <template #edit="{ row }">
-                <ElInput v-model="row[item.field]" clearable />
+                <ElInput
+                  v-model="row[item.field]"
+                  clearable
+                  :placeholder="`请输入${item.title}`"
+                />
+              </template>
+              <!--              <template #default="{ row, column }">
+                <span>{{ row[column.field] }}</span>
+              </template>-->
+              <template #default="{ row, column }">
+                <span class="cell-value">
+                  <span v-if="[column.title].includes('构件类型')" class="type-icon">
+                    <svg class="icon svg-icon" aria-hidden="true">
+                      <use :xlink:href="`#${handleMapIcon(row[column.field])}`"></use>
+                    </svg>
+                  </span>
+                  <span>{{ row[column.field] }}</span>
+                </span>
               </template>
             </VxeColumn>
           </template>
@@ -48,7 +76,6 @@
 </template>
 
 <script lang="ts" setup>
-import { isEmpty } from 'lodash-es'
 import EmptyBom from '../EmptyBom.vue'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
@@ -57,13 +84,84 @@ defineProps({
     type: String
   }
 })
+
 const dataTemplateMixStore = useDataTemplateMixStore()
 
 const { bomTable } = storeToRefs(dataTemplateMixStore)
 
+const table = ref({
+  editConfig: {
+    trigger: 'dblclick',
+    mode: 'cell',
+    showStatus: true,
+    showIcon: false
+    /*beforeEditMethod ({ columnIndex }) {
+      if (columnIndex === 1) {
+        return false
+      }
+      return true
+    }*/
+  },
+  mouseConfig: {
+    area: true // 是否开启区域选取
+  },
+  clipConfig: {
+    isColumnIncrement: true
+  },
+  areaConfig: {
+    multiple: true, // 是否启用多区域选取功能
+    extendByCopy: true
+  },
+  keyboardConfig: {
+    arrowCursorLock: true, // 方向键光标锁，开启后处于非聚焦式编辑状态，将支持在编辑状态中通过方向键切换单元格。（切换为聚焦编辑状态，可以按 F2 键或者鼠标左键点击输入框，就可以用方向键左右移动输入框的光标）
+    isClip: true, // 是否开启复制粘贴
+    isArrow: true, // 是否开启方向键功能
+    isShift: true, // 是否开启同时按住方向键以活动区域为起始，向指定方向扩展单元格区域
+    isTab: true, // 是否开启 Tab 键功能
+    isEnter: true, // 是否开启回车键功能
+    isEdit: true, // 是否开启任意键进入编辑（功能键除外）
+    isBack: true, // 是否开启回退键功能
+    isDel: true, // 是否开启删除键功能
+    isEsc: true, // 是否开启Esc键关闭编辑功能
+    isFNR: true, // 是否开启查找与替换
+    isMerge: true // 是否开启单元格合并功能
+  }
+})
+
 const setTableRef = (el) => {
   bomTable.value.ref = el
 }
+
+const handleMapIcon = (value) => {
+  const iconMap: any = {
+    stair: 'icon-louti',
+    slab: 'icon-ban',
+    column: 'icon-zhu',
+    wall: 'icon-qiang',
+    beam: 'icon-liang'
+  }
+  let icon = ''
+  const matchIcon: any = []
+  for (const iconKey in iconMap) {
+    if (value?.trim().toLowerCase().includes(iconKey)) {
+      matchIcon.push(iconMap[iconKey])
+    }
+  }
+  if (matchIcon.length === 1) {
+    icon = matchIcon[0]
+  }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return icon
+}
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.cell-value {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  .type-icon {
+    font-size: 20px;
+  }
+}
+</style>

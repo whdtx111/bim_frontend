@@ -1,6 +1,6 @@
 <template>
   <div class="bom-list table">
-    <BomCategoryTable :edit-config="table.editConfig" keep-source />
+    <BomCategoryTable />
   </div>
 </template>
 
@@ -21,27 +21,13 @@ watch(
   (id) => {
     if (id) {
       dataTemplateMixStore.getBomTableColumn()
+      dataTemplateMixStore.getBomTableData()
     }
   },
   {
     immediate: true
   }
 )
-
-const table = ref({
-  editConfig: {
-    trigger: 'click',
-    mode: 'cell',
-    showStatus: true,
-    showIcon: false
-    /*beforeEditMethod ({ columnIndex }) {
-      if (columnIndex === 1) {
-        return false
-      }
-      return true
-    }*/
-  }
-})
 </script>
 
 <style scoped lang="scss">

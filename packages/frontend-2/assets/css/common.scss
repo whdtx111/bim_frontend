@@ -197,6 +197,7 @@
           .vxe-cell--title{
             display: flex;
             align-items: center;
+            color : #182230;
           }
         }
       }
@@ -204,7 +205,13 @@
     .vxe-body--row{
       &.row--current{
         .vxe-body--column {
-          background-color: rgb(235.9, 245.3, 255)
+          background-color: rgb(235.9, 245.3, 255);
+        }
+      }
+      &.row--group{
+        .vxe-body--column{
+          background-color: #F2F4F7;
+          background-image : none;
         }
       }
       .vxe-body--column{

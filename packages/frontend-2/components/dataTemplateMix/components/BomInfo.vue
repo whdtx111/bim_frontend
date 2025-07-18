@@ -8,7 +8,6 @@
         <ElSplitterPanel :min="500" class="right" :resizable="false">
           <BomCategoryTable
             :aggregate-config="table.aggregateConfig"
-            :edit-config="table.editConfig"
             row-group-node="构件类型"
           />
         </ElSplitterPanel>
@@ -32,20 +31,17 @@ const dataTemplateMixStore = useDataTemplateMixStore()
 const { templateTree } = storeToRefs(dataTemplateMixStore)
 
 const table = ref({
-  aggregateConfig: reactive({
-    groupFields: ['构件类型']
-  }),
-  editConfig: {
-    trigger: 'click',
-    mode: 'cell',
-    showStatus: true,
-    showIcon: false
-    /*beforeEditMethod ({ columnIndex }) {
-      if (columnIndex === 1) {
-        return false
-      }
-      return true
-    }*/
+  aggregateConfig: {
+    groupFields: ['构件类型'],
+    mode: 'column',
+    showTotal: true,
+    showAggFuncTitle: true,
+    initialAggFuncMethod(res) {
+      debugger
+    },
+    contentMethod(red) {
+      debugger
+    }
   }
 })
 
@@ -58,6 +54,7 @@ watch(
   (id) => {
     if (id) {
       dataTemplateMixStore.getBomTableColumn()
+      dataTemplateMixStore.getBomTableData()
     }
   },
   {
