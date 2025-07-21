@@ -7,6 +7,7 @@
         </ElSplitterPanel>
         <ElSplitterPanel :min="500" class="right" :resizable="false">
           <BomCategoryTable
+            class="bom-category-table"
             :aggregate-config="table.aggregateConfig"
             row-group-node="构件类型"
           />
@@ -81,6 +82,12 @@ watch(
       display: flex;
       justify-content: center;
       background-color: #fff;
+    }
+  }
+  :deep .bom-category-table {
+    --vxe-ui-table-header-background-color: #fff !important;
+    .vxe-table .vxe-header--column .vxe-cell {
+      background-color: #fff !important;
     }
   }
   .info-box {

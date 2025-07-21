@@ -10,6 +10,8 @@
 
 <style scoped lang="scss">
 :deep .vxe-scrollbar {
+  --vxe-ui-table-border-color: #ebeef5;
+  --vxe-ui-table-header-background-color: #f5f7fa;
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;

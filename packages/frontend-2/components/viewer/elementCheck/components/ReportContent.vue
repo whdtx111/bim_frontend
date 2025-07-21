@@ -96,7 +96,11 @@
         </template>
         <template v-else>
           <div class="table mt-2">
-            <ElTable border :data="data[validType]">
+            <ElTable
+              border
+              :data="data[validType]"
+              :span-method="(params :any) => handleSpanMethod(params, data[validType])"
+            >
               <ElTableColumn
                 prop="elementName"
                 label="构件名称"
@@ -111,16 +115,6 @@
                 <template #default="{ row }">
                   <span>
                     {{ row.validRelation }}
-                  </span>
-                </template>
-              </ElTableColumn>
-              <ElTableColumn prop="result" label="结果">
-                <template #default="{ row }">
-                  <span v-if="row.result?.toString() === '0'" class="flex">
-                    <ElIcon color="#F53F3F"><CloseBold /></ElIcon>
-                  </span>
-                  <span v-else class="flex">
-                    <ElIcon color="#00B42A"><Select /></ElIcon>
                   </span>
                 </template>
               </ElTableColumn>
