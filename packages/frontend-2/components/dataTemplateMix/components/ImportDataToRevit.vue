@@ -96,11 +96,16 @@ import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { FetchService } from '~/lib/server/fetch/service'
 import { isEmpty } from 'lodash-es'
+import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
 const fetchService = new FetchService()
 const appStore = useAppStore()
 
 const { activeUser } = useActiveUser()
+
+const dataTemplateMixStore = useDataTemplateMixStore()
+
+const { templateTree } = storeToRefs(dataTemplateMixStore)
 
 const dialog = ref({
   visible: false,
@@ -138,6 +143,9 @@ const upload: any = ref({
   uploadFileList: []
 })
 
+// eslint-disable-next-line @typescript-eslint/no-unsafe-return
+const currentTreeNodeData = computed(() => templateTree.value.currentNode.data ?? {})
+
 const getBtnDisabled = computed(() => {
   const { uploadFileList } = unref(upload)
   const { bomFileId } = unref(form)
@@ -155,6 +163,10 @@ const handleClose = () => {
     ...unref(dialog),
     visible: false
   }
+  form.value = {
+    ...unref(form),
+    bomFileId: ''
+  }
   upload.value = {
     ...unref(upload),
     uploadFileList: []
@@ -168,14 +180,48 @@ const handleOpen = () => {
   handleGetBomFileList()
 }
 const handleConfirm = () => {
-  const { templateId } = appStore
-  if (!templateId) {
-    ElMessage.warning('请选择一个数据交换模板')
-    return false
+  const { active } = unref(segment)
+  const { id: templateId } = unref(currentTreeNodeData)
+  if (active === 'api') {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    handleBindBomId(templateId)
+  } else {
+    if (!templateId) {
+      ElMessage.warning('请选择一个数据交换模板')
+      return false
+    }
+    uploadRef.value?.submit()
   }
-  uploadRef.value?.submit()
 }
 
+const handleBindBomId = async (templateId: string) => {
+  dialog.value = {
+    ...unref(dialog),
+    loading: true
+  }
+  try {
+    const { bomFileId: bomId } = unref(form)
+    const params = {
+      templateId,
+      bomId
+    }
+    const url = '/sp/newTemplate/addBomId.do'
+    const { success, msg } = (await fetchService.bodyPost(url, params)) as any
+    if (success) {
+      ElMessage.success('操作成功')
+      handleClose()
+      await dataTemplateMixStore.getTemplateTree()
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.error(msg)
+    }
+  } finally {
+    dialog.value = {
+      ...unref(dialog),
+      loading: false
+    }
+  }
+}
 const handleFileHttpRequest = async (file: any) => {
   const { templateId, projectId, modelId } = appStore
   try {

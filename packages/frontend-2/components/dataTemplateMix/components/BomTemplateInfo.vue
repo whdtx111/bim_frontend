@@ -20,6 +20,7 @@
 import BomList from './bomTemplateInfo/BomList.vue'
 const projectInfoRef = ref()
 const bomListRef = ref()
+
 const tab = ref({
   active: 'bomList',
   list: [

@@ -36,6 +36,9 @@ export default defineNuxtPlugin((nuxtApp) => {
       rowConfig: {
         isCurrent: true
       },
+      currentRowConfig: {
+        isFollowSelected: true
+      },
       virtualYConfig: { enabled: true, gt: 0 },
       virtualXConfig: { enabled: true }
     }

@@ -1,6 +1,6 @@
 <template>
   <div class="bom-info">
-    <section class="flex-1 h-full p-3">
+    <section class="flex-1 h-full p-3 container">
       <ElSplitter>
         <ElSplitterPanel :size="240" :min="240" class="left">
           <BomCategoryTree v-bind="$attrs" />
@@ -10,12 +10,11 @@
             class="bom-category-table"
             :aggregate-config="table.aggregateConfig"
             row-group-node="构件类型"
+            @cell-click="handleCellClick"
           />
         </ElSplitterPanel>
       </ElSplitter>
-    </section>
-    <section class="info-box">
-      <BomCategoryInfo />
+      <BomCategoryInfo ref="bomCategoryInfoRef" />
     </section>
   </div>
 </template>
@@ -29,8 +28,9 @@ import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
-const { templateTree } = storeToRefs(dataTemplateMixStore)
+const { currentTreeNodeData } = storeToRefs(dataTemplateMixStore)
 
+const bomCategoryInfoRef = ref()
 const table = ref({
   aggregateConfig: {
     groupFields: ['构件类型'],
@@ -45,9 +45,6 @@ const table = ref({
   }
 })
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-return
-const currentTreeNodeData = computed(() => templateTree.value?.currentNode.data ?? {})
-
 watch(
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   () => currentTreeNodeData.value?.id,
@@ -61,6 +58,12 @@ watch(
     immediate: true
   }
 )
+
+const handleCellClick = ({ row, column }: any) => {
+  if (!row.isAggregate) {
+    // bomCategoryInfoRef.value.handleOpen()
+  }
+}
 </script>
 
 <style scoped lang="scss">
@@ -90,9 +93,10 @@ watch(
       background-color: #fff !important;
     }
   }
-  .info-box {
-    height: 100%;
-    background-color: #fff;
+  .container {
+    :deep .el-overlay {
+      position: absolute;
+    }
   }
 }
 </style>

@@ -57,16 +57,21 @@
     </section>
     <section class="content">
       <!--bom类型-->
-      <template v-if="['2', '3'].includes(currentTreeNodeData.type)">
+      <template v-if="isBomType">
         <!--数据交换模板-->
         <template v-if="['template', ''].includes(tabs.active)">
           <DataTemplateMixComponentsBomTemplateInfo />
         </template>
         <!--楼栋楼层结构-->
-        <template v-if="['floor'].includes(tabs.active)">
+        <template v-else-if="['floor'].includes(tabs.active)">
           <DataTemplateMixComponentsBomInfo :tree-title="getTreeTitle" />
         </template>
       </template>
+      <!--自定义模板-->
+      <template v-else-if="isCustomType">
+        <DataTemplateMixComponentsCustomInfo />
+      </template>
+      <DataTemplateMixComponentsVersionHistory ref="versionHistoryRef" />
     </section>
     <DataTemplateMixComponentsSyncDataToRevit ref="syncDataToRevitRef" />
     <DataTemplateMixComponentsImportDataToRevit ref="importDataToRevitRef" />
@@ -82,13 +87,12 @@ import { isEmpty } from 'lodash-es'
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
-const { templateTree, bomTable } = storeToRefs(dataTemplateMixStore)
-
-// eslint-disable-next-line @typescript-eslint/no-unsafe-return
-const currentTreeNodeData = computed(() => templateTree.value.currentNode.data ?? {})
+const { templateTree, bomTable, isBomType, isCustomType, currentTreeNodeData } =
+  storeToRefs(dataTemplateMixStore)
 
 const syncDataToRevitRef = ref()
 const importDataToRevitRef = ref()
+const versionHistoryRef = ref()
 
 const tabs: any = ref({
   active: '',
@@ -124,19 +128,19 @@ watch(
     if (typeMap[data.type] === '3') {
       //bom类型 => 现场安装bom
       tabs.value = {
-        active: '',
-        list: []
+        active: 'template',
+        list: [{ label: '数据交换模板', name: 'template' }]
       }
     }
     if (typeMap[data.type] === '4') {
       //自定义模板
       tabs.value = {
-        active: 'template',
-        list: [{ label: '数据交换模板', name: 'template' }]
+        active: '',
+        list: []
       }
     }
   },
-  { immediate: true, deep: true }
+  { immediate: true }
 )
 
 const isSavaBtnDisabled = computed(() => {
@@ -160,7 +164,9 @@ const handleImport = () => {
 }
 
 const handleDownload = () => {}
-const handleViewHistory = () => {}
+const handleViewHistory = () => {
+  //versionHistoryRef.value.handleOpen()
+}
 
 const handleCopyUrl = () => {
   const { copy } = useClipboard({ legacy: true })
@@ -272,6 +278,10 @@ onMounted(() => {
   }
   .content {
     height: calc(100% - 56px);
+    position: relative;
+    :deep > .el-overlay {
+      position: absolute;
+    }
   }
 }
 </style>

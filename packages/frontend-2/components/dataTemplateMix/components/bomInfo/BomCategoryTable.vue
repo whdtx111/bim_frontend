@@ -7,7 +7,7 @@
           v-loading="bomTable.loading"
           class="!w-full !h-full vxe-scrollbar"
           keep-source
-          :data="bomTable.data"
+          :data="data"
           :height="height || '100%'"
           :width="width"
           :edit-config="table.editConfig"
@@ -16,11 +16,11 @@
           :keyboard-config="table.keyboardConfig"
           v-bind="$attrs"
         >
-          <template v-for="item in bomTable.columns">
+          <template v-for="item in columns">
             <VxeColgroup
               v-if="item.children"
-              :title="item.title"
               :key="item.title"
+              :title="item.title"
               header-align="center"
             >
               <VxeColumn
@@ -28,7 +28,7 @@
                 :key="group.field"
                 :title="group.title"
                 :field="group.field"
-                :edit-render="{ autofocus: true }"
+                :edit-render="{ autoFocus: true }"
               >
                 <template #edit="{ row }">
                   <ElInput
@@ -44,7 +44,7 @@
               :key="item.field"
               :title="item.title"
               :field="item.field"
-              :edit-render="{ autofocus: true }"
+              :edit-render="{ autoFocus: true }"
               :row-group-node="item.field === rowGroupNode"
             >
               <template #edit="{ row }">
@@ -90,7 +90,7 @@ defineProps({
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
-const { bomTable } = storeToRefs(dataTemplateMixStore)
+const { bomTable, isBomType, isCustomType } = storeToRefs(dataTemplateMixStore)
 
 const table = ref({
   editConfig: {
@@ -131,11 +131,33 @@ const table = ref({
   }
 })
 
-const setTableRef = (el) => {
+const data = computed(() => {
+  if (isBomType.value) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return bomTable.value.data
+  }
+  if (isCustomType.value) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return customTable.value.data
+  }
+})
+
+const columns = computed(() => {
+  if (isBomType.value) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return bomTable.value.columns
+  }
+  if (isCustomType.value) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return customTable.value.columns
+  }
+})
+
+const setTableRef = (el: any) => {
   bomTable.value.ref = el
 }
 
-const handleMapIcon = (value) => {
+const handleMapIcon = (value: any) => {
   const iconMap: any = {
     stair: 'icon-louti',
     slab: 'icon-ban',
@@ -162,9 +184,9 @@ const handleMapIcon = (value) => {
 .cell-value {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   .type-icon {
-    font-size: 20px;
+    font-size: 24px;
   }
 }
 </style>

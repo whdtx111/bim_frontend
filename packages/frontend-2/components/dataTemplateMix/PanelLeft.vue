@@ -102,10 +102,19 @@
         <span class="value">{{ currentTreeNodeData.modifyUser }}</span>
       </div>
       <div class="title">其他编辑</div>
-      <div v-for="{ label, name } in editItems" :key="name" class="template-info-item">
+      <div
+        v-for="{ label, name, disabled = false } in editItems"
+        :key="name"
+        class="template-info-item"
+      >
         <span class="label">{{ label }}</span>
         <span class="value">
-          <ElButton type="primary" class="w-[100px]" @click="handleEdit(name)">
+          <ElButton
+            type="primary"
+            class="w-[100px]"
+            :disabled="disabled"
+            @click="handleEdit(name)"
+          >
             编辑
           </ElButton>
         </span>
@@ -198,12 +207,16 @@ watch(
       //bom类型 => 现场安装bom
       editItems.value = [
         { label: '构件关联', name: 'elementRelate' },
-        { label: '物料库关联', name: 'materialRelate' },
         { label: '模板元数据定义', name: 'metaData' }
       ]
     }
     if (templateTree.value.typeMap[data.type] === '4') {
       //自定义模板
+      editItems.value = [
+        { label: '构件关联', name: 'elementRelate' },
+        { label: '模板属性管理', name: 'propertyRelate', disabled: true },
+        { label: '模板元数据定义', name: 'metaData' }
+      ]
     }
   }
 )

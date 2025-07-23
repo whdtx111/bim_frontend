@@ -10,16 +10,13 @@ import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
-const { templateTree } = storeToRefs(dataTemplateMixStore)
-
-// eslint-disable-next-line @typescript-eslint/no-unsafe-return
-const currentTreeNodeData = computed(() => templateTree.value?.currentNode.data ?? {})
+const { isBomType, currentTreeNodeData } = storeToRefs(dataTemplateMixStore)
 
 watch(
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   () => currentTreeNodeData.value?.id,
   (id) => {
-    if (id) {
+    if (id && isBomType.value) {
       dataTemplateMixStore.getBomTableColumn()
       dataTemplateMixStore.getBomTableData()
     }

@@ -298,12 +298,32 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
         },
         currentNode: {}
       },
+      customTable: {
+        data: [],
+        columns: [],
+        sheets: [],
+        loading: false
+      },
       bomTable: {
         data: [],
         columns: [],
         loading: false,
         ref: ''
       }
+    }
+  },
+  getters: {
+    currentTreeNodeData(state) {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return state.templateTree.currentNode.data
+    },
+    isBomType(state) {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      return ['2', '3'].includes(state.currentTreeNodeData.type?.toString())
+    },
+    isCustomType(state) {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      return ['4'].includes(state.currentTreeNodeData.type?.toString())
     }
   },
   actions: {
@@ -336,16 +356,36 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
         }
       }
     },
-    async getBomTableColumn() {
+    async getCustomTableColumn() {
       const params = {
-        id: this.templateTree.currentNode?.data.id
+        id: this.currentTreeNodeData.id
       }
-      const url = '/sp/newTemplate/parseTemplateFileToJson.do'
+      const url = '/sp/newTemplate/parseTemplateFileToJson.do1111'
       const { success, data } = (await fetchService.get(url, params)) as any
       if (success) {
+        this.customTable = {
+          ...unref(this.customTable),
+          columns: data
+        }
+      }
+    },
+    async getBomTableColumn() {
+      try {
+        const params = {
+          id: this.currentTreeNodeData.id
+        }
+        const url = '/sp/newTemplate/parseTemplateFileToJson.do'
+        const { success, data } = (await fetchService.get(url, params)) as any
+        if (success) {
+          this.bomTable = {
+            ...unref(this.bomTable),
+            columns: data
+          }
+        }
+      } catch (e) {
         this.bomTable = {
           ...unref(this.bomTable),
-          columns: data
+          columns: []
         }
       }
     },
@@ -356,20 +396,33 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
           loading: true
         }
         const { id: streamId, modelId: branchId } = useRoute().params
+        const { id: templateId, pluginBoomsId } = this.currentTreeNodeData
         const params = {
-          templateId: this.templateTree.currentNode?.data.id,
+          templateId,
           streamId,
           branchId,
-          pluginBoomsId: '3e383e54-7ed8-41aa-9a07-ffcacc648b75'
+          pluginBoomsId //: '3e383e54-7ed8-41aa-9a07-ffcacc648b75'
         }
         const url = '/bff/psql/template/export/bom'
-        const { success, data } = (await fetchService.get(url, params)) as any
+        const { success, data, message } = (await fetchService.get(url, params)) as any
         if (success) {
           const { data: bomTableData, headers } = data
           this.bomTable = {
             ...unref(this.bomTable),
             data: bomTableData
           }
+        } else {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+          ElMessage.error(message)
+          this.bomTable = {
+            ...unref(this.bomTable),
+            data: []
+          }
+        }
+      } catch (e) {
+        this.bomTable = {
+          ...unref(this.bomTable),
+          data: []
         }
       } finally {
         this.bomTable = {

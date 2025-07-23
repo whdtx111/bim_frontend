@@ -89,6 +89,7 @@ const handleConfirm = async () => {
     if (success) {
       ElMessage.success('操作成功')
       handleClose()
+      await dataTemplateMixStore.getBomTableData()
     }
   } finally {
     dialog.value = {
