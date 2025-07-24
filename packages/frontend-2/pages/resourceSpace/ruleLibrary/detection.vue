@@ -49,12 +49,21 @@
           <el-table-column prop="order" label="序号" width="100"></el-table-column>
           <el-table-column prop="typeName" label="检测对象">
             <template #default="scope">
-              <ElInput v-model="scope.row.typeName" size="default" />
+              <ElInput
+                v-model="scope.row.typeName"
+                size="default"
+                :disabled="!scope.row.editable"
+                @change="updateOrNewCheckTarget(scope.row)"
+              />
             </template>
           </el-table-column>
           <el-table-column prop="checkTarget" label="检测指标" width="180">
             <template #default="scope">
-              <ElSelect v-model="scope.row.checkTarget" size="default">
+              <ElSelect
+                v-model="scope.row.checkTarget"
+                size="default"
+                @change="valueCompelete(scope.row)"
+              >
                 <ElOption
                   v-for="item in getElementOptions(scope.row)"
                   :label="item.label"
@@ -67,10 +76,10 @@
           <el-table-column prop="standardValue" label="标准值" width="180">
             <template #default="scope">
               <ElInputNumber
-                :precision="2"
                 size="default"
                 :controls="false"
                 v-model="scope.row.standardValue"
+                @change="valueCompelete(scope.row)"
               />
             </template>
           </el-table-column>
@@ -78,17 +87,17 @@
             <template #default="scope">
               <div class="flex" style="gap: 12px">
                 <ElInputNumber
-                  :precision="2"
                   size="default"
                   :controls="false"
                   v-model="scope.row.allowedDeviation.min"
+                  @change="valueCompelete(scope.row)"
                 />
                 ,
                 <ElInputNumber
-                  :precision="2"
                   size="default"
                   :controls="false"
                   v-model="scope.row.allowedDeviation.max"
+                  @change="valueCompelete(scope.row)"
                 />
               </div>
             </template>
@@ -119,7 +128,16 @@ import { FetchService } from '~~/lib/server/fetch/service'
 import { TreeNodeData } from 'element-plus/es/components/tree/src/tree.type'
 import { spanMethod } from '~/lib/common/helpers/utils'
 import { MathUtils } from 'three'
-
+import {
+  getStreamConfigByStreamId,
+  getComponentConfigByComponentName,
+  addNewCheckItem,
+  updateCheckItemByIndex,
+  deleteCheckItemByIndex,
+  newElement,
+  updateElement
+} from '~/pages/resourceSpace/ruleLibrary/fetch'
+import type { CheckTarget } from '~/pages/resourceSpace/ruleLibrary/fetch'
 interface Project {
   name: string
   streamId: string
@@ -128,33 +146,10 @@ interface Project {
 interface ObjTree {
   name: string
   id: string
-  children: Array<ObjTree>
+  children?: Array<ObjTree>
 }
 
-type DimensionType =
-  | 'X'
-  | 'Y'
-  | 'Z'
-  | 'TotalLength'
-  | 'AnchorLength'
-  | 'Width'
-  | 'Height'
-  | 'Length'
-  | 'DiagonalDValue'
-
-type Dimension =
-  | '水平方向位置 (X)'
-  | '水平方向位置 (Y)'
-  | '垂直方向位置 (Z)'
-  | '总长度'
-  | '锚固长度'
-  | '宽度'
-  | '高度'
-  | '长度'
-  | '对角线差'
-  | ''
-
-const dimensions: Array<Dimension> = [
+const dimensions: Array<CheckTarget> = [
   '水平方向位置 (X)',
   '水平方向位置 (Y)',
   '垂直方向位置 (Z)',
@@ -167,7 +162,7 @@ const dimensions: Array<Dimension> = [
 ]
 
 const fetchService = new FetchService()
-const activeProject = ref<String>('')
+const activeProject = ref<string>('')
 const projects = ref<Array<Project>>([])
 const objId = ref<string>('')
 const objTreeData = ref<Array<ObjTree>>([
@@ -206,13 +201,15 @@ const objTreeData = ref<Array<ObjTree>>([
 interface Rule {
   order: number
   typeName: string
+  oldTypeName: string
   elementId: string
-  checkTarget: Dimension
-  standardValue: Number
+  checkTarget: string
+  standardValue: number
   allowedDeviation: {
-    min: Number
-    max: Number
+    min: number
+    max: number
   }
+  isbackend?: boolean
 }
 const rulesData = ref<Array<Rule>>([])
 const treeRef = ref()
@@ -230,14 +227,14 @@ const loadProjects = async () => {
 }
 const getElementOptions = (row: Rule) => {
   const rowTarget = row.checkTarget
-  const elementId = row.elementId
+  const typeName = row.typeName
   const usedOptions = rulesData.value
-    .filter((item) => item.elementId === elementId)
+    .filter((item) => item.typeName === typeName)
     .map((item) => item.checkTarget)
     .filter((target) => target !== rowTarget)
   return getOptions(usedOptions)
 }
-const getOptions = (usedOptions: Array<Dimension>) => {
+const getOptions = (usedOptions: Array<CheckTarget>) => {
   return dimensions.map((item) => {
     return {
       label: item,
@@ -253,11 +250,13 @@ const newCheckTarget = () => {
     typeName: '',
     elementId: MathUtils.generateUUID(),
     checkTarget: '',
-    standardValue: null,
+    standardValue: '',
     allowedDeviation: {
-      min: null,
-      max: null
-    }
+      min: '',
+      max: ''
+    },
+    editable: true,
+    isbackend: false
   }
   rulesData.value.push(newTargetData)
 }
@@ -274,63 +273,35 @@ const newRow = (row: Rule) => {
     allowedDeviation: {
       min: null,
       max: null
-    }
+    },
+    isbackend: false
   }
   rulesData.value.splice(index + 1, 0, newRowData)
 }
 
-const deleteRow = (row: Rule) => {
-  const index = rulesData.value.indexOf(row)
-  rulesData.value.splice(index, 1)
+const deleteRow = async (row: Rule) => {
+  const index = getCheckItemIndex(row)
+  const res = await deleteCheckItemByIndex({
+    streamId: activeProject.value,
+    branchId: objTreeData.value.find((model) =>
+      model.children?.find((child) => child.id === objId.value)
+    )?.id,
+    componentName: objId.value,
+    partTypeName: row.typeName,
+    checkItemIndex: index
+  })
+  loadRules()
 }
 
 const loadRules = async () => {
-  const res = {
-    name: 'VL1-IP009', // 部件名称
-    elementId: '', // 部件的 elementId
-    parts: [
-      // 部件内的零件列表
-      {
-        id: 2, // 排序用 id
-        typeName: '波纹管1', // 零件类型名称
-        elementId: 'def456', // 零件的 elementId
-        checkItems: [
-          // 检测项组数组
-          {
-            checkTarget: '水平方向位置 (X)', // 检测指标
-            standardValue: '2000', // 标准值
-            allowedDeviation: {
-              // 允许偏差
-              min: '-5',
-              max: '+5'
-            }
-          },
-          {
-            checkTarget: '垂直方向位置 (Z)',
-            standardValue: '2000',
-            allowedDeviation: {
-              min: '-5',
-              max: '+5'
-            }
-          },
-          {
-            checkTarget: '总长度',
-            standardValue: '2000',
-            allowedDeviation: {
-              min: '-5',
-              max: '+5'
-            }
-          }
-        ]
-      },
-      {
-        id: 3,
-        typeName: '预埋线盒2',
-        elementId: 'ghi789',
-        checkItems: [] // 新建时为空数组
-      }
-    ]
-  }
+  const res = await getComponentConfigByComponentName({
+    streamId: activeProject.value,
+    branchId: objTreeData.value.find((model) =>
+      model.children?.find((child) => child.id === objId.value)
+    )?.id,
+    name: objId.value
+  })
+
   const tableData = res.parts
     .map((item, index) => {
       return item.checkItems.length
@@ -343,21 +314,26 @@ const loadRules = async () => {
                 max: Number(checkItem.allowedDeviation.max)
               },
               typeName: item.typeName,
+              oldTypeName: item.typeName,
               elementId: item.elementId,
-              order: index + 1
+              order: index + 1,
+              editable: item.editable
             }
           })
         : [
             {
               order: index + 1,
               typeName: item.typeName,
+              oldTypeName: item.typeName,
               elementId: item.elementId,
               checkTarget: '',
               standardValue: null,
               allowedDeviation: {
                 min: null,
                 max: null
-              }
+              },
+              editable: item.editable,
+              isbackend: false
             }
           ]
     })
@@ -376,12 +352,115 @@ const nodeClick = async (nodeData: TreeNodeData, node: Node) => {
   }
 }
 
+const isNumber = (value: number) => {
+  return typeof value === 'number' && !isNaN(value)
+}
+const getCheckItemIndex = (row: Rule) => {
+  const { order } = row
+  return rulesData.value
+    .filter((item) => item.order === order)
+    .findIndex((item) => item.checkTarget === row.checkTarget) as number
+}
+
+const valueCompelete = async (row: Rule) => {
+  if (
+    row.typeName &&
+    row.checkTarget &&
+    isNumber(row.standardValue) &&
+    isNumber(row.allowedDeviation.max) &&
+    isNumber(row.allowedDeviation.min)
+  ) {
+    debugger
+    const isNew = row.isbackend === false
+    const data = isNew
+      ? {
+          streamId: activeProject.value,
+          branchId: objTreeData.value.find((model) =>
+            model.children?.find((child) => child.id === objId.value)
+          )?.id,
+          componentName: objId.value,
+          partTypeName: row.typeName,
+          checkItem: {
+            checkTarget: row.checkTarget,
+            standardValue: `${row.standardValue}`,
+            allowedDeviation: {
+              max: `${row.allowedDeviation.max}`,
+              min: `${row.allowedDeviation.min}`
+            }
+          }
+        }
+      : {
+          streamId: activeProject.value,
+          branchId: objTreeData.value.find((model) =>
+            model.children?.find((child) => child.id === objId.value)
+          )?.id,
+          componentName: objId.value,
+          partTypeName: row.typeName,
+          checkItem: {
+            checkTarget: row.checkTarget,
+            standardValue: `${row.standardValue}`,
+            allowedDeviation: {
+              max: `${row.allowedDeviation.max}`,
+              min: `${row.allowedDeviation.min}`
+            }
+          },
+          checkItemIndex: getCheckItemIndex(row)
+        }
+    const res = isNew ? await addNewCheckItem(data) : await updateCheckItemByIndex(data)
+    loadRules()
+  }
+}
+
+const updateOrNewCheckTarget = async (row: Rule) => {
+  const isNew = row.isbackend === false
+  const data = isNew
+    ? {
+        streamId: activeProject.value,
+        branchId: objTreeData.value.find((model) =>
+          model.children?.find((child) => child.id === objId.value)
+        )?.id,
+        componentName: objId.value,
+        typeName: row.typeName
+      }
+    : {
+        streamId: activeProject.value,
+        branchId: objTreeData.value.find((model) =>
+          model.children?.find((child) => child.id === objId.value)
+        )?.id,
+        componentName: objId.value,
+        currentTypeName: row.oldTypeName,
+        newTypeName: row.typeName
+      }
+  const res = isNew ? await newElement(data) : await updateElement(data)
+  loadRules()
+}
+
 watch(
   () => objId.value,
   (val) => {
     if (val) {
       loadRules()
     }
+  }
+)
+
+watch(
+  () => activeProject.value,
+  async (newVal) => {
+    const res = await getStreamConfigByStreamId(newVal)
+    const treeData = res.branches.map((item) => {
+      return {
+        name: item.branchName,
+        id: item.branchId,
+        children: item.componentNames.map((name) => {
+          return {
+            name,
+            id: name
+          }
+        })
+      }
+    })
+    objTreeData.value = treeData
   }
 )
 
