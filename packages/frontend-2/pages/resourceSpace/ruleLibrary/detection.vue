@@ -33,20 +33,19 @@
               >
                 <use xlink:href="#icon-guizeku"></use>
               </svg>
-              <span class="pl-1">{{ scope.data.name }}</span>
+              <span class="pl-1 label">{{ scope.data.name }}</span>
             </div>
           </template>
         </ElTree>
       </div>
-      <div class="table-content">
+      <div class="table-content table">
         <ElTable
           ref="tableRef"
           :data="rulesData"
           :span-method="handleSpanMethod"
-          border
           style="width: 100%; margin-top: 20px"
         >
-          <el-table-column prop="order" label="序号" width="100"></el-table-column>
+          <el-table-column prop="order" label="序号" width="60"></el-table-column>
           <el-table-column prop="typeName" label="检测对象">
             <template #default="scope">
               <ElInput
@@ -77,7 +76,7 @@
             <template #default="scope">
               <ElInputNumber
                 size="default"
-                :controls="false"
+                controls-position="right"
                 v-model="scope.row.standardValue"
                 @change="valueCompelete(scope.row)"
               />
@@ -88,14 +87,14 @@
               <div class="flex" style="gap: 12px">
                 <ElInputNumber
                   size="default"
-                  :controls="false"
+                  controls-position="right"
                   v-model="scope.row.allowedDeviation.min"
                   @change="valueCompelete(scope.row)"
                 />
                 ,
                 <ElInputNumber
                   size="default"
-                  :controls="false"
+                  controls-position="right"
                   v-model="scope.row.allowedDeviation.max"
                   @change="valueCompelete(scope.row)"
                 />
@@ -104,8 +103,35 @@
           </el-table-column>
           <el-table-column prop="operation" label="操作" width="180">
             <template #default="scope">
-              <ElButton type="primary" @click="newRow(scope.row)">新增</ElButton>
-              <ElButton type="danger" @click="deleteRow(scope.row)">删除</ElButton>
+              <ElButton link type="primary" @click="newRow(scope.row)">
+                <span class="flex gap-1 items-center">
+                  <span>
+                    <i class="el-icon iconfont icon-plus-circle !text-lg"></i>
+                  </span>
+                  <span>新增</span>
+                </span>
+              </ElButton>
+              <ElPopconfirm
+                width="220"
+                confirm-button-text="确认"
+                cancel-button-text="取消"
+                icon="InfoFilled"
+                icon-color="#626AEF"
+                title="是否确认删除？"
+                @confirm="deleteRow(scope.row)"
+              >
+                >
+                <template #reference>
+                  <ElButton link type="danger">
+                    <span class="flex gap-1 items-center">
+                      <span>
+                        <i class="el-icon iconfont icon-shanchu !text-lg"></i>
+                      </span>
+                      <span>删除</span>
+                    </span>
+                  </ElButton>
+                </template>
+              </ElPopconfirm>
             </template>
           </el-table-column>
         </ElTable>
@@ -248,6 +274,7 @@ const newCheckTarget = () => {
   const newTargetData = {
     order: rulesData.value[rulesData.value.length - 1].order + 1,
     typeName: '',
+    oldTypeName: '',
     elementId: MathUtils.generateUUID(),
     checkTarget: '',
     standardValue: '',
@@ -281,6 +308,11 @@ const newRow = (row: Rule) => {
 
 const deleteRow = async (row: Rule) => {
   const index = getCheckItemIndex(row)
+
+  if (row.isbackend === false) {
+    rulesData.value.splice(index, 1)
+    return
+  }
   const res = await deleteCheckItemByIndex({
     streamId: activeProject.value,
     branchId: objTreeData.value.find((model) =>
@@ -291,6 +323,68 @@ const deleteRow = async (row: Rule) => {
     checkItemIndex: index
   })
   loadRules()
+}
+
+const getDefaultCheckItemsByTypeName = (item: Part, index: number) => {
+  const typeName = item.typeName
+  const defaultCheckItemRulesMap = {
+    预埋线盒: ['水平方向位置 (X)', '水平方向位置 (Y)'],
+    波纹管: ['水平方向位置 (X)', '垂直方向位置 (Z)', '总长度'],
+    预埋钢板: ['水平方向位置 (X)', '水平方向位置 (Y)', '垂直方向位置 (Z)'],
+    插筋: ['水平方向位置 (X)', '垂直方向位置 (Z)', '锚固长度'],
+    吊钉: ['垂直方向位置 (Z)'],
+    门窗: ['水平方向位置 (X)', '水平方向位置 (Y)', '宽度', '高度', '对角线差']
+  } as any
+  const defaultCheckItemRules = [
+    { key: '预埋线盒', dimensions: ['水平方向位置 (X)', '水平方向位置 (Y)'] },
+    { key: '波纹管', dimensions: ['水平方向位置 (X)', '垂直方向位置 (Z)', '总长度'] },
+    {
+      key: '预埋钢板',
+      dimensions: ['水平方向位置 (X)', '水平方向位置 (Y)', '垂直方向位置 (Z)']
+    },
+    { key: '插筋', dimensions: ['水平方向位置 (X)', '垂直方向位置 (Z)', '锚固长度'] },
+    { key: '吊钉', dimensions: ['垂直方向位置 (Z)'] },
+    {
+      key: '门窗',
+      dimensions: ['水平方向位置 (X)', '水平方向位置 (Y)', '宽度', '高度', '对角线差']
+    }
+  ]
+  const keyNameIndex = defaultCheckItemRules.findIndex((config) => {
+    return typeName.includes(config.key)
+  })
+  return (defaultCheckItemRules[keyNameIndex] || { dimensions: [] }).dimensions.length
+    ? defaultCheckItemRules[keyNameIndex].dimensions.map((dimension) => {
+        return {
+          order: index + 1,
+          typeName: item.typeName,
+          oldTypeName: item.typeName,
+          elementId: item.elementId,
+          checkTarget: dimension,
+          standardValue: null,
+          allowedDeviation: {
+            min: null,
+            max: null
+          },
+          editable: item.editable,
+          isbackend: false
+        }
+      })
+    : [
+        {
+          order: index + 1,
+          typeName: item.typeName,
+          oldTypeName: item.typeName,
+          elementId: item.elementId,
+          checkTarget: '',
+          standardValue: null,
+          allowedDeviation: {
+            min: null,
+            max: null
+          },
+          editable: item.editable,
+          isbackend: false
+        }
+      ]
 }
 
 const loadRules = async () => {
@@ -304,7 +398,7 @@ const loadRules = async () => {
 
   const tableData = res.parts
     .map((item, index) => {
-      return item.checkItems.length
+      return (item.checkItems || []).length
         ? item.checkItems.map((checkItem) => {
             return {
               standardValue: Number(checkItem.standardValue),
@@ -320,22 +414,7 @@ const loadRules = async () => {
               editable: item.editable
             }
           })
-        : [
-            {
-              order: index + 1,
-              typeName: item.typeName,
-              oldTypeName: item.typeName,
-              elementId: item.elementId,
-              checkTarget: '',
-              standardValue: null,
-              allowedDeviation: {
-                min: null,
-                max: null
-              },
-              editable: item.editable,
-              isbackend: false
-            }
-          ]
+        : getDefaultCheckItemsByTypeName(item, index)
     })
     .flat()
   rulesData.value = tableData
@@ -370,7 +449,6 @@ const valueCompelete = async (row: Rule) => {
     isNumber(row.allowedDeviation.max) &&
     isNumber(row.allowedDeviation.min)
   ) {
-    debugger
     const isNew = row.isbackend === false
     const data = isNew
       ? {
@@ -494,11 +572,19 @@ onMounted(() => {
       width: 240px;
       padding: 12px;
       border-right: 1px solid var(---gray-4, #d0d5dd);
+      overflow: auto;
 
       .node-data {
         display: flex;
         padding: 0 12px;
         align-items: center;
+        width: 192px;
+
+        .label {
+          max-width: 180px;
+          text-overflow: ellipsis;
+          overflow: hidden;
+        }
       }
 
       .current {
@@ -507,9 +593,19 @@ onMounted(() => {
     }
 
     .table-content {
-      flex: 1;
+      width: 1090px;
       padding: 12px;
       overflow: auto;
+
+      :deep .el-table {
+        border: 1px solid #d0d5dd;
+        border-radius: 4px;
+        .el-table__inner-wrapper {
+          &::before {
+            display: none;
+          }
+        }
+      }
     }
   }
 }
