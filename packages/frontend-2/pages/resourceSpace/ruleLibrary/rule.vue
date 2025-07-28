@@ -1,8 +1,5 @@
 <template>
   <div class="rule-library">
-    <section class="page-title mb-3">
-      <span class="title">规则库</span>
-    </section>
     <section class="rule-table">
       <div class="table-header">
         <div class="filter-area">
@@ -342,23 +339,10 @@ onMounted(() => {
   padding: 12px;
   height: 100%;
 
-  .page-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
-    > .title {
-      font-size: 24px;
-      font-weight: 700;
-      text-align: left;
-      color: var(--text-1, #1d2129);
-    }
-  }
-
   .rule-table {
     position: relative;
     width: 100%;
-    height: calc(100% - 48px);
+    height: 100%;
     * {
       font-size: 14px;
     }
