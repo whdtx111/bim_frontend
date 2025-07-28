@@ -327,14 +327,6 @@ const deleteRow = async (row: Rule) => {
 
 const getDefaultCheckItemsByTypeName = (item: Part, index: number) => {
   const typeName = item.typeName
-  const defaultCheckItemRulesMap = {
-    预埋线盒: ['水平方向位置 (X)', '水平方向位置 (Y)'],
-    波纹管: ['水平方向位置 (X)', '垂直方向位置 (Z)', '总长度'],
-    预埋钢板: ['水平方向位置 (X)', '水平方向位置 (Y)', '垂直方向位置 (Z)'],
-    插筋: ['水平方向位置 (X)', '垂直方向位置 (Z)', '锚固长度'],
-    吊钉: ['垂直方向位置 (Z)'],
-    门窗: ['水平方向位置 (X)', '水平方向位置 (Y)', '宽度', '高度', '对角线差']
-  } as any
   const defaultCheckItemRules = [
     { key: '预埋线盒', dimensions: ['水平方向位置 (X)', '水平方向位置 (Y)'] },
     { key: '波纹管', dimensions: ['水平方向位置 (X)', '垂直方向位置 (Z)', '总长度'] },
