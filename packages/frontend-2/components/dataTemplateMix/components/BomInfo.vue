@@ -10,6 +10,7 @@
             class="bom-category-table"
             :aggregate-config="table.aggregateConfig"
             row-group-node="构件类型"
+            v-bind="$attrs"
             @cell-click="handleCellClick"
           />
         </ElSplitterPanel>
@@ -50,7 +51,7 @@ watch(
   () => currentTreeNodeData.value?.id,
   (id) => {
     if (id) {
-      dataTemplateMixStore.getBomTableColumn()
+      dataTemplateMixStore.getTableColumn()
       dataTemplateMixStore.getBomTableData()
     }
   },
@@ -90,7 +91,7 @@ const handleCellClick = ({ row, column }: any) => {
   :deep .bom-category-table {
     --vxe-ui-table-header-background-color: #fff !important;
     .vxe-table .vxe-header--column .vxe-cell {
-      background-color: #fff !important;
+      background-color: #fff;
     }
   }
   .container {

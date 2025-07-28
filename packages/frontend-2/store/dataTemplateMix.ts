@@ -296,7 +296,8 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
           label: 'name',
           value: 'id'
         },
-        currentNode: {}
+        currentNode: {},
+        currentBindPartProperties: []
       },
       customTable: {
         data: [],
@@ -306,6 +307,7 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
       },
       bomTable: {
         data: [],
+        dataClone: [],
         columns: [],
         loading: false,
         ref: ''
@@ -313,7 +315,7 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
     }
   },
   getters: {
-    currentTreeNodeData(state) {
+    currentTreeNodeData(state: any) {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       return state.templateTree.currentNode.data
     },
@@ -324,6 +326,42 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
     isCustomType(state) {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       return ['4'].includes(state.currentTreeNodeData.type?.toString())
+    },
+    currentTableData(state) {
+      if (state.isBomType) {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        return state.bomTable.data ?? []
+      }
+      if (state.isCustomType) {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        return state.customTable.data ?? []
+      }
+    },
+    currentTableColumn(state) {
+      let result = []
+      const {
+        templateTree: { currentBindPartProperties },
+        isBomType,
+        isCustomType,
+        bomTable,
+        customTable
+      } = state
+      if (isBomType) {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        result = bomTable.columns
+      }
+      if (isCustomType) {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        result = customTable.columns
+      }
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return result.map((item: any) => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        return {
+          ...item,
+          isExistInProperty: currentBindPartProperties.includes(item.title)
+        }
+      })
     }
   },
   actions: {
@@ -369,23 +407,113 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
         }
       }
     },
-    async getBomTableColumn() {
+    async getBindPartTreeById() {
       try {
         const params = {
-          id: this.currentTreeNodeData.id
+          templateId: this.currentTreeNodeData.id
+        }
+        const url = `/sp/newTemplate/getElementByTemplateId.do`
+        const { success, data } = (await fetchService.get(url, params)) as any
+        if (success) {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+          return data?.element ?? []
+        }
+      } catch (e) {
+        return []
+      }
+    },
+    //根据部件多个objId批量查属性
+    async getTreePropertyByObjIds(objIds: any) {
+      try {
+        const { id: streamId, modelId: branchId } = useRoute().params
+        const params = {
+          streamId,
+          branchId,
+          objIds
+        }
+        const { success, data } = (await fetchService.post(
+          '/sp/exp/instances/getExpInstancesDetailByObjIds.do',
+          params
+        )) as any
+        if (success) {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+          return data
+        }
+      } catch (e) {
+        return []
+      }
+    },
+    //获取用户属性
+    async getUserProperties() {
+      try {
+        const url = `/sp/library/getAllLibraryFilter.do`
+        const { success, data } = (await fetchService.get(url)) as any
+        if (success) {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+          return data
+        }
+      } catch (e) {
+        return []
+      }
+    },
+    //获取部件所有属性 给表头判断状态
+    async getPartProperties() {
+      const element = await this.getBindPartTreeById()
+      const partObjIdList = element
+        .filter((item: any) => Number(item.level) === 1)
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        ?.map((item: any) => item.objId)
+      const partProperties = await this.getTreePropertyByObjIds(partObjIdList)
+      const userProperties = await this.getUserProperties()
+      const partPropertyNameList = partProperties.reduce((acc: any, cur: any) => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        acc = acc.concat(cur.parameters?.map((item: any) => item.name))
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        return acc
+      }, [])
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return [
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+        ...new Set(partPropertyNameList),
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        ...userProperties.map((item: any) => item.name)
+      ]
+    },
+    async getTableColumn() {
+      try {
+        const { id, type } = this.currentTreeNodeData
+        const params = {
+          id,
+          type
         }
         const url = '/sp/newTemplate/parseTemplateFileToJson.do'
         const { success, data } = (await fetchService.get(url, params)) as any
         if (success) {
-          this.bomTable = {
-            ...unref(this.bomTable),
-            columns: data
+          if (this.isBomType) {
+            this.bomTable = {
+              ...unref(this.bomTable),
+              columns: data
+            }
+          }
+          if (this.isCustomType) {
+            this.customTable = {
+              ...unref(this.customTable),
+              sheets: data ? [data] : []
+            }
           }
         }
       } catch (e) {
-        this.bomTable = {
-          ...unref(this.bomTable),
-          columns: []
+        if (this.isBomType) {
+          this.bomTable = {
+            ...unref(this.bomTable),
+            columns: []
+          }
+        }
+        if (this.isCustomType) {
+          this.customTable = {
+            ...unref(this.customTable),
+            sheets: []
+          }
         }
       }
     },
@@ -409,7 +537,14 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
           const { data: bomTableData, headers } = data
           this.bomTable = {
             ...unref(this.bomTable),
-            data: bomTableData
+            data: bomTableData,
+            dataClone: cloneDeep(bomTableData)
+          }
+          //获取所有属性 给表头对比
+          const currentBindPartProperties = (await this.getPartProperties()) as any
+          this.templateTree = {
+            ...unref(this.templateTree),
+            currentBindPartProperties
           }
         } else {
           // eslint-disable-next-line @typescript-eslint/no-unsafe-argument

@@ -1,6 +1,6 @@
 <template>
   <div class="bom-list table">
-    <BomCategoryTable />
+    <BomCategoryTable v-bind="$attrs" />
   </div>
 </template>
 
@@ -17,7 +17,7 @@ watch(
   () => currentTreeNodeData.value?.id,
   (id) => {
     if (id && isBomType.value) {
-      dataTemplateMixStore.getBomTableColumn()
+      dataTemplateMixStore.getTableColumn()
       dataTemplateMixStore.getBomTableData()
     }
   },

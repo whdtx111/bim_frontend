@@ -48,9 +48,22 @@
         </div>
         <div class="operate">
           <ElDivider direction="vertical"></ElDivider>
-          <ElButton size="default" :disabled="isSavaBtnDisabled">保存版本</ElButton>
-          <ElButton type="primary" size="default" :disabled="isSavaBtnDisabled">
-            发布
+          <ElButton
+            size="default"
+            :disabled="isEmpty(getTableUpdateRecords)"
+            :loading="loading.save"
+            @click="handleSave"
+          >
+            {{ loading.save ? '保存中...' : '保存版本' }}
+          </ElButton>
+          <ElButton
+            type="primary"
+            size="default"
+            :disabled="isEmpty(getTableUpdateRecords)"
+            :loading="loading.publish"
+            @click="handlePublish"
+          >
+            {{ loading.publish ? '发布中...' : '发布' }}
           </ElButton>
         </div>
       </div>
@@ -60,7 +73,9 @@
       <template v-if="isBomType">
         <!--数据交换模板-->
         <template v-if="['template', ''].includes(tabs.active)">
-          <DataTemplateMixComponentsBomTemplateInfo />
+          <DataTemplateMixComponentsBomTemplateInfo
+            @cell-area-paste="handleCellAreaPaste"
+          />
         </template>
         <!--楼栋楼层结构-->
         <template v-else-if="['floor'].includes(tabs.active)">
@@ -83,7 +98,10 @@ import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 import { Clock } from '@element-plus/icons-vue'
 import { useClipboard } from '@vueuse/core'
 import { emit } from '~/lib/common/helpers/emitter'
-import { isEmpty } from 'lodash-es'
+import { intersectionBy, isEmpty, omit } from 'lodash-es'
+import { FetchService } from '~/lib/server/fetch/service'
+
+const fetchService = new FetchService()
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
@@ -93,6 +111,11 @@ const { templateTree, bomTable, isBomType, isCustomType, currentTreeNodeData } =
 const syncDataToRevitRef = ref()
 const importDataToRevitRef = ref()
 const versionHistoryRef = ref()
+
+const loading = ref({
+  save: false,
+  publish: false
+})
 
 const tabs: any = ref({
   active: '',
@@ -143,10 +166,10 @@ watch(
   { immediate: true }
 )
 
-const isSavaBtnDisabled = computed(() => {
+const getTableUpdateRecords = computed(() => {
   const bomTableRef = bomTable.value.ref
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return isEmpty(bomTableRef?.getUpdateRecords?.() ?? [])
+  return bomTableRef?.getUpdateRecords?.() ?? []
 })
 
 const getTreeTitle = computed(() => {
@@ -177,6 +200,76 @@ const handleCopyUrl = () => {
     type: 'success'
   })
 }
+
+const handleCellAreaPaste = (pastArea) => {
+  // debugger
+}
+
+const handleGetEditRowFields = () => {
+  const updateRecords = getTableUpdateRecords.value
+  const dataClone = bomTable.value.dataClone
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  const intersectionRecords = intersectionBy(dataClone, updateRecords, 'elementId')
+  return intersectionRecords.map((intersectionRecord: any) => {
+    const { elementId } = intersectionRecord
+    const resultItem = {
+      elementId,
+      updateFieldsObj: {}
+    }
+    const updateRecordItem = updateRecords.find(
+      (updateRecord: any) => updateRecord.elementId === elementId
+    )
+    for (const updateRecordItemKey in omit(updateRecordItem, [
+      '_X_ROW_KEY',
+      '_X_ROW_CHILDREN'
+    ])) {
+      if (
+        // eslint-disable-next-line no-prototype-builtins
+        updateRecordItem[updateRecordItemKey] !==
+        intersectionRecord[updateRecordItemKey]
+      ) {
+        resultItem.updateFieldsObj = {
+          ...resultItem.updateFieldsObj,
+          [updateRecordItemKey]: updateRecordItem[updateRecordItemKey]
+        }
+      }
+    }
+    return resultItem
+  })
+}
+
+const handleSave = async () => {
+  const data = handleGetEditRowFields()
+  const { id: streamId, modelId: branchId } = useRoute().params
+  const params = {
+    templateId: currentTreeNodeData.value.id,
+    streamId,
+    branchId,
+    data
+  }
+  try {
+    loading.value = {
+      ...unref(loading),
+      save: true
+    }
+    const url = `/sp/templateUpdate/save.do`
+    const { success, msg } = (await fetchService.post(url, params)) as any
+    if (success) {
+      ElMessage.success('操作成功')
+      await dataTemplateMixStore.getBomTableData()
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.error(msg)
+    }
+  } finally {
+    loading.value = {
+      ...unref(loading),
+      save: false
+    }
+  }
+}
+
+const handlePublish = () => {}
 
 const handleListener = () => {
   emit.on('show-import-dialog', () => handleImport())

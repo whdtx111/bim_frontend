@@ -2,10 +2,11 @@
   <div class="category-tree">
     <section class="title">多子表结构</section>
     <section class="tree">
-      <ElScrollbar v-if="!isEmpty(data)">
+      <ElScrollbar v-if="!isEmpty(customTable.sheets)">
         <ElTree
-          node-key="id"
-          :data="data"
+          ref="treeRef"
+          node-key="name"
+          :data="customTable.sheets"
           :props="tree.props"
           highlight-current
           default-expand-all
@@ -14,12 +15,9 @@
         >
           <template #default="{ node }">
             <div class="node-item" :class="{ 'is-leaf': node.isLeaf }">
-              <span class="flex-1 flex items-center gap-1">
+              <span class="flex-1 flex items-center gap-1 truncate pr-3">
                 <svg v-if="node.isLeaf" class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-document-color-copy"></use>
-                </svg>
-                <svg v-else class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-wenjianjia-moren"></use>
+                  <use xlink:href="#icon-biaoge"></use>
                 </svg>
                 <span>{{ node.label }}</span>
               </span>
@@ -38,18 +36,41 @@
 
 <script lang="ts" setup>
 import { isEmpty } from 'lodash-es'
+import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
-defineProps({
-  data: {
-    type: Array,
-    default: () => []
+const dataTemplateMixStore = useDataTemplateMixStore()
+
+const { customTable } = storeToRefs(dataTemplateMixStore)
+
+const treeRef = ref()
+const tree = ref({
+  props: {
+    label: 'name',
+    children: 'sheets'
   }
 })
-const tree = ref({
-  props: {}
-})
 
-const handleNodeClick = () => {}
+watch(
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  () => customTable.value.sheets,
+  (treeData) => {
+    if (!isEmpty(treeData)) {
+      const [{ sheets } = {}] = treeData
+      const [{ name = '', data = [] } = {}] = sheets ?? []
+      nextTick(() => {
+        treeRef.value.setCurrentKey(name)
+        handleNodeClick({ data })
+      })
+    }
+  },
+  {
+    immediate: true
+  }
+)
+
+const handleNodeClick = ({ data }: any) => {
+  customTable.value.columns = data
+}
 </script>
 
 <style scoped lang="scss">
@@ -67,6 +88,15 @@ const handleNodeClick = () => {}
   }
   .tree {
     height: calc(100% - 40px);
+    padding: 12px;
+    .node-item {
+      color: #101828;
+      font-weight: 600;
+      font-size: 14px;
+      &.is-leaf {
+        font-weight: 500;
+      }
+    }
     :deep .el-empty {
       &__image {
         display: flex;

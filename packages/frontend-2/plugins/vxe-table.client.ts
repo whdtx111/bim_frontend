@@ -28,7 +28,6 @@ export default defineNuxtPlugin((nuxtApp) => {
       },
       columnConfig: {
         resizable: true,
-        useKey: true,
         isCurrent: false,
         minWidth: 120
         // width: 'auto'
@@ -37,6 +36,9 @@ export default defineNuxtPlugin((nuxtApp) => {
         isCurrent: true
       },
       currentRowConfig: {
+        isFollowSelected: true
+      },
+      currentColumnConfig: {
         isFollowSelected: true
       },
       virtualYConfig: { enabled: true, gt: 0 },

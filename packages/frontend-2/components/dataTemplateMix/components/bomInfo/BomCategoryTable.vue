@@ -1,13 +1,20 @@
 <template>
   <CommonTableVxeTable>
-    <ElAutoResizer>
+    <div ref="alertRef">
+      <ElAlert
+        v-if="isShowAlert"
+        title="该模板标红的属性，不存在于模型属性和用户字典属性中，请校对模型属性或在用户属性中添加。否则模板数据表将无法发布与同步至模型！"
+        type="error"
+      />
+    </div>
+    <ElAutoResizer :style="resizeStyle">
       <template #default="{ width, height }">
         <VxeTable
           :ref="setTableRef"
           v-loading="bomTable.loading"
           class="!w-full !h-full vxe-scrollbar"
           keep-source
-          :data="data"
+          :data="currentTableData"
           :height="height || '100%'"
           :width="width"
           :edit-config="table.editConfig"
@@ -16,12 +23,13 @@
           :keyboard-config="table.keyboardConfig"
           v-bind="$attrs"
         >
-          <template v-for="item in columns">
+          <template v-for="item in currentTableColumn">
             <VxeColgroup
               v-if="item.children"
               :key="item.title"
               :title="item.title"
               header-align="center"
+              :header-class-name="table.headerClassName(item)"
             >
               <VxeColumn
                 v-for="group in item.children"
@@ -29,6 +37,7 @@
                 :title="group.title"
                 :field="group.field"
                 :edit-render="{ autoFocus: true }"
+                :header-class-name="table.headerClassName(group)"
               >
                 <template #edit="{ row }">
                   <ElInput
@@ -46,6 +55,7 @@
               :field="item.field"
               :edit-render="{ autoFocus: true }"
               :row-group-node="item.field === rowGroupNode"
+              :header-class-name="table.headerClassName(item)"
             >
               <template #edit="{ row }">
                 <ElInput
@@ -81,6 +91,7 @@
 <script lang="ts" setup>
 import EmptyBom from '../EmptyBom.vue'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
+import { useElementSize } from '@vueuse/core'
 
 defineProps({
   rowGroupNode: {
@@ -90,9 +101,14 @@ defineProps({
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
-const { bomTable, isBomType, isCustomType } = storeToRefs(dataTemplateMixStore)
+const { currentTableData, currentTableColumn, bomTable } =
+  storeToRefs(dataTemplateMixStore)
 
-const table = ref({
+const alertRef = ref()
+
+const { height } = useElementSize(alertRef)
+
+const table: any = ref({
   editConfig: {
     trigger: 'dblclick',
     mode: 'cell',
@@ -127,29 +143,26 @@ const table = ref({
     isDel: true, // 是否开启删除键功能
     isEsc: true, // 是否开启Esc键关闭编辑功能
     isFNR: true, // 是否开启查找与替换
-    isMerge: true // 是否开启单元格合并功能
+    isMerge: true, // 是否开启单元格合并功能
+    editMode: 'insert'
+  },
+  headerClassName(columnItem: any) {
+    return {
+      'not-exist-prop': columnItem.children
+        ? columnItem.children.every((item: any) => !item.isExistInProperty)
+        : !columnItem.isExistInProperty
+    }
   }
 })
 
-const data = computed(() => {
-  if (isBomType.value) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return bomTable.value.data
-  }
-  if (isCustomType.value) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return customTable.value.data
-  }
+const isShowAlert = computed(() => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return currentTableColumn.value.some((item: any) => !item.isExistInProperty)
 })
 
-const columns = computed(() => {
-  if (isBomType.value) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return bomTable.value.columns
-  }
-  if (isCustomType.value) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return customTable.value.columns
+const resizeStyle = computed(() => {
+  return {
+    height: `calc(100% - ${height.value}px)`
   }
 })
 
@@ -181,6 +194,21 @@ const handleMapIcon = (value: any) => {
 </script>
 
 <style scoped lang="scss">
+/*:deep .vxe-table {
+  &--header {
+    .vxe-header--column {
+      &.not-exist-prop {
+        background-color: #f53f3f1a;
+        .vxe-cell {
+          background-color: transparent !important;
+          .vxe-cell--title {
+            color: #f53f3f;
+          }
+        }
+      }
+    }
+  }
+}*/
 .cell-value {
   display: flex;
   align-items: center;
