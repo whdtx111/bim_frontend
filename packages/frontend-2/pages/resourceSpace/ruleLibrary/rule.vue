@@ -336,7 +336,7 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .rule-library {
-  padding: 12px;
+  padding: 12px 0;
   height: 100%;
 
   .rule-table {

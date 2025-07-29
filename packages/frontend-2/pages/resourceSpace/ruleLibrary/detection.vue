@@ -13,138 +13,143 @@
       </ElFormItem>
     </section>
     <section class="detection-table">
-      <div class="tree-content">
-        <ElTree
-          :ref="treeRef"
-          :data="objTreeData"
-          default-expand-all
-          node-key="id"
-          draggable
-          :expand-on-click-node="false"
-          :current-node-key="objId"
-          @node-click="nodeClick"
-        >
-          <template #default="scope">
-            <div :class="['node-data', { current: objId === scope.data.id }]">
-              <svg
-                v-if="scope.node.level === 2"
-                class="icon inline-block text-base svg-icon"
-                aria-hidden="true"
-              >
-                <use xlink:href="#icon-guizeku"></use>
-              </svg>
-              <span class="pl-1 label">{{ scope.data.name }}</span>
-            </div>
-          </template>
-        </ElTree>
-      </div>
-      <div class="table-content table">
-        <ElTable
-          ref="tableRef"
-          :data="rulesData"
-          :span-method="handleSpanMethod"
-          style="width: 100%; margin-top: 20px"
-        >
-          <el-table-column prop="order" label="序号" width="60"></el-table-column>
-          <el-table-column prop="typeName" label="检测对象">
+      <el-scrollbar height="100%">
+        <div class="tree-content">
+          <ElTree
+            :ref="treeRef"
+            :data="objTreeData"
+            default-expand-all
+            node-key="id"
+            draggable
+            :expand-on-click-node="false"
+            :current-node-key="objId"
+            @node-click="nodeClick"
+          >
             <template #default="scope">
-              <ElInput
-                v-model="scope.row.typeName"
-                size="default"
-                :disabled="!scope.row.editable"
-                @change="updateOrNewCheckTarget(scope.row)"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column prop="checkTarget" label="检测指标" width="180">
-            <template #default="scope">
-              <ElSelect
-                v-model="scope.row.checkTarget"
-                size="default"
-                @change="valueCompelete(scope.row)"
-              >
-                <ElOption
-                  v-for="item in getElementOptions(scope.row)"
-                  :label="item.label"
-                  :value="item.value"
-                  :disabled="item.disabled"
-                ></ElOption>
-              </ElSelect>
-            </template>
-          </el-table-column>
-          <el-table-column prop="standardValue" label="标准值" width="180">
-            <template #default="scope">
-              <ElInputNumber
-                size="default"
-                controls-position="right"
-                v-model="scope.row.standardValue"
-                @change="valueCompelete(scope.row)"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column prop="allowedDeviation" label="允许偏差" width="240">
-            <template #default="scope">
-              <div class="flex" style="gap: 12px">
-                <ElInputNumber
-                  size="default"
-                  controls-position="right"
-                  v-model="scope.row.allowedDeviation.min"
-                  @change="valueCompelete(scope.row)"
-                />
-                ,
-                <ElInputNumber
-                  size="default"
-                  controls-position="right"
-                  v-model="scope.row.allowedDeviation.max"
-                  @change="valueCompelete(scope.row)"
-                />
+              <div :class="['node-data', { current: objId === scope.data.id }]">
+                <svg
+                  v-if="scope.node.level === 2"
+                  class="icon inline-block text-base svg-icon"
+                  aria-hidden="true"
+                >
+                  <use xlink:href="#icon-guizeku"></use>
+                </svg>
+                <span class="pl-1 label">{{ scope.data.name }}</span>
               </div>
             </template>
-          </el-table-column>
-          <el-table-column prop="operation" label="操作" width="180">
-            <template #default="scope">
-              <ElButton link type="primary" @click="newRow(scope.row)">
-                <span class="flex gap-1 items-center">
-                  <span>
-                    <i class="el-icon iconfont icon-plus-circle !text-lg"></i>
-                  </span>
-                  <span>新增</span>
-                </span>
-              </ElButton>
-              <ElPopconfirm
-                width="220"
-                confirm-button-text="确认"
-                cancel-button-text="取消"
-                icon="InfoFilled"
-                icon-color="#626AEF"
-                title="是否确认删除？"
-                @confirm="deleteRow(scope.row)"
-              >
+          </ElTree>
+        </div>
+      </el-scrollbar>
+      <el-scrollbar height="100%">
+        <div class="table-content table">
+          <ElTable
+            ref="tableRef"
+            :data="rulesData"
+            :span-method="handleSpanMethod"
+            style="width: 100%; margin-top: 20px"
+            border
+          >
+            <el-table-column prop="order" label="序号" width="60"></el-table-column>
+            <el-table-column prop="typeName" label="检测对象">
+              <template #default="scope">
+                <ElInput
+                  v-model="scope.row.typeName"
+                  size="default"
+                  :disabled="!scope.row.editable"
+                  @change="updateOrNewCheckTarget(scope.row)"
+                />
+              </template>
+            </el-table-column>
+            <el-table-column prop="checkTarget" label="检测指标" width="180">
+              <template #default="scope">
+                <ElSelect
+                  v-model="scope.row.checkTarget"
+                  size="default"
+                  @change="valueCompelete(scope.row)"
                 >
-                <template #reference>
-                  <ElButton link type="danger">
-                    <span class="flex gap-1 items-center">
-                      <span>
-                        <i class="el-icon iconfont icon-shanchu !text-lg"></i>
-                      </span>
-                      <span>删除</span>
+                  <ElOption
+                    v-for="item in getElementOptions(scope.row)"
+                    :label="item.label"
+                    :value="item.value"
+                    :disabled="item.disabled"
+                  ></ElOption>
+                </ElSelect>
+              </template>
+            </el-table-column>
+            <el-table-column prop="standardValue" label="标准值" width="180">
+              <template #default="scope">
+                <ElInputNumber
+                  size="default"
+                  controls-position="right"
+                  v-model="scope.row.standardValue"
+                  @change="valueCompelete(scope.row)"
+                />
+              </template>
+            </el-table-column>
+            <el-table-column prop="allowedDeviation" label="允许偏差" width="240">
+              <template #default="scope">
+                <div class="flex" style="gap: 12px">
+                  <ElInputNumber
+                    size="default"
+                    controls-position="right"
+                    v-model="scope.row.allowedDeviation.min"
+                    @change="valueCompelete(scope.row)"
+                  />
+                  ,
+                  <ElInputNumber
+                    size="default"
+                    controls-position="right"
+                    v-model="scope.row.allowedDeviation.max"
+                    @change="valueCompelete(scope.row)"
+                  />
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column prop="operation" label="操作" width="180">
+              <template #default="scope">
+                <ElButton link type="primary" @click="newRow(scope.row)">
+                  <span class="flex gap-1 items-center">
+                    <span>
+                      <i class="el-icon iconfont icon-plus-circle !text-lg"></i>
                     </span>
-                  </ElButton>
-                </template>
-              </ElPopconfirm>
-            </template>
-          </el-table-column>
-        </ElTable>
-        <ElButton
-          v-if="objId"
-          size="default"
-          icon="CirclePlus"
-          @click="newCheckTarget"
-          style="margin-top: 20px"
-        >
-          添加检测对象
-        </ElButton>
-      </div>
+                    <span>新增</span>
+                  </span>
+                </ElButton>
+                <ElPopconfirm
+                  width="220"
+                  confirm-button-text="确认"
+                  cancel-button-text="取消"
+                  icon="InfoFilled"
+                  icon-color="#626AEF"
+                  title="是否确认删除？"
+                  @confirm="deleteRow(scope.row)"
+                >
+                  >
+                  <template #reference>
+                    <ElButton link type="danger">
+                      <span class="flex gap-1 items-center">
+                        <span>
+                          <i class="el-icon iconfont icon-shanchu !text-lg"></i>
+                        </span>
+                        <span>删除</span>
+                      </span>
+                    </ElButton>
+                  </template>
+                </ElPopconfirm>
+              </template>
+            </el-table-column>
+          </ElTable>
+          <ElButton
+            v-if="objId"
+            size="default"
+            icon="CirclePlus"
+            @click="newCheckTarget"
+            style="margin-top: 20px"
+          >
+            添加检测对象
+          </ElButton>
+        </div>
+      </el-scrollbar>
     </section>
   </div>
 </template>
@@ -188,42 +193,21 @@ const dimensions: Array<CheckTarget> = [
 ]
 
 const fetchService = new FetchService()
+const emit = defineEmits(['update:projectId'])
 const activeProject = ref<string>('')
+const route = useRoute()
+
+// 监听activeProject的变化
+watch(
+  () => activeProject.value,
+  (newVal) => {
+    // 发送事件到父组件
+    emit('update:projectId', newVal)
+  }
+)
 const projects = ref<Array<Project>>([])
 const objId = ref<string>('')
-const objTreeData = ref<Array<ObjTree>>([
-  {
-    name: 'VL1N',
-    id: '1',
-    children: [
-      {
-        name: 'VL1N-IP009-C',
-        id: '11',
-        children: []
-      },
-      {
-        name: 'VL1N-IP0010-C',
-        id: '12',
-        children: []
-      },
-      {
-        name: 'VL1N-IP0011-C',
-        id: '13',
-        children: []
-      },
-      {
-        name: 'VL1N-IP0012-C',
-        id: '14',
-        children: []
-      },
-      {
-        name: 'VL1N-IP0013-C',
-        id: '15',
-        children: []
-      }
-    ]
-  }
-])
+const objTreeData = ref<Array<ObjTree>>([])
 interface Rule {
   order: number
   typeName: string
@@ -248,7 +232,9 @@ const loadProjects = async () => {
         streamId: item.streamId
       }
     })
-    activeProject.value = projects.value[0]?.streamId
+    activeProject.value = route.query.cacheStreamId
+      ? route.query.cacheStreamId
+      : projects.value[0]?.streamId
   }
 }
 const getElementOptions = (row: Rule) => {
@@ -560,12 +546,17 @@ onMounted(() => {
     /* light/box-shadow-lighter */
     box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.12);
 
+    :deep(.el-scrollbar) {
+      .el-scrollbar__view {
+        height: 100%;
+      }
+    }
+
     .tree-content {
       width: 240px;
       padding: 12px;
       border-right: 1px solid var(---gray-4, #d0d5dd);
-      overflow: auto;
-
+      min-height: 100%;
       .node-data {
         display: flex;
         padding: 0 12px;
@@ -587,7 +578,14 @@ onMounted(() => {
     .table-content {
       width: 1090px;
       padding: 12px;
-      overflow: auto;
+
+      :deep() {
+        .el-input__wrapper {
+          input {
+            color: rgba(96, 98, 102, 1);
+          }
+        }
+      }
 
       :deep .el-table {
         border: 1px solid #d0d5dd;

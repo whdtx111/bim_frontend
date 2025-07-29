@@ -17,7 +17,7 @@
       </ElTabs>
     </div>
     <div class="content">
-      <NuxtPage />
+      <NuxtPage @update:projectId="handleProjectIdUpdate" />
     </div>
   </div>
 </template>
@@ -28,6 +28,12 @@ import { ElTag, ElTabs, ElTabPane } from 'element-plus'
 const route = useRoute()
 const activeTab = ref('')
 const router = useRouter()
+const cacheStreamId = ref('')
+
+// 处理子组件传递的projectId
+const handleProjectIdUpdate = (projectId: string) => {
+  cacheStreamId.value = projectId
+}
 onMounted(() => {
   const pane = route.path.includes('ruleLibrary/detection') ? 'detection' : 'rule'
   activeTab.value = pane
@@ -36,7 +42,10 @@ onMounted(() => {
 watch(
   () => activeTab.value,
   (newVal) => {
-    newVal && router.push(`/resourceSpace/ruleLibrary/${newVal}`)
+    newVal &&
+      router.push(
+        `/resourceSpace/ruleLibrary/${newVal}?cacheStreamId=${cacheStreamId.value}`
+      )
   },
   { immediate: true }
 )
