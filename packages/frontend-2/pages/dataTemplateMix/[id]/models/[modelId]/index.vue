@@ -8,6 +8,7 @@
         <DataTemplateMixPanelRight
           v-if="!isEmpty(templateTree.currentNode)"
           :model="model"
+          :project="projectPageResult"
         />
         <DataTemplateMixComponentsEmptyTemplate v-else />
       </ElSplitterPanel>

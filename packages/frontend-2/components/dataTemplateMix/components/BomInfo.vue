@@ -1,6 +1,6 @@
 <template>
   <div class="bom-info">
-    <section class="flex-1 h-full p-3 container">
+    <section class="flex-1 h-full p-3 bom-info-container">
       <ElSplitter>
         <ElSplitterPanel :size="240" :min="240" class="left">
           <BomCategoryTree v-bind="$attrs" />
@@ -15,7 +15,7 @@
           />
         </ElSplitterPanel>
       </ElSplitter>
-      <BomCategoryInfo ref="bomCategoryInfoRef" />
+      <BomCategoryInfo ref="bomCategoryInfoRef" v-bind="$attrs" />
     </section>
   </div>
 </template>
@@ -62,7 +62,7 @@ watch(
 
 const handleCellClick = ({ row, column }: any) => {
   if (!row.isAggregate) {
-    // bomCategoryInfoRef.value.handleOpen()
+    //bomCategoryInfoRef.value.handleOpen(row)
   }
 }
 </script>
@@ -94,7 +94,7 @@ const handleCellClick = ({ row, column }: any) => {
       background-color: #fff;
     }
   }
-  .container {
+  &-container {
     :deep .el-overlay {
       position: absolute;
     }

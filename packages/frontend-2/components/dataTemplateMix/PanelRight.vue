@@ -79,7 +79,10 @@
         </template>
         <!--楼栋楼层结构-->
         <template v-else-if="['floor'].includes(tabs.active)">
-          <DataTemplateMixComponentsBomInfo :tree-title="getTreeTitle" />
+          <DataTemplateMixComponentsBomInfo
+            :tree-title="getTreeTitle"
+            v-bind="$attrs"
+          />
         </template>
       </template>
       <!--自定义模板-->
@@ -188,7 +191,7 @@ const handleImport = () => {
 
 const handleDownload = () => {}
 const handleViewHistory = () => {
-  //versionHistoryRef.value.handleOpen()
+  versionHistoryRef.value.handleOpen()
 }
 
 const handleCopyUrl = () => {
