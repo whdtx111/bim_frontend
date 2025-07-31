@@ -19,14 +19,28 @@
         </span>
       </template>
       <ElScrollbar>
-        <section class="drawer-content">
+        <section v-if="!isEmpty(drawer.data)" class="drawer-content">
           <ElTimeline>
             <ElTimelineItem
               v-for="(item, index) in drawer.data"
               :key="index"
               :timestamp="item.time"
+              :class="{ version: !!item.version }"
             >
-              {{ handleContent(item) }}
+              <ElSpace class="content" :size="4" :spacer="spacer">
+                <span v-for="(contentItem, key) in handleContent(item)" :key="key">
+                  {{ contentItem }}
+                </span>
+              </ElSpace>
+              <span class="download">
+                <ElButton :loading="drawer.loading" text link @click="handleDownload">
+                  <span v-if="drawer.loading">下载中...</span>
+                  <span v-else class="flex items-center">
+                    <i class="iconfont icon-download-cloud px-[1px] pt-[2px]"></i>
+                    <span>下载</span>
+                  </span>
+                </ElButton>
+              </span>
               <template v-if="item.version" #dot>
                 <div class="tag">
                   <ElTag size="default">{{ item.version }}</ElTag>
@@ -35,13 +49,20 @@
             </ElTimelineItem>
           </ElTimeline>
         </section>
+        <ElEmpty v-else class="h-full" description="暂无历史数据">
+          <template #image>
+            <img src="~~/assets/images/empty-box.png" alt="" />
+          </template>
+        </ElEmpty>
       </ElScrollbar>
     </ElDrawer>
   </ClientOnly>
 </template>
 
 <script lang="ts" setup>
+import { ElDivider } from 'element-plus'
 import { Clock } from '@element-plus/icons-vue'
+import { isEmpty } from 'lodash-es'
 
 const drawer = ref({
   visible: false,
@@ -92,6 +113,10 @@ const drawer = ref({
   ]
 })
 
+const spacer = h(ElDivider, {
+  direction: 'vertical'
+})
+
 const handleClose = () => {
   drawer.value = {
     ...unref(drawer),
@@ -106,7 +131,7 @@ const handleOpen = () => {
   }
 }
 
-const handleContent = (item) => {
+const handleContent = (item: any) => {
   const { insert, del, update } = item
   const contentList = []
   if (Number(insert) > 0) {
@@ -121,7 +146,23 @@ const handleContent = (item) => {
     // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
     contentList.push(`修改${update}条`)
   }
-  return contentList.join(' | ')
+  return contentList
+}
+
+const handleDownload = async () => {
+  try {
+    drawer.value = {
+      ...unref(drawer),
+      loading: true
+    }
+    const params = {}
+    await fetchService.download('/sp/newTemplate/downloadTemplate.do', params)
+  } finally {
+    drawer.value = {
+      ...unref(drawer),
+      loading: false
+    }
+  }
 }
 
 defineExpose({
@@ -132,13 +173,21 @@ defineExpose({
 <style scoped lang="scss">
 .drawer {
   &-content {
-    padding-left: 24px;
     :deep .el-timeline {
       &-item {
-        &:first-child {
-          .el-timeline-item__tail {
-            top: 2px;
+        &:hover {
+          background-color: #f9fafb;
+          border-radius: 4px;
+          .download {
+            display: block !important;
           }
+        }
+        &.version {
+          .el-timeline-item__content {
+            padding-top: 4px;
+          }
+        }
+        &:first-child {
           .el-timeline-item__dot {
             .tag {
               .el-tag {
@@ -148,9 +197,15 @@ defineExpose({
             }
           }
         }
+        &__tail {
+          left: 30px;
+          top: 12px;
+        }
         &__dot {
+          left: 30px;
+          top: 12px;
           .tag {
-            margin-left: -12px;
+            margin-left: -18px;
             .el-tag {
               font-weight: 700;
               font-size: 14px;
@@ -159,12 +214,29 @@ defineExpose({
             }
           }
         }
+        .el-timeline-item__node {
+          top: 14px;
+          left: 25px;
+        }
         &__wrapper {
-          padding-left: 42px;
+          padding-left: 58px;
+          padding-top: 12px;
           .el-timeline-item__content {
             font-weight: 600;
             font-size: 14px;
             color: #182230;
+            .el-space {
+              .el-divider {
+                border-left: 2px solid #182230;
+                margin: 0 4px;
+              }
+            }
+            .download {
+              position: absolute;
+              right: 16px;
+              bottom: 9px;
+              display: none;
+            }
           }
         }
       }

@@ -12,7 +12,7 @@
       v-show="tab.active === 'projectInfo'"
       ref="projectInfoRef"
     />
-    <BomList v-show="tab.active === 'bomList'" ref="bomListRef" />
+    <BomList v-show="tab.active === 'bomList'" ref="bomListRef" v-bind="$attrs" />
   </section>
 </template>
 

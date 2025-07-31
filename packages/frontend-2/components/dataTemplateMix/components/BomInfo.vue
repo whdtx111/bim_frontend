@@ -1,6 +1,6 @@
 <template>
   <div class="bom-info">
-    <section class="flex-1 h-full p-3 container">
+    <section class="flex-1 h-full p-3 bom-info-container">
       <ElSplitter>
         <ElSplitterPanel :size="240" :min="240" class="left">
           <BomCategoryTree v-bind="$attrs" />
@@ -10,11 +10,12 @@
             class="bom-category-table"
             :aggregate-config="table.aggregateConfig"
             row-group-node="构件类型"
+            v-bind="$attrs"
             @cell-click="handleCellClick"
           />
         </ElSplitterPanel>
       </ElSplitter>
-      <BomCategoryInfo ref="bomCategoryInfoRef" />
+      <BomCategoryInfo ref="bomCategoryInfoRef" v-bind="$attrs" />
     </section>
   </div>
 </template>
@@ -50,7 +51,7 @@ watch(
   () => currentTreeNodeData.value?.id,
   (id) => {
     if (id) {
-      dataTemplateMixStore.getBomTableColumn()
+      dataTemplateMixStore.getTableColumn()
       dataTemplateMixStore.getBomTableData()
     }
   },
@@ -61,7 +62,7 @@ watch(
 
 const handleCellClick = ({ row, column }: any) => {
   if (!row.isAggregate) {
-    // bomCategoryInfoRef.value.handleOpen()
+    //bomCategoryInfoRef.value.handleOpen(row)
   }
 }
 </script>
@@ -90,10 +91,10 @@ const handleCellClick = ({ row, column }: any) => {
   :deep .bom-category-table {
     --vxe-ui-table-header-background-color: #fff !important;
     .vxe-table .vxe-header--column .vxe-cell {
-      background-color: #fff !important;
+      background-color: #fff;
     }
   }
-  .container {
+  &-container {
     :deep .el-overlay {
       position: absolute;
     }

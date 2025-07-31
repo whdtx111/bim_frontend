@@ -39,7 +39,7 @@ const fetchService = new FetchService()
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
-const { templateTree } = storeToRefs(dataTemplateMixStore)
+const { currentTreeNodeData } = storeToRefs(dataTemplateMixStore)
 
 const modelTreeRef = ref()
 
@@ -62,13 +62,12 @@ const handleClose = () => {
 }
 
 const handleOpen = () => {
-  const { currentNode } = unref(templateTree)
   dialog.value = {
     ...unref(dialog),
     visible: true
   }
   nextTick(() => {
-    modelTreeRef.value.handleGetBindPartTreeById(currentNode?.data.id)
+    modelTreeRef.value.handleGetBindPartTreeById()
   })
 }
 
@@ -78,11 +77,10 @@ const handleConfirm = async () => {
       ...unref(dialog),
       loading: true
     }
-    const { currentNode } = unref(templateTree)
     const { treeRight } = unref(modelTreeRef)
     const url = `/sp/newTemplate/addElement.do`
     const params = {
-      templateId: currentNode?.data.id,
+      templateId: currentTreeNodeData.value.id,
       element: treeRight.listData
     }
     const { success } = (await fetchService.post(url, params)) as any

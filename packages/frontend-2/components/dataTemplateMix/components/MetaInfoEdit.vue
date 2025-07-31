@@ -35,7 +35,7 @@ import { FetchService } from '~/lib/server/fetch/service'
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
-const { templateTree } = storeToRefs(dataTemplateMixStore)
+const { currentTreeNodeData } = storeToRefs(dataTemplateMixStore)
 
 const fetchService = new FetchService()
 
@@ -46,9 +46,6 @@ const dialog = ref({
   loading: false,
   data: {}
 })
-
-// eslint-disable-next-line @typescript-eslint/no-unsafe-return
-const currentTreeNodeData = computed(() => templateTree.value?.currentNode.data ?? {})
 
 const handleClose = () => {
   dialog.value = {

@@ -1,15 +1,14 @@
 <template>
   <div class="custom-info">
     <section class="flex-1 h-full w-full p-3">
-      <ElSplitter v-if="!isEmpty(tree.data)">
-        <ElSplitterPanel :size="240" :min="240" class="left">
-          <CustomCategoryTree :data="tree.data" v-bind="$attrs" />
+      <ElSplitter>
+        <ElSplitterPanel :size="240" class="left">
+          <CustomCategoryTree v-bind="$attrs" />
         </ElSplitterPanel>
         <ElSplitterPanel :min="500" class="right" :resizable="false">
-          <BomCategoryTable />
+          <BomCategoryTable v-bind="$attrs" />
         </ElSplitterPanel>
       </ElSplitter>
-      <BomCategoryTable v-else />
     </section>
   </div>
 </template>
@@ -30,17 +29,14 @@ watch(
   () => currentTreeNodeData.value?.id,
   (id) => {
     if (id) {
-      dataTemplateMixStore.getCustomTableColumn()
+      dataTemplateMixStore.getTableColumn()
+      dataTemplateMixStore.getBomTableData()
     }
   },
   {
     immediate: true
   }
 )
-
-const tree = ref({
-  data: []
-})
 
 const handleGetCustomCategoryTreeData = async () => {}
 

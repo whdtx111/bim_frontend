@@ -8,6 +8,7 @@
         <DataTemplateMixPanelRight
           v-if="!isEmpty(templateTree.currentNode)"
           :model="model"
+          :project="projectPageResult"
         />
         <DataTemplateMixComponentsEmptyTemplate v-else />
       </ElSplitterPanel>
@@ -68,15 +69,22 @@ const model = computed(
     background-color: #f2f4f7;
     .el-splitter-bar__collapse-icon {
       height: 32px;
-      width: 24px;
+      width: 32px;
+      border: 1px solid #d0d5dd;
+      box-shadow: 0 4px 12px 0 #0000001f;
+      border-radius: 50%;
+      left: 0;
+      background-color: #fff;
       &:hover {
-        /* box-shadow: 0px 4px 12px 0px #0000001f;*/
-        background-color: transparent;
+        background-color: var(--el-color-primary-light-9);
       }
       svg {
         width: 20px !important;
         height: 20px !important;
       }
+    }
+    .el-splitter-bar__horizontal-collapse-icon-end {
+      left: 16px;
     }
     .el-splitter-bar__dragger {
       &:before {

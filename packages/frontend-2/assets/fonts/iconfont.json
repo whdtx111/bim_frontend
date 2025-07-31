@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "45023221",
+      "name": "工序",
+      "font_class": "gongxu",
+      "unicode": "e6e8",
+      "unicode_decimal": 59112
+    },
+    {
+      "icon_id": "45023220",
+      "name": "表格",
+      "font_class": "biaoge",
+      "unicode": "e6e9",
+      "unicode_decimal": 59113
+    },
+    {
       "icon_id": "44883215",
       "name": "几何校验",
       "font_class": "jihexiaoyan",
