@@ -17,6 +17,7 @@
     "start:dev": "node set-env.js development nuxt start",
     "dev:app": "concurrently \"node set-env.js development nuxt dev\" \"yarn gqlgen:watch\"",
     "dev": "yarn dev:app",
+    "dev:newlife": "concurrently \"node set-env.js newlife nuxt dev\" \"yarn gqlgen:watch\"",
     "prod": "concurrently \"node set-env.js production nuxt dev\" \"yarn gqlgen:watch\"",
     "preview": "nuxt preview",
     "analyze": "nuxt analyze",
