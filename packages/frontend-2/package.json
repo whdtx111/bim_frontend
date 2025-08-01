@@ -15,6 +15,7 @@
     "dev:nuxt": "nuxt dev",
     "start:prod": "node set-env.js ssl nuxt start",
     "start:dev": "node set-env.js development nuxt start",
+    "start:newlife": "node set-env.js newlife nuxt start",
     "dev:app": "concurrently \"node set-env.js development nuxt dev\" \"yarn gqlgen:watch\"",
     "dev": "yarn dev:app",
     "dev:newlife": "concurrently \"node set-env.js newlife nuxt dev\" \"yarn gqlgen:watch\"",
