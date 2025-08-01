@@ -3,7 +3,7 @@ module.exports = {
     {
       name: 'front_newlife',
       script: 'yarn',
-      args: 'start:dev',
+      args: 'start:newlife',
       watch: false,
       out_file: './logs/out.log', // 标准输出日志文件
       error_file: './logs/error.log', // 标准错误日志文件
