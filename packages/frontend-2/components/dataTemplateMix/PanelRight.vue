@@ -48,10 +48,11 @@
         </div>
         <div class="operate">
           <ElDivider direction="vertical"></ElDivider>
+          <!--          :disabled="isEmpty(getTableUpdateRecords)"-->
           <ElButton
             size="default"
-            :disabled="isEmpty(getTableUpdateRecords)"
             :loading="loading.save"
+            :disabled="isEmpty(getTableUpdateRecords)"
             @click="handleSave"
           >
             {{ loading.save ? '保存中...' : '保存版本' }}
@@ -59,8 +60,8 @@
           <ElButton
             type="primary"
             size="default"
-            :disabled="isEmpty(getTableUpdateRecords)"
             :loading="loading.publish"
+            :disabled="isEmpty(getTableUpdateRecords)"
             @click="handlePublish"
           >
             {{ loading.publish ? '发布中...' : '发布' }}
@@ -241,7 +242,13 @@ const handleGetEditRowFields = () => {
   })
 }
 
+const handleValidateCommit = () => {
+  if (isEmpty(getTableUpdateRecords.value)) {
+  }
+}
+
 const handleSave = async () => {
+  // const validate = handleValidateCommit()
   const data = handleGetEditRowFields()
   const { id: streamId, modelId: branchId } = useRoute().params
   const params = {

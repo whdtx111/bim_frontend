@@ -24,7 +24,7 @@
             <ElTimelineItem
               v-for="(item, index) in drawer.data"
               :key="index"
-              :timestamp="item.time"
+              :timestamp="item.checkTime"
               :class="{ version: !!item.version }"
             >
               <ElSpace class="content" :size="4" :spacer="spacer">
@@ -63,54 +63,19 @@
 import { ElDivider } from 'element-plus'
 import { Clock } from '@element-plus/icons-vue'
 import { isEmpty } from 'lodash-es'
+import { FetchService } from '~/lib/server/fetch/service'
+import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
-const drawer = ref({
+const fetchService = new FetchService()
+
+const dataTemplateMixStore = useDataTemplateMixStore()
+
+const { currentTreeNodeData } = storeToRefs(dataTemplateMixStore)
+
+const drawer: any = ref({
   visible: false,
   loading: false,
-  data: [
-    {
-      insert: 160,
-      del: 0,
-      update: 24,
-      time: '2025.05.14 15:20',
-      version: 'V5'
-    },
-    {
-      insert: 60,
-      del: 0,
-      update: 0,
-      time: '2025.05.10 15:20',
-      version: 'V4'
-    },
-    {
-      insert: 0,
-      del: 0,
-      update: 128,
-      time: '2025.05.9 15:20',
-      version: 'V3'
-    },
-    {
-      insert: 0,
-      del: 5,
-      update: 0,
-      time: '2025.05.7 15:20',
-      version: ''
-    },
-    {
-      insert: 160,
-      del: 6,
-      update: 24,
-      time: '2025.05.6 15:20',
-      version: ''
-    },
-    {
-      insert: 160,
-      del: 0,
-      update: 24,
-      time: '2025.05.4 15:20',
-      version: 'V2'
-    }
-  ]
+  data: []
 })
 
 const spacer = h(ElDivider, {
@@ -129,22 +94,23 @@ const handleOpen = () => {
     ...unref(drawer),
     visible: true
   }
+  handleGetVersionHistoryList()
 }
 
 const handleContent = (item: any) => {
-  const { insert, del, update } = item
+  const { insertCount, deleteCount, updateCount } = item
   const contentList = []
-  if (Number(insert) > 0) {
+  if (Number(insertCount) > 0) {
     // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-    contentList.push(`新增${insert}条`)
+    contentList.push(`新增${insertCount}条`)
   }
-  if (Number(del) > 0) {
+  if (Number(deleteCount) > 0) {
     // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-    contentList.push(`删除${del}条`)
+    contentList.push(`删除${deleteCount}条`)
   }
-  if (Number(update) > 0) {
+  if (Number(updateCount) > 0) {
     // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-    contentList.push(`修改${update}条`)
+    contentList.push(`修改${updateCount}条`)
   }
   return contentList
 }
@@ -162,6 +128,28 @@ const handleDownload = async () => {
       ...unref(drawer),
       loading: false
     }
+  }
+}
+
+const handleGetVersionHistoryList = async () => {
+  try {
+    const { id: streamId, modelId: branchId } = useRoute().params
+    const params = {
+      templateId: currentTreeNodeData.value.id,
+      streamId,
+      branchId
+    }
+    const { success, data } = await fetchService.get(
+      '/sp/templateUpdate/checkTemplate.do',
+      params
+    )
+    if (success) {
+      drawer.value = {
+        ...unref(drawer),
+        data
+      }
+    }
+  } finally {
   }
 }
 
@@ -226,6 +214,9 @@ defineExpose({
             font-size: 14px;
             color: #182230;
             .el-space {
+              > span {
+                display: flex;
+              }
               .el-divider {
                 border-left: 2px solid #182230;
                 margin: 0 4px;
@@ -234,7 +225,7 @@ defineExpose({
             .download {
               position: absolute;
               right: 16px;
-              bottom: 9px;
+              top: 30px;
               display: none;
             }
           }
