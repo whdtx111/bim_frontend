@@ -529,7 +529,7 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
           templateId,
           streamId,
           branchId,
-          pluginBoomsId //: '3e383e54-7ed8-41aa-9a07-ffcacc648b75'
+          pluginBoomsId
         }
         const url = '/bff/psql/template/export/bom'
         const { success, data, message } = (await fetchService.get(url, params)) as any

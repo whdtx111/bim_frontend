@@ -147,11 +147,16 @@ const table: any = ref({
     editMode: 'insert'
   },
   headerClassName(columnItem: any) {
-    return {
-      'not-exist-prop': columnItem.children
-        ? columnItem.children.every((item: any) => !item.isExistInProperty)
-        : !columnItem.isExistInProperty
+    if (columnItem.children) {
+      if (columnItem.children.every((item: any) => !item.isExistInProperty)) {
+        return 'not-exist-prop'
+      }
+    } else {
+      if (!columnItem.isExistInProperty) {
+        return 'not-exist-prop'
+      }
     }
+    return ''
   }
 })
 
@@ -194,7 +199,7 @@ const handleMapIcon = (value: any) => {
 </script>
 
 <style scoped lang="scss">
-/*:deep .vxe-table {
+:deep .vxe-table {
   &--header {
     .vxe-header--column {
       &.not-exist-prop {
@@ -208,7 +213,7 @@ const handleMapIcon = (value: any) => {
       }
     }
   }
-}*/
+}
 .cell-value {
   display: flex;
   align-items: center;
