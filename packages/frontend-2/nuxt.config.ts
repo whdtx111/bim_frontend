@@ -22,7 +22,8 @@ const {
   SMARTLINK_API_AI,
   SMARTLINK_AI,
   SMARTLINK_MAP_AI,
-  SMARTLINK_FILE_DOWNLOAD_PREFIX
+  SMARTLINK_FILE_DOWNLOAD_PREFIX,
+  SMARTLINK_DOC_AI
 } = process.env
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
@@ -143,6 +144,11 @@ export default defineNuxtConfig({
           ws: true,
           proxyTimeout: 300000,
           timeout: 300000
+        },
+        '^/ai/match($|/)': {
+          target: 'http://10.5.146.123:9003',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/ai\/match/, '/match/')
         },
         '^/api/v1($|/)': {
           target: SMARTLINK_API_VJMAP,

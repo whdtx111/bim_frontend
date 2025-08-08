@@ -21,6 +21,17 @@ export async function AIQuery(params) {
   }
 }
 
+export async function AIMatchDoc(params) {
+  const url = `/ai/match/`
+  const res = await fetchService.get<Response<any>>(url, params)
+  if (res.data) {
+    const data = res.data
+    return data
+  } else {
+    return {}
+  }
+}
+
 export async function boardCastToServer(params: { [x: string]: any }) {
   const { branchId, commitId, streamId } = params
   const url = `/ai/smart_link/query/parameters?branchId=${branchId}&commitId=${commitId}&streamId=${streamId}`
