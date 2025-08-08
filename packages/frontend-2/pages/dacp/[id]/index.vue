@@ -54,36 +54,12 @@
               <span class="iconfont icon-link pr-1"></span>
               批量关联文件
             </ElButton>
-            <ElButton size="default" @click="aiMatchDoc">
+            <ElButton size="default" @click="aiMatchDoc" v-if="false">
               <span class="iconfont icon-link pr-1"></span>
               AI关联文件
             </ElButton>
             <DacpUploadAllInOne @init-event="handleInitEvent" />
           </ClientOnly>
-          <!-- <ElUpload
-          ref="upload"
-          action="#"
-          :multiple="true"
-          :on-change="handleFilesChange"
-          :show-file-list="false"
-          :auto-upload="false"
-          accept=".rvt, .ifc, .obj, .stl, .dwg, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx"
-        >
-          <ElButton type="primary" size="default">
-            <i class="iconfont icon-share-01"></i>
-            <span class="pl-1">上传文件</span>
-          </ElButton>
-        </ElUpload> -->
-          <!-- <el-button size="large" type="primary" @click="handleUpload">上传文件</el-button>
-          <input
-            type="file"
-            class="hidden"
-            name="file"
-            multiple
-            ref="file"
-            @change="handleFilesChange"
-            accept=".rvt, .ifc, .obj, .stl, .dwg, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx"
-            /> -->
         </div>
       </div>
       <div class="w-full flex flex-row flex-nowrap">
