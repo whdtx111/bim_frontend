@@ -190,7 +190,12 @@ const handleImport = () => {
   importDataToRevitRef.value.handleOpen()
 }
 
-const handleDownload = () => {}
+const handleDownload = () => {
+  const tableRef = bomTable.value.ref
+  tableRef?.exportData({
+    type: 'xlsx'
+  })
+}
 const handleViewHistory = () => {
   versionHistoryRef.value.handleOpen()
 }

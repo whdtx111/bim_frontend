@@ -354,14 +354,26 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-return
         result = customTable.columns
       }
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      return result.map((item: any) => {
+
+      const handlePropertyExist = (data: any) => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-        return {
-          ...item,
-          isExistInProperty: currentBindPartProperties.includes(item.title)
-        }
-      })
+        return data.map((item: any) => {
+          if (item.children) {
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+            item.children = handlePropertyExist(item.children)
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+            return { ...item }
+          }
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+          return {
+            ...item,
+            isExistInProperty: currentBindPartProperties.includes(item.title)
+          }
+        })
+      }
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return handlePropertyExist(result)
     }
   },
   actions: {
