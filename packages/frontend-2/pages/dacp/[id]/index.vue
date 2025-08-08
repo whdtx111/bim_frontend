@@ -54,6 +54,10 @@
               <span class="iconfont icon-link pr-1"></span>
               批量关联文件
             </ElButton>
+            <ElButton size="default" @click="aiMatchDoc">
+              <span class="iconfont icon-link pr-1"></span>
+              AI关联文件
+            </ElButton>
             <DacpUploadAllInOne @init-event="handleInitEvent" />
           </ClientOnly>
           <!-- <ElUpload
@@ -263,6 +267,7 @@ import { Plus } from '@element-plus/icons-vue'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { useUserStore } from '~/store/user'
 import { useTeamDialogInternals } from '~/lib/projects/composables/team'
+import { AIMatchDoc } from '~~/lib/auth/services/ai'
 
 graphql(`
   fragment ProjectPageProject on Project {
@@ -526,6 +531,14 @@ const invite = computed(() => projectPageResult.value?.projectInvite)
 const { isOwner } = useTeamDialogInternals({
   props: { project }
 })
+
+const aiMatchDoc = async () => {
+  const params = {
+    streamId: projectId.value
+  }
+  const res = await AIMatchDoc(params)
+  console.log(res)
+}
 
 watch(search, (newVal) => {
   if (newVal) showLoadingBar.value = true
