@@ -223,6 +223,11 @@ interface Rule {
 }
 const rulesData = ref<Array<Rule>>([])
 const treeRef = ref()
+const resetData = () => {
+  objTreeData.value = []
+  rulesData.value = []
+  objId.value = ''
+}
 const loadProjects = async () => {
   const { code, data } = (await fetchService.get('/bff/psql/ai/projects')) as any
   if (code === 200) {
@@ -503,6 +508,7 @@ watch(
 watch(
   () => activeProject.value,
   async (newVal) => {
+    resetData()
     const res = await getStreamConfigByStreamId(newVal)
     const treeData = res.branches.map((item) => {
       return {
