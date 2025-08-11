@@ -4,6 +4,9 @@ import 'vxe-pc-ui/lib/style.css'
 import VxeUITable from 'vxe-table'
 import 'vxe-table/lib/style.css'
 
+import VxeUIPluginExportXLSX from '@vxe-ui/plugin-export-xlsx'
+import ExcelJS from 'exceljs'
+
 import VxeUIPluginRenderElement from '@vxe-ui/plugin-render-element'
 import '@vxe-ui/plugin-render-element/dist/style.css'
 import '../lib/vxe/vxe-table-extend-cell-area.es6.min'
@@ -46,6 +49,9 @@ export default defineNuxtPlugin((nuxtApp) => {
     }
   })
   VxeUI.use(VxeUIPluginRenderElement)
+  VxeUI.use(VxeUIPluginExportXLSX, {
+    ExcelJS
+  })
 
   nuxtApp.vueApp.use(VxeUIAll)
   nuxtApp.vueApp.use(VxeUITable)
