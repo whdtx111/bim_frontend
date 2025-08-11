@@ -148,7 +148,7 @@ const table: any = ref({
   },
   headerClassName(columnItem: any) {
     if (columnItem.children) {
-      if (columnItem.children.every((item: any) => !item.isExistInProperty)) {
+      if (columnItem.children.some((item: any) => !item.isExistInProperty)) {
         return 'not-exist-prop'
       }
     } else {

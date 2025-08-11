@@ -32,7 +32,7 @@
                   {{ contentItem }}
                 </span>
               </ElSpace>
-              <span class="download" v-if="!!item.version">
+              <span v-if="!!item.version" class="download">
                 <ElButton :loading="drawer.loading" text link @click="handleDownload">
                   <span v-if="drawer.loading">下载中...</span>
                   <span v-else class="flex items-center">
