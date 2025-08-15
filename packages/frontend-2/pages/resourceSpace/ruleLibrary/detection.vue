@@ -181,9 +181,9 @@ interface ObjTree {
 }
 
 const dimensions: Array<CheckTarget> = [
-  '水平方向位置 (X)',
-  '水平方向位置 (Y)',
-  '垂直方向位置 (Z)',
+  '水平方向位置（X）',
+  '水平方向位置（Y）',
+  '垂直方向位置（Z）',
   '总长度',
   '锚固长度',
   '宽度',
@@ -319,17 +319,17 @@ const deleteRow = async (row: Rule) => {
 const getDefaultCheckItemsByTypeName = (item: Part, index: number) => {
   const typeName = item.typeName
   const defaultCheckItemRules = [
-    { key: '预埋线盒', dimensions: ['水平方向位置 (X)', '水平方向位置 (Y)'] },
-    { key: '波纹管', dimensions: ['水平方向位置 (X)', '垂直方向位置 (Z)', '总长度'] },
+    { key: '预埋线盒', dimensions: ['水平方向位置（X）', '水平方向位置（Y）'] },
+    { key: '波纹管', dimensions: ['水平方向位置（X）', '垂直方向位置（Z）', '总长度'] },
     {
       key: '预埋钢板',
-      dimensions: ['水平方向位置 (X)', '水平方向位置 (Y)', '垂直方向位置 (Z)']
+      dimensions: ['水平方向位置（X）', '水平方向位置（Y）', '垂直方向位置（Z）']
     },
-    { key: '插筋', dimensions: ['水平方向位置 (X)', '垂直方向位置 (Z)', '锚固长度'] },
-    { key: '吊钉', dimensions: ['垂直方向位置 (Z)'] },
+    { key: '插筋', dimensions: ['水平方向位置（X）', '垂直方向位置（Z）', '锚固长度'] },
+    { key: '吊钉', dimensions: ['垂直方向位置（Z）'] },
     {
       key: '门窗',
-      dimensions: ['水平方向位置 (X)', '水平方向位置 (Y)', '宽度', '高度', '对角线差']
+      dimensions: ['水平方向位置（X）', '水平方向位置（Y）', '宽度', '高度', '对角线差']
     }
   ]
   const keyNameIndex = defaultCheckItemRules.findIndex((config) => {
@@ -397,7 +397,22 @@ const loadRules = async () => {
               editable: item.editable
             }
           })
-        : getDefaultCheckItemsByTypeName(item, index)
+        : [
+            {
+              order: index + 1,
+              typeName: item.typeName,
+              oldTypeName: item.typeName,
+              elementId: item.elementId,
+              checkTarget: '',
+              standardValue: null,
+              allowedDeviation: {
+                min: null,
+                max: null
+              },
+              editable: item.editable,
+              isbackend: false
+            }
+          ]
     })
     .flat()
   rulesData.value = tableData

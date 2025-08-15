@@ -109,7 +109,7 @@
           </ElButton>
         </template>
         <template v-else>
-          <ElButton @click="exportTableData" size="default">
+          <ElButton @click="exportExcel" size="default">
             <template #default>
               <i class="iconfont icon-daoru"></i>
               <span style="margin-left: 6px">导出</span>
@@ -364,7 +364,8 @@ import {
   getAllProperties,
   bindPropertiesWithIds,
   deleteProperties,
-  editProperties
+  editProperties,
+  exportFileByParams
 } from '~~/lib/auth/services/property'
 interface Pagination {
   currentPage: number
@@ -564,6 +565,31 @@ watch(
   },
   { deep: true }
 )
+
+const downloadBlobWithUrl = (url: string) => {
+  const link = document.createElement('a')
+  link.href = url
+  link.download = ''
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+const exportExcel = async () => {
+  const params: any = {}
+  for (const key in filterParams) {
+    if (filterParams[key]) {
+      params[key] = filterParams[key]
+    }
+    if (key === 'tag') {
+      if (filterParams[key].length > 0) {
+        params[key] = filterParams[key]
+      } else {
+        delete params.tag
+      }
+    }
+  }
+  const data = await exportFileByParams({ ...params })
+}
 
 const exportTableData = async () => {
   const columns = [

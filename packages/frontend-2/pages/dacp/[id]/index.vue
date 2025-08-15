@@ -54,7 +54,7 @@
               <span class="iconfont icon-link pr-1"></span>
               批量关联文件
             </ElButton>
-            <ElButton size="default" @click="aiMatchDoc" v-if="false">
+            <ElButton size="default" @click="aiMatchDoc">
               <span class="iconfont icon-link pr-1"></span>
               AI关联文件
             </ElButton>

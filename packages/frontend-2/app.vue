@@ -4,6 +4,7 @@
       <NuxtPage />
     </NuxtLayout>
     <SingletonManagers />
+    <AiAssistant />
   </div>
 </template>
 <script setup lang="ts">
@@ -14,7 +15,6 @@ import dayjs from 'dayjs'
 // 导入本地化插件
 import 'dayjs/locale/zh-cn'
 // 设置 dayjs 的语言环境为简体中文
-
 
 dayjs.locale('zh-cn')
 
