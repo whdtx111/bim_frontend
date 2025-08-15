@@ -43,7 +43,7 @@
               </span>
               <template v-if="item.version" #dot>
                 <div class="tag">
-                  <ElTag size="default">{{ item.version }}</ElTag>
+                  <ElTag size="default" class="w-[40px]">{{ item.version }}</ElTag>
                 </div>
               </template>
             </ElTimelineItem>
@@ -207,7 +207,7 @@ defineExpose({
           left: 25px;
         }
         &__wrapper {
-          padding-left: 58px;
+          padding-left: 60px;
           padding-top: 12px;
           .el-timeline-item__content {
             font-weight: 600;
