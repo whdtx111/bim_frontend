@@ -552,12 +552,6 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
             data: bomTableData,
             dataClone: cloneDeep(bomTableData)
           }
-          //获取所有属性 给表头对比
-          const currentBindPartProperties = (await this.getPartProperties()) as any
-          this.templateTree = {
-            ...unref(this.templateTree),
-            currentBindPartProperties
-          }
         } else {
           // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
           ElMessage.error(message)
@@ -572,6 +566,12 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
           data: []
         }
       } finally {
+        //获取所有属性 给表头对比
+        const currentBindPartProperties = (await this.getPartProperties()) as any
+        this.templateTree = {
+          ...unref(this.templateTree),
+          currentBindPartProperties
+        }
         this.bomTable = {
           ...unref(this.bomTable),
           loading: false

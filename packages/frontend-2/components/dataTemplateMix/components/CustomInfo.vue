@@ -22,13 +22,13 @@ import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
-const { currentTreeNodeData } = storeToRefs(dataTemplateMixStore)
+const { currentTreeNodeData, isCustomType } = storeToRefs(dataTemplateMixStore)
 
 watch(
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   () => currentTreeNodeData.value?.id,
   (id) => {
-    if (id) {
+    if (id && isCustomType.value) {
       dataTemplateMixStore.getTableColumn()
       dataTemplateMixStore.getBomTableData()
     }
