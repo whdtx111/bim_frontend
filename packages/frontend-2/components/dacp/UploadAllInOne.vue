@@ -17,7 +17,7 @@
 <script setup lang="ts">
 import { FetchService } from '~~/lib/server/fetch/service'
 import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables/toast'
-import { mapProjectDocByProjectId } from '~~/lib/auth/services/ai'
+import { mapProjectDocByProjectId, informAIWithFile } from '~~/lib/auth/services/ai'
 import { dwgList, addDwg, deleteDwg } from '~~/lib/auth/services/model'
 import vjmap, { IOpenMapParam } from 'vjmap'
 import { useAppStore } from '#vjmap/store/app'
@@ -27,7 +27,9 @@ import { useMixpanel } from '~/lib/core/composables/mp'
 import { useFileImport } from '~/lib/core/composables/fileImport'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { usePrepareUploadableFiles } from '~/lib/form/composables/fileUpload'
-
+const {
+  public: { SMARTLINK_MINIO }
+} = useRuntimeConfig()
 const app = useAppStore()
 const svc = new vjmap.Service(app.serviceUrl, app.accessToken)
 
@@ -43,9 +45,14 @@ const mp = useMixpanel()
 const route = useRoute()
 const projectId = computed(() => route.params.id as string)
 
-const aiRelateDoc = async () => {
+const aiRelateDoc = async (url: Array<string>) => {
   try {
-    const res = await mapProjectDocByProjectId(projectId.value)
+    // const res1 = await mapProjectDocByProjectId(projectId.value)
+    const data = {
+      project_name: projectId.value,
+      file_path: url[0]
+    }
+    const res2 = await informAIWithFile(data)
   } catch (error) {}
 }
 
@@ -69,7 +76,7 @@ const handleFilesChange = async (file: any) => {
       body: formData
     }).then((res: any) => {
       if (res.code === 200) {
-        aiRelateDoc()
+        aiRelateDoc(res.data)
         ElMessage({
           type: 'success',
           message: '文件上传成功'
@@ -120,7 +127,7 @@ const handleFilesChange = async (file: any) => {
       body: formD
     }).then((res: any) => {
       if (res.status === 200) {
-        aiRelateDoc()
+        aiRelateDoc(res.data)
         ElMessage({
           type: 'success',
           message: '文件上传成功'
@@ -210,7 +217,7 @@ const handleFilesChange = async (file: any) => {
           type: ToastNotificationType.Success,
           title: '文件上传成功'
         })
-        aiRelateDoc()
+        aiRelateDoc(res.data)
       } else {
         triggerNotification({
           type: ToastNotificationType.Danger,

@@ -23,7 +23,8 @@ const {
   SMARTLINK_AI,
   SMARTLINK_MAP_AI,
   SMARTLINK_FILE_DOWNLOAD_PREFIX,
-  SMARTLINK_DOC_AI
+  SMARTLINK_DOC_AI,
+  SMARTLINK_NEW_DOC_AI
 } = process.env
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
@@ -245,6 +246,11 @@ export default defineNuxtConfig({
               /^\/ai\/smart_link\/file_model\/map/,
               '/smart_link/file_model/map/'
             )
+        },
+        '^/ai/upload_ragflow($|/)': {
+          target: SMARTLINK_NEW_DOC_AI,
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/ai\/upload_ragflow/, '/upload_ragflow/')
         },
         '^/fileDownloadPrefix($|/)': {
           target: 'http://10.5.57.53:30203',

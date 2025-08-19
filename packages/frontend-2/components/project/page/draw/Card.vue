@@ -200,6 +200,7 @@ const handleDrawDelete = () => {
 }
 
 const handleDownload = () => {
+  debugger
   tooltipVisible.value = false
   const a = document.createElement('a')
   a.style.display = 'none' // 创建一个隐藏的a标签

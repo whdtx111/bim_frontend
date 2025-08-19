@@ -56,3 +56,9 @@ export async function mapProjectDocByProjectId(projectId: string) {
   const res = await fetchService.get<Response<any>>(url)
   return res
 }
+
+export async function informAIWithFile(data: any) {
+  const url = `/ai/upload_ragflow`
+  const res = await fetchService.post<Response<any>>(url, data)
+  return res
+}

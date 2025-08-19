@@ -9976,6 +9976,7 @@ __metadata:
     "@vue/apollo-composable": 4.0.0-beta.1
     "@vue/apollo-ssr": ^4.0.0-alpha.18
     "@vueuse/core": ^9.13.0
+    "@vxe-ui/plugin-export-xlsx": 4.2.3
     "@vxe-ui/plugin-render-element": ^4.0.11
     apollo-upload-client: ^17.0.0
     autoprefixer: ^10.4.14
@@ -14876,6 +14877,15 @@ __metadata:
   peerDependencies:
     vue: ^3.2.0
   checksum: e5fdd0edb44d8c178d352f087e662ee3b3a85e3e5f163a45567e7a83a1724ca4ee2c12787858e2d646a9ff01eca79c477a50b8287c21f8bea88d9af38b30be6e
+  languageName: node
+  linkType: hard
+
+"@vxe-ui/plugin-export-xlsx@npm:4.2.3":
+  version: 4.2.3
+  resolution: "@vxe-ui/plugin-export-xlsx@npm:4.2.3"
+  peerDependencies:
+    vxe-table: ^4.12
+  checksum: ac4382a885966089e6333b8e71f663ef94362a5d6a939028157c2e9ec36cd0962ca6e1beb88ec1d35cd4baea30de8e2414f2d7d4b5a079e4c11765520292d456
   languageName: node
   linkType: hard
 
