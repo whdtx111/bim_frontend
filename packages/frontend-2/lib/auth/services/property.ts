@@ -188,3 +188,8 @@ export async function editProperties(libIds: Array<string>, key: string, value: 
   const res = await fetchService.post<Response<boolean>>(url, { libIds, key, value })
   return res.success
 }
+
+export async function exportFileByParams(params) {
+  const url = `/sp/library/exportLibrary.do`
+  const res = await fetchService.download<Response<Amount>>(url, params)
+}

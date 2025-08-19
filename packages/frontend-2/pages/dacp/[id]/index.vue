@@ -54,32 +54,12 @@
               <span class="iconfont icon-link pr-1"></span>
               批量关联文件
             </ElButton>
+            <ElButton size="default" @click="aiMatchDoc">
+              <span class="iconfont icon-link pr-1"></span>
+              AI关联文件
+            </ElButton>
             <DacpUploadAllInOne @init-event="handleInitEvent" />
           </ClientOnly>
-          <!-- <ElUpload
-          ref="upload"
-          action="#"
-          :multiple="true"
-          :on-change="handleFilesChange"
-          :show-file-list="false"
-          :auto-upload="false"
-          accept=".rvt, .ifc, .obj, .stl, .dwg, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx"
-        >
-          <ElButton type="primary" size="default">
-            <i class="iconfont icon-share-01"></i>
-            <span class="pl-1">上传文件</span>
-          </ElButton>
-        </ElUpload> -->
-          <!-- <el-button size="large" type="primary" @click="handleUpload">上传文件</el-button>
-          <input
-            type="file"
-            class="hidden"
-            name="file"
-            multiple
-            ref="file"
-            @change="handleFilesChange"
-            accept=".rvt, .ifc, .obj, .stl, .dwg, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx"
-            /> -->
         </div>
       </div>
       <div class="w-full flex flex-row flex-nowrap">
@@ -263,6 +243,7 @@ import { Plus } from '@element-plus/icons-vue'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { useUserStore } from '~/store/user'
 import { useTeamDialogInternals } from '~/lib/projects/composables/team'
+import { AIMatchDoc } from '~~/lib/auth/services/ai'
 
 graphql(`
   fragment ProjectPageProject on Project {
@@ -526,6 +507,14 @@ const invite = computed(() => projectPageResult.value?.projectInvite)
 const { isOwner } = useTeamDialogInternals({
   props: { project }
 })
+
+const aiMatchDoc = async () => {
+  const params = {
+    streamId: projectId.value
+  }
+  const res = await AIMatchDoc(params)
+  console.log(res)
+}
 
 watch(search, (newVal) => {
   if (newVal) showLoadingBar.value = true

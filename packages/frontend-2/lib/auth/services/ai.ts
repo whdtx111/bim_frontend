@@ -21,6 +21,17 @@ export async function AIQuery(params) {
   }
 }
 
+export async function AIMatchDoc(params) {
+  const url = `/ai/match/`
+  const res = await fetchService.get<Response<any>>(url, params)
+  if (res.data) {
+    const data = res.data
+    return data
+  } else {
+    return {}
+  }
+}
+
 export async function boardCastToServer(params: { [x: string]: any }) {
   const { branchId, commitId, streamId } = params
   const url = `/ai/smart_link/query/parameters?branchId=${branchId}&commitId=${commitId}&streamId=${streamId}`
@@ -43,5 +54,11 @@ export async function getWbsDetails(data: Array<any>) {
 export async function mapProjectDocByProjectId(projectId: string) {
   const url = `/ai/smart_link/file_model/map?projectId=${projectId}`
   const res = await fetchService.get<Response<any>>(url)
+  return res
+}
+
+export async function informAIWithFile(data: any) {
+  const url = `/ai/upload_ragflow`
+  const res = await fetchService.post<Response<any>>(url, data)
   return res
 }

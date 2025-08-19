@@ -9976,6 +9976,7 @@ __metadata:
     "@vue/apollo-composable": 4.0.0-beta.1
     "@vue/apollo-ssr": ^4.0.0-alpha.18
     "@vueuse/core": ^9.13.0
+    "@vxe-ui/plugin-export-xlsx": 4.2.3
     "@vxe-ui/plugin-render-element": ^4.0.11
     apollo-upload-client: ^17.0.0
     autoprefixer: ^10.4.14
@@ -9986,7 +9987,7 @@ __metadata:
     dayjs: ^1.11.13
     dotenv: ^16.4.5
     echarts: ^5.4.3
-    element-plus: ^2.10.1
+    element-plus: ^2.10.5
     eslint: ^8.24.0
     eslint-config-prettier: ^8.5.0
     eslint-plugin-nuxt: ^4.0.0
@@ -10035,7 +10036,7 @@ __metadata:
     vue3-colorpicker: ^2.3
     vuedraggable: ^4.0.1
     vxe-pc-ui: ^4.6.12
-    vxe-table: 4.13.37
+    vxe-table: 4.13.53
     ws: ^8.9.0
     xe-utils: ^3.7.4
     xlsx: ^0.18.5
@@ -14876,6 +14877,15 @@ __metadata:
   peerDependencies:
     vue: ^3.2.0
   checksum: e5fdd0edb44d8c178d352f087e662ee3b3a85e3e5f163a45567e7a83a1724ca4ee2c12787858e2d646a9ff01eca79c477a50b8287c21f8bea88d9af38b30be6e
+  languageName: node
+  linkType: hard
+
+"@vxe-ui/plugin-export-xlsx@npm:4.2.3":
+  version: 4.2.3
+  resolution: "@vxe-ui/plugin-export-xlsx@npm:4.2.3"
+  peerDependencies:
+    vxe-table: ^4.12
+  checksum: ac4382a885966089e6333b8e71f663ef94362a5d6a939028157c2e9ec36cd0962ca6e1beb88ec1d35cd4baea30de8e2414f2d7d4b5a079e4c11765520292d456
   languageName: node
   linkType: hard
 
@@ -19948,9 +19958,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"element-plus@npm:^2.10.1":
-  version: 2.10.2
-  resolution: "element-plus@npm:2.10.2"
+"element-plus@npm:^2.10.5":
+  version: 2.10.7
+  resolution: "element-plus@npm:2.10.7"
   dependencies:
     "@ctrl/tinycolor": ^3.4.1
     "@element-plus/icons-vue": ^2.3.1
@@ -19969,7 +19979,7 @@ __metadata:
     normalize-wheel-es: ^1.2.0
   peerDependencies:
     vue: ^3.2.0
-  checksum: 349c4ff3fe982dba3dc9c731d19fd90e3173abb8d72b6b5c500e9049e9f57c80eff9d39caa10baea2966130ec1d4d7a3806ad5e19569a58a996179a7cd2e7ff2
+  checksum: e111c2773d724942b3a23e052f3b78f44442458355ae9dbe71e386386c2f633f97c1fc1af6ecc86c42b8ed011a055e52a8f5415edec3473746440d66fc0cecff
   languageName: node
   linkType: hard
 
@@ -39645,12 +39655,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vxe-table@npm:4.13.37":
-  version: 4.13.37
-  resolution: "vxe-table@npm:4.13.37"
+"vxe-table@npm:4.13.53":
+  version: 4.13.53
+  resolution: "vxe-table@npm:4.13.53"
   dependencies:
     vxe-pc-ui: ^4.6.0
-  checksum: 035e672e8c432689ef4af26d33a50f1c239fca893017ef845300a2564603dc7c6848ab21bd8a7d599354adf1b07c7f315d7e1cdb2ab90c1c9904eee115b37018
+  checksum: 52909ba79bf820a4bdc935b46f027b88c5cfae791b1f8eb591adc667e89c7297ed302523f9d532ce9f404e10d5b35c6d4846c5cdc200e10c8efa3ca11ab0f4e9
   languageName: node
   linkType: hard
 

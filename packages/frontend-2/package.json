@@ -73,7 +73,7 @@
     "dayjs": "^1.11.13",
     "dotenv": "^16.4.5",
     "echarts": "^5.4.3",
-    "element-plus": "^2.10.1",
+    "element-plus": "^2.10.5",
     "exceljs": "^4.4.0",
     "graphql": "^16.6.0",
     "html2canvas": "^1.4.1",
