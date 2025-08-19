@@ -2,11 +2,18 @@
   <ViewerLayoutPanel @close="$emit('close')">
     <template #actions>
       <div class="title">
-        <span>构件校验</span>
+        <ElTabs v-model="tabs.active">
+          <ElTabPane
+            v-for="{ label, name } in tabs.list"
+            :key="name"
+            :name="name"
+            :label="label"
+          ></ElTabPane>
+        </ElTabs>
       </div>
     </template>
 
-    <section class="panel">
+    <section v-if="tabs.active === 'elementCheck'" class="panel">
       <div class="panel-content">
         <div class="valid-title">
           <i class="icon iconfont icon-xiaoyanguize"></i>
@@ -78,6 +85,12 @@
         </ElButton>
       </div>
     </section>
+    <section v-else-if="tabs.active === 'ruleReview'">
+      <ViewerElementCheckComponentsRuleReview :part-tree-data="partTreeData" />
+    </section>
+    <section v-else>
+      <ViewerElementCheckComponentsIndicatorDetection />
+    </section>
     <ViewerElementCheckComponentsReport
       ref="reportRef"
       v-bind="$attrs"
@@ -106,6 +119,15 @@ const appStore = useAppStore()
 const route = useRoute()
 const reportRef = ref()
 const reportPdfRef = ref()
+
+const tabs = ref({
+  active: 'elementCheck',
+  list: [
+    { label: '构件检验', name: 'elementCheck' },
+    { label: '规则审查', name: 'ruleReview' },
+    { label: '指标检测', name: 'indicatorDetection' }
+  ]
+})
 
 const tree = ref({
   data: [],
@@ -409,9 +431,10 @@ const handleGetDeepestObjects = (obj: any) => {
 const handleGetFileIdsByBranchId = () => {
   const { data } = unref(tree)
   const { modelId: branchId } = route.params
-  const lodList = data.reduce((acc, cur) => {
+  const lodList = data.reduce((acc: any, cur: any) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     acc = acc.concat(cur.rulesParametersLOD)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return acc
   }, [])
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
@@ -458,6 +481,22 @@ onMounted(async () => {
   font-size: 16px;
   color: #303133;
   font-weight: 600;
+  :deep .el-tabs {
+    &__header {
+      .el-tabs__nav-wrap {
+        &:after {
+          display: none;
+        }
+      }
+      margin-bottom: 0;
+      .el-tabs__item {
+        padding-right: 0;
+        &:not(:first-child) {
+          padding-left: 14px;
+        }
+      }
+    }
+  }
 }
 .panel {
   min-height: 300px;
