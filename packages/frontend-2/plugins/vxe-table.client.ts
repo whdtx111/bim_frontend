@@ -14,7 +14,7 @@ import '../lib/vxe/vxe-table-extend-cell-area.min.css'
 
 export default defineNuxtPlugin((nuxtApp) => {
   VxeUI.setConfig({
-    authId: 'z0uqmd45phgxebc2',
+    authId: 'yt0dmei4jxlmv2g9',
     table: {
       autoResize: true,
       showOverflow: true,
