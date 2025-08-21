@@ -202,7 +202,7 @@ watch(
   () => activeProject.value,
   (newVal) => {
     // 发送事件到父组件
-    emit('update:projectId', newVal)
+    localStorage.setItem('detectionActiveProject', newVal)
   }
 )
 const projects = ref<Array<Project>>([])

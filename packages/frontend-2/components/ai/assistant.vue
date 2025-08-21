@@ -2,7 +2,7 @@
   <el-tooltip class="box-item" effect="dark" content="点击打开AI助手" placement="left">
     <div
       class="assistant-fixed-icon"
-      v-show="inProject && !showDialog"
+      v-show="inProject && !showDialog && false"
       @click="showDialog = true"
     >
       <img src="~~/assets/images/fmt.png" alt="" class="!w-[120px]" />
@@ -28,13 +28,23 @@
           :rows="3"
         />
         <div class="footer">
-          <ElSelect v-model="currentFile" placeholder="请选择文件">
-            <ElOption v-for="item in files" :label="item.name" :value="item.id" />
-          </ElSelect>
+          <el-dropdown trigger="click">
+            <el-button>
+              全部文件
+              <el-icon class="el-icon--right"><arrow-down /></el-icon>
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item v-for="item in files" :key="item.id">
+                  {{ item.name }}
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
           <ElButton
             type="primary"
             @click="submitKeyword"
-            :disable="btnDiasbled"
+            :disabled="btnDiasbled"
             icon="Top"
             circle
           ></ElButton>
@@ -141,6 +151,8 @@ const showDialog = ref(false)
       .el-input--small {
         textarea {
           box-shadow: none !important;
+          padding: 0;
+          resize: none;
         }
       }
 
