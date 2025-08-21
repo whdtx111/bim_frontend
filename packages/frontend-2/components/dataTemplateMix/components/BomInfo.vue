@@ -9,7 +9,8 @@
           <BomCategoryTable
             class="bom-category-table"
             :aggregate-config="table.aggregateConfig"
-            row-group-node="构件类型"
+            :row-group-node="table.rowGroupNode"
+            :span-method="handleSpanMethod"
             v-bind="$attrs"
             @cell-click="handleCellClick"
           />
@@ -29,10 +30,12 @@ import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
-const { currentTreeNodeData } = storeToRefs(dataTemplateMixStore)
+const { currentTreeNodeData, bomTable, currentTableColumn } =
+  storeToRefs(dataTemplateMixStore)
 
 const bomCategoryInfoRef = ref()
 const table = ref({
+  rowGroupNode: '构件类型',
   aggregateConfig: {
     groupFields: ['构件类型'],
     mode: 'column',
@@ -59,6 +62,26 @@ watch(
     immediate: true
   }
 )
+
+const handleSpanMethod = ({ row, column }) => {
+  const tableRef = bomTable.value.ref
+  if (tableRef && tableRef.isAggregateRecord(row)) {
+    if (column.field === table.value.rowGroupNode) {
+      const colspan = currentTableColumn.value.reduce((acc, cur) => {
+        if (cur?.children) {
+          acc += cur?.children.length
+        } else {
+          acc += 1
+        }
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        return acc
+      }, 0)
+      return { rowspan: 1, colspan }
+    }
+    return { rowspan: 0, colspan: 0 }
+  }
+  return { rowspan: 1, colspan: 1 }
+}
 
 const handleCellClick = ({ row, column }: any) => {
   if (!row.isAggregate) {

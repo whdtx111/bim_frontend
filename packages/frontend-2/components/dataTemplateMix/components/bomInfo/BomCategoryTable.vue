@@ -53,9 +53,10 @@
               :key="item.field"
               :title="item.title"
               :field="item.field"
-              :edit-render="{ autoFocus: true }"
+              :edit-render="item.field === rowGroupNode ? null : { autoFocus: true }"
               :row-group-node="item.field === rowGroupNode"
               :header-class-name="table.headerClassName(item)"
+              :min-width="item.field === rowGroupNode ? 160 : columnConfig.minWidth"
             >
               <template #edit="{ row }">
                 <ElInput
@@ -64,9 +65,20 @@
                   :placeholder="`请输入${item.title}`"
                 />
               </template>
-              <!--              <template #default="{ row, column }">
-                <span>{{ row[column.field] }}</span>
-              </template>-->
+              <template
+                v-if="item.field === rowGroupNode"
+                #group-content="{ groupContent, childCount }"
+              >
+                <span class="cell-value">
+                  <span class="type-icon">
+                    <svg class="icon svg-icon" aria-hidden="true">
+                      <use :xlink:href="`#${handleMapIcon(groupContent)}`"></use>
+                    </svg>
+                  </span>
+                  <span>{{ groupContent }}</span>
+                  <span>{{ `(${childCount})` }}</span>
+                </span>
+              </template>
               <template #default="{ row, column }">
                 <span class="cell-value">
                   <span v-if="[column.title].includes('构件类型')" class="type-icon">
@@ -89,11 +101,14 @@
 </template>
 
 <script lang="ts" setup>
+import VxeUIAll, { VxeUI } from 'vxe-pc-ui'
 import EmptyBom from '../EmptyBom.vue'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 import { useElementSize } from '@vueuse/core'
 
-defineProps({
+const { columnConfig } = VxeUI.getConfig().table
+
+const props = defineProps({
   rowGroupNode: {
     type: String
   }
