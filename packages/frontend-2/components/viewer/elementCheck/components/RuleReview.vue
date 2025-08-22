@@ -86,11 +86,26 @@
         </section>
       </div>
       <div class="panel-footer">
+        <ElButton type="primary" plain @click="handleViewReport">预览报告</ElButton>
         <ElButton type="primary" :loading="loading" @click="handleGenerateReport">
           {{ loading ? '生成中...' : '生成报告' }}
         </ElButton>
       </div>
     </div>
+    <ViewerElementCheckComponentsReport
+      ref="reportRef"
+      :data="treeData"
+      valid-type="ruleView"
+      v-bind="$attrs"
+    />
+    <Teleport to="body">
+      <ViewerElementCheckComponentsReportPdf
+        ref="reportPdfRef"
+        valid-type="ruleView"
+        :data="treeData"
+        v-bind="$attrs"
+      />
+    </Teleport>
   </div>
 </template>
 
@@ -185,6 +200,9 @@ const props = defineProps({
   }
 })
 
+const reportRef = ref()
+const reportPdfRef = ref()
+
 const loading = ref(false)
 const tree = ref({
   props: {
@@ -192,6 +210,23 @@ const tree = ref({
     id: 'id'
   }
 })
+
+const handleViewReport = () => {
+  reportRef.value.handleOpen()
+}
+
+const handleGenerateReport = async () => {
+  await nextTick()
+  try {
+    loading.value = true
+    setTimeout(async () => {
+      await reportPdfRef.value.handlePreviewPDF()
+      loading.value = false
+    }, 2000) // 根据表格复杂度调整延迟时间
+  } catch (e) {
+    loading.value = false
+  }
+}
 
 //打开碰撞检测面板  设置默认材质
 const setDefaultMaterial = () => {

@@ -5,7 +5,13 @@
     </div>
     <div ref="contentRef" class="content">
       <div class="header">
-        <div class="title">{{ `【${projectInfo.project?.name}】校验报告` }}</div>
+        <div class="title">
+          {{
+            `【${projectInfo.project?.name}】${
+              validType === 'ruleView' ? '规则审查' : ''
+            }校验报告`
+          }}
+        </div>
         <div class="title-sub">
           {{ `生成日期：${dayjs().format('YYYY年MM月DD日')}` }}
         </div>
@@ -94,7 +100,7 @@
             </div>
           </div>
         </template>
-        <template v-else>
+        <template v-else-if="validType === 'lod'">
           <div class="table mt-2">
             <ElTable
               border
@@ -119,6 +125,42 @@
                 </template>
               </ElTableColumn>
             </ElTable>
+          </div>
+        </template>
+        <template v-else-if="validType === 'ruleView'">
+          <div v-for="(item, index) in data" :key="item.label" class="pb-4 type-name">
+            <div class="label">
+              <span>{{ ` ${index + 1} 、` }}</span>
+              <span>
+                {{ item.label }}
+              </span>
+              <span class="sub" v-html="handleGetRuleViewSubNode(item)"></span>
+            </div>
+
+            <div class="table mt-2">
+              <ElTable border :data="item.details">
+                <ElTableColumn prop="result" label="结果">
+                  <template #default="{ row }">
+                    <span v-if="row.result?.toString() === '0'" class="flex">
+                      <ElIcon color="#F53F3F"><CloseBold /></ElIcon>
+                    </span>
+                    <span v-else class="flex">
+                      <ElIcon color="#00B42A"><Select /></ElIcon>
+                    </span>
+                  </template>
+                </ElTableColumn>
+                <ElTableColumn
+                  prop="type"
+                  label="构件名称"
+                  header-align="center"
+                ></ElTableColumn>
+                <ElTableColumn
+                  prop="description"
+                  label="审查结果"
+                  header-align="center"
+                ></ElTableColumn>
+              </ElTable>
+            </div>
           </div>
         </template>
       </div>
@@ -205,6 +247,40 @@ const handleGetSubNode = (typeItem: any) => {
             </span>`
   }
 }
+
+const handleGetRuleViewSubNode = (item) => {
+  const num = {
+    pass: 0,
+    notPass: 0
+  }
+  item.details.forEach((item: any) => {
+    if (item.result?.toString() === '0') {
+      num.notPass += 1
+    }
+    if (item.result?.toString() === '1') {
+      num.pass += 1
+    }
+  })
+
+  return `<span>
+              <span>（</span>
+              ${
+                num.pass > 0
+                  ? `<span class = "num">${num.pass}</span>
+                     <span>个构件通过</span>`
+                  : ''
+              }
+              ${num.pass > 0 && num.notPass > 0 ? `<span>，</span>` : ''}
+              ${
+                num.notPass > 0
+                  ? `<span class = "num">${num.notPass}</span>
+                     <span>个构件未通过</span>`
+                  : ''
+              }
+              <span>）</span>
+            </span>`
+}
+
 const handleGetDicLabelByValue = (data: any, value: string) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return data?.find((item: any) => item.value === value)?.label || ''

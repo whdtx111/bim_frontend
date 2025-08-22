@@ -86,7 +86,10 @@
       </div>
     </section>
     <section v-else-if="tabs.active === 'ruleReview'">
-      <ViewerElementCheckComponentsRuleReview :part-tree-data="partTreeData" />
+      <ViewerElementCheckComponentsRuleReview
+        :part-tree-data="partTreeData"
+        v-bind="$attrs"
+      />
     </section>
     <section v-else>
       <ViewerElementCheckComponentsIndicatorDetection />
