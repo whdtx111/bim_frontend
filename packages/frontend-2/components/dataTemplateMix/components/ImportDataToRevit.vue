@@ -95,17 +95,14 @@ import { ElIcon } from 'element-plus'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 import { FetchService } from '~/lib/server/fetch/service'
-import { isEmpty } from 'lodash-es'
+import { cloneDeep, isEmpty } from 'lodash-es'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
 const fetchService = new FetchService()
-const appStore = useAppStore()
-
-const { activeUser } = useActiveUser()
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
-const { templateTree } = storeToRefs(dataTemplateMixStore)
+const { currentTreeNodeData } = storeToRefs(dataTemplateMixStore)
 
 const dialog = ref({
   visible: false,
@@ -142,9 +139,6 @@ const uploadRef = ref()
 const upload: any = ref({
   uploadFileList: []
 })
-
-// eslint-disable-next-line @typescript-eslint/no-unsafe-return
-const currentTreeNodeData = computed(() => templateTree.value.currentNode.data ?? {})
 
 const getBtnDisabled = computed(() => {
   const { uploadFileList } = unref(upload)
@@ -223,32 +217,22 @@ const handleBindBomId = async (templateId: string) => {
   }
 }
 const handleFileHttpRequest = async (file: any) => {
-  const { templateId, projectId, modelId } = appStore
+  const { id: templateId, type } = unref(currentTreeNodeData)
   try {
     dialog.value = {
       ...unref(dialog),
       loading: true
     }
-    const { data: commitId } = await appStore.getResourceId(modelId)
     const formData = new FormData()
     formData.append('file', file.file)
-    formData.append('modifyUser', activeUser.value.name)
-    formData.append('templateId', templateId)
-    formData.append('streamId', projectId)
-    formData.append('branchId', modelId)
-    formData.append('commitId', commitId)
-    fetch('/bff/bff/psql/template/elementExcel', {
-      method: 'POST',
-      body: formData
-    }).then((res: any) => {
-      if (res.ok) {
-        ElMessage({
-          type: 'success',
-          message: '文件上传成功'
-        })
-        handleClose()
-      }
-    })
+    formData.append('id', templateId)
+    formData.append('type', type)
+    const { data } = await fetchService.upload(
+      '/sp/newTemplate/parseExcelDataToJson.do',
+      formData
+    )
+    dataTemplateMixStore.setTableData(data?.data)
+    handleClose()
   } finally {
     dialog.value = {
       ...unref(dialog),

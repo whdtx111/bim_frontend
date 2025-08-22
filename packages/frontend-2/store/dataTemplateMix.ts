@@ -303,6 +303,7 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
         data: [],
         columns: [],
         sheets: [],
+        sheetName: '',
         loading: false
       },
       bomTable: {
@@ -334,7 +335,9 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
       }
       if (state.isCustomType) {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-        return state.customTable.data ?? []
+        return (state.customTable.data ?? []).filter(
+          (item: any) => item.sheetName === state.customTable.sheetName
+        )
       }
     },
     currentTableColumn(state) {
@@ -403,19 +406,6 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
           data: listToTree(cloneDeep(data)),
           dataList: data,
           currentNode
-        }
-      }
-    },
-    async getCustomTableColumn() {
-      const params = {
-        id: this.currentTreeNodeData.id
-      }
-      const url = '/sp/newTemplate/parseTemplateFileToJson.do1111'
-      const { success, data } = (await fetchService.get(url, params)) as any
-      if (success) {
-        this.customTable = {
-          ...unref(this.customTable),
-          columns: data
         }
       }
     },
@@ -508,9 +498,12 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
             }
           }
           if (this.isCustomType) {
+            const [{ name: sheetName = '', data: columns }] = data.sheets ?? []
             this.customTable = {
               ...unref(this.customTable),
-              sheets: data ? [data] : []
+              sheets: data ? [data] : [],
+              sheetName,
+              columns
             }
           }
         }
@@ -524,8 +517,25 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
         if (this.isCustomType) {
           this.customTable = {
             ...unref(this.customTable),
-            sheets: []
+            sheets: [],
+            columns: []
           }
+        }
+      }
+    },
+    setTableData(data = []) {
+      if (this.isBomType) {
+        this.bomTable = {
+          ...unref(this.bomTable),
+          data,
+          dataClone: cloneDeep(data)
+        }
+      }
+      if (this.isCustomType) {
+        this.customTable = {
+          ...unref(this.customTable),
+          data,
+          dataClone: cloneDeep(data)
         }
       }
     },
@@ -547,11 +557,7 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
         const { success, data, message } = (await fetchService.get(url, params)) as any
         if (success) {
           const { data: bomTableData, headers } = data
-          this.bomTable = {
-            ...unref(this.bomTable),
-            data: bomTableData,
-            dataClone: cloneDeep(bomTableData)
-          }
+          this.setTableData(bomTableData)
         } else {
           // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
           ElMessage.error(message)

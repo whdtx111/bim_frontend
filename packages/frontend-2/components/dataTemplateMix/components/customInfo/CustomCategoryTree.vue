@@ -52,14 +52,11 @@ const tree = ref({
 
 watch(
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  () => customTable.value.sheets,
-  (treeData) => {
-    if (!isEmpty(treeData)) {
-      const [{ sheets } = {}] = treeData
-      const [{ name = '', data = [] } = {}] = sheets ?? []
+  () => customTable.value.sheetName,
+  (sheetName) => {
+    if (sheetName) {
       nextTick(() => {
-        treeRef.value.setCurrentKey(name)
-        handleNodeClick({ data })
+        treeRef.value.setCurrentKey(sheetName)
       })
     }
   },
@@ -68,8 +65,12 @@ watch(
   }
 )
 
-const handleNodeClick = ({ data }: any) => {
-  customTable.value.columns = data
+const handleNodeClick = ({ data, name }: any) => {
+  customTable.value = {
+    ...unref(customTable),
+    columns: data,
+    sheetName: name
+  }
 }
 </script>
 
