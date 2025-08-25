@@ -9987,7 +9987,7 @@ __metadata:
     dayjs: ^1.11.13
     dotenv: ^16.4.5
     echarts: ^5.4.3
-    element-plus: ^2.10.5
+    element-plus: ^2.10.1
     eslint: ^8.24.0
     eslint-config-prettier: ^8.5.0
     eslint-plugin-nuxt: ^4.0.0
@@ -10035,8 +10035,8 @@ __metadata:
     vue-tsc: 1.3.4
     vue3-colorpicker: ^2.3
     vuedraggable: ^4.0.1
-    vxe-pc-ui: ^4.6.12
-    vxe-table: 4.13.53
+    vxe-pc-ui: ^4.8.21
+    vxe-table: 4.15.10
     ws: ^8.9.0
     xe-utils: ^3.7.4
     xlsx: ^0.18.5
@@ -13031,8 +13031,8 @@ __metadata:
 
 "@types/react@file:./packages/frontend-2/type-augmentations/stubs/types__react::locator=root%40workspace%3A.":
   version: 0.0.0
-  resolution: "@types/react@file:./packages/frontend-2/type-augmentations/stubs/types__react#./packages/frontend-2/type-augmentations/stubs/types__react::hash=2ea486&locator=root%40workspace%3A."
-  checksum: 500d185a1e5fc9e977520f4704194ad2e4391cfb8ef7747ca9f2a59bc7a52b555726e6d59e212f4a6b11ee08f06737615224031f80b7da3e216a8905642280fe
+  resolution: "@types/react@file:./packages/frontend-2/type-augmentations/stubs/types__react#./packages/frontend-2/type-augmentations/stubs/types__react::hash=3341b8&locator=root%40workspace%3A."
+  checksum: e8bc37abe6beea68fddb76a579cc3fac358b3603c587c1b740589544a2338a0acd98193b9b83c6cac90de61bb97435e673d4255e7698c33385d3f28dc6fc5aed
   languageName: node
   linkType: hard
 
@@ -14868,15 +14868,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vxe-ui/core@npm:^4.1.5":
-  version: 4.1.5
-  resolution: "@vxe-ui/core@npm:4.1.5"
+"@vxe-ui/core@npm:^4.2.11":
+  version: 4.2.11
+  resolution: "@vxe-ui/core@npm:4.2.11"
   dependencies:
     dom-zindex: ^1.0.6
-    xe-utils: ^3.7.5
+    xe-utils: ^3.7.8
   peerDependencies:
     vue: ^3.2.0
-  checksum: e5fdd0edb44d8c178d352f087e662ee3b3a85e3e5f163a45567e7a83a1724ca4ee2c12787858e2d646a9ff01eca79c477a50b8287c21f8bea88d9af38b30be6e
+  checksum: adf1d250b689e21ae009f2ef25fca39a310953f409e953b17d32f1042113c54ab691ac2c1dca2a91a08f4c9345b18a589756f1dd8ebd6cae09964fb1725340fa
   languageName: node
   linkType: hard
 
@@ -19958,9 +19958,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"element-plus@npm:^2.10.5":
-  version: 2.10.7
-  resolution: "element-plus@npm:2.10.7"
+"element-plus@npm:^2.10.1":
+  version: 2.11.1
+  resolution: "element-plus@npm:2.11.1"
   dependencies:
     "@ctrl/tinycolor": ^3.4.1
     "@element-plus/icons-vue": ^2.3.1
@@ -19979,7 +19979,7 @@ __metadata:
     normalize-wheel-es: ^1.2.0
   peerDependencies:
     vue: ^3.2.0
-  checksum: e111c2773d724942b3a23e052f3b78f44442458355ae9dbe71e386386c2f633f97c1fc1af6ecc86c42b8ed011a055e52a8f5415edec3473746440d66fc0cecff
+  checksum: 77c54443eddd8dd3ba657785038fc7c5fbd7ef6af009764150d1014501ac890b7043ece6c354394ec25eeead115c97f1e52c2e0c8abcc21990bc006a87432ea4
   languageName: node
   linkType: hard
 
@@ -39646,21 +39646,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vxe-pc-ui@npm:^4.6.0, vxe-pc-ui@npm:^4.6.12":
-  version: 4.6.20
-  resolution: "vxe-pc-ui@npm:4.6.20"
+"vxe-pc-ui@npm:^4.8.0, vxe-pc-ui@npm:^4.8.21":
+  version: 4.9.1
+  resolution: "vxe-pc-ui@npm:4.9.1"
   dependencies:
-    "@vxe-ui/core": ^4.1.5
-  checksum: c7440874344619292e91ed7f3e7147169897f1df67c5e23a2bf61faaa55d7ada698d21ee7b241c5a936d8750d16b69136595c9199661014d257c7b85f0959a68
+    "@vxe-ui/core": ^4.2.11
+  checksum: 7853b8957b8448f107da715986f8dbbe5cceb879190dd0c2769b31143db2f28c8a259f0252c43528c05a4d055310142fdeb09a67f48ac849754508016925402f
   languageName: node
   linkType: hard
 
-"vxe-table@npm:4.13.53":
-  version: 4.13.53
-  resolution: "vxe-table@npm:4.13.53"
+"vxe-table@npm:4.15.10":
+  version: 4.15.10
+  resolution: "vxe-table@npm:4.15.10"
   dependencies:
-    vxe-pc-ui: ^4.6.0
-  checksum: 52909ba79bf820a4bdc935b46f027b88c5cfae791b1f8eb591adc667e89c7297ed302523f9d532ce9f404e10d5b35c6d4846c5cdc200e10c8efa3ca11ab0f4e9
+    vxe-pc-ui: ^4.8.0
+  checksum: 934fabbe8aab2cbd9472fa26fddd62a8a5cdf8275e42e60cf43a54d9a51922d903d54b10191665ceab749d7bee6ff9f2b8c549c9cadd04e621c31de174da0db8
   languageName: node
   linkType: hard
 
@@ -40322,10 +40322,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"xe-utils@npm:^3.7.5":
-  version: 3.7.5
-  resolution: "xe-utils@npm:3.7.5"
-  checksum: 43ddbff0219bed797bd8c7a61544ee8c71d9af743ba1274b21cf837523c00491991a13daba4fffef47ca64ade1f67f035467de3cf1903dac7bebeda63450df06
+"xe-utils@npm:^3.7.8":
+  version: 3.7.8
+  resolution: "xe-utils@npm:3.7.8"
+  checksum: 40b1b450e1daa069431cef9dba296e0f5b0b5078585d909cfcdfe3d123794fe7de63a1388a318bd51b776c8283efb67189603db8a07edde59c66fe0f7f73a289
   languageName: node
   linkType: hard
 

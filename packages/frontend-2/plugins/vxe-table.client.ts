@@ -11,6 +11,7 @@ import VxeUIPluginRenderElement from '@vxe-ui/plugin-render-element'
 import '@vxe-ui/plugin-render-element/dist/style.css'
 import '../lib/vxe/vxe-table-extend-cell-area.es6.min'
 import '../lib/vxe/vxe-table-extend-cell-area.min.css'
+import '../lib/filters-complex-input'
 
 export default defineNuxtPlugin((nuxtApp) => {
   VxeUI.setConfig({
