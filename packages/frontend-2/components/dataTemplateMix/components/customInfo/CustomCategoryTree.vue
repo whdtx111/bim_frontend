@@ -35,12 +35,12 @@
 </template>
 
 <script lang="ts" setup>
-import { isEmpty } from 'lodash-es'
+import { cloneDeep, isEmpty } from 'lodash-es'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
-const { customTable } = storeToRefs(dataTemplateMixStore)
+const { customTable, currentTableData } = storeToRefs(dataTemplateMixStore)
 
 const treeRef = ref()
 const tree = ref({
@@ -69,7 +69,8 @@ const handleNodeClick = ({ data, name }: any) => {
   customTable.value = {
     ...unref(customTable),
     columns: data,
-    sheetName: name
+    sheetName: name,
+    dataClone: cloneDeep(currentTableData.value)
   }
 }
 </script>

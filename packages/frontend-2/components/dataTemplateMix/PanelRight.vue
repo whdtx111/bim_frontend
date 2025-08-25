@@ -109,8 +109,15 @@ const fetchService = new FetchService()
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
-const { templateTree, bomTable, isBomType, isCustomType, currentTreeNodeData } =
-  storeToRefs(dataTemplateMixStore)
+const {
+  templateTree,
+  bomTable,
+  isBomType,
+  isCustomType,
+  customTable,
+  currentTableData,
+  currentTreeNodeData
+} = storeToRefs(dataTemplateMixStore)
 
 const syncDataToRevitRef = ref()
 const importDataToRevitRef = ref()
@@ -216,7 +223,10 @@ const handleCellAreaPaste = (pastArea) => {
 
 const handleGetEditRowFields = () => {
   const updateRecords = getTableUpdateRecords.value
-  const dataClone = bomTable.value.dataClone
+  const dataClone = isBomType.value
+    ? bomTable.value.dataClone
+    : customTable.value.dataClone
+
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const intersectionRecords = intersectionBy(dataClone, updateRecords, 'elementId')
   return intersectionRecords.map((intersectionRecord: any) => {

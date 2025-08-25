@@ -301,6 +301,7 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
       },
       customTable: {
         data: [],
+        dataClone: [],
         columns: [],
         sheets: [],
         sheetName: '',
@@ -532,10 +533,14 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
         }
       }
       if (this.isCustomType) {
+        const { sheetName } = this.customTable
+        const dataClone = cloneDeep(
+          sheetName ? data.filter((item: any) => item.sheetName === sheetName) : data
+        )
         this.customTable = {
           ...unref(this.customTable),
           data,
-          dataClone: cloneDeep(data)
+          dataClone
         }
       }
     },
