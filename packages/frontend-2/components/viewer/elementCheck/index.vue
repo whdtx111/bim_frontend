@@ -92,7 +92,7 @@
       />
     </section>
     <section v-else>
-      <ViewerElementCheckComponentsIndicatorDetection />
+      <ViewerElementCheckComponentsIndicatorDetectionNew />
     </section>
     <ViewerElementCheckComponentsReport
       ref="reportRef"
