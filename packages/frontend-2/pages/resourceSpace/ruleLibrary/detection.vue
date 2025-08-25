@@ -13,33 +13,44 @@
       </ElFormItem>
     </section>
     <section class="detection-table">
-      <el-scrollbar height="100%">
+      <div style="border-right: 1px solid #d0d5dd">
+        <ElInput
+          v-model="keyword"
+          placeholder="关键词搜索"
+          class="keyword-input"
+          size="middle"
+          clearable
+        />
+
         <div class="tree-content">
-          <ElTree
-            :ref="treeRef"
-            :data="objTreeData"
-            default-expand-all
-            node-key="id"
-            draggable
-            :expand-on-click-node="false"
-            :current-node-key="objId"
-            @node-click="nodeClick"
-          >
-            <template #default="scope">
-              <div :class="['node-data', { current: objId === scope.data.id }]">
-                <svg
-                  v-if="scope.node.level === 2"
-                  class="icon inline-block text-base svg-icon"
-                  aria-hidden="true"
-                >
-                  <use xlink:href="#icon-guizeku"></use>
-                </svg>
-                <span class="pl-1 label">{{ scope.data.name }}</span>
-              </div>
-            </template>
-          </ElTree>
+          <el-scrollbar height="100%">
+            <ElTree
+              ref="treeRef"
+              :data="objTreeData"
+              default-expand-all
+              node-key="id"
+              draggable
+              :expand-on-click-node="false"
+              :current-node-key="objId"
+              @node-click="nodeClick"
+              :filter-node-method="filterNode"
+            >
+              <template #default="scope">
+                <div :class="['node-data', { current: objId === scope.data.id }]">
+                  <svg
+                    v-if="scope.node.level === 2"
+                    class="icon inline-block text-base svg-icon"
+                    aria-hidden="true"
+                  >
+                    <use xlink:href="#icon-guizeku"></use>
+                  </svg>
+                  <span class="pl-1 label">{{ scope.data.name }}</span>
+                </div>
+              </template>
+            </ElTree>
+          </el-scrollbar>
         </div>
-      </el-scrollbar>
+      </div>
       <el-scrollbar height="100%">
         <div class="table-content table">
           <ElTable
@@ -107,7 +118,12 @@
             </el-table-column>
             <el-table-column prop="operation" label="操作" width="180">
               <template #default="scope">
-                <ElButton link type="primary" @click="newRow(scope.row)">
+                <ElButton
+                  link
+                  type="primary"
+                  @click="newRow(scope.row)"
+                  :disabled="getNewDisabled(scope.row)"
+                >
                   <span class="flex gap-1 items-center">
                     <span>
                       <i class="el-icon iconfont icon-plus-circle !text-lg"></i>
@@ -169,6 +185,7 @@ import {
   updateElement
 } from '~/pages/resourceSpace/ruleLibrary/fetch'
 import type { CheckTarget } from '~/pages/resourceSpace/ruleLibrary/fetch'
+import { FilterNodeMethodFunction } from 'element-plus'
 interface Project {
   name: string
   streamId: string
@@ -196,7 +213,7 @@ const fetchService = new FetchService()
 const emit = defineEmits(['update:projectId'])
 const activeProject = ref<string>('')
 const route = useRoute()
-
+const keyword = ref('')
 // 监听activeProject的变化
 watch(
   () => activeProject.value,
@@ -277,6 +294,14 @@ const newCheckTarget = () => {
     isbackend: false
   }
   rulesData.value.push(newTargetData)
+}
+
+const getNewDisabled = (row: Rule) => {
+  const { typeName } = row
+  const unValid = rulesData.value.find((item) => {
+    return item.typeName === typeName && !getRowValid(item)
+  })
+  return unValid
 }
 
 const newRow = (row: Rule) => {
@@ -439,14 +464,18 @@ const getCheckItemIndex = (row: Rule) => {
     .findIndex((item) => item.checkTarget === row.checkTarget) as number
 }
 
-const valueCompelete = async (row: Rule) => {
-  if (
+const getRowValid = (row: Rule) => {
+  return (
     row.typeName &&
     row.checkTarget &&
     isNumber(row.standardValue) &&
     isNumber(row.allowedDeviation.max) &&
     isNumber(row.allowedDeviation.min)
-  ) {
+  )
+}
+
+const valueCompelete = async (row: Rule) => {
+  if (getRowValid(row)) {
     const isNew = row.isbackend === false
     const data = isNew
       ? {
@@ -511,6 +540,16 @@ const updateOrNewCheckTarget = async (row: Rule) => {
   loadRules()
 }
 
+interface Tree {
+  [key: string]: any
+}
+
+const filterNode: FilterNodeMethodFunction = (value: string, data: Tree) => {
+  debugger
+  if (!value) return true
+  return data.name.includes(value)
+}
+
 watch(
   () => objId.value,
   (val) => {
@@ -519,6 +558,11 @@ watch(
     }
   }
 )
+
+watch(keyword, (val) => {
+  debugger
+  treeRef.value!.filter(val)
+})
 
 watch(
   () => activeProject.value,
@@ -573,11 +617,16 @@ onMounted(() => {
       }
     }
 
+    .keyword-input {
+      margin: 8px;
+      width: 220px;
+    }
+
     .tree-content {
       width: 240px;
-      padding: 12px;
-      border-right: 1px solid var(---gray-4, #d0d5dd);
-      min-height: 100%;
+      padding: 0 12px;
+      height: calc(100% - 48px);
+
       .node-data {
         display: flex;
         padding: 0 12px;

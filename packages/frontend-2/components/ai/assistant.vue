@@ -2,7 +2,7 @@
   <el-tooltip class="box-item" effect="dark" content="点击打开AI助手" placement="left">
     <div
       class="assistant-fixed-icon"
-      v-show="inProject && !showDialog && false"
+      v-show="inProject && !showDialog"
       @click="showDialog = true"
     >
       <img src="~~/assets/images/fmt.png" alt="" class="!w-[120px]" />
@@ -41,13 +41,18 @@
               </el-dropdown-menu>
             </template>
           </el-dropdown>
-          <ElButton
-            type="primary"
-            @click="submitKeyword"
-            :disabled="btnDiasbled"
-            icon="Top"
-            circle
-          ></ElButton>
+          <ElTooltip
+            :content="btnDiasbled ? '请输入问题或等待问题回答完毕' : '点击发送'"
+            effect="light"
+          >
+            <ElButton
+              type="primary"
+              @click="submitKeyword"
+              :disabled="btnDiasbled"
+              icon="Top"
+              circle
+            ></ElButton>
+          </ElTooltip>
         </div>
       </div>
     </div>
