@@ -144,7 +144,8 @@ const table: any = ref({
   },
   areaConfig: {
     multiple: true, // 是否启用多区域选取功能
-    extendByCopy: true
+    extendByCopy: true,
+    extendByCalc: true
   },
   keyboardConfig: {
     arrowCursorLock: true, // 方向键光标锁，开启后处于非聚焦式编辑状态，将支持在编辑状态中通过方向键切换单元格。（切换为聚焦编辑状态，可以按 F2 键或者鼠标左键点击输入框，就可以用方向键左右移动输入框的光标）
