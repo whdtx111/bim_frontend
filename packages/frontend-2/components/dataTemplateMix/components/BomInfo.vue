@@ -10,6 +10,7 @@
             class="bom-category-table"
             :aggregate-config="table.aggregateConfig"
             :row-group-node="table.rowGroupNode"
+            :area-config="table.areaConfig"
             :span-method="handleSpanMethod"
             v-bind="$attrs"
             @cell-click="handleCellClick"
@@ -46,6 +47,9 @@ const table = ref({
     contentMethod(red) {
       debugger
     }*/
+  },
+  areaConfig: {
+    excludeFields: ['构件类型']
   }
 })
 

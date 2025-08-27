@@ -223,9 +223,13 @@ const handleCellAreaPaste = (pastArea) => {
 
 const handleGetEditRowFields = () => {
   const updateRecords = getTableUpdateRecords.value
-  const dataClone = isBomType.value
-    ? bomTable.value.dataClone
-    : customTable.value.dataClone
+  let dataClone = []
+  if (isBomType.value) {
+    dataClone = bomTable.value.dataClone
+  }
+  if (isCustomType.value) {
+    dataClone = customTable.value.dataClone
+  }
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const intersectionRecords = intersectionBy(dataClone, updateRecords, 'elementId')

@@ -551,17 +551,20 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
           loading: true
         }
         const { id: streamId, modelId: branchId } = useRoute().params
-        const { id: templateId, pluginBoomsId } = this.currentTreeNodeData
+        const { id: templateId, pluginBoomsId, type } = this.currentTreeNodeData
         const params = {
           templateId,
           streamId,
           branchId,
-          pluginBoomsId
+          pluginBoomsId,
+          type
         }
-        const url = '/bff/psql/template/export/bom'
+        const url = this.isBomType
+          ? '/bff/psql/template/export/bom'
+          : '/sp/templateData/getData'
         const { success, data, message } = (await fetchService.get(url, params)) as any
         if (success) {
-          const { data: bomTableData, headers } = data
+          const { data: bomTableData } = data
           this.setTableData(bomTableData)
         } else {
           // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
