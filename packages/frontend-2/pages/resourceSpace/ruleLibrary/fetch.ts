@@ -20,6 +20,13 @@ interface StreamConfig {
   branches: Array<Branch>
 }
 
+interface DeleteDetectionElementParam {
+  streamId: string
+  branchId: string
+  componentName: string
+  typeName: string
+}
+
 type CheckTarget =
   | '水平方向位置（X）'
   | '水平方向位置（Y）'
@@ -116,6 +123,14 @@ const deleteCheckItemByIndex = async (
   return res.data
 }
 
+const deleteDetectionElement = async (data: DeleteDetectionElementParam) => {
+  const res = await fetchService.post<Response<boolean>>(
+    `/bff/psql/hiddenCheck/part/delete`,
+    data
+  )
+  return res.data
+}
+
 const newElement = async (data) => {
   const res = await fetchService.post<Response<string>>(
     `/bff/psql/hiddenCheck/part/add`,
@@ -139,7 +154,8 @@ export {
   updateCheckItemByIndex,
   deleteCheckItemByIndex,
   newElement,
-  updateElement
+  updateElement,
+  deleteDetectionElement
 }
 
 export type { CheckTarget }

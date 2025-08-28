@@ -182,7 +182,8 @@ import {
   updateCheckItemByIndex,
   deleteCheckItemByIndex,
   newElement,
-  updateElement
+  updateElement,
+  deleteDetectionElement
 } from '~/pages/resourceSpace/ruleLibrary/fetch'
 import type { CheckTarget } from '~/pages/resourceSpace/ruleLibrary/fetch'
 import { FilterNodeMethodFunction } from 'element-plus'
@@ -324,20 +325,36 @@ const newRow = (row: Rule) => {
 
 const deleteRow = async (row: Rule) => {
   const index = getCheckItemIndex(row)
-
   if (row.isbackend === false) {
-    rulesData.value.splice(index, 1)
-    return
+    const elementCheckItems = rulesData.value.filter((item) => item.order === row.order)
+    if (elementCheckItems.length === 1) {
+      const deleteRes = await deleteDetectionElement({
+        streamId: activeProject.value,
+        branchId: objTreeData.value.find((model) =>
+          model.children?.find((child) => child.id === objId.value)
+        )?.id,
+        componentName: objId.value,
+        typeName: row.typeName
+      })
+    } else {
+      const tableIndex = rulesData.value.findIndex((item) => {
+        return item.typeName === row.typeName && item.checkTarget === row.checkTarget
+      })
+
+      rulesData.value.splice(tableIndex, 1)
+      return
+    }
+  } else {
+    const res = await deleteCheckItemByIndex({
+      streamId: activeProject.value,
+      branchId: objTreeData.value.find((model) =>
+        model.children?.find((child) => child.id === objId.value)
+      )?.id,
+      componentName: objId.value,
+      partTypeName: row.typeName,
+      checkItemIndex: index
+    })
   }
-  const res = await deleteCheckItemByIndex({
-    streamId: activeProject.value,
-    branchId: objTreeData.value.find((model) =>
-      model.children?.find((child) => child.id === objId.value)
-    )?.id,
-    componentName: objId.value,
-    partTypeName: row.typeName,
-    checkItemIndex: index
-  })
   loadRules()
 }
 
