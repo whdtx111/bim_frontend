@@ -183,7 +183,8 @@ const isShowAlert = computed(() => {
 
 const resizeStyle = computed(() => {
   return {
-    height: `calc(100% - ${height.value}px)`
+    height: `calc(100% - ${height.value}px)`,
+    overflow: 'hidden'
   }
 })
 
