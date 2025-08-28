@@ -62,3 +62,28 @@ export async function informAIWithFile(data: any) {
   const res = await fetchService.post<Response<any>>(url, data)
   return res
 }
+
+export async function informDeleteAIWithFile(data: any) {
+  const url = `/ai/del_doc_name`
+  const res = await fetchService.delete<Response<any>>(url, JSON.stringify(data))
+
+  return res
+}
+
+export async function getDataSetId(projectId: string) {
+  const url = `/ai/api/v1/datasets?name=${projectId}`
+  const headers = {
+    Authorization: 'Bearer ragflow-EzZGU5YWM4NzhmMDExZjA5NTFmY2E1NT'
+  }
+  const res = await fetchService.get<Response<any>>(url, {}, headers)
+  return res
+}
+
+export async function createAiSession(data: any) {
+  const url = `/ai/api/v1/chats`
+  const headers = {
+    Authorization: 'Bearer ragflow-EzZGU5YWM4NzhmMDExZjA5NTFmY2E1NT'
+  }
+  const res = await fetchService.post<Response<any>>(url, data, headers)
+  return res
+}

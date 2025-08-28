@@ -2,7 +2,7 @@
   <el-tooltip class="box-item" effect="dark" content="点击打开AI助手" placement="left">
     <div
       class="assistant-fixed-icon"
-      v-show="inProject && !showDialog"
+      v-show="inProject && !showDialog && false"
       @click="showDialog = true"
     >
       <img src="~~/assets/images/fmt.png" alt="" class="!w-[120px]" />
@@ -60,6 +60,7 @@
 </template>
 <script setup lang="ts">
 import { ref } from 'vue'
+import { createAiSession, getDataSetId } from '@/lib/auth/services/ai'
 
 interface Doc {
   label: string
@@ -105,10 +106,19 @@ const btnDiasbled = computed(() => {
     chatList.value.find((item) => item.status === 'answering')
   )
 })
+
+const createAiSessionByPorjectId = async () => {
+  const dataSetId = await getDataSetId(projectId.value as string)
+  const result = await createAiSession({
+    dataset_ids: dataSetId,
+    name: projectId.value as string
+  })
+}
 watch(
   () => projectId.value,
   (newVal) => {
     clearChatList()
+    createAiSessionByPorjectId()
   }
 )
 const inProject = computed(() => {

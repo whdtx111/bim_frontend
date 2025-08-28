@@ -55,6 +55,11 @@ const onDelete = async () => {
         title: '文件删除成功'
       })
       ;($eventBus as any).emit('dacp-update')
+      debugger
+      ;($eventBus as any).emit('dacp-delete', {
+        doc_name: props.name,
+        project_name: projectId
+      })
     } else {
       triggerNotification({
         type: ToastNotificationType.Danger,
@@ -74,6 +79,11 @@ const onDelete = async () => {
             title: '文件删除成功'
           })
           ;($eventBus as any).emit('dacp-update')
+          debugger
+          ;($eventBus as any).emit('dacp-delete', {
+            doc_name: props.name,
+            project_name: projectId
+          })
         } else {
           triggerNotification({
             type: ToastNotificationType.Danger,

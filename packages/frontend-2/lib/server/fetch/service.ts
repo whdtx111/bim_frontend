@@ -51,7 +51,7 @@ function getUrl(url: string) {
 }
 
 export class FetchService {
-  async get<T>(url: string, params?: any): Promise<Resoponse<T>> {
+  async get<T>(url: string, params?: any, headers?: any): Promise<Resoponse<T>> {
     try {
       url = getUrl(url)
       if (params) {
@@ -68,7 +68,7 @@ export class FetchService {
       }
 
       const response = await fetch(url, {
-        headers: getHeaders()
+        headers: { ...getHeaders(), ...headers }
       })
 
       // 检查响应状态
@@ -98,13 +98,14 @@ export class FetchService {
     }
   }
 
-  async post<T>(url: string, body: any): Promise<T> {
+  async post<T>(url: string, body: any, headers?: any): Promise<T> {
     url = getUrl(url)
     const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        ...getHeaders()
+        ...getHeaders(),
+        ...headers
       },
       body: JSON.stringify(body)
     })
@@ -112,14 +113,15 @@ export class FetchService {
     return data
   }
 
-  async delete<T>(url: string): Promise<T> {
+  async delete<T>(url: string, dataBody?: any): Promise<T> {
     url = getUrl(url)
     const response = await fetch(url, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
         ...getHeaders()
-      }
+      },
+      body: dataBody
     })
     const data: T = await response.json()
     return data
@@ -209,7 +211,7 @@ export class FetchService {
 
       if (!response.ok) {
         const result = await response.json()
-        if(result?.message) {
+        if (result?.message) {
           // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
           ElMessage.error(result.message)
         }
@@ -251,7 +253,7 @@ export class FetchService {
       if (!response.ok) {
         ElMessage.error('上传失败')
         throw new Error('上传失败')
-      }else {
+      } else {
         ElMessage.success('文件上传成功')
       }
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
@@ -335,7 +337,7 @@ export function replaceMinioUrls(data: unknown): void {
 
         if (match) {
           const currentHost = process.client ? window.location.origin : ''
-            // 保留协议和路径，只替换域名部分
+          // 保留协议和路径，只替换域名部分
           ;(data as Record<string, unknown>)[key] = value.replace(
             urlRegex,
             `${currentHost}$3`

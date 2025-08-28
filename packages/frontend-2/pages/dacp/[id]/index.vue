@@ -243,7 +243,7 @@ import { Plus } from '@element-plus/icons-vue'
 import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { useUserStore } from '~/store/user'
 import { useTeamDialogInternals } from '~/lib/projects/composables/team'
-import { AIMatchDoc } from '~~/lib/auth/services/ai'
+import { AIMatchDoc, informDeleteAIWithFile } from '~~/lib/auth/services/ai'
 
 graphql(`
   fragment ProjectPageProject on Project {
@@ -456,6 +456,14 @@ const closeBox = () => {
   }
 }
 
+const informAiDeleteFile = () => {
+  
+}
+
+const onDeleteFile = async (data) => {
+  const res = await informDeleteAIWithFile(data);
+}
+
 const init = async () => {
   //这里融合一下dwg文件列表
   const list = await dwgList({ projectId: projectId.value })
@@ -532,6 +540,9 @@ onMounted(() => {
   init()
   ;($eventBus as any).on('dacp-update', () => {
     init()
+  })
+  ;($eventBus as any).on('dacp-delete', (data) => {
+    onDeleteFile(data)
   })
 })
 </script>

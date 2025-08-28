@@ -16,7 +16,7 @@
   </LayoutDialog>
 </template>
 <script setup lang="ts">
-import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables/toast';
+import { ToastNotificationType, useGlobalToast } from '~~/lib/common/composables/toast'
 import { FetchService } from '~~/lib/server/fetch/service'
 const emit = defineEmits<{
   (e: 'update:open', v: boolean): void
@@ -28,13 +28,16 @@ const props = defineProps<{
   name: string
   fileId: string
 }>()
+const route = useRoute()
+
+const projectId = route.params.id
 
 const fetchService = new FetchService()
 const { triggerNotification } = useGlobalToast()
-const { $eventBus } = useNuxtApp();
+const { $eventBus } = useNuxtApp()
 
 const loading = ref(false)
-const id = computed(() => props.fileId);
+const id = computed(() => props.fileId)
 
 const isOpen = computed({
   get: () => props.open,
@@ -42,24 +45,28 @@ const isOpen = computed({
 })
 
 const onDelete = async () => {
-  loading.value = true;
+  loading.value = true
   fetchService
     .urlPost('/sp/modelMain/deleteStreamFiles.do', { id: id.value })
     .then((res: any) => {
-        console.log('res:', res);
-        isOpen.value = false;
-        if(res.code === 200){
-            triggerNotification({
-                type: ToastNotificationType.Success,
-                title: '文件删除成功'
-            });
-            ($eventBus as any).emit('dacp-update');
-        }else{
-            triggerNotification({
-                type: ToastNotificationType.Danger,
-                title: '文件删除失败'
-            });
-        }
+      console.log('res:', res)
+      isOpen.value = false
+      if (res.code === 200) {
+        triggerNotification({
+          type: ToastNotificationType.Success,
+          title: '文件删除成功'
+        })
+        ;($eventBus as any).emit('dacp-update')
+        ;($eventBus as any).emit('dacp-delete', {
+          doc_name: props.name,
+          project_name: projectId
+        })
+      } else {
+        triggerNotification({
+          type: ToastNotificationType.Danger,
+          title: '文件删除失败'
+        })
+      }
     })
 }
 </script>
