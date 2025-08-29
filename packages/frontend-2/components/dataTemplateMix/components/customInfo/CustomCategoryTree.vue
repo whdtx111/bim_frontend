@@ -40,7 +40,7 @@ import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
-const { customTable, currentTableData } = storeToRefs(dataTemplateMixStore)
+const { customTable, bomTable, currentTableData } = storeToRefs(dataTemplateMixStore)
 
 const treeRef = ref()
 const tree = ref({
@@ -66,11 +66,22 @@ watch(
 )
 
 const handleNodeClick = ({ data, name }: any) => {
-  customTable.value = {
-    ...unref(customTable),
-    columns: data,
-    sheetName: name,
-    dataClone: cloneDeep(currentTableData.value)
+  try {
+    bomTable.value = {
+      ...unref(bomTable),
+      loading: true
+    }
+    customTable.value = {
+      ...unref(customTable),
+      columns: data,
+      sheetName: name,
+      dataClone: cloneDeep(currentTableData.value)
+    }
+  } finally {
+    bomTable.value = {
+      ...unref(bomTable),
+      loading: false
+    }
   }
 }
 </script>

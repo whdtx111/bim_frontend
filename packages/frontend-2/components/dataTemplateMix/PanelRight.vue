@@ -116,6 +116,7 @@ const {
   isCustomType,
   customTable,
   currentTableData,
+  currentTableColumn,
   currentTreeNodeData
 } = storeToRefs(dataTemplateMixStore)
 
@@ -262,8 +263,11 @@ const handleGetEditRowFields = () => {
 }
 
 const handleValidateCommit = () => {
-  if (isEmpty(getTableUpdateRecords.value)) {
+  if (currentTableColumn.value.some((item: any) => !item.isExistInProperty)) {
+    ElMessage.warning('请检查属性')
+    return false
   }
+  return true
 }
 
 const handleSave = async () => {
@@ -298,7 +302,11 @@ const handleSave = async () => {
   }
 }
 
-const handlePublish = () => {}
+const handlePublish = () => {
+  const validate = handleValidateCommit()
+  if (validate) {
+  }
+}
 
 const handleListener = () => {
   emit.on('show-import-dialog', () => handleImport())

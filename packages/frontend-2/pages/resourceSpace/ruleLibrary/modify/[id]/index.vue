@@ -473,7 +473,7 @@ const handlePublish = async () => {
     )) as any
     if (success) {
       ElMessage.success('发布成功')
-      await router.push('/resourceSpace/ruleLibrary')
+      await router.push('/resourceSpace/ruleLibrary/rule')
     } else {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       ElMessage.error(msg)
