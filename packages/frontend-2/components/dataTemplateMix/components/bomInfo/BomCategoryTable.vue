@@ -1,13 +1,6 @@
 <template>
   <CommonTableVxeTable>
-    <div ref="alertRef">
-      <ElAlert
-        v-if="isShowAlert"
-        title="该模板标红的属性，不存在于模型属性和用户字典属性中，请校对模型属性或在用户属性中添加。否则模板数据表将无法发布与同步至模型！"
-        type="error"
-      />
-    </div>
-    <ElAutoResizer :style="resizeStyle">
+    <ElAutoResizer>
       <template #default="{ width, height }">
         <VxeTable
           :ref="setTableRef"
@@ -101,10 +94,9 @@
 </template>
 
 <script lang="ts" setup>
-import VxeUIAll, { VxeUI } from 'vxe-pc-ui'
+import { VxeUI } from 'vxe-pc-ui'
 import EmptyBom from '../EmptyBom.vue'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
-import { useElementSize } from '@vueuse/core'
 
 const { columnConfig } = VxeUI.getConfig().table
 
@@ -118,10 +110,6 @@ const dataTemplateMixStore = useDataTemplateMixStore()
 
 const { currentTableData, currentTableColumn, bomTable } =
   storeToRefs(dataTemplateMixStore)
-
-const alertRef = ref()
-
-const { height } = useElementSize(alertRef)
 
 const table: any = ref({
   editConfig: {
@@ -173,18 +161,6 @@ const table: any = ref({
       }
     }
     return ''
-  }
-})
-
-const isShowAlert = computed(() => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return currentTableColumn.value.some((item: any) => !item.isExistInProperty)
-})
-
-const resizeStyle = computed(() => {
-  return {
-    height: `calc(100% - ${height.value}px)`,
-    overflow: 'hidden'
   }
 })
 
