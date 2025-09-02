@@ -99,6 +99,7 @@
 
 <script lang="ts" setup>
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
+import { ElNotification } from 'element-plus'
 import { Clock } from '@element-plus/icons-vue'
 import { useClipboard } from '@vueuse/core'
 import { emit } from '~/lib/common/helpers/emitter'
@@ -262,16 +263,41 @@ const handleGetEditRowFields = () => {
   })
 }
 
-const handleValidateCommit = () => {
-  if (currentTableColumn.value.some((item: any) => !item.isExistInProperty)) {
-    ElMessage.warning('请检查属性')
+const handleValidateCommit = async () => {
+  //获取所有属性 给表头对比
+  const currentBindPartProperties =
+    (await dataTemplateMixStore.getPartProperties()) as any
+  templateTree.value = {
+    ...unref(templateTree.value),
+    currentBindPartProperties
+  }
+  const notExistColumnList = currentTableColumn.value.filter(
+    (item: any) => !item.isExistInProperty
+  )
+  if (notExistColumnList.length > 0) {
+    let notExistColumnStr = ''
+    notExistColumnList.forEach((item: any) => {
+      notExistColumnStr += ` 【${item.title}】 `
+    })
+    const message = `
+              <div>
+                <span>该模板</span>
+                <span>${notExistColumnStr}</span>
+                <span>不存在于模型属性和用户字典属性中，请校对模型属性或在用户属性中添加。否则模板数据表将无法发布与同步至模型!</span>
+              </div>
+                    `
+    ElNotification.warning({
+      dangerouslyUseHTMLString: true,
+      title: '属性数据缺失',
+      message
+    })
     return false
   }
   return true
 }
 
 const handleSave = async () => {
-  // const validate = handleValidateCommit()
+  // const validate = await handleValidateCommit()
   const data = handleGetEditRowFields()
   const { id: streamId, modelId: branchId } = useRoute().params
   const params = {
@@ -302,9 +328,20 @@ const handleSave = async () => {
   }
 }
 
-const handlePublish = () => {
-  const validate = handleValidateCommit()
-  if (validate) {
+const handlePublish = async () => {
+  try {
+    loading.value = {
+      ...unref(loading),
+      publish: true
+    }
+    const validate = await handleValidateCommit()
+    if (validate) {
+    }
+  } finally {
+    loading.value = {
+      ...unref(loading),
+      publish: false
+    }
   }
 }
 

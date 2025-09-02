@@ -580,12 +580,6 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
           data: []
         }
       } finally {
-        //获取所有属性 给表头对比
-        const currentBindPartProperties = (await this.getPartProperties()) as any
-        this.templateTree = {
-          ...unref(this.templateTree),
-          currentBindPartProperties
-        }
         this.bomTable = {
           ...unref(this.bomTable),
           loading: false

@@ -23,7 +23,6 @@
               :key="item.title"
               :title="item.title"
               header-align="center"
-              :header-class-name="table.headerClassName(item)"
             >
               <VxeColumn
                 v-for="group in item.children"
@@ -31,7 +30,6 @@
                 :title="group.title"
                 :field="group.field"
                 :edit-render="{ autoFocus: true }"
-                :header-class-name="table.headerClassName(group)"
               >
                 <template #edit="{ row }">
                   <ElInput
@@ -49,7 +47,6 @@
               :field="item.field"
               :edit-render="item.field === rowGroupNode ? null : { autoFocus: true }"
               :row-group-node="item.field === rowGroupNode"
-              :header-class-name="table.headerClassName(item)"
               :min-width="item.field === rowGroupNode ? 160 : columnConfig.minWidth"
             >
               <template #edit="{ row }">
@@ -150,18 +147,6 @@ const table: any = ref({
     isFNR: true, // 是否开启查找与替换
     isMerge: true, // 是否开启单元格合并功能
     editMode: 'insert'
-  },
-  headerClassName(columnItem: any) {
-    if (columnItem.children) {
-      if (columnItem.children.some((item: any) => !item.isExistInProperty)) {
-        return 'not-exist-prop'
-      }
-    } else {
-      if (!columnItem.isExistInProperty) {
-        return 'not-exist-prop'
-      }
-    }
-    return ''
   }
 })
 
@@ -193,21 +178,6 @@ const handleMapIcon = (value: any) => {
 </script>
 
 <style scoped lang="scss">
-:deep .vxe-table {
-  &--header {
-    .vxe-header--column {
-      &.not-exist-prop {
-        background-color: #f53f3f1a;
-        .vxe-cell {
-          background-color: transparent !important;
-          .vxe-cell--title {
-            color: #f53f3f;
-          }
-        }
-      }
-    }
-  }
-}
 .cell-value {
   display: flex;
   align-items: center;
