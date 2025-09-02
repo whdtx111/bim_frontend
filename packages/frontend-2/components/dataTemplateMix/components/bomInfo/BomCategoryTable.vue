@@ -7,6 +7,7 @@
           v-loading="bomTable.loading"
           class="!w-full !h-full vxe-scrollbar"
           keep-source
+          sync-resize
           :data="currentTableData"
           :height="height || '100%'"
           :width="width"

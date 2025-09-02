@@ -338,7 +338,7 @@ const handleGetAiMatchDataFrontByLoi = async () => {
       const targetProperties = allProperties.filter((propertyItem: any) => {
         return (
           propertyItem.parameters.find(
-            (parametersItem: any) => parametersItem.name === '部件类型'
+            (parametersItem: any) => parametersItem.name === '名称'
           )?.value === typeItem.name
         )
       })
