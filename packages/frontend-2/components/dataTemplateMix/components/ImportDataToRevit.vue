@@ -102,7 +102,7 @@ const fetchService = new FetchService()
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
-const { currentTreeNodeData } = storeToRefs(dataTemplateMixStore)
+const { currentTreeNodeData, isBomType } = storeToRefs(dataTemplateMixStore)
 
 const dialog = ref({
   visible: false,
@@ -223,15 +223,19 @@ const handleFileHttpRequest = async (file: any) => {
       ...unref(dialog),
       loading: true
     }
+    const { id: streamId, modelId: branchId } = useRoute().params
     const formData = new FormData()
     formData.append('file', file.file)
     formData.append('id', templateId)
+    formData.append('templateId', templateId)
     formData.append('type', type)
-    const { data } = await fetchService.upload(
-      '/sp/newTemplate/parseExcelDataToJson.do',
-      formData
-    )
-    dataTemplateMixStore.setTableData(data?.data)
+    formData.append('streamId', streamId)
+    formData.append('branchId', branchId)
+    const url = isBomType.value
+      ? '/bff/psql/uploadTemplateExcel'
+      : '/sp/newTemplate/parseExcelDataToJson.do'
+    await fetchService.upload(url, formData)
+    dataTemplateMixStore.getTableData()
     handleClose()
   } finally {
     dialog.value = {

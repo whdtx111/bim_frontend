@@ -100,7 +100,7 @@ const tab = ref({
           content: '项目信息';
           z-index: 2;
           position: absolute;
-          left: 12px;
+          left: 18px;
           visibility: visible;
         }
 

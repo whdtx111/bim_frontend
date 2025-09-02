@@ -61,7 +61,6 @@
             type="primary"
             size="default"
             :loading="loading.publish"
-            :disabled="isEmpty(getTableUpdateRecords)"
             @click="handlePublish"
           >
             {{ loading.publish ? '发布中...' : '发布' }}
@@ -264,6 +263,10 @@ const handleGetEditRowFields = () => {
 }
 
 const handleValidateCommit = async () => {
+  //bom类型不校验
+  if (isBomType.value) {
+    return true
+  }
   //获取所有属性 给表头对比
   const currentBindPartProperties =
     (await dataTemplateMixStore.getPartProperties()) as any
@@ -315,7 +318,7 @@ const handleSave = async () => {
     const { success, msg } = (await fetchService.post(url, params)) as any
     if (success) {
       ElMessage.success('操作成功')
-      await dataTemplateMixStore.getBomTableData()
+      await dataTemplateMixStore.getTableData()
     } else {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       ElMessage.error(msg)
@@ -336,6 +339,21 @@ const handlePublish = async () => {
     }
     const validate = await handleValidateCommit()
     if (validate) {
+      const url = `/bff/psql/syncToPCMes`
+      const { id: streamId, modelId: branchId } = useRoute().params
+      const params = {
+        templateId: currentTreeNodeData.value.id,
+        streamId,
+        branchId,
+        projectCode: 'GT001'
+      }
+      const { success, message, msg } = (await fetchService.post(url, params)) as any
+      if (success) {
+        ElMessage.success('同步成功')
+      } else {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+        ElMessage.error(message || msg)
+      }
     }
   } finally {
     loading.value = {

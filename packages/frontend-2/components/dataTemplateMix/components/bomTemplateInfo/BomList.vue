@@ -18,7 +18,7 @@ watch(
   (id) => {
     if (id && isBomType.value) {
       dataTemplateMixStore.getTableColumn()
-      dataTemplateMixStore.getBomTableData()
+      dataTemplateMixStore.getTableData()
     }
   },
   {

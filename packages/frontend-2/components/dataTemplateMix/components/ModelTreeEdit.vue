@@ -3,7 +3,7 @@
     v-model="dialog.visible"
     title="构件关联编辑"
     class="dialog"
-    width="1200"
+    width="1000"
     destroy-on-close
     align-center
     :close-on-click-modal="false"
@@ -87,7 +87,7 @@ const handleConfirm = async () => {
     if (success) {
       ElMessage.success('操作成功')
       handleClose()
-      await dataTemplateMixStore.getBomTableData()
+      await dataTemplateMixStore.getTableData()
     }
   } finally {
     dialog.value = {

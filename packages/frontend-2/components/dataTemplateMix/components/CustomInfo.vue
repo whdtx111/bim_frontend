@@ -30,7 +30,7 @@ watch(
   (id) => {
     if (id && isCustomType.value) {
       dataTemplateMixStore.getTableColumn()
-      dataTemplateMixStore.getBomTableData()
+      dataTemplateMixStore.getTableData()
     }
   },
   {

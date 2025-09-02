@@ -59,7 +59,7 @@ watch(
   (id) => {
     if (id) {
       dataTemplateMixStore.getTableColumn()
-      dataTemplateMixStore.getBomTableData()
+      dataTemplateMixStore.getTableData()
     }
   },
   {

@@ -544,7 +544,7 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
         }
       }
     },
-    async getBomTableData() {
+    async getTableData() {
       try {
         this.bomTable = {
           ...unref(this.bomTable),
@@ -560,7 +560,7 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
           type
         }
         const url = this.isBomType
-          ? '/bff/psql/template/export/bom'
+          ? '/bff/psql/exportTemplateExcel'
           : '/sp/templateData/getData'
         const { success, data, message } = (await fetchService.get(url, params)) as any
         if (success) {
