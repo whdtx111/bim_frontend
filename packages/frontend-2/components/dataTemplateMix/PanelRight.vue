@@ -331,36 +331,48 @@ const handleSave = async () => {
   }
 }
 
-const handlePublish = async () => {
-  try {
-    loading.value = {
-      ...unref(loading),
-      publish: true
+const handlePublish = () => {
+  ElMessageBox.confirm(
+    '发布数据模板将保存当前版本，并向其他系统推送数据，请确定数据发布需求和数据是否正确',
+    '是否确认发布数据模板?',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+      draggable: true,
+      buttonSize: 'default'
     }
-    const validate = await handleValidateCommit()
-    if (validate) {
-      const url = `/bff/psql/syncToPCMes`
-      const { id: streamId, modelId: branchId } = useRoute().params
-      const params = {
-        templateId: currentTreeNodeData.value.id,
-        streamId,
-        branchId,
-        projectCode: 'GT001'
+  ).then(async () => {
+    try {
+      loading.value = {
+        ...unref(loading),
+        publish: true
       }
-      const { success, message, msg } = (await fetchService.post(url, params)) as any
-      if (success) {
-        ElMessage.success('同步成功')
-      } else {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-        ElMessage.error(message || msg)
+      const validate = await handleValidateCommit()
+      if (validate) {
+        const url = `/bff/psql/syncToPCMes`
+        const { id: streamId, modelId: branchId } = useRoute().params
+        const params = {
+          templateId: currentTreeNodeData.value.id,
+          streamId,
+          branchId,
+          projectCode: 'GT001'
+        }
+        const { success, message, msg } = (await fetchService.post(url, params)) as any
+        if (success) {
+          ElMessage.success('同步成功')
+        } else {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+          ElMessage.error(message || msg)
+        }
+      }
+    } finally {
+      loading.value = {
+        ...unref(loading),
+        publish: false
       }
     }
-  } finally {
-    loading.value = {
-      ...unref(loading),
-      publish: false
-    }
-  }
+  })
 }
 
 const handleListener = () => {

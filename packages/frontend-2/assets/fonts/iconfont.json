@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "45431123",
+      "name": "管道",
+      "font_class": "guandao",
+      "unicode": "e6ea",
+      "unicode_decimal": 59114
+    },
+    {
       "icon_id": "45023221",
       "name": "工序",
       "font_class": "gongxu",

@@ -160,7 +160,8 @@ const handleMapIcon = (value: any) => {
     slab: 'icon-ban',
     column: 'icon-zhu',
     wall: 'icon-qiang',
-    beam: 'icon-liang'
+    beam: 'icon-liang',
+    scupper: 'icon-guandao'
   }
   let icon = ''
   const matchIcon: any = []
