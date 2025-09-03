@@ -332,6 +332,7 @@ const handleEdit = (name: string) => {
 }
 
 const handleRouteBack = () => {
+  templateTree.value.currentNode = {}
   router.go(-1)
 }
 
