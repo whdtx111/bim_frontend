@@ -71,11 +71,11 @@ export async function informDeleteAIWithFile(data: any) {
 }
 
 export async function getDataSetId(projectId: string) {
-  const url = `/ai/api/v1/datasets?name=${projectId}`
+  const url = `/ai/api/v2/datasets?name=${projectId}`
   const headers = {
     Authorization: 'Bearer ragflow-EzZGU5YWM4NzhmMDExZjA5NTFmY2E1NT'
   }
-  const res = await fetchService.get<Response<any>>(url, {}, headers)
+  const res = await fetchService.get<Response<any>>(url, null, headers)
   return res
 }
 

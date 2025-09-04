@@ -147,6 +147,7 @@ export default defineNuxtConfig({
           proxyTimeout: 300000,
           timeout: 300000
         },
+
         '^/ai/match($|/)': {
           target: 'http://10.5.146.123:9003',
           changeOrigin: true,
@@ -258,23 +259,24 @@ export default defineNuxtConfig({
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/ai\/del_doc_name/, '/del_doc_name/')
         },
-        '^/ai/api/v1/datasets($|/)': {
-          target: SMARTLINK_ASSISTANT_AI,
-          changeOrigin: true,
-          rewrite: (path) =>
-            path.replace(/^\/ai\/api\/v1\/datasets/, '/api/v1/datasets/')
-        },
-        '^/ai/api/v1/chats($|/)': {
-          target: SMARTLINK_ASSISTANT_AI,
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/ai\/api\/v1\/chats/, '/api/v1/chats/')
-        },
+
         '^/fileDownloadPrefix($|/)': {
           target: 'http://10.5.57.53:30203',
           changeOrigin: true,
           secure: false,
           ws: true, // 如果需要代理 WebSockets
           rewrite: (path) => path.replace(/^\/fileDownloadPrefix/, '')
+        },
+        '^/ai/api/v2/datasets($|/)': {
+          target: SMARTLINK_ASSISTANT_AI,
+          changeOrigin: true,
+          rewrite: (path) =>
+            path.replace(/^\/ai\/api\/v2\/datasets/, '/api/v1/datasets/')
+        },
+        '^/ai/api/v1/chats($|/)': {
+          target: SMARTLINK_ASSISTANT_AI,
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/ai\/api\/v1\/chats/, '/api/v1/chats/')
         },
         '^/ai/api/': {
           target: 'http://10.5.68.14:8300',
