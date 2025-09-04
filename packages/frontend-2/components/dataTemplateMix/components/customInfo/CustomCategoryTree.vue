@@ -56,7 +56,7 @@ watch(
   (sheetName) => {
     if (sheetName) {
       nextTick(() => {
-        treeRef.value.setCurrentKey(sheetName)
+        treeRef.value?.setCurrentKey(sheetName)
       })
     }
   },

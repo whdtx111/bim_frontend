@@ -140,7 +140,7 @@ watch(
   () => currentTreeNodeData.value,
   (data) => {
     const { typeMap } = unref(templateTree)
-    if (typeMap[data.type] === '1') {
+    if (typeMap?.[data.type] === '1') {
       //wbs类型
       tabs.value = {
         active: 'template',
@@ -318,6 +318,7 @@ const handleSave = async () => {
     const { success, msg } = (await fetchService.post(url, params)) as any
     if (success) {
       ElMessage.success('操作成功')
+      await dataTemplateMixStore.getTemplateTree()
       await dataTemplateMixStore.getTableData()
     } else {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument

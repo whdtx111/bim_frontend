@@ -332,7 +332,6 @@ const handleEdit = (name: string) => {
 }
 
 const handleRouteBack = () => {
-  templateTree.value.currentNode = {}
   router.go(-1)
 }
 
@@ -343,6 +342,7 @@ const handleNodeClick = (_, node) => {
 }
 
 onMounted(() => {
+  templateTree.value.currentNode = {}
   dataTemplateMixStore.getTemplateTree()
 })
 </script>

@@ -270,7 +270,7 @@ const refresh = async () => {
   //如果treeData.value list只有一个对象 则默认展开
   if (treeData.value.length === 1) {
     treeRef.value?.setExpandedKeys([treeData.value[0].id])
-    // treeRef.value?.setExpandedKeys(['e8c25c4ed7', 'e8c25c4ed7|家具'])
+    defaultExpandedKeys.value = [treeData.value[0].id]
   } else {
     defaultExpandedKeys.value = []
   }

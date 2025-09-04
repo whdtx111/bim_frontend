@@ -319,15 +319,15 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
   getters: {
     currentTreeNodeData(state: any) {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      return state.templateTree.currentNode.data
+      return state.templateTree.currentNode?.data ?? {}
     },
     isBomType(state) {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      return ['2', '3'].includes(state.currentTreeNodeData.type?.toString())
+      return ['2', '3'].includes(state.currentTreeNodeData?.type?.toString())
     },
     isCustomType(state) {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      return ['4'].includes(state.currentTreeNodeData.type?.toString())
+      return ['4'].includes(state.currentTreeNodeData?.type?.toString())
     },
     currentTableData(state) {
       if (state.isBomType) {
@@ -388,8 +388,10 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
       })
     },
     async getTemplateTree() {
+      const { id: streamId, modelId: branchId } = useRoute().params
       const params = {
-        streamId: useRoute().params.id
+        streamId,
+        branchId
       }
       const url = '/sp/newTemplate/getTemplateListByStreamId.do'
       const { success, data } = (await fetchService.get(url, params)) as any
