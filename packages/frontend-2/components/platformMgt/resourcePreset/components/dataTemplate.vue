@@ -949,6 +949,13 @@ const nextStep = () => {
 const preStep = () => {
   templateStep.value = 1
 }
+
+watch(
+  () => templateVisible.value,
+  () => {
+    customFileList.value = []
+  }
+)
 const handleConfirm = {
   async add() {
     const params = {
