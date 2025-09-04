@@ -108,7 +108,7 @@
 import { ElTreeV2 } from 'element-plus'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 import { listToTree, treeToList } from '~/lib/core/helpers/tree'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, unionBy } from 'lodash-es'
 import { FetchService } from '~/lib/server/fetch/service'
 
 const fetchService = new FetchService()
@@ -216,18 +216,19 @@ const handleCollapseLeft = (expand: boolean) => {
 }
 
 const handleAdd = () => {
+  let { listData } = treeRight.value
   const { getHalfCheckedKeys, getCheckedKeys } = treeLeftRef.value
   const selectTreeKeys = [...new Set([...getHalfCheckedKeys(), ...getCheckedKeys()])]
   const listTree = treeLeft.value.listData
   const selectTreeNodes = listTree.filter((item: any) =>
     selectTreeKeys.includes(item.id)
   )
+  listData = unionBy(listData, selectTreeNodes, 'id')
   treeRight.value = {
     ...unref(treeRight),
-    data: listToTree(cloneDeep(selectTreeNodes), { pid: 'parentId' }),
-    listData: selectTreeNodes,
-    totalElementsLen: selectTreeNodes.filter((item: any) => Number(item.level) === 1)
-      ?.length
+    data: listToTree(cloneDeep(listData), { pid: 'parentId' }),
+    listData,
+    totalElementsLen: listData.filter((item: any) => Number(item.level) === 1)?.length
   }
   nextTick(() => {
     // handleCollapseRight(true)

@@ -78,6 +78,16 @@ const drawer: any = ref({
   data: []
 })
 
+watch(
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  () => currentTreeNodeData.value.id,
+  (id) => {
+    if (id && drawer.value.visible) {
+      handleClose()
+    }
+  }
+)
+
 const spacer = h(ElDivider, {
   direction: 'vertical'
 })
