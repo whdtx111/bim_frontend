@@ -27,8 +27,8 @@
           <template #default="{ height }">
             <ElTreeV2
               ref="treeLeftRef"
-              :data="treeLeft.data"
               v-loading="treeLeft.loading"
+              :data="treeLeft.data"
               node-key="id"
               class="!bg-transparent max-h-full h-full"
               show-checkbox
@@ -209,10 +209,14 @@ const handleCheckChangeLeft = (data) => {
 }
 
 const handleCollapseLeft = (expand: boolean) => {
-  const listTree = treeLeft.value.listData
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  const expandIds = expand ? listTree.map((item: any) => item.id) : []
-  treeLeftRef.value.setExpandedKeys(expandIds)
+  const { listData } = treeLeft.value
+  expand
+    ? listData.forEach((item: any) => {
+        treeLeftRef.value.expandNode(treeLeftRef.value.getNode(item.id))
+      })
+    : listData.forEach((item: any) => {
+        treeLeftRef.value.collapseNode(treeLeftRef.value.getNode(item.id))
+      })
 }
 
 const handleAdd = () => {
@@ -223,7 +227,7 @@ const handleAdd = () => {
   const selectTreeNodes = listTree.filter((item: any) =>
     selectTreeKeys.includes(item.id)
   )
-  listData = unionBy(listData, selectTreeNodes, 'id')
+  listData = unionBy(listData, selectTreeNodes, 'elementId')
   treeRight.value = {
     ...unref(treeRight),
     data: listToTree(cloneDeep(listData), { pid: 'parentId' }),
@@ -259,11 +263,14 @@ const handleFilterNodeRight = (query: string, node: any) => {
 }
 
 const handleCollapseRight = (expand: boolean) => {
-  const { data } = treeRight.value
-  const listTree = treeToList(data)
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  const expandIds = expand ? listTree.map((item: any) => item.id) : []
-  treeRightRef.value.setExpandedKeys(expandIds)
+  const { listData } = treeRight.value
+  expand
+    ? listData.forEach((item: any) => {
+        treeRightRef.value.expandNode(treeRightRef.value.getNode(item.id))
+      })
+    : listData.forEach((item: any) => {
+        treeRightRef.value.collapseNode(treeRightRef.value.getNode(item.id))
+      })
 }
 
 const handleCheckChangeRight = (data) => {

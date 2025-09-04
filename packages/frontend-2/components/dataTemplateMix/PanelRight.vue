@@ -53,7 +53,7 @@
             size="default"
             :loading="loading.save"
             :disabled="isEmpty(getTableUpdateRecords)"
-            @click="handleSave"
+            @click="handleSave('')"
           >
             {{ loading.save ? '保存中...' : '保存版本' }}
           </ElButton>
@@ -299,7 +299,7 @@ const handleValidateCommit = async () => {
   return true
 }
 
-const handleSave = async () => {
+const handleSave = async (message: string) => {
   // const validate = await handleValidateCommit()
   const data = handleGetEditRowFields()
   const { id: streamId, modelId: branchId } = useRoute().params
@@ -317,7 +317,8 @@ const handleSave = async () => {
     const url = `/sp/templateUpdate/save.do`
     const { success, msg } = (await fetchService.post(url, params)) as any
     if (success) {
-      ElMessage.success('操作成功')
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.success(message || '操作成功')
       await dataTemplateMixStore.getTemplateTree()
       await dataTemplateMixStore.getTableData()
     } else {
@@ -351,6 +352,9 @@ const handlePublish = () => {
       }
       const validate = await handleValidateCommit()
       if (validate) {
+        if (getTableUpdateRecords.value.length) {
+          await handleSave('保存成功。正在同步，请稍后...')
+        }
         const url = `/bff/psql/syncToPCMes`
         const { id: streamId, modelId: branchId } = useRoute().params
         const params = {
