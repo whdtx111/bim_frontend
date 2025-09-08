@@ -319,6 +319,7 @@ const handleSave = async (message: string) => {
     if (success) {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       ElMessage.success(message || '操作成功')
+      await bomTable.value.ref.clearEdit()
       await dataTemplateMixStore.getTemplateTree()
       await dataTemplateMixStore.getTableData()
     } else {
