@@ -2,7 +2,7 @@
   <el-tooltip class="box-item" effect="dark" content="点击打开AI助手" placement="left">
     <div
       class="assistant-fixed-icon"
-      v-show="inProject && !showDialog"
+      v-show="inProject && !showDialog && false"
       @click="showDialog = true"
     >
       <img src="~~/assets/images/fmt.png" alt="" class="!w-[120px]" />
@@ -143,10 +143,15 @@ const createAiSessionByPorjectId = async () => {
     return
   }
   const dataSetId = await getDataSetId(projectId.value as string)
-  const result = await createAiSession({
-    dataset_ids: dataSetId,
-    name: projectId.value as string
-  })
+  const { data } = dataSetId
+  if (Array.isArray(data)) {
+    const id = data[0].id
+
+    const result = await createAiSession({
+      dataset_ids: [id],
+      name: projectId.value as string
+    })
+  }
 }
 watch(
   () => projectId.value,

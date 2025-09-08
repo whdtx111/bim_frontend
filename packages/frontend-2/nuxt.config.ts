@@ -153,6 +153,17 @@ export default defineNuxtConfig({
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/ai\/match/, '/match/')
         },
+        '^/ai/datasets': {
+          target: 'http://10.5.68.16',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/ai\/datasets/, '/api/v1/datasets')
+        },
+        '^/ai/chats($|/)': {
+          target: 'http://10.5.68.16',
+
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/ai\/chats/, '/api/v1/chats/')
+        },
         '^/api/v1($|/)': {
           target: SMARTLINK_API_VJMAP,
           changeOrigin: true
@@ -249,11 +260,7 @@ export default defineNuxtConfig({
               '/smart_link/file_model/map/'
             )
         },
-        '^/ai/upload_ragflow($|/)': {
-          target: SMARTLINK_NEW_DOC_AI,
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/ai\/upload_ragflow/, '/upload_ragflow/')
-        },
+
         '^/ai/del_doc_name($|/)': {
           target: SMARTLINK_NEW_DOC_AI,
           changeOrigin: true,
@@ -267,18 +274,13 @@ export default defineNuxtConfig({
           ws: true, // 如果需要代理 WebSockets
           rewrite: (path) => path.replace(/^\/fileDownloadPrefix/, '')
         },
-        '^/ai/api/v2/datasets($|/)': {
-          target: SMARTLINK_ASSISTANT_AI,
+        '^/ai/upload_ragflow($|/)': {
+          target: SMARTLINK_NEW_DOC_AI,
           changeOrigin: true,
-          rewrite: (path) =>
-            path.replace(/^\/ai\/api\/v2\/datasets/, '/api/v1/datasets/')
+          rewrite: (path) => path.replace(/^\/ai\/upload_ragflow/, '/upload_ragflow/')
         },
-        '^/ai/api/v1/chats($|/)': {
-          target: SMARTLINK_ASSISTANT_AI,
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/ai\/api\/v1\/chats/, '/api/v1/chats/')
-        },
-        '^/ai/api/': {
+
+        '^/ai/api($|/)': {
           target: 'http://10.5.68.14:8300',
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/ai\/api/, '/api/')
