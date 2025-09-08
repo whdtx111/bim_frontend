@@ -996,6 +996,7 @@ const handleConfirm = {
     if (res) {
       visible.value = false
       getGeneralTemplates()
+      getAllGroupTemplates()
     }
   }
 }
