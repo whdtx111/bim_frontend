@@ -74,9 +74,14 @@ const handleNodeClick = ({ data, name }: any) => {
     customTable.value = {
       ...unref(customTable),
       columns: data,
-      sheetName: name,
-      dataClone: cloneDeep(currentTableData.value)
+      sheetName: name
     }
+    nextTick(() => {
+      customTable.value = {
+        ...unref(customTable),
+        dataClone: cloneDeep(currentTableData.value)
+      }
+    })
   } finally {
     bomTable.value = {
       ...unref(bomTable),

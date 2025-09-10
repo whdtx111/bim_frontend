@@ -6,7 +6,6 @@
         <ElTree
           node-key="id"
           :data="tree.data"
-          :props="tree.props"
           highlight-current
           default-expand-all
           :expand-on-click-node="false"
@@ -14,12 +13,9 @@
         >
           <template #default="{ node }">
             <div class="node-item" :class="{ 'is-leaf': node.isLeaf }">
-              <span class="flex-1 flex items-center gap-1">
+              <span class="flex-1 flex items-center gap-1 truncate pr-3">
                 <svg v-if="node.isLeaf" class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-document-color-copy"></use>
-                </svg>
-                <svg v-else class="icon svg-icon" aria-hidden="true">
-                  <use xlink:href="#icon-wenjianjia-moren"></use>
+                  <use xlink:href="#icon-xiangmu"></use>
                 </svg>
                 <span>{{ node.label }}</span>
               </span>
@@ -37,19 +33,59 @@
 </template>
 
 <script lang="ts" setup>
-import { isEmpty } from 'lodash-es'
+import { head, isEmpty } from 'lodash-es'
+import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
-const tree = ref({
-  data: [],
-  props: {}
-})
+const dataTemplateMixStore = useDataTemplateMixStore()
+
 defineProps({
   treeTitle: {
     type: String
   }
 })
 
-const handleNodeClick = () => {}
+const treeLevelFields = {
+  parent: 'Building',
+  children: '起始Floor'
+}
+
+const { bomTable } = storeToRefs(dataTemplateMixStore)
+
+const tree = computed(() => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  const label = head(bomTable.value.dataClone)?.[treeLevelFields.parent]
+  const children = [
+    ...new Set(
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument,@typescript-eslint/no-unsafe-return
+      bomTable.value.dataClone.map((item: any) => item[treeLevelFields.children])
+    )
+  ]
+    .sort((a, b) => parseInt(a) - parseInt(b))
+    .map((label: any) => {
+      return {
+        label,
+        id: label
+      }
+    })
+  const data = [
+    {
+      label,
+      id: label,
+      children
+    }
+  ]
+  return {
+    data
+  }
+})
+
+const handleNodeClick = (data, node) => {
+  const { dataClone } = bomTable.value
+  const filterField = node.isLeaf ? treeLevelFields.children : treeLevelFields.parent
+  bomTable.value.data = dataClone.filter(
+    (item: any) => item[filterField] === data.label
+  )
+}
 </script>
 
 <style scoped lang="scss">
@@ -67,6 +103,15 @@ const handleNodeClick = () => {}
   }
   .tree {
     height: calc(100% - 40px);
+    padding: 12px;
+    .node-item {
+      color: #101828;
+      font-weight: 600;
+      font-size: 14px;
+      &.is-leaf {
+        font-weight: 500;
+      }
+    }
     :deep .el-empty {
       &__image {
         display: flex;
