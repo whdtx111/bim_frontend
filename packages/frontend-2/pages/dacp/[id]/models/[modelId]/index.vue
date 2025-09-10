@@ -70,6 +70,11 @@
           <DacpModelExcelTable v-else-if="tourState.isShowModelExcelTable" />
         </Transition>
       </ClientOnly>
+
+      <!--数据模板属性信息-->
+      <ClientOnly>
+        <ViewerDataTemplatePropertyInfo />
+      </ClientOnly>
     </div>
   </ViewerPostSetupWrapper>
 </template>
