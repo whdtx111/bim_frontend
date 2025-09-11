@@ -198,7 +198,7 @@ watch(
       const { wbsCode } = findNode(
         data,
         (treeItem: any) => treeItem.wbsName === elementId
-      )
+      ) ?? {}
       const parentNodes = findParentNodes(data, elementId, 'wbsName')
       const parentWbsCodes = parentNodes?.map((item: any) => item.wbsCode)
       if (elementId) {

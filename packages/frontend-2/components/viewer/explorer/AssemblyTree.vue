@@ -99,12 +99,13 @@ import {
 } from '~~/lib/viewer/composables/setup'
 
 import type Node from 'element-plus/es/components/tree/src/model/node'
-import { ref, watch } from 'vue'
+import { ref, watch, computed } from 'vue'
 import { ElTreeV2 } from 'element-plus'
 import { TreeNode } from '~~/lib/common/helpers/sceneExplorer'
 import { getAllIds } from '~~/lib/viewer/helpers/comments'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import { assemblyTree } from '~~/lib/auth/services/template'
+import { familySelectionMode } from '~/lib/viewer/composables/setup/selection'
 
 import { getNodeAllObjId } from '~~/lib/viewer/helpers/comments'
 import { isNonNullable } from '~~/lib/common/helpers/utils'
@@ -553,8 +554,20 @@ const setIsolate = (node) => {
 
 //当tree的node被点击时触发
 const handleNodeClick = (node: TreeNode) => {
-  selectedIds.value = getNodeAllObjId(node)
-  node.data.objId && setSelectionFromObjectIds([node.data.objId])
+  selectedIds.value = getNodeAllObjId(node.data)
+  
+  // 判断是否为部件节点（有子节点）
+  const hasChildren = node.data.children && node.data.children.length > 0
+  
+  if (familySelectionMode.value && hasChildren) {
+    // 部件节点：选中所有子构件
+    setSelectionFromObjectIds(selectedIds.value)
+    console.log('部件选择 - 选中构件数:', selectedIds.value.length)
+  } else {
+    // 构件节点或非家族模式：只选中单个
+    node.data.objId && setSelectionFromObjectIds([node.data.objId])
+    console.log('构件选择 - 选中单个:', node.data.objId)
+  }
 }
 
 const zoomElement = (node: Node) => {
@@ -565,8 +578,23 @@ const zoomElement = (node: Node) => {
   if (objId) {
     if (isObjectIdsexisted([objId])) {
       console.log(objId)
-      setSelectionFromObjectIds([objId])
-      instance.zoom([objId])
+      
+      // 判断是否为部件节点（有子节点）
+      const hasChildren = (node.data as TreeNode).children && 
+                          (node.data as TreeNode).children.length > 0
+      
+      if (familySelectionMode.value && hasChildren) {
+        // 部件节点：选中所有子构件并缩放
+        const allObjIds = getNodeAllObjId(node.data as TreeNode)
+        setSelectionFromObjectIds(allObjIds)
+        instance.zoom(allObjIds)
+        console.log('双击部件 - 缩放到家族构件数:', allObjIds.length)
+      } else {
+        // 构件节点或非家族模式：只选中单个并缩放
+        setSelectionFromObjectIds([objId])
+        instance.zoom([objId])
+        console.log('双击构件 - 缩放到单个:', objId)
+      }
     } else {
       ElMessage({
         message: '改元素三维模型中无对应=> objId: ' + objId,
@@ -591,7 +619,8 @@ const props = defineProps<{
 }>()
 
 defineExpose({
-  handleGetTreeCurrentSelect
+  handleGetTreeCurrentSelect,
+  partTreeData: computed(() => treeData.value)
 })
 </script>
 <style scoped lang="scss">

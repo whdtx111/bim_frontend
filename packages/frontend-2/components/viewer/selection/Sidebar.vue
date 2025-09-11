@@ -177,7 +177,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onUnmounted } from 'vue'
 import { PlusIcon } from '@heroicons/vue/24/outline'
 
 import { onKeyStroke } from '@vueuse/core'
@@ -186,12 +186,15 @@ import {
   useInjectedViewerLoadedResources,
   useInjectedViewer
 } from '~~/lib/viewer/composables/setup'
+import { familySelectionMode, partTreeDataRef } from '~/lib/viewer/composables/setup/selection'
 import { getTargetObjectIds } from '~~/lib/object-sidebar/helpers'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import { uniqWith } from 'lodash-es'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { isMobileDevice } from '~~/lib/common/helpers/utils'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
+import { FetchService } from '~/lib/server/fetch/service'
+import { useAppStore } from '~/lib/core/helpers/pinia'
 
 const tourState = useTourStageState()
 const IsMobileDevice = isMobileDevice()
@@ -200,6 +203,10 @@ const activeName = ref('1')
 const openAddModel = ref(false)
 const activeControl = ref<ActiveControl>('explorer')
 const { resourceItems } = useInjectedViewerLoadedResources()
+
+const fetchService = new FetchService()
+const appStore = useAppStore()
+const route = useRoute()
 const {
   metadata: { availableFilters: allFilters }
 } = useInjectedViewer()
@@ -207,7 +214,7 @@ const {
 const {
   ui: { diff, categoryTreeWidth, attributeHeight, minattributeHeight, tableHeight }
 } = useInjectedViewerState()
-const { objects, clearSelection, setSelectionFromObjectIds } = useSelectionUtilities()
+const { objects, clearSelection, clearSelectionWithViewer, setSelectionFromObjectIds } = useSelectionUtilities()
 
 const { showObjects } = useFilterUtilities()
 
@@ -221,6 +228,37 @@ const startHieght = ref(0)
 // const width = ref(262) // 初始宽度
 
 const assemblyTreeRef = ref()
+
+// 获取构件树数据的函数
+const handleGetPartTreeData = async () => {
+  try {
+    const { id: streamId } = route.params
+    const { data: commitId } = (await appStore.getResourceId()) as any
+    const params = {
+      streamId,
+      commitId
+    }
+    const { code, data } = (await fetchService.get(
+      '/bff/psql/assembly/tree',
+      params
+    )) as any
+    
+    if (code === 200) {
+      console.log('成功获取构件树数据:', data)
+      console.log('数据长度:', data?.length || 0)
+      
+      // 打印前几个数据项查看结构
+      if (data && data.length > 0) {
+        console.log('数据结构示例 - 前3项:', data.slice(0, 3))
+      }
+      
+      return data
+    }
+  } catch (error) {
+    console.error('获取构件树数据失败:', error)
+  }
+  return []
+}
 
 const startResizeH = (event: MouseEvent) => {
   startY.value = event.pageY
@@ -306,7 +344,7 @@ onKeyStroke('Escape', () => {
   // Cleareance of any vis/iso state coming from here should happen in clearSelection()
   // Note: we're not using the trackAndClearSelection method beacuse
   // we want to track whether people press buttons or keys
-  clearSelection()
+  clearSelectionWithViewer()
   mp.track('Viewer Action', {
     type: 'action',
     name: 'selection',
@@ -317,12 +355,41 @@ onKeyStroke('Escape', () => {
 
 watch(
   () => activeName.value,
-  (newValue, oldValue) => {
-    if (oldValue === '1' || oldValue === '5') {
-      // setSelectionFromObjectIds([])
+  async (newValue, oldValue) => {
+    // 进入结构Tab
+    if (newValue === '5') {
+      // 进入结构Tab时清除选择状态
+      clearSelectionWithViewer()
+      console.log('进入结构Tab - 重置选择状态')
+      
+      familySelectionMode.value = true
+      
+      // 直接调用API获取构件树数据
+      const data = await handleGetPartTreeData()
+      partTreeDataRef.value = data
+      
+      console.log('进入结构Tab - 启用家族选择模式')
+      console.log('设置的构件树数据长度:', partTreeDataRef.value.length)
+    }
+    // 离开结构Tab
+    else if (oldValue === '5') {
+      // 离开结构Tab时清除选择状态
+      clearSelectionWithViewer()
+      console.log('离开结构Tab - 重置选择状态')
+      
+      familySelectionMode.value = false
+      partTreeDataRef.value = []
+      
+      console.log('离开结构Tab - 禁用家族选择模式')
     }
   }
 )
+
+// 组件卸载时清理
+onUnmounted(() => {
+  familySelectionMode.value = false
+  partTreeDataRef.value = []
+})
 </script>
 <style scoped>
 .resizable {

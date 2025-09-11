@@ -266,10 +266,16 @@ export function useSelectionUtilities() {
     selectedObjects.value = []
   }
 
+  const clearSelectionWithViewer = () => {
+    selectedObjects.value = []
+    instance.selection.removeSelection()
+  }
+
   return {
     addToSelection,
     removeFromSelection,
     clearSelection,
+    clearSelectionWithViewer,
     setSelectionFromObjectIds,
     objects: selectedObjects
   }

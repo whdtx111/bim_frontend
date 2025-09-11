@@ -1,10 +1,59 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 
+import { ref } from 'vue'
 import { SpeckleObject } from '~~/lib/common/helpers/sceneExplorer'
 import { useMixpanel } from '~~/lib/core/composables/mp'
-import { useInjectedViewerState } from '~~/lib/viewer/composables/setup'
+import { useInjectedViewerState, useInjectedViewer } from '~~/lib/viewer/composables/setup'
 import { useCameraUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import { useSelectionEvents } from '~~/lib/viewer/composables/viewer'
+
+// 家族选择模式控制变量
+export const familySelectionMode = ref(false)
+export const partTreeDataRef = ref<any[]>([])
+
+// 家族选择辅助函数
+function getFamilyObjectIds(clickedObjId: string): string[] {
+  console.log('getFamilyObjectIds 调用 - clickedObjId:', clickedObjId)
+  console.log('partTreeDataRef.value.length:', partTreeDataRef.value.length)
+  
+  if (!partTreeDataRef.value.length) {
+    console.log('partTreeDataRef 为空，返回单个ID')
+    return [clickedObjId]
+  }
+  
+  // 查找点击的构件
+  const clickedItem = partTreeDataRef.value.find(item => item.objId === clickedObjId)
+  console.log('找到的点击构件:', clickedItem)
+  
+  if (!clickedItem) {
+    console.log('未找到点击的构件，返回单个ID')
+    return [clickedObjId]
+  }
+  
+  let parentItem = clickedItem
+  
+  // 如果点击的是子构件，找到父构件
+  if (clickedItem.level !== '1' && clickedItem.parentId) {
+    const parent = partTreeDataRef.value.find(item => item.id === clickedItem.parentId)
+    console.log('查找父构件 - parentId:', clickedItem.parentId, '找到:', parent)
+    if (parent) parentItem = parent
+  }
+  
+  console.log('确定的父构件:', parentItem)
+  
+  // 获取所有子构件
+  const childIds = partTreeDataRef.value
+    .filter(item => item.parentId === parentItem.id)
+    .map(item => item.objId)
+    .filter(Boolean)
+  
+  console.log('找到的子构件IDs:', childIds)
+  
+  const result = [parentItem.objId, ...childIds]
+  console.log('最终返回的家族IDs:', result)
+  
+  return result
+}
 
 function useCollectSelection() {
   const {
@@ -27,6 +76,7 @@ function useSelectOrZoomOnSelection() {
   const state = useInjectedViewerState()
   const { clearSelection, addToSelection } = useSelectionUtilities()
   const { zoom } = useCameraUtilities()
+  const { metadata: { worldTree } } = useInjectedViewer()
   const mp = useMixpanel()
   const logger = useLogger()
 
@@ -51,8 +101,40 @@ function useSelectOrZoomOnSelection() {
         if (!args.multiple) clearSelection() // note we're not tracking selectino clearing here
 
         if (!firstVisibleSelectionHit) return clearSelection()
-        console.log('当前被点击: ', firstVisibleSelectionHit.node.model.id)
+        
+        const clickedObjId = firstVisibleSelectionHit.node.model.id
+        console.log('当前被点击: ', clickedObjId)
+        // 家族选择模式判断
+        if (familySelectionMode.value) {
+          const familyIds = getFamilyObjectIds(clickedObjId as string)
+          console.log('家族选择模式 - 选中构件族: ', familyIds)
+          
+          // 选择整个家族
+          familyIds.forEach(objId => {
+            const nodes = worldTree.value?.findAll((n: any) => {
+              const raw = n.model?.raw
+              return raw?.id === objId
+            }) || []
+            
+            if (nodes.length > 0 && nodes[0]?.model?.raw) {
+              addToSelection(nodes[0].model.raw as SpeckleObject)
+            }
+          })
+          
+          // 使用原生选择方法确保视觉效果
+          state.viewer.instance.selection.selectObjects(familyIds)
+          
+          mp.track('Viewer Action', {
+            type: 'action',
+            name: 'selection',
+            action: 'family-select',
+            count: familyIds.length
+          })
+          
+          return
+        }
 
+        // 原有的单个选择逻辑
         addToSelection(firstVisibleSelectionHit.node.model.raw as SpeckleObject)
         // Expands default viewer selection behaviour with a special case in diff mode.
         // In diff mode, if we select via a mouse click an object, and that object is
