@@ -68,6 +68,7 @@ import { useInjectedViewerState } from '~/lib/viewer/composables/setup'
 import { watch } from 'vue'
 import { head, isEmpty } from 'lodash-es'
 import { FetchService } from '~/lib/server/fetch/service'
+import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
 const fetchService = new FetchService()
 
@@ -77,6 +78,10 @@ const {
   }
 } = useInjectedViewerState()
 
+const dataTemplateMixStore = useDataTemplateMixStore()
+
+const { templateTree } = storeToRefs(dataTemplateMixStore)
+
 const dialog = ref({
   visible: false,
   loading: false,
@@ -84,10 +89,7 @@ const dialog = ref({
 })
 
 const select = ref({
-  templateList: [
-    { name: '生产制造BOM', id: '1' },
-    { name: '生产制造BOM13456798qwerty', id: '2' }
-  ]
+  templateList: []
 })
 
 const property = ref({
@@ -96,10 +98,19 @@ const property = ref({
   listMap: {}
 })
 
-const selectedLabel = computed(() => {
+const selectedItem = computed(() => {
   const { templateId } = unref(dialog)
   const { templateList } = unref(select)
-  return templateList.find((item) => item.id === templateId)?.name
+  return templateList.find((item) => item.id === templateId)
+})
+
+const selectedLabel = computed(() => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return selectedItem.value?.name
+})
+
+const isCustomType = computed(() => {
+  return selectedItem.value.type?.toString() === '4'
 })
 
 const handleOpen = () => {
@@ -107,6 +118,7 @@ const handleOpen = () => {
     ...unref(dialog),
     visible: true
   }
+  handleGetTemplateTree()
   handleGetPropertyList()
 }
 
@@ -119,9 +131,58 @@ const handleClose = () => {
 
 watch(selectedObjects, (data) => {
   if (!isEmpty(data)) {
-    //handleOpen()
+    handleOpen()
   }
 })
+
+const handleGetTemplateTree = async () => {
+  await dataTemplateMixStore.getTemplateTree()
+  const { dataList } = templateTree.value
+  const templateList = dataList.filter((item: any) => item.pid?.toString() !== '0')
+  dialog.value = {
+    ...unref(dialog),
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    templateId: head(templateList)?.id
+  }
+  select.value = {
+    ...unref(select),
+    templateList
+  }
+}
+
+const handleGetMultiSheets = async () => {
+  const { type, id } = selectedItem.value
+  if (isCustomType.value) {
+    //自定义模板
+    const params = {
+      id,
+      type
+    }
+    const url = '/sp/newTemplate/parseTemplateFileToJson.do'
+    const { data } = (await fetchService.get(url, params)) as any
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return (data.sheets ?? []).map((item: any) => item.name)
+  }
+  return []
+}
+
+const handleGetCurrentTemplateProperties = async () => {
+  const { id: streamId, modelId: branchId } = useRoute().params
+  const { type, id: templateId, pluginBoomsId } = selectedItem.value
+  const params = {
+    templateId,
+    streamId,
+    branchId,
+    pluginBoomsId,
+    type
+  }
+  const url = isCustomType.value
+    ? '/sp/templateData/getData'
+    : '/bff/psql/exportTemplateExcel'
+  const { data } = (await fetchService.get(url, params)) as any
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return data ?? []
+}
 
 const handleGetPropertyList = async () => {
   try {
@@ -129,35 +190,19 @@ const handleGetPropertyList = async () => {
       ...unref(dialog),
       loading: true
     }
-    const { id: streamId, modelId: branchId } = useRoute().params
-    const params = {
-      id: 'e0dea910f10d1636d855b7be5e039a8d',
-      streamId,
-      branchId
-    }
-    const url = `/bff/psql/parameterById`
-    const { success, msg, data } = (await fetchService.get(url, params)) as any
-    if (success) {
+    const sheetNames = await handleGetMultiSheets()
+    const list = await handleGetCurrentTemplateProperties()
+
+    property.value = {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      const list = Object.keys(data ?? {})
-      property.value = {
-        active: head(list),
-        list,
-        listMap: list.reduce((acc, cur) => {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-          acc[cur] = Object.entries(data[cur]).map((item: any) => {
-            const [label, value] = item
-            return {
-              label,
-              value
-            }
-          })
-          return acc
-        }, {})
-      }
-    } else {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      ElMessage.error(msg)
+      active: head(sheetNames),
+      list,
+      listMap: sheetNames.reduce((acc, cur) => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+        acc[cur] = list.filter((item: any) => item.sheetName === cur)
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        return acc
+      }, {})
     }
   } finally {
     dialog.value = {
