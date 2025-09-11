@@ -89,8 +89,8 @@
       <template v-else-if="isCustomType">
         <DataTemplateMixComponentsCustomInfo />
       </template>
-      <DataTemplateMixComponentsVersionHistory ref="versionHistoryRef" />
     </section>
+    <DataTemplateMixComponentsVersionHistory ref="versionHistoryRef" />
     <DataTemplateMixComponentsSyncDataToRevit ref="syncDataToRevitRef" />
     <DataTemplateMixComponentsImportDataToRevit ref="importDataToRevitRef" />
   </div>
