@@ -187,9 +187,13 @@ const handleBindElement = async () => {
     }
     const { currentNode } = unref(templateTree)
     const { treeRight } = unref(modelTreeRef)
+    const { id: streamId, modelId: branchId } = useRoute().params
     const url = `/sp/newTemplate/addElement.do`
     const params = {
       templateId: currentNode?.data.id,
+      type: currentNode?.data.type,
+      streamId,
+      branchId,
       element: treeRight.listData
     }
     const { success } = (await fetchService.post(url, params)) as any

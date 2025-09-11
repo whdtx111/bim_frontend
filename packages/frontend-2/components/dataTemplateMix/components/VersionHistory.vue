@@ -7,7 +7,7 @@
       size="400"
       destroy-on-close
       align-center
-      append-to=".content"
+      append-to=".history-container"
       @closed="handleClose"
     >
       <template #title>

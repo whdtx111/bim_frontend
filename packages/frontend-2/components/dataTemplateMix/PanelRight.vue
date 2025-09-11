@@ -68,7 +68,7 @@
         </div>
       </div>
     </section>
-    <section class="content">
+    <section class="content history-container">
       <!--bom类型-->
       <template v-if="isBomType">
         <!--数据交换模板-->

@@ -77,10 +77,14 @@ const handleConfirm = async () => {
       ...unref(dialog),
       loading: true
     }
+    const { id: streamId, modelId: branchId } = useRoute().params
     const { treeRight } = unref(modelTreeRef)
     const url = `/sp/newTemplate/addElement.do`
     const params = {
+      streamId,
+      branchId,
       templateId: currentTreeNodeData.value.id,
+      type: currentTreeNodeData.value.type,
       element: treeRight.listData
     }
     const { success } = (await fetchService.post(url, params)) as any
