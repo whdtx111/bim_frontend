@@ -18,28 +18,10 @@
           v-bind="$attrs"
         >
           <template v-for="item in currentTableColumn">
-            <VxeColgroup
-              v-if="item.children"
-              :key="item.title"
-              :title="item.title"
-              header-align="center"
-            >
-              <VxeColumn
-                v-for="group in item.children"
-                :key="group.field"
-                :title="group.title"
-                :field="group.field"
-                :edit-render="{ autoFocus: true }"
-              >
-                <template #edit="{ row }">
-                  <ElInput
-                    v-model="row[group.field]"
-                    clearable
-                    :placeholder="`请输入${group.title}`"
-                  />
-                </template>
-              </VxeColumn>
-            </VxeColgroup>
+            <NestColumn :item="item" v-bind="$attrs" />
+            <!--            <template v-if="item.children">
+              <NestColumn :item="item" />
+            </template>
             <VxeColumn
               v-else
               :key="item.field"
@@ -80,7 +62,7 @@
                   <span>{{ row[column.field] }}</span>
                 </span>
               </template>
-            </VxeColumn>
+            </VxeColumn>-->
           </template>
           <template #empty>
             <EmptyBom />
@@ -92,17 +74,11 @@
 </template>
 
 <script lang="ts" setup>
-import { VxeUI } from 'vxe-pc-ui'
 import EmptyBom from '../EmptyBom.vue'
+import NestColumn from './components/NestColumn.vue'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
-const { columnConfig } = VxeUI.getConfig().table
-
-const props = defineProps({
-  rowGroupNode: {
-    type: String
-  }
-})
+const props = defineProps({})
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
@@ -153,38 +129,6 @@ const table: any = ref({
 const setTableRef = (el: any) => {
   bomTable.value.ref = el
 }
-
-const handleMapIcon = (value: any) => {
-  const iconMap: any = {
-    stair: 'icon-louti',
-    slab: 'icon-ban',
-    column: 'icon-zhu',
-    wall: 'icon-qiang',
-    beam: 'icon-liang',
-    scupper: 'icon-guandao'
-  }
-  let icon = ''
-  const matchIcon: any = []
-  for (const iconKey in iconMap) {
-    if (value?.trim().toLowerCase().includes(iconKey)) {
-      matchIcon.push(iconMap[iconKey])
-    }
-  }
-  if (matchIcon.length === 1) {
-    icon = matchIcon[0]
-  }
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return icon
-}
 </script>
 
-<style scoped lang="scss">
-.cell-value {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  .type-icon {
-    font-size: 24px;
-  }
-}
-</style>
+<style scoped lang="scss"></style>

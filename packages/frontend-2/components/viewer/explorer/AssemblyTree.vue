@@ -173,6 +173,8 @@ let treeItem = {}
 
 const CATEGORY_BLACK_LIST = ['RVT 链接', '标高']
 
+const emits = defineEmits(['open-data-template-info'])
+
 const filterMethod = (query: string, node: any) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return query ? node.label.includes(query) : true
@@ -307,6 +309,9 @@ emit.on(MessageType.FOCUS_TREE, () => {
       treeRef.value?.setExpandedKeys(parentNodes.map((item) => item.id))
       treeRef.value?.scrollToNode(parentId, 'center')
       treeRef.value?.setCurrentKey(parentId)
+
+      //通知弹窗
+      emits('open-data-template-info', { parentId })
     }
   }
 })
@@ -331,6 +336,9 @@ watch(
           treeRef.value?.scrollToNode(parentId, 'center')
           //设置父及节点选中
           treeRef.value?.setCurrentKey(parentId)
+
+          //通知弹窗
+          emits('open-data-template-info', { parentId })
         })
       } else {
         //TODO: 先保留这个debug
@@ -555,10 +563,10 @@ const setIsolate = (node) => {
 //当tree的node被点击时触发
 const handleNodeClick = (node: TreeNode) => {
   selectedIds.value = getNodeAllObjId(node.data)
-  
+
   // 判断是否为部件节点（有子节点）
   const hasChildren = node.data.children && node.data.children.length > 0
-  
+
   if (familySelectionMode.value && hasChildren) {
     // 部件节点：选中所有子构件
     setSelectionFromObjectIds(selectedIds.value)
@@ -578,11 +586,11 @@ const zoomElement = (node: Node) => {
   if (objId) {
     if (isObjectIdsexisted([objId])) {
       console.log(objId)
-      
+
       // 判断是否为部件节点（有子节点）
-      const hasChildren = (node.data as TreeNode).children && 
-                          (node.data as TreeNode).children.length > 0
-      
+      const hasChildren =
+        (node.data as TreeNode).children && (node.data as TreeNode).children.length > 0
+
       if (familySelectionMode.value && hasChildren) {
         // 部件节点：选中所有子构件并缩放
         const allObjIds = getNodeAllObjId(node.data as TreeNode)

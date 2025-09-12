@@ -69,6 +69,7 @@ import { watch } from 'vue'
 import { head, isEmpty } from 'lodash-es'
 import { FetchService } from '~/lib/server/fetch/service'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
+import { emit } from '~/lib/common/helpers/emitter'
 
 const fetchService = new FetchService()
 
@@ -113,13 +114,13 @@ const isCustomType = computed(() => {
   return selectedItem.value.type?.toString() === '4'
 })
 
-const handleOpen = () => {
+const handleOpen = async ({ parentId: id }) => {
   dialog.value = {
     ...unref(dialog),
     visible: true
   }
-  handleGetTemplateTree()
-  handleGetPropertyList()
+  await handleGetTemplateTree()
+  await handleGetPropertyList(id)
 }
 
 const handleClose = () => {
@@ -128,12 +129,6 @@ const handleClose = () => {
     visible: false
   }
 }
-
-watch(selectedObjects, (data) => {
-  if (!isEmpty(data)) {
-    handleOpen()
-  }
-})
 
 const handleGetTemplateTree = async () => {
   await dataTemplateMixStore.getTemplateTree()
@@ -181,10 +176,10 @@ const handleGetCurrentTemplateProperties = async () => {
     : '/bff/psql/exportTemplateExcel'
   const { data } = (await fetchService.get(url, params)) as any
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return data ?? []
+  return data.data ?? []
 }
 
-const handleGetPropertyList = async () => {
+const handleGetPropertyList = async (elementId) => {
   try {
     dialog.value = {
       ...unref(dialog),
@@ -192,17 +187,24 @@ const handleGetPropertyList = async () => {
     }
     const sheetNames = await handleGetMultiSheets()
     const list = await handleGetCurrentTemplateProperties()
-
+    const currentPartPropsList = list.filter(
+      (item: any) => item.elementId === elementId
+    )
+    debugger
     property.value = {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      active: head(sheetNames),
-      list,
-      listMap: sheetNames.reduce((acc, cur) => {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-        acc[cur] = list.filter((item: any) => item.sheetName === cur)
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-        return acc
-      }, {})
+      active: isEmpty(sheetNames) ? '' : head(sheetNames),
+      list: currentPartPropsList,
+      listMap: isEmpty(sheetNames)
+        ? {}
+        : sheetNames.reduce((acc, cur) => {
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+            acc[cur] = currentPartPropsList.filter(
+              (item: any) => item.sheetName === cur
+            )
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+            return acc
+          }, {})
     }
   } finally {
     dialog.value = {
@@ -211,6 +213,10 @@ const handleGetPropertyList = async () => {
     }
   }
 }
+
+defineExpose({
+  handleOpen
+})
 </script>
 
 <style lang="scss" scoped>

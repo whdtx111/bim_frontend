@@ -92,6 +92,7 @@
               <ViewerExplorerAssemblyTree
                 ref="assemblyTreeRef"
                 :is-visible="activeName === '5'"
+                v-bind="$attrs"
               />
             </KeepAlive>
             <!-- 属性面板 -->
@@ -186,7 +187,10 @@ import {
   useInjectedViewerLoadedResources,
   useInjectedViewer
 } from '~~/lib/viewer/composables/setup'
-import { familySelectionMode, partTreeDataRef } from '~/lib/viewer/composables/setup/selection'
+import {
+  familySelectionMode,
+  partTreeDataRef
+} from '~/lib/viewer/composables/setup/selection'
 import { getTargetObjectIds } from '~~/lib/object-sidebar/helpers'
 import { useFilterUtilities, useSelectionUtilities } from '~~/lib/viewer/composables/ui'
 import { uniqWith } from 'lodash-es'
@@ -196,6 +200,7 @@ import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { FetchService } from '~/lib/server/fetch/service'
 import { useAppStore } from '~/lib/core/helpers/pinia'
 
+const emits = defineEmits(['tab-change'])
 const tourState = useTourStageState()
 const IsMobileDevice = isMobileDevice()
 type ActiveControl = 'none' | 'models' | 'explorer' | 'filters' | 'discussions'
@@ -214,7 +219,8 @@ const {
 const {
   ui: { diff, categoryTreeWidth, attributeHeight, minattributeHeight, tableHeight }
 } = useInjectedViewerState()
-const { objects, clearSelection, clearSelectionWithViewer, setSelectionFromObjectIds } = useSelectionUtilities()
+const { objects, clearSelection, clearSelectionWithViewer, setSelectionFromObjectIds } =
+  useSelectionUtilities()
 
 const { showObjects } = useFilterUtilities()
 
@@ -242,16 +248,16 @@ const handleGetPartTreeData = async () => {
       '/bff/psql/assembly/tree',
       params
     )) as any
-    
+
     if (code === 200) {
       console.log('成功获取构件树数据:', data)
       console.log('数据长度:', data?.length || 0)
-      
+
       // 打印前几个数据项查看结构
       if (data && data.length > 0) {
         console.log('数据结构示例 - 前3项:', data.slice(0, 3))
       }
-      
+
       return data
     }
   } catch (error) {
@@ -361,13 +367,13 @@ watch(
       // 进入结构Tab时清除选择状态
       clearSelectionWithViewer()
       console.log('进入结构Tab - 重置选择状态')
-      
+
       familySelectionMode.value = true
-      
+
       // 直接调用API获取构件树数据
       const data = await handleGetPartTreeData()
       partTreeDataRef.value = data
-      
+
       console.log('进入结构Tab - 启用家族选择模式')
       console.log('设置的构件树数据长度:', partTreeDataRef.value.length)
     }
@@ -376,15 +382,14 @@ watch(
       // 离开结构Tab时清除选择状态
       clearSelectionWithViewer()
       console.log('离开结构Tab - 重置选择状态')
-      
+
       familySelectionMode.value = false
       partTreeDataRef.value = []
-      
+
       console.log('离开结构Tab - 禁用家族选择模式')
     }
   }
 )
-
 // 组件卸载时清理
 onUnmounted(() => {
   familySelectionMode.value = false

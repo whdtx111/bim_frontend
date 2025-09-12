@@ -54,7 +54,10 @@
           enter-from-class="opacity-0"
           enter-active-class="transition duration-500"
         >
-          <ViewerSelectionSidebar class="z-20" />
+          <ViewerSelectionSidebar
+            class="z-20"
+            @open-data-template-info="handleOpenDataTemplateInfoDialog"
+          />
         </Transition>
         <!-- Shows up when filters are applied for an easy return to normality -->
         <ViewerGlobalFilterReset class="z-20" />
@@ -73,7 +76,7 @@
 
       <!--数据模板属性信息-->
       <ClientOnly>
-        <ViewerDataTemplatePropertyInfo />
+        <ViewerDataTemplatePropertyInfo ref="dataTemplatePropertyInfoRef" />
       </ClientOnly>
     </div>
   </ViewerPostSetupWrapper>
@@ -111,6 +114,8 @@ const {
   }
 } = state
 
+const dataTemplatePropertyInfoRef = ref()
+
 graphql(`
   fragment ModelPageProject on Project {
     id
@@ -130,6 +135,11 @@ const informAiSever = async () => {
     console.log(err)
   }
 }
+
+const handleOpenDataTemplateInfoDialog = (data) => {
+  dataTemplatePropertyInfoRef.value.handleOpen(data)
+}
+
 onMounted(() => {
   navActive.value = 1
   informAiSever()
