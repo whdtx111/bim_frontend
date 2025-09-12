@@ -109,7 +109,8 @@ function useSelectOrZoomOnSelection() {
           const familyIds = getFamilyObjectIds(clickedObjId as string)
           console.log('家族选择模式 - 选中构件族: ', familyIds)
           
-          // 选择整个家族
+          // 批量收集家族成员对象，避免多次触发 watch
+          const familyObjects: SpeckleObject[] = []
           familyIds.forEach(objId => {
             const nodes = worldTree.value?.findAll((n: any) => {
               const raw = n.model?.raw
@@ -117,9 +118,20 @@ function useSelectOrZoomOnSelection() {
             }) || []
             
             if (nodes.length > 0 && nodes[0]?.model?.raw) {
-              addToSelection(nodes[0].model.raw as SpeckleObject)
+              familyObjects.push(nodes[0].model.raw as SpeckleObject)
             }
           })
+          
+          // 一次性批量更新选中对象，避免多次触发 watch
+          if (!args.multiple) {
+            // 如果不是多选，直接替换整个选择
+            state.ui.filters.selectedObjects.value = familyObjects
+          } else {
+            // 如果是多选，合并到现有选择中，去除重复
+            const existingIds = new Set(state.ui.filters.selectedObjects.value.map(obj => obj.id))
+            const newObjects = familyObjects.filter(obj => !existingIds.has(obj.id))
+            state.ui.filters.selectedObjects.value = [...state.ui.filters.selectedObjects.value, ...newObjects]
+          }
           
           // 使用原生选择方法确保视觉效果
           state.viewer.instance.selection.selectObjects(familyIds)
