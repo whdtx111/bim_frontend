@@ -19,7 +19,6 @@
           :loading="dialog.loading"
           size="default"
           type="primary"
-          :disabled="isEmpty(getTreeRightDataList)"
           @click="handleConfirm"
         >
           确定
