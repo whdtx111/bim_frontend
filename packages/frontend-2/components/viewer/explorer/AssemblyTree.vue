@@ -309,7 +309,7 @@ emit.on(MessageType.FOCUS_TREE, () => {
       treeRef.value?.setExpandedKeys(parentNodes.map((item) => item.id))
       treeRef.value?.scrollToNode(parentId, 'center')
       treeRef.value?.setCurrentKey(parentId)
-
+      debugger
       //通知弹窗
       emits('open-data-template-info', { parentId })
     }

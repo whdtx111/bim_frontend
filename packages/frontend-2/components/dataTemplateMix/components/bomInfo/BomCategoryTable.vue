@@ -19,50 +19,6 @@
         >
           <template v-for="item in currentTableColumn">
             <NestColumn :item="item" v-bind="$attrs" />
-            <!--            <template v-if="item.children">
-              <NestColumn :item="item" />
-            </template>
-            <VxeColumn
-              v-else
-              :key="item.field"
-              :title="item.title"
-              :field="item.field"
-              :edit-render="item.field === rowGroupNode ? null : { autoFocus: true }"
-              :row-group-node="item.field === rowGroupNode"
-              :min-width="item.field === rowGroupNode ? 160 : columnConfig.minWidth"
-            >
-              <template #edit="{ row }">
-                <ElInput
-                  v-model="row[item.field]"
-                  clearable
-                  :placeholder="`请输入${item.title}`"
-                />
-              </template>
-              <template
-                v-if="item.field === rowGroupNode"
-                #group-content="{ groupContent, childCount }"
-              >
-                <span class="cell-value">
-                  <span class="type-icon">
-                    <svg class="icon svg-icon" aria-hidden="true">
-                      <use :xlink:href="`#${handleMapIcon(groupContent)}`"></use>
-                    </svg>
-                  </span>
-                  <span>{{ groupContent }}</span>
-                  <span>{{ `(${childCount})` }}</span>
-                </span>
-              </template>
-              <template #default="{ row, column }">
-                <span class="cell-value">
-                  <span v-if="[column.title].includes('构件类型')" class="type-icon">
-                    <svg class="icon svg-icon" aria-hidden="true">
-                      <use :xlink:href="`#${handleMapIcon(row[column.field])}`"></use>
-                    </svg>
-                  </span>
-                  <span>{{ row[column.field] }}</span>
-                </span>
-              </template>
-            </VxeColumn>-->
           </template>
           <template #empty>
             <EmptyBom />

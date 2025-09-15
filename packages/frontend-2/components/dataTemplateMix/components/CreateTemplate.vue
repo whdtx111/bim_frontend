@@ -30,11 +30,11 @@
     <template #footer>
       <div class="dialog-footer">
         <ElButton size="default" @click="handleClose">取消</ElButton>
+        <!--        :disabled="isConfirmBtnDisabled"-->
         <ElButton
           :loading="dialog.loading"
           size="default"
           type="primary"
-          :disabled="isConfirmBtnDisabled"
           @click="handleConfirm"
         >
           {{ dialog.activeStep === 2 ? '确定' : '下一步' }}

@@ -6,12 +6,12 @@
           <BomCategoryTree v-bind="$attrs" />
         </ElSplitterPanel>
         <ElSplitterPanel :min="500" class="right" :resizable="false">
+          <!--          :span-method="handleSpanMethod"-->
           <BomCategoryTable
             class="bom-category-table"
             :aggregate-config="table.aggregateConfig"
             :row-group-node="table.rowGroupNode"
             :area-config="table.areaConfig"
-            :span-method="handleSpanMethod"
             v-bind="$attrs"
             @cell-click="handleCellClick"
           />
@@ -71,15 +71,25 @@ const handleSpanMethod = ({ row, column }) => {
   const tableRef = bomTable.value.ref
   if (tableRef && tableRef.isAggregateRecord(row)) {
     if (column.field === table.value.rowGroupNode) {
-      const colspan = currentTableColumn.value.reduce((acc, cur) => {
-        if (cur?.children) {
-          acc += cur?.children.length
-        } else {
-          acc += 1
+      const calculateColspan = (columns) => {
+        let count = 0
+
+        const traverse = (nodes) => {
+          nodes.forEach((node) => {
+            if (node.children && node.children.length > 0) {
+              traverse(node.children)
+            } else {
+              count++
+            }
+          })
         }
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-        return acc
-      }, 0)
+
+        traverse(columns)
+        return count
+      }
+      const colspan = calculateColspan(currentTableColumn.value)
+      console.log('colspan', colspan)
+
       return { rowspan: 1, colspan }
     }
     return { rowspan: 0, colspan: 0 }
