@@ -1,6 +1,6 @@
 <template>
   <div class="rule-review">
-    <div class="panel">
+    <div v-loading="isEmpty(tree.data)" class="panel">
       <div class="panel-content">
         <section class="valid-title">
           <i class="icon iconfont icon-xiaoyanguize"></i>
@@ -215,7 +215,6 @@ const handleNodeClick = () => {
 }
 
 const handleRowClick = (row) => {
-  debugger
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const partObjId = row.objId
   const partId = props.partTreeData.find((item: any) => item.objId === partObjId)?.id
@@ -238,20 +237,27 @@ const handleRowClick = (row) => {
 }
 
 const handleGetRuleTreeList = async () => {
-  const { id: streamId, modelId: branchId } = route.params
-  const params = {
-    streamId,
-    branchId
-  }
-  const { success, data } = (await fetchService.get(
-    '/sp/revitLOD/getFormattedOutput.do',
-    params
-  )) as any
+  try {
+    const { id: streamId, modelId: branchId } = route.params
+    const params = {
+      streamId,
+      branchId
+    }
+    const { success, data } = (await fetchService.get(
+      '/sp/revitLOD/getFormattedOutput.do',
+      params
+    )) as any
 
-  if (success) {
+    if (success) {
+      tree.value = {
+        ...unref(tree),
+        data
+      }
+    }
+  } catch (e) {
     tree.value = {
       ...unref(tree),
-      data
+      data: []
     }
   }
 }

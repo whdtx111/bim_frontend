@@ -310,6 +310,8 @@ defineExpose({
       &__header {
         background-color: #f2f4f7;
         height: 32px;
+        min-height: 32px;
+        line-height: 32px;
         padding-left: 8px;
       }
     }
