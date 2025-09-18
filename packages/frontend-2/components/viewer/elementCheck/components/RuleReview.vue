@@ -9,7 +9,7 @@
         <section class="result">
           <div class="px-4 tree">
             <ElTreeV2
-              :data="treeData"
+              :data="tree.data"
               :props="tree.props"
               :item-size="72"
               :height="450"
@@ -27,7 +27,7 @@
                       <div class="result-item-left">
                         <span class="title">
                           <span class="index">
-                            {{ handleGetIndex(treeData, data.id) }}
+                            {{ handleGetIndex(tree.data, data.id) }}
                           </span>
                           <span class="truncate" :title="data.label">
                             {{ data.label }}
@@ -94,7 +94,7 @@
     </div>
     <ViewerElementCheckComponentsReport
       ref="reportRef"
-      :data="treeData"
+      :data="tree.data"
       valid-type="ruleView"
       v-bind="$attrs"
     />
@@ -102,7 +102,7 @@
       <ViewerElementCheckComponentsReportPdf
         ref="reportPdfRef"
         valid-type="ruleView"
-        :data="treeData"
+        :data="tree.data"
         v-bind="$attrs"
       />
     </Teleport>
@@ -116,84 +116,15 @@ import { useInjectedViewer } from '~/lib/viewer/composables/setup'
 import { MathUtils } from 'three'
 import { NodeRenderView, SpeckleType, TreeNode } from '@speckle/viewer'
 import { emit } from '~/lib/common/helpers/emitter'
+import { FetchService } from '~/lib/server/fetch/service'
 
 const { setSelectionFromObjectIds } = useSelectionUtilities()
 const { instance } = useInjectedViewer()
 
+const route = useRoute()
+const fetchService = new FetchService()
+
 const props = defineProps({
-  treeData: {
-    type: Array,
-    default: () => {
-      return [
-        {
-          id: '1',
-          label: '预制构件的吊钉重心对称审查',
-          details: [
-            {
-              result: 0,
-              type: 'V1-IP010',
-              description: '吊钉重心不对称',
-              objId: 'ea99918bc276fff49f0b13cebf59b270'
-            },
-            {
-              result: 0,
-              type: 'V1-IP011',
-              description: '吊钉重心不对称',
-              objId: '003caf6c6528e0ce6176a209b0324fdc'
-            },
-            {
-              result: 1,
-              type: 'V1-IP101',
-              description: '通过',
-              objId: '9ba8ea06c65bf025070f904765b594d1'
-            },
-            {
-              result: 1,
-              type: 'V1-IP102',
-              description: '通过',
-              objId: '7cab67b67f070b1f34cc3be7a0dd11cc'
-            }
-          ]
-        },
-        {
-          id: '2',
-          label: '预制构件的洞孔与吊点进行碰撞检测',
-          details: [
-            {
-              result: 0,
-              type: 'V1-IP010',
-              description: '吊钉重心不对称',
-              objId: 'ea99918bc276fff49f0b13cebf59b270'
-            },
-            {
-              result: 0,
-              type: 'V1-IP011',
-              description: '吊钉重心不对称',
-              objId: '003caf6c6528e0ce6176a209b0324fdc'
-            }
-          ]
-        },
-        {
-          id: '3',
-          label: '预制构件的吊钉重心对称审查',
-          details: [
-            {
-              result: 1,
-              type: 'V1-IP010',
-              description: '通过',
-              objId: 'ea99918bc276fff49f0b13cebf59b270'
-            },
-            {
-              result: 1,
-              type: 'V1-IP011',
-              description: '通过',
-              objId: '003caf6c6528e0ce6176a209b0324fdc'
-            }
-          ]
-        }
-      ]
-    }
-  },
   partTreeData: {
     type: Array,
     default: () => []
@@ -205,6 +136,7 @@ const reportPdfRef = ref()
 
 const loading = ref(false)
 const tree = ref({
+  data: [],
   props: {
     label: 'label',
     id: 'id'
@@ -283,6 +215,7 @@ const handleNodeClick = () => {
 }
 
 const handleRowClick = (row) => {
+  debugger
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const partObjId = row.objId
   const partId = props.partTreeData.find((item: any) => item.objId === partObjId)?.id
@@ -303,6 +236,29 @@ const handleRowClick = (row) => {
     instance.zoom(objectIds)
   })
 }
+
+const handleGetRuleTreeList = async () => {
+  const { id: streamId, modelId: branchId } = route.params
+  const params = {
+    streamId,
+    branchId
+  }
+  const { success, data } = (await fetchService.get(
+    '/sp/revitLOD/getFormattedOutput.do',
+    params
+  )) as any
+
+  if (success) {
+    tree.value = {
+      ...unref(tree),
+      data
+    }
+  }
+}
+
+onMounted(() => {
+  handleGetRuleTreeList()
+})
 </script>
 
 <style scoped lang="scss">

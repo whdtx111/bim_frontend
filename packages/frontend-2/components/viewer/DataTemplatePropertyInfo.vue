@@ -100,7 +100,7 @@
 
 <script lang="ts" setup>
 import { useInjectedViewerState } from '~/lib/viewer/composables/setup'
-import { head, isEmpty, omit } from 'lodash-es'
+import { head, isEmpty, omit, omitBy, isObject } from 'lodash-es'
 import { FetchService } from '~/lib/server/fetch/service'
 import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
@@ -246,7 +246,13 @@ const handleGetPropertyList = async (elementId: string) => {
       active: isEmpty(active) ? sheetNames : active,
       list,
       listMap: isEmpty(sheetNames)
-        ? head(currentPartPropsList)
+        ? // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+          omit(omitBy(head(currentPartPropsList), isObject), [
+            'elementId',
+            'objId',
+            'row_number',
+            'component_model'
+          ])
         : sheetNames.reduce((acc, cur) => {
             //身份信息页签保留构件编码，其他sheet去掉
             const omitFields = [
@@ -321,6 +327,7 @@ defineExpose({
         &.title {
           font-weight: 700;
           color: #344054;
+          width: 50%;
         }
       }
     }
