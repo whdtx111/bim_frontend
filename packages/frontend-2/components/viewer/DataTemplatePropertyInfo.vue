@@ -155,7 +155,8 @@ const handleOpen = async ({ parentId: partElementId }: any) => {
     loading: true,
     partElementId
   }
-  await handleGetTemplateTree()
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  await handleGetTemplateTree(partElementId)
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   await handleGetPropertyList(partElementId)
 }
@@ -171,14 +172,28 @@ const handleTemplateChange = () => {
   handleGetPropertyList(dialog.value.partElementId)
 }
 
-const handleGetTemplateTree = async () => {
-  await dataTemplateMixStore.getTemplateTree()
-  const { dataList } = templateTree.value
+const handleGetTemplateTreeByElementId = async (elementId: string) => {
+  const { id: streamId, modelId: branchId } = useRoute().params
+  const params = {
+    streamId,
+    branchId,
+    elementId
+  }
+  const url = '/sp/revitLOD/getTemplateIdsByElementId.do'
+  const { success, data } = (await fetchService.get(url, params)) as any
+  if (success) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return data ?? []
+  }
+}
+
+const handleGetTemplateTree = async (elementId: string) => {
+  const dataList = await handleGetTemplateTreeByElementId(elementId)
   const templateList = dataList.filter((item: any) => item.pid?.toString() !== '0')
   dialog.value = {
     ...unref(dialog),
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    templateId: dialog.value.templateId || head(templateList)?.id
+    templateId: head(templateList)?.id
   }
   select.value = {
     ...unref(select),

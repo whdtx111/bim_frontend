@@ -1,6 +1,6 @@
 <template>
   <div class="rule-review">
-    <div v-loading="isEmpty(tree.data)" class="panel">
+    <div v-loading="tree.loading" class="panel">
       <div class="panel-content">
         <section class="valid-title">
           <i class="icon iconfont icon-xiaoyanguize"></i>
@@ -137,6 +137,7 @@ const reportPdfRef = ref()
 const loading = ref(false)
 const tree = ref({
   data: [],
+  loading: false,
   props: {
     label: 'label',
     id: 'id'
@@ -238,6 +239,10 @@ const handleRowClick = (row) => {
 
 const handleGetRuleTreeList = async () => {
   try {
+    tree.value = {
+      ...unref(tree),
+      loading: true
+    }
     const { id: streamId, modelId: branchId } = route.params
     const params = {
       streamId,
@@ -254,10 +259,10 @@ const handleGetRuleTreeList = async () => {
         data
       }
     }
-  } catch (e) {
+  } finally {
     tree.value = {
       ...unref(tree),
-      data: []
+      loading: false
     }
   }
 }
