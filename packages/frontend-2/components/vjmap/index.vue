@@ -44,15 +44,34 @@
       </div>
       <div v-if="!props.mapId" class="dwg-resizer" @mousedown="startResize"></div>
     </div>
+    <!-- 布局切换按钮 -->
+    <ElButton
+      v-if="isMapReady"
+      type="primary"
+      class="layout-switch-button"
+      @click="openLayoutDialog"
+    >
+      <ElIcon><Document /></ElIcon>
+      布局
+    </ElButton>
+    
     <div v-if="isMapReady" style="z-index: 2" class="mapui">
       <SideBar v-if="curAction == 'free'"></SideBar>
       <AnnoBar v-if="curAction == 'annotataion'"></AnnoBar>
     </div>
+    
+    <!-- 布局选择对话框 -->
+    <MapLayoutDialog
+      v-model="showLayoutDialog"
+      :layouts="layoutList"
+      @confirm="handleLayoutSelect"
+      @cancel="showLayoutDialog = false"
+    />
   </div>
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, ref, provide } from 'vue'
+import { onMounted, onUnmounted, ref, provide, watch } from 'vue'
 import vjmap from 'vjmap'
 import vjcommon from 'vjcommon'
 import ToolTip from '~~/components/vjmap/ToolTip'
@@ -65,8 +84,11 @@ import { useDrawTool } from '#vjmap/lib/drawtool'
 import { runMeasureCmd } from '#vjmap/lib/mapMeasure'
 import SideBar from '#vjmap/views/MapUI/SideBar.vue'
 import AnnoBar from '#vjmap/views/MapUI/AnnoBar.vue'
+import MapLayoutDialog from './MapLayoutDialog.vue'
 import { useAppStore } from '#vjmap/store/app'
 import { dwgList } from '~~/lib/auth/services/model'
+import { Document } from '@element-plus/icons-vue'
+import { ElLoading, ElMessage } from 'element-plus'
 import {
   useInjectedViewer,
   useInjectedViewerState
@@ -91,6 +113,8 @@ const curAction = ref('free')
 const backgroundColor = ref('#111E3B')
 
 const isCut = ref(true)
+const showLayoutDialog = ref(false)
+const layoutList = ref([])
 
 const isMapModelRelated = ref(false)
 const route = useRoute()
@@ -125,6 +149,10 @@ const switchMap = async (one) => {
   app.curMapId = one
   try {
     await LinkageData()
+    // 切换地图后重新获取布局列表
+    console.log('地图切换完成，重新获取布局列表...')
+    await getLayoutList()
+    console.log('地图切换后布局列表:', layoutList.value)
   } catch (error) {
     showError('联动数据获取失败!', error)
   }
@@ -283,6 +311,8 @@ const initVj = async () => {
 
   newMap.attach(svc, prj)
   await newMap.onLoad()
+  
+  console.log('地图加载完成，准备获取布局列表')
 
   //地图点击监听
   //   handleMapClick(newMap)
@@ -412,6 +442,11 @@ const initVj = async () => {
     })
   })
   await LinkageData()
+  
+  // 确保在地图完全加载后获取布局列表
+  console.log('开始获取布局列表...')
+  await getLayoutList()
+  console.log('布局列表获取完成:', layoutList.value)
 
   emitter.on('resetVjMapMark', () => {
     newMap.removeMarkers()
@@ -447,6 +482,138 @@ const handleResetRelated = () => {
   isCut.value = true
   handleCutChange()
   emits('init')
+}
+
+// 布局相关方法
+const getLayoutList = async () => {
+  try {
+    // 确保 map 和 service 都已初始化
+    if (!map.value || !map.value.getService) {
+      console.log('地图未初始化，无法获取布局')
+      return
+    }
+    
+    const service = map.value.getService()
+    if (!service) {
+      console.log('地图服务未初始化')
+      return
+    }
+    
+    const param = service.currentMapParam()
+    console.log('当前地图参数:', param)
+    console.log('地图ID:', param?.mapid, '版本:', param?.version)
+    
+    const layouts = param?.layouts ?? []
+    console.log('获取到的原始布局列表:', layouts)
+    console.log('布局数量:', layouts.length)
+    
+    // 把默认的模型空间也加上（保持与参考实现一致）
+    const allLayouts = ['模型空间', ...layouts]
+    layoutList.value = allLayouts.map((layout, index) => ({ 
+      layout, 
+      index // 添加索引便于调试
+    }))
+    console.log('最终布局列表:', layoutList.value)
+    console.log('总布局数量（包括模型空间）:', layoutList.value.length)
+    
+  } catch (error) {
+    console.error('获取布局列表失败:', error)
+    // 设置默认值
+    layoutList.value = [{ layout: '模型空间', index: 0 }]
+  }
+}
+
+const openLayoutDialog = async () => {
+  // 打开对话框前重新获取一次布局列表，确保数据最新
+  console.log('打开布局对话框，重新获取布局列表')
+  
+  // 显示加载提示
+  const loadingInstance = ElLoading.service({
+    text: '正在获取布局列表...',
+    background: 'rgba(0, 0, 0, 0.7)'
+  })
+  
+  try {
+    await getLayoutList()
+    showLayoutDialog.value = true
+  } finally {
+    loadingInstance.close()
+  }
+}
+
+const handleLayoutSelect = async (result) => {
+  if (result && result.cancel) return
+  
+  try {
+    if (result.isExportLayout) {
+      // 导出布局功能
+      const service = map.value.getService()
+      const param = service.currentMapParam()
+      
+      ElMessage({
+        type: 'success',
+        message: '正在导出中，请耐心等候',
+      })
+      
+      const exportRes = await service.cmdExportLayout({
+        mapid: param?.mapid ?? '',
+        version: param?.version,
+        layoutIndex: result.layoutIndex
+      })
+      
+      if (exportRes.error) {
+        showError(exportRes.error)
+        return
+      }
+      
+      if (exportRes.fileid) {
+        // 处理导出的文件
+        showError('导出成功，文件ID: ' + exportRes.fileid)
+      }
+      return
+    }
+    
+    const layoutIndex = result
+    if (layoutIndex < 0) return
+    
+    // 显示切换加载状态
+    const loadingInstance = ElLoading.service({
+      text: `正在切换到布局: ${layoutList.value[layoutIndex]?.layout}...`,
+      background: 'rgba(0, 0, 0, 0.7)'
+    })
+    
+    try {
+      // 获取当前地图参数
+      const service = map.value.getService()
+      const param = service.currentMapParam()
+      console.log('准备切换到布局索引:', layoutIndex, '布局名:', layoutList.value[layoutIndex]?.layout)
+      
+      // 关键：切换至新的布局 - 使用内存模式
+      await map.value.switchMap({
+        mapid: param?.mapid || app.curMapId,
+        version: param?.version,
+        mapopenway: vjmap.MapOpenWay.Memory,  // 必须使用内存模式
+        layoutIndex: layoutIndex  // 直接使用索引值，不需要减1
+      }, true)  // 注意：只传两个参数
+      
+      // 调整地图视图以适应新布局
+      map.value.fitMapBounds()
+      
+      console.log('布局切换成功:', layoutList.value[layoutIndex]?.layout)
+      
+      ElMessage({
+        type: 'success',
+        message: `已切换到布局: ${layoutList.value[layoutIndex]?.layout}`,
+        duration: 2000
+      })
+    } finally {
+      loadingInstance.close()
+    }
+    
+  } catch (error) {
+    console.error('布局切换失败:', error)
+    showError('布局切换失败!', error.message || error)
+  }
 }
 
 const handleMapClick = (newMap) => {
@@ -682,5 +849,30 @@ defineExpose({
   /* Place the resizer on the left side */
   z-index: 999;
   position: absolute;
+}
+
+.layout-switch-button {
+  position: absolute;
+  top: 116px;
+  left: 76px;
+  z-index: 991;
+  padding: 0;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  width: 40px;
+  height: 40px;
+  font-size: 10px;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  color: #333333;
+}
+
+.layout-switch-button .el-icon {
+  color: #333333;
 }
 </style>
