@@ -126,12 +126,10 @@ export function useCreateProject() {
       }
 
       //初始化角色权限
-      const { success, data } = (await fetchService.bodyPost(
+      const { success, data } = fetchService.bodyPost(
         '/sp/role/checkIsOwner.do',
         params
-      )) as any
-      if (success) {
-      }
+      ) as any
 
       triggerNotification({
         type: ToastNotificationType.Success,

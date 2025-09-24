@@ -21,7 +21,7 @@
       <h1 class="h4 font-semibold">项目列表</h1>
 
       <div
-        class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:space-x-2 grow md:justify-end"
+        class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:space-x-4 grow md:justify-end"
       >
         <FormTextInput
           v-model="search"
@@ -35,7 +35,7 @@
           @change="updateSearchImmediately"
           @update:model-value="updateDebouncedSearch"
         ></FormTextInput>
-<!--        <div class="flex items-center space-x-2">
+        <!--        <div class="flex items-center space-x-2">
           <FormSelectProjectRoles
             v-if="!showEmptyState"
             v-model="selectedRoles"
@@ -66,7 +66,7 @@
       />
     </template>
     <CommonEmptySearchState v-else-if="!showLoadingBar" @clear-search="clearSearch" />
-    <ProjectsAddDialog v-model:open="openNewProject" />
+    <ProjectsAddDialog v-model:open="openNewProject" @created="handleCreated" />
   </div>
 </template>
 <script setup lang="ts">
@@ -127,7 +127,8 @@ const {
   result: projectsPanelResult,
   fetchMore: fetchMoreProjects,
   onResult: onProjectsResult,
-  variables: projectsVariables
+  variables: projectsVariables,
+  refetch: refetchProjects // 添加这一行
 } = useQuery(projectsDashboardQuery, () => ({
   filter: {
     search: (debouncedSearch.value || '').trim() || null,
@@ -267,5 +268,9 @@ const clearSearch = () => {
   search.value = ''
   selectedRoles.value = []
   updateSearchImmediately()
+}
+
+const handleCreated = () => {
+  refetchProjects()
 }
 </script>
