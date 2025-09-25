@@ -144,7 +144,9 @@
                       :type="'drawing'"
                     >
                       <template #addModel>
-                        <ProjectPageDrawFilter />
+                        <ProjectPageDrawFilter
+                          @reload-file-list="handleReloadFileList"
+                        />
                       </template>
                     </ProjectPageModelsViewTitle>
                   </template>
@@ -466,17 +468,23 @@ const onDeleteFile = async (data) => {
   const res = await informDeleteAIWithFile(data)
 }
 
-const handleGetDwgList = async () => {
-  const url = `/bff/psql/drawings/details/${projectId.value}`
-  const params = {}
-  const res = await fetchService.get<TData>(url, params)
+const handleReloadFileList = (keys: string) => {
+  init(keys)
 }
 
-const init = async () => {
-  //这里融合一下dwg文件列表
-  const list = await dwgList({ projectId: projectId.value })
+const handleGetDwgList = async (keys: string) => {
+  const url = `/bff/psql/drawings/details/${projectId.value}`
+  const params = {
+    keys
+  }
+  return await fetchService.get(url, params)
+}
 
-  /*const list = await handleGetDwgList()*/
+const init = async (keys = 'ALL') => {
+  //这里融合一下dwg文件列表
+  /*const list = await dwgList({ projectId: projectId.value })*/
+
+  const list = await handleGetDwgList(keys)
 
   fetchService
     .get('/sp/modelMain/getAllStreamFiles.do', {

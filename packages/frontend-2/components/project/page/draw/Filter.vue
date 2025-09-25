@@ -6,6 +6,7 @@
     filterable
     clearable
     size="default"
+    @change="handleChange"
   ></ElCascader>
 </template>
 
@@ -16,11 +17,16 @@ const fetchService = new FetchService()
 
 const route = useRoute()
 
-const filter = ref({
+const emits = defineEmits(['reload-file-list'])
+
+const filter: any = ref({
   search: 'ALL',
   options: [],
   props: {
-    multiple: false
+    showPrefix: true,
+    checkStrictly: true,
+    emitPath: false,
+    checkOnClickNode: true
   }
 })
 
@@ -39,35 +45,42 @@ const handleGetDwgFilterList = async () => {
       }
     })
 
-    debugger
+    const options = [
+      {
+        value: 'ALL',
+        label: '全部'
+      },
+      {
+        value: 'FD',
+        label: 'FD图',
+        children: fdChildren
+      },
+      {
+        value: 'GA',
+        label: 'GA图',
+        params: data?.GA ?? []
+      },
+      {
+        value: 'OTHERS',
+        label: 'Others',
+        params: data?.others ?? []
+      }
+    ]
+
     filter.value = {
       ...unref(filter),
-      options: [
-        {
-          value: 'ALL',
-          label: '全部'
-        },
-        {
-          value: 'FD',
-          label: 'FD图',
-          children: fdChildren
-        },
-        {
-          value: 'GA',
-          label: 'GA图',
-          params: data.GA
-        },
-        {
-          value: 'OTHERS',
-          label: 'Others',
-          children: data.others
-        }
-      ]
+      options
     }
   }
 }
 
+const handleChange = (keys: string) => {
+  emits('reload-file-list', keys)
+}
+
 onMounted(() => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  handleChange(filter.value.search)
   handleGetDwgFilterList()
 })
 </script>

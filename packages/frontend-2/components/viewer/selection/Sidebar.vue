@@ -199,6 +199,7 @@ import { isMobileDevice } from '~~/lib/common/helpers/utils'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { FetchService } from '~/lib/server/fetch/service'
 import { useAppStore } from '~/lib/core/helpers/pinia'
+import { mountMap } from '@vjmap-vue3/core/src/components/MapView/Map'
 
 const emits = defineEmits(['tab-change'])
 const tourState = useTourStageState()
@@ -394,6 +395,10 @@ watch(
 onUnmounted(() => {
   familySelectionMode.value = false
   partTreeDataRef.value = []
+})
+
+onMounted(() => {
+  categoryTreeWidth.value = 220
 })
 </script>
 <style scoped>
