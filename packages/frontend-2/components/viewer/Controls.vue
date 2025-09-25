@@ -350,6 +350,9 @@
           <!-- Sun and lights -->
           <ViewerSunMenu v-tippy="'光照'" />
 
+          <!-- 价格标签 -->
+          <ViewerPriceTagMenu v-tippy="'标签'" />
+
           <!-- Explosion -->
           <ViewerExplodeMenu v-tippy="'爆炸'" />
 
@@ -405,6 +408,7 @@
 
           <!-- Settings -->
           <ViewerSettingsMenu v-tippy="'设置'" />
+
           <!-- 开启/关闭评论 -->
           <div
             class="w-10 h-10 flex items-center justify-center rounded-full mr-2 cursor-pointer bg-blue-500"
@@ -529,7 +533,7 @@ import {
   SunIcon,
   FunnelIcon
 } from '@heroicons/vue/24/outline'
-import { Search } from '@element-plus/icons-vue'
+import { Search, CloseBold } from '@element-plus/icons-vue'
 import { Nullable } from '@speckle/shared'
 import {
   useCameraUtilities,
