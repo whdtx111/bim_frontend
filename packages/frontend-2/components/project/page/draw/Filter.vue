@@ -6,22 +6,35 @@
     filterable
     clearable
     size="default"
-    @change="handleChange"
+    @change="handleFilterChange"
   ></ElCascader>
 </template>
 
 <script lang="ts" setup>
 import { FetchService } from '~/lib/server/fetch/service'
 
+interface SummaryData {
+  fdKeys: string[]
+  gaCount: number
+  statistics: {
+    fdGroupCount: number
+    fdTotalCount: number
+    othersCount: number
+  }
+}
+
+const emit = defineEmits<{
+  (e: 'change', value: string): void
+}>()
+
 const fetchService = new FetchService()
 
 const route = useRoute()
 
-const emits = defineEmits(['reload-file-list'])
 
 const filter: any = ref({
   search: 'ALL',
-  options: [],
+  options: [] as any[],
   props: {
     showPrefix: true,
     checkStrictly: true,
@@ -33,39 +46,46 @@ const filter: any = ref({
 const projectId = computed(() => route.params.id as string)
 
 const handleGetDwgFilterList = async () => {
-  const { success, data } = await fetchService.get(
-    `/bff/psql/drawings/classified/${projectId.value}`
+  const { success, data } = await fetchService.get<SummaryData>(
+    `/bff/psql/drawings/summary/${projectId.value}`
   )
-  if (success) {
-    const fdChildren = Object.keys(data.FD).map((key: string) => {
-      return {
-        label: key,
-        value: key,
-        params: data.FD[key]
-      }
-    })
-
-    const options = [
+  if (success && data) {
+    const options: any[] = [
       {
         value: 'ALL',
         label: '全部'
-      },
-      {
+      }
+    ]
+
+    // 添加FD选项和子分类
+    if (data.fdKeys && data.fdKeys.length > 0) {
+      const fdChildren = data.fdKeys.map((key: string) => ({
+        label: key,
+        value: key
+      }))
+      
+      options.push({
         value: 'FD',
         label: 'FD图',
         children: fdChildren
-      },
-      {
+      })
+    }
+
+    // 添加GA选项（如果有GA图纸）
+    if (data.gaCount > 0) {
+      options.push({
         value: 'GA',
-        label: 'GA图',
-        params: data?.GA ?? []
-      },
-      {
+        label: 'GA图'
+      })
+    }
+
+    // 添加Others选项（如果有其他图纸）
+    if (data.statistics.othersCount > 0) {
+      options.push({
         value: 'OTHERS',
-        label: 'Others',
-        params: data?.others ?? []
-      }
-    ]
+        label: 'Others'
+      })
+    }
 
     filter.value = {
       ...unref(filter),
@@ -74,13 +94,12 @@ const handleGetDwgFilterList = async () => {
   }
 }
 
-const handleChange = (keys: string) => {
-  emits('reload-file-list', keys)
+const handleFilterChange = (value: any) => {
+  const keys = Array.isArray(value) ? value[value.length - 1] : value
+  emit('change', keys)
 }
 
 onMounted(() => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  handleChange(filter.value.search)
   handleGetDwgFilterList()
 })
 </script>

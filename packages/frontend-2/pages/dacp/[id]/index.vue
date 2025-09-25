@@ -144,9 +144,7 @@
                       :type="'drawing'"
                     >
                       <template #addModel>
-                        <ProjectPageDrawFilter
-                          @reload-file-list="handleReloadFileList"
-                        />
+                        <ProjectPageDrawFilter @change="handleFilterChange" />
                       </template>
                     </ProjectPageModelsViewTitle>
                   </template>
@@ -306,6 +304,7 @@ const boxParams = ref({
 const drawing = ref<any>()
 const files = ref<any>()
 const allFiles = ref<any>()
+const currentFilterKeys = ref('')
 
 const gridOrList = ref(GridListToggleValue.Grid)
 
@@ -468,24 +467,45 @@ const onDeleteFile = async (data) => {
   const res = await informDeleteAIWithFile(data)
 }
 
-const handleReloadFileList = (keys: string) => {
-  init(keys)
-}
 
-const handleGetDwgList = async (keys: string) => {
-  const url = `/bff/psql/drawings/details/${projectId.value}`
-  const params = {
-    keys
+const fetchDrawings = async (keys?: string) => {
+  try {
+    showLoadingBar.value = true
+    
+    const params: any = {}
+    if (keys && keys !== 'ALL') {
+      params.keys = keys
+    }
+    
+    const res = await fetchService.get(
+      `/bff/psql/drawings/details/${projectId.value}`,
+      params
+    )
+    
+    if (res.success || res.code === 200) {
+      const drawingData = res.data || []
+      replaceMinioUrls(drawingData)
+      
+      drawing.value = drawingData.map((item: any) => ({
+        name: item.name || item.fileName,
+        id: item.id,
+        type: 'drawing',
+        modifyTime: item.modifyTime || item.updateTime,
+        mapId: item.mapId,
+        objectId: item.objectId || [],
+        url: item.url || item.downloadUrl
+      }))
+    }
+  } catch (error) {
+    console.error('获取图纸失败:', error)
+    drawing.value = []
+  } finally {
+    showLoadingBar.value = false
   }
-  return await fetchService.get(url, params)
 }
 
-const init = async (keys = 'ALL') => {
-  //这里融合一下dwg文件列表
-  /*const list = await dwgList({ projectId: projectId.value })*/
-
-  const list = await handleGetDwgList(keys)
-
+const init = async () => {
+  // 获取其他文件数据
   fetchService
     .get('/sp/modelMain/getAllStreamFiles.do', {
       streamId: projectId.value || ''
@@ -493,22 +513,8 @@ const init = async (keys = 'ALL') => {
     .then((res: any) => {
       if (res.code === 200) {
         replaceMinioUrls(res.data)
-        replaceMinioUrls(list.data)
         allFiles.value = res.data
-        drawing.value = res.data.filter((item: any) => item.type === 'drawing')
-        for (const oneDwg of list.data) {
-          drawing.value.push({
-            name: oneDwg.name,
-            id: oneDwg.id,
-            type: 'drawing',
-            modifyTime: oneDwg.modifyTime,
-            mapId: oneDwg.mapId,
-            objectId: oneDwg.objectId,
-            url: oneDwg.url
-          })
-        }
         files.value = res.data.filter((item: any) => item.type === 'file')
-        console.log('drawing:', drawing.value, 'files:', files.value)
       } else {
         ElMessage({
           type: 'error',
@@ -516,10 +522,18 @@ const init = async (keys = 'ALL') => {
         })
       }
     })
+  
+  // 初始加载图纸（不传keys参数）
+  await fetchDrawings()
 }
 
 const handleListCollapse = (type = '', collapse = false) => {
   console.log('type:', type, 'collapse:', collapse)
+}
+
+const handleFilterChange = async (keys: string) => {
+  currentFilterKeys.value = keys
+  await fetchDrawings(keys)
 }
 
 const canContribute = computed(() =>
