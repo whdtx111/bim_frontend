@@ -398,7 +398,9 @@ onUnmounted(() => {
 })
 
 onMounted(() => {
-  categoryTreeWidth.value = 220
+  setTimeout(() => {
+    categoryTreeWidth.value = 220
+  }, 100)
 })
 </script>
 <style scoped>
