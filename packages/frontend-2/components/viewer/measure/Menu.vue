@@ -1,21 +1,8 @@
 <template>
   <Popover as="div" class="relative z-30">
     <PopoverButton v-slot="{ open }" as="template">
-      <ViewerControlsButtonToggle flat secondary :active="open">
-        <img
-          v-show="!open"
-          src="~~/assets/images/model/measure1.svg"
-          class="h-4"
-          alt="Projection"
-          @click="setMeasure(true)"
-        />
-        <img
-          v-show="open"
-          src="~~/assets/images/model/measure2.svg"
-          class="h-4"
-          alt="Projection"
-          @click="setMeasure(false)"
-        />
+      <ViewerControlsButtonToggle flat :active="open">
+        <i class="iconfont icon-bar-celiang" />
       </ViewerControlsButtonToggle>
     </PopoverButton>
     <Transition

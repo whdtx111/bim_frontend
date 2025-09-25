@@ -1,6 +1,6 @@
 <template>
   <button
-    :class="`transition rounded-lg w-10 h-10 flex items-center justify-center ${shadowClasses} ${colorClasses} active:scale-[0.9] outline-none`"
+    :class="`bar-btn transition w-10 h-10 flex items-center justify-center ${shadowClasses} ${colorClasses} active:scale-[0.9] outline-none`"
   >
     <slot></slot>
   </button>
@@ -12,16 +12,51 @@ const props = defineProps<{
   secondary?: boolean
 }>()
 
-const shadowClasses = computed(() => (props.flat ? '' : 'shadow-md'))
+const shadowClasses = computed(() => (props.flat ? '' : ''))
 
 const colorClasses = computed(() => {
   const parts = []
   if (props.active) {
-    if (props.secondary) parts.push('bg-foundation text-primary')
-    else parts.push('bg-primary text-foreground-on-primary')
-  } else {
-    parts.push('bg-foundation text-foreground')
+    parts.push('bg-primary')
+    if (props.flat) {
+      parts.push('bg-flat')
+    }
+  }
+  if (props.secondary) {
+    parts.push('bg-primary-secondary')
   }
   return parts.join(' ')
 })
 </script>
+<style lang="scss" scoped>
+.bar-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  :deep .iconfont {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+  }
+  &.bg-primary {
+    background-color: #4080ff;
+    :deep .iconfont {
+      color: #f9fafb;
+    }
+  }
+  &.bg-primary-secondary {
+    background-color: #f1f7ff;
+    :deep .iconfont {
+      color: #4080ff;
+    }
+  }
+  &.bg-flat {
+    background-color: transparent !important;
+    :deep .iconfont {
+      color: #4080ff;
+    }
+  }
+}
+</style>

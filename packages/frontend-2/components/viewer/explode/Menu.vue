@@ -1,9 +1,9 @@
 <template>
   <Popover as="div" class="relative z-30">
     <PopoverButton v-slot="{ open }" as="template">
-      <ViewerControlsButtonToggle flat secondary :active="open" @click="beClicked()">
+      <ViewerControlsButtonToggle flat :active="open" @click="beClicked()">
         <!-- <ChevronUpDownIcon class="w-5 h-5 rotate-45" /> -->
-        <span :class="`${explodeFactor > 0.01 ? '' : 'grayscale'}`">💥</span>
+        <i class="iconfont icon-bar-baozha" />
       </ViewerControlsButtonToggle>
     </PopoverButton>
     <Transition

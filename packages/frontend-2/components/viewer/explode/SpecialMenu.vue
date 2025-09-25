@@ -3,22 +3,10 @@
     <PopoverButton as="template">
       <ViewerControlsButtonToggle
         flat
-        secondary
         :active="isDisassemble"
         @click="isDisassemble = !isDisassemble"
       >
-        <img
-          v-show="!isDisassemble"
-          src="~~/assets/images/model/disassemble1.svg"
-          class="h-4"
-          alt="Projection"
-        />
-        <img
-          v-show="isDisassemble"
-          src="~~/assets/images/model/disassemble2.svg"
-          class="h-4"
-          alt="Projection"
-        />
+        <i class="iconfont icon-bar-zhouxiangchaijie" />
       </ViewerControlsButtonToggle>
     </PopoverButton>
     <Transition

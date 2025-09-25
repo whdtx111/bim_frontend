@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 4468658 */
-  src: url('iconfont.woff2?t=1756866807164') format('woff2'),
-       url('iconfont.woff?t=1756866807164') format('woff'),
-       url('iconfont.ttf?t=1756866807164') format('truetype');
+  src: url('iconfont.woff2?t=1758762073858') format('woff2'),
+       url('iconfont.woff?t=1758762073858') format('woff'),
+       url('iconfont.ttf?t=1758762073858') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,114 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-buju:before {
+  content: "\e707";
+}
+
+.icon-bar-moxing:before {
+  content: "\e704";
+}
+
+.icon-bar-moxingkuaizhao:before {
+  content: "\e705";
+}
+
+.icon-bar-jiegoushu:before {
+  content: "\e706";
+}
+
+.icon-bar-zhengjiaoshijiao:before {
+  content: "\e6f1";
+}
+
+.icon-bar-zhuangxiang:before {
+  content: "\e6f2";
+}
+
+.icon-bar-yunduanfuma:before {
+  content: "\e6f3";
+}
+
+.icon-bar-daorubiaoge:before {
+  content: "\e6f4";
+}
+
+.icon-bar-shexiangjishijiao:before {
+  content: "\e6f5";
+}
+
+.icon-bar-tianjiapizhu:before {
+  content: "\e6f6";
+}
+
+.icon-bar-zhouxiangchaijie:before {
+  content: "\e6f7";
+}
+
+.icon-bar-celiang:before {
+  content: "\e6f8";
+}
+
+.icon-bar-shaixuanqi:before {
+  content: "\e6f9";
+}
+
+.icon-bar-pouqie:before {
+  content: "\e6fa";
+}
+
+.icon-bar-baozha:before {
+  content: "\e6fb";
+}
+
+.icon-bar-shuxingbiao:before {
+  content: "\e6fd";
+}
+
+.icon-bar-pengzhuangjiance:before {
+  content: "\e6fe";
+}
+
+.icon-bar-pizhuliebiao:before {
+  content: "\e6ff";
+}
+
+.icon-bar-shezhi:before {
+  content: "\e700";
+}
+
+.icon-bar-guangzhao:before {
+  content: "\e701";
+}
+
+.icon-bar-tuzhi:before {
+  content: "\e702";
+}
+
+.icon-bar-xuanzeji:before {
+  content: "\e703";
+}
+
+.icon-bar-yidong:before {
+  content: "\e6ec";
+}
+
+.icon-bar-goujianjianyan:before {
+  content: "\e6ef";
+}
+
+.icon-bar-suofang:before {
+  content: "\e6f0";
+}
+
+.icon-a-Frame6:before {
+  content: "\e62a";
+}
+
+.icon-lishi:before {
+  content: "\e6eb";
 }
 
 .icon-guandao:before {

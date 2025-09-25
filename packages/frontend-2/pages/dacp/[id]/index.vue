@@ -142,7 +142,11 @@
                       :title="'图纸文件'"
                       :icon="'icon-tuzhiziliao'"
                       :type="'drawing'"
-                    />
+                    >
+                      <template #addModel>
+                        <ProjectPageDrawFilter />
+                      </template>
+                    </ProjectPageModelsViewTitle>
                   </template>
                 </ProjectPageDrawCardView>
               </template>
@@ -456,17 +460,24 @@ const closeBox = () => {
   }
 }
 
-const informAiDeleteFile = () => {
-  
-}
+const informAiDeleteFile = () => {}
 
 const onDeleteFile = async (data) => {
-  const res = await informDeleteAIWithFile(data);
+  const res = await informDeleteAIWithFile(data)
+}
+
+const handleGetDwgList = async () => {
+  const url = `/bff/psql/drawings/details/${projectId.value}`
+  const params = {}
+  const res = await fetchService.get<TData>(url, params)
 }
 
 const init = async () => {
   //这里融合一下dwg文件列表
   const list = await dwgList({ projectId: projectId.value })
+
+  /*const list = await handleGetDwgList()*/
+
   fetchService
     .get('/sp/modelMain/getAllStreamFiles.do', {
       streamId: projectId.value || ''

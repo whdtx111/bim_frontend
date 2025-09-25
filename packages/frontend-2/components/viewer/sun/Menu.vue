@@ -1,8 +1,8 @@
 <template>
   <Popover as="div" class="relative z-30">
     <PopoverButton v-slot="{ open }" as="template">
-      <ViewerControlsButtonToggle flat secondary :active="open" @click="beClicked()">
-        <SunIcon class="w-5 h-5" />
+      <ViewerControlsButtonToggle flat :active="open" @click="beClicked()">
+        <i class="iconfont icon-bar-guangzhao" />
       </ViewerControlsButtonToggle>
     </PopoverButton>
     <Transition

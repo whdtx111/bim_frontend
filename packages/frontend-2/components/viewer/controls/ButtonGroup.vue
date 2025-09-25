@@ -1,6 +1,6 @@
 <template>
   <button
-    :class="`bg-foundation text-foreground shadow-md rounded-lg flex justify-center space-y-1 py-1`"
+    :class="`h-full bg-foundation text-foreground shadow-md rounded-lg flex justify-center items-center`"
   >
     <slot></slot>
   </button>

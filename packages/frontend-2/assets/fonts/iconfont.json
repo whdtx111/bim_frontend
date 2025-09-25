@@ -6,6 +6,195 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "45643540",
+      "name": "布局",
+      "font_class": "buju",
+      "unicode": "e707",
+      "unicode_decimal": 59143
+    },
+    {
+      "icon_id": "45639440",
+      "name": "bar-模型",
+      "font_class": "bar-moxing",
+      "unicode": "e704",
+      "unicode_decimal": 59140
+    },
+    {
+      "icon_id": "45639443",
+      "name": "bar-模型快照",
+      "font_class": "bar-moxingkuaizhao",
+      "unicode": "e705",
+      "unicode_decimal": 59141
+    },
+    {
+      "icon_id": "45639442",
+      "name": "bar-结构树",
+      "font_class": "bar-jiegoushu",
+      "unicode": "e706",
+      "unicode_decimal": 59142
+    },
+    {
+      "icon_id": "45639461",
+      "name": "bar-正交视角",
+      "font_class": "bar-zhengjiaoshijiao",
+      "unicode": "e6f1",
+      "unicode_decimal": 59121
+    },
+    {
+      "icon_id": "45639462",
+      "name": "bar-装箱",
+      "font_class": "bar-zhuangxiang",
+      "unicode": "e6f2",
+      "unicode_decimal": 59122
+    },
+    {
+      "icon_id": "45639460",
+      "name": "bar-云端赋码",
+      "font_class": "bar-yunduanfuma",
+      "unicode": "e6f3",
+      "unicode_decimal": 59123
+    },
+    {
+      "icon_id": "45639459",
+      "name": "bar-导入表格",
+      "font_class": "bar-daorubiaoge",
+      "unicode": "e6f4",
+      "unicode_decimal": 59124
+    },
+    {
+      "icon_id": "45639458",
+      "name": "bar-摄像机视角",
+      "font_class": "bar-shexiangjishijiao",
+      "unicode": "e6f5",
+      "unicode_decimal": 59125
+    },
+    {
+      "icon_id": "45639456",
+      "name": "bar-添加批注",
+      "font_class": "bar-tianjiapizhu",
+      "unicode": "e6f6",
+      "unicode_decimal": 59126
+    },
+    {
+      "icon_id": "45639457",
+      "name": "bar-轴向拆解",
+      "font_class": "bar-zhouxiangchaijie",
+      "unicode": "e6f7",
+      "unicode_decimal": 59127
+    },
+    {
+      "icon_id": "45639455",
+      "name": "bar-测量",
+      "font_class": "bar-celiang",
+      "unicode": "e6f8",
+      "unicode_decimal": 59128
+    },
+    {
+      "icon_id": "45639454",
+      "name": "bar-筛选器",
+      "font_class": "bar-shaixuanqi",
+      "unicode": "e6f9",
+      "unicode_decimal": 59129
+    },
+    {
+      "icon_id": "45639444",
+      "name": "bar-剖切",
+      "font_class": "bar-pouqie",
+      "unicode": "e6fa",
+      "unicode_decimal": 59130
+    },
+    {
+      "icon_id": "45639453",
+      "name": "bar-爆炸",
+      "font_class": "bar-baozha",
+      "unicode": "e6fb",
+      "unicode_decimal": 59131
+    },
+    {
+      "icon_id": "45639450",
+      "name": "bar-属性表",
+      "font_class": "bar-shuxingbiao",
+      "unicode": "e6fd",
+      "unicode_decimal": 59133
+    },
+    {
+      "icon_id": "45639452",
+      "name": "bar-碰撞检测",
+      "font_class": "bar-pengzhuangjiance",
+      "unicode": "e6fe",
+      "unicode_decimal": 59134
+    },
+    {
+      "icon_id": "45639451",
+      "name": "bar-批注列表",
+      "font_class": "bar-pizhuliebiao",
+      "unicode": "e6ff",
+      "unicode_decimal": 59135
+    },
+    {
+      "icon_id": "45639449",
+      "name": "bar-设置",
+      "font_class": "bar-shezhi",
+      "unicode": "e700",
+      "unicode_decimal": 59136
+    },
+    {
+      "icon_id": "45639441",
+      "name": "bar-光照",
+      "font_class": "bar-guangzhao",
+      "unicode": "e701",
+      "unicode_decimal": 59137
+    },
+    {
+      "icon_id": "45639446",
+      "name": "bar-图纸",
+      "font_class": "bar-tuzhi",
+      "unicode": "e702",
+      "unicode_decimal": 59138
+    },
+    {
+      "icon_id": "45639448",
+      "name": "bar-选择集",
+      "font_class": "bar-xuanzeji",
+      "unicode": "e703",
+      "unicode_decimal": 59139
+    },
+    {
+      "icon_id": "45639465",
+      "name": "bar-移动",
+      "font_class": "bar-yidong",
+      "unicode": "e6ec",
+      "unicode_decimal": 59116
+    },
+    {
+      "icon_id": "45639464",
+      "name": "bar-构件检验",
+      "font_class": "bar-goujianjianyan",
+      "unicode": "e6ef",
+      "unicode_decimal": 59119
+    },
+    {
+      "icon_id": "45639463",
+      "name": "bar-缩放",
+      "font_class": "bar-suofang",
+      "unicode": "e6f0",
+      "unicode_decimal": 59120
+    },
+    {
+      "icon_id": "45613177",
+      "name": "quote",
+      "font_class": "a-Frame6",
+      "unicode": "e62a",
+      "unicode_decimal": 58922
+    },
+    {
+      "icon_id": "45440353",
+      "name": "历史",
+      "font_class": "lishi",
+      "unicode": "e6eb",
+      "unicode_decimal": 59115
+    },
+    {
       "icon_id": "45431123",
       "name": "管道",
       "font_class": "guandao",

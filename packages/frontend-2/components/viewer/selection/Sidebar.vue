@@ -16,11 +16,11 @@
       :style="{
         width: '100%'
       }"
-      :class="` simple-scrollbar top-[3.5rem] right-0 pb-2 rounded-md overflow-y-auto shadow transition bg-slate-200 translate-x-0 opacity-100 flex flex-col`"
+      :class="` simple-scrollbar top-[3.5rem] right-0 rounded-md overflow-y-auto shadow transition bg-slate-200 translate-x-0 opacity-100 flex flex-col`"
     >
       <ElTabs
         v-model="activeName"
-        class="ml-2 flex-1 simple-scrollbar h-full flex flex-col bg-slate-200"
+        class="ml-[1px] flex-1 simple-scrollbar h-full flex flex-col bg-slate-200"
         :style="{ height: `calc(100% - ${attributeHeight}px)` }"
         type="border-card"
         stretch="true"

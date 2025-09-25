@@ -77,6 +77,7 @@ const handleFilesChange = async (file: any) => {
     }).then((res: any) => {
       if (res.code === 200) {
         aiRelateDoc(res.data)
+        ElMessage.closeAll()
         ElMessage({
           type: 'success',
           message: '文件上传成功'
@@ -128,6 +129,7 @@ const handleFilesChange = async (file: any) => {
     }).then((res: any) => {
       if (res.status === 200) {
         aiRelateDoc(res.data)
+        ElMessage.closeAll()
         ElMessage({
           type: 'success',
           message: '文件上传成功'
