@@ -144,7 +144,10 @@
                       :type="'drawing'"
                     >
                       <template #addModel>
-                        <ProjectPageDrawFilter @change="handleFilterChange" />
+                        <ProjectPageDrawFilter 
+                          v-model:value="currentFilterKeys" 
+                          @change="handleFilterChange" 
+                        />
                       </template>
                     </ProjectPageModelsViewTitle>
                   </template>
@@ -304,7 +307,7 @@ const boxParams = ref({
 const drawing = ref<any>()
 const files = ref<any>()
 const allFiles = ref<any>()
-const currentFilterKeys = ref('')
+const currentFilterKeys = ref<string | string[]>('ALL')
 
 const gridOrList = ref(GridListToggleValue.Grid)
 
@@ -477,11 +480,12 @@ const fetchDrawings = async (keys?: string) => {
       params.keys = keys
     }
     
+    console.log('fetchDrawings 调用，keys:', keys, 'params:', params)
+    
     const res = await fetchService.get(
       `/bff/psql/drawings/details/${projectId.value}`,
       params
     )
-    
     if (res.success || res.code === 200) {
       const drawingData = res.data || []
       replaceMinioUrls(drawingData)
@@ -532,7 +536,11 @@ const handleListCollapse = (type = '', collapse = false) => {
 }
 
 const handleFilterChange = async (keys: string) => {
-  currentFilterKeys.value = keys
+  // keys 是要传递给 fetchDrawings 的值（单个值）
+  // currentFilterKeys 通过 v-model 自动更新为完整路径
+  console.log('=== 过滤器变化 ===')
+  console.log('handleFilterChange 接收的 keys:', keys)
+  console.log('当前 currentFilterKeys.value:', currentFilterKeys.value)
   await fetchDrawings(keys)
 }
 
@@ -573,6 +581,17 @@ onMounted(() => {
   init()
   ;($eventBus as any).on('dacp-update', () => {
     init()
+  })
+  ;($eventBus as any).on('dacp-drawing-refresh', async () => {
+    // 只刷新图纸列表，保持当前过滤器设置
+    const filterKey = Array.isArray(currentFilterKeys.value) 
+      ? currentFilterKeys.value[currentFilterKeys.value.length - 1] 
+      : currentFilterKeys.value
+    console.log('=== 刷新图纸列表 ===')
+    console.log('当前过滤器 currentFilterKeys.value:', currentFilterKeys.value)
+    console.log('是否为数组:', Array.isArray(currentFilterKeys.value))
+    console.log('提取的过滤键 filterKey:', filterKey)
+    await fetchDrawings(filterKey)
   })
   ;($eventBus as any).on('dacp-delete', (data) => {
     onDeleteFile(data)

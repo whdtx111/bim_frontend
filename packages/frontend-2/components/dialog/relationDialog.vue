@@ -42,7 +42,7 @@ import {
   latestModelsQuery
 } from '~~/lib/projects/graphql/queries'
 import { FetchService } from '~~/lib/server/fetch/service'
-import { oneDwgByMap } from '~~/lib/auth/services/model'
+// import { oneDwgByMap } from '~~/lib/auth/services/model' // 移除不再使用的导入
 
 const emit = defineEmits<{
   (e: 'update:open', v: boolean): void
@@ -51,15 +51,18 @@ const emit = defineEmits<{
 
 const props = defineProps<{
   open: boolean
+  dwgId?: string
+  objectId?: string[]
 }>()
 
 const { project, resourceItems } = useInjectedViewerLoadedResources()
 const route = useRoute()
 const router = useRouter()
+const { $eventBus } = useNuxtApp()
 const { result: baseResult, variables: latestModelsVariables } = useQuery(
   latestModelsQuery,
   () => {
-    return { projectId: route.params.id + '' }
+    return { projectId: String(route.params.id) }
   }
 )
 const fetchService = new FetchService()
@@ -87,28 +90,35 @@ const items = computed(() => {
 const fileId = computed(() => route.params.fileId)
 const linkUrl = computed(() =>
   route.params.mapId
-    ? `/dacp/${route.params.id}/models/${modelId.value}/dwg/${route.params.mapId}`
-    : `/dacp/${route.params.id}/models/${modelId.value}/files/${fileId.value}`
+    ? `/dacp/${String(route.params.id)}/models/${modelId.value}/dwg/${String(route.params.mapId)}`
+    : `/dacp/${String(route.params.id)}/models/${modelId.value}/files/${String(fileId.value)}`
 )
 
 const handleFileRelation = async (ev: Event, model: any) => {
   const { id } = model
   let url, objId
-  if (isPenultimateDwg(route.path)) {
+  const isDwg = isPenultimateDwg(route.path)
+  if (isDwg) {
     url = '/sp/dwg/linkObjects.do'
-    //太傻逼了 那就再请求一次
-    const res = await oneDwgByMap({
-      mapId: route.params.mapId,
-      projectId: route.params.id
-    })
-    objId = res.data.id
+    // 使用传入的 dwgId，避免重复请求
+    objId = props.dwgId || route.params.mapId
   } else {
     url = '/sp/modelMain/linkObjects.do'
     objId = fileId.value
   }
   modelId.value = id
-  fetchService.bodyPost(url, { id: objId, objectId: [id] }).then((res: any) => {
+  
+  try {
+    const res: any = await fetchService.bodyPost(url, { id: objId, objectId: [id] })
+    
     if (res.code === 200) {
+      // 如果是 DWG 关联，清除 Redis 缓存并刷新列表
+      if (isDwg) {
+        const streamId = route.params.id
+        await fetchService.delete(`/bff/psql/drawings/cache/${streamId}`)
+        // 触发图纸列表刷新，保持当前过滤器设置
+        ;($eventBus as any).emit('dacp-drawing-refresh')
+      }
       router.push(linkUrl.value)
       open.value = false
       emit('bind', true)
@@ -118,7 +128,12 @@ const handleFileRelation = async (ev: Event, model: any) => {
         message: res.msg || '服务错误，请联系网站管理员'
       })
     }
-  })
+  } catch (error) {
+    ElMessage({
+      type: 'error',
+      message: '服务错误，请联系网站管理员'
+    })
+  }
 }
 
 const isPenultimateDwg = (url: string) => {

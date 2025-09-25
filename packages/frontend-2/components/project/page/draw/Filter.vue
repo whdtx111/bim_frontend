@@ -23,8 +23,13 @@ interface SummaryData {
   }
 }
 
+const props = defineProps<{
+  value?: string
+}>()
+
 const emit = defineEmits<{
   (e: 'change', value: string): void
+  (e: 'update:value', value: string): void
 }>()
 
 const fetchService = new FetchService()
@@ -33,7 +38,7 @@ const route = useRoute()
 
 
 const filter: any = ref({
-  search: 'ALL',
+  search: props.value || 'ALL',
   options: [] as any[],
   props: {
     showPrefix: true,
@@ -97,7 +102,16 @@ const handleGetDwgFilterList = async () => {
 const handleFilterChange = (value: any) => {
   const keys = Array.isArray(value) ? value[value.length - 1] : value
   emit('change', keys)
+  // 保存完整的选择路径用于状态恢复
+  emit('update:value', value)
 }
+
+// 监听 props.value 的变化
+watch(() => props.value, (newValue) => {
+  if (newValue !== undefined) {
+    filter.value.search = newValue
+  }
+}, { immediate: true })
 
 onMounted(() => {
   handleGetDwgFilterList()

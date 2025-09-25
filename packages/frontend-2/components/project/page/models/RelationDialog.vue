@@ -288,35 +288,40 @@ const handleCheckFileChange = (val: boolean) => {
   }
 }
 
-const fetchPromise = (obj: {
+const fetchPromise = async (obj: {
   id: string
   objectId: string[]
   mapId?: string
 }): Promise<Object> => {
-  return new Promise((resolve, reject) => {
-    const linkUrl = obj.mapId
-      ? '/sp/dwg/linkObjects.do'
-      : '/sp/modelMain/linkObjects.do'
+  const linkUrl = obj.mapId
+    ? '/sp/dwg/linkObjects.do'
+    : '/sp/modelMain/linkObjects.do'
 
-    fetchService
-      .bodyPost(linkUrl, {
-        id: obj.id,
-        objectId: obj.objectId
+  try {
+    const res: any = await fetchService.bodyPost(linkUrl, {
+      id: obj.id,
+      objectId: obj.objectId
+    })
+    
+    if (res.code === 200) {
+      // 如果是 DWG 关联，清除 Redis 缓存并刷新列表
+      if (obj.mapId) {
+        const streamId = projectId.value
+        await fetchService.delete(`/bff/psql/drawings/cache/${streamId}`)
+        // 触发图纸列表刷新，保持当前过滤器设置
+        ;($eventBus as any).emit('dacp-drawing-refresh')
+      }
+      return res.data
+    } else {
+      ElMessage({
+        type: 'error',
+        message: res.msg || '服务错误，请联系网站管理员'
       })
-      .then((res: any) => {
-        if (res.code === 200) {
-          resolve(res.data)
-        } else {
-          ElMessage({
-            type: 'error',
-            message: res.msg || '服务错误，请联系网站管理员'
-          })
-        }
-      })
-      .catch((err: any) => {
-        reject(err)
-      })
-  })
+      throw new Error(res.msg || '服务错误')
+    }
+  } catch (err: any) {
+    throw err
+  }
 }
 
 const handleRelation = () => {
@@ -353,7 +358,7 @@ const handleRelation = () => {
   )
 }
 
-const handleRemoveBinding = (item: any, modelIndex: number, index: number) => {
+const handleRemoveBinding = async (item: any, modelIndex: number, index: number) => {
   console.log('item:', item, 'model:', models.value[modelIndex])
   const model = models.value[modelIndex] || {}
   const fileId = item.fileId
@@ -367,9 +372,18 @@ const handleRemoveBinding = (item: any, modelIndex: number, index: number) => {
     return item !== model.id
   })
   const linkUrl = item.mapId ? '/sp/dwg/linkObjects.do' : '/sp/modelMain/linkObjects.do'
-  fetchService.bodyPost(linkUrl, { id: fileId, objectId }).then(async (res: any) => {
+  
+  try {
+    const res: any = await fetchService.bodyPost(linkUrl, { id: fileId, objectId })
     console.log('link res:', res)
     if (res.code === 200) {
+      // 如果是 DWG 关联，清除 Redis 缓存并刷新列表
+      if (item.mapId) {
+        const streamId = projectId.value
+        await fetchService.delete(`/bff/psql/drawings/cache/${streamId}`)
+        // 触发图纸列表刷新，保持当前过滤器设置
+        ;($eventBus as any).emit('dacp-drawing-refresh')
+      }
       await init()
       ;($eventBus as any).emit('dacp-update')
     } else {
@@ -378,7 +392,12 @@ const handleRemoveBinding = (item: any, modelIndex: number, index: number) => {
         message: res.msg || '服务器异常，请联系网站管理员'
       })
     }
-  })
+  } catch (error) {
+    ElMessage({
+      type: 'error',
+      message: '服务器异常，请联系网站管理员'
+    })
+  }
 }
 
 const closeDialog = () => {

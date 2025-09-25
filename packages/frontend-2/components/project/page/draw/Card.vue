@@ -122,6 +122,7 @@
     :id="drawing.id"
     v-model:open="isRelationDialogOpen"
     :is-dwg="drawing.mapId != null"
+    :object-id="drawing.objectId || []"
     :models="getModels"
   />
 </template>

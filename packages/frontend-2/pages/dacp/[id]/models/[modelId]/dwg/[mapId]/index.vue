@@ -103,7 +103,11 @@
           </div>
         </div>
         <ViewerLoadingBar class="z-20" />
-        <DialogRelationDialog v-model:open="isOpen" @bind="handleBind" />
+        <DialogRelationDialog 
+          v-model:open="isOpen" 
+          :dwg-id="mapId"
+          @bind="handleBind" 
+        />
       </ClientOnly>
     </div>
   </ViewerPostSetupWrapper>
