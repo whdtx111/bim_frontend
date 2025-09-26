@@ -1,12 +1,7 @@
 <template>
   <Popover as="div" class="relative z-30">
     <PopoverButton v-slot="{}" as="template">
-      <ViewerControlsButtonToggle
-        flat
-        secondary
-        :active="isPriceTagActive"
-        @click="toggleActive"
-      >
+      <ViewerControlsButtonToggle flat :active="isPriceTagActive" @click="toggleActive">
         <img
           v-show="!isPriceTagActive"
           src="~~/assets/images/tag.svg"

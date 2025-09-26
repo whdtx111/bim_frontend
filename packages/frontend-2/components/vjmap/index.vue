@@ -859,26 +859,31 @@ defineExpose({
 
 .layout-switch-button {
   position: absolute;
-  top: 116px;
+  top: 115.2px;
   left: 76px;
   z-index: 991;
   padding: 0;
-  border-radius: 12px;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   font-size: 10px;
   gap: 2px;
   background: rgba(255, 255, 255, 0.9);
   border: none;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  color: #333333;
+  color: #333333 !important;
 }
 
-.layout-switch-button .el-icon {
+.layout-switch-button .iconfont {
   color: #333333;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
 }
 </style>
