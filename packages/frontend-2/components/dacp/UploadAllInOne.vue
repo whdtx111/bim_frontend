@@ -45,12 +45,13 @@ const mp = useMixpanel()
 const route = useRoute()
 const projectId = computed(() => route.params.id as string)
 
-const aiRelateDoc = async (url: Array<string>) => {
+const aiRelateDoc = async (url: Array<string>, fileName) => {
   try {
     // const res1 = await mapProjectDocByProjectId(projectId.value)
     const data = {
       project_name: projectId.value,
-      file_path: url[0]
+      file_path: url[0],
+      file_name: fileName
     }
     const res2 = await informAIWithFile(data)
   } catch (error) {}
@@ -76,8 +77,8 @@ const handleFilesChange = async (file: any) => {
       body: formData
     }).then((res: any) => {
       if (res.code === 200) {
-        aiRelateDoc(res.data)
         ElMessage.closeAll()
+        aiRelateDoc(res.data, file.name)
         ElMessage({
           type: 'success',
           message: '文件上传成功'
@@ -128,7 +129,7 @@ const handleFilesChange = async (file: any) => {
       body: formD
     }).then((res: any) => {
       if (res.status === 200) {
-        aiRelateDoc(res.data)
+        aiRelateDoc(res.data, file.name)
         ElMessage.closeAll()
         ElMessage({
           type: 'success',
@@ -219,7 +220,7 @@ const handleFilesChange = async (file: any) => {
           type: ToastNotificationType.Success,
           title: '文件上传成功'
         })
-        aiRelateDoc(res.data)
+        aiRelateDoc(res.data, file.name)
       } else {
         triggerNotification({
           type: ToastNotificationType.Danger,

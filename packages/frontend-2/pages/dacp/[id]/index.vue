@@ -144,9 +144,9 @@
                       :type="'drawing'"
                     >
                       <template #addModel>
-                        <ProjectPageDrawFilter 
-                          v-model:value="currentFilterKeys" 
-                          @change="handleFilterChange" 
+                        <ProjectPageDrawFilter
+                          v-model:value="currentFilterKeys"
+                          @change="handleFilterChange"
                         />
                       </template>
                     </ProjectPageModelsViewTitle>
@@ -251,6 +251,7 @@ import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { useUserStore } from '~/store/user'
 import { useTeamDialogInternals } from '~/lib/projects/composables/team'
 import { AIMatchDoc, informDeleteAIWithFile } from '~~/lib/auth/services/ai'
+import { emit } from '~/lib/common/helpers/emitter'
 
 graphql(`
   fragment ProjectPageProject on Project {
@@ -286,7 +287,7 @@ const { $eventBus } = useNuxtApp()
 // const svc = new vjmap.Service(app.serviceUrl, app.accessToken)
 
 const userStore = useUserStore()
-
+const aiAssistantRef = ref()
 const fetchService = new FetchService()
 const { triggerNotification } = useGlobalToast()
 
@@ -464,24 +465,21 @@ const closeBox = () => {
   }
 }
 
-const informAiDeleteFile = () => {}
-
 const onDeleteFile = async (data) => {
   const res = await informDeleteAIWithFile(data)
 }
 
-
 const fetchDrawings = async (keys?: string) => {
   try {
     showLoadingBar.value = true
-    
+
     const params: any = {}
     if (keys && keys !== 'ALL') {
       params.keys = keys
     }
-    
+
     console.log('fetchDrawings 调用，keys:', keys, 'params:', params)
-    
+
     const res = await fetchService.get(
       `/bff/psql/drawings/details/${projectId.value}`,
       params
@@ -489,7 +487,7 @@ const fetchDrawings = async (keys?: string) => {
     if (res.success || res.code === 200) {
       const drawingData = res.data || []
       replaceMinioUrls(drawingData)
-      
+
       drawing.value = drawingData.map((item: any) => ({
         name: item.name || item.fileName,
         id: item.id,
@@ -518,6 +516,10 @@ const init = async () => {
       if (res.code === 200) {
         replaceMinioUrls(res.data)
         allFiles.value = res.data
+        if (res.data.length > 0) {
+          // aiAssistantRef.value.initAssistant()
+          emit.emit('init-ai-assistant')
+        }
         files.value = res.data.filter((item: any) => item.type === 'file')
       } else {
         ElMessage({
@@ -526,7 +528,7 @@ const init = async () => {
         })
       }
     })
-  
+
   // 初始加载图纸（不传keys参数）
   await fetchDrawings()
 }
@@ -551,19 +553,19 @@ const canContribute = computed(() =>
 const project = computed(() => projectPageResult.value?.project)
 const models = computed(() => baseResult.value?.project.models)
 
-const invite = computed(() => projectPageResult.value?.projectInvite)
+  const invite = computed(() => projectPageResult.value?.projectInvite)
 
-const { isOwner } = useTeamDialogInternals({
-  props: { project }
-})
+  const { isOwner } = useTeamDialogInternals({
+    props: { project }
+  })
 
-const aiMatchDoc = async () => {
-  const params = {
-    streamId: projectId.value
+  const aiMatchDoc = async () => {
+    const params = {
+      streamId: projectId.value
+    }
+    const res = await AIMatchDoc(params)
+    console.log(res)
   }
-  const res = await AIMatchDoc(params)
-  console.log(res)
-}
 
 watch(search, (newVal) => {
   if (newVal) showLoadingBar.value = true
@@ -584,8 +586,8 @@ onMounted(() => {
   })
   ;($eventBus as any).on('dacp-drawing-refresh', async () => {
     // 只刷新图纸列表，保持当前过滤器设置
-    const filterKey = Array.isArray(currentFilterKeys.value) 
-      ? currentFilterKeys.value[currentFilterKeys.value.length - 1] 
+    const filterKey = Array.isArray(currentFilterKeys.value)
+      ? currentFilterKeys.value[currentFilterKeys.value.length - 1]
       : currentFilterKeys.value
     console.log('=== 刷新图纸列表 ===')
     console.log('当前过滤器 currentFilterKeys.value:', currentFilterKeys.value)

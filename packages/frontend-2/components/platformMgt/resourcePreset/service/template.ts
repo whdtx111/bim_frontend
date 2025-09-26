@@ -86,6 +86,13 @@ const deleteTemplateById = async (id: string) => {
   )
   return res.success
 }
+const deleteTemplateGroupById = async (id: string) => {
+  const res = await fetchService.post<Response<boolean>>(
+    `/sp/newTemplate/deleteStream.do?id=${id}`,
+    {}
+  )
+  return res.success
+}
 
 const updateTemplateById = async (param: Template) => {
   const res = await fetchService.post<Response<boolean>>(
@@ -148,6 +155,7 @@ export {
   addTemplateGroup,
   updateTemplateGroup,
   deleteTemplateGroup,
-  getDefultTemplates
+  getDefultTemplates,
+  deleteTemplateGroupById
 }
 export type { Template, BomFile }

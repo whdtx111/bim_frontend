@@ -113,6 +113,21 @@ export class FetchService {
     return data
   }
 
+  async aiPost<T>(url: string, body: any, headers?: any): Promise<T> {
+    url = getUrl(url)
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getHeaders(),
+        ...headers
+      },
+      body: JSON.stringify(body)
+    })
+    const data = await response
+    return data
+  }
+
   async delete<T>(url: string, dataBody?: any): Promise<T> {
     url = getUrl(url)
     const response = await fetch(url, {

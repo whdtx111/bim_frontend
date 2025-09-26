@@ -2,8 +2,9 @@
   <el-tooltip class="box-item" effect="dark" content="点击打开AI助手" placement="left">
     <div
       class="assistant-fixed-icon"
-      v-show="inProject && !showDialog && false"
-      @click="showDialog = true"
+      v-show="inProject && !showDialog"
+      @click="openDialog"
+      :style="assistanDisable ? 'pointer-events: none' : ''"
     >
       <img src="~~/assets/images/fmt.png" alt="" class="!w-[120px]" />
     </div>
@@ -12,16 +13,16 @@
     title="智能AI助手"
     v-model="showDialog"
     width="480px"
-    :style="{ display: inProject ? 'auto' : 'none' }"
+    ref="dialogRef"
     :modal="false"
     :modal-penetrable="true"
-    style="position: fixed; right: 20px; height: 720px"
+    style="position: fixed; right: 20px; height: 770px"
     draggable
     class="ai-assistant-dailog"
   >
     <div class="flex flex-col h-full w-full dialog-container">
-      <el-scrollbar height="500px">
-        <div class="content-area">
+      <el-scrollbar height="560px" ref="scrollRef">
+        <div class="content-area" ref="contentRef">
           <div class="intro-card my-2">
             <div class="label">
               <div class="title">欢迎使用文件智能解析助手</div>
@@ -34,8 +35,100 @@
               <div class="question">{{ item.keyword }}</div>
             </div>
             <ElDivider />
-            <div class="w-full flex">
-              <div class="answer">{{ item.answer.article }}</div>
+            <div class="w-full">
+              <div class="answer" v-html="item.answer.article"></div>
+              <div class="quotes" v-if="item.answer.quotes.length">
+                <div class="headers flex">
+                  <svg class="icon svg-icon quote-icon" aria-hidden="true">
+                    <use xlink:href="#icon-a-Frame6"></use>
+                  </svg>
+                  <div class="title">引用（{{ item.answer.quotes.length }}）</div>
+                  <el-divider></el-divider>
+                  <span
+                    class="icon iconfont icon-zhedie"
+                    :class="[item.answer.isCollapse ? '' : 'rotate-180']"
+                    @click="item.answer.isCollapse = !item.answer.isCollapse"
+                  ></span>
+                </div>
+                <div
+                  class="tag-list"
+                  v-if="
+                    !item.answer.isCollapse &&
+                    item.answer.quotes.find((item) => item.type === 'dt')
+                  "
+                >
+                  <div class="line"></div>
+                  <span class="icon iconfont icon-moxingchakan"></span>
+                  <div
+                    v-for="(quote, index) in item.answer.quotes"
+                    :key="quote.id"
+                    v-show="quote.type === 'dt'"
+                    class="tag-link"
+                  >
+                    <div class="order">{{ index + 1 }}</div>
+                    <span class="icon iconfont icon-link"></span>
+                    <div
+                      class="name"
+                      @click="gotoFile(quote)"
+                      :title="quote.document_name"
+                    >
+                      {{ quote.document_name.slice(0, 10) }}
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="tag-list"
+                  v-if="
+                    !item.answer.isCollapse &&
+                    item.answer.quotes.find((item) => item.type === 'pdf')
+                  "
+                >
+                  <div class="line"></div>
+                  <span class="icon iconfont icon-tuzhiziliao"></span>
+                  <div
+                    v-for="(quote, index) in item.answer.quotes"
+                    :key="quote.id"
+                    v-show="quote.type === 'pdf'"
+                    class="tag-link"
+                  >
+                    <div class="order">{{ index + 1 }}</div>
+                    <span class="icon iconfont icon-link"></span>
+                    <div
+                      class="name"
+                      @click="gotoFile(quote)"
+                      :title="quote.document_name"
+                    >
+                      {{ quote.document_name.slice(0, 10) }}
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="tag-list"
+                  v-if="
+                    !item.answer.isCollapse &&
+                    item.answer.quotes.find((item) => item.type === 'xlsx')
+                  "
+                >
+                  <div class="line"></div>
+                  <span class="icon iconfont icon-document-color-copy"></span>
+                  <div
+                    v-for="(quote, index) in item.answer.quotes"
+                    :key="quote.id"
+                    v-show="quote.type === 'xlsx'"
+                    class="tag-link"
+                  >
+                    <div class="order">{{ index + 1 }}</div>
+                    <span class="icon iconfont icon-link"></span>
+                    <div
+                      class="name"
+                      @click="gotoFile(quote)"
+                      :title="quote.document_name"
+                    >
+                      {{ quote.document_name.slice(0, 10) }}
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -47,6 +140,8 @@
           placeholder="请输入想要提问的问题"
           type="textarea"
           :rows="3"
+          style="font-size: 14px"
+          @keyup.enter.prevent="submitKeyword"
         />
         <div class="footer">
           <el-dropdown trigger="click">
@@ -81,7 +176,16 @@
 </template>
 <script setup lang="ts">
 import { ref } from 'vue'
-import { createAiSession, getDataSetId } from '@/lib/auth/services/ai'
+import { useAppStore } from '~/lib/core/helpers/pinia'
+import { modelRoute, modelVersionsRoute } from '~~/lib/common/helpers/route'
+import { emit } from '~/lib/common/helpers/emitter'
+
+import {
+  getAssistanIdByProjectId,
+  conversationChat,
+  createSession
+} from '@/lib/auth/services/ai'
+import { getFileId } from '~~/lib/auth/services/model'
 
 interface Doc {
   label: string
@@ -90,13 +194,23 @@ interface Doc {
 
 interface Answer {
   article: string
-  quotes: Array<Doc>
+  quotes: Array<Chunk>
+  isCollapse?: boolean
 }
 
 interface Question {
   keyword: string
   answer: Answer
-  status: 'pending' | 'answering' | 'answered'
+  status: 'pending' | 'answering' | 'answered' | 'failed'
+}
+
+interface Chunk {
+  content: string
+  id: string
+  image_id?: string
+  document_name: string
+  doc_type: string
+  type?: string
 }
 
 interface File {
@@ -106,19 +220,14 @@ interface File {
 
 const files = ref<Array<File>>([])
 const currentFile = ref('')
-
+const chatId = ref('')
+const sessionId = ref('')
+const models = inject<any>('models')
+const dialogRef = ref()
+const scrollRef = ref()
+const contentRef = ref()
 const route = useRoute()
-const chatList = ref<Array<Question>>([
-  {
-    keyword: '统计结构荷载情况',
-    answer: {
-      article:
-        '结构负载按建筑功能分区归类整理包括： 一、公共区域 楼梯系统 标准荷载(SIDL)：1.5kN/m² 活荷载(LLn)：2.0kN/m² 二、仓储空间2. 储存灯具 标准荷载(SIDL)：2.0kN/m² 局部荷载(LLp)：8.0kN/m² 三、居住单元3. 住宅区荷载（按结构类型细分）▎ 重型结构部分• 标准荷载(SIDL)：2.0kN/m²• 活荷载(LLn)：2.0kN/m²• 墙体荷载(Wall)：4.2kN/m²▎ 轻型结构部分• 标准荷载(SIDL)：2.0kN/m²• 活荷载(LLn)：2.0kN/m²• 轻质墙体(Wall)：3.0kN/m² 四、屋面系统4. 屋顶区域（按使用功能细分）▎ 通行屋顶• 标准荷载(SIDL)：3.4kN/m²• 活荷载(LLn)：3.0kN/m²▎ 设备层(MEP)• 标准荷载(SIDL)：4.2kN/m²• 高位荷载(LLh)：5.0kN/m²▎ 屋顶露台• 标准荷载(SIDL)：4.2kN/m²• 活荷载(LLh)：5.0kN/m²▎ 未来扩展区(7A)• 标准荷载(SIDL)：4.2kN/m²• 活荷载(LLn)：2.0kN/m²• 轻质隔墙(Wall)：3.0kN/m²',
-      quotes: []
-    },
-    status: 'answered'
-  }
-])
+const chatList = ref<Array<Question>>([])
 const currentKeyword = ref('')
 const clearChatList = () => {
   chatList.value = []
@@ -129,7 +238,195 @@ const clearChatList = () => {
 const projectId = computed(() => {
   return route.params.id
 })
-const submitKeyword = () => {}
+
+const {
+  public: { IS_DEV }
+} = useRuntimeConfig()
+const appStore = useAppStore()
+const router = useRouter()
+
+const handleModel = async (model: any) => {
+  let isVip = false
+  const path = modelRoute(projectId.value, model.id, '', isVip)
+  return path
+}
+
+const linkModels = (file) => {
+  const { objectId } = file
+  console.log('objectId', objectId)
+  const res = models?.value.items.filter((item: any) => {
+    return objectId.includes(item.id)
+  })
+  return res || []
+}
+
+const graphFileUrl = (drawing) => {
+  const link = linkModels(drawing) ? linkModels(drawing)[0]?.id : 'null'
+  const fileId = drawing.id
+  let url = `/dacp/${projectId.value}/models/${link}/files/${fileId}`
+  if (drawing.mapId) {
+    const mapId = drawing.mapId
+    url = `/dacp/${projectId.value}/models/${link}/dwg/${mapId}`
+  }
+  return url
+}
+
+const docFileUrl = (file: any) => {
+  const link = linkModels(file).length ? linkModels(file)[0]?.id : 'null'
+  const url = `/dacp/${projectId.value}/models/${link}/files/${file.id}`
+  return url
+}
+
+const createSessionId = async () => {
+  const name = currentKeyword.value
+  const result = await createSession(chatId.value, name)
+
+  if (result.code === 0) {
+    sessionId.value = result.data.id
+  }
+}
+
+function safeJsonParse(str) {
+  try {
+    return JSON.parse(str)
+  } catch (e) {
+    try {
+      const clean = str
+        .replace(/[\u0000-\u0019]+/g, '')
+        .replace(/\r\n|\r|\n/g, '\\n')
+        .replace(/\t/g, '\\t')
+      return JSON.parse(clean)
+    } catch (e2) {
+      return null // 解析失败时返回 null
+    }
+  }
+}
+
+const renderArticle = (article: string, chunks: Array<Chunk>) => {
+  // let renderedArticle = article
+  // chunks
+  //   .filter((item) => !!item.image_id)
+  //   .forEach((chunk, index) => {
+  //     if (chunk.doc_type !== 'image') return
+  //     const re = new RegExp(`ID:${index}`, 'g')
+  //     const re1 = new RegExp(`\\[ID:${index}\\]`, 'g')
+  //     renderedArticle = renderedArticle.replace(re1, '').replace(re, '')
+  //   })
+  // return renderedArticle
+  return article.replace(/\[?ID:\d+\]?/g, '')
+}
+
+const chatWithAI = () => {
+  conversationChat(chatId.value, sessionId.value, currentKeyword.value).then(
+    (response) => {
+      if (!response.ok) {
+        throw new Error('Network response was not ok')
+      }
+      const newItem: Question = {
+        keyword: currentKeyword.value,
+        answer: {
+          article: '',
+          quotes: []
+        },
+        status: 'answering'
+      }
+      const index = chatList.value.length
+      chatList.value.push(newItem)
+      currentKeyword.value = ''
+
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+      // 读取流
+      let result = ''
+      let lastData
+      reader.read().then(function processText({ done, value }) {
+        if (done) {
+          // chatList.value[index].status = 'answered'
+          return
+        }
+        // newItem.status = 'answering'
+        result += decoder.decode(value, { stream: true })
+
+        // 处理接收到的流数据
+        // SSE 数据通常按事件进行分隔，你可以在这里进行自定义处理
+        const events = result.split('\n\n') // 每个事件之间用两个换行符分隔
+        events.forEach((event) => {
+          if (!event.trim()) return
+
+          const eventData = event.split('\n')
+          const dataLine = eventData.find((line) => line.startsWith('data:'))
+          const eventContent = dataLine.slice(5).trim() // 去掉 "data: "
+          try {
+            const jsonData = safeJsonParse(eventContent)
+            if (!jsonData) {
+              console.warn('解析失败，跳过', eventContent)
+              return // 解析失败时直接返回，避免跨越函数边界
+            }
+            // 检查结束标志
+            if (jsonData.data === true) {
+              console.log('检测到流结束标记', jsonData, lastData)
+              chatList.value[index].status = 'answered'
+              const { chunks: quoteChunks = [] } = lastData.data.reference
+              const orderIndexArr = [
+                ['rvt', 'ifc', 'obj', 'stl'],
+                ['dwg', 'pdf'],
+                ['xlsx', 'doc', 'docx', 'xls', 'ppt', 'pptx']
+              ]
+              const docNames = Array.from(
+                new Set(quoteChunks.map((item) => item.document_name))
+              )
+              chatList.value[index].answer.quotes = docNames
+                .map((name) => quoteChunks.find((item) => item.document_name === name))
+                .map((item) => ({
+                  ...item,
+                  type: item.document_name.split('.').pop()
+                }))
+                .sort((a, b) => {
+                  return (
+                    orderIndexArr.findIndex((item) => item.includes(a.type)) -
+                    orderIndexArr.findIndex((item) => item.includes(b.type))
+                  )
+                })
+              chatList.value[index].answer.isCollapse = false
+              chatList.value[index].answer.article = renderArticle(
+                lastData.data.answer,
+
+                quoteChunks
+              )
+              scrollIntoBottom()
+              return
+            }
+            lastData = jsonData
+
+            chatList.value[index].answer.article = jsonData.data.answer
+            // 滚动到最底部
+            scrollIntoBottom()
+          } catch (err) {
+            console.warn('解析报错，跳过:', err)
+          }
+        })
+
+        // 继续读取
+        reader.read().then(processText)
+      })
+    }
+  )
+}
+
+const scrollIntoBottom = () => {
+  if (scrollRef.value) {
+    scrollRef.value.setScrollTop(contentRef.value.offsetHeight - 500)
+  }
+}
+
+const submitKeyword = async () => {
+  if (sessionId.value) {
+    chatWithAI()
+  } else {
+    await createSessionId()
+    chatWithAI()
+  }
+}
 
 const btnDiasbled = computed(() => {
   return (
@@ -138,26 +435,69 @@ const btnDiasbled = computed(() => {
   )
 })
 
-const createAiSessionByPorjectId = async () => {
-  if (!projectId.value) {
-    return
-  }
-  const dataSetId = await getDataSetId(projectId.value as string)
-  const { data } = dataSetId
-  if (Array.isArray(data)) {
-    const id = data[0].id
+const getAIAssistantId = async () => {
+  if (!projectId.value) return
 
-    const result = await createAiSession({
-      dataset_ids: [id],
-      name: projectId.value as string
-    })
+  const result = await getAssistanIdByProjectId(projectId.value as string)
+  if (result.code === 0) {
+    chatId.value = result.data.filter((item) => item.name === projectId.value)[0]?.id
   }
 }
+
+const initAssistant = async () => {
+  if (chatId.value) return
+
+  await getAIAssistantId()
+}
+
+const assistanDisable = computed(() => {
+  return !chatId.value
+})
+
+const createChat = () => {}
+
+const openDialog = () => {
+  if (assistanDisable.value) {
+    return
+  }
+  showDialog.value = true
+}
+
 watch(
   () => projectId.value,
   (newVal) => {
+    chatId.value = ''
+  }
+)
+
+const gotoFile = async (chunk: Chunk) => {
+  const file = await getFileId({
+    streamId: projectId.value as string,
+    name: chunk.document_name
+    // name: '公路工程一般桥梁.xlsx'
+  })
+  let url = ''
+  if (['rvt', 'ifc', 'obj', 'stl'].includes(chunk.type)) {
+    url = await handleModel(file)
+  } else if (['dwg', 'pdf'].includes(chunk.type)) {
+    url = graphFileUrl(file)
+  } else if (['xlsx', 'doc', 'docx', 'xls', 'ppt', 'pptx'].includes(chunk.type)) {
+    url = docFileUrl(file)
+  }
+  if (url) {
+    router.push(url)
+  }
+}
+
+// defineExpose({
+//   initAssistant
+// })
+
+watch(
+  () => chatId.value,
+  (newVal) => {
     clearChatList()
-    createAiSessionByPorjectId()
+    initAssistant()
   }
 )
 const inProject = computed(() => {
@@ -168,10 +508,19 @@ watch(
   () => inProject.value,
   (newVal) => {
     if (!newVal) {
-      showDialog.value = false
+      dialogRef.value?.handleClose()
     }
   }
 )
+
+const handleListener = () => {
+  emit.on('init-ai-assistant', () => initAssistant())
+}
+
+onMounted(() => {
+  initAssistant()
+  handleListener()
+})
 
 const showDialog = ref(false)
 </script>
@@ -188,7 +537,7 @@ const showDialog = ref(false)
 
 .ai-assistant-dailog {
   .el-dialog__body {
-    height: calc(100% - 73px);
+    height: calc(100% - 53px);
   }
   .dialog-container {
     position: relative;
@@ -241,10 +590,10 @@ const showDialog = ref(false)
       }
 
       .chat-card {
+        margin-bottom: 20px;
         .question {
           display: flex;
-          width: 168px;
-          height: 48px;
+          max-width: 268px;
           padding: 12px 20px;
           justify-content: center;
           align-items: center;
@@ -261,6 +610,104 @@ const showDialog = ref(false)
           font-weight: 500;
           line-height: 24px; /* 150% */
           letter-spacing: -0.08px;
+          width: 100%;
+        }
+
+        .quotes {
+          .headers {
+            gap: 8px;
+            padding: 4px;
+            align-items: center;
+            width: 100%;
+
+            .quote-icon {
+              width: 20px;
+              height: 20px;
+            }
+
+            .title {
+              color: var(---4, #344054);
+              font-family: 'Source Han Sans CN';
+              font-size: 16px;
+              font-style: normal;
+              font-weight: 700;
+              line-height: 24px; /* 150% */
+              letter-spacing: -0.08px;
+              min-width: 94px;
+              max-width: 110px;
+            }
+
+            .icon-zhedie {
+              width: 20px;
+              height: 20px;
+              cursor: pointer;
+            }
+          }
+
+          .tag-list {
+            position: relative;
+            display: flex;
+            width: 100%;
+            padding: 6px 0;
+            gap: 8px;
+            .icon {
+              width: 20px;
+              height: 20px;
+              margin: 0 4px;
+            }
+
+            .line {
+              display: none;
+              border-left: 1px solid #d0d5dd;
+              width: 14px;
+              ::after {
+                position: absolute;
+                width: 100%;
+                top: 14px;
+              }
+              .icon {
+                font-size: 20px;
+              }
+            }
+
+            .tag-link {
+              display: flex;
+              align-items: center;
+              gap: 2px;
+              border-radius: 4px;
+              border: 1px solid var(---gray-3, #eaecf0);
+              padding-right: 8px;
+              .order {
+                width: 20px;
+                color: var(---gray-6, #667085);
+                background-color: #f2f4f7;
+                text-align: center;
+                font-family: 'Source Han Sans CN';
+                font-size: 12px;
+                font-style: normal;
+                font-weight: 500;
+                line-height: 20px; /* 166.667% */
+              }
+
+              .icon-link {
+                font-size: 16px;
+                color: #499df2;
+              }
+
+              .name {
+                color: var(---gray-8, #344054);
+                font-family: 'Source Han Sans CN';
+                font-size: 12px;
+                font-style: normal;
+                font-weight: 500;
+                line-height: 20px; /* 166.667% */
+                cursor: pointer;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              }
+            }
+          }
         }
       }
     }

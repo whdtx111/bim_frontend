@@ -63,6 +63,12 @@ export async function informAIWithFile(data: any) {
   return res
 }
 
+export async function getProjectDocStatus(projectId: string) {
+  const url = `/ai/get_doc_status`
+  const res = await fetchService.post<Response<any>>(url, { project_name: projectId })
+  return res
+}
+
 export async function informDeleteAIWithFile(data: any) {
   const url = `/ai/del_doc_name`
   const res = await fetchService.delete<Response<any>>(url, JSON.stringify(data))
@@ -79,11 +85,38 @@ export async function getDataSetId(projectId: string) {
   return res
 }
 
-export async function createAiSession(data: any) {
-  const url = `/ai/chats`
+export async function getAssistanIdByProjectId(projectId: string) {
+  const url = `/ai/chats?chat_name=${projectId}`
+
   const headers = {
     Authorization: 'Bearer ragflow-IyNDVmOGNhODk1YTExZjBiNDAzMDI0Mm'
   }
-  const res = await fetchService.post<Response<any>>(url, data, headers)
+  const res = await fetchService.get<Response<any>>(url, null, headers)
+  return res
+}
+
+export async function createSession(chat_id: string, chat_name: string) {
+  const url = `/ai/chats/${chat_id}/sessions`
+  const headers = {
+    Authorization: 'Bearer ragflow-IyNDVmOGNhODk1YTExZjBiNDAzMDI0Mm'
+  }
+  const res = await fetchService.post<Response<any>>(url, { name: chat_name }, headers)
+  return res
+}
+
+export async function conversationChat(
+  chat_id: string,
+  session_id: string,
+  question: string
+) {
+  const url = `/ai/chats/${chat_id}/completions`
+  const headers = {
+    Authorization: 'Bearer ragflow-IyNDVmOGNhODk1YTExZjBiNDAzMDI0Mm'
+  }
+  const res = await fetchService.aiPost<any>(
+    url,
+    { question, session_id, stream: true },
+    headers
+  )
   return res
 }

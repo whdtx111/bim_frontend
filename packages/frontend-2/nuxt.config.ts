@@ -158,11 +158,11 @@ export default defineNuxtConfig({
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/ai\/datasets/, '/api/v1/datasets')
         },
-        '^/ai/chats($|/)': {
+        '^/ai/chats': {
           target: 'http://10.5.68.16',
 
           changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/ai\/chats/, '/api/v1/chats/')
+          rewrite: (path) => path.replace(/^\/ai\/chats/, '/api/v1/chats')
         },
         '^/api/v1($|/)': {
           target: SMARTLINK_API_VJMAP,
