@@ -116,7 +116,7 @@ import { emit, MessageType } from '~~/lib/common/helpers/emitter'
 import { graphql } from '~~/lib/common/generated/gql'
 import { useQuery } from '@vue/apollo-composable'
 import { projectPageQuery } from '~~/lib/projects/graphql/queries'
-import { useSetupViewer } from '~~/lib/viewer/composables/setup'
+import { useInjectedViewerState, useSetupViewer } from '~~/lib/viewer/composables/setup'
 import { Optional } from '@speckle/shared'
 import { useMixpanel } from '~~/lib/core/composables/mp'
 import { FetchService } from '~~/lib/server/fetch/service'
@@ -125,6 +125,10 @@ import {
   ModifierKeys,
   getKeyboardShortcutTitle
 } from '@speckle/ui-components'
+
+const {
+  ui: { categoryTreeWidth }
+} = useInjectedViewerState()
 
 // type ActiveControl =
 // | 'none'
@@ -265,10 +269,13 @@ const projects = computed(() => projectPageResult?.value?.project)
 watch(
   isSplit,
   (newVal) => {
+    debugger
     if (newVal === false) {
       rightWidth.value = 100
+      categoryTreeWidth.value = 0
     } else {
       rightWidth.value = 50
+      categoryTreeWidth.value = categoryTreeWidth.value || 220
     }
   },
   { immediate: true }

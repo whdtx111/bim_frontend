@@ -6,8 +6,8 @@
       class="vjmapgis-map"
       :style="{
         background: backgroundColor,
-        width: `calc(${vjWidth}vw - ${categoryTreeWidth}px)`,
-        right: categoryTreeWidth + 'px'
+        width: `calc(${vjWidth}vw - ${!isSplit ? 0 : categoryTreeWidth}px)`,
+        right: (!isSplit ? 0 : categoryTreeWidth) + 'px'
       }"
     >
       <div v-if="!props.mapId">
@@ -129,6 +129,9 @@ const props = defineProps({
   width: {
     type: Number,
     default: null
+  },
+  isSplit: {
+    type: Boolean
   }
 })
 
@@ -697,7 +700,6 @@ const handleDrawPoint = async ({ map }) => {
 }
 
 onMounted(async () => {
-  categoryTreeWidth.value = 0
   await reFreshDwgList()
   await initVj()
 })

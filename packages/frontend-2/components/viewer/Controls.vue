@@ -189,7 +189,7 @@
           :active="tourStage.isShowTable"
           @click="clickIsTable()"
         >
-          <i class="iconfont icon-biaoge" />
+          <i class="iconfont icon-bar-shuxingbiao" />
         </ViewerControlsButtonToggle>
 
         <ViewerControlsButtonToggle
@@ -268,7 +268,7 @@
             v-tippy="zoomExtentsShortcut"
             @click="trackAndzoomExtentsOrSelection()"
           >
-            <i class="iconfont icon-bar-suofang ml-2" />
+            <i class="iconfont icon-bar-suofang" />
           </ViewerControlsButtonToggle>
 
           <!-- Projection type -->
@@ -276,7 +276,7 @@
           <ViewerControlsButtonToggle
             v-tippy="projectionShortcut"
             flat
-            :active="!isOrthoProjection"
+            :active="isOrthoProjection"
             @click="trackAndtoggleProjection()"
           >
             <i class="iconfont icon-bar-zhengjiaoshijiao" />
@@ -801,7 +801,7 @@ const styleComputed = computed(() => {
   const right = categoryTreeWidth.value
   return {
     'border-bottom': '1px solid #D0D5DD',
-    right: right < 0 ? 0 : right + 'px'
+    right: props.split ? '0' : right < 0 ? 0 : right + 'px'
   }
 })
 

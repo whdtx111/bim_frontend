@@ -2,18 +2,7 @@
   <Popover as="div" class="relative z-30">
     <PopoverButton v-slot="{}" as="template">
       <ViewerControlsButtonToggle flat :active="isPriceTagActive" @click="toggleActive">
-        <img
-          v-show="!isPriceTagActive"
-          src="~~/assets/images/tag.svg"
-          class="h-4 w-4"
-          alt="价格标签"
-        />
-        <img
-          v-show="isPriceTagActive"
-          src="~~/assets/images/label.png"
-          class="h-4 w-4"
-          alt="价格标签"
-        />
+        <i class="iconfont icon-biaoqian101"></i>
       </ViewerControlsButtonToggle>
     </PopoverButton>
     <Transition

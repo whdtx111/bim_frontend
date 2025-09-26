@@ -39,6 +39,7 @@ const colorClasses = computed(() => {
     justify-content: center;
     width: 24px;
     height: 24px;
+    font-size: 20px !important;
   }
   &.bg-primary {
     background-color: #4080ff;
