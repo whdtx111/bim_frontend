@@ -544,13 +544,14 @@ const handleFilterChange = async (keys: string) => {
   console.log('handleFilterChange 接收的 keys:', keys)
   console.log('当前 currentFilterKeys.value:', currentFilterKeys.value)
   await fetchDrawings(keys)
+}
 
-  const canContribute = computed(() =>
-    canModifyModels(projectPageResult.value?.project as any)
-  )
+const canContribute = computed(() =>
+  canModifyModels(projectPageResult.value?.project as any)
+)
 
-  const project = computed(() => projectPageResult.value?.project)
-  const models = computed(() => baseResult.value?.project.models)
+const project = computed(() => projectPageResult.value?.project)
+const models = computed(() => baseResult.value?.project.models)
 
   const invite = computed(() => projectPageResult.value?.projectInvite)
 
@@ -559,11 +560,12 @@ const handleFilterChange = async (keys: string) => {
   })
 
   const aiMatchDoc = async () => {
-    streamId: projectId.value
+    const params = {
+      streamId: projectId.value
+    }
+    const res = await AIMatchDoc(params)
+    console.log(res)
   }
-  const res = await AIMatchDoc(params)
-  console.log(res)
-}
 
 watch(search, (newVal) => {
   if (newVal) showLoadingBar.value = true
