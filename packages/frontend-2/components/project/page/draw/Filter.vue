@@ -36,7 +36,6 @@ const fetchService = new FetchService()
 
 const route = useRoute()
 
-
 const filter: any = ref({
   search: props.value || 'ALL',
   options: [] as any[],
@@ -64,11 +63,11 @@ const handleGetDwgFilterList = async () => {
 
     // 添加FD选项和子分类
     if (data.fdKeys && data.fdKeys.length > 0) {
-      const fdChildren = data.fdKeys.map((key: string) => ({
+      const fdChildren = data.fdKeys.sort().map((key: string) => ({
         label: key,
         value: key
       }))
-      
+
       options.push({
         value: 'FD',
         label: 'FD图',
@@ -107,11 +106,15 @@ const handleFilterChange = (value: any) => {
 }
 
 // 监听 props.value 的变化
-watch(() => props.value, (newValue) => {
-  if (newValue !== undefined) {
-    filter.value.search = newValue
-  }
-}, { immediate: true })
+watch(
+  () => props.value,
+  (newValue) => {
+    if (newValue !== undefined) {
+      filter.value.search = newValue
+    }
+  },
+  { immediate: true }
+)
 
 onMounted(() => {
   handleGetDwgFilterList()
