@@ -16,12 +16,12 @@
     ref="dialogRef"
     :modal="false"
     :modal-penetrable="true"
-    style="position: fixed; right: 20px; height: 720px"
+    style="position: fixed; right: 20px; height: 770px"
     draggable
     class="ai-assistant-dailog"
   >
     <div class="flex flex-col h-full w-full dialog-container">
-      <el-scrollbar height="480px" ref="scrollRef">
+      <el-scrollbar height="560px" ref="scrollRef">
         <div class="content-area" ref="contentRef">
           <div class="intro-card my-2">
             <div class="label">
@@ -332,6 +332,7 @@ const chatWithAI = () => {
       }
       const index = chatList.value.length
       chatList.value.push(newItem)
+      currentKeyword.value = ''
 
       const reader = response.body.getReader()
       const decoder = new TextDecoder()
@@ -392,7 +393,7 @@ const chatWithAI = () => {
 
                 quoteChunks
               )
-              currentKeyword.value = ''
+              scrollIntoBottom()
               return
             }
             lastData = jsonData
@@ -414,7 +415,7 @@ const chatWithAI = () => {
 
 const scrollIntoBottom = () => {
   if (scrollRef.value) {
-    scrollRef.value.setScrollTop(contentRef.value.offsetHeight - 420)
+    scrollRef.value.setScrollTop(contentRef.value.offsetHeight - 500)
   }
 }
 
@@ -536,7 +537,7 @@ const showDialog = ref(false)
 
 .ai-assistant-dailog {
   .el-dialog__body {
-    height: calc(100% - 73px);
+    height: calc(100% - 53px);
   }
   .dialog-container {
     position: relative;
