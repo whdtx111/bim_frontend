@@ -439,7 +439,7 @@ const getAIAssistantId = async () => {
 
   const result = await getAssistanIdByProjectId(projectId.value as string)
   if (result.code === 0) {
-    chatId.value = result.data.filter((item) => item.name === projectId.value)[0].id
+    chatId.value = result.data.filter((item) => item.name === projectId.value)[0]?.id
   }
 }
 

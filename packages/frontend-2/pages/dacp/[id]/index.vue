@@ -465,10 +465,45 @@ const closeBox = () => {
   }
 }
 
-const informAiDeleteFile = () => {}
-
 const onDeleteFile = async (data) => {
   const res = await informDeleteAIWithFile(data)
+}
+
+const fetchDrawings = async (keys?: string) => {
+  try {
+    showLoadingBar.value = true
+
+    const params: any = {}
+    if (keys && keys !== 'ALL') {
+      params.keys = keys
+    }
+
+    console.log('fetchDrawings 调用，keys:', keys, 'params:', params)
+
+    const res = await fetchService.get(
+      `/bff/psql/drawings/details/${projectId.value}`,
+      params
+    )
+    if (res.success || res.code === 200) {
+      const drawingData = res.data || []
+      replaceMinioUrls(drawingData)
+
+      drawing.value = drawingData.map((item: any) => ({
+        name: item.name || item.fileName,
+        id: item.id,
+        type: 'drawing',
+        modifyTime: item.modifyTime || item.updateTime,
+        mapId: item.mapId,
+        objectId: item.objectId || [],
+        url: item.url || item.downloadUrl
+      }))
+    }
+  } catch (error) {
+    console.error('获取图纸失败:', error)
+    drawing.value = []
+  } finally {
+    showLoadingBar.value = false
+  }
 }
 
 const init = async () => {
@@ -484,18 +519,6 @@ const init = async () => {
         if (res.data.length > 0) {
           // aiAssistantRef.value.initAssistant()
           emit.emit('init-ai-assistant')
-        }
-        drawing.value = res.data.filter((item: any) => item.type === 'drawing')
-        for (const oneDwg of list.data) {
-          drawing.value.push({
-            name: oneDwg.name,
-            id: oneDwg.id,
-            type: 'drawing',
-            modifyTime: oneDwg.modifyTime,
-            mapId: oneDwg.mapId,
-            objectId: oneDwg.objectId,
-            url: oneDwg.url
-          })
         }
         files.value = res.data.filter((item: any) => item.type === 'file')
       } else {
@@ -520,6 +543,7 @@ const handleFilterChange = async (keys: string) => {
   console.log('=== 过滤器变化 ===')
   console.log('handleFilterChange 接收的 keys:', keys)
   console.log('当前 currentFilterKeys.value:', currentFilterKeys.value)
+  await fetchDrawings(keys)
 
   const canContribute = computed(() =>
     canModifyModels(projectPageResult.value?.project as any)
