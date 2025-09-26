@@ -186,3 +186,13 @@ export async function imageBase64(params: { url: string }) {
   const res = await fetchService.post<TData>(url, params)
   return res
 }
+
+// 对象类型下拉框查询
+export async function getFileId(params: { streamId: string; fileName: string }) {
+  const url = `/sp/modelMain/getStreamFileByStreamId.do`
+  const res = await fetchService.get<TData>(url, params)
+  if (res) {
+    return res.data
+  }
+  return []
+}

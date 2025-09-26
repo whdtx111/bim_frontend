@@ -4,6 +4,7 @@
       <NuxtPage />
     </NuxtLayout>
     <SingletonManagers />
+    <AiAssistant />
   </div>
 </template>
 <script setup lang="ts">

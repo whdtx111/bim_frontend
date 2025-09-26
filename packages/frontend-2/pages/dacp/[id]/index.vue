@@ -216,7 +216,6 @@
       />
     </div>
   </div>
-  <AiAssistant ref="aiAssistantRef" />
 </template>
 <script setup lang="ts">
 import { useQuery, useQueryLoading } from '@vue/apollo-composable'
@@ -252,6 +251,7 @@ import { useActiveUser } from '~/lib/auth/composables/activeUser'
 import { useUserStore } from '~/store/user'
 import { useTeamDialogInternals } from '~/lib/projects/composables/team'
 import { AIMatchDoc, informDeleteAIWithFile } from '~~/lib/auth/services/ai'
+import { emit } from '~/lib/common/helpers/emitter'
 
 graphql(`
   fragment ProjectPageProject on Project {
@@ -482,7 +482,8 @@ const init = async () => {
         replaceMinioUrls(res.data)
         allFiles.value = res.data
         if (res.data.length > 0) {
-          aiAssistantRef.value.initAssistant()
+          // aiAssistantRef.value.initAssistant()
+          emit.emit('init-ai-assistant')
         }
         drawing.value = res.data.filter((item: any) => item.type === 'drawing')
         for (const oneDwg of list.data) {

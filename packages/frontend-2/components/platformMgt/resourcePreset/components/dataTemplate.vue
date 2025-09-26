@@ -1111,7 +1111,7 @@ const deleteTemplatesGroup = async (item: string) => {
     type: 'warning'
   })
     .then(async ({ value }) => {
-      const res = await deleteTemplateById(item)
+      const res = await deleteTemplateGroup(item)
       if (res) {
         appointProjectTemplate.value = appointProjectTemplate.value.filter(
           (p) => p.id !== item
