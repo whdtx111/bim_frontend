@@ -88,12 +88,16 @@
               style="left: 15px"
             >
               <ViewerControlsButtonToggle
+                class="!bg-white"
                 v-for="(item, index) in activeControl"
                 v-tippy="item.tippy"
                 :active="item.isActive"
                 @click="toggleActiveControl(index)"
               >
-                <i :class="['iconfont', item.icon]" style="font-size: 16px"></i>
+                <i
+                  :class="['iconfont', item.icon]"
+                  style="font-size: 16px; color: #333333"
+                ></i>
               </ViewerControlsButtonToggle>
             </div>
 
@@ -103,10 +107,10 @@
           </div>
         </div>
         <ViewerLoadingBar class="z-20" />
-        <DialogRelationDialog 
-          v-model:open="isOpen" 
+        <DialogRelationDialog
+          v-model:open="isOpen"
           :dwg-id="mapId"
-          @bind="handleBind" 
+          @bind="handleBind"
         />
       </ClientOnly>
     </div>

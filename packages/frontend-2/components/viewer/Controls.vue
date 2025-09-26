@@ -3,7 +3,7 @@
     <!-- 面包屑导航条 -->
     <div
       :style="[styleComputed]"
-      :class="`absolute z-20 flex flex-row items-center bg-white px-2 top-14 left-0 h-10 rounded-b-md justify-between`"
+      :class="`absolute z-20 flex flex-row items-center bg-white px-2 top-14 left-0 h-10 justify-between`"
     >
       <div class="flex flex-row items-center">
         <NuxtLink
@@ -268,7 +268,7 @@
             v-tippy="zoomExtentsShortcut"
             @click="trackAndzoomExtentsOrSelection()"
           >
-            <i class="iconfont icon-bar-suofang" />
+            <i class="iconfont icon-bar-suofang ml-2" />
           </ViewerControlsButtonToggle>
 
           <!-- Projection type -->
@@ -351,7 +351,7 @@
       </div>
       <div
         ref="scrollableControlsContainer"
-        :class="`simple-scrollbar absolute z-20 mx-14 mt-[4rem] mb-4 w-72 overflow-y-auto px-[2px] py-[2px] top-12 transition ${
+        :class="`simple-scrollbar absolute z-20 mx-14 mt-[56px] mb-4 w-72 overflow-y-auto px-[2px] py-[2px] top-12 transition ${
           activeControl !== 'none'
             ? 'translate-x-0 opacity-100'
             : '-translate-x-[100%] opacity-0'
