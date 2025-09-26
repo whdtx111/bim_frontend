@@ -144,9 +144,9 @@
                       :type="'drawing'"
                     >
                       <template #addModel>
-                        <ProjectPageDrawFilter 
-                          v-model:value="currentFilterKeys" 
-                          @change="handleFilterChange" 
+                        <ProjectPageDrawFilter
+                          v-model:value="currentFilterKeys"
+                          @change="handleFilterChange"
                         />
                       </template>
                     </ProjectPageModelsViewTitle>
@@ -216,6 +216,7 @@
       />
     </div>
   </div>
+  <AiAssistant ref="aiAssistantRef" />
 </template>
 <script setup lang="ts">
 import { useQuery, useQueryLoading } from '@vue/apollo-composable'
@@ -286,7 +287,7 @@ const { $eventBus } = useNuxtApp()
 // const svc = new vjmap.Service(app.serviceUrl, app.accessToken)
 
 const userStore = useUserStore()
-
+const aiAssistantRef = ref()
 const fetchService = new FetchService()
 const { triggerNotification } = useGlobalToast()
 
@@ -470,44 +471,6 @@ const onDeleteFile = async (data) => {
   const res = await informDeleteAIWithFile(data)
 }
 
-
-const fetchDrawings = async (keys?: string) => {
-  try {
-    showLoadingBar.value = true
-    
-    const params: any = {}
-    if (keys && keys !== 'ALL') {
-      params.keys = keys
-    }
-    
-    console.log('fetchDrawings 调用，keys:', keys, 'params:', params)
-    
-    const res = await fetchService.get(
-      `/bff/psql/drawings/details/${projectId.value}`,
-      params
-    )
-    if (res.success || res.code === 200) {
-      const drawingData = res.data || []
-      replaceMinioUrls(drawingData)
-      
-      drawing.value = drawingData.map((item: any) => ({
-        name: item.name || item.fileName,
-        id: item.id,
-        type: 'drawing',
-        modifyTime: item.modifyTime || item.updateTime,
-        mapId: item.mapId,
-        objectId: item.objectId || [],
-        url: item.url || item.downloadUrl
-      }))
-    }
-  } catch (error) {
-    console.error('获取图纸失败:', error)
-    drawing.value = []
-  } finally {
-    showLoadingBar.value = false
-  }
-}
-
 const init = async () => {
   // 获取其他文件数据
   fetchService
@@ -518,6 +481,21 @@ const init = async () => {
       if (res.code === 200) {
         replaceMinioUrls(res.data)
         allFiles.value = res.data
+        if (res.data.length > 0) {
+          aiAssistantRef.value.initAssistant()
+        }
+        drawing.value = res.data.filter((item: any) => item.type === 'drawing')
+        for (const oneDwg of list.data) {
+          drawing.value.push({
+            name: oneDwg.name,
+            id: oneDwg.id,
+            type: 'drawing',
+            modifyTime: oneDwg.modifyTime,
+            mapId: oneDwg.mapId,
+            objectId: oneDwg.objectId,
+            url: oneDwg.url
+          })
+        }
         files.value = res.data.filter((item: any) => item.type === 'file')
       } else {
         ElMessage({
@@ -526,7 +504,7 @@ const init = async () => {
         })
       }
     })
-  
+
   // 初始加载图纸（不传keys参数）
   await fetchDrawings()
 }
@@ -541,24 +519,21 @@ const handleFilterChange = async (keys: string) => {
   console.log('=== 过滤器变化 ===')
   console.log('handleFilterChange 接收的 keys:', keys)
   console.log('当前 currentFilterKeys.value:', currentFilterKeys.value)
-  await fetchDrawings(keys)
-}
 
-const canContribute = computed(() =>
-  canModifyModels(projectPageResult.value?.project as any)
-)
+  const canContribute = computed(() =>
+    canModifyModels(projectPageResult.value?.project as any)
+  )
 
-const project = computed(() => projectPageResult.value?.project)
-const models = computed(() => baseResult.value?.project.models)
+  const project = computed(() => projectPageResult.value?.project)
+  const models = computed(() => baseResult.value?.project.models)
 
-const invite = computed(() => projectPageResult.value?.projectInvite)
+  const invite = computed(() => projectPageResult.value?.projectInvite)
 
-const { isOwner } = useTeamDialogInternals({
-  props: { project }
-})
+  const { isOwner } = useTeamDialogInternals({
+    props: { project }
+  })
 
-const aiMatchDoc = async () => {
-  const params = {
+  const aiMatchDoc = async () => {
     streamId: projectId.value
   }
   const res = await AIMatchDoc(params)
@@ -584,8 +559,8 @@ onMounted(() => {
   })
   ;($eventBus as any).on('dacp-drawing-refresh', async () => {
     // 只刷新图纸列表，保持当前过滤器设置
-    const filterKey = Array.isArray(currentFilterKeys.value) 
-      ? currentFilterKeys.value[currentFilterKeys.value.length - 1] 
+    const filterKey = Array.isArray(currentFilterKeys.value)
+      ? currentFilterKeys.value[currentFilterKeys.value.length - 1]
       : currentFilterKeys.value
     console.log('=== 刷新图纸列表 ===')
     console.log('当前过滤器 currentFilterKeys.value:', currentFilterKeys.value)

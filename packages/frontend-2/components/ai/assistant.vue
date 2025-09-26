@@ -2,8 +2,9 @@
   <el-tooltip class="box-item" effect="dark" content="点击打开AI助手" placement="left">
     <div
       class="assistant-fixed-icon"
-      v-show="inProject && !showDialog && false"
-      @click="showDialog = true"
+      v-show="inProject && !showDialog"
+      @click="openDialog"
+      :style="assistanDisable ? 'pointer-events: none' : ''"
     >
       <img src="~~/assets/images/fmt.png" alt="" class="!w-[120px]" />
     </div>
@@ -106,6 +107,8 @@ interface File {
 
 const files = ref<Array<File>>([])
 const currentFile = ref('')
+const assistanId = ref('')
+const chatId = ref('')
 
 const route = useRoute()
 const chatList = ref<Array<Question>>([
@@ -139,7 +142,7 @@ const btnDiasbled = computed(() => {
 })
 
 const createAiSessionByPorjectId = async () => {
-  if (!projectId.value) {
+  if (assistanId.value) {
     return
   }
   const dataSetId = await getDataSetId(projectId.value as string)
@@ -153,11 +156,36 @@ const createAiSessionByPorjectId = async () => {
     })
   }
 }
+
+const initAssistant = async () => {
+  await createAiSessionByPorjectId()
+}
+
+const assistanDisable = computed(() => {
+  return !assistanId.value
+})
+
+const createChat = () => {}
+
+const openDialog = () => {
+  if (assistanDisable.value) {
+    return
+  }
+  showDialog.value = true
+}
+
+defineExpose({
+  initAssistant
+})
+
 watch(
-  () => projectId.value,
+  () => assistanId.value,
   (newVal) => {
-    clearChatList()
-    createAiSessionByPorjectId()
+    // clearChatList()
+    // createAiSessionByPorjectId()
+    if (newVal) {
+      createChat()
+    }
   }
 )
 const inProject = computed(() => {
