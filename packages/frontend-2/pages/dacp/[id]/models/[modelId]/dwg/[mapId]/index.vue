@@ -102,7 +102,7 @@
             </div>
 
             <div class="inline-block w-full h-full special-gradient">
-              <VjmapPreview :map-id="mapId" :width="rightWidth" />
+              <VjmapPreview :map-id="mapId" :width="rightWidth" :is-split="isSplit" />
             </div>
           </div>
         </div>

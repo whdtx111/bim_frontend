@@ -23,7 +23,7 @@
         class="ml-[1px] flex-1 simple-scrollbar h-full flex flex-col bg-slate-200"
         :style="{ height: `calc(100% - ${attributeHeight}px)` }"
         type="border-card"
-        stretch="true"
+        stretch
       >
         <ElTabPane label="模型" name="1" class="h-full">
           <div
@@ -117,11 +117,11 @@
             </div>
           </div>
         </ElTabPane>
-        <ElTabPane label="对象" name="2" class="h-full">
+        <!--        <ElTabPane label="对象" name="2" class="h-full">
           <div class="h-full overflow-y-auto simple-scrollbar">
             <ViewerExplorerFilters :filters="allFilters || []" />
           </div>
-        </ElTabPane>
+        </ElTabPane>-->
         <ElTabPane label="分类" name="3" class="h-full">
           <div
             ref="scrollableControlsContainer"
@@ -162,7 +162,7 @@
             </div>
           </div>
         </ElTabPane>
-        <ElTabPane label="图层" name="4" disabled>图层</ElTabPane>
+        <!--        <ElTabPane label="图层" name="4" disabled>图层</ElTabPane>-->
       </ElTabs>
     </div>
     <div v-if="!IsMobileDevice" class="resizer" @mousedown="startResize">
@@ -398,9 +398,9 @@ onUnmounted(() => {
 })
 
 onMounted(() => {
-  setTimeout(() => {
+  /*setTimeout(() => {
     categoryTreeWidth.value = 220
-  }, 100)
+  }, 100)*/
 })
 </script>
 <style scoped>
