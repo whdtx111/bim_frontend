@@ -6,7 +6,7 @@
       class="vjmapgis-map"
       :style="{
         background: backgroundColor,
-        width: `calc(${vjWidth}vw - ${!isSplit ? 0 : categoryTreeWidth}px)`,
+        width: `${mapWidth}px`,
         right: (!isSplit ? 0 : categoryTreeWidth) + 'px'
       }"
     >
@@ -43,16 +43,18 @@
         </div>
       </div>
       <div v-if="!props.mapId" class="dwg-resizer" @mousedown="startResize"></div>
+
+      <!-- 布局切换按钮 -->
+      <ElButton
+        v-if="isMapReady"
+        type="primary"
+        class="layout-switch-button"
+        :style="tourStage.isShowDWG ? { top: '44px', left: '20px' } : {}"
+        @click="openLayoutDialog"
+      >
+        <i class="iconfont icon-buju"></i>
+      </ElButton>
     </div>
-    <!-- 布局切换按钮 -->
-    <ElButton
-      v-if="isMapReady"
-      type="primary"
-      class="layout-switch-button"
-      @click="openLayoutDialog"
-    >
-      <i class="iconfont icon-buju"></i>
-    </ElButton>
 
     <div v-if="isMapReady" style="z-index: 2" class="mapui">
       <SideBar v-if="curAction == 'free'"></SideBar>
@@ -120,6 +122,8 @@ const route = useRoute()
 
 provide('getMap', () => map.value)
 
+const tourStage = useTourStageState()
+
 const emits = defineEmits(['unRelatedPop', 'init'])
 const props = defineProps({
   mapId: {
@@ -184,6 +188,15 @@ const LinkageData = async (svc) => {
     }
   }
 }
+
+const mapWidth = computed(() => {
+  function vwToPx(vwValue) {
+    // 视口宽度的1%乘以vw值
+    return (window.innerWidth * vwValue) / 100
+  }
+
+  return vwToPx(vjWidth.value) - (!props.isSplit ? 0 : categoryTreeWidth.value)
+})
 
 watch(
   () => route.params.modelId,
@@ -600,7 +613,7 @@ const handleLayoutSelect = async (result) => {
           mapid: param?.mapid || app.curMapId,
           version: param?.version,
           mapopenway: vjmap.MapOpenWay.Memory, // 必须使用内存模式
-          layoutIndex: layoutIndex // 直接使用索引值，不需要减1
+          layoutIndex // 直接使用索引值，不需要减1
         },
         true
       ) // 注意：只传两个参数
@@ -861,8 +874,8 @@ defineExpose({
 
 .layout-switch-button {
   position: absolute;
-  top: 115.2px;
-  left: 76px;
+  top: 19px;
+  left: 68px;
   z-index: 991;
   padding: 0;
   border-radius: 4px;
@@ -874,7 +887,7 @@ defineExpose({
   height: 32px;
   font-size: 10px;
   gap: 2px;
-  background: rgba(255, 255, 255, 0.9);
+  background: #fff;
   border: none;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   color: #333333 !important;
@@ -884,6 +897,7 @@ defineExpose({
   color: #333333;
   width: 24px;
   height: 24px;
+  font-size: 20px;
   display: inline-flex;
   justify-content: center;
   align-items: center;

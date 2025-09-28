@@ -141,7 +141,7 @@
     </div>
     <div v-if="!props.split">
       <!-- 左侧按钮 -->
-      <div class="absolute z-20 flex flex-col space-y-1 sidebar-container">
+      <div class="absolute z-20 flex flex-col gap-[8px] sidebar-container">
         <!-- 视图 -->
         <ViewerControlsButtonToggle
           v-tippy="modelsShortcut"
@@ -839,6 +839,10 @@ const openModelImportTable = () => {
     toggleActiveControl('none')
   }
 }
+
+onUnmounted(() => {
+  tourStage.value.isShowDWG = false
+})
 </script>
 
 <style lang="scss" scoped>
