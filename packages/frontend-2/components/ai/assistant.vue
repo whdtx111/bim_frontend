@@ -1,8 +1,17 @@
 <template>
-  <el-tooltip class="box-item" effect="dark" content="点击打开AI助手" placement="left">
+  <el-tooltip
+    class="box-item"
+    effect="dark"
+    content="点击打开AI助手"
+    placement="left"
+    ref="tooltipRef"
+  >
     <div
       class="assistant-fixed-icon"
       v-show="inProject && !showDialog"
+      draggable
+      @dragstart="dragStart"
+      @dragend="dragEnd"
       @click="openDialog"
       :style="assistanDisable ? 'pointer-events: none' : ''"
     >
@@ -218,6 +227,7 @@ interface File {
   id: string
 }
 
+const tooltipRef = ref()
 const files = ref<Array<File>>([])
 const currentFile = ref('')
 const chatId = ref('')
@@ -470,6 +480,18 @@ watch(
   }
 )
 
+const dragStart = (e: DragEvent) => {
+  tooltipRef.value.hide()
+}
+
+const dragEnd = (e: DragEvent) => {
+  e.preventDefault()
+  const { clientX, clientY } = e
+  const icon = document.querySelector('.assistant-fixed-icon') as HTMLElement
+  icon.style.left = `${clientX - 34}px`
+  icon.style.top = `${clientY - 34}px`
+}
+
 const gotoFile = async (chunk: Chunk) => {
   const file = await getFileId({
     streamId: projectId.value as string,
@@ -530,8 +552,8 @@ const showDialog = ref(false)
   bottom: 100px;
   right: 100px;
   cursor: pointer;
-  width: 48px;
-  height: 48px;
+  width: 68px;
+  height: 68px;
   z-index: 100;
 }
 
