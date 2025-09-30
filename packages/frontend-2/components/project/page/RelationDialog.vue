@@ -31,13 +31,14 @@ const props = defineProps<{
   id: string
   isDwg: boolean
   objectId?: string[]
+  models: any
 }>()
 
 const { $eventBus } = useNuxtApp()
 const route = useRoute()
 const fetchService = new FetchService()
 
-const models = inject('models')
+const models = inject('models') || props.models
 console.log('relation models:', models)
 
 const loading = ref(false)
@@ -50,8 +51,11 @@ const url = computed(() =>
 )
 
 const handleLink = async () => {
-  console.log('RelationDialog handleLink 开始执行', { isDwg: props.isDwg, url: url.value })
-  
+  console.log('RelationDialog handleLink 开始执行', {
+    isDwg: props.isDwg,
+    url: url.value
+  })
+
   if (modelId.value.trim() === '') {
     ElMessage({
       type: 'error',
@@ -63,7 +67,10 @@ const handleLink = async () => {
   const params = [...new Set([modelId.value, ...objectId.value])]
 
   try {
-    const res: any = await fetchService.bodyPost(url.value, { id: id.value, objectId: params })
+    const res: any = await fetchService.bodyPost(url.value, {
+      id: id.value,
+      objectId: params
+    })
     if (res.code === 200) {
       // 如果是 DWG 关联，清除 Redis 缓存并刷新列表
       if (props.isDwg) {

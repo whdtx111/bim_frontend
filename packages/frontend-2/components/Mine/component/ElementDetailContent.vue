@@ -399,13 +399,15 @@ const handleSetFileList = () => {
 
 const handlePropertyListChange = () => {}
 
-const downloadFile = (item:any) => {
+const downloadFile = (item: any) => {
   const {
     public: { SMARTLINK_FILE_DOWNLOAD_PREFIX }
   } = useRuntimeConfig()
-  debugger;
   const origin = new URL(item.fileUrl).origin
-  const url = item.fileUrl.replace(origin,location.origin + SMARTLINK_FILE_DOWNLOAD_PREFIX)
+  const url = item.fileUrl.replace(
+    origin,
+    location.origin + SMARTLINK_FILE_DOWNLOAD_PREFIX
+  )
   location.href = url
 }
 

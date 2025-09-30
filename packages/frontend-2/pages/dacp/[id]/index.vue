@@ -1,11 +1,11 @@
 <template>
-  <div class="page-dacp my-4 px-10 pb-20 mt-20">
-    <div v-if="project">
+  <div class="page-dacp">
+    <div class="h-full" v-if="project">
       <ProjectsInviteBanner v-if="invite" :invite="invite" :show-stream-name="false" />
       <!-- Heading text w/ actions -->
-      <ProjectPageHeaderNew :project="project" class="mb-8" />
+      <ProjectPageHeaderNew :project="project" />
       <div
-        class="flex justify-between items-center mb-4 sm:flex-row flex-wrap sm:space-y-0"
+        class="flex justify-between items-center py-4 sm:flex-row flex-wrap sm:space-y-0 px-5"
       >
         <div
           class="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:space-x-4 flex-[3_3_0%]"
@@ -62,9 +62,9 @@
           </ClientOnly>
         </div>
       </div>
-      <div class="w-full flex flex-row flex-nowrap">
-        <div class="flex-1">
-          <ElScrollbar class="!h-[70vh]">
+      <div class="w-full flex flex-row flex-nowrap px-5 content-container">
+        <ElScrollbar v-if="gridOrList === GridListToggleValue.Grid">
+          <div class="flex-1">
             <ProjectPageLatestItemsNew
               :count="project.modelCount.totalCount"
               hide-heading-bottom-margin
@@ -72,17 +72,7 @@
             >
               <template #default>
                 <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
-                <ProjectPageModelsListViewNew
-                  v-if="gridOrList === GridListToggleValue.List"
-                  :search="debouncedSearch"
-                  :project="project"
-                  disable-pagination
-                  :empty-description="'暂无模型文件，待上传'"
-                  @update:loading="queryLoading = $event"
-                  @clear-search=";(search = ''), updateSearchImmediately()"
-                />
                 <ProjectPageModelsCardViewNew
-                  v-if="gridOrList === GridListToggleValue.Grid"
                   :search="debouncedSearch"
                   :project="project"
                   disable-pagination
@@ -118,17 +108,7 @@
             <ProjectPageLatestItemsNew hide-heading-bottom-margin :hide-filters="true">
               <template #default>
                 <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
-                <ProjectPageDrawListView
-                  v-if="gridOrList === GridListToggleValue.List"
-                  :search="debouncedSearch"
-                  :project="[]"
-                  disable-pagination
-                  :empty-description="'暂无图纸文件，待上传'"
-                  @update:loading="queryLoading = $event"
-                  @clear-search=";(search = ''), updateSearchImmediately()"
-                />
                 <ProjectPageDrawCardView
-                  v-if="gridOrList === GridListToggleValue.Grid"
                   :search="debouncedSearch"
                   :project="drawing"
                   disable-pagination
@@ -158,15 +138,6 @@
             <ProjectPageLatestItemsNew hide-heading-bottom-margin :hide-filters="true">
               <template #default>
                 <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
-                <ProjectPageFilesListView
-                  v-if="gridOrList === GridListToggleValue.List"
-                  :search="debouncedSearch"
-                  :project="[]"
-                  disable-pagination
-                  :empty-description="'暂无文档文件，待上传'"
-                  @update:loading="queryLoading = $event"
-                  @clear-search=";(search = ''), updateSearchImmediately()"
-                />
                 <ProjectPageFilesCardView
                   v-if="gridOrList === GridListToggleValue.Grid"
                   :search="debouncedSearch"
@@ -187,8 +158,13 @@
                 </ProjectPageFilesCardView>
               </template>
             </ProjectPageLatestItemsNew>
-          </ElScrollbar>
-        </div>
+          </div>
+        </ElScrollbar>
+        <ProjectPageListView
+          v-if="gridOrList === GridListToggleValue.List"
+          :models="models"
+          :project="project"
+        />
         <Transition name="fade">
           <ProjectPageModelsCardBox
             v-if="isShowBox"
@@ -198,7 +174,6 @@
           />
         </Transition>
       </div>
-      <!-- <ProjectPageLatestItemsComments :gridOrList="gridOrList" :project="project" class="mt-8" /> -->
       <ProjectPageModelsRelationDialog
         v-model:relationVisible="showRelationDialog"
         :project="project"
@@ -553,19 +528,19 @@ const canContribute = computed(() =>
 const project = computed(() => projectPageResult.value?.project)
 const models = computed(() => baseResult.value?.project.models)
 
-  const invite = computed(() => projectPageResult.value?.projectInvite)
+const invite = computed(() => projectPageResult.value?.projectInvite)
 
-  const { isOwner } = useTeamDialogInternals({
-    props: { project }
-  })
+const { isOwner } = useTeamDialogInternals({
+  props: { project }
+})
 
-  const aiMatchDoc = async () => {
-    const params = {
-      streamId: projectId.value
-    }
-    const res = await AIMatchDoc(params)
-    console.log(res)
+const aiMatchDoc = async () => {
+  const params = {
+    streamId: projectId.value
   }
+  const res = await AIMatchDoc(params)
+  console.log(res)
+}
 
 watch(search, (newVal) => {
   if (newVal) showLoadingBar.value = true
@@ -600,8 +575,10 @@ onMounted(() => {
   })
 })
 </script>
-<style scoped>
+<style scoped lang="scss">
 .page-dacp {
+  height: calc(100% - 56px);
+  margin-top: 56px;
   .fade-enter-active,
   .fade-leave-active {
     transition: all 0.5s ease;
@@ -612,15 +589,8 @@ onMounted(() => {
     opacity: 0;
     width: 0;
   }
-
-  :deep() {
-    .el-divider--horizontal {
-      margin-bottom: 0px;
-    }
-
-    .el-scrollbar__wrap {
-      padding: 10px 0;
-    }
+  .content-container {
+    height: calc(100% - 68px - 72px);
   }
 }
 </style>
