@@ -25,7 +25,7 @@
     ref="dialogRef"
     :modal="false"
     :modal-penetrable="true"
-    style="position: fixed; right: 20px; height: 770px"
+    style="position: fixed; right: 20px; height: calc(100vh - 90px)"
     draggable
     class="ai-assistant-dailog"
   >
@@ -473,13 +473,6 @@ const openDialog = () => {
   showDialog.value = true
 }
 
-watch(
-  () => projectId.value,
-  (newVal) => {
-    chatId.value = ''
-  }
-)
-
 const dragStart = (e: DragEvent) => {
   tooltipRef.value.hide()
 }
@@ -516,8 +509,10 @@ const gotoFile = async (chunk: Chunk) => {
 // })
 
 watch(
-  () => chatId.value,
+  () => projectId.value,
   (newVal) => {
+    chatId.value = ''
+    if (!newVal) return
     clearChatList()
     initAssistant()
   }
