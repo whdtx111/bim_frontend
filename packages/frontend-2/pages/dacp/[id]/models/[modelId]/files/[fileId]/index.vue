@@ -126,10 +126,6 @@ import {
   getKeyboardShortcutTitle
 } from '@speckle/ui-components'
 
-/*const {
-  ui: { categoryTreeWidth }
-} = useInjectedViewerState()*/
-
 // type ActiveControl =
 // | 'none'
 // | 'draw'
@@ -269,13 +265,10 @@ const projects = computed(() => projectPageResult?.value?.project)
 watch(
   isSplit,
   (newVal) => {
-    debugger
     if (newVal === false) {
       rightWidth.value = 100
-      //categoryTreeWidth.value = 0
     } else {
       rightWidth.value = 50
-      //categoryTreeWidth.value = categoryTreeWidth.value || 220
     }
   },
   { immediate: true }
