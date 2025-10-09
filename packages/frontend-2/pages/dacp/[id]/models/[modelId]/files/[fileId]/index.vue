@@ -126,9 +126,9 @@ import {
   getKeyboardShortcutTitle
 } from '@speckle/ui-components'
 
-const {
+/*const {
   ui: { categoryTreeWidth }
-} = useInjectedViewerState()
+} = useInjectedViewerState()*/
 
 // type ActiveControl =
 // | 'none'
@@ -272,10 +272,10 @@ watch(
     debugger
     if (newVal === false) {
       rightWidth.value = 100
-      categoryTreeWidth.value = 0
+      //categoryTreeWidth.value = 0
     } else {
       rightWidth.value = 50
-      categoryTreeWidth.value = categoryTreeWidth.value || 220
+      //categoryTreeWidth.value = categoryTreeWidth.value || 220
     }
   },
   { immediate: true }
