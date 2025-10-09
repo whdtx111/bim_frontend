@@ -21,11 +21,11 @@
   <ElDialog
     title="智能AI助手"
     v-model="showDialog"
-    width="480px"
+    width="22vw"
     ref="dialogRef"
     :modal="false"
     :modal-penetrable="true"
-    style="position: fixed; right: 20px; height: calc(100vh - 90px)"
+    style="position: fixed; right: 20px; height: calc(100vh - 60px); bottom: 0"
     draggable
     class="ai-assistant-dailog"
   >
@@ -560,16 +560,15 @@ const showDialog = ref(false)
     position: relative;
     .content-area {
       height: calc(100% - 112px);
-      padding: 0 12px;
 
       .intro-card {
-        width: 424px;
+        width: 100%;
         height: 90px;
         display: flex;
         flex-shrink: 0;
         border-radius: 12px;
         background: var(---Primary-1, #f1f7ff);
-        padding: 0 0 20px 20px;
+        padding: 0 0 20px 12px;
         justify-content: space-between;
 
         .label {
