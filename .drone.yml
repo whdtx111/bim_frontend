@@ -7,18 +7,11 @@ steps:
   # 步骤1: 构建Docker镜像并推送到私有仓库
   - name: build-and-push
     image: plugins/docker
-    privileged: true  # 启用特权模式以支持DinD
     settings:
       # 私有镜像仓库配置
       registry: 10.5.57.53:30002
       repo: 10.5.57.53:30002/zxgj/sm-front
       insecure: true  # 允许非HTTPS仓库
-
-      # Docker daemon配置（国内镜像加速）
-      daemon_off: false
-      registry_mirrors:
-        - https://docker.mirrors.ustc.edu.cn
-        - https://dockerproxy.com
 
       # 镜像标签
       tags:
@@ -38,10 +31,10 @@ steps:
       password:
         from_secret: docker_password
 
-    # 构建前清理
+    # 使用主机的Docker daemon（已配置镜像源）
     volumes:
-      - name: docker-cache
-        path: /var/lib/docker
+      - name: docker-sock
+        path: /var/run/docker.sock
 
   # 步骤2: 构建成功通知（可选）
   - name: notify
@@ -54,10 +47,11 @@ steps:
       status:
       - success
 
-# 定义临时卷
+# 定义主机卷（使用主机的Docker daemon）
 volumes:
-  - name: docker-cache
-    temp: {}
+  - name: docker-sock
+    host:
+      path: /var/run/docker.sock
 
 # 触发条件
 trigger:
@@ -78,17 +72,10 @@ name: manual-build
 steps:
   - name: build-and-push
     image: plugins/docker
-    privileged: true  # 启用特权模式以支持DinD
     settings:
       registry: 10.5.57.53:30002
       repo: 10.5.57.53:30002/zxgj/sm-front
       insecure: true
-
-      # Docker daemon配置（国内镜像加速）
-      daemon_off: false
-      registry_mirrors:
-        - https://docker.mirrors.ustc.edu.cn
-        - https://dockerproxy.com
 
       tags:
         - manual-${DRONE_BUILD_NUMBER}
@@ -102,6 +89,16 @@ steps:
         from_secret: docker_username
       password:
         from_secret: docker_password
+
+    # 使用主机的Docker daemon（已配置镜像源）
+    volumes:
+      - name: docker-sock
+        path: /var/run/docker.sock
+
+volumes:
+  - name: docker-sock
+    host:
+      path: /var/run/docker.sock
 
 trigger:
   event:
