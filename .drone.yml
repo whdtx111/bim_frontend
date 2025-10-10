@@ -14,6 +14,9 @@ steps:
       repo: 10.5.57.53:30002/zxgj/sm-front
       insecure: true  # 允许非HTTPS仓库
 
+      # Docker镜像源配置（国内加速）
+      mirror: https://docker.mirrors.ustc.edu.cn
+
       # 镜像标签
       tags:
         - ${DRONE_COMMIT_SHA:0:8}  # Git commit短hash
@@ -77,6 +80,10 @@ steps:
       registry: 10.5.57.53:30002
       repo: 10.5.57.53:30002/zxgj/sm-front
       insecure: true
+
+      # Docker镜像源配置（国内加速）
+      mirror: https://docker.mirrors.ustc.edu.cn
+
       tags:
         - manual-${DRONE_BUILD_NUMBER}
         - ${DRONE_COMMIT_SHA:0:8}
