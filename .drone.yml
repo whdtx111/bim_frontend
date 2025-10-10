@@ -7,6 +7,7 @@ steps:
   # 步骤1: 构建Docker镜像并推送到私有仓库
   - name: build-and-push
     image: plugins/docker
+    privileged: true  # 启用特权模式以支持DinD
     settings:
       # 私有镜像仓库配置
       registry: 10.5.57.53:30002
@@ -71,6 +72,7 @@ name: manual-build
 steps:
   - name: build-and-push
     image: plugins/docker
+    privileged: true  # 启用特权模式以支持DinD
     settings:
       registry: 10.5.57.53:30002
       repo: 10.5.57.53:30002/zxgj/sm-front
