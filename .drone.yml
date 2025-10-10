@@ -25,6 +25,12 @@ steps:
       build_args:
         - NODE_ENV=newlife  # 使用newlife环境
 
+      # 缓存优化配置
+      pull_image: false  # 不强制拉取基础镜像，使用本地缓存
+      cache_from:
+        - 10.5.57.53:30002/zxgj/sm-front:latest  # 使用上次构建的镜像作为缓存
+        - 10.5.57.53:30002/zxgj/sm-front:${DRONE_BRANCH}
+
       # 私有仓库认证（从Drone Secrets读取）
       username:
         from_secret: docker_username
