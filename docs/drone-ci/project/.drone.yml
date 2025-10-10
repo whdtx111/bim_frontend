@@ -1,0 +1,93 @@
+kind: pipeline
+type: docker
+name: smartlink-frontend-build
+
+# 定义构建步骤
+steps:
+  # 步骤1: 构建Docker镜像并推送到私有仓库
+  - name: build-and-push
+    image: plugins/docker
+    settings:
+      # 私有镜像仓库配置
+      registry: 10.5.57.53:30002
+      repo: 10.5.57.53:30002/zxgj/sm-front
+      insecure: true  # 允许非HTTPS仓库
+
+      # 镜像标签
+      tags:
+        - ${DRONE_COMMIT_SHA:0:8}  # Git commit短hash
+        - ${DRONE_BRANCH}           # 分支名
+        - latest
+
+      # Docker构建配置
+      dockerfile: packages/frontend-2/Dockerfile
+      context: .
+      build_args:
+        - NODE_ENV=newlife  # 使用newlife环境
+
+      # 私有仓库认证（从Drone Secrets读取）
+      username:
+        from_secret: docker_username
+      password:
+        from_secret: docker_password
+
+    # 构建前清理
+    volumes:
+      - name: docker-cache
+        path: /var/lib/docker
+
+  # 步骤2: 构建成功通知（可选）
+  - name: notify
+    image: alpine
+    commands:
+      - echo "✅ 镜像构建成功!"
+      - echo "镜像标签: 10.5.57.53:30002/zxgj/sm-front:${DRONE_COMMIT_SHA:0:8}"
+      - echo "镜像标签: 10.5.57.53:30002/zxgj/sm-front:latest"
+    when:
+      status:
+        - success
+
+# 定义临时卷
+volumes:
+  - name: docker-cache
+    temp: {}
+
+# 触发条件
+trigger:
+  branch:
+    - main
+    - main_api2.0
+    - develop
+  event:
+    - push
+    - custom  # 支持手动触发
+
+---
+# Pipeline 2: 仅手动触发的构建（用于紧急发布）
+kind: pipeline
+type: docker
+name: manual-build
+
+steps:
+  - name: build-and-push
+    image: plugins/docker
+    settings:
+      registry: 10.5.57.53:30002
+      repo: 10.5.57.53:30002/zxgj/sm-front
+      insecure: true
+      tags:
+        - manual-${DRONE_BUILD_NUMBER}
+        - ${DRONE_COMMIT_SHA:0:8}
+        - latest
+      dockerfile: packages/frontend-2/Dockerfile
+      context: .
+      build_args:
+        - NODE_ENV=newlife
+      username:
+        from_secret: docker_username
+      password:
+        from_secret: docker_password
+
+trigger:
+  event:
+    - custom  # 仅手动触发

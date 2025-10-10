@@ -1,0 +1,76 @@
+# 依赖目录
+node_modules
+**/node_modules
+.pnp
+.pnp.js
+
+# 测试覆盖率
+coverage
+.nyc_output
+
+# 构建输出
+dist
+build
+.output
+.nuxt
+.next
+
+# 本地环境文件
+.env.local
+.env.*.local
+
+# 日志文件
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+pnpm-debug.log*
+
+# 编辑器配置
+.idea
+.vscode
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# CI/CD
+.github
+.gitlab
+.drone.yml
+
+# 文档
+README.md
+CHANGELOG.md
+docs
+
+# 测试文件
+**/*.test.js
+**/*.test.ts
+**/*.spec.js
+**/*.spec.ts
+test
+tests
+__tests__
+
+# 开发工具
+.prettierrc
+.eslintrc
+.eslintrc.*
+.stylelintrc
+.editorconfig
+
+# 其他
+.cache
+tmp
+temp
+*.pid
+*.seed
+*.pid.lock

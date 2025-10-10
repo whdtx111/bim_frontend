@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # Drone Server - Web界面和API服务
+  drone-server:
+    image: drone/drone:2
+    container_name: drone-server
+    restart: always
+    ports:
+      - "443:80"  # Web界面端口
+      - "9000:9000"  # gRPC端口（Server和Runner通信）
+    volumes:
+      - /opt/drone/data:/data
+    environment:
+      # GitLab集成配置
+      DRONE_GITLAB_SERVER: http://10.5.57.53:30750
+      DRONE_GITLAB_CLIENT_ID: ${DRONE_GITLAB_CLIENT_ID}
+      DRONE_GITLAB_CLIENT_SECRET: ${DRONE_GITLAB_CLIENT_SECRET}
+      DRONE_GITLAB_SKIP_VERIFY: "true"  # 跳过SSL验证（自签名证书）
+
+      # Drone Server配置
+      DRONE_SERVER_HOST: 10.5.57.168:443
+      DRONE_SERVER_PROTO: http
+      DRONE_RPC_SECRET: ${DRONE_RPC_SECRET}
+
+      # 用户配置
+      DRONE_USER_CREATE: username:lihui,admin:true
+
+      # 日志级别
+      DRONE_LOGS_DEBUG: "true"
+      DRONE_LOGS_TRACE: "false"
+    networks:
+      - drone-network
+
+  # Drone Runner - 执行构建任务
+  drone-runner-docker:
+    image: drone/drone-runner-docker:1
+    container_name: drone-runner
+    restart: always
+    depends_on:
+      - drone-server
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      # Runner配置
+      DRONE_RPC_PROTO: http
+      DRONE_RPC_HOST: drone-server:9000
+      DRONE_RPC_SECRET: ${DRONE_RPC_SECRET}
+
+      # Runner容量
+      DRONE_RUNNER_CAPACITY: 2
+      DRONE_RUNNER_NAME: runner-docker-1
+
+      # 日志
+      DRONE_DEBUG: "true"
+      DRONE_TRACE: "false"
+    networks:
+      - drone-network
+
+networks:
+  drone-network:
+    driver: bridge

@@ -5,7 +5,21 @@
       "Bash(npm run:*)",
       "Bash(git commit:*)",
       "Bash(git add:*)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "Read(//Users/huimli/.config/**)",
+      "Bash(defaults read:*)",
+      "Bash(log show:*)",
+      "Bash(launchctl:*)",
+      "Bash(kitty:*)",
+      "Bash(system_profiler:*)",
+      "Read(//Users/huimli/Library/Preferences/**)",
+      "Bash(xargs lsof:*)",
+      "Bash(sqlite3:*)",
+      "Bash(pgrep:*)",
+      "Bash(sw_vers)",
+      "WebSearch",
+      "WebFetch(domain:github.com)",
+      "Bash(killall:*)"
     ],
     "deny": [],
     "ask": []
