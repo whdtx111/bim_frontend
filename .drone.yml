@@ -41,11 +41,11 @@ steps:
     image: alpine
     commands:
       - echo "✅ 镜像构建成功!"
-      - echo "镜像标签: 10.5.57.53:30002/zxgj/sm-front:${DRONE_COMMIT_SHA:0:8}"
-      - echo "镜像标签: 10.5.57.53:30002/zxgj/sm-front:latest"
+      - 'echo "镜像标签: 10.5.57.53:30002/zxgj/sm-front:$${DRONE_COMMIT_SHA:0:8}"'
+      - 'echo "镜像标签: 10.5.57.53:30002/zxgj/sm-front:latest"'
     when:
       status:
-        - success
+      - success
 
 # 定义临时卷
 volumes:
