@@ -14,8 +14,11 @@ steps:
       repo: 10.5.57.53:30002/zxgj/sm-front
       insecure: true  # 允许非HTTPS仓库
 
-      # Docker镜像源配置（国内加速）
-      mirror: https://docker.mirrors.ustc.edu.cn
+      # Docker daemon配置（国内镜像加速）
+      daemon_off: false
+      registry_mirrors:
+        - https://docker.mirrors.ustc.edu.cn
+        - https://dockerproxy.com
 
       # 镜像标签
       tags:
@@ -81,8 +84,11 @@ steps:
       repo: 10.5.57.53:30002/zxgj/sm-front
       insecure: true
 
-      # Docker镜像源配置（国内加速）
-      mirror: https://docker.mirrors.ustc.edu.cn
+      # Docker daemon配置（国内镜像加速）
+      daemon_off: false
+      registry_mirrors:
+        - https://docker.mirrors.ustc.edu.cn
+        - https://dockerproxy.com
 
       tags:
         - manual-${DRONE_BUILD_NUMBER}
