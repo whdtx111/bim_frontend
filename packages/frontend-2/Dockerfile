@@ -20,10 +20,25 @@ ENV NODE_OPTIONS=--max-old-space-size=8192
 ARG NODE_ENV=production
 ENV NODE_ENV=${NODE_ENV}
 
+# 步骤1: 只复制 package.json 文件用于依赖安装（利用 Docker 层缓存）
 COPY .yarnrc.yml .
 COPY .yarn ./.yarn
 COPY package.json yarn.lock ./
 COPY utils/ensure-tailwind-deps.mjs ./utils/
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/objectloader/package.json ./packages/objectloader/
+COPY packages/viewer/package.json ./packages/viewer/
+COPY packages/core/package.json ./packages/core/
+COPY packages/ui-components/package.json ./packages/ui-components/
+COPY packages/ui-components-nuxt/package.json ./packages/ui-components-nuxt/
+COPY packages/tailwind-theme/package.json ./packages/tailwind-theme/
+COPY packages/frontend-2/package.json ./packages/frontend-2/
+
+# 步骤2: 安装依赖（只有 package.json 改变时才会重新执行）
+RUN yarn config set npmRegistryServer https://registry.npmmirror.com
+RUN yarn workspaces focus -A
+
+# 步骤3: 复制源代码（代码改变不会使上面的依赖安装层失效）
 COPY packages/shared ./packages/shared/
 COPY packages/objectloader ./packages/objectloader/
 COPY packages/viewer ./packages/viewer/
@@ -33,9 +48,7 @@ COPY packages/ui-components-nuxt ./packages/ui-components-nuxt/
 COPY packages/tailwind-theme ./packages/tailwind-theme/
 COPY packages/frontend-2 ./packages/frontend-2/
 
-RUN yarn config set npmRegistryServer https://registry.npmmirror.com
-
-RUN yarn workspaces focus -A
+# 步骤4: 构建应用
 RUN yarn build
 WORKDIR /app/packages/frontend-2
 # 构建环境判断
