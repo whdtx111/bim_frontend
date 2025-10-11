@@ -63,102 +63,100 @@
         </div>
       </div>
       <div class="w-full flex flex-row flex-nowrap px-5 content-container">
-        <ElScrollbar v-if="gridOrList === GridListToggleValue.Grid">
-          <div class="flex-1">
-            <ProjectPageLatestItemsNew
-              :count="project.modelCount.totalCount"
-              hide-heading-bottom-margin
-              :hide-filters="true"
-            >
-              <template #default>
-                <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
-                <ProjectPageModelsCardViewNew
-                  :search="debouncedSearch"
-                  :project="project"
-                  disable-pagination
-                  :type="'model'"
-                  :empty-description="'暂无模型文件，待上传'"
-                  @update:loading="queryLoading = $event"
-                  @clear-search=";(search = ''), updateSearchImmediately()"
-                  @model-clicked="handleCardBox"
-                >
-                  <template #default>
-                    <ProjectPageModelsViewTitle
-                      :title="'模型文件'"
-                      :icon="'icon-moxingchakan'"
-                      :type="'model'"
-                    >
-                      <template #addModel>
-                        <ElButton
-                          v-if="canContribute"
-                          text
-                          type="primary"
-                          :icon="Plus"
-                          @click="showNewDialog = true"
-                        >
-                          新增模型
-                        </ElButton>
-                      </template>
-                    </ProjectPageModelsViewTitle>
-                  </template>
-                </ProjectPageModelsCardViewNew>
-              </template>
-            </ProjectPageLatestItemsNew>
-            <ElDivider border-style="dashed" />
-            <ProjectPageLatestItemsNew hide-heading-bottom-margin :hide-filters="true">
-              <template #default>
-                <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
-                <ProjectPageDrawCardView
-                  :search="debouncedSearch"
-                  :project="drawing"
-                  disable-pagination
-                  :empty-description="'暂无图纸文件，待上传'"
-                  :type="'drawing'"
-                  @update:loading="queryLoading = $event"
-                  @clear-search=";(search = ''), updateSearchImmediately()"
-                >
-                  <template #default>
-                    <ProjectPageModelsViewTitle
-                      :title="'图纸文件'"
-                      :icon="'icon-tuzhiziliao'"
-                      :type="'drawing'"
-                    >
-                      <template #addModel>
-                        <ProjectPageDrawFilter
-                          v-model:value="currentFilterKeys"
-                          @change="handleFilterChange"
-                        />
-                      </template>
-                    </ProjectPageModelsViewTitle>
-                  </template>
-                </ProjectPageDrawCardView>
-              </template>
-            </ProjectPageLatestItemsNew>
-            <ElDivider border-style="dashed" />
-            <ProjectPageLatestItemsNew hide-heading-bottom-margin :hide-filters="true">
-              <template #default>
-                <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
-                <ProjectPageFilesCardView
-                  v-if="gridOrList === GridListToggleValue.Grid"
-                  :search="debouncedSearch"
-                  :project="files"
-                  disable-pagination
-                  :empty-description="'暂无文档文件，待上传'"
-                  :type="'document'"
-                  @update:loading="queryLoading = $event"
-                  @clear-search=";(search = ''), updateSearchImmediately()"
-                >
-                  <template #default>
-                    <ProjectPageModelsViewTitle
-                      :title="'文档文件'"
-                      :icon="'icon-documentation-files'"
-                      :type="'document'"
-                    />
-                  </template>
-                </ProjectPageFilesCardView>
-              </template>
-            </ProjectPageLatestItemsNew>
-          </div>
+        <ElScrollbar v-if="gridOrList === GridListToggleValue.Grid" class="flex-1">
+          <ProjectPageLatestItemsNew
+            :count="project.modelCount.totalCount"
+            hide-heading-bottom-margin
+            :hide-filters="true"
+          >
+            <template #default>
+              <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
+              <ProjectPageModelsCardViewNew
+                :search="debouncedSearch"
+                :project="project"
+                disable-pagination
+                :type="'model'"
+                :empty-description="'暂无模型文件，待上传'"
+                @update:loading="queryLoading = $event"
+                @clear-search=";(search = ''), updateSearchImmediately()"
+                @model-clicked="handleCardBox"
+              >
+                <template #default>
+                  <ProjectPageModelsViewTitle
+                    :title="'模型文件'"
+                    :icon="'icon-moxingchakan'"
+                    :type="'model'"
+                  >
+                    <template #addModel>
+                      <ElButton
+                        v-if="canContribute"
+                        text
+                        type="primary"
+                        :icon="Plus"
+                        @click="showNewDialog = true"
+                      >
+                        新增模型
+                      </ElButton>
+                    </template>
+                  </ProjectPageModelsViewTitle>
+                </template>
+              </ProjectPageModelsCardViewNew>
+            </template>
+          </ProjectPageLatestItemsNew>
+          <ElDivider border-style="dashed" />
+          <ProjectPageLatestItemsNew hide-heading-bottom-margin :hide-filters="true">
+            <template #default>
+              <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
+              <ProjectPageDrawCardView
+                :search="debouncedSearch"
+                :project="drawing"
+                disable-pagination
+                :empty-description="'暂无图纸文件，待上传'"
+                :type="'drawing'"
+                @update:loading="queryLoading = $event"
+                @clear-search=";(search = ''), updateSearchImmediately()"
+              >
+                <template #default>
+                  <ProjectPageModelsViewTitle
+                    :title="'图纸文件'"
+                    :icon="'icon-tuzhiziliao'"
+                    :type="'drawing'"
+                  >
+                    <template #addModel>
+                      <ProjectPageDrawFilter
+                        v-model:value="currentFilterKeys"
+                        @change="handleFilterChange"
+                      />
+                    </template>
+                  </ProjectPageModelsViewTitle>
+                </template>
+              </ProjectPageDrawCardView>
+            </template>
+          </ProjectPageLatestItemsNew>
+          <ElDivider border-style="dashed" />
+          <ProjectPageLatestItemsNew hide-heading-bottom-margin :hide-filters="true">
+            <template #default>
+              <CommonLoadingBar :loading="showLoadingBar" class="my-2" />
+              <ProjectPageFilesCardView
+                v-if="gridOrList === GridListToggleValue.Grid"
+                :search="debouncedSearch"
+                :project="files"
+                disable-pagination
+                :empty-description="'暂无文档文件，待上传'"
+                :type="'document'"
+                @update:loading="queryLoading = $event"
+                @clear-search=";(search = ''), updateSearchImmediately()"
+              >
+                <template #default>
+                  <ProjectPageModelsViewTitle
+                    :title="'文档文件'"
+                    :icon="'icon-documentation-files'"
+                    :type="'document'"
+                  />
+                </template>
+              </ProjectPageFilesCardView>
+            </template>
+          </ProjectPageLatestItemsNew>
         </ElScrollbar>
         <ProjectPageListView
           v-if="gridOrList === GridListToggleValue.List"
