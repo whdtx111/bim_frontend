@@ -87,7 +87,7 @@ const mp = useMixpanel()
 
 const table = ref({
   data: [
-    {
+    /* {
       name: '924-图纸 - SE-082204 - TYPICAL CONNECTION DETAILS (HORIZONTALJOINTS).dwg',
       id: '7220c853-1880-4c4f-a621-a641523362d7',
       type: 'drawing',
@@ -113,7 +113,7 @@ const table = ref({
       size: '131941',
       modifyUser: '黎晖测试',
       modifyTime: '2025-09-24 14:46:44'
-    }
+    }*/
   ],
   loading: false
 })
