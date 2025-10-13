@@ -21,7 +21,7 @@
   <ElDialog
     title="智能AI助手"
     v-model="showDialog"
-    width="22vw"
+    width="420px"
     ref="dialogRef"
     :modal="false"
     :modal-penetrable="true"
@@ -35,7 +35,7 @@
           <div class="intro-card my-2">
             <div class="label">
               <div class="title">欢迎使用文件智能解析助手</div>
-              <div class="content">AI大模型多模态生成结果，让复杂文档开口说话</div>
+              <div class="content">AI大模型多模态解析，让复杂文档开口说话</div>
             </div>
             <div class="icon-logo"></div>
           </div>
@@ -63,7 +63,9 @@
                   class="tag-list"
                   v-if="
                     !item.answer.isCollapse &&
-                    item.answer.quotes.find((item) => item.type === 'dt')
+                    item.answer.quotes.find((item) =>
+                      orderIndexArr[0].includes(item.type)
+                    )
                   "
                 >
                   <div class="line"></div>
@@ -71,7 +73,7 @@
                   <div
                     v-for="(quote, index) in item.answer.quotes"
                     :key="quote.id"
-                    v-show="quote.type === 'dt'"
+                    v-show="orderIndexArr[0].includes(quote.type)"
                     class="tag-link"
                   >
                     <div class="order">{{ index + 1 }}</div>
@@ -89,7 +91,9 @@
                   class="tag-list"
                   v-if="
                     !item.answer.isCollapse &&
-                    item.answer.quotes.find((item) => item.type === 'pdf')
+                    item.answer.quotes.find((item) =>
+                      orderIndexArr[1].includes(item.type)
+                    )
                   "
                 >
                   <div class="line"></div>
@@ -97,7 +101,7 @@
                   <div
                     v-for="(quote, index) in item.answer.quotes"
                     :key="quote.id"
-                    v-show="quote.type === 'pdf'"
+                    v-show="orderIndexArr[1].includes(quote.type)"
                     class="tag-link"
                   >
                     <div class="order">{{ index + 1 }}</div>
@@ -115,15 +119,17 @@
                   class="tag-list"
                   v-if="
                     !item.answer.isCollapse &&
-                    item.answer.quotes.find((item) => item.type === 'xlsx')
+                    item.answer.quotes.find((item) =>
+                      orderIndexArr[2].includes(item.type)
+                    )
                   "
                 >
                   <div class="line"></div>
-                  <span class="icon iconfont icon-document-color-copy"></span>
+                  <span class="icon iconfont icon-documentation-files"></span>
                   <div
                     v-for="(quote, index) in item.answer.quotes"
                     :key="quote.id"
-                    v-show="quote.type === 'xlsx'"
+                    v-show="orderIndexArr[2].includes(quote.type)"
                     class="tag-link"
                   >
                     <div class="order">{{ index + 1 }}</div>
@@ -239,6 +245,11 @@ const contentRef = ref()
 const route = useRoute()
 const chatList = ref<Array<Question>>([])
 const currentKeyword = ref('')
+const orderIndexArr = [
+  ['rvt', 'ifc', 'obj', 'stl'],
+  ['dwg', 'pdf'],
+  ['xlsx', 'doc', 'docx', 'xls', 'ppt', 'pptx']
+]
 const clearChatList = () => {
   chatList.value = []
   currentKeyword.value = ''
@@ -376,12 +387,9 @@ const chatWithAI = () => {
             if (jsonData.data === true) {
               console.log('检测到流结束标记', jsonData, lastData)
               chatList.value[index].status = 'answered'
+              debugger
               const { chunks: quoteChunks = [] } = lastData.data.reference
-              const orderIndexArr = [
-                ['rvt', 'ifc', 'obj', 'stl'],
-                ['dwg', 'pdf'],
-                ['xlsx', 'doc', 'docx', 'xls', 'ppt', 'pptx']
-              ]
+
               const docNames = Array.from(
                 new Set(quoteChunks.map((item) => item.document_name))
               )
