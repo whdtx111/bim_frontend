@@ -2,7 +2,7 @@
   <div class="custom-info">
     <section class="flex-1 h-full w-full p-3">
       <ElSplitter>
-        <ElSplitterPanel :size="240" class="left">
+        <ElSplitterPanel :size="sheetLen > 1 ? 240 : 0" class="left">
           <CustomCategoryTree v-bind="$attrs" />
         </ElSplitterPanel>
         <ElSplitterPanel :min="500" class="right" :resizable="false">
@@ -22,8 +22,14 @@ import { useDataTemplateMixStore } from '~/store/dataTemplateMix'
 
 const dataTemplateMixStore = useDataTemplateMixStore()
 
-const { currentTreeNodeData, isCustomType } = storeToRefs(dataTemplateMixStore)
+const { currentTreeNodeData, isCustomType, customTable } =
+  storeToRefs(dataTemplateMixStore)
 
+const sheetLen = computed(() => {
+  const [{ sheets = [] } = {}] = customTable.value.sheets
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return sheets?.length
+})
 watch(
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   () => currentTreeNodeData.value?.id,
