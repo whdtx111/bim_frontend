@@ -1,69 +1,69 @@
 import { Viewer } from './modules/Viewer.js'
 import {
-  AssetType,
-  DefaultLightConfiguration,
-  DefaultViewerParams,
-  type IViewer,
-  ObjectLayers,
-  type SelectionEvent,
-  type SpeckleObject,
-  type SpeckleReference,
-  type SpeckleView,
-  UpdateFlags,
-  ViewerEvent,
-  type ViewerParams,
-  LightConfiguration,
-  ViewerEventPayload,
-  StencilOutlineType
+    AssetType,
+    DefaultLightConfiguration,
+    DefaultViewerParams,
+    type IViewer,
+    ObjectLayers,
+    type SelectionEvent,
+    type SpeckleObject,
+    type SpeckleReference,
+    type SpeckleView,
+    UpdateFlags,
+    ViewerEvent,
+    type ViewerParams,
+    LightConfiguration,
+    ViewerEventPayload,
+    StencilOutlineType
 } from './IViewer.js'
 import type {
-  PropertyInfo,
-  StringPropertyInfo,
-  NumericPropertyInfo
+    PropertyInfo,
+    StringPropertyInfo,
+    NumericPropertyInfo
 } from './modules/filtering/PropertyManager.js'
 import { type SunLightConfiguration } from './IViewer.js'
 import { World } from './modules/World.js'
 import { type NodeData, type TreeNode, WorldTree } from './modules/tree/WorldTree.js'
 import type {
-  PointQuery,
-  QueryResult,
-  IntersectionQuery,
-  PointQueryResult,
-  IntersectionQueryResult
+    PointQuery,
+    QueryResult,
+    IntersectionQuery,
+    PointQueryResult,
+    IntersectionQueryResult
 } from './modules/queries/Query.js'
 import { type Utils } from './modules/Utils.js'
 import { BatchObject } from './modules/batching/BatchObject.js'
 import {
-  type MeasurementOptions,
-  MeasurementType,
-  MeasurementsExtension
+    type MeasurementOptions,
+    MeasurementType,
+    MeasurementsExtension
 } from './modules/extensions/measurements/MeasurementsExtension.js'
 import { Units } from './modules/converter/Units.js'
 import {
-  SelectionExtension,
-  SelectionExtensionOptions,
-  DefaultSelectionExtensionOptions
+    SelectionExtension,
+    SelectionExtensionOptions,
+    DefaultSelectionExtensionOptions
 } from './modules/extensions/SelectionExtension.js'
 import { CameraController } from './modules/extensions/CameraController.js'
 import { type InlineView } from './modules/extensions/CameraController.js'
 import { type CanonicalView } from './modules/extensions/CameraController.js'
 import { CameraEvent, CameraEventPayload } from './modules/objects/SpeckleCamera.js'
 import {
-  SectionTool,
-  SectionToolEvent,
-  SectionToolEventPayload
+    SectionTool,
+    SectionToolEvent,
+    SectionToolEventPayload
 } from './modules/extensions/SectionTool.js'
 import { SectionOutlines } from './modules/extensions/SectionOutlines.js'
 import {
-  FilteringExtension,
-  type FilteringState
+    FilteringExtension,
+    type FilteringState
 } from './modules/extensions/FilteringExtension.js'
 import { Extension } from './modules/extensions/Extension.js'
 import { ExplodeExtension } from './modules/extensions/ExplodeExtension.js'
 import {
-  DiffExtension,
-  type DiffResult,
-  VisualDiffMode
+    DiffExtension,
+    type DiffResult,
+    VisualDiffMode
 } from './modules/extensions/DiffExtension.js'
 import { Loader, LoaderEvent } from './modules/loaders/Loader.js'
 import { SpeckleLoader } from './modules/loaders/Speckle/SpeckleLoader.js'
@@ -78,10 +78,10 @@ import SpeckleTextMaterial from './modules/materials/SpeckleTextMaterial.js'
 import { SpeckleText } from './modules/objects/SpeckleText.js'
 import { NodeRenderView } from './modules/tree/NodeRenderView.js'
 import {
-  CONTAINED,
-  INTERSECTED,
-  NOT_INTERSECTED,
-  type ExtendedIntersection
+    CONTAINED,
+    INTERSECTED,
+    NOT_INTERSECTED,
+    type ExtendedIntersection
 } from './modules/objects/SpeckleRaycaster.js'
 import { SpeckleGeometryConverter } from './modules/loaders/Speckle/SpeckleGeometryConverter.js'
 import { Assets } from './modules/Assets.js'
@@ -104,13 +104,15 @@ import SpeckleConverter from './modules/loaders/Speckle/SpeckleConverter.js'
 import { MRTShadedViewPipeline } from './modules/pipeline/Pipelines/MRT/MRTShadedViewPipeline.js'
 import { MRTPenViewPipeline } from './modules/pipeline/Pipelines/MRT/MRTPenViewPipeline.js'
 import { ViewMode, ViewModes } from './modules/extensions/ViewModes.js'
+import { LabellingExtension } from './modules/extensions/LabellingExtension.js'
+import type { LabelData } from './modules/extensions/LabellingExtension.js'
 import {
-  BaseGPass,
-  ClearFlags,
-  GPass,
-  ObjectVisibility,
-  PassOptions,
-  ProgressiveGPass
+    BaseGPass,
+    ClearFlags,
+    GPass,
+    ObjectVisibility,
+    PassOptions,
+    ProgressiveGPass
 } from './modules/pipeline/Passes/GPass.js'
 import { Pipeline } from './modules/pipeline/Pipelines/Pipeline.js'
 import { ProgressivePipeline } from './modules/pipeline/Pipelines/ProgressivePipeline.js'
@@ -125,137 +127,139 @@ import { BasitPass } from './modules/pipeline/Passes/BasitPass.js'
 import { ProgressiveAOPass } from './modules/pipeline/Passes/ProgressiveAOPass.js'
 import { TAAPass } from './modules/pipeline/Passes/TAAPass.js'
 import {
-  FilterMaterial,
-  FilterMaterialOptions,
-  FilterMaterialType
+    FilterMaterial,
+    FilterMaterialOptions,
+    FilterMaterialType
 } from './modules/materials/Materials.js'
 import { AccelerationStructure } from './modules/objects/AccelerationStructure.js'
 import { TopLevelAccelerationStructure } from './modules/objects/TopLevelAccelerationStructure.js'
 
 export {
-  Viewer,
-  LegacyViewer,
-  DefaultViewerParams,
-  ViewerEvent,
-  DefaultLightConfiguration,
-  World,
-  BatchObject,
-  InstancedBatchObject,
-  WorldTree,
-  RenderTree,
-  VisualDiffMode,
-  MeasurementType,
-  Units,
-  Extension,
-  SelectionExtension,
-  CameraController,
-  SectionTool,
-  SectionOutlines,
-  MeasurementsExtension,
-  FilteringExtension,
-  CameraEvent,
-  ExplodeExtension,
-  DiffExtension,
-  Loader,
-  SpeckleConverter,
-  GeometryConverter,
-  SpeckleLoader,
-  ObjLoader,
-  LoaderEvent,
-  UpdateFlags,
-  SpeckleType,
-  Input,
-  InputEvent,
-  ObjectLayers,
-  GeometryType,
-  MeshBatch,
-  LineBatch,
-  PointBatch,
-  TextBatch,
-  AccelerationStructure,
-  TopLevelAccelerationStructure,
-  SpeckleStandardMaterial,
-  SpeckleBasicMaterial,
-  SpeckleTextMaterial,
-  SpeckleText,
-  NodeRenderView,
-  SpeckleGeometryConverter,
-  Assets,
-  AssetType,
-  HybridCameraController,
-  SpeckleRenderer,
-  SectionToolEvent,
-  StencilOutlineType,
-  GPass,
-  BaseGPass,
-  ProgressiveGPass,
-  DepthPass,
-  GeometryPass,
-  NormalsPass,
-  OutputPass,
-  ViewportPass,
-  BlendPass,
-  DepthNormalPass,
-  BasitPass,
-  ProgressiveAOPass,
-  TAAPass,
-  PassOptions,
-  ClearFlags,
-  ObjectVisibility,
-  InputType,
-  Pipeline,
-  ProgressivePipeline,
-  DefaultPipeline,
-  EdgesPipeline,
-  ShadedViewPipeline,
-  PenViewPipeline,
-  ArcticViewPipeline,
-  TAAPipeline,
-  MRTEdgesPipeline,
-  MRTShadedViewPipeline,
-  MRTPenViewPipeline,
-  ViewModes,
-  ViewMode,
-  FilterMaterial,
-  FilterMaterialType,
-  FilterMaterialOptions,
-  NOT_INTERSECTED,
-  INTERSECTED,
-  CONTAINED
+    Viewer,
+    LegacyViewer,
+    DefaultViewerParams,
+    ViewerEvent,
+    DefaultLightConfiguration,
+    World,
+    BatchObject,
+    InstancedBatchObject,
+    WorldTree,
+    RenderTree,
+    VisualDiffMode,
+    MeasurementType,
+    Units,
+    Extension,
+    SelectionExtension,
+    CameraController,
+    SectionTool,
+    SectionOutlines,
+    MeasurementsExtension,
+    FilteringExtension,
+    CameraEvent,
+    ExplodeExtension,
+    DiffExtension,
+    Loader,
+    SpeckleConverter,
+    GeometryConverter,
+    SpeckleLoader,
+    ObjLoader,
+    LoaderEvent,
+    UpdateFlags,
+    SpeckleType,
+    Input,
+    InputEvent,
+    ObjectLayers,
+    GeometryType,
+    MeshBatch,
+    LineBatch,
+    PointBatch,
+    TextBatch,
+    AccelerationStructure,
+    TopLevelAccelerationStructure,
+    SpeckleStandardMaterial,
+    SpeckleBasicMaterial,
+    SpeckleTextMaterial,
+    SpeckleText,
+    NodeRenderView,
+    SpeckleGeometryConverter,
+    Assets,
+    AssetType,
+    HybridCameraController,
+    SpeckleRenderer,
+    SectionToolEvent,
+    StencilOutlineType,
+    GPass,
+    BaseGPass,
+    ProgressiveGPass,
+    DepthPass,
+    GeometryPass,
+    NormalsPass,
+    OutputPass,
+    ViewportPass,
+    BlendPass,
+    DepthNormalPass,
+    BasitPass,
+    ProgressiveAOPass,
+    TAAPass,
+    PassOptions,
+    ClearFlags,
+    ObjectVisibility,
+    InputType,
+    Pipeline,
+    ProgressivePipeline,
+    DefaultPipeline,
+    EdgesPipeline,
+    ShadedViewPipeline,
+    PenViewPipeline,
+    ArcticViewPipeline,
+    TAAPipeline,
+    MRTEdgesPipeline,
+    MRTShadedViewPipeline,
+    MRTPenViewPipeline,
+    ViewModes,
+    ViewMode,
+    LabellingExtension,
+    FilterMaterial,
+    FilterMaterialType,
+    FilterMaterialOptions,
+    NOT_INTERSECTED,
+    INTERSECTED,
+    CONTAINED
 }
 
 export type {
-  IViewer,
-  ViewerParams,
-  SelectionEvent,
-  PropertyInfo,
-  StringPropertyInfo,
-  NumericPropertyInfo,
-  LightConfiguration,
-  SunLightConfiguration,
-  SpeckleObject,
-  SpeckleReference,
-  SpeckleView,
-  CanonicalView,
-  InlineView,
-  TreeNode,
-  NodeData,
-  PointQuery,
-  IntersectionQuery,
-  QueryResult,
-  PointQueryResult,
-  IntersectionQueryResult,
-  Utils,
-  DiffResult,
-  MeasurementOptions,
-  FilteringState,
-  ExtendedIntersection,
-  ViewerEventPayload,
-  InputEventPayload,
-  SectionToolEventPayload,
-  CameraEventPayload,
-  SelectionExtensionOptions,
-  DefaultSelectionExtensionOptions
+    IViewer,
+    ViewerParams,
+    SelectionEvent,
+    PropertyInfo,
+    StringPropertyInfo,
+    NumericPropertyInfo,
+    LightConfiguration,
+    SunLightConfiguration,
+    SpeckleObject,
+    SpeckleReference,
+    SpeckleView,
+    CanonicalView,
+    InlineView,
+    TreeNode,
+    NodeData,
+    PointQuery,
+    IntersectionQuery,
+    QueryResult,
+    PointQueryResult,
+    IntersectionQueryResult,
+    Utils,
+    DiffResult,
+    MeasurementOptions,
+    FilteringState,
+    ExtendedIntersection,
+    ViewerEventPayload,
+    InputEventPayload,
+    SectionToolEventPayload,
+    CameraEventPayload,
+    SelectionExtensionOptions,
+    DefaultSelectionExtensionOptions,
+    LabelData
 }
 
 export * as UrlHelper from './modules/UrlHelper.js'

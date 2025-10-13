@@ -83,7 +83,11 @@
 
 <script setup lang="ts">
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue'
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
+import { useInjectedViewer } from '~~/lib/viewer/composables/setup'
+import { ViewerEvent, type SelectionEvent } from '@speckle/viewer'
+import { Vector3 } from 'three'
+import { ElMessage } from 'element-plus'
 
 // 导入图片
 import tagsBlue from '~/assets/images/label/Tags_Blue.png'
@@ -94,6 +98,15 @@ import human from '~/assets/images/label/human.png'
 
 const isPriceTagActive = ref(false)
 const activeTab = ref<'graphic' | 'text'>('graphic')
+const { instance: viewer } = useInjectedViewer()
+
+// 标签放置状态
+const isPlacingLabel = ref(false)
+const selectedLabelConfig = ref<{
+  type: 'graphic' | 'text'
+  icon?: { src: string; alt: string }
+  textLabel?: { text: string; color: string; borderradius: string }
+} | null>(null)
 
 // 图形标签图标数据
 const graphicIcons = ref([
@@ -121,6 +134,13 @@ const selectGraphicIcon = (index: number) => {
   graphicIcons.value.forEach((icon) => (icon.selected = false))
   // 选中当前图标
   graphicIcons.value[index].selected = true
+
+  // 进入标签放置模式
+  selectedLabelConfig.value = {
+    type: 'graphic',
+    icon: graphicIcons.value[index]
+  }
+  startLabelPlacement()
 }
 
 const selectTextLabel = (index: number) => {
@@ -128,5 +148,165 @@ const selectTextLabel = (index: number) => {
   textLabels.value.forEach((label) => (label.selected = false))
   // 选中当前文字标签
   textLabels.value[index].selected = true
+
+  // 进入标签放置模式
+  selectedLabelConfig.value = {
+    type: 'text',
+    textLabel: textLabels.value[index]
+  }
+  startLabelPlacement()
 }
+
+// 开始标签放置
+const startLabelPlacement = () => {
+  if (!viewer) {
+    ElMessage.error('Viewer未初始化')
+    return
+  }
+
+  isPlacingLabel.value = true
+  // 动态添加事件监听器
+  viewer.on(ViewerEvent.ObjectClicked, handleLabelPlacement)
+  ElMessage.info('请点击场景放置标签，按ESC取消')
+}
+
+// 退出标签放置模式
+const exitLabelPlacement = () => {
+  if (isPlacingLabel.value && viewer) {
+    viewer.removeListener(ViewerEvent.ObjectClicked, handleLabelPlacement)
+  }
+  isPlacingLabel.value = false
+  selectedLabelConfig.value = null
+}
+
+// 标签计数器
+let labelIdCounter = 0
+
+// 处理标签放置
+const handleLabelPlacement = (event: SelectionEvent | null) => {
+  if (!isPlacingLabel.value || !selectedLabelConfig.value || !event) {
+    return
+  }
+
+  // 获取点击位置
+  const intersection = event.hits?.[0]
+  if (!intersection || !intersection.point) {
+    ElMessage.warning('请点击模型表面')
+    return
+  }
+
+  const position = new Vector3(
+    intersection.point.x as number,
+    intersection.point.y as number,
+    intersection.point.z as number
+  )
+
+  try {
+    const labelId = `label_${Date.now()}_${labelIdCounter++}`
+
+    if (
+      selectedLabelConfig.value.type === 'graphic' &&
+      selectedLabelConfig.value.icon
+    ) {
+      // 创建图形标签
+      const labelElement = createGraphicLabel(selectedLabelConfig.value.icon)
+      viewer.labelling.add2dLabel(labelId, labelElement, position)
+      ElMessage.success('标签已创建')
+    } else if (
+      selectedLabelConfig.value.type === 'text' &&
+      selectedLabelConfig.value.textLabel
+    ) {
+      // 创建文字标签
+      const labelElement = createTextLabel(selectedLabelConfig.value.textLabel)
+      viewer.labelling.add2dLabel(labelId, labelElement, position)
+      ElMessage.success('标签已创建')
+    }
+
+    // 放置成功后退出模式
+    exitLabelPlacement()
+  } catch (error) {
+    console.error('创建标签失败:', error)
+    ElMessage.error('创建标签失败')
+  }
+}
+
+// 创建图形标签HTML元素
+const createGraphicLabel = (icon: { src: string; alt: string }) => {
+  const div = document.createElement('div')
+  div.style.cssText = `
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    cursor: pointer;
+    transition: transform 0.2s;
+  `
+  div.onmouseenter = () => {
+    div.style.transform = 'scale(1.1)'
+  }
+  div.onmouseleave = () => {
+    div.style.transform = 'scale(1)'
+  }
+
+  const img = document.createElement('img')
+  img.src = icon.src
+  img.alt = icon.alt
+  img.style.cssText = 'width: 24px; height: 24px;'
+
+  div.appendChild(img)
+  return div
+}
+
+// 创建文字标签HTML元素
+const createTextLabel = (textLabel: {
+  text: string
+  color: string
+  borderradius: string
+}) => {
+  const div = document.createElement('div')
+  div.textContent = textLabel.text
+  div.style.cssText = `
+    padding: 8px 16px;
+    background-color: ${textLabel.color};
+    color: white;
+    border-radius: ${textLabel.borderradius};
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.2s;
+  `
+  div.onmouseenter = () => {
+    div.style.transform = 'scale(1.05)'
+  }
+  div.onmouseleave = () => {
+    div.style.transform = 'scale(1)'
+  }
+
+  return div
+}
+
+// 监听ESC键
+const handleKeyDown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && isPlacingLabel.value) {
+    exitLabelPlacement()
+    ElMessage.info('已取消标签放置')
+  }
+}
+
+// 组件挂载时添加键盘监听
+onMounted(() => {
+  window.addEventListener('keydown', handleKeyDown)
+})
+
+// 组件卸载时清理
+onUnmounted(() => {
+  exitLabelPlacement()
+  window.removeEventListener('keydown', handleKeyDown)
+})
 </script>
