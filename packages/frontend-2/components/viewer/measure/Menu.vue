@@ -1,7 +1,11 @@
 <template>
   <Popover as="div" class="relative z-30">
     <PopoverButton v-slot="{ open }" as="template">
-      <ViewerControlsButtonToggle flat :active="open">
+      <ViewerControlsButtonToggle
+        flat
+        :active="open || isMeasure"
+        @click="toggleMeasurement"
+      >
         <i class="iconfont icon-bar-celiang" />
       </ViewerControlsButtonToggle>
     </PopoverButton>
@@ -36,6 +40,7 @@
                 placeholder="请选择"
                 size="small"
                 :teleported="false"
+                style="width: 120px"
                 @change="setMeasurementOptions"
               >
                 <ElOption
@@ -142,6 +147,16 @@ const mp = useMixpanel()
 watch(explodeFactor, (val) => {
   mp.track('Viewer Action', { type: 'action', name: 'explode', value: val })
 })
+
+const toggleMeasurement = () => {
+  isMeasure.value = !isMeasure.value
+  isMoveEnabled.value = false
+
+  if (isMeasure.value) {
+    // 启用测量时，应用当前的测量选项
+    setMeasurementOptions()
+  }
+}
 
 const setMeasurementOptions = () => {
   // api要求 修改 参数setMeasurementOptions 时候需要将measurements.enabled 设置为false, 之后在改回true

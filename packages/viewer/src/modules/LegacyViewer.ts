@@ -135,6 +135,7 @@ export class LegacyViewer extends Viewer {
         this.highlightExtension = this.createExtension(HighlightExtension)
         this.diagramModelLinkage = this.createExtension(DiagramModelLinkage)
         this.labelling = this.createExtension(LabellingExtension)
+        this.labelling.enabled = false  // Disabled by default to avoid interfering with other extensions
         this.createExtension(ViewModes)
 
         new SectionOutlines(this, this.sections, this.diagramModelLinkage)

@@ -24,6 +24,14 @@ export class LabellingExtension extends Extension {
     private labels: Map<string, LabelData> = new Map()
     private isInitialized = false
 
+    public set enabled(value: boolean) {
+        this._enabled = value
+        if (this.isInitialized) {
+            this.labelRenderer.domElement.style.display = value ? 'block' : 'none'
+            this.label2dRenderer.domElement.style.display = value ? 'block' : 'none'
+        }
+    }
+
     public constructor(viewer: IViewer) {
         super(viewer)
         this.labelRenderer = new CSS3DRenderer()
@@ -62,11 +70,15 @@ export class LabellingExtension extends Extension {
             container.appendChild(this.labelRenderer.domElement)
             container.appendChild(this.label2dRenderer.domElement)
             this.isInitialized = true
+
+            // Set initial display state based on enabled status
+            this.labelRenderer.domElement.style.display = this._enabled ? 'block' : 'none'
+            this.label2dRenderer.domElement.style.display = this._enabled ? 'block' : 'none'
         }
     }
 
     public onRender() {
-        if (!this.isInitialized) return
+        if (!this._enabled || !this.isInitialized) return
 
         const renderer = this.viewer.getRenderer()
         const camera = renderer.renderingCamera
