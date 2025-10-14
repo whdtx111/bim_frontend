@@ -83,7 +83,7 @@
 
 <script setup lang="ts">
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue'
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useInjectedViewer } from '~~/lib/viewer/composables/setup'
 import { ViewerEvent, type SelectionEvent } from '@speckle/viewer'
 import { Vector3 } from 'three'
@@ -98,7 +98,8 @@ import human from '~/assets/images/label/human.png'
 
 const isPriceTagActive = ref(false)
 const activeTab = ref<'graphic' | 'text'>('graphic')
-const { instance: viewer } = useInjectedViewer()
+const viewerState = useInjectedViewer()
+const viewer = computed(() => viewerState.instance)
 
 // 标签放置状态
 const isPlacingLabel = ref(false)
@@ -110,7 +111,7 @@ const selectedLabelConfig = ref<{
 
 // 图形标签图标数据
 const graphicIcons = ref([
-  { src: tagsBlue, alt: '定位标签', selected: true },
+  { src: tagsBlue, alt: '定位标签', selected: false },
   { src: camera, alt: '视频标签', selected: false },
   { src: building, alt: '建筑标签', selected: false },
   { src: ask, alt: '问号标签', selected: false },
@@ -130,6 +131,8 @@ const toggleActive = () => {
 }
 
 const selectGraphicIcon = (index: number) => {
+  console.log('[标签] 选择图形标签:', index)
+
   // 重置所有图标为未选中状态
   graphicIcons.value.forEach((icon) => (icon.selected = false))
   // 选中当前图标
@@ -140,10 +143,14 @@ const selectGraphicIcon = (index: number) => {
     type: 'graphic',
     icon: graphicIcons.value[index]
   }
+
+  console.log('[标签] 配置已设置:', selectedLabelConfig.value)
   startLabelPlacement()
 }
 
 const selectTextLabel = (index: number) => {
+  console.log('[标签] 选择文字标签:', index)
+
   // 重置所有文字标签为未选中状态
   textLabels.value.forEach((label) => (label.selected = false))
   // 选中当前文字标签
@@ -154,26 +161,35 @@ const selectTextLabel = (index: number) => {
     type: 'text',
     textLabel: textLabels.value[index]
   }
+
+  console.log('[标签] 配置已设置:', selectedLabelConfig.value)
   startLabelPlacement()
 }
 
 // 开始标签放置
 const startLabelPlacement = () => {
-  if (!viewer) {
+  console.log('[标签] 开始标签放置', { hasViewer: !!viewer.value })
+
+  if (!viewer.value) {
+    console.error('[标签] Viewer未初始化')
     ElMessage.error('Viewer未初始化')
     return
   }
 
   isPlacingLabel.value = true
   // 动态添加事件监听器
-  viewer.on(ViewerEvent.ObjectClicked, handleLabelPlacement)
+  viewer.value.on(ViewerEvent.ObjectClicked, handleLabelPlacement)
+  console.log('[标签] 已添加事件监听器')
   ElMessage.info('请点击场景放置标签，按ESC取消')
 }
 
 // 退出标签放置模式
 const exitLabelPlacement = () => {
-  if (isPlacingLabel.value && viewer) {
-    viewer.removeListener(ViewerEvent.ObjectClicked, handleLabelPlacement)
+  console.log('[标签] 退出标签放置模式')
+
+  if (isPlacingLabel.value && viewer.value) {
+    viewer.value.removeListener(ViewerEvent.ObjectClicked, handleLabelPlacement)
+    console.log('[标签] 已移除事件监听器')
   }
   isPlacingLabel.value = false
   selectedLabelConfig.value = null
@@ -184,13 +200,29 @@ let labelIdCounter = 0
 
 // 处理标签放置
 const handleLabelPlacement = (event: SelectionEvent | null) => {
+  console.log('[标签] handleLabelPlacement 被调用', {
+    isPlacingLabel: isPlacingLabel.value,
+    hasConfig: !!selectedLabelConfig.value,
+    hasEvent: !!event,
+    hasViewer: !!viewer.value
+  })
+
   if (!isPlacingLabel.value || !selectedLabelConfig.value || !event) {
+    console.log('[标签] 条件不满足，忽略')
+    return
+  }
+
+  if (!viewer.value) {
+    console.error('[标签] Viewer不可用')
     return
   }
 
   // 获取点击位置
   const intersection = event.hits?.[0]
+  console.log('[标签] 点击交点:', intersection)
+
   if (!intersection || !intersection.point) {
+    console.warn('[标签] 未点击到模型表面')
     ElMessage.warning('请点击模型表面')
     return
   }
@@ -201,6 +233,8 @@ const handleLabelPlacement = (event: SelectionEvent | null) => {
     intersection.point.z as number
   )
 
+  console.log('[标签] 准备创建标签，位置:', position)
+
   try {
     const labelId = `label_${Date.now()}_${labelIdCounter++}`
 
@@ -209,23 +243,27 @@ const handleLabelPlacement = (event: SelectionEvent | null) => {
       selectedLabelConfig.value.icon
     ) {
       // 创建图形标签
+      console.log('[标签] 创建图形标签')
       const labelElement = createGraphicLabel(selectedLabelConfig.value.icon)
-      viewer.labelling.add2dLabel(labelId, labelElement, position)
+      viewer.value.labelling.add2dLabel(labelId, labelElement, position)
+      console.log('[标签] 图形标签创建成功')
       ElMessage.success('标签已创建')
     } else if (
       selectedLabelConfig.value.type === 'text' &&
       selectedLabelConfig.value.textLabel
     ) {
       // 创建文字标签
+      console.log('[标签] 创建文字标签')
       const labelElement = createTextLabel(selectedLabelConfig.value.textLabel)
-      viewer.labelling.add2dLabel(labelId, labelElement, position)
+      viewer.value.labelling.add2dLabel(labelId, labelElement, position)
+      console.log('[标签] 文字标签创建成功')
       ElMessage.success('标签已创建')
     }
 
     // 放置成功后退出模式
     exitLabelPlacement()
   } catch (error) {
-    console.error('创建标签失败:', error)
+    console.error('[标签] 创建标签失败:', error)
     ElMessage.error('创建标签失败')
   }
 }

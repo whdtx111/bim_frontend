@@ -1,266 +1,229 @@
 import { Vector3 } from 'three'
-import {
-    CSS3DObject,
-    CSS3DRenderer
-} from 'three/examples/jsm/renderers/CSS3DRenderer.js'
-import {
-    CSS2DObject,
-    CSS2DRenderer
-} from 'three/examples/jsm/renderers/CSS2DRenderer.js'
 import { Extension } from './Extension.js'
-import { IViewer, ObjectLayers, ViewerEvent } from '../../IViewer.js'
+import { IViewer, ViewerEvent } from '../../index.js'
 
 export interface LabelData {
     id: string
     position: Vector3
     content: HTMLElement | string
-    type: '2d' | '3d'
-    labelObject?: CSS2DObject | CSS3DObject
+    labelElement: HTMLElement
 }
 
 export class LabellingExtension extends Extension {
-    private labelRenderer: CSS3DRenderer
-    private label2dRenderer: CSS2DRenderer
     private labels: Map<string, LabelData> = new Map()
-    private isInitialized = false
-
-    public set enabled(value: boolean) {
-        this._enabled = value
-        if (this.isInitialized) {
-            this.labelRenderer.domElement.style.display = value ? 'block' : 'none'
-            this.label2dRenderer.domElement.style.display = value ? 'block' : 'none'
-        }
-    }
+    private container: HTMLElement | null = null
+    private isInitialized: boolean = false
 
     public constructor(viewer: IViewer) {
         super(viewer)
-        this.labelRenderer = new CSS3DRenderer()
-        this.label2dRenderer = new CSS2DRenderer()
-        this.setupRenderers()
+        this.setup()
     }
 
-    private setupRenderers() {
-        // Setup 3D label renderer
-        this.labelRenderer.setSize(window.innerWidth, window.innerHeight)
-        this.labelRenderer.domElement.style.position = 'absolute'
-        this.labelRenderer.domElement.style.top = '0px'
-        this.labelRenderer.domElement.style.pointerEvents = 'none'
-        this.labelRenderer.domElement.style.zIndex = '1'
-
-        // Setup 2D label renderer
-        // 重要：渲染器本身的 pointer-events 必须设置为 'none'，
-        // 否则会阻止点击穿透到下层的 viewer，影响构件选择功能
-        this.label2dRenderer.setSize(window.innerWidth, window.innerHeight)
-        this.label2dRenderer.domElement.style.position = 'absolute'
-        this.label2dRenderer.domElement.style.top = '0px'
-        this.label2dRenderer.domElement.style.pointerEvents = 'none'
-        this.label2dRenderer.domElement.style.zIndex = '2'
-
-        // Wait for viewer to be ready before adding renderers
+    private setup() {
+        // 等待viewer加载完成
         this.viewer.on(ViewerEvent.LoadComplete, () => {
-            this.initializeRenderers()
+            this.initialize()
         })
     }
 
-    private initializeRenderers() {
+    private initialize() {
         if (this.isInitialized) return
 
-        const container = this.viewer.getContainer()
-        if (container) {
-            container.appendChild(this.labelRenderer.domElement)
-            container.appendChild(this.label2dRenderer.domElement)
+        this.container = this.viewer.getContainer()
+        if (this.container) {
+            console.log('LabellingExtension: 初始化完成')
             this.isInitialized = true
-
-            // Set initial display state based on enabled status
-            this.labelRenderer.domElement.style.display = this._enabled ? 'block' : 'none'
-            this.label2dRenderer.domElement.style.display = this._enabled ? 'block' : 'none'
+        } else {
+            console.warn('LabellingExtension: 容器未找到，无法初始化')
         }
     }
 
     public onRender() {
-        if (!this._enabled || !this.isInitialized) return
+        if (!this.isInitialized) {
+            console.log('LabellingExtension: 未初始化')
+            return
+        }
 
-        const renderer = this.viewer.getRenderer()
-        const camera = renderer.renderingCamera
+        if (this.labels.size === 0) {
+            return
+        }
 
-        if (camera) {
-            this.labelRenderer.render(renderer.scene, camera)
-            this.label2dRenderer.render(renderer.scene, camera)
+        const camera = this.viewer.getRenderer().renderingCamera
+        if (!camera) {
+            console.log('LabellingExtension: 相机未找到')
+            return
+        }
+
+        // 更新所有标签的位置
+        this.labels.forEach((labelData) => {
+            this.updateLabelScreenPosition(labelData, camera)
+        })
+    }
+
+    private updateLabelScreenPosition(labelData: LabelData, camera: any) {
+        const canvas = this.viewer.getContainer()
+
+        if (!canvas) {
+            console.log('LabellingExtension: 容器未找到')
+            return
+        }
+
+        console.log('LabellingExtension: 获取容器成功', canvas)
+
+        // 将3D世界坐标转换为屏幕坐标
+        const screenPosition = this.worldToScreen(labelData.position, camera, canvas)
+
+        if (screenPosition) {
+            // 更新标签的屏幕位置
+            labelData.labelElement.style.position = 'absolute'
+            labelData.labelElement.style.left = `${screenPosition.x}px`
+            labelData.labelElement.style.top = `${screenPosition.y}px`
+            labelData.labelElement.style.transform = 'translate(-50%, -50%)'
+            labelData.labelElement.style.pointerEvents = 'auto'
+            labelData.labelElement.style.display = 'block'
+        } else {
+            // 如果标签在相机后面，隐藏它
+            labelData.labelElement.style.display = 'none'
         }
     }
 
-    public onResize() {
-        const container = this.viewer.getContainer()
-        if (container) {
-            const width = container.clientWidth
-            const height = container.clientHeight
-            this.labelRenderer.setSize(width, height)
-            this.label2dRenderer.setSize(width, height)
+    private worldToScreen(worldPosition: Vector3, camera: any, canvas: HTMLElement): { x: number; y: number } | null {
+        try {
+            console.log('worldToScreen 开始:', { worldPosition, camera, canvas })
+
+            // 创建临时向量来避免修改原始位置
+            const vector = worldPosition.clone()
+
+            // 将世界坐标投影到相机空间
+            vector.project(camera)
+
+            // 检查是否在相机前面（z值在-1到1之间）
+            if (vector.z > 1) {
+                console.log('标签在相机后面，隐藏标签')
+                return null // 在相机后面
+            }
+
+            // 转换为屏幕坐标
+            const x = (vector.x * 0.5 + 0.5) * canvas.clientWidth
+            const y = (vector.y * -0.5 + 0.5) * canvas.clientHeight
+
+            console.log('坐标转换:', {
+                world: worldPosition,
+                projected: vector,
+                screen: { x, y },
+                canvasSize: { width: canvas.clientWidth, height: canvas.clientHeight }
+            })
+
+            return { x, y }
+        } catch (error) {
+            console.error('坐标转换失败:', error)
+            return null
         }
     }
 
-    /**
-     * Add a 3D label to the scene
-     * @param id Unique identifier for the label
-     * @param content HTML element or string content
-     * @param position Position in 3D space
-     * @returns The created label data
-     */
-    public add3dLabel(
-        id: string,
-        content: HTMLElement | string,
-        position: Vector3
-    ): LabelData {
+    public add2dLabel(id: string, content: HTMLElement | string, position: Vector3): LabelData {
+        console.log('LabellingExtension.add2dLabel 被调用', {
+            id,
+            position: { x: position.x, y: position.y, z: position.z },
+            isInitialized: this.isInitialized,
+            hasContainer: !!this.container
+        })
+
         // 如果还未初始化，尝试立即初始化
         if (!this.isInitialized) {
-            this.initializeRenderers()
+            console.log('标签系统未初始化，尝试立即初始化')
+            this.initialize()
         }
 
-        // Remove existing label with same id
+        // 移除已存在的标签
         if (this.labels.has(id)) {
             this.removeLabel(id)
         }
 
-        const labelDiv = document.createElement('div')
-        labelDiv.className = 'label-3d'
-        labelDiv.style.pointerEvents = 'auto'
-
-        if (typeof content === 'string') {
-            labelDiv.textContent = content
-        } else {
-            labelDiv.appendChild(content)
+        if (!this.container) {
+            console.error('容器未找到，无法创建标签')
+            throw new Error('容器未找到')
         }
 
-        const labelObject = new CSS3DObject(labelDiv)
-        labelObject.position.copy(position)
-        labelObject.scale.set(0.01, 0.01, 0.01)
-        labelObject.rotation.x = Math.PI / 2
-        labelObject.rotation.y = Math.PI
-        labelObject.layers.set(ObjectLayers.OVERLAY)
+        // 创建标签DOM元素
+        const labelElement = document.createElement('div')
+        labelElement.className = 'label-2d'
+        labelElement.style.cssText = `
+            position: absolute;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+            white-space: nowrap;
+            color: black;
+            z-index: 1000;
+            pointer-events: auto;
+            display: none;
+        `
 
-        this.viewer.getRenderer().scene.add(labelObject)
+        if (typeof content === 'string') {
+            labelElement.textContent = content
+        } else {
+            labelElement.appendChild(content)
+        }
+
+        // 添加到容器
+        this.container.appendChild(labelElement)
 
         const labelData: LabelData = {
             id,
             position: position.clone(),
             content: typeof content === 'string' ? content : content.cloneNode(true) as HTMLElement,
-            type: '3d',
-            labelObject
+            labelElement
         }
 
         this.labels.set(id, labelData)
+        console.log('标签创建完成，当前标签数量:', this.labels.size)
+
         return labelData
     }
 
-    /**
-     * Add a 2D label to the scene
-     * @param id Unique identifier for the label
-     * @param content HTML element or string content
-     * @param position Position in 3D space
-     * @returns The created label data
-     */
-    public add2dLabel(
-        id: string,
-        content: HTMLElement | string,
-        position: Vector3
-    ): LabelData {
-        // 如果还未初始化，尝试立即初始化
-        if (!this.isInitialized) {
-            this.initializeRenderers()
-        }
-
-        // Remove existing label with same id
-        if (this.labels.has(id)) {
-            this.removeLabel(id)
-        }
-
-        const labelDiv = document.createElement('div')
-        labelDiv.className = 'label-2d'
-        labelDiv.style.pointerEvents = 'auto'
-        labelDiv.style.padding = '8px 12px'
-        labelDiv.style.background = 'rgba(255, 255, 255, 0.9)'
-        labelDiv.style.borderRadius = '4px'
-        labelDiv.style.boxShadow = '0 2px 8px rgba(0,0,0,0.15)'
-        labelDiv.style.fontSize = '14px'
-        labelDiv.style.fontFamily = 'Arial, sans-serif'
-        labelDiv.style.whiteSpace = 'nowrap'
-
-        if (typeof content === 'string') {
-            labelDiv.textContent = content
-        } else {
-            labelDiv.appendChild(content)
-        }
-
-        const labelObject = new CSS2DObject(labelDiv)
-        labelObject.position.copy(position)
-        labelObject.layers.set(ObjectLayers.OVERLAY)
-
-        this.viewer.getRenderer().scene.add(labelObject)
-
-        const labelData: LabelData = {
-            id,
-            position: position.clone(),
-            content: typeof content === 'string' ? content : content.cloneNode(true) as HTMLElement,
-            type: '2d',
-            labelObject
-        }
-
-        this.labels.set(id, labelData)
-        return labelData
-    }
-
-    /**
-     * Remove a label by its id
-     * @param id The label id to remove
-     */
-    public removeLabel(id: string): boolean {
+    public removeLabel(id: string) {
         const labelData = this.labels.get(id)
-        if (!labelData) return false
-
-        if (labelData.labelObject) {
-            this.viewer.getRenderer().scene.remove(labelData.labelObject)
+        if (labelData) {
+            // 从DOM中移除
+            if (labelData.labelElement && labelData.labelElement.parentNode) {
+                labelData.labelElement.parentNode.removeChild(labelData.labelElement)
+            }
+            this.labels.delete(id)
+            console.log('标签已移除:', id)
         }
-
-        this.labels.delete(id)
-        return true
     }
 
-    /**
-     * Get all labels
-     */
-    public getLabels(): LabelData[] {
-        return Array.from(this.labels.values())
-    }
-
-    /**
-     * Get a specific label by id
-     */
     public getLabel(id: string): LabelData | undefined {
         return this.labels.get(id)
     }
 
-    /**
-     * Clear all labels
-     */
-    public clearLabels(): void {
+    public getLabels(): LabelData[] {
+        return Array.from(this.labels.values())
+    }
+
+    public clearLabels() {
         this.labels.forEach((labelData) => {
-            if (labelData.labelObject) {
-                this.viewer.getRenderer().scene.remove(labelData.labelObject)
+            if (labelData.labelElement && labelData.labelElement.parentNode) {
+                labelData.labelElement.parentNode.removeChild(labelData.labelElement)
             }
         })
         this.labels.clear()
+        console.log('所有标签已清除')
     }
 
-    /**
-     * Update label position
-     */
-    public updateLabelPosition(id: string, position: Vector3): boolean {
+    public updateLabelPosition(id: string, newPosition: Vector3) {
         const labelData = this.labels.get(id)
-        if (!labelData || !labelData.labelObject) return false
+        if (labelData) {
+            labelData.position.copy(newPosition)
+        }
+    }
 
-        labelData.labelObject.position.copy(position)
-        labelData.position.copy(position)
-        return true
+    public onResize() {
+        // 不需要特殊处理，因为使用的是绝对定位
+        console.log('LabellingExtension: 窗口大小改变')
     }
 }
-
