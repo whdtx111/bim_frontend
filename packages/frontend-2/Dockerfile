@@ -38,8 +38,11 @@ COPY packages/frontend-2/package.json ./packages/frontend-2/
 COPY packages/frontend-2/type-augmentations ./packages/frontend-2/type-augmentations/
 
 # 步骤2: 安装依赖（只有 package.json 改变时才会重新执行）
+# 跳过 postinstall 脚本，因为此时源代码还未复制，postinstall 会失败
 RUN yarn config set npmRegistryServer https://registry.npmmirror.com
+RUN yarn config set enableScripts false
 RUN yarn workspaces focus -A
+RUN yarn config set enableScripts true
 
 # 步骤3: 复制源代码（代码改变不会使上面的依赖安装层失效）
 COPY packages/shared ./packages/shared/
@@ -50,6 +53,9 @@ COPY packages/ui-components ./packages/ui-components/
 COPY packages/ui-components-nuxt ./packages/ui-components-nuxt/
 COPY packages/tailwind-theme ./packages/tailwind-theme/
 COPY packages/frontend-2 ./packages/frontend-2/
+
+# 步骤3.5: 运行 postinstall 脚本（现在源代码已经复制完成）
+RUN yarn workspaces foreach -Ap run postinstall || true
 
 # 步骤4: 构建应用
 RUN yarn build
