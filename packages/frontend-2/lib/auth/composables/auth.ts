@@ -282,8 +282,7 @@ export const useAuthManager = () => {
     newsletter?: boolean
   }) => {
     const { user, challenge, inviteToken, newsletter } = params
-
-    const { accessCode } = await registerAndGetAccessCodeWithPhone({
+    const res = await registerAndGetAccessCodeWithPhone({
       apiOrigin,
       challenge,
       user,
@@ -291,7 +290,7 @@ export const useAuthManager = () => {
       newsletter
     })
 
-    if (accessCode) {
+    if (res) {
       triggerNotification({
         type: ToastNotificationType.Success,
         title: '注册成功,请登录.'

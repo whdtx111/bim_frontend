@@ -165,26 +165,6 @@ export async function registerAndGetAccessCodeWithPhone(params: RegisterParams) 
   if (!user.email || !user.password || !user.name) {
     throw new InvalidRegisterParametersError('注册需要邮箱,密码以及用户名!')
   }
-  /*
-  const registerUrl = new URL(`/auth/local/register`, apiOrigin)
-  registerUrl.searchParams.append('challenge', challenge)
-  if (inviteToken) {
-    registerUrl.searchParams.append('token', inviteToken)
-  }
-
-  if (newsletter) {
-    registerUrl.searchParams.append('newsletter', 'true')
-  }
-
-  const res = await fetch(registerUrl, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    redirect: 'follow',
-    body: JSON.stringify(user)
-  })
-  */
   const body = await fetchService.get<{
     msg?: string
     code?: number
@@ -201,15 +181,16 @@ export async function registerAndGetAccessCodeWithPhone(params: RegisterParams) 
   if (body.code !== 200) {
     throw new Error(body.msg)
   }
-  const redirectUrl = body.data
-  if (!redirectUrl) {
-    throw new AuthFailedError('Unable to resolver access_code from auth response')
-  }
-  const accessCode = new URL(redirectUrl).searchParams.get('access_code')
-  if (!accessCode) {
-    throw new AuthFailedError('Unable to resolver access_code from auth response')
-  }
-  return { accessCode }
+  // const redirectUrl = body.data
+  // if (!redirectUrl) {
+  //   throw new AuthFailedError('Unable to resolver access_code from auth response')
+  // }
+  // const accessCode = new URL(redirectUrl).searchParams.get('access_code')
+  // if (!accessCode) {
+  //   throw new AuthFailedError('Unable to resolver access_code from auth response')
+  // }
+  // return { accessCode }
+  return true
 }
 
 export async function getTokenFromAccessCode(params: TokenParams) {
