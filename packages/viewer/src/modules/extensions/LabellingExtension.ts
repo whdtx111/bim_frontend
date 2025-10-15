@@ -145,28 +145,35 @@ export class LabellingExtension extends Extension {
             throw new Error('容器未找到')
         }
 
-        // 创建标签DOM元素
-        const labelElement = document.createElement('div')
-        labelElement.className = 'label-2d'
-        labelElement.style.cssText = `
-            position: absolute;
-            padding: 8px 12px;
-            background: rgba(255, 255, 255, 0.9);
-            border-radius: 4px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-            font-size: 14px;
-            font-family: Arial, sans-serif;
-            white-space: nowrap;
-            color: black;
-            z-index: 1000;
-            pointer-events: auto;
-            display: none;
-        `
+        // 创建标签DOM元素 - 如果content是HTMLElement直接使用，如果是字符串创建div包装
+        let labelElement: HTMLElement
 
         if (typeof content === 'string') {
-            labelElement.textContent = content
+            // 字符串内容，创建div包装
+            const div = document.createElement('div')
+            div.className = 'label-2d'
+            div.textContent = content
+            div.style.cssText = `
+                position: absolute;
+                padding: 8px 12px;
+                background: rgba(255, 255, 255, 0.9);
+                border-radius: 4px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+                font-size: 14px;
+                font-family: Arial, sans-serif;
+                white-space: nowrap;
+                color: black;
+                z-index: 1000;
+                pointer-events: auto;
+                display: none;
+            `
+            labelElement = div
         } else {
-            labelElement.appendChild(content)
+            // HTMLElement内容，直接使用，只添加必要的定位样式
+            labelElement = content
+            labelElement.style.position = 'absolute'
+            labelElement.style.zIndex = '1000'
+            labelElement.style.display = 'none'
         }
 
         // 添加到容器

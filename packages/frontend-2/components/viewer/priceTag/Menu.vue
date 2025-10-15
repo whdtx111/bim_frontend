@@ -270,33 +270,22 @@ const handleLabelPlacement = (event: SelectionEvent | null) => {
 
 // 创建图形标签HTML元素
 const createGraphicLabel = (icon: { src: string; alt: string }) => {
-  const div = document.createElement('div')
-  div.style.cssText = `
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: white;
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    cursor: pointer;
-    transition: transform 0.2s;
-  `
-  div.onmouseenter = () => {
-    div.style.transform = 'scale(1.1)'
-  }
-  div.onmouseleave = () => {
-    div.style.transform = 'scale(1)'
-  }
-
   const img = document.createElement('img')
   img.src = icon.src
   img.alt = icon.alt
-  img.style.cssText = 'width: 24px; height: 24px;'
+  img.style.cssText = `
+    width: 32px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  `
+  img.onmouseenter = () => {
+    img.style.transform = 'scale(1.2)'
+  }
+  img.onmouseleave = () => {
+    img.style.transform = 'scale(1)'
+  }
 
-  div.appendChild(img)
-  return div
+  return img
 }
 
 // 创建文字标签HTML元素
