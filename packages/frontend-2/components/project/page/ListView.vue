@@ -1,6 +1,6 @@
 <template>
   <div class="list-view w-full h-full">
-    <Filter />
+    <Filter ref="filterRef" @filter-change="handleGetList" />
     <ElAutoResizer class="table">
       <template #default="{ height }">
         <ElTable
@@ -14,25 +14,54 @@
           <ElTableColumn type="selection" align="center"></ElTableColumn>
           <ElTableColumn label="文件名" prop="name">
             <template #default="{ row }">
-              <div class="name-cell" v-if="row.name">
-                <svg class="icon" aria-hidden="true">
-                  <use :xlink:href="icons[getSuffixName(row.name)]"></use>
-                </svg>
-                <span>{{ row.name }}</span>
+              <div class="name-cell">
+                <template v-if="row.fileType === 'model'">
+                  <ElImage
+                    v-if="row.previewUrl"
+                    :src="handleGetImageUrl(row.previewUrl)"
+                    class="w-[36px] h-[36px] !flex items-center"
+                  >
+                    <template #error>
+                      <img
+                        src="~~/assets/images/model-empty.png"
+                        alt=""
+                        class="h-[36px]"
+                      />
+                    </template>
+                  </ElImage>
+                  <img
+                    v-else
+                    src="~~/assets/images/model-empty.png"
+                    alt=""
+                    class="h-[36px]"
+                  />
+                  <span>{{ `${row.name}.rvt` }}</span>
+                </template>
+                <template v-else>
+                  <svg class="icon" aria-hidden="true">
+                    <use :xlink:href="icons[getSuffixName(row.name)]"></use>
+                  </svg>
+                  <span>{{ row.name }}</span>
+                </template>
               </div>
             </template>
           </ElTableColumn>
           <ElTableColumn label="版本" prop="version" width="100"></ElTableColumn>
-          <ElTableColumn label="文件类型" prop="type" width="140">
+          <ElTableColumn label="文件类型" prop="fileType" width="140">
             <template #default="{ row }">
-              <span>{{ getFileType(row.type) }}</span>
+              <span>{{ getFileType(row.fileType) }}</span>
             </template>
           </ElTableColumn>
           <ElTableColumn label="上传时间" prop="modifyTime" width="170"></ElTableColumn>
           <ElTableColumn label="上传人" prop="modifyUser" width="160"></ElTableColumn>
           <ElTableColumn width="280" label="操作">
             <template #default="scope">
-              <ElButton type="primary" link @click="handleRelation(scope.row)">
+              <ElButton
+                type="primary"
+                link
+                :disabled="['model'].includes(scope.row.fileType)"
+                @click="handleRelation(scope.row)"
+              >
                 <span class="flex items-center gap-1">
                   <i class="iconfont icon-guanlian"></i>
                   <span>关联</span>
@@ -44,13 +73,23 @@
                   <span>重命名</span>
                 </span>
               </ElButton>
-              <ElButton type="primary" link @click="handleDownloadFile(scope.row)">
+              <ElButton
+                type="primary"
+                link
+                :disabled="['model'].includes(scope.row.fileType)"
+                @click="handleDownloadFile(scope.row)"
+              >
                 <span class="flex items-center gap-1">
                   <i class="iconfont icon-xiazai align-middle"></i>
                   <span>下载</span>
                 </span>
               </ElButton>
-              <ElButton type="danger" link @click="handleDelete(scope.row)">
+              <ElButton
+                type="danger"
+                link
+                :disabled="['model'].includes(scope.row.fileType)"
+                @click="handleDelete(scope.row)"
+              >
                 <span class="flex items-center gap-1">
                   <i class="iconfont icon-shanchu align-middle"></i>
                   <span>删除</span>
@@ -69,7 +108,11 @@
       :object-id="dialog.objectId || []"
       v-bind="$attrs"
     />
-    <ProjectPageListViewRename ref="renameRef" v-bind="$attrs" />
+    <ProjectPageListViewRename
+      ref="renameRef"
+      v-bind="$attrs"
+      @success="handleRenameSuccess"
+    />
   </div>
 </template>
 
@@ -80,41 +123,18 @@ import { FetchService } from '~/lib/server/fetch/service'
 import { useDeleteModel } from '~/lib/projects/composables/modelManagement'
 import { useMixpanel } from '~/lib/core/composables/mp'
 
+const {
+  public: { SMARTLINK_FILE_DOWNLOAD_PREFIX }
+} = useRuntimeConfig()
+
 const fetchService = new FetchService()
 
 const deleteModel = useDeleteModel()
 const mp = useMixpanel()
 
+const filterRef = ref()
 const table = ref({
-  data: [
-    /* {
-      name: '924-图纸 - SE-082204 - TYPICAL CONNECTION DETAILS (HORIZONTALJOINTS).dwg',
-      id: '7220c853-1880-4c4f-a621-a641523362d7',
-      type: 'drawing',
-      modifyTime: '2025-09-25T05:55:17.041Z',
-      mapId: 'c4095c51b219',
-      objectId: [],
-      url: 'http://localhost:8082/dwg-files/upload/20250925/1163c4956f8a4543027d805ab98c52d7.dwg'
-    },
-    {
-      createUser: -1,
-      createTime: '',
-      updateUser: -1,
-      updateTime: '',
-      status: 0,
-      isDeleted: -1,
-      id: '83da77f1-e5b9-4471-8140-58e03526931c',
-      objectId: [],
-      streamId: 'd193d3ceb6',
-      name: '现场安装bom.xlsx',
-      type: 'file',
-      fileUrl:
-        'http://localhost:8082/stream-files-uploads/upload/20250924/5bb48bf644d7cebf6476f1fb7ce50ddf.xlsx',
-      size: '131941',
-      modifyUser: '黎晖测试',
-      modifyTime: '2025-09-24 14:46:44'
-    }*/
-  ],
+  data: [],
   loading: false
 })
 
@@ -180,19 +200,24 @@ const getFileType = (type: string) => {
 }
 
 const handleRelation = (row: any) => {
-  if (['drawing', 'file'].includes(row.type)) {
+  if (['drawing', 'file'].includes(row.fileType)) {
     dialog.value = {
       ...unref(dialog),
       id: row.id,
       open: true,
       objectId: row.objId || [],
-      isDwg: 'drawing' === row.type
+      isDwg: 'drawing' === row.fileType
     }
   }
 }
 
 const handleRename = (row: any) => {
   renameRef.value.handleOpen(row)
+}
+
+const handleGetImageUrl = (url) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return url
 }
 
 const handleDeleteDrawing = async (row) => {
@@ -203,6 +228,7 @@ const handleDeleteDrawing = async (row) => {
   const { success, msg } = (await deleteDwg(params)) as any
   if (success) {
     ElMessage.success('操作成功')
+    await handleGetList()
   } else {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     ElMessage.error(msg)
@@ -219,6 +245,7 @@ const handleDeleteFile = async (row) => {
   )) as any
   if (success) {
     ElMessage.success('操作成功')
+    await handleGetList()
   } else {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     ElMessage.error(msg)
@@ -231,12 +258,10 @@ const handleDeleteModel = async (row) => {
   }
   const deleted = await deleteModel(params)
   mp.track('Branch Action', { type: 'action', name: 'delete' })
+  await handleGetList()
 }
 
 const handleDownloadFile = (row: any) => {
-  const {
-    public: { SMARTLINK_FILE_DOWNLOAD_PREFIX }
-  } = useRuntimeConfig()
   const url = row.fileUrl || row.url
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   const origin = new URL(url).origin
@@ -269,15 +294,73 @@ const handleDelete = (row: any) => {
     buttonSize: 'default',
     draggable: true
   }).then(() => {
-    const { type } = row
+    const { fileType } = row
     const commandActionMap = {
       model: handleDeleteModel,
       drawing: handleDeleteDrawing,
       file: handleDeleteFile
     }
-    commandActionMap[type]?.(row)
+    commandActionMap[fileType]?.(row)
   })
 }
+
+const handleRenameSuccess = () => {
+  handleGetList()
+}
+
+const handleGetList = async (name = '') => {
+  try {
+    table.value = {
+      ...unref(table),
+      loading: true
+    }
+
+    const streamId = useRoute().params.id
+    const { form, select } = filterRef.value
+    const { type, subtype } = form
+    const normalizedSubtype = subtype || 'ALL'
+    const params = {
+      ...form,
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      type: type?.join(',') || select.type.map((item: any) => item.value).join(','),
+      subtype: normalizedSubtype,
+      name
+    }
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    if (!['ALL', 'FD', 'GA', 'OTHERS'].includes(normalizedSubtype)) {
+      params.subtype = 'FD'
+      params.fdKey = subtype
+    }
+
+    const { success, msg, data } = (await fetchService.get(
+      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+      `/bff/psql/files/list/${streamId}`,
+      params
+    )) as any
+    if (success) {
+      table.value = {
+        ...unref(table),
+        data: data?.items
+      }
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      ElMessage.error(msg)
+    }
+  } finally {
+    table.value = {
+      ...unref(table),
+      loading: false
+    }
+  }
+}
+
+onMounted(() => {
+  handleGetList()
+})
+
+defineExpose({
+  handleGetList
+})
 </script>
 
 <style scoped lang="scss">
@@ -292,6 +375,12 @@ const handleDelete = (row: any) => {
         display: inline-block;
         width: 36px;
         height: 36px;
+      }
+      :deep .el-image {
+        &__inner {
+          width: 90%;
+          height: auto;
+        }
       }
     }
   }

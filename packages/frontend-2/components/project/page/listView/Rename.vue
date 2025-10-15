@@ -15,7 +15,7 @@
       <ElInput
         v-model="form.name"
         placeholder="请输入文件名称"
-        maxlength="20"
+        maxlength="100"
         show-word-limit
         clearable
         size="default"
@@ -51,6 +51,8 @@ const updateModel = useUpdateModel()
 
 const mp = useMixpanel()
 
+const emits = defineEmits(['success'])
+
 const props = defineProps({
   models: {
     type: Object
@@ -67,6 +69,17 @@ const dialog = ref({
 
 const form = ref({
   name: ''
+})
+
+const fileSuffix = computed(() => {
+  function getFileExtension(fileName) {
+    const regex = /\.[^.]+$/
+    const match = fileName.match(regex)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return match ? match[0] : '' // 如果没有后缀则返回空字符串
+  }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return getFileExtension(dialog.value.data.name)
 })
 
 const handleClose = () => {
@@ -94,12 +107,15 @@ const handleRenameModel = async () => {
       ...unref(dialog),
       loading: true
     }
+    const { id } = unref(dialog).data
     const params = {
-      id: props.model.id,
+      id,
+      // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
       name: form.value.name,
       projectId: props.project.id
     }
     const updatedModel = await updateModel(params)
+    emits('success')
     handleClose()
     mp.track('Branch Action', { type: 'action', name: 'edit' })
   } finally {
@@ -121,11 +137,13 @@ const handleRenameDrawing = async () => {
     const params = {
       mapId,
       projectId: useRoute().params.id,
-      name
+      // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
+      name: name + fileSuffix.value
     }
     const { success, msg } = (await editDwg(params)) as any
     if (success) {
       ElMessage.success('操作成功')
+      emits('success')
       handleClose()
     } else {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -149,7 +167,8 @@ const handleRenameFile = async () => {
     const { name } = unref(form)
     const params = {
       id,
-      name
+      // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
+      name: name + fileSuffix.value
     }
     const { success, msg } = (await fetchService.urlPost(
       '/sp/modelMain/rename.do',
@@ -157,6 +176,7 @@ const handleRenameFile = async () => {
     )) as any
     if (success) {
       ElMessage.success('操作成功')
+      emits('success')
       handleClose()
     } else {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -171,13 +191,13 @@ const handleRenameFile = async () => {
 }
 
 const handleConfirm = () => {
-  const { type } = unref(dialog).data
+  const { fileType } = unref(dialog).data
   const commandActionMap = {
     model: handleRenameModel,
     drawing: handleRenameDrawing,
     file: handleRenameFile
   }
-  commandActionMap[type]?.()
+  commandActionMap[fileType]?.()
 }
 
 defineExpose({

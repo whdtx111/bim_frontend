@@ -45,7 +45,8 @@
             style="font-size: 14px"
             wrapper-classes="grow sm:w-32"
             :show-clear="search !== ''"
-            @change="($event) => updateSearchImmediately($event.value)"
+            @input="debounceInput"
+            @clear="debounceInput"
             @update:model-value="updateDebouncedSearch"
           ></FormTextInput>
 
@@ -63,7 +64,10 @@
         </div>
       </div>
       <div class="w-full flex flex-row flex-nowrap px-5 content-container">
-        <ElScrollbar v-if="gridOrList === GridListToggleValue.Grid" class="flex-1">
+        <ElScrollbar
+          v-show="gridOrList === GridListToggleValue.Grid"
+          class="flex-1 pb-8"
+        >
           <ProjectPageLatestItemsNew
             :count="project.modelCount.totalCount"
             hide-heading-bottom-margin
@@ -160,6 +164,7 @@
         </ElScrollbar>
         <ProjectPageListView
           v-if="gridOrList === GridListToggleValue.List"
+          ref="listViewRef"
           :models="models"
           :project="project"
         />
@@ -264,6 +269,8 @@ const aiAssistantRef = ref()
 const fetchService = new FetchService()
 const { triggerNotification } = useGlobalToast()
 
+const listViewRef = ref()
+
 const search = ref('')
 const debouncedSearch = ref('')
 const showLoadingBar = ref(false)
@@ -289,62 +296,7 @@ const file = ref<HTMLInputElement>()
 const upload = ref()
 const uploadList = ref()
 
-const fileList: UploadProgress[] = [
-  {
-    id: 0,
-    fileName: '桩基属性表.xls',
-    progress: 30,
-    size: 12.2,
-    type: 'Excel',
-    status: 'succeed',
-    isHover: false
-  },
-  {
-    id: 1,
-    fileName: '长沙水闸平面图.dwg',
-    progress: 0,
-    size: 12.2,
-    type: 'Dwg',
-    status: 'failed',
-    isHover: false
-  },
-  {
-    id: 2,
-    fileName: '承台设计说明.pdf',
-    progress: 50,
-    size: 8.4,
-    type: 'Pdf',
-    status: 'loading',
-    isHover: false
-  },
-  {
-    id: 3,
-    fileName: '承台模型文件.obj',
-    progress: 40,
-    size: 8.4,
-    type: 'Obj',
-    status: 'loading',
-    isHover: false
-  },
-  {
-    id: 4,
-    fileName: '长沙涌水闸v1版本BIM模型.rvt',
-    progress: 0,
-    size: 8.4,
-    type: 'Rvt',
-    status: 'waiting',
-    isHover: false
-  },
-  {
-    id: 5,
-    fileName: '桩基属性表.xls',
-    progress: 0,
-    size: 10.3,
-    type: 'Excel',
-    status: 'waiting',
-    isHover: false
-  }
-]
+const fileList: UploadProgress[] = []
 
 const active = useNavActive()
 const router = useRouter()
@@ -374,6 +326,10 @@ const { result: projectPageResult } = useQuery(
   })
 )
 
+const debounceInput = debounce(($event) => {
+  handleSearchChange($event)
+}, 500)
+
 const updateDebouncedSearch = debounce(() => {
   debouncedSearch.value = search.value.trim()
 }, 500)
@@ -389,6 +345,7 @@ const switchView = () => {
       ? GridListToggleValue.List
       : GridListToggleValue.Grid
   gridOrList.value = newVal
+  init()
 }
 
 const toModelsRoute = async () => {
@@ -525,7 +482,6 @@ const canContribute = computed(() =>
 
 const project = computed(() => projectPageResult.value?.project)
 const models = computed(() => baseResult.value?.project.models)
-
 const invite = computed(() => projectPageResult.value?.projectInvite)
 
 const { isOwner } = useTeamDialogInternals({
@@ -538,6 +494,14 @@ const aiMatchDoc = async () => {
   }
   const res = await AIMatchDoc(params)
   console.log(res)
+}
+
+const handleSearchChange = ($event) => {
+  if (gridOrList.value === GridListToggleValue.Grid) {
+    updateSearchImmediately($event.value)
+  } else {
+    listViewRef.value.handleGetList(search.value)
+  }
 }
 
 watch(search, (newVal) => {
