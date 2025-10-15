@@ -7,23 +7,24 @@
       </ElFormItem>
       <ElFormItem>
         <NoBorderSelect
-          v-model:value="form.fileType"
+          v-model:value="form.type"
           placeholder="文件类型"
           multiple
           clearable
           no-border
           adjust-width
-          :option-list="select.fileType"
+          :option-list="select.type"
+          @change="handleFileTypeChange"
         ></NoBorderSelect>
       </ElFormItem>
       <ElFormItem>
         <ProjectPageDrawFilter
-          v-model:value="form.cadType"
+          v-model:value="form.subtype"
           placeholder="图纸类型"
           no-border
           adjust-width
           class="no-border-cascade"
-          @change="handleFilterChange"
+          @change="handleTypeChange"
         />
       </ElFormItem>
     </ElForm>
@@ -32,16 +33,34 @@
 
 <script lang="ts" setup>
 import NoBorderSelect from './conponents/NoBorderSelect.vue'
+const emits = defineEmits(['filter-change'])
 const form = ref({
-  fileType: '',
-  cadType: ''
+  type: [],
+  subtype: ''
 })
 const select = ref({
-  fileType: [
+  type: [
     { label: '模型文件', value: 'model' },
-    { label: '图纸文件', value: 'dwg' },
-    { label: '文档文件', value: 'doc' }
+    { label: '图纸文件', value: 'drawing' },
+    { label: '文档文件', value: 'file' }
   ]
+})
+
+const handleFileTypeChange = () => {
+  nextTick(() => {
+    emits('filter-change')
+  })
+}
+
+const handleTypeChange = () => {
+  nextTick(() => {
+    emits('filter-change')
+  })
+}
+
+defineExpose({
+  form,
+  select
 })
 </script>
 

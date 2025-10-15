@@ -55,6 +55,9 @@ const getValue = computed({
     box-shadow: none !important;
     /*padding: 0;*/
     background-color: transparent !important;
+    .el-tag {
+      color: #606266;
+    }
   }
 }
 .adjust-width {

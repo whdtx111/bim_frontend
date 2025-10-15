@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-foundation rounded-lg p-4 shadow">
+  <div class="bg-foundation rounded-lg pl-8 pr-4 py-4 shadow">
     <div
       class="relative flex flex-col space-y-4 sm:space-y-0 sm:flex-row sm:items-center sm:justify-between flex-wrap"
     >
