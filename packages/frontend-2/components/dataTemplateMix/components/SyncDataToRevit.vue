@@ -24,6 +24,7 @@
           max-height="400"
           show-overflow-tooltip
           @selection-change="handleSelection"
+          @row-click="handleRowClick"
         >
           <ElTableColumn type="selection" align="center"></ElTableColumn>
           <ElTableColumn label="属性名称" prop="name"></ElTableColumn>
@@ -141,9 +142,10 @@ const handleClose = () => {
 const handleOpen = () => {
   dialog.value = {
     ...unref(dialog),
-    visible: true
+    visible: true,
+    activeStep: 0
   }
-  // handleGetBindPresetPropertyList()
+  handleGetBindPresetPropertyList()
 }
 
 const handleBindPresetProperty = async () => {
@@ -163,7 +165,7 @@ const handleBindPresetProperty = async () => {
       propList: tableDataSelection.map((item: any) => item.name)
     }
     const { success, msg } = (await fetchService.post(
-      '/sp/modelMain/deleteStreamFiles.do',
+      '/sp/whiteList/addByProps.do',
       params
     )) as any
     if (success) {
@@ -187,13 +189,17 @@ const handleGetBindPresetPropertyList = async () => {
     branchId,
     templateId: currentTreeNodeData?.value.id
   }
-  const { success, msg, data } = (await fetchService.post(
-    '/sp/modelMain/deleteStreamFiles.do',
+  const { success, msg, data } = (await fetchService.get(
+    '/sp/whiteList/getByTemplateId.do',
     params
   )) as any
   if (success) {
-    data?.forEach((name: any) => {
-      tableRef.value?.toggleRowSelection({ name }, true)
+    tableData.value.forEach((row: any) => {
+      // 假设通过 'name' 字段判断是否为同一行（根据实际数据结构调整）
+      const isMatched = data.some((item: any) => item.name === row.name)
+      if (isMatched) {
+        tableRef.value?.toggleRowSelection(row, true)
+      }
     })
   } else {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -202,18 +208,22 @@ const handleGetBindPresetPropertyList = async () => {
 }
 
 const handleConfirm = async () => {
-  //await handleBindPresetProperty()
+  await handleBindPresetProperty()
   dialog.value = {
     ...unref(dialog),
     visible: false
   }
 }
 
-const handleSelection = (tableDataSelection) => {
+const handleSelection = (tableDataSelection: any) => {
   dialog.value = {
     ...unref(dialog),
     tableDataSelection
   }
+}
+
+const handleRowClick = (row: any) => {
+  tableRef.value?.toggleRowSelection(row)
 }
 
 defineExpose({

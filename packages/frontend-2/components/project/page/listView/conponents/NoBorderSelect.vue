@@ -1,7 +1,6 @@
 <template>
   <ElSelect
     v-model="getValue"
-    class="no-border-select"
     :disabled="disabled"
     :class="{ 'no-border-select': noBorder, 'adjust-width': adjustWidth }"
     v-bind="$attrs"
