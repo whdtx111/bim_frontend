@@ -88,6 +88,18 @@ defineExpose({
           .el-input__inner {
             text-align: left;
             font-size: 14px;
+            &::placeholder {
+              color: var(--el-input-text-color);
+            }
+          }
+        }
+      }
+      .no-border-select {
+        .el-select__wrapper {
+          .el-select__placeholder {
+            text-align: left;
+            font-size: 14px;
+            color: var(--el-input-text-color);
           }
         }
       }

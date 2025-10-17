@@ -8,7 +8,6 @@
           :data="table.data"
           class="w-full"
           :height="height"
-          border
           show-overflow-tooltip
         >
           <ElTableColumn type="selection" align="center"></ElTableColumn>
