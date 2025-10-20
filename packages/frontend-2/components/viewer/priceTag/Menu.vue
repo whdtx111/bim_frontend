@@ -1,10 +1,9 @@
 <template>
-  <Popover as="div" class="relative z-30">
-    <PopoverButton v-slot="{}" as="template">
-      <ViewerControlsButtonToggle flat :active="isPriceTagActive" @click="toggleActive">
-        <i class="iconfont icon-biaoqian101"></i>
-      </ViewerControlsButtonToggle>
-    </PopoverButton>
+  <div class="relative z-30">
+    <ViewerControlsButtonToggle flat :active="isPriceTagActive" @click="toggleActive">
+      <i class="iconfont icon-biaoqian101"></i>
+    </ViewerControlsButtonToggle>
+
     <Transition
       enter-active-class="transform ease-out duration-300 transition"
       enter-from-class="translate-y-2 opacity-0 sm:translate-y-0 sm:translate-x-2"
@@ -13,11 +12,12 @@
       leave-from-class="opacity-100"
       leave-to-class="opacity-0"
     >
-      <PopoverPanel
+      <div
+        v-show="isPriceTagActive"
         class="absolute translate-x-0 bottom-20 p-4 bg-white rounded-lg shadow-lg overflow-hidden flex flex-col space-y-4 w-80"
       >
         <!-- 标签页切换 - 分段控制器样式 -->
-        <div class="flex bg-gray-200 rounded-lg p-0.5">
+        <div class="flex bg-gray-200 rounded-lg p-0.5 w-40">
           <button
             :class="[
               'flex-1 px-3 py-1.5 text-xs font-medium rounded',
@@ -62,32 +62,109 @@
               v-for="(textLabel, index) in textLabels"
               :key="index"
               :class="[
-                'px-4 py-2 text-sm font-medium',
-                textLabel.selected ? 'text-white' : 'text-gray-700'
+                'w-12 h-12 rounded-lg border flex items-center justify-center',
+                textLabel.selected ? 'border-blue-500 bg-blue-50' : 'border-gray-300'
               ]"
-              :style="{
-                backgroundColor: textLabel.color,
-                borderRadius: textLabel.borderradius,
-                border: textLabel.selected ? 'none' : '1px solid #d1d5db'
-              }"
               @click="selectTextLabel(index)"
             >
-              {{ textLabel.text }}
+              <div
+                class="font-medium px-1.5 py-0.5"
+                :style="{
+                  backgroundColor: textLabel.color,
+                  borderRadius: textLabel.borderradius,
+                  color: 'white',
+                  fontSize: '10px'
+                }"
+              >
+                {{ textLabel.text }}
+              </div>
             </button>
           </div>
         </div>
-      </PopoverPanel>
+      </div>
     </Transition>
-  </Popover>
+
+    <!-- 标签编辑面板 - 使用Teleport渲染到3D场景容器 -->
+    <Teleport to="[data-viewer-renderer]">
+      <Transition
+        enter-active-class="transform ease-out duration-300 transition"
+        enter-from-class="translate-y-2 opacity-0 sm:translate-y-0 sm:translate-x-2"
+        enter-to-class="translate-y-0 opacity-100 sm:translate-x-0"
+        leave-active-class="transition ease-in duration-100"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+      >
+        <div
+          v-show="showEditPanel"
+          class="absolute p-4 bg-white rounded-lg shadow-lg overflow-hidden flex flex-col space-y-3 w-72 z-50"
+          :style="{ top: editPanelPosition.top, right: editPanelPosition.right }"
+        >
+          <div class="flex items-center justify-between mb-3">
+            <div style="width: 10px"></div>
+            <h3 class="text-base font-medium text-gray-900 flex-1 panel-title">
+              标签设置
+            </h3>
+            <button
+              type="button"
+              class="text-gray-900 hover:text-gray-700 transition-colors p-1"
+              aria-label="关闭面板"
+              @click="closeEditPanel"
+            >
+              ×
+            </button>
+          </div>
+
+          <ElForm label-width="80px" size="small" class="label-edit-form">
+            <!-- 文字内容 -->
+            <ElFormItem label="文字内容">
+              <ElInput
+                v-model="editingLabel.text"
+                placeholder="请输入标签文字"
+                clearable
+              />
+            </ElFormItem>
+
+            <!-- 文字大小 -->
+            <ElFormItem label="文字大小">
+              <ElInputNumber
+                v-model="editingLabel.fontSize"
+                :min="8"
+                :max="48"
+                :step="1"
+                controls-position="right"
+                style="width: 100%"
+              />
+            </ElFormItem>
+
+            <!-- 文字颜色 -->
+            <ElFormItem label="文字颜色">
+              <ElColorPicker
+                v-model="editingLabel.color"
+                :predefine="colorOptions"
+                size="small"
+                show-alpha
+              />
+            </ElFormItem>
+          </ElForm>
+        </div>
+      </Transition>
+    </Teleport>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue'
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useInjectedViewer } from '~~/lib/viewer/composables/setup'
 import { ViewerEvent, type SelectionEvent } from '@speckle/viewer'
 import { Vector3 } from 'three'
-import { ElMessage } from 'element-plus'
+import {
+  ElMessage,
+  ElForm,
+  ElFormItem,
+  ElInput,
+  ElInputNumber,
+  ElColorPicker
+} from 'element-plus'
 
 // 导入图片
 import tagsBlue from '~/assets/images/label/Tags_Blue.png'
@@ -100,6 +177,53 @@ const isPriceTagActive = ref(false)
 const activeTab = ref<'graphic' | 'text'>('graphic')
 const viewerState = useInjectedViewer()
 const viewer = computed(() => viewerState.instance)
+
+// 编辑面板相关状态
+const showEditPanel = ref(false)
+const editPanelPosition = ref({
+  top: '100px',
+  right: '222px'
+})
+const editingLabel = ref({
+  id: '',
+  text: '',
+  fontSize: 14,
+  color: '#2563EB',
+  borderradius: '0',
+  position: null as Vector3 | null
+})
+
+// 颜色选项
+const colorOptions = [
+  '#2563EB',
+  '#FF832B',
+  '#10B981',
+  '#EF4444',
+  '#8B5CF6',
+  '#F59E0B',
+  '#06B6D4',
+  '#84CC16',
+  '#F97316',
+  '#EC4899',
+  '#6366F1',
+  '#14B8A6'
+]
+
+// 存储所有标签数据
+const labelDataMap = ref<
+  Map<
+    string,
+    {
+      id: string
+      text: string
+      fontSize: number
+      color: string
+      borderradius: string
+      position: Vector3
+      element: HTMLElement
+    }
+  >
+>(new Map())
 
 // 标签放置状态
 const isPlacingLabel = ref(false)
@@ -191,6 +315,11 @@ const exitLabelPlacement = () => {
     viewer.value.removeListener(ViewerEvent.ObjectClicked, handleLabelPlacement)
     console.log('[标签] 已移除事件监听器')
   }
+
+  // 重置所有标签的选中状态
+  graphicIcons.value.forEach((icon) => (icon.selected = false))
+  textLabels.value.forEach((label) => (label.selected = false))
+
   isPlacingLabel.value = false
   selectedLabelConfig.value = null
 }
@@ -254,7 +383,11 @@ const handleLabelPlacement = (event: SelectionEvent | null) => {
     ) {
       // 创建文字标签
       console.log('[标签] 创建文字标签')
-      const labelElement = createTextLabel(selectedLabelConfig.value.textLabel)
+      const labelElement = createTextLabel(
+        selectedLabelConfig.value.textLabel,
+        labelId,
+        position
+      )
       viewer.value.labelling.add2dLabel(labelId, labelElement, position)
       console.log('[标签] 文字标签创建成功')
       ElMessage.success('标签已创建')
@@ -289,11 +422,15 @@ const createGraphicLabel = (icon: { src: string; alt: string }) => {
 }
 
 // 创建文字标签HTML元素
-const createTextLabel = (textLabel: {
-  text: string
-  color: string
-  borderradius: string
-}) => {
+const createTextLabel = (
+  textLabel: {
+    text: string
+    color: string
+    borderradius: string
+  },
+  labelId: string,
+  position: Vector3
+) => {
   const div = document.createElement('div')
   div.textContent = textLabel.text
   div.style.cssText = `
@@ -315,14 +452,104 @@ const createTextLabel = (textLabel: {
     div.style.transform = 'scale(1)'
   }
 
+  // 添加点击事件处理
+  div.onclick = (e) => {
+    e.stopPropagation()
+    openEditPanel(
+      labelId,
+      textLabel.text,
+      14,
+      textLabel.color,
+      textLabel.borderradius,
+      position
+    )
+  }
+
+  // 存储标签数据
+  labelDataMap.value.set(labelId, {
+    id: labelId,
+    text: textLabel.text,
+    fontSize: 14,
+    color: textLabel.color,
+    borderradius: textLabel.borderradius,
+    position,
+    element: div
+  })
+
   return div
 }
 
+// 打开编辑面板
+const openEditPanel = (
+  labelId: string,
+  text: string,
+  fontSize: number,
+  color: string,
+  borderradius: string,
+  position: Vector3
+) => {
+  editingLabel.value = {
+    id: labelId,
+    text,
+    fontSize,
+    color,
+    borderradius,
+    position
+  }
+  showEditPanel.value = true
+}
+
+// 关闭编辑面板
+const closeEditPanel = () => {
+  showEditPanel.value = false
+  editingLabel.value = {
+    id: '',
+    text: '',
+    fontSize: 14,
+    color: '#2563EB',
+    borderradius: '0',
+    position: null
+  }
+}
+
+// 实时更新标签样式
+watch(
+  () => [
+    editingLabel.value.text,
+    editingLabel.value.fontSize,
+    editingLabel.value.color
+  ],
+  () => {
+    if (!viewer.value || !editingLabel.value.id) return
+
+    const labelData = labelDataMap.value.get(editingLabel.value.id)
+    if (!labelData) return
+
+    // 实时更新标签元素样式
+    const element = labelData.element
+    element.textContent = editingLabel.value.text
+    element.style.backgroundColor = editingLabel.value.color
+    element.style.borderRadius = editingLabel.value.borderradius
+    element.style.fontSize = `${editingLabel.value.fontSize}px`
+
+    // 更新存储的数据
+    labelData.text = editingLabel.value.text
+    labelData.fontSize = editingLabel.value.fontSize
+    labelData.color = editingLabel.value.color
+    labelData.borderradius = editingLabel.value.borderradius
+  },
+  { deep: true }
+)
+
 // 监听ESC键
 const handleKeyDown = (e: KeyboardEvent) => {
-  if (e.key === 'Escape' && isPlacingLabel.value) {
-    exitLabelPlacement()
-    ElMessage.info('已取消标签放置')
+  if (e.key === 'Escape') {
+    if (isPlacingLabel.value) {
+      exitLabelPlacement()
+      ElMessage.info('已取消标签放置')
+    } else if (showEditPanel.value) {
+      closeEditPanel()
+    }
   }
 }
 
@@ -337,3 +564,35 @@ onUnmounted(() => {
   window.removeEventListener('keydown', handleKeyDown)
 })
 </script>
+<style scoped>
+.label-edit-form :deep(.el-form-item__label) {
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  line-height: 1.5;
+  width: 80px !important;
+  padding-right: 12px !important;
+}
+
+.label-edit-form :deep(.el-form-item) {
+  margin-bottom: 16px;
+}
+
+.label-edit-form :deep(.el-input__wrapper) {
+  border-radius: 4px;
+}
+
+.label-edit-form :deep(.el-input-number) {
+  width: 100%;
+}
+
+.label-edit-form :deep(.el-color-picker) {
+  width: 100%;
+}
+
+/* 确保标题与表单标签对齐 */
+.panel-title {
+  margin-left: 0;
+  padding-left: 0;
+}
+</style>

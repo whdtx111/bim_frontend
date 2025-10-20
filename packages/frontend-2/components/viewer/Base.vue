@@ -1,7 +1,12 @@
 <template>
   <div>
     <div @contextmenu="onContextMenu($event)">
-      <div ref="rendererparent" class="absolute w-full h-full" :style="halfStyle"></div>
+      <div
+        ref="rendererparent"
+        data-viewer-renderer
+        class="absolute w-full h-full"
+        :style="halfStyle"
+      ></div>
     </div>
     <ClientOnly>
       <Vjmap

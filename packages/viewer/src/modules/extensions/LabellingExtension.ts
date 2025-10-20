@@ -68,7 +68,7 @@ export class LabellingExtension extends Extension {
             return
         }
 
-        console.log('LabellingExtension: 获取容器成功', canvas)
+        // console.log('LabellingExtension: 获取容器成功', canvas)
 
         // 将3D世界坐标转换为屏幕坐标
         const screenPosition = this.worldToScreen(labelData.position, camera, canvas)
@@ -89,7 +89,7 @@ export class LabellingExtension extends Extension {
 
     private worldToScreen(worldPosition: Vector3, camera: any, canvas: HTMLElement): { x: number; y: number } | null {
         try {
-            console.log('worldToScreen 开始:', { worldPosition, camera, canvas })
+            // console.log('worldToScreen 开始:', { worldPosition, camera, canvas })
 
             // 创建临时向量来避免修改原始位置
             const vector = worldPosition.clone()
@@ -107,12 +107,12 @@ export class LabellingExtension extends Extension {
             const x = (vector.x * 0.5 + 0.5) * canvas.clientWidth
             const y = (vector.y * -0.5 + 0.5) * canvas.clientHeight
 
-            console.log('坐标转换:', {
-                world: worldPosition,
-                projected: vector,
-                screen: { x, y },
-                canvasSize: { width: canvas.clientWidth, height: canvas.clientHeight }
-            })
+            // console.log('坐标转换:', {
+            //     world: worldPosition,
+            //     projected: vector,
+            //     screen: { x, y },
+            //     canvasSize: { width: canvas.clientWidth, height: canvas.clientHeight }
+            // })
 
             return { x, y }
         } catch (error) {

@@ -1,8 +1,13 @@
 <template>
   <div>
     <div @contextmenu="onContextMenu($event)">
-      <div ref="rendererparent" class="absolute w-full h-full" :style="halfStyle"></div>
-      <ViewerWeldingSeamPoint class="z-20" v-bind = "$attrs"/>
+      <div
+        ref="rendererparent"
+        data-viewer-renderer
+        class="absolute w-full h-full"
+        :style="halfStyle"
+      ></div>
+      <ViewerWeldingSeamPoint class="z-20" v-bind="$attrs" />
     </div>
   </div>
 </template>
