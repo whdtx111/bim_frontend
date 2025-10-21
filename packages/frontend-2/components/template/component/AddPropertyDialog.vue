@@ -52,6 +52,7 @@
                 placeholder="选择数据类型"
                 clearable
                 filterable
+                @change="handleAddEnValues('dataType')"
               >
                 <ElOption
                   v-for="{ value, label } in select.dataType"
@@ -123,6 +124,7 @@
                 placeholder="选择业务参数组"
                 clearable
                 filterable
+                @change="handleAddEnValues('revitParameters')"
               >
                 <ElOption
                   v-for="{ value, label } in select.revitParameters"
@@ -265,12 +267,14 @@ const form: any = ref({
   units: '',
   detail: '',
   dataType: '',
+  dataTypeEn: '',
   type: '',
   parameterType: '',
   parameterTypeDisabled: !props.parameterTypeEnable,
   lod: '',
   parameters: '',
   revitParameters: '',
+  revitParametersEn: '',
   group: 'revit',
   groupSearch: ''
 })
@@ -335,7 +339,7 @@ const handleOpen = async () => {
 }
 
 const handleResetForm = () => {
-  formRef.value.resetFields()
+  formRef.value?.resetFields()
 }
 
 const handleSetForm = () => {

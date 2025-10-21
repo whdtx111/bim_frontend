@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { FetchService } from '~/lib/server/fetch/service'
 import { componentTree } from '~~/lib/auth/services/template'
 import { TreeNode } from '~/lib/common/helpers/sceneExplorer'
-import { groupBy } from 'lodash-es'
+import { cloneDeep, groupBy } from 'lodash-es'
 
 const fetchService = new FetchService()
 
@@ -461,13 +461,6 @@ export const useAppStore = defineStore('SMART_LINKS', {
       return result
     },
     async handleGetAllDict() {
-      /* const { success, data } = (await fetchService.get(
-        '/sp/library/getAllLibrary.do'
-      )) as any
-      if (success) {
-        this.dict = data ?? []
-        this.handleGetDictSelect()
-      }*/
       const { success, data } = (await fetchService.get(
         '/sp/libDic/getAllLibDicDetail.do'
       )) as any
@@ -475,65 +468,23 @@ export const useAppStore = defineStore('SMART_LINKS', {
         // eslint-disable-next-line @typescript-eslint/ban-ts-comment
         // @ts-ignore
         const dataMap = data.map((item: any) => {
+          //增加valueEn字段
+          if (
+            item.code in this.dictSelectMap &&
+            item.code !== this.dictSelectMap[item.code]
+          ) {
+            item.valueEn = cloneDeep(item)?.value
+            item.value = item.name
+          }
+
           // eslint-disable-next-line @typescript-eslint/no-unsafe-return
           return {
             ...item,
-            label: item.name,
-            value: item.value
+            label: item.name
           }
         })
         this.dictSelect = groupBy(dataMap ?? [], 'code')
       }
-    },
-    handleGetDictSelect() {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      Object.keys(this.dictSelectMap).forEach((key) => {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument,@typescript-eslint/no-unsafe-return
-        const dictMap = this.dict.reduce((acc: any, cur: any) => {
-          //处理英文值不全情况 取其中一个有值的
-          const [enValue] = [
-            ...new Set(
-              this.dict
-                .filter((item) => item[key] === cur[key])
-                .map((item) => item[this.dictSelectMap[key]])
-                .filter(Boolean)
-            )
-          ]
-          if (acc[key]) {
-            //移除空值
-            const isExist = acc[key].some((item: any) => item.label === cur[key]) // 不存在当前值
-            if (cur[key] && !isExist) {
-              // acc[key].push({label : cur[key],value : cur[this.dictSelectMap[key]]})  //改用中文key 对中文值
-              acc[key].push({
-                label: cur[key],
-                value: cur[key],
-                valueEn: cur[this.dictSelectMap[key]] || enValue
-              })
-            }
-          } else {
-            if (cur[key]) {
-              //移除空值
-              acc[key] = [
-                //{label : cur[key],value : cur[this.dictSelectMap[key]]}
-                {
-                  label: cur[key],
-                  value: cur[key],
-                  valueEn: cur[this.dictSelectMap[key]] || enValue
-                }
-              ]
-            }
-          }
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-          return acc
-        }, {})
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
-        this.dictSelect = {
-          ...this.dictSelect,
-          ...dictMap
-        }
-      })
-      console.log('dictSelect', this.dictSelect)
     },
     async handleDownloadFile(url: any, params: any) {
       // 创建查询字符串
