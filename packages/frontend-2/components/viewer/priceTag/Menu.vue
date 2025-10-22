@@ -14,7 +14,7 @@
     >
       <div
         v-show="isPriceTagActive"
-        class="absolute translate-x-0 bottom-20 p-4 bg-white rounded-lg shadow-lg overflow-hidden flex flex-col space-y-4 w-80"
+        class="absolute translate-x-0 bottom-14 p-4 bg-white rounded-lg shadow-lg overflow-hidden flex flex-col space-y-4 w-80"
       >
         <!-- 标签页切换 - 分段控制器样式 -->
         <div class="flex bg-gray-200 rounded-lg p-0.5 w-40">

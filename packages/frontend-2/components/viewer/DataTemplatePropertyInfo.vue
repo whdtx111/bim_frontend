@@ -203,11 +203,14 @@ const handleGetTemplateTree = async (elementId: string) => {
 
 const handleGetMultiSheets = async () => {
   const { type, id } = selectedItem.value
+  const { id: streamId, modelId: branchId } = useRoute().params
   if (isCustomType.value) {
     //自定义模板
     const params = {
       id,
-      type
+      type,
+      streamId,
+      branchId
     }
     const url = '/sp/newTemplate/parseTemplateFileToJson.do'
     const { data } = (await fetchService.get(url, params)) as any

@@ -414,8 +414,11 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
     },
     async getBindPartTreeById() {
       try {
+        const { id: streamId, modelId: branchId } = useRoute().params
         const params = {
-          templateId: this.currentTreeNodeData.id
+          templateId: this.currentTreeNodeData.id,
+          streamId,
+          branchId
         }
         const url = `/sp/newTemplate/getElementByTemplateId.do`
         const { success, data } = (await fetchService.get(url, params)) as any
@@ -487,9 +490,12 @@ export const useDataTemplateMixStore: any = defineStore('dataTemplateMix', {
     async getTableColumn() {
       try {
         const { id, type } = this.currentTreeNodeData
+        const { id: streamId, modelId: branchId } = useRoute().params
         const params = {
           id,
-          type
+          type,
+          streamId,
+          branchId
         }
         const url = '/sp/newTemplate/parseTemplateFileToJson.do'
         const { success, data } = (await fetchService.get(url, params)) as any

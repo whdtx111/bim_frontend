@@ -19,7 +19,7 @@
     >
       <PopoverPanel
         style="transform: translate(-50%, 0%)"
-        class="w-80 bg-white absolute translate-x-0 bottom-20 max-h-64 simple-scrollbar overflow-y-auto outline outline-2 outline-primary-muted rounded-lg shadow-lg overflow-hidden flex flex-col divide-y divide-slate-200"
+        class="w-80 bg-white absolute translate-x-0 bottom-14 max-h-64 simple-scrollbar overflow-y-auto outline outline-2 outline-primary-muted rounded-lg shadow-lg overflow-hidden flex flex-col divide-y divide-slate-200"
       >
         <div class="">
           <ElForm label-width="80px" class="pt-2">
