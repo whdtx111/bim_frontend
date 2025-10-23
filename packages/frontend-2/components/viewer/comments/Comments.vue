@@ -51,19 +51,28 @@
           </FormButton>
         </div>
       </div>
-      <ViewerCommentsListItem
-        v-for="(thread, index) in commentThreads"
-        :key="thread.id"
-        :thread="thread"
-        :screen-shot="screenShot(thread.id)"
-        :serial-number="index + 1"
-      />
-      <div v-if="commentThreads.length === 0">
+      <template v-if="commentThreads.length > 0">
+        <ViewerCommentsListItem
+          v-for="(thread, index) in commentThreads"
+          :key="thread.id"
+          :thread="thread"
+          :screen-shot="screenShot(thread.id)"
+          :serial-number="index + 1"
+        />
+      </template>
+      <template v-else>
+        <ElEmpty description="还没有讨论可见性">
+          <template #image>
+            <img src="~~/assets/images/empty-box.png" alt="" />
+          </template>
+        </ElEmpty>
+      </template>
+      <!--      <div v-if="commentThreads.length === 0">
         <ProjectPageLatestItemsCommentsIntroCard
           small
           @new-discussion="onNewDiscussion"
         />
-      </div>
+      </div>-->
       <!-- TODO: new thread on click in centre of screen, I can't figure out how -->
       <!-- <div class="py-2 text-center">
         <FormButton>New Discussion</FormButton>

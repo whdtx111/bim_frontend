@@ -18,109 +18,118 @@
     </template>
 
     <div class="flex flex-col">
-      <ElScrollbar width="300px" height="250px" style="padding: 10px 0px">
+      <ElScrollbar width="300px" style="padding: 10px 0px">
         <div class="relative">
           <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
-          <div
-            v-for="(collectionItem, collectionIndex) in collectionList"
-            :key="collectionIndex"
-            class="group rounded-md border-l-4 transition hover:shadow-md hover:border-primarycursor-pointer"
-            :class="`${
-              collectionIndex === selectCollectionIndex
-                ? 'shadow-md border-primary'
-                : ' border-transparent '
-            }`"
-            style="width: 90%; margin-left: 10px; margin-bottom: 10px"
-          >
-            <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
+          <template v-if="collectionList?.length > 0">
             <div
-              class="w-full bg-foundation sticky top-0 z-20 flex h-20 items-center justify-between space-x-2 p-2 transition"
+              v-for="(collectionItem, collectionIndex) in collectionList"
+              :key="collectionIndex"
+              class="group rounded-md border-l-4 transition hover:shadow-md hover:border-primarycursor-pointer"
               :class="`${
-                collectionIndex === selectCollectionIndex ? 'bg-primary-muted' : ''
+                collectionIndex === selectCollectionIndex
+                  ? 'shadow-md border-primary'
+                  : ' border-transparent '
               }`"
+              style="width: 90%; margin-left: 10px; margin-bottom: 10px"
             >
-              <div class="w-full flex items-center justify-between">
-                <div>
-                  <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
-                  <div
-                    class="w-full flex items-center justify-start"
-                    @click="collectionItemClick(collectionIndex)"
-                  >
-                    <span style="font-size: 18px; font-weight: 500">
-                      {{ collectionItem.name }}
-                    </span>
-                    <span class="object-ids-number">
-                      {{ collectionItem.elementIds.length }}
-                    </span>
+              <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
+              <div
+                class="w-full bg-foundation sticky top-0 z-20 flex h-20 items-center justify-between space-x-2 p-2 transition"
+                :class="`${
+                  collectionIndex === selectCollectionIndex ? 'bg-primary-muted' : ''
+                }`"
+              >
+                <div class="w-full flex items-center justify-between">
+                  <div>
+                    <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
+                    <div
+                      class="w-full flex items-center justify-start"
+                      @click="collectionItemClick(collectionIndex)"
+                    >
+                      <span style="font-size: 18px; font-weight: 500">
+                        {{ collectionItem.name }}
+                      </span>
+                      <span class="object-ids-number">
+                        {{ collectionItem.elementIds.length }}
+                      </span>
+                    </div>
+                    <div style="color: #909399; font-size: 14px; margin-top: 8px">
+                      {{ collectionItem.modifyTime.split(' ')[0] }}
+                    </div>
                   </div>
-                  <div style="color: #909399; font-size: 14px; margin-top: 8px">
-                    {{ collectionItem.modifyTime.split(' ')[0] }}
-                  </div>
-                </div>
-                <div class="flex item-center justify-center">
-                  <ElButton
-                    type="primary"
-                    link
-                    size="default"
-                    @click="setFilterObjectColor(collectionItem, collectionIndex)"
-                  >
-                    <img
-                      v-if="collectionIndex !== changeColorIndex"
-                      style="width: 17px"
-                      src="~~/assets/images/model/adjustment_normal.svg"
-                      alt="Projection"
+                  <div class="flex item-center justify-center">
+                    <ElButton
+                      type="primary"
+                      link
+                      size="default"
+                      @click="setFilterObjectColor(collectionItem, collectionIndex)"
+                    >
+                      <img
+                        v-if="collectionIndex !== changeColorIndex"
+                        style="width: 17px"
+                        src="~~/assets/images/model/adjustment_normal.svg"
+                        alt="Projection"
+                      />
+                      <img
+                        v-if="collectionIndex === changeColorIndex"
+                        style="width: 17px"
+                        src="~~/assets/images/model/adjustment_selected.svg"
+                        alt="Projection"
+                      />
+                    </ElButton>
+                    <ElColorPicker
+                      v-model="collectionItem.color"
+                      style="margin: 0 8px"
+                      color-format="hex"
+                      show-alpha
                     />
-                    <img
-                      v-if="collectionIndex === changeColorIndex"
-                      style="width: 17px"
-                      src="~~/assets/images/model/adjustment_selected.svg"
-                      alt="Projection"
-                    />
-                  </ElButton>
-                  <ElColorPicker
-                    v-model="collectionItem.color"
-                    style="margin: 0 8px"
-                    color-format="hex"
-                    show-alpha
-                  />
 
-                  <ElPopover
-                    placement="right-start"
-                    :virtual-ref="buttonRef"
-                    trigger="click"
-                    :width="100"
-                  >
-                    <template #reference>
-                      <ElButton type="primary" link size="default">
-                        <ElIcon color="#000000"><MoreFilled /></ElIcon>
-                      </ElButton>
-                    </template>
-                    <template #default>
-                      <div
-                        v-for="(item, index) in moreFilledList"
-                        :key="index"
-                        class="more-filled-item"
-                      >
-                        <ElButton
-                          type="primary"
-                          link
-                          @click="moreFilledEvent(item, collectionIndex)"
-                        >
-                          <div
-                            :style="
-                              item.value === '2' ? 'color:#F56C6C' : 'color:#000000'
-                            "
-                          >
-                            {{ item.name }}
-                          </div>
+                    <ElPopover
+                      placement="right-start"
+                      :virtual-ref="buttonRef"
+                      trigger="click"
+                      :width="100"
+                    >
+                      <template #reference>
+                        <ElButton type="primary" link size="default">
+                          <ElIcon color="#000000"><MoreFilled /></ElIcon>
                         </ElButton>
-                      </div>
-                    </template>
-                  </ElPopover>
+                      </template>
+                      <template #default>
+                        <div
+                          v-for="(item, index) in moreFilledList"
+                          :key="index"
+                          class="more-filled-item"
+                        >
+                          <ElButton
+                            type="primary"
+                            link
+                            @click="moreFilledEvent(item, collectionIndex)"
+                          >
+                            <div
+                              :style="
+                                item.value === '2' ? 'color:#F56C6C' : 'color:#000000'
+                              "
+                            >
+                              {{ item.name }}
+                            </div>
+                          </ElButton>
+                        </div>
+                      </template>
+                    </ElPopover>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          </template>
+          <template v-else>
+            <ElEmpty description="还没有选择集">
+              <template #image>
+                <img src="~~/assets/images/empty-box.png" alt="" />
+              </template>
+            </ElEmpty>
+          </template>
         </div>
       </ElScrollbar>
     </div>

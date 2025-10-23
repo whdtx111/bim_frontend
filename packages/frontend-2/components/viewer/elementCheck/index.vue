@@ -507,7 +507,6 @@ onMounted(async () => {
     padding-bottom: 48px;
     .valid-title {
       font-size: 14px;
-      font-weight: 600;
       color: #182230;
       margin: 0 16px;
       padding: 8px 0;
@@ -518,6 +517,9 @@ onMounted(async () => {
       i {
         display: flex;
         align-items: center;
+      }
+      span {
+        font-weight: 600;
       }
     }
     .valid-option {

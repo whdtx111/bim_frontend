@@ -8,6 +8,13 @@
       :header-cell-style="{ backgroundColor: '#f5f7fa' }"
       empty-text="暂无文件上传"
     >
+      <template #empty>
+        <ElEmpty description="还没有文件上传">
+          <template #image>
+            <img src="~~/assets/images/empty-box.png" alt="" />
+          </template>
+        </ElEmpty>
+      </template>
       <ElTableColumn prop="name" width="180">
         <template #header>
           <span class="pl-2">名称</span>
