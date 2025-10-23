@@ -5,17 +5,14 @@
     :style="{ height: tableHeight + 'px' }"
   >
     <div class="resizer" @mousedown="startResize"></div>
-    <div class="h-6 flex p-2 bg-white" style="width: 100%">
-      <div class="pr-5 flex items-center">
-        <ElIcon>
-          <Tickets />
-        </ElIcon>
-        <span class="text-xs">数据视图</span>
+    <div class="h-9 flex p-2 bg-white gap-x-2" style="width: 100%">
+      <div class="flex items-center">
+        <span class="text-base font-medium cursor-pointer">数据视图</span>
+        <ElDivider direction="vertical" style="position: relative; left: 0.4rem" />
       </div>
-      <div class="solidX"></div>
       <div
         v-show="!buttonClass"
-        :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
+        :class="` flex items-center cursor-pointer hover:text-primary ${
           showScreen ? 'text-primary' : ''
         }`"
         style="justify-content: flex-end"
@@ -24,10 +21,10 @@
         <ElIcon>
           <Filter />
         </ElIcon>
-        <span class="text-xs">筛选</span>
+        <span class="text-sm">筛选</span>
       </div>
       <div
-        :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
+        :class="` flex items-center cursor-pointer hover:text-primary ${
           buttonClass ? 'text-primary' : ''
         }`"
         @click="clickClass"
@@ -35,10 +32,10 @@
         <ElIcon>
           <Memo />
         </ElIcon>
-        <span class="text-xs">分类成组</span>
+        <span class="text-sm">分类成组</span>
       </div>
       <div
-        :class="`mr-10 flex items-center cursor-pointer hover:text-primary ${
+        :class="` flex items-center cursor-pointer hover:text-primary ${
           showTint ? 'text-primary' : ''
         }`"
         @click="setModelColoer"
@@ -46,24 +43,24 @@
         <ElIcon>
           <BrushFilled />
         </ElIcon>
-        <span class="text-xs">着色</span>
+        <span class="text-sm">着色</span>
       </div>
-      <div class="mr-10 flex items-center cursor-pointer hover:text-primary">
+      <div class="flex items-center cursor-pointer hover:text-primary">
         <ElIcon>
           <Upload />
         </ElIcon>
-        <span class="text-xs" @click="exportExcelButtonClick">导出Excel</span>
+        <span class="text-sm" @click="exportExcelButtonClick">导出模板</span>
       </div>
       <div
-        class="flex justify-end mr-10 items-center cursor-pointer hover:text-primary"
+        class="flex justify-end items-center cursor-pointer hover:text-primary"
         style="margin-left: auto; justify-content: flex-end"
       >
-        <span class="text-xs" @click="cleanTable">清空列表</span>
+        <span class="text-sm text-red-600" @click="cleanTable">清空列表</span>
       </div>
     </div>
     <ElAutoResizer
-      :style="{ height: tableHeight - 38 + 'px' }"
-      class="transition simple-scrollbar overflow-y-auto"
+      :style="{ height: tableHeight - 43 + 'px' }"
+      class="transition simple-scrollbar"
     >
       <template #default="{ height, width }">
         <ElTableV2
@@ -84,7 +81,7 @@
           @contextmenu="onContextMenu($event)"
         ></ElTableV2>
         <!-- 分组列表 -->
-        <div v-else class="bg-white">
+        <div v-else-if="data[0]" class="bg-white">
           <div class="m-1">
             <ElText v-if="data[0] && data[0].category" size="large" tag="b">
               {{ data[0].category }}
@@ -106,10 +103,10 @@
                     <ArrowUp />
                   </ElIcon>
                 </ElButton>
-                <div class="text-xs mx-10 flex items-center">
+                <div class="text-sm mx-10 flex items-center">
                   {{ single.titleName }}
                 </div>
-                <div class="text-xs flex items-center">
+                <div class="text-sm flex items-center">
                   数量: {{ single.children ? single.children.length : 0 }}
                 </div>
               </div>
@@ -121,7 +118,7 @@
                   {{ isHideList[single.id] ? '显示' : '隐藏' }}
                 </ElButton>
                 <div v-show="showTint" class="flex items-center ml-4">
-                  <span class="text-xs">着色</span>
+                  <span class="text-sm">着色</span>
                   <ClientOnly>
                     <ElColorPicker
                       :id="single.id"
@@ -185,6 +182,7 @@
             </ElTable>
           </div>
         </div>
+        <div></div>
       </template>
     </ElAutoResizer>
     <!-- 分类成组弹窗 -->
@@ -197,7 +195,7 @@
 
     <ElDialog
       v-model="dialogVisible"
-      title="导出Excel"
+      title="导出模板"
       width="20%"
       :style="{ top: '35%' }"
     >
@@ -245,6 +243,12 @@ import {
 import type { FunctionalComponent } from 'vue'
 import type { CheckboxValueType, Column } from 'element-plus'
 import { Filter } from '@element-plus/icons-vue'
+import {
+  storageInfoWithBranchId,
+  getInfoWithBranchId
+} from '~~/lib/auth/services/common'
+import { debounce } from 'lodash-es'
+
 const TABLE_MAX_HEIGHT = 360
 const TABLE_MIN_HEIGHT = 160
 
@@ -301,6 +305,7 @@ const multipleTable = ref()
 const colorPicker = ref()
 const rightButton = ref()
 const rightButtonIds = ref()
+const preColumns = ref([])
 
 const formItem = {
   sortType: '',
@@ -313,7 +318,7 @@ watch(
   () => data.value,
   (newVal) => {
     newVal.forEach((item: any) => {
-      columnColor.value[item.id] = getRandomColor()
+      !columnColor.value[item.id] && (columnColor.value[item.id] = getRandomColor())
     })
     // setModelColoerList(showTint.value)
   },
@@ -783,8 +788,10 @@ const SelectionCell: FunctionalComponent<SelectionCellProps> = ({
   )
 }
 const tableColumns = computed(() => {
-  if (columns.value.length === 0) return []
-  const v2Columns = columns.value.map((item: any) => {
+  const validComlumns = columns.value.length === 0 ? preColumns.value : columns.value
+  if (validComlumns.length === 0) return []
+
+  const v2Columns = validComlumns.map((item: any) => {
     return {
       key: item.key,
       dataKey: item.dataKey,
@@ -935,6 +942,9 @@ const tableColumns = computed(() => {
       )
     }
   })
+  if (preColumns.value.length > 0) {
+    // preColumns.value = []
+  }
   return v2Columns
 })
 // 表头
@@ -960,9 +970,6 @@ const columns = computed(() => {
     }
   })
 })
-// const data = computed(() => {
-//   return tableData.filterHeader.length > 0 ? tableData.tableList : []
-// })
 
 //指定key值,数据更新之后保留之前选中的数据
 const getRowKeys = (row: any) => {
@@ -1164,6 +1171,73 @@ const stopResize = () => {
   document.documentElement.removeEventListener('mousemove', doResize)
   document.documentElement.removeEventListener('mouseup', stopResize)
 }
+
+const getTableInfo = async () => {
+  const { id, modelId } = useRoute().params
+  const res = await getInfoWithBranchId({ streamId: id, branchId: modelId })
+  if (res) {
+    const { tableData, columnColors, columns } = res
+    console.log(tableData, columnColors, columns)
+    columnColor.value = columnColors || {}
+    data.value = tableData || []
+    preColumns.value = columns || []
+  }
+}
+
+const saveTableInfo = debounce(async () => {
+  const currentTableData = {} as any
+  console.log('saveTableInfo', preColumns.value)
+
+  if (columns.value.length === 0) {
+    return
+  }
+  if (data.value.length > 0) {
+    currentTableData.tableData = data.value
+  }
+  if (columns.value.length > 0) {
+    currentTableData.columns = columns.value
+    preColumns.value = []
+  }
+  if (Object.keys(columnColor.value).length > 0) {
+    currentTableData.columnColors = columnColor.value
+  }
+
+  const { id, modelId } = useRoute().params
+
+  const res = await storageInfoWithBranchId({
+    streamId: id,
+    branchId: modelId,
+    data: currentTableData
+  })
+}, 500)
+
+watch(
+  () => data.value,
+  async (newVal) => {
+    if (newVal.length > 0) {
+      await saveTableInfo()
+    }
+  }
+)
+watch(
+  () => columnColor.value,
+  async (newVal) => {
+    await saveTableInfo()
+  },
+  { deep: true }
+)
+watch(
+  () => columns.value,
+  async (newVal) => {
+    if (newVal.length > 0) {
+      await saveTableInfo()
+    }
+  }
+)
+
+onMounted(() => {
+  getTableInfo()
+})
 </script>
 
 <style scoped>
