@@ -61,7 +61,7 @@
         />
       </template>
       <template v-else>
-        <ElEmpty description="还没有讨论可见性">
+        <ElEmpty description="还没有讨论可见性" class="empty">
           <template #image>
             <img src="~~/assets/images/empty-box.png" alt="" />
           </template>

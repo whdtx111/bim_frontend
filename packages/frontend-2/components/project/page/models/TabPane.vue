@@ -9,7 +9,7 @@
       empty-text="暂无文件上传"
     >
       <template #empty>
-        <ElEmpty description="还没有文件上传">
+        <ElEmpty description="还没有文件上传" class="empty">
           <template #image>
             <img src="~~/assets/images/empty-box.png" alt="" />
           </template>

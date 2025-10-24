@@ -24,29 +24,38 @@
     </template>
     <div class="flex flex-col px-2">
       <ElScrollbar style="height: 300px">
-        <div class="flex flex-wrap">
-          <div
-            v-for="(item, index) in colorTableData"
-            :key="index"
-            class="list-item"
-            :style="{ marginRight: index % 2 === 0 ? '16px' : '0' }"
-            @click="handleItemClick(index)"
-          >
+        <div class="flex flex-wrap justify-center">
+          <template v-if="colorTableData?.length > 0">
             <div
-              class="img-box"
-              :style="{ border: index === selectedIndex ? '2px solid #4080ff' : '' }"
+              v-for="(item, index) in colorTableData"
+              :key="index"
+              class="list-item"
+              :style="{ marginRight: index % 2 === 0 ? '16px' : '0' }"
+              @click="handleItemClick(index)"
             >
-              <img class="item-img" style="width: 100%" :src="item?.url" alt="" />
-            </div>
-            <div class="w-full flex flex-row justify-between items-center mt-1">
-              <div style="font-size: 12px">
-                {{ item.snapshotName }}
+              <div
+                class="img-box"
+                :style="{ border: index === selectedIndex ? '2px solid #4080ff' : '' }"
+              >
+                <img class="item-img" style="width: 100%" :src="item?.url" alt="" />
               </div>
-              <div style="font-size: 12px">
-                {{ item.userName }}
+              <div class="w-full flex flex-row justify-between items-center mt-1">
+                <div style="font-size: 12px">
+                  {{ item.snapshotName }}
+                </div>
+                <div style="font-size: 12px">
+                  {{ item.userName }}
+                </div>
               </div>
             </div>
-          </div>
+          </template>
+          <template v-else>
+            <ElEmpty description="还没有模型快照" class="empty">
+              <template #image>
+                <img src="~~/assets/images/empty-box.png" alt="" />
+              </template>
+            </ElEmpty>
+          </template>
         </div>
       </ElScrollbar>
     </div>

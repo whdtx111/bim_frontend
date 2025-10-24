@@ -124,7 +124,7 @@
             </div>
           </template>
           <template v-else>
-            <ElEmpty description="还没有选择集">
+            <ElEmpty description="还没有选择集" class="empty">
               <template #image>
                 <img src="~~/assets/images/empty-box.png" alt="" />
               </template>

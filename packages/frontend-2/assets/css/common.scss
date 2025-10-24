@@ -360,3 +360,15 @@
     }
   }
 }
+
+.empty{
+  &.el-empty{
+    .el-empty__image{
+      display: flex;
+      justify-content: center;
+      img {
+        width: 120px !important;
+      }
+    }
+  }
+}
