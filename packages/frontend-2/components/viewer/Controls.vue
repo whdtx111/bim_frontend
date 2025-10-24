@@ -760,7 +760,7 @@ const clickIsStructure = () => {
   if (!IsMobileDevice) {
     if (tourStage.value.isStructure) {
       lastCategoryTreeWidth = categoryTreeWidth.value
-      categoryTreeWidth.value = 9
+      categoryTreeWidth.value = 0
     } else {
       categoryTreeWidth.value = lastCategoryTreeWidth
       nextTick(() => {
