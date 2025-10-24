@@ -882,7 +882,7 @@ onBeforeUnmount(() => {
     font-style: normal;
     font-weight: 700;
     line-height: 24px; /* 150% */
-    margin-bottom: 20px;
+    margin-bottom: 10px;
   }
 
   .upload-demo {

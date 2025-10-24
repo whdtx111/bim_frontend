@@ -19,7 +19,7 @@
         @click="clickScreen"
       >
         <ElIcon>
-          <Filter />
+          <span class="icon iconfont icon-bar-shaixuanqi" />
         </ElIcon>
         <span class="text-sm">筛选</span>
       </div>
@@ -30,7 +30,7 @@
         @click="clickClass"
       >
         <ElIcon>
-          <Memo />
+          <span class="icon iconfont icon-biaoge" />
         </ElIcon>
         <span class="text-sm">分类成组</span>
       </div>
@@ -41,13 +41,13 @@
         @click="setModelColoer"
       >
         <ElIcon>
-          <BrushFilled />
+          <span class="icon iconfont icon-zhuose"></span>
         </ElIcon>
         <span class="text-sm">着色</span>
       </div>
       <div class="flex items-center cursor-pointer hover:text-primary">
         <ElIcon>
-          <Upload />
+          <span class="icon iconfont icon-xiazai" />
         </ElIcon>
         <span class="text-sm" @click="exportExcelButtonClick">导出模板</span>
       </div>
@@ -182,7 +182,11 @@
             </ElTable>
           </div>
         </div>
-        <div></div>
+        <div v-else class="empty flex">
+          在右侧模型结构树中点击类别的
+          <div class="ml-2 mr-2 cursor-pointer empty-image" alt="unfold"></div>
+          按钮以选定属性表展示范围
+        </div>
       </template>
     </ElAutoResizer>
     <!-- 分类成组弹窗 -->
@@ -1275,5 +1279,21 @@ img {
   /* Place the resizer on the left side */
   z-index: 999;
   position: relative;
+}
+
+.empty {
+  height: 100%;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+
+  .empty-image {
+    width: 24px;
+    height: 24px;
+    font-size: 16px;
+    background-image: url('~~/assets/images/filterSVG.png');
+    background-size: 100%;
+    background-repeat: no-repeat;
+  }
 }
 </style>

@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "45869341",
+      "name": "着色",
+      "font_class": "zhuose",
+      "unicode": "e708",
+      "unicode_decimal": 59144
+    },
+    {
       "icon_id": "45643540",
       "name": "布局",
       "font_class": "buju",
