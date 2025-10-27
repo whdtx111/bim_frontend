@@ -12,6 +12,16 @@
     "source.fixAll.eslint": "explicit"
   },
   "editor.defaultFormatter": "esbenp.prettier-vscode",
+
+  // 启用点击跳转到定义功能
+  "editor.gotoLocation.multipleDefinitions": "goto",
+  "editor.gotoLocation.multipleReferences": "goto",
+  "editor.gotoLocation.multipleImplementations": "goto",
+  "editor.gotoLocation.multipleDeclarations": "goto",
+
+  // 按住 Ctrl/Cmd 键并点击鼠标左键跳转（不显示预览窗口）
+  "editor.definitionLinkOpensInPeek": false,
+
   "search.useParentIgnoreFiles": true,
   "cSpell.enableFiletypes": ["vue-html", "vue-postcss"],
   "cSpell.userWords": ["Matomo", "SUPPRESSMSGBOXES", "matomo"],
