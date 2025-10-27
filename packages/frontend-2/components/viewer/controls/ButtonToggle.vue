@@ -1,6 +1,7 @@
 <template>
   <button
-    :class="`bar-btn transition w-10 h-10 flex items-center justify-center ${shadowClasses} ${colorClasses} active:scale-[0.9] outline-none`"
+    :class="`bar-btn transition w-10 h-10 flex items-center justify-center ${shadowClasses} ${colorClasses} ${disabledClasses} active:scale-[0.9] outline-none`"
+    :disabled="disabled"
   >
     <slot></slot>
   </button>
@@ -10,6 +11,7 @@ const props = defineProps<{
   active?: boolean
   flat?: boolean
   secondary?: boolean
+  disabled?: boolean
 }>()
 
 const shadowClasses = computed(() => (props.flat ? '' : ''))
@@ -26,6 +28,10 @@ const colorClasses = computed(() => {
     parts.push('bg-primary-secondary')
   }
   return parts.join(' ')
+})
+
+const disabledClasses = computed(() => {
+  return props.disabled ? 'opacity-50 cursor-not-allowed' : ''
 })
 </script>
 <style lang="scss" scoped>
