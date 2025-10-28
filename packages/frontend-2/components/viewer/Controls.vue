@@ -292,6 +292,16 @@
             <i class="iconfont icon-bar-pouqie" />
           </ViewerControlsButtonToggle>
 
+          <!-- Section Line Generator -->
+          <ViewerControlsButtonToggle
+            v-tippy="sectionLineShortcut"
+            flat
+            :disabled="!isSectionBoxEnabled"
+            @click="openSectionLineDialog()"
+          >
+            <i class="iconfont icon-bar-tuzhi" />
+          </ViewerControlsButtonToggle>
+
           <!-- Sun and lights -->
           <ViewerSunMenu v-tippy="'光照'" />
 
@@ -446,6 +456,7 @@
     <AiModelSearch ref="aiSearchRef" />
     <AiModelStatistics ref="aiStatisticsRef" />
     <DialogTintDialog v-model:visible="showTintDialog" />
+    <SectionLineDialog v-model="showSectionLineDialog" />
   </div>
 </template>
 
@@ -488,6 +499,7 @@ import {
   latestModelsQuery
 } from '~~/lib/projects/graphql/queries'
 import { emit, MessageType } from '~~/lib/common/helpers/emitter'
+import SectionLineDialog from './SectionLineDialog.vue'
 
 const route = useRoute()
 const bindCodeRef = ref()
@@ -583,6 +595,7 @@ const {
 } = useInjectedViewerInterfaceState()
 
 const showTintDialog = ref(false)
+const showSectionLineDialog = ref(false)
 
 const projectId = computed(() => route.params.id as string)
 
@@ -632,6 +645,9 @@ const projectionShortcut = ref(
 )
 const sectionBoxShortcut = ref(
   `剖切 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'b'])})`
+)
+const sectionLineShortcut = ref(
+  `生成剖面图 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'g'])})`
 )
 const tableShortcut = ref(
   `显示/隐藏表格 (${getKeyboardShortcutTitle([ModifierKeys.AltOrOpt, 'l'])})`
@@ -712,6 +728,9 @@ onKeyboardShortcut([ModifierKeys.AltOrOpt], 'p', () => {
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'b', () => {
   sectionBoxClick()
 })
+onKeyboardShortcut([ModifierKeys.AltOrOpt], 'g', () => {
+  openSectionLineDialog()
+})
 onKeyboardShortcut([ModifierKeys.AltOrOpt], 'l', () => {
   clickIsTable()
 })
@@ -729,6 +748,19 @@ const trackAndzoomExtentsOrSelection = () => {
 const sectionBoxClick = () => {
   toggleSectionBox()
   isMeasure.value = false
+}
+
+const openSectionLineDialog = () => {
+  if (!isSectionBoxEnabled.value) {
+    ElMessage.warning('请先启用剖切功能')
+    return
+  }
+  showSectionLineDialog.value = true
+  mp.track('Viewer Action', {
+    type: 'action',
+    name: 'section-line-dialog',
+    status: 'open'
+  })
 }
 
 const trackAndtoggleProjection = () => {
