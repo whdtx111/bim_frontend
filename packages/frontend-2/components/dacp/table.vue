@@ -1291,7 +1291,7 @@ img {
     width: 24px;
     height: 24px;
     font-size: 16px;
-    background-image: url('~~/assets/images/filterSVG.png');
+    background-image: url('~~/assets/images/filter.svg');
     background-size: 100%;
     background-repeat: no-repeat;
   }

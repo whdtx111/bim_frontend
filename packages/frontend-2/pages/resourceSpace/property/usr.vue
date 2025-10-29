@@ -1,258 +1,250 @@
 <template>
   <div class="user-table">
-    <div class="table-header">
-      <div class="filter-area">
-        <ElForm :inline="true" :model="filterParams" class="form-inline" size="default">
-          <ElButton text icon="Filter">筛选</ElButton>
-          <ElDivider direction="vertical"></ElDivider>
-          <ElFormItem label="属性集">
-            <ElSelect
-              v-model="filterParams.tag"
-              placeholder="请选择"
-              clearable
-              multiple
-              collapse-tags
-              collapse-tags-tooltip
-              :max-collapse-tags="1"
-            >
-              <ElOption
-                v-for="{ tag, id, tagColor } in properties"
-                :key="id"
-                :label="tag"
-                :value="tag"
+    <div class="tree-content">
+      <el-scrollbar height="400px">
+        <el-tree
+          :data="treeData"
+          :props="defaultProps"
+          ref="treeRef"
+          node-key="treeId"
+          @node-click="handleNodeClick"
+          highlight-current
+        />
+      </el-scrollbar>
+    </div>
+    <div class="table-container">
+      <div class="table-header">
+        <div class="filter-area">
+          <ElForm
+            :inline="true"
+            :model="filterParams"
+            class="form-inline"
+            size="default"
+          >
+            <ElButton text class="mr-2">
+              <i class="iconfont icon-bar-shaixuanqi" />
+            </ElButton>
+            <ElFormItem label="属性集">
+              <ElSelect
+                v-model="filterParams.tag"
+                placeholder="请选择"
+                clearable
+                multiple
+                collapse-tags
+                collapse-tags-tooltip
+                :max-collapse-tags="1"
               >
-                <div class="option">
-                  <PropertyTag
-                    :name="tag"
-                    :color="properties.find((p) => p.tag === tag)?.tagColor"
-                  ></PropertyTag>
-                  <span style="float: right">
-                    <ElButton
-                      icon="Edit"
-                      @click.stop="EditProperties(id)"
-                      type="text"
-                    ></ElButton>
-                  </span>
-                </div>
-              </ElOption>
-            </ElSelect>
-          </ElFormItem>
-          <ElFormItem label="业务参数组">
-            <ElSelect v-model="filterParams.parameters" placeholder="请选择" clearable>
-              <ElOption
-                v-for="{ value, label } in select.parameters"
-                :key="value"
-                :label="label"
-                :value="value"
-              />
-            </ElSelect>
-          </ElFormItem>
-          <ElFormItem label="专业分类">
-            <ElSelect v-model="filterParams.type" placeholder="请选择" clearable>
-              <ElOption
-                v-for="{ value, label } in select.type"
-                :key="value"
-                :label="label"
-                :value="value"
-              />
-            </ElSelect>
-          </ElFormItem>
-          <ElFormItem label="类别映射">
-            <ElSelect v-model="filterParams.group" placeholder="请选择" clearable>
-              <ElOption
-                v-for="{ value, label } in select.group"
-                :key="value"
-                :label="label"
-                :value="value"
-              />
-            </ElSelect>
-          </ElFormItem>
-        </ElForm>
-      </div>
-      <div class="operation-area">
-        <ElInput
-          placeholder="搜索名称"
-          v-model="filterParams.name"
-          style="width: 120px"
-          size="default"
-        >
-          <template #prefix>
-            <ElIcon><Search /></ElIcon>
-          </template>
-        </ElInput>
-        <ElDivider direction="vertical"></ElDivider>
-        <template v-if="hasSelectedRows">
-          <label style="margin-right: 12px">
-            {{ `已选${selectionRows.length}项` }}
-          </label>
-          <ElPopconfirm
-            width="220"
-            confirm-button-text="确认"
-            cancel-button-text="取消"
-            icon="InfoFilled"
-            icon-color="#626AEF"
-            title="是否确认删除？"
-            @confirm="deleteSelected"
-          >
-            >
-            <template #reference>
-              <ElButton icon="Minus" type="danger" size="default" plain>
-                批量删除
-              </ElButton>
-            </template>
-          </ElPopconfirm>
-          <ElButton icon="Edit" size="default" @click="openBatchEditParams">
-            批量修改参数
-          </ElButton>
-          <ElButton icon="Plus" type="primary" size="default" @click="createProperties">
-            创建属性集
-          </ElButton>
-        </template>
-        <template v-else>
-          <ElButton @click="exportExcel" size="default">
-            <template #default>
-              <i class="iconfont icon-daoru"></i>
-              <span style="margin-left: 6px">导出</span>
-            </template>
-          </ElButton>
-          <ElDropdown>
-            <template #default>
-              <ElButton size="default" style="margin: 0 12px">
-                <template #default>
-                  <i class="iconfont icon-wenjian-daoru"></i>
-                  <span style="margin-left: 6px">导入</span>
-                </template>
-              </ElButton>
-            </template>
-            <template #dropdown>
-              <ElDropdownMenu>
-                <ElDropdownItem @click="uploadVisible = true">
-                  导入Excel文件
-                </ElDropdownItem>
-                <ElDropdownItem>
-                  <template #default>
-                    <ElUpload
-                      action="/wbe/sp/library/uploadrevitParametersByTxt.do"
-                      :limit="1"
-                      accept=".txt,"
-                      :showFileList="false"
-                      v-model:file-list="fileList"
-                      :on-success="openUploadTxt"
-                    >
-                      导入共享参数文件
-                    </ElUpload>
-                  </template>
-                </ElDropdownItem>
-              </ElDropdownMenu>
-            </template>
-          </ElDropdown>
-        </template>
-
-        <ElButton icon="CirclePlus" type="primary" size="default" @click="newProperty">
-          新增属性
-        </ElButton>
-      </div>
-    </div>
-    <div class="table-content table">
-      <ElAutoResizer>
-        <template #default="{ height, width }">
-          <ElTable
-            :data="tableData"
-            ref="multipleTableRef"
-            :max-height="height"
-            style="width: 100%"
-            @selection-change="handleSelectionChange"
-          >
-            <template #empty>
-              <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
-            </template>
-            <ElTableColumn type="selection" width="55" />
-            <ElTableColumn
-              label="业务参数组"
-              prop="parameters"
-              width="200"
-            ></ElTableColumn>
-            <ElTableColumn label="专业分类" prop="type" width="134"></ElTableColumn>
-            <ElTableColumn label="类别映射" prop="category" width="180">
-              <template #default="scope">
-                <LongTextToolTip :text="scope.row.category" :length="18" />
-              </template>
-            </ElTableColumn>
-            <ElTableColumn label="名称" prop="name" width="134">
-              <template #default="scope">
-                <LongTextToolTip :text="scope.row.name" :length="10" />
-              </template>
-            </ElTableColumn>
-            <ElTableColumn label="单位" prop="units" width="84"></ElTableColumn>
-            <ElTableColumn label="LOD" prop="lod" width="84"></ElTableColumn>
-            <ElTableColumn label="版本" prop="version" width="84"></ElTableColumn>
-            <ElTableColumn label="数据类型" prop="dataType" width="134"></ElTableColumn>
-            <ElTableColumn label="参数类型" prop="parameterType"></ElTableColumn>
-            <ElTableColumn
-              label="Revit参数组"
-              prop="revitParameters"
-              width="134"
-            ></ElTableColumn>
-            <ElTableColumn label="描述" prop="detail" width="134">
-              <template #default="scope">
-                <LongTextToolTip :text="scope.row.detail" :length="7" />
-              </template>
-            </ElTableColumn>
-            <ElTableColumn
-              prop="tag"
-              label="属性集"
-              :filters="propertiesFilters"
-              :filter-method="filterTag"
-              filter-placement="bottom-end"
-              width="200"
-            >
-              <template #default="scope">
-                <PropertyTableTags
-                  :tags="scope.row.tag"
-                  :length="1"
-                  :properties="properties"
-                ></PropertyTableTags>
-              </template>
-            </ElTableColumn>
-            <ElTableColumn label="操作" width="110" fixed="right">
-              <template #default="scope">
-                <ElButton type="primary" link @click="editRow(scope.row.id)">
-                  编辑
-                </ElButton>
-                <ElPopconfirm
-                  width="220"
-                  confirm-button-text="确认"
-                  cancel-button-text="取消"
-                  icon="InfoFilled"
-                  icon-color="#626AEF"
-                  title="是否确认删除？"
-                  @confirm="deleteRow(scope.row.id)"
+                <ElOption
+                  v-for="{ tag, id, tagColor } in properties"
+                  :key="id"
+                  :label="tag"
+                  :value="tag"
                 >
-                  >
-                  <template #reference>
-                    <ElButton type="danger" link>删除</ElButton>
-                  </template>
-                </ElPopconfirm>
+                  <div class="option">
+                    <PropertyTag
+                      :name="tag"
+                      :color="properties.find((p) => p.tag === tag)?.tagColor"
+                    ></PropertyTag>
+                    <span style="float: right">
+                      <ElButton
+                        icon="Edit"
+                        @click.stop="EditProperties(id)"
+                        type="text"
+                      ></ElButton>
+                    </span>
+                  </div>
+                </ElOption>
+              </ElSelect>
+            </ElFormItem>
+          </ElForm>
+        </div>
+        <div class="operation-area">
+          <ElInput
+            placeholder="搜索名称"
+            v-model="filterParams.name"
+            style="width: 240px"
+            size="default"
+          >
+            <template #prefix>
+              <ElIcon><Search /></ElIcon>
+            </template>
+          </ElInput>
+          <ElDivider direction="vertical"></ElDivider>
+          <template v-if="hasSelectedRows">
+            <label style="margin-right: 12px">
+              {{ `已选${validSelectionRows.length}项` }}
+            </label>
+            <ElPopconfirm
+              width="220"
+              confirm-button-text="确认"
+              cancel-button-text="取消"
+              icon="InfoFilled"
+              icon-color="#626AEF"
+              title="是否确认删除？"
+              @confirm="deleteSelected"
+            >
+              >
+              <template #reference>
+                <ElButton icon="Minus" type="danger" size="default" plain>
+                  批量删除
+                </ElButton>
               </template>
-            </ElTableColumn>
-          </ElTable>
-        </template>
-      </ElAutoResizer>
-    </div>
-    <div class="table-footer">
-      <div>
-        {{ `${pageRange.startIndex}-${pageRange.endIndex}，共${pagination.total}项` }}
+            </ElPopconfirm>
+            <ElButton icon="Edit" size="default" @click="openBatchEditParams">
+              批量修改参数
+            </ElButton>
+            <ElButton
+              icon="Plus"
+              type="primary"
+              size="default"
+              @click="createProperties"
+            >
+              创建属性集
+            </ElButton>
+          </template>
+          <template v-else>
+            <ElButton @click="exportExcel" size="default">
+              <template #default>
+                <i class="iconfont icon-daoru"></i>
+                <span style="margin-left: 6px">导出</span>
+              </template>
+            </ElButton>
+            <ElDropdown>
+              <template #default>
+                <ElButton size="default" style="margin: 0 12px">
+                  <template #default>
+                    <i class="iconfont icon-wenjian-daoru"></i>
+                    <span style="margin-left: 6px">导入</span>
+                  </template>
+                </ElButton>
+              </template>
+              <template #dropdown>
+                <ElDropdownMenu>
+                  <ElDropdownItem @click="uploadVisible = true">
+                    导入Excel文件
+                  </ElDropdownItem>
+                  <ElDropdownItem>
+                    <template #default>
+                      <ElUpload
+                        action="/wbe/sp/library/uploadrevitParametersByTxt.do"
+                        :limit="1"
+                        accept=".txt,"
+                        :showFileList="false"
+                        v-model:file-list="fileList"
+                        :on-success="openUploadTxt"
+                      >
+                        导入共享参数文件
+                      </ElUpload>
+                    </template>
+                  </ElDropdownItem>
+                </ElDropdownMenu>
+              </template>
+            </ElDropdown>
+          </template>
+
+          <ElButton
+            icon="CirclePlus"
+            type="primary"
+            size="default"
+            @click="newProperty"
+          >
+            新增属性
+          </ElButton>
+        </div>
       </div>
-      <ElPagination
-        v-model:current-page="pagination.currentPage"
-        v-model:page-size="pagination.pageSize"
-        :page-sizes="pagination.pageSizes"
-        size="default"
-        layout="prev, pager, next, sizes"
-        :total="pagination.total"
-        @size-change="loadTableData(true)"
-        @current-change="loadTableData(true)"
-      />
+      <div class="table-content table">
+        <ElAutoResizer>
+          <template #default="{ height, width }">
+            <ElTable
+              :data="groupTableData"
+              ref="multipleTableRef"
+              :max-height="height"
+              style="width: 100%"
+              @selection-change="handleSelectionChange"
+              :row-class-name="tableRowClassName"
+              row-key="id"
+              default-expand-all
+            >
+              <template #empty>
+                <ElEmpty description="没有找到相关数据，试试更换条件筛选或搜索" />
+              </template>
+              <ElTableColumn type="selection" width="55" />
+              <ElTableColumn label="名称" prop="name" width="234"></ElTableColumn>
+              <ElTableColumn label="单位" prop="units" width="84"></ElTableColumn>
+              <ElTableColumn label="LOD" prop="lod" width="84"></ElTableColumn>
+              <ElTableColumn label="版本" prop="version" width="84"></ElTableColumn>
+              <ElTableColumn
+                label="数据类型"
+                prop="dataType"
+                width="134"
+              ></ElTableColumn>
+              <ElTableColumn label="参数类型" prop="parameterType"></ElTableColumn>
+              <ElTableColumn
+                label="Revit参数组"
+                prop="revitParameters"
+                width="134"
+              ></ElTableColumn>
+              <ElTableColumn label="描述" prop="detail" width="134">
+                <template #default="scope">
+                  <LongTextToolTip :text="scope.row.detail" :length="7" />
+                </template>
+              </ElTableColumn>
+              <ElTableColumn
+                prop="tag"
+                label="属性集"
+                :filters="propertiesFilters"
+                :filter-method="filterTag"
+                filter-placement="bottom-end"
+                width="200"
+              >
+                <template #default="scope">
+                  <PropertyTableTags
+                    :tags="scope.row.tag"
+                    :length="1"
+                    :properties="properties"
+                  ></PropertyTableTags>
+                </template>
+              </ElTableColumn>
+              <ElTableColumn label="操作" width="110" fixed="right">
+                <template #default="scope">
+                  <ElButton type="primary" link @click="editRow(scope.row.id)">
+                    编辑
+                  </ElButton>
+                  <ElPopconfirm
+                    width="220"
+                    confirm-button-text="确认"
+                    cancel-button-text="取消"
+                    icon="InfoFilled"
+                    icon-color="#626AEF"
+                    title="是否确认删除？"
+                    @confirm="deleteRow(scope.row.id)"
+                  >
+                    >
+                    <template #reference>
+                      <ElButton type="danger" link>删除</ElButton>
+                    </template>
+                  </ElPopconfirm>
+                </template>
+              </ElTableColumn>
+            </ElTable>
+          </template>
+        </ElAutoResizer>
+      </div>
+      <div class="table-footer">
+        <div>
+          {{ `${pageRange.startIndex}-${pageRange.endIndex}，共${pagination.total}项` }}
+        </div>
+        <ElPagination
+          v-model:current-page="pagination.currentPage"
+          v-model:page-size="pagination.pageSize"
+          :page-sizes="pagination.pageSizes"
+          size="default"
+          layout="prev, pager, next, sizes"
+          :total="pagination.total"
+          @size-change="loadTableData(true)"
+          @current-change="loadTableData(true)"
+        />
+      </div>
     </div>
     <TemplateComponentAddPropertyDialog
       ref="addPropertyDialogRef"
@@ -350,6 +342,7 @@ import { useAppStore } from '~/lib/core/helpers/pinia'
 import { getCatorogyList } from '~~/lib/auth/services/ebs'
 import type { UploadProps, UploadUserFile } from 'element-plus'
 import { exportExcel } from '~~/components/Mine/excel'
+import { groupBy } from 'lodash-es'
 
 import { treeToList } from '~~/lib/core/helpers/tree'
 
@@ -386,6 +379,7 @@ const pagination = ref<Pagination>({
   total: 0
 })
 const multipleTableRef = ref<TableInstance>()
+const treeRef = ref()
 const pageRange = computed<PageRange>(() => {
   const { pageSize, currentPage } = pagination.value
   const tableLength = tableData.value.length
@@ -396,10 +390,73 @@ const pageRange = computed<PageRange>(() => {
     endIndex
   }
 })
+
+const symbol = Symbol('+')
+
+const defaultProps = {
+  children: 'children',
+  label: 'label'
+}
+
+interface Tree {
+  label: string
+  id: string
+  treeId: string
+  value: string
+  type: string
+
+  children?: Tree[]
+}
+
+const handleNodeClick = (data: Tree) => {
+  const checkedIds = data.treeId.split('+')
+  const typeId = checkedIds[0]
+  const parameterId = checkedIds[1]
+
+  if (checkedIds.length === 1) {
+    filterParams.parameters = ''
+    filterParams.type =
+      select.value.type.find((item) => item.id === typeId)?.value || ''
+  } else {
+    filterParams.parameters =
+      select.value.parameters.find((item) => item.id === parameterId)?.value || ''
+    filterParams.type =
+      select.value.type.find((item) => item.id === typeId)?.value || ''
+  }
+}
+
+const treeData = computed(() => {
+  return select.value.type
+    .map((t) => {
+      return {
+        label: t.name,
+        id: t.id,
+        treeId: t.id,
+        value: t.value,
+        type: 'type',
+        children: select.value.parameters.map((parameter) => {
+          return {
+            label: parameter.name,
+            id: parameter.id,
+            treeId: t.id + '+' + parameter.id,
+
+            value: parameter.value,
+            type: 'parameter'
+          }
+        })
+      }
+    })
+    .concat({
+      label: '通用',
+      id: 'common',
+      treeId: 'common',
+      value: 'common',
+      type: 'type'
+    })
+})
 const select: any = computed(() => {
   return {
-    ...appStore.dictSelect,
-    group: [{ value: 'revit', label: 'Revit' }]
+    ...appStore.dictSelect
   }
 })
 const closeEditProperties = () => {
@@ -431,8 +488,24 @@ const propertiesFilters = computed(() => {
   })
 })
 
+const validSelectionRows = computed(() => {
+  return selectionRows.value.filter((item) => !item.children)
+})
+
+const groupTableData = computed(() => {
+  const data = groupBy(tableData.value, 'parameters')
+  return Object.keys(data).map((key) => {
+    return {
+      name: key,
+      id: key,
+      hasChildren: true,
+      children: data[key]
+    }
+  })
+})
+
 const deleteSelected = async () => {
-  const ids = selectionRows.value.map((item) => item.id)
+  const ids = validSelectionRows.value.map((item) => item.id)
   const res = await deleteProperties(ids)
   if (res) {
     loadTableData()
@@ -511,7 +584,7 @@ const createProperties = () => {
 }
 
 const batchEditParams = async (params) => {
-  const ids = selectionRows.value.map((item) => item.id)
+  const ids = validSelectionRows.value.map((item) => item.id)
 
   const { key, value } = params.value
   const res = await editProperties(ids, key, value)
@@ -528,7 +601,7 @@ const openUploadTxt = (e) => {
 
 const createPropertiesWithParams = async (params) => {
   const { tag, tagColor } = params
-  const ids = selectionRows.value.map((item) => item.id)
+  const ids = validSelectionRows.value.map((item) => item.id)
   const res = await bindPropertiesWithIds(ids, tag, tagColor)
   if (res) {
     loadProperties()
@@ -538,8 +611,41 @@ const createPropertiesWithParams = async (params) => {
   propertiesForm.value.close()
 }
 
+const tableRowClassName = ({ row, rowIndex }: { row: any; rowIndex: number }) => {
+  if (row.children) {
+    return 'title-row'
+  }
+  return ''
+}
+
+const selectable = (row: any) => !row.children
+
+const filterParams = reactive<FilterCondition>({
+  parameters: '',
+  type: '',
+  name: '',
+  tag: []
+})
+
+watch(
+  () => select.value.type,
+  (newVal) => {
+    console.log(newVal, 'watch')
+    if (newVal.length) {
+      const defaultType = newVal[0]
+      console.log(defaultType, 'value')
+      filterParams.type = defaultType.value
+      nextTick(() => {
+        treeRef.value?.setCheckedKeys([defaultType.id])
+      })
+    }
+  },
+  { immediate: true, deep: true }
+)
+
 onMounted(() => {
-  loadTableData()
+  // // loadTableData()
+  // setDefaultTreeKey()
   loadRevitGroup()
   loadProperties()
 })
@@ -549,21 +655,12 @@ const loadRevitGroup = async () => {
   catoList.value = [...list]
 }
 
-const filterParams = reactive<FilterCondition>({
-  parameters: '',
-  type: '',
-  category: '',
-  source: '',
-  name: '',
-  tag: []
-})
-
 watch(
   filterParams,
   (newVal) => {
     loadTableData()
   },
-  { deep: true }
+  { deep: true, immediate: true }
 )
 
 const downloadBlobWithUrl = (url: string) => {
@@ -591,29 +688,6 @@ const exportExcel = async () => {
   const data = await exportFileByParams({ ...params })
 }
 
-const exportTableData = async () => {
-  const columns = [
-    { header: '属性名称', key: 'name' },
-    { header: '单位', key: 'units' },
-    { header: '描述', key: 'detail' },
-    { header: '数据类型', key: 'dataType' },
-    { header: '专业分类', key: 'type' },
-    { header: '参数类型', key: 'parameterType' },
-    { header: 'LOD', key: 'lod' },
-    { header: '业务参数组', key: 'parameters' },
-    { header: 'Revit参数组', key: 'revitParameters' },
-    { header: '类别映射', key: 'group' }
-  ]
-  const blob = await exportExcel(columns, treeToList(tableData.value))
-  const url = URL.createObjectURL(new Blob([blob]))
-  const aLink = document.createElement('a')
-  aLink.setAttribute('download', '用户属性' + '.xlsx')
-  aLink.setAttribute('href', url)
-  document.body.appendChild(aLink)
-  aLink.click()
-  document.body.removeChild(aLink)
-  URL.revokeObjectURL(url)
-}
 const editRow = (id: string) => {
   currentId.value = id
   nextTick(() => {
@@ -655,6 +729,39 @@ const handleFilesChange = async (file: any) => {
 .user-table {
   padding-top: 12px;
   height: 100%;
+  display: flex;
+
+  .tree-content {
+    width: 280px;
+    height: 400px;
+    // max-width: calc(100% - 20px);
+    padding: 16px 12px;
+    border-radius: 8px;
+    border: 1px solid var(---8, #d0d5dd);
+    background: linear-gradient(0deg, #fff 62%, #f1f7ff 100%);
+    overflow: auto;
+
+    /* light/box-shadow-light */
+    box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.12);
+
+    .el-tree {
+      background: none;
+
+      * {
+        color: var(---2, #101828);
+        font-family: 'Source Han Sans CN';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 22px; /* 157.143% */
+      }
+    }
+  }
+
+  .table-container {
+    flex: 1;
+    margin-left: 20px;
+  }
 
   * {
     font-size: 14px;
@@ -693,7 +800,14 @@ const handleFilesChange = async (file: any) => {
 
   .table-content {
     height: calc(100% - 92px);
-    box-shadow: 0px 0px 12px 0px #0000001f;
+    box-shadow: 0px 0px 12px 0px rgba(0, 0, 0, 0.1215686275);
+
+    :deep() {
+      .el-table .title-row {
+        background: var(---Primary-1, #f1f7ff);
+      }
+    }
+
     // overflow-y: auto;
 
     .ebsName-content {
@@ -719,7 +833,7 @@ const handleFilesChange = async (file: any) => {
     height: 32px;
     display: flex;
     justify-content: space-between;
-    width: calc(100% - 90px);
+    width: calc(100% - 390px);
   }
 }
 
