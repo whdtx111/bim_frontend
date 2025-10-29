@@ -120,9 +120,11 @@ const handleCreateFolder = async () => {
       ...unref(dialog),
       loading: true
     }
+    const { id: streamId, modelId: branchId } = useRoute().params
     const { name } = unref(form)
     const params = {
-      streamId: useRoute().params.id,
+      streamId,
+      branchId,
       name,
       type: '0',
       source: 'front'

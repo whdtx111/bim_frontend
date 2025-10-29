@@ -153,11 +153,13 @@ const handleCreateTemplate = async (form, metaForm) => {
       ...unref(dialog),
       loading: true
     }
+    const { id: streamId, modelId: branchId } = useRoute().params
     const url = `/sp/newTemplate/addTemplate.do`
     const params = {
       ...form,
       detail: JSON.stringify(metaForm),
-      streamId: useRoute().params.id,
+      streamId,
+      branchId,
       source: 'front'
     }
     const { success, data } = (await fetchService.post(url, params)) as any
