@@ -186,7 +186,7 @@
               ></ElTableColumn>
               <ElTableColumn label="描述" prop="detail" width="134">
                 <template #default="scope">
-                  <LongTextToolTip :text="scope.row.detail" :length="7" />
+                  <LongTextToolTip :text="scope.row.detail || ''" :length="7" />
                 </template>
               </ElTableColumn>
               <ElTableColumn
@@ -628,15 +628,16 @@ const filterParams = reactive<FilterCondition>({
 })
 
 watch(
-  () => select.value.type,
+  () => treeData.value,
   (newVal) => {
     console.log(newVal, 'watch')
     if (newVal.length) {
       const defaultType = newVal[0]
-      console.log(defaultType, 'value')
       filterParams.type = defaultType.value
       nextTick(() => {
-        treeRef.value?.setCheckedKeys([defaultType.id])
+        window.treRef = treeRef.value
+        console.log(treeRef.value, defaultType, 'treeRef.value')
+        treeRef.value?.setCurrentKey(defaultType.id, true)
       })
     }
   },
