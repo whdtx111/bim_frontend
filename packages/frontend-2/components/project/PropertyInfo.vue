@@ -281,63 +281,6 @@ const props: any = defineProps({
 
 const customFields = ref<Array<CustomField>>([])
 
-// const customFields = ref<Array<CustomField>>([
-//   {
-//     name: '自定义字段1',
-//     unit: 'rmb',
-//     dataType: 'ElInput',
-//     required: 1,
-//     id: '11',
-//     value: '',
-//     fieldCode: 'customField1'
-//   },
-//   {
-//     name: '自定义字段2',
-//     unit: 'kg',
-//     dataType: 'ElInputNumber',
-//     required: 1,
-//     id: '12',
-//     value: '',
-//     fieldCode: 'customField2'
-//   },
-//   {
-//     name: '自定义字段3',
-//     unit: '',
-//     dataType: 'ElSelect',
-//     required: 1,
-//     id: '13',
-//     value: '1,2,3,4',
-//     fieldCode: 'customField3'
-//   },
-//   {
-//     name: '自定义字段4',
-//     unit: '',
-//     dataType: 'ElDatePicker',
-//     required: 1,
-//     id: '14',
-//     value: '',
-//     fieldCode: 'customField4'
-//   },
-//   {
-//     name: '自定义字段5',
-//     unit: '',
-//     dataType: 'ElDateTimePicker',
-//     required: 1,
-//     id: '15',
-//     value: '',
-//     fieldCode: 'customField5'
-//   },
-//   {
-//     name: '自定义字段6',
-//     unit: '',
-//     dataType: 'ElMultipleSelect',
-//     required: 1,
-//     id: '13',
-//     value: '1,2,3,4',
-//     fieldCode: 'customField6'
-//   }
-// ])
-
 const emits = defineEmits(['save'])
 const formRef = ref()
 

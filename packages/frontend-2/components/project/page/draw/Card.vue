@@ -171,7 +171,6 @@ const models = inject('models')
 const getModels = computed(() => models?.value)
 
 const drawing = computed(() => props.draw)
-console.log('card drawing:', drawing)
 
 const linkModels = computed(() => {
   const { objectId } = drawing.value

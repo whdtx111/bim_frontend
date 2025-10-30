@@ -39,7 +39,6 @@ const route = useRoute()
 const fetchService = new FetchService()
 
 const models = inject('models') || props.models
-console.log('relation models:', models)
 
 const loading = ref(false)
 const modelId = ref('')

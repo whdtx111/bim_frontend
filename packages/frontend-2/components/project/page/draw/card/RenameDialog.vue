@@ -39,8 +39,6 @@ const props = defineProps<{
   mapId: string
 }>()
 
-console.log('rename props:', props)
-
 const { $eventBus } = useNuxtApp()
 const { triggerNotification } = useGlobalToast()
 const { handleSubmit } = useForm<{ name: string }>()
