@@ -1,6 +1,7 @@
 <template>
   <div class="list-view w-full h-full">
     <Filter ref="filterRef" @filter-change="handleGetList" />
+
     <ElAutoResizer class="table">
       <template #default="{ height }">
         <ElTable
@@ -13,7 +14,7 @@
           <ElTableColumn type="selection" align="center"></ElTableColumn>
           <ElTableColumn label="文件名" prop="name">
             <template #default="{ row }">
-              <div class="name-cell">
+              <div v-if="!isEmpty(row)" class="name-cell">
                 <template v-if="row.fileType === 'model'">
                   <ElImage
                     v-if="row.previewUrl"
@@ -121,10 +122,7 @@ import { deleteDwg } from '~/lib/auth/services/model'
 import { FetchService } from '~/lib/server/fetch/service'
 import { useDeleteModel } from '~/lib/projects/composables/modelManagement'
 import { useMixpanel } from '~/lib/core/composables/mp'
-
-const {
-  public: { SMARTLINK_FILE_DOWNLOAD_PREFIX }
-} = useRuntimeConfig()
+import { isEmpty } from 'lodash-es'
 
 const fetchService = new FetchService()
 
@@ -261,10 +259,7 @@ const handleDeleteModel = async (row) => {
 }
 
 const handleDownloadFile = (row: any) => {
-  const url = row.fileUrl || row.url
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  const origin = new URL(url).origin
-  const href = url.replace(origin, location.origin + SMARTLINK_FILE_DOWNLOAD_PREFIX)
+  const href = row.fileUrl || row.url
   location.href = href
 }
 
@@ -315,13 +310,13 @@ const handleGetList = async (name = '') => {
     }
 
     const streamId = useRoute().params.id
-    const { form, select } = filterRef.value
-    const { type, subtype } = form
+    const { form = {}, select = { type: [] } } = filterRef.value ?? {}
+    const { type = [], subtype } = form ?? {}
     const normalizedSubtype = subtype || 'ALL'
     const params = {
       ...form,
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      type: type?.join(',') || select.type.map((item: any) => item.value).join(','),
+      type: type?.join(',') || select?.type?.map((item: any) => item.value).join(','),
       subtype: normalizedSubtype,
       name
     }

@@ -500,7 +500,9 @@ const handleSearchChange = ($event) => {
   if (gridOrList.value === GridListToggleValue.Grid) {
     updateSearchImmediately($event.value)
   } else {
-    listViewRef.value.handleGetList(search.value)
+    if (listViewRef.value) {
+      listViewRef.value?.handleGetList(search.value)
+    }
   }
 }
 

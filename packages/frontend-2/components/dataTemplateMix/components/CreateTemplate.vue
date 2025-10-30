@@ -201,6 +201,7 @@ const handleBindElement = async () => {
     const { success } = (await fetchService.post(url, params)) as any
     if (success) {
       ElMessage.success('操作成功')
+      await dataTemplateMixStore.getTableData()
       handleClose()
     }
   } finally {

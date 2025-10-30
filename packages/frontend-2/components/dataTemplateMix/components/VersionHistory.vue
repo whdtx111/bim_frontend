@@ -33,7 +33,12 @@
                 </span>
               </ElSpace>
               <span v-if="!!item.version" class="download">
-                <ElButton :loading="drawer.loading" text link @click="handleDownload">
+                <ElButton
+                  :loading="drawer.loading"
+                  text
+                  link
+                  @click="handleDownload(item)"
+                >
                   <span v-if="drawer.loading">下载中...</span>
                   <span v-else class="flex items-center">
                     <i class="iconfont icon-download-cloud px-[1px] pt-[2px]"></i>
@@ -125,14 +130,19 @@ const handleContent = (item: any) => {
   return contentList
 }
 
-const handleDownload = async () => {
+const handleDownload = async (item) => {
   try {
     drawer.value = {
       ...unref(drawer),
       loading: true
     }
-    const params = {}
-    await fetchService.download('/sp/newTemplate/downloadTemplate.do', params)
+    const params = {
+      id: item.id
+    }
+    await fetchService.download(
+      '/sp/templateUpdate/downloadTemplateVersionData.do',
+      params
+    )
   } finally {
     drawer.value = {
       ...unref(drawer),
