@@ -11,7 +11,7 @@
           :height="height"
           show-overflow-tooltip
         >
-          <ElTableColumn type="selection" align="center"></ElTableColumn>
+          <ElTableColumn type="selection"></ElTableColumn>
           <ElTableColumn label="文件名" prop="name">
             <template #default="{ row }">
               <div v-if="!isEmpty(row)" class="name-cell">
