@@ -448,7 +448,7 @@ const treeData = computed(() => {
       }
     })
     .concat({
-      label: '通用',
+      label: '其他',
       id: 'common',
       treeId: 'common',
       value: 'common',
@@ -732,13 +732,13 @@ const handleFilesChange = async (file: any) => {
   display: flex;
 
   .tree-content {
-    width: 280px;
+    flex: 0 0 280px;
+
     height: 400px;
     // max-width: calc(100% - 20px);
     padding: 16px 12px;
     border-radius: 8px;
     border: 1px solid var(---8, #d0d5dd);
-    background: linear-gradient(0deg, #fff 62%, #f1f7ff 100%);
     overflow: auto;
 
     /* light/box-shadow-light */
@@ -759,7 +759,7 @@ const handleFilesChange = async (file: any) => {
   }
 
   .table-container {
-    flex: 1;
+    flex: 1 1 auto;
     margin-left: 20px;
   }
 
