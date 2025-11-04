@@ -120,11 +120,6 @@
     }
     &__header {
       .el-table__cell {
-        &.el-table-column--selection{
-          .cell {
-            justify-content: center;
-          }
-        }
         background-color: #f5f7fa !important;
         color: #909399;
         font-size: 14px;
