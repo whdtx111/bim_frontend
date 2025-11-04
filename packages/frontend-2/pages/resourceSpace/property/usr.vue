@@ -1,7 +1,7 @@
 <template>
   <div class="user-table">
     <div class="tree-content">
-      <el-scrollbar height="400px">
+      <el-scrollbar height="368px">
         <el-tree
           :data="treeData"
           :props="defaultProps"
@@ -343,6 +343,7 @@ import { getCatorogyList } from '~~/lib/auth/services/ebs'
 import type { UploadProps, UploadUserFile } from 'element-plus'
 import { exportExcel } from '~~/components/Mine/excel'
 import { groupBy } from 'lodash-es'
+import { ref, reactive, watch } from 'vue'
 
 import { treeToList } from '~~/lib/core/helpers/tree'
 
@@ -630,12 +631,10 @@ const filterParams = reactive<FilterCondition>({
 watch(
   () => treeData.value,
   (newVal) => {
-    console.log(newVal, 'watch')
     if (newVal.length) {
       const defaultType = newVal[0]
       filterParams.type = defaultType.value
       nextTick(() => {
-        window.treRef = treeRef.value
         console.log(treeRef.value, defaultType, 'treeRef.value')
         treeRef.value?.setCurrentKey(defaultType.id, true)
       })
@@ -745,7 +744,7 @@ const handleFilesChange = async (file: any) => {
     /* light/box-shadow-light */
     box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.12);
 
-    .el-tree {
+    :deep(.el-tree) {
       background: none;
 
       * {
