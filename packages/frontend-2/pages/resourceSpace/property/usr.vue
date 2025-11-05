@@ -158,7 +158,7 @@
             <ElTable
               :data="groupTableData"
               ref="multipleTableRef"
-              :max-height="height"
+              :height="height"
               style="width: 100%"
               @selection-change="handleSelectionChange"
               :row-class-name="tableRowClassName"
@@ -209,7 +209,7 @@
                   ></PropertyTableTags>
                 </template>
               </ElTableColumn>
-              <ElTableColumn label="操作" width="110" fixed="right">
+              <ElTableColumn label="操作" fixed="right">
                 <template #default="scope">
                   <ElButton type="primary" link @click="editRow(scope.row.id)">
                     编辑
@@ -736,8 +736,8 @@ const handleFilesChange = async (file: any) => {
   display: flex;
 
   .tree-content {
-    flex: 0 0 280px;
-
+    flex: 0 0 260px;
+    background: rgb(255, 255, 255);
     height: 400px;
     // max-width: calc(100% - 20px);
     padding: 16px 12px;
