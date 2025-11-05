@@ -60,7 +60,11 @@
             <ElTableColumn label="用户名称" prop="name" width="140">
               <template #default="{ row }">
                 <div class="flex items-center gap-1">
-                  <ElAvatar :src="row.userAvatar" size="small"></ElAvatar>
+                  <ElAvatar
+                    :src="row.userAvatar"
+                    size="small"
+                    style="flex: 0 0 24px"
+                  ></ElAvatar>
                   <span>{{ row.userName }}</span>
                 </div>
               </template>
