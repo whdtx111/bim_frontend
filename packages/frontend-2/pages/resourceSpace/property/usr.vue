@@ -178,7 +178,11 @@
                 prop="dataType"
                 width="134"
               ></ElTableColumn>
-              <ElTableColumn label="参数类型" prop="parameterType"></ElTableColumn>
+              <ElTableColumn
+                label="参数类型"
+                prop="parameterType"
+                width="120"
+              ></ElTableColumn>
               <ElTableColumn
                 label="Revit参数组"
                 prop="revitParameters"
