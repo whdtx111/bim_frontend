@@ -176,12 +176,12 @@
               <ElTableColumn
                 label="数据类型"
                 prop="dataType"
-                width="134"
+                width="100"
               ></ElTableColumn>
               <ElTableColumn
                 label="参数类型"
                 prop="parameterType"
-                width="120"
+                width="100"
               ></ElTableColumn>
               <ElTableColumn
                 label="Revit参数组"
@@ -199,7 +199,7 @@
                 :filters="propertiesFilters"
                 :filter-method="filterTag"
                 filter-placement="bottom-end"
-                width="200"
+                width="160"
               >
                 <template #default="scope">
                   <PropertyTableTags
